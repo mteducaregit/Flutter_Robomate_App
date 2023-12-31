@@ -1,0 +1,32 @@
+import 'dart:developer';
+import 'package:robomate/models/app_config_model.dart';
+import 'package:robomate/models/user_batch_model.dart';
+import 'package:robomate/models/user_model.dart';
+import 'package:robomate/storage/app_shared_pref.dart';
+
+import '../helpers/db_helper.dart';
+
+class SessionManager {
+  static final SessionManager instance = SessionManager();
+  late AppSharedPref _prefs;
+  AppConfigurationModel? appConfigurationModel;
+  late UserModel userModel;
+  List<UserBatchModel> listBatchModel = [];
+
+  Future init() async {
+    try {
+      _prefs = AppSharedPref.instance;
+      await _prefs.initSetup();
+      if (_prefs.userModel != null) {
+        userModel = _prefs.userModel!;
+        listBatchModel = await DBHelper.getUserBatchDetails(userModel.userCode);
+      }
+    } catch (e) {
+      log(e.toString());
+    }
+  }
+
+  Future<bool> clear() async {
+    return false;
+  }
+}

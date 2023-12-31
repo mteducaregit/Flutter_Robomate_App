@@ -1,0 +1,22 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+class Endpoints {
+  Endpoints._();
+
+  static String? baseUrl = dotenv.env['BASE_URL'];
+
+  // receiveTimeout
+  static const int receiveTimeout = 120;
+
+  // connectTimeout
+  static const int connectionTimeout = 30;
+
+  // login
+  static const String deviceRegister = '/device/register';
+  static const String appConfiguration = '/app/Configuration?AppType=';
+  static const String authenticate = '/authenticate';
+  static const String getUserBatchDetails = '/user/getUserBatchDetails?userCode=';
+  static const String getUserDetails = '/user/getLMSUserDetails';
+  static const String getUserProductDetails = '/user/getUserProductDetails?userCode=';
+
+}

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/signIn_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
@@ -112,6 +113,10 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   }
 
   Future<void> handleContinue() async {
+    if (kDebugMode) {
+      Navigator.of(context).pushNamed(Routes.profileScreen);
+      return;
+    }
     if (pref.deviceCode == null) {
       await registerDevice();
     } else {
@@ -158,10 +163,13 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       Future.wait([
         bloc.getUserBatchDetails(),
         bloc.getUserProductDetails(),
-      ]).then((results) => {if (results.first && results.last) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false)
-      }});
+      ]).then((results) => {
+            if (results.first && results.last)
+              {
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false)
+              }
+          });
     }, onError: (error) {
       hideLoader(context);
       AppMessage.errorMessage(error);

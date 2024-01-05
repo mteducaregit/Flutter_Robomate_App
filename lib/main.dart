@@ -21,8 +21,8 @@ void main() async {
     //
     try {
       await dotenv.load(fileName: ".env");
-    } catch (e) {
-      print(e);
+    } catch (_) {
+
     }
     //
     await SessionManager.instance.init();

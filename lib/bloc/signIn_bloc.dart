@@ -1,17 +1,11 @@
-import 'dart:convert';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper.dart';
-import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/models/user_model.dart';
-import 'package:robomate/network/interceptor.dart';
-import 'package:robomate/storage/db_manager.dart';
-
 import '../helpers/app_common.dart';
 import '../models/app_config_model.dart';
 import '../storage/app_shared_pref.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/repository/auth_repo.dart';
-
 import '../utils/session_manager.dart';
 
 enum SignInStatus {

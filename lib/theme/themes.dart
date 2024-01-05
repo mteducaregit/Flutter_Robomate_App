@@ -29,7 +29,7 @@ ThemeData createDarkTheme(BuildContext context) => createTheme(
       cardColor: cardBackgroundColor,
     );
 
-const Color primaryColor = Color(0xff3F70E0);
+const Color primaryColor = Color(0xFFBD424A);
 const Color primaryColorDark = Color(0xff3E46E0);
 const Color primaryColorLight = Color(0xff1E9EFF);
 const Color cardBackgroundColor = Color(0xff272643);

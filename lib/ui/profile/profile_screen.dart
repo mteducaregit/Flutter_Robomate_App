@@ -170,16 +170,15 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                     child: ListTile(
                       title: const Text('Class VII Eng'),
                       trailing: RotationTransition(
-                        turns: const AlwaysStoppedAnimation(300 / 360),
+                        turns: const AlwaysStoppedAnimation(60 / 360),
                         child: Container(
-                          height: 200,
-                          width: 20,
                           color: Colors.red,
                           child: const Text(
                             'Premium +',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 22,
+                              fontSize: 12,
+                              color: Colors.white
                             ),
                           ),
                         ),

@@ -114,7 +114,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   Future<void> handleContinue() async {
     if (kDebugMode) {
-      Navigator.of(context).pushNamed(Routes.profileScreen);
+      Navigator.of(context).pushReplacementNamed(Routes.homeScreen);
       return;
     }
     if (pref.deviceCode == null) {

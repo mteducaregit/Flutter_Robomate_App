@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/bloc/signIn_bloc.dart';
+import 'package:robomate/bloc/signIn/signIn_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
@@ -28,7 +28,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(15.0),
-          child: BlocBuilder<SignInBloc, SignInStatus>(
+          child: BlocBuilder<SignInBloc, SignInState>(
               bloc: bloc,
               builder: (context, state) {
                 return Column(
@@ -100,7 +100,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                     vSpace(20),
                     RoundRaisedButton(
                       onPressed:
-                          state == SignInStatus.invalid ? null : handleContinue,
+                          state.status == SignInStatus.invalid ? null : handleContinue,
                       child: const Text("Login"),
                     )
                   ],
@@ -158,10 +158,13 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       Future.wait([
         bloc.getUserBatchDetails(),
         bloc.getUserProductDetails(),
-      ]).then((results) => {if (results.first && results.last) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false)
-      }});
+      ]).then((results) => {
+            if (results.first && results.last)
+              {
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false)
+              }
+          });
     }, onError: (error) {
       hideLoader(context);
       AppMessage.errorMessage(error);

@@ -14,7 +14,6 @@ import 'bloc/bloc_observer.dart';
 import 'helpers/widgets/loader.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-
 void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -28,15 +27,14 @@ void main() async {
     await SessionManager.instance.init();
     await AppHelper.instance.initSetup();
     //
-     initBlocObserver();
+    initBlocObserver();
     //
     SystemChrome.setPreferredOrientations(
-        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown])
+            [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown])
         .then((_) {
       runApp(const MyApp());
     });
-  }, (Object error, StackTrace stack) {
-  });
+  }, (Object error, StackTrace stack) {});
 }
 
 class MyApp extends StatelessWidget {
@@ -48,29 +46,27 @@ class MyApp extends StatelessWidget {
       statusBarColor: Colors.transparent,
     ));
 
-    return ResponsiveSizer(
-        builder: (context, orientation, screenType) {
-          return OverlaySupport.global(
-            child: MultiBlocProvider(
-              providers: [
-                BlocProvider<SignInBloc>(
-                  create: (BuildContext context) => SignInBloc(),
-                ),
-              ],
-              child: MaterialApp(
-                debugShowCheckedModeBanner: false,
-                title: 'Robomate',
-                routes: Routes.routes,
-                builder: (context, child) {
-                  return LoaderView(
-                    child: child!,
-                  );
-                },
-                home: const SignInScreen(),
-              ),
+    return ResponsiveSizer(builder: (context, orientation, screenType) {
+      return OverlaySupport.global(
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<SignInBloc>(
+              create: (BuildContext context) => SignInBloc(),
             ),
-          );
-        }
-    );
+          ],
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'Robomate',
+            routes: Routes.routes,
+            builder: (context, child) {
+              return LoaderView(
+                child: child!,
+              );
+            },
+            home: const SignInScreen(),
+          ),
+        ),
+      );
+    });
   }
 }

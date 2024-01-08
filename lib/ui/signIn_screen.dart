@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/bloc/signIn/signIn_bloc.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
-import 'package:webview_flutter/webview_flutter.dart';
-import 'package:robomate/bloc/signIn/signIn_bloc.dart';
-
+import '../bloc/signIn/signIn_bloc.dart';
+import '../helpers/widgets/app_textfield.dart';
 
 class SignInScreen extends BasePage {
   const SignInScreen({Key? key}) : super(key: key);
@@ -16,369 +16,189 @@ class SignInScreen extends BasePage {
 
 class _SignInScreenState extends BaseState<SignInScreen> {
   SignInBloc bloc = SignInBloc();
-  WebViewController webViewController = WebViewController();
 
   @override
   void initState() {
     super.initState();
     bloc.createController();
-
-    webViewController.enableZoom(false);
-    if (pref.deviceCode == null) {
-      Future.delayed(Duration(seconds: 2), () {
-        showTermAndConditionDialog();
-      });
-    }
-  }
-
-  showTermAndConditionDialog() async {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          content: Padding(
-              padding: EdgeInsets.all(2),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    height: MediaQuery.sizeOf(context).height * 0.40,
-                    child: WebViewWidget(
-                      controller: webViewController
-                        ..loadRequest(Uri.parse(
-                            "https://roboestore.com/r_policypolicy.html")),
-                    ),
-                  ),
-                  vSpace(MediaQuery.sizeOf(context).height * 0.02),
-                  TextButton(
-                      onPressed: () async {
-                        await registerDevice();
-                        await getAndSaveConfiguration();
-                        Navigator.pop(context);
-                      },
-                      child: Text("I Agree, Conditions",
-                          style: PoppinsTextStyle.semiBold().size14())),
-                ],
-              )),
-        );
-      },
-    );
+    getAndSaveConfiguration();
   }
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.sizeOf(context).height;
-    var width = MediaQuery.sizeOf(context).width;
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: SingleChildScrollView(
-
-        child: BlocBuilder<SignInBloc, SignInStatus>(
-
-            bloc: bloc,
-            builder: (context, state) {
-              // showTermAndConditionDialog();
-              return Column(
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(vertical: 5.0, horizontal: 30.0),
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image: AssetImage(
-                            "assets/images/LoginScreen_background.png"),
-                        fit: BoxFit.cover,
-        child: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: BlocBuilder<SignInBloc, SignInState>(
-              bloc: bloc,
-              builder: (context, state) {
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+      body: BlocBuilder<SignInBloc, SignInState>(
+          bloc: bloc,
+          builder: (context, state) {
+            return Stack(
+              children: [
+                Column(
                   children: [
-                    SizedBox(
-                      height: 15.h,
-                    ),
-                    vSpace(40),
-                    const Text(
-                      "User Login",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                    vSpace(20),
-                    TextFormField(
-                      controller: bloc.emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: InputDecoration(
-                        fillColor: Colors.white,
-                        filled: true,
-                        hintText: 'Enter email',
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16.0, vertical: 14.0),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.0),
-                          borderSide:
-                              const BorderSide(color: Colors.transparent),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.0),
-                          borderSide:
-                              const BorderSide(color: Colors.transparent),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12.0),
-                          borderSide:
-                              const BorderSide(color: Colors.transparent),
-                        ),
->>>>>>> main
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        vSpace(height * 0.05),
-                        Container(
-                          height: height * 0.10,
-                          child: Image.asset(
-                              "assets/images/home_header_logo_mobile.webp"),
-                        ),
-                        vSpace(height * 0.05),
-                        Text(
-                          "User Login",
-                          style: PoppinsTextStyle.semiBold(color: Colors.white)
-                              .size18(),
-                        ),
-                        vSpace(height * 0.03),
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                              border: Border(
-                                  bottom:
-                                      BorderSide(color: Colors.grey.shade200)),
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(20)),
-                              color: Colors.white),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                  child: SvgPicture.asset(
-                                "assets/icons/ic_username_prefix.svg",
-                                height: 30,
-                              )),
-                              hSpace(5),
-                              Expanded(
-                                child: TextFormField(
-                                  controller: bloc.emailController,
-                                  keyboardType: TextInputType.emailAddress,
-                                  decoration: InputDecoration(
-                                    fillColor: Colors.white,
-                                    filled: true,
-                                    hintText: 'Enter Your Username/Email ID',
-                                    hintStyle:
-                                        PoppinsTextStyle.semiBold().size14(),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 16.0, vertical: 14.0),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12.0),
-                                      borderSide: const BorderSide(
-                                          color: Colors.transparent),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12.0),
-                                      borderSide: const BorderSide(
-                                          color: Colors.transparent),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12.0),
-                                      borderSide: const BorderSide(
-                                          color: Colors.transparent),
-                                    ),
-                                  ),
-                                  style: PoppinsTextStyle.semiBold().size14(),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        vSpace(height * 0.02),
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                              border: Border(
-                                  bottom:
-                                      BorderSide(color: Colors.grey.shade200)),
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(20)),
-                              color: Colors.white),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                  child: SvgPicture.asset(
-                                "assets/icons/ic_password_prefix.svg",
-                                height: 30,
-                              )),
-                              hSpace(5),
-                              Expanded(
-                                child: TextFormField(
-                                  obscureText: true,
-                                  controller: bloc.passwordController,
-                                  keyboardType: TextInputType.text,
-                                  decoration: InputDecoration(
-                                    fillColor: Colors.white,
-                                    filled: true,
-                                    hintText: 'Enter Your  password',
-                                    hintStyle:
-                                        PoppinsTextStyle.semiBold().size14(),
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 16.0, vertical: 14.0),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12.0),
-                                      borderSide: const BorderSide(
-                                          color: Colors.transparent),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12.0),
-                                      borderSide: const BorderSide(
-                                          color: Colors.transparent),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12.0),
-                                      borderSide: const BorderSide(
-                                          color: Colors.transparent),
-                                    ),
-                                  ),
-                                  style: PoppinsTextStyle.semiBold().size14(),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        vSpace(height * 0.025),
-                        CheckboxListTile(
-                            controlAffinity: ListTileControlAffinity.leading,
-                            title: const Text(
-                              "I agree to all the Terms and Conditions",
-                              style: TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.bold),
-                            ),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5)),
-                            value: bloc.isTermAndCondition,
-                            onChanged: (bool? newValue) async {
-                              await bloc.changeTermsAndCondition(newValue!);
-                              if (newValue == true) {
-                                Navigator.of(context).pushNamed(
-                                    Routes.webViewScreen,
-                                    arguments: {
-                                      'url':
-                                          'https://roboestore.com/PrivacyPolicy.html',
-                                      'title': 'Privacy Policy'
-                                    });
-                              }
-                            }),
-                        vSpace(height * 0.025),
-                        MaterialButton(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 10, horizontal: 50),
-                          onPressed: bloc.isTermAndCondition &&
-                                  bloc.emailController.text.isNotEmpty &&
-                                  bloc.passwordController.text.isNotEmpty
-                              ? handleContinue
-                              : null,
-                          disabledColor: Colors.orange.shade200,
-                          color: Colors.orange,
-                          textColor: Colors.white,
-                          child: Text(
-                            "Login",
-                            style:
-                                PoppinsTextStyle.semiBold(color: Colors.white)
-                                    .size16(),
-                          ),
-                        ),
-                        vSpace(15),
-                        InkWell(
-                          onTap: () {
-                            Navigator.of(context)
-                                .pushNamed(Routes.forgotPasswordScreen);
-                          },
-                          child: Text(
-                            "Forgot Password?",
-                            style: PoppinsTextStyle.regular(color: Colors.black)
-                                .size14(),
-                          ),
-                        ),
-                        vSpace(height * 0.025),
-                        MaterialButton(
-                          onPressed: () {
-                            Navigator.of(context)
-                                .pushNamed(Routes.registerScreen);
-                          },
-                          color: Color(0xFFEF1F57),
-                          textColor: Colors.white,
-                          child: Text(
-                            "I'm new here, create my account",
-                            style:
-                                PoppinsTextStyle.semiBold(color: Colors.white)
-                                    .size14(),
-                          ),
-                        ),
-                        vSpace(height * 0.15),
-                        Column(
-                          children: [
-                            RichText(
-                              text: TextSpan(
-                                style: DefaultTextStyle.of(context).style,
-                                children: [
-                                  TextSpan(
-                                    text: 'Powerd By ',
-                                    style: PoppinsTextStyle.regular().size14(),
-                                  ),
-                                  TextSpan(
-                                    text: ' MT Educare',
-                                    style: PoppinsTextStyle.semiBold().size14(),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            vSpace(10),
-                            Text("Version 1.0.0",
-                                style: PoppinsTextStyle.regular().size14())
-                          ],
-                        ),
-                      ],
-                    ),
-<<<<<<< HEAD
-                  )
-                ],
-              );
-            }),
-=======
-                    vSpace(20),
-                    RoundRaisedButton(
-                      onPressed:
-                          state.status == SignInStatus.invalid ? null : handleContinue,
-                      child: const Text("Login"),
-                    )
+                    buildTopWidget(),
+                    buildBottomWidget(),
                   ],
-                );
+                ),
+                buildLoginButton(),
+              ],
+            );
+          }),
+    );
+  }
+
+  Widget buildTopWidget() {
+    return Container(
+      height: 50.h,
+      padding: const EdgeInsets.all(15),
+      color: Colors.blue,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          vSpace(5.h),
+          SizedBox(
+            height: 7.h,
+            child: Image.asset("assets/images/ic_logo.webp"),
+          ),
+          vSpace(3.h),
+          Text(
+            "User Login",
+            style:
+                const PoppinsTextStyle.semiBold(color: Colors.white).size18(),
+          ),
+          vSpace(3.h),
+          SignInTextField(
+            controller: bloc.emailController,
+            keyboardType: TextInputType.emailAddress,
+            labelText: 'Enter Your Username/Email ID',
+            prefixIcon: SvgPicture.asset(
+              "assets/icons/ic_username_prefix.svg",
+              height: 10,
+            ),
+          ),
+          vSpace(10),
+          SignInTextField(
+            controller: bloc.passwordController,
+            keyboardType: TextInputType.text,
+            labelText: 'Enter Your  password',
+            prefixIcon: SvgPicture.asset(
+              "assets/icons/ic_password_prefix.svg",
+              height: 10,
+            ),
+          ),
+          CheckboxListTile(
+              controlAffinity: ListTileControlAffinity.leading,
+              title: const Text(
+                "I agree to all the Terms and Conditions",
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              ),
+              value: bloc.isTermAndCondition,
+              onChanged: (bool? newValue) {
+                bloc.changeTermsAndCondition(newValue!);
+                if (newValue == true) {
+                  goToTermsAndConditions();
+                }
               }),
-        ),
->>>>>>> main
+        ],
       ),
     );
   }
 
-  Future<void> handleContinue() async {
-    await signInRequest();
+  Widget buildBottomWidget() {
+    return Container(
+      height: 50.h,
+      width: 100.w,
+      color: Colors.white,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          vSpace(5.h),
+          InkWell(
+            onTap: () {
+              Navigator.of(context).pushNamed(Routes.forgotPasswordScreen);
+            },
+            child: Text(
+              "Forgot Password?",
+              style:
+                  const PoppinsTextStyle.regular(color: Colors.black).size14(),
+            ),
+          ),
+          vSpace(5.h),
+          MaterialButton(
+            onPressed: () {
+              Navigator.of(context).pushNamed(Routes.registerScreen);
+            },
+            color: const Color(0xFFEF1F57),
+            textColor: Colors.white,
+            child: Text(
+              "I'm new here, create my account",
+              style:
+                  const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
+            ),
+          ),
+          const Spacer(),
+          ...buildVersionNumber(),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> buildVersionNumber() {
+    return [
+      RichText(
+        text: TextSpan(
+          style: DefaultTextStyle.of(context).style,
+          children: [
+            TextSpan(
+              text: 'Powered By ',
+              style: const PoppinsTextStyle.regular().size14(),
+            ),
+            TextSpan(
+              text: 'MT Educare',
+              style: const PoppinsTextStyle.semiBold().size14(),
+            ),
+          ],
+        ),
+      ),
+      Text("Version ${AppHelper.instance.getVersionNumber()}",
+          style: const PoppinsTextStyle.regular().size14()),
+      vSpace(10),
+    ];
+  }
+
+  Widget buildLoginButton() {
+    return Positioned(
+      child: Center(
+        child: ElevatedButton(
+          onPressed: () {
+            handleLogin();
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.orange, // Background color
+            foregroundColor: Colors.white, // Text color
+            padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8.0),
+            ),
+          ),
+          child: const Text("Login"),
+        ),
+      ),
+    );
+  }
+
+  Future<void> handleLogin() async {
+    if (pref.deviceCode == null) {
+      await registerDevice();
+    } else {
+      await signInRequest();
+    }
   }
 
   Future<void> registerDevice() async {
     showLoader(context);
     await bloc.requestDeviceRegistration().then((value) async {
       hideLoader(context);
+      await signInRequest();
     }, onError: (error) {
       hideLoader(context);
     });
@@ -423,6 +243,13 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     }, onError: (error) {
       hideLoader(context);
       AppMessage.errorMessage(error);
+    });
+  }
+
+  void goToTermsAndConditions() {
+    Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
+      'url': 'https://roboestore.com/PrivacyPolicy.html',
+      'title': 'Privacy Policy'
     });
   }
 }

@@ -36,7 +36,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                 padding: EdgeInsets.all(25),
                 decoration: const BoxDecoration(
                   image: DecorationImage(
-                    image: AssetImage("assets/images/mobile_registerbg.webp"),
+                    image: AssetImage("assets/images/register_bg.webp"),
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -46,7 +46,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                     Container(
                       height: height * 0.05,
                       child: Image.asset(
-                          "assets/images/home_header_logo_mobile.webp"),
+                          "assets/images/ic_logo.webp"),
                     ),
                     Card(
                       elevation: 3,

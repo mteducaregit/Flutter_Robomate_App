@@ -10,10 +10,12 @@ ThemeData createTheme(BuildContext context, {Brightness? brightness}) =>
       fontFamily: "Poppins",
       dividerColor: Colors.grey,
       visualDensity: VisualDensity.comfortable,
-      textTheme: const TextTheme(labelLarge: PoppinsTextStyle.semiBold(fontSize: 14)),
+      textTheme:
+          const TextTheme(labelLarge: PoppinsTextStyle.semiBold(fontSize: 14)),
       textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
-              foregroundColor: brightness == Brightness.dark ? Colors.white : Colors.black)),
+              foregroundColor:
+                  brightness == Brightness.dark ? Colors.white : Colors.black)),
       elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(backgroundColor: primaryColorDark)),
     );
@@ -34,7 +36,6 @@ const Color primaryColorDark = Color(0xff3E46E0);
 const Color primaryColorLight = Color(0xff1E9EFF);
 const Color cardBackgroundColor = Color(0xff272643);
 
-
 class PoppinsTextStyle extends TextStyle {
   static const String family = "Poppins";
 
@@ -46,7 +47,8 @@ class PoppinsTextStyle extends TextStyle {
           height: height,
         );
 
-  const PoppinsTextStyle.semiLight({double? fontSize, Color? color, double? height})
+  const PoppinsTextStyle.semiLight(
+      {double? fontSize, Color? color, double? height})
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w100,
@@ -55,7 +57,8 @@ class PoppinsTextStyle extends TextStyle {
           height: height,
         );
 
-  const PoppinsTextStyle.regular({double? fontSize, Color? color, double? height})
+  const PoppinsTextStyle.regular(
+      {double? fontSize, Color? color, double? height})
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w400,
@@ -73,7 +76,8 @@ class PoppinsTextStyle extends TextStyle {
           height: height,
         );
 
-  const PoppinsTextStyle.lightItalic({double? fontSize, Color? color, double? height})
+  const PoppinsTextStyle.lightItalic(
+      {double? fontSize, Color? color, double? height})
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w300,
@@ -83,7 +87,8 @@ class PoppinsTextStyle extends TextStyle {
           height: height,
         );
 
-  const PoppinsTextStyle.semiBold({double? fontSize, Color? color, double? height})
+  const PoppinsTextStyle.semiBold(
+      {double? fontSize, Color? color, double? height})
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w600,
@@ -101,7 +106,8 @@ class PoppinsTextStyle extends TextStyle {
           height: height,
         );
 
-  const PoppinsTextStyle.medium({double? fontSize, Color? color, double? height})
+  const PoppinsTextStyle.medium(
+      {double? fontSize, Color? color, double? height})
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w500,
@@ -112,21 +118,21 @@ class PoppinsTextStyle extends TextStyle {
 }
 
 extension TextStyleExt on TextStyle {
-  TextStyle size10() => copyWith(fontSize: 10);
+  TextStyle size10() => copyWith(fontSize: 10.sp);
 
-  TextStyle size12() => copyWith(fontSize: 12);
+  TextStyle size12() => copyWith(fontSize: 12.sp);
 
-  TextStyle size14() => copyWith(fontSize: 14);
+  TextStyle size14() => copyWith(fontSize: 14.sp);
 
-  TextStyle size16() => copyWith(fontSize: 16);
+  TextStyle size16() => copyWith(fontSize: 16.sp);
 
-  TextStyle size18() => copyWith(fontSize: 18);
+  TextStyle size18() => copyWith(fontSize: 18.sp);
 
-  TextStyle size24() => copyWith(fontSize: 24);
+  TextStyle size24() => copyWith(fontSize: 24.sp);
 
-  TextStyle size32() => copyWith(fontSize: 32);
+  TextStyle size32() => copyWith(fontSize: 32.sp);
 
-  TextStyle size48() => copyWith(fontSize: 48);
+  TextStyle size48() => copyWith(fontSize: 48.sp);
 
   TextStyle underline() => copyWith(decoration: TextDecoration.underline);
 

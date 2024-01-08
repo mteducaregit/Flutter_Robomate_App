@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:robomate/ui/Forgotpassword_screen.dart';
+import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/webview_screen.dart';
 import '../ui/home_screen.dart';

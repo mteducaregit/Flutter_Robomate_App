@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../bloc/signIn/fgPasswordIn_bloc.dart';
+import '../bloc/signIn/password_bloc.dart';
 import '../helpers/app_common.dart';
 
 class ForgotPasswordScreen extends BasePage {
@@ -12,7 +12,7 @@ class ForgotPasswordScreen extends BasePage {
 }
 
 class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
-  FGPasswordInBloc bloc = FGPasswordInBloc();
+  PasswordBloc bloc = PasswordBloc();
   @override
   void initState() {
     bloc.createController();
@@ -25,40 +25,40 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
     var width = MediaQuery.sizeOf(context).width;
     return Scaffold(
         resizeToAvoidBottomInset: false,
-        body: BlocBuilder<FGPasswordInBloc, FGPasswordInStatus>(
+        body: BlocBuilder<PasswordBloc, FGPasswordInStatus>(
             bloc: bloc,
             builder: (context, state) {
               return Container(
                 height: height,
                 width: width,
-                padding: EdgeInsets.all(25),
+                padding: const EdgeInsets.all(25),
                 decoration: const BoxDecoration(
                   image: DecorationImage(
                     image: AssetImage(
-                        "assets/images/forgotpassword_background.png"),
+                        "assets/images/forgot_password_bg.png"),
                     fit: BoxFit.cover,
                   ),
                 ),
                 child: Column(
                   children: [
                     vSpace(height * 0.05),
-                    Container(
+                    SizedBox(
                       height: height * 0.15,
                       child:
-                          Image.asset("assets/images/forget_password_lock.png"),
+                          Image.asset("assets/images/ic_lock.png"),
                     ),
                     vSpace(height * 0.06),
                     Text("Forgot Password",
-                        style: PoppinsTextStyle.semiBold(color: Colors.white)
+                        style: const PoppinsTextStyle.semiBold(color: Colors.white)
                             .size24()),
                     vSpace(height * 0.05),
                     Container(
                       height: height * 0.06,
-                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
                           border: Border(
                               bottom: BorderSide(color: Colors.grey.shade200)),
-                          borderRadius: BorderRadius.all(Radius.circular(20)),
+                          borderRadius: const BorderRadius.all(Radius.circular(20)),
                           color: Colors.white),
                       child: Row(
                         children: [
@@ -95,7 +95,7 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
                                       color: Colors.transparent),
                                 ),
                               ),
-                              style: PoppinsTextStyle.semiBold().size14(),
+                              style: const PoppinsTextStyle.semiBold().size14(),
                             ),
                           ),
                         ],
@@ -107,7 +107,7 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
                         borderRadius: BorderRadius.circular(10.0),
                       ),
                       padding:
-                          EdgeInsets.symmetric(vertical: 10, horizontal: 50),
+                          const EdgeInsets.symmetric(vertical: 10, horizontal: 50),
                       onPressed: state == FGPasswordInStatus.valid
                           ? handleContinue
                           : null,

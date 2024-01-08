@@ -4,29 +4,26 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../helpers/app_common.dart';
 
 class WebViewScreen extends StatefulWidget {
-  WebViewScreen({super.key});
-  String? webUrl = null;
-  String? title = null;
+  const WebViewScreen({super.key});
+
   @override
   State<WebViewScreen> createState() => _WebViewState();
 }
 
 class _WebViewState extends State<WebViewScreen> {
   WebViewController webViewController = WebViewController();
+
   @override
   void initState() {
     webViewController.enableZoom(false);
-    print(widget.webUrl.toString());
+    SystemChrome.setSystemUIOverlayStyle(
+        const SystemUiOverlayStyle(statusBarColor: Colors.red));
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(
-        SystemUiOverlayStyle(statusBarColor: Colors.red));
-    final arg = ModalRoute.of(context)!.settings.arguments as Map;
-    widget.webUrl = arg['url'];
-    widget.title = arg['title'];
+    final arg = context.arguments as Map;
     return Scaffold(
         appBar: AppBar(
           shadowColor: Colors.red,
@@ -37,18 +34,18 @@ class _WebViewState extends State<WebViewScreen> {
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: Text(
-            widget.title ?? "",
+            arg['title'] ?? "",
             /*   style: TextStyle(
               color: Colors.black38,
               fontStyle: PoppinsTextStyle.semiBold().fontStyle,
               fontSize: PoppinsTextStyle().fontSize,
             ),*/
-            style: PoppinsTextStyle.semiBold().size14(),
+            style: const PoppinsTextStyle.semiBold().size14(),
           ),
         ),
         body: WebViewWidget(
           controller: webViewController
-            ..loadRequest(Uri.parse(widget.webUrl ?? "")),
+            ..loadRequest(Uri.parse(arg['url'] ?? "")),
         ));
   }
 }

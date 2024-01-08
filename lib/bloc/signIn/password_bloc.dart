@@ -17,8 +17,8 @@ class BaseCubit<T> extends Cubit<T> {
   void commit(T state) => super.emit(state);
 }
 
-class FGPasswordInBloc extends BaseCubit<FGPasswordInStatus> {
-  FGPasswordInBloc() : super(initialValue: FGPasswordInStatus.invalid);
+class PasswordBloc extends BaseCubit<FGPasswordInStatus> {
+  PasswordBloc() : super(initialValue: FGPasswordInStatus.invalid);
 
   final AuthRepository _authRepository = AuthRepository();
 

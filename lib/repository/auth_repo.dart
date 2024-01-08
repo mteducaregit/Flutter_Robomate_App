@@ -17,7 +17,7 @@ class AuthRepository extends BaseRepository {
         // already same device code available. so ignoring the error
         return error.response;
       }
-      throw AppExceptions.fromDioError(error).errorMessage();
+      //    throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
@@ -48,6 +48,31 @@ class AuthRepository extends BaseRepository {
           },
         ),
       );
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> userAuthByDeviceId({required String deviceCode}) async {
+    var url = "${Endpoints.userAuthenticationByDeviceId}${deviceCode}";
+    try {
+      return await dio.post(
+        url,
+      );
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> forgotPassword(
+      {required String? emailId, String? mobileNo}) async {
+    var url = "${Endpoints.forgotPassword}${emailId}&mobileNo=${mobileNo}";
+    try {
+      return await dio.post(url);
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

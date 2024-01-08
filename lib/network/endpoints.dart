@@ -15,8 +15,12 @@ class Endpoints {
   static const String deviceRegister = '/device/register';
   static const String appConfiguration = '/app/Configuration?AppType=';
   static const String authenticate = '/authenticate';
-  static const String getUserBatchDetails = '/user/getUserBatchDetails?userCode=';
+  static const String getUserBatchDetails =
+      '/user/getUserBatchDetails?userCode=';
   static const String getUserDetails = '/user/getLMSUserDetails';
-  static const String getUserProductDetails = '/user/getUserProductDetails?userCode=';
-
+  static const String getUserProductDetails =
+      '/user/getUserProductDetails?userCode=';
+  static const String userAuthenticationByDeviceId =
+      "device/authenticate?DeviceID=";
+  static const String forgotPassword = "user/forgotPassword?emailId=";
 }

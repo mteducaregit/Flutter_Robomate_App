@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
+import '../bloc/signIn/fgPasswordIn_bloc.dart';
 import '../bloc/signIn_bloc.dart';
 import '../helpers/app_common.dart';
 
@@ -12,7 +13,7 @@ class ForgotPasswordScreen extends BasePage {
 }
 
 class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
-  SignInBloc bloc = SignInBloc();
+  FGPasswordInBloc bloc = FGPasswordInBloc();
   @override
   void initState() {
     bloc.createController();
@@ -24,7 +25,8 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     return Scaffold(
-        body: BlocBuilder<SignInBloc, SignInStatus>(
+        resizeToAvoidBottomInset: false,
+        body: BlocBuilder<FGPasswordInBloc, FGPasswordInStatus>(
             bloc: bloc,
             builder: (context, state) {
               return Container(
@@ -107,7 +109,9 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
                       ),
                       padding:
                           EdgeInsets.symmetric(vertical: 10, horizontal: 50),
-                      onPressed: handleContinue,
+                      onPressed: state == FGPasswordInStatus.valid
+                          ? handleContinue
+                          : null,
                       disabledColor: Colors.orange.shade200,
                       color: Colors.orange,
                       textColor: Colors.white,

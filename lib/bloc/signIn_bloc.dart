@@ -42,8 +42,8 @@ class SignInBloc extends BaseCubit<SignInStatus> {
   bool get _usernameValid => emailController.text.isNotEmpty;
 
   bool get _passwordValid => passwordController.text.isNotEmpty;
-  bool get isTermAndCondition => _isTermsAndCondition;
-  bool _isTermsAndCondition = false;
+  bool get isTermAndCondition => _isTermAndCondition;
+  bool _isTermAndCondition = false;
 
   validator() {
     commit(_isSigInInFormValid ? SignInStatus.valid : SignInStatus.invalid);
@@ -172,8 +172,8 @@ class SignInBloc extends BaseCubit<SignInStatus> {
   }
 
   changeTermsAndCondition(bool value) async {
-    _isTermsAndCondition = await value;
-    emit(_isTermsAndCondition ? SignInStatus.valid : SignInStatus.invalid);
-    debugPrint("isTermsAndCondition:  ${_isTermsAndCondition}");
+    _isTermAndCondition = await value;
+    commit(_isTermAndCondition ? SignInStatus.valid : SignInStatus.invalid);
+    debugPrint("isTermsAndCondition:  ${_isTermAndCondition}");
   }
 }

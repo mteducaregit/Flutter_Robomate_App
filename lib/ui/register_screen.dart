@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/ui/signIn_screen.dart';
 
+import '../bloc/signIn/registerIn_bloc.dart';
 import '../bloc/signIn_bloc.dart';
 import '../helpers/app_common.dart';
 import '../routes/routes.dart';
@@ -14,8 +14,7 @@ class RegisterScreen extends BasePage {
 }
 
 class _RegisterScreenState extends BaseState<RegisterScreen> {
-  SignInBloc bloc = SignInBloc();
-  bool promoCodeEnable = false;
+  RegisterInBloc bloc = RegisterInBloc();
   @override
   void initState() {
     bloc.createController();
@@ -29,7 +28,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: BlocBuilder<SignInBloc, SignInStatus>(
+      body: BlocBuilder<RegisterInBloc, RegisterInStatus>(
           bloc: bloc,
           builder: (context, state) {
             return Container(
@@ -62,6 +61,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                                 style: PoppinsTextStyle.medium().size14()),
                             vSpace(height * 0.01),
                             TextFormField(
+                              controller: bloc.userNameController,
                               keyboardType: TextInputType.text,
                               decoration: InputDecoration(
                                 hintText: 'Full Name',
@@ -79,6 +79,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                             ),
                             vSpace(height * 0.01),
                             TextFormField(
+                              controller: bloc.emailController,
                               keyboardType: TextInputType.emailAddress,
                               decoration: InputDecoration(
                                 hintText: 'Email ID(Username)',
@@ -96,6 +97,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                             ),
                             vSpace(height * 0.01),
                             TextFormField(
+                              controller: bloc.passwordController,
                               keyboardType: TextInputType.text,
                               obscureText: true,
                               decoration: InputDecoration(
@@ -114,6 +116,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                             ),
                             vSpace(height * 0.01),
                             TextFormField(
+                              controller: bloc.mobileNumberController,
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
                                 hintText: 'Mobile',
@@ -132,8 +135,9 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                               style: PoppinsTextStyle.medium().size14(),
                             ),
                             vSpace(height * 0.01),
-                            promoCodeEnable
+                            bloc.promoCodeEnable
                                 ? TextFormField(
+                                    controller: bloc.promoCodeController,
                                     decoration: InputDecoration(
                                       hintText: 'Promo Code',
                                       hintStyle:
@@ -151,9 +155,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                                   )
                                 : InkWell(
                                     onTap: () {
-                                      setState(() {
-                                        promoCodeEnable = true;
-                                      });
+                                      bloc.enablePromoCode();
                                     },
                                     child: Text(
                                         "Tap to Enter Promo Code(optional)",
@@ -222,31 +224,6 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                                   style: PoppinsTextStyle.regular(
                                       color: Colors.red.shade700)),
                             ),
-
-                            /*     TextFormField(
-                              controller: bloc.emailController,
-                              keyboardType: TextInputType.emailAddress,
-                              decoration: InputDecoration(
-                                fillColor: Colors.transparent,
-                                filled: true,
-                                hintText: 'Full Name',
-                                hintStyle: PoppinsTextStyle.semiBold().size14(),
-                                   contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16.0, vertical: 14.0),
-                                        border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12.0),
-                                  borderSide: const BorderSide(
-                                      color: Colors.transparent),
-                                ),
-                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12.0),
-                                  borderSide: const BorderSide(
-                                      color: Colors.transparent),
-                                ),
-
-                              ),
-                              style: PoppinsTextStyle.semiBold().size14(),
-                            ),*/
                           ],
                         ),
                       ),

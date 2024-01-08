@@ -15,6 +15,7 @@ class _WebViewState extends State<WebViewScreen> {
   WebViewController webViewController = WebViewController();
   @override
   void initState() {
+    webViewController.enableZoom(false);
     print(widget.webUrl.toString());
     super.initState();
   }

@@ -4,6 +4,7 @@ import 'package:robomate/bloc/signIn_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 class SignInScreen extends BasePage {
   const SignInScreen({Key? key}) : super(key: key);
@@ -14,11 +15,54 @@ class SignInScreen extends BasePage {
 
 class _SignInScreenState extends BaseState<SignInScreen> {
   SignInBloc bloc = SignInBloc();
+  WebViewController webViewController = WebViewController();
+
   @override
   void initState() {
     super.initState();
     bloc.createController();
-    getAndSaveConfiguration();
+
+    webViewController.enableZoom(false);
+    if (pref.deviceCode == null) {
+      Future.delayed(Duration(seconds: 2), () {
+        showTermAndConditionDialog();
+      });
+    }
+  }
+
+  showTermAndConditionDialog() async {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          content: Padding(
+              padding: EdgeInsets.all(2),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: MediaQuery.sizeOf(context).height * 0.40,
+                    child: WebViewWidget(
+                      controller: webViewController
+                        ..loadRequest(Uri.parse(
+                            "https://roboestore.com/r_policypolicy.html")),
+                    ),
+                  ),
+                  vSpace(MediaQuery.sizeOf(context).height * 0.02),
+                  TextButton(
+                      onPressed: () async {
+                        await registerDevice();
+                        await getAndSaveConfiguration();
+                        Navigator.pop(context);
+                      },
+                      child: Text("I Agree, Conditions",
+                          style: PoppinsTextStyle.semiBold().size14())),
+                ],
+              )),
+        );
+      },
+    );
   }
 
   @override
@@ -26,10 +70,12 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     var height = MediaQuery.sizeOf(context).height;
     var width = MediaQuery.sizeOf(context).width;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: SingleChildScrollView(
         child: BlocBuilder<SignInBloc, SignInStatus>(
             bloc: bloc,
             builder: (context, state) {
+              // showTermAndConditionDialog();
               return Column(
                 mainAxisSize: MainAxisSize.max,
                 children: [
@@ -56,10 +102,6 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                         vSpace(height * 0.05),
                         Text(
                           "User Login",
-                          /*   style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18),*/
                           style: PoppinsTextStyle.semiBold(color: Colors.white)
                               .size18(),
                         ),
@@ -179,8 +221,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(5)),
                             value: bloc.isTermAndCondition,
-                            onChanged: (bool? newValue) {
-                              bloc.changeTermsAndCondition(newValue!);
+                            onChanged: (bool? newValue) async {
+                              await bloc.changeTermsAndCondition(newValue!);
                               if (newValue == true) {
                                 Navigator.of(context).pushNamed(
                                     Routes.webViewScreen,
@@ -193,11 +235,13 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                             }),
                         vSpace(height * 0.025),
                         MaterialButton(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               vertical: 10, horizontal: 50),
-                          onPressed: state == SignInStatus.invalid
-                              ? null
-                              : handleContinue,
+                          onPressed: bloc.isTermAndCondition &&
+                                  bloc.emailController.text.isNotEmpty &&
+                                  bloc.passwordController.text.isNotEmpty
+                              ? handleContinue
+                              : null,
                           disabledColor: Colors.orange.shade200,
                           color: Colors.orange,
                           textColor: Colors.white,
@@ -269,18 +313,13 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   }
 
   Future<void> handleContinue() async {
-    if (pref.deviceCode == null) {
-      await registerDevice();
-    } else {
-      await signInRequest();
-    }
+    await signInRequest();
   }
 
   Future<void> registerDevice() async {
     showLoader(context);
     await bloc.requestDeviceRegistration().then((value) async {
       hideLoader(context);
-      await signInRequest();
     }, onError: (error) {
       hideLoader(context);
     });

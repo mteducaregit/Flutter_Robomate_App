@@ -1,33 +1,43 @@
-import 'dart:convert';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper.dart';
 import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/models/user_model.dart';
-import 'package:robomate/network/interceptor.dart';
-import 'package:robomate/storage/db_manager.dart';
-
-import '../helpers/app_common.dart';
-import '../models/app_config_model.dart';
-import '../storage/app_shared_pref.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../helpers/app_common.dart';
+import '../../models/app_config_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
-
-import '../utils/session_manager.dart';
+import '../../utils/session_manager.dart';
+import '../base_bloc.dart';
 
 enum SignInStatus {
   invalid,
   valid,
 }
 
-class BaseCubit<T> extends Cubit<T> {
-  BaseCubit({required T initialValue}) : super(initialValue);
-  AppSharedPref pref = AppSharedPref.instance;
+// State
+class SignInState {
+  SignInStatus status;
 
-  void commit(T state) => super.emit(state);
+  SignInState({
+    this.status = SignInStatus.invalid,
+  });
+
+  SignInState copyWith({
+    SignInStatus? status,
+  }) {
+    return SignInState(
+      status: status ?? this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return '''SignInState { status: $status }''';
+  }
 }
 
-class SignInBloc extends BaseCubit<SignInStatus> {
-  SignInBloc() : super(initialValue: SignInStatus.invalid);
+//Bloc
+class SignInBloc extends BaseCubit<SignInState> {
+  SignInBloc() : super(initialValue: SignInState());
 
   final AuthRepository _authRepository = AuthRepository();
   late TextEditingController emailController;
@@ -46,7 +56,9 @@ class SignInBloc extends BaseCubit<SignInStatus> {
   bool _isTermAndCondition = false;
 
   validator() {
-    commit(_isSigInInFormValid ? SignInStatus.valid : SignInStatus.invalid);
+    commit(state.copyWith(
+        status:
+            _isSigInInFormValid ? SignInStatus.valid : SignInStatus.invalid));
   }
 
   createController() {
@@ -172,8 +184,10 @@ class SignInBloc extends BaseCubit<SignInStatus> {
   }
 
   changeTermsAndCondition(bool value) async {
-    _isTermAndCondition = await value;
-    commit(_isTermAndCondition ? SignInStatus.valid : SignInStatus.invalid);
-    debugPrint("isTermsAndCondition:  ${_isTermAndCondition}");
+    _isTermAndCondition = value;
+    commit(state.copyWith(
+        status:
+            _isTermAndCondition ? SignInStatus.valid : SignInStatus.invalid));
+    AppLogger.log("isTermsAndCondition:  ${_isTermAndCondition}");
   }
 }

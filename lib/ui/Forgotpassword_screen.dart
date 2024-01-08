@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../bloc/signIn/fgPasswordIn_bloc.dart';
-import '../bloc/signIn_bloc.dart';
 import '../helpers/app_common.dart';
 
 class ForgotPasswordScreen extends BasePage {

@@ -2,7 +2,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/signIn/registerIn_bloc.dart';
-import '../bloc/signIn_bloc.dart';
 import '../helpers/app_common.dart';
 import '../routes/routes.dart';
 

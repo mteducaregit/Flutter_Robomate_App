@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:robomate/bloc/signIn_bloc.dart';
+import 'package:robomate/bloc/signIn/signIn_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:robomate/bloc/signIn/signIn_bloc.dart';
+
 
 class SignInScreen extends BasePage {
   const SignInScreen({Key? key}) : super(key: key);
@@ -72,7 +73,9 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SingleChildScrollView(
+
         child: BlocBuilder<SignInBloc, SignInStatus>(
+
             bloc: bloc,
             builder: (context, state) {
               // showTermAndConditionDialog();
@@ -87,6 +90,49 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                         image: AssetImage(
                             "assets/images/LoginScreen_background.png"),
                         fit: BoxFit.cover,
+        child: Padding(
+          padding: const EdgeInsets.all(15.0),
+          child: BlocBuilder<SignInBloc, SignInState>(
+              bloc: bloc,
+              builder: (context, state) {
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      height: 15.h,
+                    ),
+                    vSpace(40),
+                    const Text(
+                      "User Login",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    vSpace(20),
+                    TextFormField(
+                      controller: bloc.emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: InputDecoration(
+                        fillColor: Colors.white,
+                        filled: true,
+                        hintText: 'Enter email',
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 14.0),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.0),
+                          borderSide:
+                              const BorderSide(color: Colors.transparent),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.0),
+                          borderSide:
+                              const BorderSide(color: Colors.transparent),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.0),
+                          borderSide:
+                              const BorderSide(color: Colors.transparent),
+                        ),
+>>>>>>> main
                       ),
                     ),
                     child: Column(
@@ -304,10 +350,23 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                         ),
                       ],
                     ),
+<<<<<<< HEAD
                   )
                 ],
               );
             }),
+=======
+                    vSpace(20),
+                    RoundRaisedButton(
+                      onPressed:
+                          state.status == SignInStatus.invalid ? null : handleContinue,
+                      child: const Text("Login"),
+                    )
+                  ],
+                );
+              }),
+        ),
+>>>>>>> main
       ),
     );
   }

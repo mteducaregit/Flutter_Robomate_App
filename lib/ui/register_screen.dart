@@ -31,8 +31,6 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
           bloc: bloc,
           builder: (context, state) {
             return Container(
-                height: 100.h,
-                width: 100.w,
                 padding: const EdgeInsets.only(
                     top: 30, left: 25, right: 25, bottom: 20),
                 decoration: const BoxDecoration(
@@ -42,13 +40,16 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                   ),
                 ),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
+                    vSpace(5.h),
                     SizedBox(
-                      height: 5.h,
+                      height: 10.h,
                       child: Image.asset("assets/icons/ic_logo.webp"),
                     ),
+                    vSpace(3.h),
                     buildCardWidget(),
+                    const Spacer(),
                     buildVersionNumber()
                   ],
                 ));
@@ -75,7 +76,6 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
       ),
       Text("Version ${AppHelper.instance.getVersionNumber()}",
           style: const PoppinsTextStyle.regular().size14()),
-      vSpace(10),
     ]);
   }
 
@@ -113,7 +113,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
             RegisterTextField(
               controller: bloc.mobileNumberController,
               keyboardType: TextInputType.number,
-              hintText: 'Mobile',
+              hintText: 'Mobile number',
               isPrefix: true,
             ),
             vSpace(1.h),

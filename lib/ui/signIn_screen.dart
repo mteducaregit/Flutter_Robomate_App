@@ -166,7 +166,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       ),
       Text("Version ${AppHelper.instance.getVersionNumber()}",
           style: const PoppinsTextStyle.regular().size14()),
-      vSpace(10),
+      vSpace(20),
     ];
   }
 

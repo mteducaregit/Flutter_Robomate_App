@@ -84,7 +84,7 @@ class RegisterTextField extends StatelessWidget {
         focusedBorder: UnderlineInputBorder(
           borderSide: BorderSide(color: Colors.yellow.shade900),
         ),
-        prefixIcon: isPrefix! ? const Text('+91') : null,
+        prefixIcon: isPrefix! ? const Text('+91  ') : null,
         prefixIconConstraints: isPrefix! ? const BoxConstraints() : null,
       ),
       style: const PoppinsTextStyle.medium().size14(),

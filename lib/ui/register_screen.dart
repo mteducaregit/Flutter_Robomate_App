@@ -15,7 +15,8 @@ class RegisterScreen extends BasePage {
 }
 
 class _RegisterScreenState extends BaseState<RegisterScreen> {
-  RegisterInBloc bloc = RegisterInBloc();
+  RegisterBloc bloc = RegisterBloc();
+
   @override
   void initState() {
     bloc.createController();
@@ -26,7 +27,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: BlocBuilder<RegisterInBloc, RegisterInState>(
+      body: BlocBuilder<RegisterBloc, RegisterState>(
           bloc: bloc,
           builder: (context, state) {
             return Container(
@@ -90,91 +91,37 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
             Text("You are one step away to access Robomate+",
                 style: const PoppinsTextStyle.medium().size14()),
             vSpace(1.h),
-            RegisterInTextField(
+            RegisterTextField(
               controller: bloc.userNameController,
               keyboardType: TextInputType.text,
               hintText: 'Full Name',
             ),
             vSpace(1.h),
-            RegisterInTextField(
+            RegisterTextField(
               controller: bloc.emailController,
               keyboardType: TextInputType.emailAddress,
               hintText: 'Email ID(Username)',
             ),
             vSpace(1.h),
-            RegisterInTextField(
+            RegisterTextField(
               controller: bloc.passwordController,
               keyboardType: TextInputType.text,
               obscureText: true,
               hintText: 'Password',
             ),
             vSpace(1.h),
-            RegisterInTextField(
+            RegisterTextField(
               controller: bloc.mobileNumberController,
               keyboardType: TextInputType.number,
               hintText: 'Mobile',
               isPrefix: true,
             ),
             vSpace(1.h),
-            bloc.promoCodeEnable
-                ? RegisterInTextField(
-                    controller: bloc.promoCodeController,
-                    keyboardType: TextInputType.text,
-                    hintText: 'Promo Code',
-                  )
-                : InkWell(
-                    onTap: () {
-                      bloc.enablePromoCode();
-                    },
-                    child: Text("Tap to Enter Promo Code(optional)",
-                        style: PoppinsTextStyle.regular().size14())),
+            buildPromoCode(),
             vSpace(1.h),
-            OutlinedButton(
-              onPressed: () {},
-              style: OutlinedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(5.0),
-                ),
-                side: BorderSide(width: 1, color: createAccountButtonColor),
-              ),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-                child: Text(
-                  "Verify & Register",
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: createAccountButtonColor),
-                ),
-              ),
-            ),
+            buildRegisterButton(),
             vSpace(1.h),
-            /*     Text(
-                              'By clicking on \'Verify & Register\', You agree with the',
-                              textAlign: TextAlign.center,
-                            ),*/
-            RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                      text:
-                          'By clicking on \'Verify & Register\', You agree with the ',
-                      style: const PoppinsTextStyle.regular(color: Colors.black)
-                          .size14()),
-                  TextSpan(
-                    text: 'Privacy Policy Terms and Conditions.',
-                    style: const PoppinsTextStyle.regular(color: Colors.green),
-                    recognizer: TapGestureRecognizer()
-                      ..onTap = () {
-                        Navigator.of(context)
-                            .pushNamed(Routes.webViewScreen, arguments: {
-                          'url': 'https://roboestore.com/PrivacyPolicy.html',
-                          'title': 'Privacy Policy'
-                        });
-                      },
-                  ),
-                ],
-              ),
-            ),
+            buildTermsAndConditionWidget(),
             vSpace(2.h),
             InkWell(
               onTap: () {
@@ -185,6 +132,66 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget buildPromoCode() {
+    return bloc.promoCodeEnable
+        ? RegisterTextField(
+            controller: bloc.promoCodeController,
+            keyboardType: TextInputType.text,
+            hintText: 'Promo Code',
+          )
+        : InkWell(
+            onTap: () {
+              bloc.enablePromoCode();
+            },
+            child: Text("Tap to Enter Promo Code(optional)",
+                style: const PoppinsTextStyle.regular().size14()));
+  }
+
+  Widget buildRegisterButton() {
+    return OutlinedButton(
+      onPressed: () {},
+      style: OutlinedButton.styleFrom(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(5.0),
+        ),
+        side: const BorderSide(width: 1, color: createAccountButtonColor),
+      ),
+      child: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+        child: Text(
+          "Verify & Register",
+          style: TextStyle(
+              fontWeight: FontWeight.bold, color: createAccountButtonColor),
+        ),
+      ),
+    );
+  }
+
+  Widget buildTermsAndConditionWidget() {
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+              text: 'By clicking on \'Verify & Register\', You agree with the ',
+              style:
+                  const PoppinsTextStyle.regular(color: Colors.black).size14()),
+          TextSpan(
+            text: 'Privacy Policy Terms and Conditions.',
+            style: const PoppinsTextStyle.regular(color: Colors.green),
+            recognizer: TapGestureRecognizer()
+              ..onTap = () {
+                Navigator.of(context).pushNamed(Routes.webViewScreen,
+                    arguments: {
+                      'url': 'https://roboestore.com/PrivacyPolicy.html',
+                      'title': 'Privacy Policy'
+                    });
+              },
+          ),
+        ],
       ),
     );
   }

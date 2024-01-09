@@ -53,14 +53,14 @@ class SignInTextField extends StatelessWidget {
   }
 }
 
-class RegisterInTextField extends StatelessWidget {
+class RegisterTextField extends StatelessWidget {
   final TextEditingController controller;
   final bool obscureText;
   final String? hintText;
   final TextInputType keyboardType;
   final bool? isPrefix;
 
-  const RegisterInTextField({
+  const RegisterTextField({
     super.key,
     required this.controller,
     required this.keyboardType,
@@ -85,7 +85,7 @@ class RegisterInTextField extends StatelessWidget {
           borderSide: BorderSide(color: Colors.yellow.shade900),
         ),
         prefixIcon: isPrefix! ? const Text('+91') : null,
-        prefixIconConstraints: isPrefix! ? BoxConstraints() : null,
+        prefixIconConstraints: isPrefix! ? const BoxConstraints() : null,
       ),
       style: const PoppinsTextStyle.medium().size14(),
     );

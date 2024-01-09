@@ -52,6 +52,7 @@ class SignInBloc extends BaseCubit<SignInState> {
   bool get _usernameValid => emailController.text.isNotEmpty;
 
   bool get _passwordValid => passwordController.text.isNotEmpty;
+
   bool get isTermAndCondition => _isTermAndCondition;
   bool _isTermAndCondition = false;
 
@@ -182,11 +183,12 @@ class SignInBloc extends BaseCubit<SignInState> {
     //   await DBHelper.saveUserBatchDetails(data["upd"]);
     // }
   }
+
   changeTermsAndCondition(bool value) {
     _isTermAndCondition = value;
     commit(state.copyWith(
         status:
             _isTermAndCondition ? SignInStatus.valid : SignInStatus.invalid));
-    AppLogger.log("isTermsAndCondition:  ${_isTermAndCondition}");
+    AppLogger.log("isTermsAndCondition:  $_isTermAndCondition");
   }
 }

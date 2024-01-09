@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../bloc/signIn/password_bloc.dart';
-import '../bloc/signIn/registerIn_bloc.dart';
 import '../helpers/app_common.dart';
 
 class ForgotPasswordScreen extends BasePage {
@@ -24,7 +23,7 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
         resizeToAvoidBottomInset: false,
-        body: BlocBuilder<PasswordBloc, PasswordInState>(
+        body: BlocBuilder<PasswordBloc, PasswordState>(
             bloc: bloc,
             builder: (context, state) {
               return Stack(
@@ -45,7 +44,7 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
     return Container(
       height: 50.h,
       color: redDarkColor,
-      padding: EdgeInsets.all(20),
+      padding: const EdgeInsets.all(20),
       child: Column(children: [
         vSpace(2.h),
         SizedBox(
@@ -80,7 +79,7 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
                     fillColor: Colors.white,
                     filled: true,
                     hintText: 'Enter Your Username/Email ID',
-                    hintStyle: PoppinsTextStyle.semiBold().size14(),
+                    hintStyle: const PoppinsTextStyle.semiBold().size14(),
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16.0, vertical: 14.0),
                     border: OutlineInputBorder(
@@ -113,7 +112,7 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
     );
   }
 
-  Widget buildLoginButton(PasswordInState state) {
+  Widget buildLoginButton(PasswordState state) {
     return Positioned(
       child: Center(
         child: MaterialButton(
@@ -122,7 +121,7 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
           ),
           padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 50),
           onPressed:
-              state.status == RegisterInStatus.valid ? handleContinue : null,
+              state.status == PasswordStatus.valid ? handleContinue : null,
           disabledColor: loginButtonDisableColor,
           color: loginButtonColor,
           textColor: Colors.white,

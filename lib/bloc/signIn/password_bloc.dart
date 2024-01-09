@@ -6,35 +6,35 @@ import '../../repository/auth_repo.dart';
 import '../../storage/app_shared_pref.dart';
 import '../base_bloc.dart';
 
-enum PasswordInStatus {
+enum PasswordStatus {
   invalid,
   valid,
 }
 
 // State
-class PasswordInState {
-  PasswordInStatus status;
+class PasswordState {
+  PasswordStatus status;
 
-  PasswordInState({
-    this.status = PasswordInStatus.invalid,
+  PasswordState({
+    this.status = PasswordStatus.invalid,
   });
 
-  PasswordInState copyWith({
-    PasswordInStatus? status,
+  PasswordState copyWith({
+    PasswordStatus? status,
   }) {
-    return PasswordInState(
+    return PasswordState(
       status: status ?? this.status,
     );
   }
 
   @override
   String toString() {
-    return '''PasswordInState { status: $status }''';
+    return '''PasswordState { status: $status }''';
   }
 }
 
-class PasswordBloc extends BaseCubit<PasswordInState> {
-  PasswordBloc() : super(initialValue: PasswordInState());
+class PasswordBloc extends BaseCubit<PasswordState> {
+  PasswordBloc() : super(initialValue: PasswordState());
 
   final AuthRepository _authRepository = AuthRepository();
 
@@ -47,8 +47,8 @@ class PasswordBloc extends BaseCubit<PasswordInState> {
   validator() {
     commit(state.copyWith(
         status: _userEmailValid
-            ? PasswordInStatus.valid
-            : PasswordInStatus.invalid));
+            ? PasswordStatus.valid
+            : PasswordStatus.invalid));
   }
 
   createController() {

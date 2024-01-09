@@ -35,29 +35,29 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               children: [
                 Column(
                   children: [
-                    buildTopWidget(),
+                    buildTopWidget(state),
                     buildBottomWidget(),
                   ],
                 ),
-                buildLoginButton(),
+                buildLoginButton(state),
               ],
             );
           }),
     );
   }
 
-  Widget buildTopWidget() {
+  Widget buildTopWidget(SignInState state) {
     return Container(
       height: 50.h,
       padding: const EdgeInsets.all(15),
-      color: Colors.blue,
+      color: logInTopColor,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           vSpace(5.h),
           SizedBox(
             height: 7.h,
-            child: Image.asset("assets/images/ic_logo.webp"),
+            child: Image.asset("assets/icons/ic_logo.webp"),
           ),
           vSpace(3.h),
           Text(
@@ -79,6 +79,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           SignInTextField(
             controller: bloc.passwordController,
             keyboardType: TextInputType.text,
+            obscureText: true,
             labelText: 'Enter Your  password',
             prefixIcon: SvgPicture.asset(
               "assets/icons/ic_password_prefix.svg",
@@ -123,16 +124,20 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             ),
           ),
           vSpace(5.h),
-          MaterialButton(
+          ElevatedButton(
             onPressed: () {
               Navigator.of(context).pushNamed(Routes.registerScreen);
             },
-            color: const Color(0xFFEF1F57),
-            textColor: Colors.white,
-            child: Text(
-              "I'm new here, create my account",
-              style:
+            child: const Text("I'm new here, create my account"),
+            style: ElevatedButton.styleFrom(
+              textStyle:
                   const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
+              backgroundColor: createAccountButtonColor, // Background color
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8.0),
+              ),
             ),
           ),
           const Spacer(),
@@ -165,22 +170,26 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     ];
   }
 
-  Widget buildLoginButton() {
+  Widget buildLoginButton(SignInState state) {
     return Positioned(
       child: Center(
         child: ElevatedButton(
-          onPressed: () {
-            handleLogin();
-          },
+          onPressed: bloc.emailController.text.isNotEmpty &&
+                  bloc.passwordController.text.isNotEmpty &&
+                  state.status == SignInStatus.valid
+              ? handleLogin
+              : null,
+          child: const Text("Login"),
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.orange, // Background color
-            foregroundColor: Colors.white, // Text color
-            padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 12),
+            backgroundColor: loginButtonColor, // Background color
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: loginButtonDisableColor,
+            disabledForegroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 12),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.0),
             ),
           ),
-          child: const Text("Login"),
         ),
       ),
     );

@@ -4,21 +4,37 @@ import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../repository/auth_repo.dart';
 import '../../storage/app_shared_pref.dart';
+import '../base_bloc.dart';
 
-enum FGPasswordInStatus {
+enum PasswordInStatus {
   invalid,
   valid,
 }
 
-class BaseCubit<T> extends Cubit<T> {
-  BaseCubit({required T initialValue}) : super(initialValue);
-  AppSharedPref pref = AppSharedPref.instance;
+// State
+class PasswordInState {
+  PasswordInStatus status;
 
-  void commit(T state) => super.emit(state);
+  PasswordInState({
+    this.status = PasswordInStatus.invalid,
+  });
+
+  PasswordInState copyWith({
+    PasswordInStatus? status,
+  }) {
+    return PasswordInState(
+      status: status ?? this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return '''PasswordInState { status: $status }''';
+  }
 }
 
-class PasswordBloc extends BaseCubit<FGPasswordInStatus> {
-  PasswordBloc() : super(initialValue: FGPasswordInStatus.invalid);
+class PasswordBloc extends BaseCubit<PasswordInState> {
+  PasswordBloc() : super(initialValue: PasswordInState());
 
   final AuthRepository _authRepository = AuthRepository();
 
@@ -29,9 +45,10 @@ class PasswordBloc extends BaseCubit<FGPasswordInStatus> {
   bool get _userEmailValid => emailController.text.isNotEmpty;
 
   validator() {
-    commit(_userEmailValid
-        ? FGPasswordInStatus.valid
-        : FGPasswordInStatus.invalid);
+    commit(state.copyWith(
+        status: _userEmailValid
+            ? PasswordInStatus.valid
+            : PasswordInStatus.invalid));
   }
 
   createController() {

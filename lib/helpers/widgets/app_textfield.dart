@@ -23,6 +23,7 @@ class SignInTextField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
+      obscureText: obscureText,
       decoration: InputDecoration(
         fillColor: Colors.white,
         filled: true,
@@ -48,6 +49,45 @@ class SignInTextField extends StatelessWidget {
         ),
       ),
       style: const PoppinsTextStyle.semiBold().size14(),
+    );
+  }
+}
+
+class RegisterInTextField extends StatelessWidget {
+  final TextEditingController controller;
+  final bool obscureText;
+  final String? hintText;
+  final TextInputType keyboardType;
+  final bool? isPrefix;
+
+  const RegisterInTextField({
+    super.key,
+    required this.controller,
+    required this.keyboardType,
+    required this.hintText,
+    this.obscureText = false,
+    this.isPrefix = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      obscureText: obscureText,
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: const PoppinsTextStyle.medium().size14(),
+        enabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.yellow.shade700),
+        ),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.yellow.shade900),
+        ),
+        prefixIcon: isPrefix! ? const Text('+91') : null,
+        prefixIconConstraints: isPrefix! ? BoxConstraints() : null,
+      ),
+      style: const PoppinsTextStyle.medium().size14(),
     );
   }
 }

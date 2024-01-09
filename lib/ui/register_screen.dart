@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/signIn/registerIn_bloc.dart';
 import '../helpers/app_common.dart';
+import '../helpers/app_helper.dart';
+import '../helpers/widgets/app_textfield.dart';
 import '../routes/routes.dart';
 
 class RegisterScreen extends BasePage {
@@ -22,236 +24,168 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.sizeOf(context).height;
-    var width = MediaQuery.sizeOf(context).width;
-
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: BlocBuilder<RegisterInBloc, RegisterInStatus>(
+      body: BlocBuilder<RegisterInBloc, RegisterInState>(
           bloc: bloc,
           builder: (context, state) {
             return Container(
-                height: height,
-                width: width,
-                padding: EdgeInsets.all(25),
+                height: 100.h,
+                width: 100.w,
+                padding: const EdgeInsets.only(
+                    top: 30, left: 25, right: 25, bottom: 20),
                 decoration: const BoxDecoration(
                   image: DecorationImage(
                     image: AssetImage("assets/images/register_bg.webp"),
-                    fit: BoxFit.cover,
+                    fit: BoxFit.fill,
                   ),
                 ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      height: height * 0.05,
-                      child: Image.asset(
-                          "assets/images/ic_logo.webp"),
+                    SizedBox(
+                      height: 5.h,
+                      child: Image.asset("assets/icons/ic_logo.webp"),
                     ),
-                    Card(
-                      elevation: 3,
-                      color: Colors.white,
-                      child: Padding(
-                        padding: const EdgeInsets.all(15.0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text("You are one step away to access Robomate+",
-                                style: PoppinsTextStyle.medium().size14()),
-                            vSpace(height * 0.01),
-                            TextFormField(
-                              controller: bloc.userNameController,
-                              keyboardType: TextInputType.text,
-                              decoration: InputDecoration(
-                                hintText: 'Full Name',
-                                hintStyle: PoppinsTextStyle.medium().size14(),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Colors.yellow.shade700),
-                                ),
-                                focusedBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Colors.yellow.shade900),
-                                ),
-                              ),
-                              style: PoppinsTextStyle.medium().size14(),
-                            ),
-                            vSpace(height * 0.01),
-                            TextFormField(
-                              controller: bloc.emailController,
-                              keyboardType: TextInputType.emailAddress,
-                              decoration: InputDecoration(
-                                hintText: 'Email ID(Username)',
-                                hintStyle: PoppinsTextStyle.medium().size14(),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Colors.yellow.shade700),
-                                ),
-                                focusedBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Colors.yellow.shade900),
-                                ),
-                              ),
-                              style: PoppinsTextStyle.medium().size14(),
-                            ),
-                            vSpace(height * 0.01),
-                            TextFormField(
-                              controller: bloc.passwordController,
-                              keyboardType: TextInputType.text,
-                              obscureText: true,
-                              decoration: InputDecoration(
-                                hintText: 'Password',
-                                hintStyle: PoppinsTextStyle.medium().size14(),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Colors.yellow.shade700),
-                                ),
-                                focusedBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Colors.yellow.shade900),
-                                ),
-                              ),
-                              style: PoppinsTextStyle.medium().size14(),
-                            ),
-                            vSpace(height * 0.01),
-                            TextFormField(
-                              controller: bloc.mobileNumberController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                hintText: 'Mobile',
-                                hintStyle: PoppinsTextStyle.medium().size14(),
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Colors.yellow.shade700),
-                                ),
-                                focusedBorder: UnderlineInputBorder(
-                                  borderSide:
-                                      BorderSide(color: Colors.yellow.shade900),
-                                ),
-                                prefix: Text("+91",
-                                    style: PoppinsTextStyle.medium().size10()),
-                              ),
-                              style: PoppinsTextStyle.medium().size14(),
-                            ),
-                            vSpace(height * 0.01),
-                            bloc.promoCodeEnable
-                                ? TextFormField(
-                                    controller: bloc.promoCodeController,
-                                    decoration: InputDecoration(
-                                      hintText: 'Promo Code',
-                                      hintStyle:
-                                          PoppinsTextStyle.medium().size14(),
-                                      enabledBorder: UnderlineInputBorder(
-                                        borderSide: BorderSide(
-                                            color: Colors.yellow.shade700),
-                                      ),
-                                      focusedBorder: UnderlineInputBorder(
-                                        borderSide: BorderSide(
-                                            color: Colors.yellow.shade900),
-                                      ),
-                                    ),
-                                    style: PoppinsTextStyle.medium().size14(),
-                                  )
-                                : InkWell(
-                                    onTap: () {
-                                      bloc.enablePromoCode();
-                                    },
-                                    child: Text(
-                                        "Tap to Enter Promo Code(optional)",
-                                        style: PoppinsTextStyle.regular()
-                                            .size14())),
-                            vSpace(height * 0.01),
-                            OutlinedButton(
-                              onPressed: () {},
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 30, vertical: 10),
-                                child: Text(
-                                  "Verify & Register",
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.pink.shade700),
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5.0),
-                                ),
-                                side: BorderSide(
-                                    width: 1, color: Colors.pink.shade700),
-                              ),
-                            ),
-                            vSpace(height * 0.01),
-                            /*     Text(
-                              'By clicking on \'Verify & Register\', You agree with the',
-                              textAlign: TextAlign.center,
-                            ),*/
-                            RichText(
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                      text:
-                                          'By clicking on \'Verify & Register\', You agree with the ',
-                                      style: PoppinsTextStyle.regular(
-                                              color: Colors.black)
-                                          .size14()),
-                                  TextSpan(
-                                    text:
-                                        'Privacy Policy Terms and Conditions.',
-                                    style: PoppinsTextStyle.regular(
-                                        color: Colors.green),
-                                    recognizer: TapGestureRecognizer()
-                                      ..onTap = () {
-                                        Navigator.of(context).pushNamed(
-                                            Routes.webViewScreen,
-                                            arguments: {
-                                              'url':
-                                                  'https://roboestore.com/PrivacyPolicy.html',
-                                              'title': 'Privacy Policy'
-                                            });
-                                      },
-                                  ),
-                                ],
-                              ),
-                            ),
-                            vSpace(height * 0.02),
-                            InkWell(
-                              onTap: () {
-                                Navigator.pop(context);
-                              },
-                              child: Text("Already registed? Login .",
-                                  style: PoppinsTextStyle.regular(
-                                      color: Colors.red.shade700)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Column(
-                      children: [
-                        RichText(
-                          text: TextSpan(
-                            style: DefaultTextStyle.of(context).style,
-                            children: [
-                              TextSpan(
-                                text: 'Powerd By ',
-                                style: PoppinsTextStyle.regular().size14(),
-                              ),
-                              TextSpan(
-                                text: ' MT Educare',
-                                style: PoppinsTextStyle.semiBold().size14(),
-                              ),
-                            ],
-                          ),
-                        ),
-                        vSpace(10),
-                        Text("Version 1.0.0",
-                            style: PoppinsTextStyle.regular().size14())
-                      ],
-                    )
+                    buildCardWidget(),
+                    buildVersionNumber()
                   ],
                 ));
           }),
+    );
+  }
+
+  Column buildVersionNumber() {
+    return Column(children: [
+      RichText(
+        text: TextSpan(
+          style: DefaultTextStyle.of(context).style,
+          children: [
+            TextSpan(
+              text: 'Powered By ',
+              style: const PoppinsTextStyle.regular().size14(),
+            ),
+            TextSpan(
+              text: 'MT Educare',
+              style: const PoppinsTextStyle.semiBold().size14(),
+            ),
+          ],
+        ),
+      ),
+      Text("Version ${AppHelper.instance.getVersionNumber()}",
+          style: const PoppinsTextStyle.regular().size14()),
+      vSpace(10),
+    ]);
+  }
+
+  Widget buildCardWidget() {
+    return Card(
+      elevation: 3,
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(15.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text("You are one step away to access Robomate+",
+                style: const PoppinsTextStyle.medium().size14()),
+            vSpace(1.h),
+            RegisterInTextField(
+              controller: bloc.userNameController,
+              keyboardType: TextInputType.text,
+              hintText: 'Full Name',
+            ),
+            vSpace(1.h),
+            RegisterInTextField(
+              controller: bloc.emailController,
+              keyboardType: TextInputType.emailAddress,
+              hintText: 'Email ID(Username)',
+            ),
+            vSpace(1.h),
+            RegisterInTextField(
+              controller: bloc.passwordController,
+              keyboardType: TextInputType.text,
+              obscureText: true,
+              hintText: 'Password',
+            ),
+            vSpace(1.h),
+            RegisterInTextField(
+              controller: bloc.mobileNumberController,
+              keyboardType: TextInputType.number,
+              hintText: 'Mobile',
+              isPrefix: true,
+            ),
+            vSpace(1.h),
+            bloc.promoCodeEnable
+                ? RegisterInTextField(
+                    controller: bloc.promoCodeController,
+                    keyboardType: TextInputType.text,
+                    hintText: 'Promo Code',
+                  )
+                : InkWell(
+                    onTap: () {
+                      bloc.enablePromoCode();
+                    },
+                    child: Text("Tap to Enter Promo Code(optional)",
+                        style: PoppinsTextStyle.regular().size14())),
+            vSpace(1.h),
+            OutlinedButton(
+              onPressed: () {},
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5.0),
+                ),
+                side: BorderSide(width: 1, color: createAccountButtonColor),
+              ),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+                child: Text(
+                  "Verify & Register",
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: createAccountButtonColor),
+                ),
+              ),
+            ),
+            vSpace(1.h),
+            /*     Text(
+                              'By clicking on \'Verify & Register\', You agree with the',
+                              textAlign: TextAlign.center,
+                            ),*/
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                      text:
+                          'By clicking on \'Verify & Register\', You agree with the ',
+                      style: const PoppinsTextStyle.regular(color: Colors.black)
+                          .size14()),
+                  TextSpan(
+                    text: 'Privacy Policy Terms and Conditions.',
+                    style: const PoppinsTextStyle.regular(color: Colors.green),
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () {
+                        Navigator.of(context)
+                            .pushNamed(Routes.webViewScreen, arguments: {
+                          'url': 'https://roboestore.com/PrivacyPolicy.html',
+                          'title': 'Privacy Policy'
+                        });
+                      },
+                  ),
+                ],
+              ),
+            ),
+            vSpace(2.h),
+            InkWell(
+              onTap: () {
+                Navigator.pop(context);
+              },
+              child: Text("Already registed? Login .",
+                  style: PoppinsTextStyle.regular(color: Colors.red.shade700)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

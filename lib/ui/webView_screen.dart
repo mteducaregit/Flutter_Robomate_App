@@ -30,7 +30,7 @@ class _WebViewState extends State<WebViewScreen> {
           elevation: 0,
           backgroundColor: Colors.red,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
             onPressed: () => Navigator.of(context).pop(),
           ),
           title: Text(
@@ -40,7 +40,8 @@ class _WebViewState extends State<WebViewScreen> {
               fontStyle: PoppinsTextStyle.semiBold().fontStyle,
               fontSize: PoppinsTextStyle().fontSize,
             ),*/
-            style: const PoppinsTextStyle.semiBold().size14(),
+            style:
+                const PoppinsTextStyle.semiBold(color: Colors.white).size16(),
           ),
         ),
         body: WebViewWidget(

@@ -35,6 +35,13 @@ const Color primaryColor = Color(0xff3F70E0);
 const Color primaryColorDark = Color(0xff3E46E0);
 const Color primaryColorLight = Color(0xff1E9EFF);
 const Color cardBackgroundColor = Color(0xff272643);
+const Color redDarkColor = Color(0xffcc3644);
+
+const Color loginButtonColor = Colors.orange;
+Color loginButtonDisableColor = Colors.orange.shade200;
+const Color createAccountButtonColor = Color(0xFFEF1F57);
+
+const Color logInTopColor = Color(0xff2596be);
 
 class PoppinsTextStyle extends TextStyle {
   static const String family = "Poppins";
@@ -127,6 +134,10 @@ extension TextStyleExt on TextStyle {
   TextStyle size16() => copyWith(fontSize: 16.sp);
 
   TextStyle size18() => copyWith(fontSize: 18.sp);
+
+  TextStyle size20() => copyWith(fontSize: 20.sp);
+
+  TextStyle size22() => copyWith(fontSize: 22.sp);
 
   TextStyle size24() => copyWith(fontSize: 24.sp);
 

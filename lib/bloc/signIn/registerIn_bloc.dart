@@ -3,21 +3,37 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../repository/auth_repo.dart';
 import '../../storage/app_shared_pref.dart';
+import '../base_bloc.dart';
 
 enum RegisterInStatus {
   invalid,
   valid,
 }
 
-class BaseCubit<T> extends Cubit<T> {
-  BaseCubit({required T initialValue}) : super(initialValue);
-  AppSharedPref pref = AppSharedPref.instance;
+// State
+class RegisterInState {
+  RegisterInStatus status;
 
-  void commit(T state) => super.emit(state);
+  RegisterInState({
+    this.status = RegisterInStatus.invalid,
+  });
+
+  RegisterInState copyWith({
+    RegisterInStatus? status,
+  }) {
+    return RegisterInState(
+      status: status ?? this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return '''RegisterInState { status: $status }''';
+  }
 }
 
-class RegisterInBloc extends BaseCubit<RegisterInStatus> {
-  RegisterInBloc() : super(initialValue: RegisterInStatus.invalid);
+class RegisterInBloc extends BaseCubit<RegisterInState> {
+  RegisterInBloc() : super(initialValue: RegisterInState());
 
   final AuthRepository _authRepository = AuthRepository();
 
@@ -48,9 +64,10 @@ class RegisterInBloc extends BaseCubit<RegisterInStatus> {
   bool _promoCodeEnable = false;
 
   validator() {
-    commit(_isRegisterFormValid
-        ? RegisterInStatus.valid
-        : RegisterInStatus.invalid);
+    commit(state.copyWith(
+        status: _isRegisterFormValid
+            ? RegisterInStatus.valid
+            : RegisterInStatus.invalid));
   }
 
   createController() {
@@ -76,6 +93,9 @@ class RegisterInBloc extends BaseCubit<RegisterInStatus> {
 
   enablePromoCode() async {
     _promoCodeEnable = await true;
-    emit(promoCodeEnable ? RegisterInStatus.valid : RegisterInStatus.invalid);
+    commit(state.copyWith(
+        status: promoCodeEnable
+            ? RegisterInStatus.valid
+            : RegisterInStatus.invalid));
   }
 }

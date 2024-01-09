@@ -182,8 +182,7 @@ class SignInBloc extends BaseCubit<SignInState> {
     //   await DBHelper.saveUserBatchDetails(data["upd"]);
     // }
   }
-
-  changeTermsAndCondition(bool value) async {
+  changeTermsAndCondition(bool value) {
     _isTermAndCondition = value;
     commit(state.copyWith(
         status:

@@ -179,17 +179,17 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                   state.status == SignInStatus.valid
               ? handleLogin
               : null,
-          child: const Text("Login"),
           style: ElevatedButton.styleFrom(
             backgroundColor: loginButtonColor, // Background color
             foregroundColor: Colors.white,
             disabledBackgroundColor: loginButtonDisableColor,
             disabledForegroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 15),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.0),
             ),
           ),
+          child: const Text("Login"),
         ),
       ),
     );

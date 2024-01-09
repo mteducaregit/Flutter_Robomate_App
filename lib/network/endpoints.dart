@@ -23,4 +23,5 @@ class Endpoints {
   static const String userAuthenticationByDeviceId =
       "device/authenticate?DeviceID=";
   static const String forgotPassword = "user/forgotPassword?emailId=";
+  static const String generateOTP = "user/generateOTP?MobileNumber=";
 }

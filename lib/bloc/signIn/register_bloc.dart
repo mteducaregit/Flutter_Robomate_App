@@ -94,8 +94,7 @@ class RegisterBloc extends BaseCubit<RegisterState> {
   enablePromoCode() {
     _promoCodeEnable = true;
     commit(state.copyWith(
-        status: promoCodeEnable
-            ? RegisterStatus.valid
-            : RegisterStatus.invalid));
+        status:
+            promoCodeEnable ? RegisterStatus.valid : RegisterStatus.invalid));
   }
 }

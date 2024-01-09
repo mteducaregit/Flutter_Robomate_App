@@ -68,18 +68,6 @@ class AuthRepository extends BaseRepository {
     }
   }
 
-  Future<Response> forgotPassword(
-      {required String? emailId, String? mobileNo}) async {
-    var url = "${Endpoints.forgotPassword}$emailId&mobileNo=$mobileNo";
-    try {
-      return await dio.post(url);
-    } on DioException catch (error) {
-      throw AppExceptions.fromDioError(error).errorMessage();
-    } catch (e) {
-      rethrow;
-    }
-  }
-
   Future<Response> getUserDetail() async {
     try {
       return await dio.get(Endpoints.getUserDetails);
@@ -105,6 +93,19 @@ class AuthRepository extends BaseRepository {
     try {
       return await dio.get(Endpoints.getUserProductDetails +
           (SessionManager.instance.userModel.userCode ?? ""));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> generateOTP(String? mobileNumber) async {
+    var url = "${Endpoints.generateOTP}$mobileNumber";
+    try {
+      return await dio.post(
+        url,
+      );
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

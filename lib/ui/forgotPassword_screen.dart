@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 
 import '../bloc/signIn/password_bloc.dart';
 import '../helpers/app_common.dart';
+import '../helpers/app_message.dart';
 
 class ForgotPasswordScreen extends BasePage {
   const ForgotPasswordScreen({super.key});
@@ -120,8 +121,7 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
             borderRadius: BorderRadius.circular(10.0),
           ),
           padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 50),
-          onPressed:
-              state.status == PasswordStatus.valid ? handleContinue : null,
+          onPressed: state.status == PasswordStatus.valid ? handleReset : null,
           disabledColor: loginButtonDisableColor,
           color: loginButtonColor,
           textColor: Colors.white,
@@ -135,5 +135,22 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
     );
   }
 
-  Future<void> handleContinue() async {}
+  Future<void> handleReset() async {
+    if (pref.deviceCode != null) {
+      showLoader(context);
+      await bloc.userAuthByDeviceId(pref.deviceCode).then((value) async {
+        if (value) {
+          bloc.forgotPassword().then((value) async {
+            hideLoader(context);
+          }, onError: (error) {
+            hideLoader(context);
+            AppMessage.errorMessage(error);
+          });
+        }
+      }, onError: (error) {
+        hideLoader(context);
+        AppMessage.errorMessage(error);
+      });
+    }
+  }
 }

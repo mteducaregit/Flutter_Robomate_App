@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../repository/auth_repo.dart';
+import '../../repository/forgot_repo.dart';
 import '../../storage/app_shared_pref.dart';
 import '../base_bloc.dart';
 
@@ -36,6 +37,7 @@ class PasswordState {
 class PasswordBloc extends BaseCubit<PasswordState> {
   PasswordBloc() : super(initialValue: PasswordState());
 
+  final ForgotPasswordRepository _forgotRepository = ForgotPasswordRepository();
   final AuthRepository _authRepository = AuthRepository();
 
   late TextEditingController emailController;
@@ -46,9 +48,8 @@ class PasswordBloc extends BaseCubit<PasswordState> {
 
   validator() {
     commit(state.copyWith(
-        status: _userEmailValid
-            ? PasswordStatus.valid
-            : PasswordStatus.invalid));
+        status:
+            _userEmailValid ? PasswordStatus.valid : PasswordStatus.invalid));
   }
 
   createController() {
@@ -59,15 +60,31 @@ class PasswordBloc extends BaseCubit<PasswordState> {
     });
   }
 
+  Future requestDeviceRegistration() async {
+    try {
+      await _authRepository.requestDeviceRegistration().then((response) {
+        if (response != null) {
+          //save device code to preference
+          pref.deviceCode =
+              response.data["DeviceCode"] ?? response.data["Error"];
+        }
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<bool> userAuthByDeviceId(String? deviceCode) async {
     try {
       return await _authRepository
           .userAuthByDeviceId(deviceCode: deviceCode ?? "")
           .then((response) async {
         if (response.data.toString().contains("Success")) {
-          await forgotPassword();
+          AppLogger.log("userAuthByDeviceId response : success ");
+          return true;
+        } else {
+          return false;
         }
-        return true;
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -77,7 +94,7 @@ class PasswordBloc extends BaseCubit<PasswordState> {
 
   Future<bool> forgotPassword() async {
     try {
-      return await _authRepository
+      return await _forgotRepository
           .forgotPassword(emailId: _userEmail, mobileNo: "")
           .then((response) {
         if (response.data.toString().contains("Success")) {

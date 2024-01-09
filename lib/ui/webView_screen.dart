@@ -35,11 +35,6 @@ class _WebViewState extends State<WebViewScreen> {
           ),
           title: Text(
             arg['title'] ?? "",
-            /*   style: TextStyle(
-              color: Colors.black38,
-              fontStyle: PoppinsTextStyle.semiBold().fontStyle,
-              fontSize: PoppinsTextStyle().fontSize,
-            ),*/
             style:
                 const PoppinsTextStyle.semiBold(color: Colors.white).size16(),
           ),

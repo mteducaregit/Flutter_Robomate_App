@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../bloc/signIn/registerIn_bloc.dart';
+import '../bloc/signIn/register_bloc.dart';
 import '../helpers/app_common.dart';
 import '../helpers/app_helper.dart';
 import '../helpers/widgets/app_textfield.dart';
@@ -48,7 +48,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                       child: Image.asset("assets/icons/ic_logo.webp"),
                     ),
                     vSpace(3.h),
-                    buildCardWidget(),
+                    buildCardWidget(state),
                     const Spacer(),
                     buildVersionNumber()
                   ],
@@ -79,7 +79,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
     ]);
   }
 
-  Widget buildCardWidget() {
+  Widget buildCardWidget(RegisterState state) {
     return Card(
       elevation: 3,
       color: Colors.white,
@@ -119,7 +119,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
             vSpace(1.h),
             buildPromoCode(),
             vSpace(1.h),
-            buildRegisterButton(),
+            buildRegisterButton(state),
             vSpace(1.h),
             buildTermsAndConditionWidget(),
             vSpace(2.h),
@@ -151,9 +151,11 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                 style: const PoppinsTextStyle.regular().size14()));
   }
 
-  Widget buildRegisterButton() {
+  Widget buildRegisterButton(RegisterState state) {
     return OutlinedButton(
-      onPressed: () {},
+      onPressed: state.status == RegisterStatus.valid
+          ? handleVerifyAndRegister()
+          : null,
       style: OutlinedButton.styleFrom(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(5.0),
@@ -195,4 +197,6 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
       ),
     );
   }
+
+  handleVerifyAndRegister() async {}
 }

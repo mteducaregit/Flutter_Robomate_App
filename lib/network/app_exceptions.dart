@@ -51,6 +51,8 @@ class AppExceptions implements Exception {
         return 'Forbidden';
       case 404:
         return error['message'];
+      case 417:
+        return error['Error'];
       case 500:
         return 'Internal server error';
       case 502:

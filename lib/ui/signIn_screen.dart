@@ -4,6 +4,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import '../bloc/signIn/signIn_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
 
@@ -16,12 +17,28 @@ class SignInScreen extends BasePage {
 
 class _SignInScreenState extends BaseState<SignInScreen> {
   SignInBloc bloc = SignInBloc();
-
+  WebViewController webViewController = WebViewController();
   @override
   void initState() {
     super.initState();
     bloc.createController();
-    getAndSaveConfiguration();
+    webViewController.enableZoom(false);
+    if (pref.deviceCode == null) {
+      Future.delayed(const Duration(seconds: 2), () {
+        AppMessage.webViewDialog(
+            context: context,
+            url: "https://roboestore.com/r_policypolicy.html",
+            webViewController: webViewController,
+            buttonName: "I Agree, Conditions",
+            barrierDismissible: false,
+            onPressedCallback: () async {
+              await registerDevice();
+              await getAndSaveConfiguration();
+              Navigator.pop(context);
+            });
+      });
+    }
+    //getAndSaveConfiguration();
   }
 
   @override
@@ -128,7 +145,6 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             onPressed: () {
               Navigator.of(context).pushNamed(Routes.registerScreen);
             },
-            child: const Text("I'm new here, create my account"),
             style: ElevatedButton.styleFrom(
               textStyle:
                   const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
@@ -139,6 +155,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                 borderRadius: BorderRadius.circular(8.0),
               ),
             ),
+            child: const Text("I'm new here, create my account"),
           ),
           const Spacer(),
           ...buildVersionNumber(),
@@ -176,10 +193,10 @@ class _SignInScreenState extends BaseState<SignInScreen> {
         child: ElevatedButton(
           onPressed: bloc.emailController.text.isNotEmpty &&
                   bloc.passwordController.text.isNotEmpty &&
+                  bloc.isTermAndCondition &&
                   state.status == SignInStatus.valid
               ? handleLogin
               : null,
-          child: const Text("Login"),
           style: ElevatedButton.styleFrom(
             backgroundColor: loginButtonColor, // Background color
             foregroundColor: Colors.white,
@@ -190,24 +207,21 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               borderRadius: BorderRadius.circular(8.0),
             ),
           ),
+          child: const Text("Login"),
         ),
       ),
     );
   }
 
   Future<void> handleLogin() async {
-    if (pref.deviceCode == null) {
-      await registerDevice();
-    } else {
-      await signInRequest();
-    }
+    await signInRequest();
   }
 
   Future<void> registerDevice() async {
     showLoader(context);
     await bloc.requestDeviceRegistration().then((value) async {
       hideLoader(context);
-      await signInRequest();
+      //   await signInRequest();
     }, onError: (error) {
       hideLoader(context);
     });

@@ -14,6 +14,7 @@ class ForgotPasswordScreen extends BasePage {
 
 class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
   PasswordBloc bloc = PasswordBloc();
+
   @override
   void initState() {
     bloc.createController();
@@ -114,6 +115,29 @@ class _ForgotPasswordScreenState extends BaseState<ForgotPasswordScreen> {
   }
 
   Widget buildLoginButton(PasswordState state) {
+    return Positioned(
+      child: Center(
+        child: ElevatedButton(
+          onPressed:
+              state.status == PasswordStatus.valid ? handleContinue : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: loginButtonColor,
+            // Background color
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: loginButtonDisableColor,
+            disabledForegroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 15),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8.0),
+            ),
+          ),
+          child: const Text(
+            "Reset Password",
+          ),
+        ),
+      ),
+    );
+
     return Positioned(
       child: Center(
         child: MaterialButton(

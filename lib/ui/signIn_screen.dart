@@ -202,7 +202,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             foregroundColor: Colors.white,
             disabledBackgroundColor: loginButtonDisableColor,
             disabledForegroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 15),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.0),
             ),

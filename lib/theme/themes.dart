@@ -133,4 +133,10 @@ extension TextStyleExt on TextStyle {
   TextStyle colorWhite() => copyWith(color: Colors.white);
 
   TextStyle colorBlack() => copyWith(color: Colors.black);
+
+  TextStyle colorBlue() => copyWith(color: Colors.blueAccent);
+
+  TextStyle fw300() => copyWith(fontWeight: FontWeight.w300);
+
+  TextStyle fw500() => copyWith(fontWeight: FontWeight.w500);
 }

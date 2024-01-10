@@ -61,4 +61,44 @@ class AppMessage {
       },
     );
   }
+
+  static void showAlertDialog(
+    BuildContext context, {
+    required String title,
+    required String content,
+    String? positiveButtonText,
+    String? negativeButtonText,
+    Function? onPositivePressed,
+    Function? onNegativePressed,
+  }) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(title),
+          content: Text(content),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          actions: <Widget>[
+            if (negativeButtonText != null)
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  if (onNegativePressed != null) onNegativePressed();
+                },
+                child: Text(negativeButtonText),
+              ),
+            if (positiveButtonText != null)
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  if (onPositivePressed != null) onPositivePressed();
+                },
+                child: Text(positiveButtonText),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

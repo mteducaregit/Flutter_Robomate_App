@@ -21,6 +21,7 @@ class AuthRepository extends BaseRepository {
     } catch (e) {
       rethrow;
     }
+    return null;
   }
 
   Future<Response> getConfigurations() async {

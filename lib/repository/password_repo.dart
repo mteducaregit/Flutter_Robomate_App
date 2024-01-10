@@ -4,7 +4,7 @@ import '../network/app_exceptions.dart';
 import '../network/endpoints.dart';
 import 'base_repo.dart';
 
-class ForgotPasswordRepository extends BaseRepository {
+class PasswordRepository extends BaseRepository {
   Future<Response> forgotPassword(
       {required String? emailId, String? mobileNo}) async {
     var url = "${Endpoints.forgotPassword}$emailId&mobileNo=$mobileNo";

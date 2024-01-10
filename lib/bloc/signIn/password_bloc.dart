@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../repository/auth_repo.dart';
-import '../../repository/forgot_repo.dart';
+import '../../repository/password_repo.dart';
 import '../../storage/app_shared_pref.dart';
 import '../base_bloc.dart';
 
@@ -37,7 +37,7 @@ class PasswordState {
 class PasswordBloc extends BaseCubit<PasswordState> {
   PasswordBloc() : super(initialValue: PasswordState());
 
-  final ForgotPasswordRepository _forgotRepository = ForgotPasswordRepository();
+  final PasswordRepository _passwordRepository = PasswordRepository();
   final AuthRepository _authRepository = AuthRepository();
 
   late TextEditingController emailController;
@@ -60,20 +60,6 @@ class PasswordBloc extends BaseCubit<PasswordState> {
     });
   }
 
-  Future requestDeviceRegistration() async {
-    try {
-      await _authRepository.requestDeviceRegistration().then((response) {
-        if (response != null) {
-          //save device code to preference
-          pref.deviceCode =
-              response.data["DeviceCode"] ?? response.data["Error"];
-        }
-      });
-    } catch (e) {
-      rethrow;
-    }
-  }
-
   Future<bool> userAuthByDeviceId(String? deviceCode) async {
     try {
       return await _authRepository
@@ -94,7 +80,7 @@ class PasswordBloc extends BaseCubit<PasswordState> {
 
   Future<bool> forgotPassword() async {
     try {
-      return await _forgotRepository
+      return await _passwordRepository
           .forgotPassword(emailId: _userEmail, mobileNo: "")
           .then((response) {
         if (response.data.toString().contains("Success")) {

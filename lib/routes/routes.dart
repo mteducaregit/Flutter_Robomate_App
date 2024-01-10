@@ -1,7 +1,10 @@
-
 import 'package:flutter/material.dart';
+import 'package:robomate/ui/profile/profile_screen.dart';
+import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
+import 'package:robomate/ui/webView_screen.dart';
 import '../ui/home_screen.dart';
+import '../ui/register_screen.dart';
 import '../ui/welcome_screen.dart';
 
 class Routes {
@@ -11,13 +14,18 @@ class Routes {
   static const String welcomeScreen = "/welcomeScreen";
   static const String loginScreen = "/loginScreen";
   static const String homeScreen = '/homeScreen';
+  static const String profileScreen = '/profileScreen';
 
+  static const String webViewScreen = '/webViewScreen';
+  static const String registerScreen = '/registerScreen';
+  static const String forgotPasswordScreen = '/forgotPasswordScreen';
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) =>  const WelcomeScreen(),
     loginScreen: (BuildContext context) =>  const SignInScreen(),
     homeScreen: (BuildContext context) =>  const HomeScreen(),
+    profileScreen: (BuildContext context) =>  const ProfileScreen(),
+    webViewScreen: (BuildContext context) => const WebViewScreen(),
+    registerScreen: (BuildContext context) => const RegisterScreen(),
+    forgotPasswordScreen: (BuildContext context) => const ForgotPasswordScreen()
   };
 }
-
-
-

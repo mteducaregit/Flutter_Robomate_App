@@ -24,9 +24,6 @@ class Routes {
     loginScreen: (BuildContext context) =>  const SignInScreen(),
     homeScreen: (BuildContext context) =>  const HomeScreen(),
     profileScreen: (BuildContext context) =>  const ProfileScreen(),
-    welcomeScreen: (BuildContext context) => const WelcomeScreen(),
-    loginScreen: (BuildContext context) => const SignInScreen(),
-    homeScreen: (BuildContext context) => const HomeScreen(),
     webViewScreen: (BuildContext context) => const WebViewScreen(),
     registerScreen: (BuildContext context) => const RegisterScreen(),
     forgotPasswordScreen: (BuildContext context) => const ForgotPasswordScreen()

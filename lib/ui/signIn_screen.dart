@@ -18,6 +18,7 @@ class SignInScreen extends BasePage {
 class _SignInScreenState extends BaseState<SignInScreen> {
   SignInBloc bloc = SignInBloc();
   WebViewController webViewController = WebViewController();
+
   @override
   void initState() {
     super.initState();
@@ -51,7 +52,6 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             onPressedCallback: () async {
               await registerDevice();
               await getAndSaveConfiguration();
-              Navigator.pop(context);
             });
       });
     }
@@ -120,6 +120,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               height: 10,
             ),
           ),
+          vSpace(10),
           CheckboxListTile(
               controlAffinity: ListTileControlAffinity.leading,
               title: const Text(
@@ -165,7 +166,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             style: ElevatedButton.styleFrom(
               textStyle:
                   const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
-              backgroundColor: createAccountButtonColor, // Background color
+              backgroundColor: createAccountButtonColor,
+              // Background color
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
               shape: RoundedRectangleBorder(
@@ -215,7 +217,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               ? handleLogin
               : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: loginButtonColor, // Background color
+            backgroundColor: loginButtonColor,
+            // Background color
             foregroundColor: Colors.white,
             disabledBackgroundColor: loginButtonDisableColor,
             disabledForegroundColor: Colors.white,

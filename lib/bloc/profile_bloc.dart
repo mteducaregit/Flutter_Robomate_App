@@ -1,8 +1,7 @@
+import 'base_bloc.dart';
 
+class ProfileState {}
 
-import 'package:robomate/bloc/signIn_bloc.dart';
-
-class ProfileBloc extends BaseCubit<SignInStatus> {
+class ProfileBloc extends BaseCubit<ProfileState> {
   ProfileBloc({required super.initialValue});
-
 }

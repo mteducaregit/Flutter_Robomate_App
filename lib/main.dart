@@ -8,6 +8,7 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:robomate/bloc/signIn/signIn_bloc.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:robomate/theme/themes.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/welcome_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
@@ -58,6 +59,7 @@ class MyApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             title: 'Robomate',
             routes: Routes.routes,
+            theme: createTheme(context),
             builder: (context, child) {
               return LoaderView(
                 child: child!,

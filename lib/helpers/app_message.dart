@@ -32,31 +32,37 @@ class AppMessage {
       context: context,
       barrierDismissible: barrierDismissible,
       builder: (BuildContext context) {
-        return AlertDialog(
-          content: Padding(
-              padding: const EdgeInsets.all(2),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    height: 40.h,
-                    child: WebViewWidget(
-                      controller: webViewController
-                        ..loadRequest(Uri.parse(url)),
-                    ),
+        return PopScope(
+          canPop: false, // prevent back
+          child: AlertDialog(
+            backgroundColor: Colors.white,
+            contentPadding:
+                const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+            surfaceTintColor: Colors.white,
+            content: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: 40.h,
+                  width: double.maxFinite,
+                  child: WebViewWidget(
+                    controller: webViewController..loadRequest(Uri.parse(url)),
                   ),
-                  SizedBox(
-                    height: 2.h,
-                  ),
-                  TextButton(
-                      onPressed: () async {
-                        onPressedCallback();
-                      },
-                      child: Text(buttonName.toString(),
-                          style: const PoppinsTextStyle.semiBold().size14())),
-                ],
-              )),
+                ),
+                SizedBox(
+                  height: 1.h,
+                ),
+                TextButton(
+                    onPressed: () async {
+                      Navigator.pop(context);
+                      onPressedCallback();
+                    },
+                    child: Text(buttonName.toString(),
+                        style: const PoppinsTextStyle.semiBold().size14())),
+              ],
+            ),
+          ),
         );
       },
     );
@@ -66,29 +72,33 @@ class AppMessage {
     BuildContext context, {
     required String title,
     required String content,
-    String? positiveButtonText,
+    required String positiveButtonText,
     String? negativeButtonText,
     Function? onPositivePressed,
     Function? onNegativePressed,
   }) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(title),
-          content: Text(content),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-          actions: <Widget>[
-            if (negativeButtonText != null)
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  if (onNegativePressed != null) onNegativePressed();
-                },
-                child: Text(negativeButtonText),
-              ),
-            if (positiveButtonText != null)
+        return PopScope(
+          canPop: false, // prevent back
+          child: AlertDialog(
+            surfaceTintColor: Colors.white,
+            backgroundColor: Colors.white,
+            title: Text(title),
+            content: Text(content),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            actions: <Widget>[
+              if (negativeButtonText != null)
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    if (onNegativePressed != null) onNegativePressed();
+                  },
+                  child: Text(negativeButtonText),
+                ),
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
@@ -96,7 +106,8 @@ class AppMessage {
                 },
                 child: Text(positiveButtonText),
               ),
-          ],
+            ],
+          ),
         );
       },
     );

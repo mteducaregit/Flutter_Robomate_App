@@ -20,6 +20,7 @@ class DbManager {
   static const databaseName = "robomate.db";
   static const userBatchTable = 'UserBatchDetails';
   static const userProductTable = 'UserProductDetails';
+  static const allLMSCategoryList = 'AllLMSCategoryList';
 
   static const String createUserBatchTableQuery =
       "CREATE TABLE IF NOT EXISTS $userBatchTable(UserCode TEXT, CenterCode TEXT, CenterName TEXT, BatchCode TEXT, BatchName TEXT, ProductCode TEXT, ClassRoomProductCode TEXT);";
@@ -68,16 +69,13 @@ class DbManager {
 
   Future<List<Map<String, dynamic>>?> queryRows(
       String table, String whereCondition, List<dynamic> arguments) async {
-
     try {
-
       Database db = await database;
       return await db.query(table, where: whereCondition, whereArgs: arguments);
-    } catch(e) {
+    } catch (e) {
       print(e);
     }
     return null;
-
   }
 
   Future<int> update(String table, String whereCondition,

@@ -4,6 +4,7 @@ import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_logger.dart';
 import 'package:robomate/network/endpoints.dart';
 import 'package:robomate/utils/session_manager.dart';
+import '../models/register_user_model.dart';
 import '../network/app_exceptions.dart';
 import 'base_repo.dart';
 
@@ -79,6 +80,16 @@ class AuthRepository extends BaseRepository {
     }
   }
 
+  Future<Response> getAllLMSCourseList() async {
+    try {
+      return await dio.get(Endpoints.allLMSCourseList);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<Response> getUserBatchDetails() async {
     try {
       return await dio.get(Endpoints.getUserBatchDetails +
@@ -107,6 +118,48 @@ class AuthRepository extends BaseRepository {
       return await dio.post(
         url,
       );
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> verifyOTP(String? otpNumber) async {
+    var url = "${Endpoints.verifyOTP}$otpNumber";
+    try {
+      return await dio.post(
+        url,
+      );
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  registerUser(
+      {required String? Fname,
+      required String? userName,
+      required String? password,
+      required String? emailId,
+      required String? contact1,
+      String? promoCode,
+      required String? otpNumber}) async {
+    try {
+      RegisterUserModel registerUserModel = RegisterUserModel(
+          firstName: Fname,
+          userName: userName,
+          emailId: emailId,
+          contactNo1: contact1,
+          promoCode: promoCode);
+      return await dio.post(Endpoints.register,
+          data: registerUserModel.toJson(),
+          options: Options(
+            headers: {
+              "otp": otpNumber,
+            },
+          ));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

@@ -59,7 +59,7 @@ class RegisterTextField extends StatelessWidget {
   final String? hintText;
   final TextInputType keyboardType;
   final bool? isPrefix;
-
+  final TextAlign? textAlign;
   const RegisterTextField({
     super.key,
     required this.controller,
@@ -67,6 +67,7 @@ class RegisterTextField extends StatelessWidget {
     required this.hintText,
     this.obscureText = false,
     this.isPrefix = false,
+    this.textAlign = TextAlign.start,
   });
 
   @override
@@ -87,6 +88,7 @@ class RegisterTextField extends StatelessWidget {
         prefixIcon: isPrefix! ? const Text('+91  ') : null,
         prefixIconConstraints: isPrefix! ? const BoxConstraints() : null,
       ),
+      textAlign: textAlign!,
       style: const PoppinsTextStyle.medium().size14(),
     );
   }

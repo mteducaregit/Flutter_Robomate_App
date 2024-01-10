@@ -23,11 +23,28 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     super.initState();
     bloc.createController();
     webViewController.enableZoom(false);
+    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+    webViewController.setNavigationDelegate(
+      NavigationDelegate(
+        onPageStarted: (String url) {
+          showLoader(context);
+        },
+        onProgress: (int progress) {
+          showLoader(context);
+        },
+        onPageFinished: (String url) {
+          hideLoader(context);
+        },
+        onWebResourceError: (WebResourceError error) {
+          hideLoader(context);
+        },
+      ),
+    );
     if (pref.deviceCode == null) {
       Future.delayed(const Duration(seconds: 2), () {
         AppMessage.webViewDialog(
             context: context,
-            url: "http://robomateplus.com/terms_and_conditions/robomate_plus/",
+            url: "https://robomateplus.com/terms_and_conditions/robomate_plus/",
             webViewController: webViewController,
             buttonName: "I Agree, Conditions",
             barrierDismissible: false,

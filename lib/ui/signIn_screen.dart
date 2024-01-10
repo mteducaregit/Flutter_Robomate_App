@@ -27,7 +27,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       Future.delayed(const Duration(seconds: 2), () {
         AppMessage.webViewDialog(
             context: context,
-            url: "https://roboestore.com/r_policypolicy.html",
+            url: "http://robomateplus.com/terms_and_conditions/robomate_plus/",
             webViewController: webViewController,
             buttonName: "I Agree, Conditions",
             barrierDismissible: false,

@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../bloc/signIn/register_bloc.dart';
+import '../bloc/auth/register_bloc.dart';
 import '../helpers/app_common.dart';
 import '../helpers/app_helper.dart';
 import '../helpers/widgets/app_textfield.dart';

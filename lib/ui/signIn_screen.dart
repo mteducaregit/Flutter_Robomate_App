@@ -5,7 +5,7 @@ import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import '../bloc/signIn/signIn_bloc.dart';
+import '../bloc/auth/signIn_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
 
 class SignInScreen extends BasePage {
@@ -23,37 +23,9 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   void initState() {
     super.initState();
     bloc.createController();
-    webViewController.enableZoom(false);
-    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
-    webViewController.setNavigationDelegate(
-      NavigationDelegate(
-        onPageStarted: (String url) {
-          showLoader(context);
-        },
-        onProgress: (int progress) {
-          showLoader(context);
-        },
-        onPageFinished: (String url) {
-          hideLoader(context);
-        },
-        onWebResourceError: (WebResourceError error) {
-          hideLoader(context);
-        },
-      ),
-    );
+    setupWebController();
     if (pref.deviceCode == null) {
-      Future.delayed(const Duration(seconds: 2), () {
-        AppMessage.webViewDialog(
-            context: context,
-            url: "https://robomateplus.com/terms_and_conditions/robomate_plus/",
-            webViewController: webViewController,
-            buttonName: "I Agree, Conditions",
-            barrierDismissible: false,
-            onPressedCallback: () async {
-              await registerDevice();
-              await getAndSaveConfiguration();
-            });
-      });
+      showTermsDialog();
     }
     //getAndSaveConfiguration();
   }
@@ -293,6 +265,42 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
       'url': 'https://roboestore.com/PrivacyPolicy.html',
       'title': 'Privacy Policy'
+    });
+  }
+
+  setupWebController() {
+    webViewController.enableZoom(false);
+    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+    webViewController.setNavigationDelegate(
+      NavigationDelegate(
+        onPageStarted: (String url) {
+          showLoader(context);
+        },
+        onProgress: (int progress) {
+          showLoader(context);
+        },
+        onPageFinished: (String url) {
+          hideLoader(context);
+        },
+        onWebResourceError: (WebResourceError error) {
+          hideLoader(context);
+        },
+      ),
+    );
+  }
+
+  showTermsDialog() {
+    Future.delayed(const Duration(seconds: 1), () {
+      AppMessage.webViewDialog(
+          context: context,
+          url: "https://robomateplus.com/terms_and_conditions/robomate_plus/",
+          webViewController: webViewController,
+          buttonName: "I Agree, Conditions",
+          barrierDismissible: false,
+          onPressedCallback: () async {
+            await registerDevice();
+            await getAndSaveConfiguration();
+          });
     });
   }
 }

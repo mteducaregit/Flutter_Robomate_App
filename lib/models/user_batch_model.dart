@@ -29,7 +29,7 @@ class UserBatchModelResponse {
         deleteList: json["del"] == null
             ? []
             : List<UserBatchModel>.from(
-                json["add"]!.map((x) => UserBatchModel.fromJson(x))),
+                json["del"]!.map((x) => UserBatchModel.fromJson(x))),
         updateList: json["upd"] == null
             ? []
             : List<UserBatchModel>.from(

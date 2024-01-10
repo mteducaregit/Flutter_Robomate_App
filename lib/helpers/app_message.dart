@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../theme/themes.dart';
 
 class AppMessage {
   static errorMessage(String message) {
+    AppLogger.log(message);
     showSimpleNotification(Text(message),
         leading: const Icon(Icons.warning_amber),
         background: Colors.red,

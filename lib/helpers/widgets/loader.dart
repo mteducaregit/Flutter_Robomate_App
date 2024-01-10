@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 
 class LoaderView extends StatefulWidget {
-  const LoaderView({Key? key, required this.child})
-      : super(key: key);
+  const LoaderView({Key? key, required this.child}) : super(key: key);
   final Widget child;
 
   @override

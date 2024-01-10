@@ -17,10 +17,11 @@ class AuthRepository extends BaseRepository {
         // already same device code available. so ignoring the error
         return error.response;
       }
-      throw AppExceptions.fromDioError(error).errorMessage();
+      //    throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
+    return null;
   }
 
   Future<Response> getConfigurations() async {
@@ -55,6 +56,19 @@ class AuthRepository extends BaseRepository {
     }
   }
 
+  Future<Response> userAuthByDeviceId({required String deviceCode}) async {
+    var url = "${Endpoints.userAuthenticationByDeviceId}${deviceCode}";
+    try {
+      return await dio.post(
+        url,
+      );
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<Response> getUserDetail() async {
     try {
       return await dio.get(Endpoints.getUserDetails);
@@ -80,6 +94,19 @@ class AuthRepository extends BaseRepository {
     try {
       return await dio.get(Endpoints.getUserProductDetails +
           (SessionManager.instance.userModel.userCode ?? ""));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> generateOTP(String? mobileNumber) async {
+    var url = "${Endpoints.generateOTP}$mobileNumber";
+    try {
+      return await dio.post(
+        url,
+      );
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

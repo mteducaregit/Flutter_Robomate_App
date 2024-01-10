@@ -48,7 +48,7 @@ class AppInterceptors extends Interceptor {
     options.headers.putIfAbsent('AppId', () => "1");
     options.headers
         .putIfAbsent('appversion', () => AppHelper.instance.getVersionNumber());
-    options.headers.putIfAbsent('InstitutionId', () => "");
+    options.headers.putIfAbsent('InstitutionId', () => "0");
 
     if (_pref.deviceCode != null) {
       options.headers.putIfAbsent('DeviceCode', () => _pref.deviceCode);

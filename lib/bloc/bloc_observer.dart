@@ -1,5 +1,5 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/bloc/signIn_bloc.dart';
+import 'package:bloc/bloc.dart';
+import 'package:robomate/bloc/signIn/signIn_bloc.dart';
 import '../helpers/app_common.dart';
 import '../storage/app_shared_pref.dart';
 

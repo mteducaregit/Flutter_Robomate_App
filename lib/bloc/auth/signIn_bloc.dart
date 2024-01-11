@@ -1,5 +1,6 @@
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper.dart';
+import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/models/user_model.dart';
 import '../../helpers/app_common.dart';
@@ -133,12 +134,15 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future<bool> getUserBatchDetails() async {
     try {
       return await _authRepository.getUserBatchDetails().then((response) async {
+        final userBatchResponse =
+            UserBatchModelResponse.fromJson(response.data);
+        List<UserBatchModel> listBatchModels = [];
+        listBatchModels.addAll(userBatchResponse.addList ?? []);
+        listBatchModels.addAll(userBatchResponse.updateList ?? []);
         //save user batch details to local db
-        await saveUserDetails(response.data);
+        await saveUserDetails(listBatchModels);
         //
-        final listUserBatchModel = await DBHelper.getUserBatchDetails(
-            SessionManager.instance.userModel.userCode);
-        SessionManager.instance.listBatchModel = listUserBatchModel;
+        SessionManager.instance.listBatchModel = listBatchModels;
         return true;
       });
     } catch (e) {
@@ -152,8 +156,14 @@ class SignInBloc extends BaseCubit<SignInState> {
       return await _authRepository
           .getUserProductDetails()
           .then((response) async {
+        final productResponse = ProductModelResponse.fromJson(response.data);
+        List<ProductModel> listProductModels = [];
+        listProductModels.addAll(productResponse.addList ?? []);
+        listProductModels.addAll(productResponse.updateList ?? []);
+        //
+        SessionManager.instance.listProductModel = listProductModels;
         //save user batch details to local db
-        await saveProductDetails(response.data);
+        await saveProductDetails(listProductModels);
         return true;
       });
     } catch (e) {
@@ -162,26 +172,16 @@ class SignInBloc extends BaseCubit<SignInState> {
     }
   }
 
-  saveUserDetails(Map<String, dynamic> data) async {
+  saveUserDetails(List<UserBatchModel> listBatchModel) async {
     await DBHelper.deleteAllUserBatch(
         SessionManager.instance.userModel.userCode);
-    if (data["add"] != null) {
-      await DBHelper.saveUserBatchDetails(data["add"]);
-    }
-    if (data["upd"] != null) {
-      await DBHelper.saveUserBatchDetails(data["upd"]);
-    }
+    await DBHelper.saveUserBatchDetails(listBatchModel);
   }
 
-  saveProductDetails(Map<String, dynamic> data) async {
-    // await DBHelper.deleteAllUserProduct(
-    //     SessionManager.instance.userModel.userCode);
-    // if (data["add"] != null) {
-    //   await DBHelper.saveUserBatchDetails(data["add"]);
-    // }
-    // if (data["upd"] != null) {
-    //   await DBHelper.saveUserBatchDetails(data["upd"]);
-    // }
+  saveProductDetails(List<ProductModel> listProductModels) async {
+    await DBHelper.deleteAllUserProduct(
+        SessionManager.instance.userModel.userCode);
+    await DBHelper.saveUserProductDetails(listProductModels);
   }
 
   changeTermsAndCondition(bool value) {

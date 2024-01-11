@@ -6,3 +6,4 @@ export '../../theme/themes.dart';
 export '../helpers/widgets/button.dart';
 export '../helpers/widgets/loader.dart';
 export '../helpers/app_logger.dart';
+export '../utils/extensions.dart';

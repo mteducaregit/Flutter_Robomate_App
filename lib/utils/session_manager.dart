@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:robomate/models/app_config_model.dart';
+import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
@@ -12,6 +13,7 @@ class SessionManager {
   AppConfigurationModel? appConfigurationModel;
   late UserModel userModel;
   List<UserBatchModel> listBatchModel = [];
+  List<ProductModel> listProductModel = [];
 
   Future init() async {
     try {

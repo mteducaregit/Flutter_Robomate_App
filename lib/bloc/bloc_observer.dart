@@ -1,5 +1,5 @@
 import 'package:bloc/bloc.dart';
-import 'package:robomate/bloc/signIn/signIn_bloc.dart';
+import '../bloc/auth/signIn_bloc.dart';
 import '../helpers/app_common.dart';
 import '../storage/app_shared_pref.dart';
 

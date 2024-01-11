@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/models/product_model.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -25,6 +26,9 @@ class DbManager {
   static const String createUserBatchTableQuery =
       "CREATE TABLE IF NOT EXISTS $userBatchTable(UserCode TEXT, CenterCode TEXT, CenterName TEXT, BatchCode TEXT, BatchName TEXT, ProductCode TEXT, ClassRoomProductCode TEXT);";
 
+  static const String createUserProductTableQuery =
+      "CREATE TABLE IF NOT EXISTS $userProductTable(CustomerCode TEXT, UserCode TEXT, ProductCode TEXT, ProductName TEXT,UserProductCode TEXT, ClassProductCode TEXT, ClassProductName TEXT, AssignedProductVersionId TEXT, ValidityStartDate TEXT, ValidityEndDate TEXT, ValidityEndDateInitial TEXT, InstallationMedia TEXT, ProductPlatformCode TEXT, IsOnline INTEGER , IsAssessment INTEGER, CourseCode TEXT, CourseName TEXT, CourseDisplayName TEXT, SubjectCodes TEXT, SubscriptionType INTEGER, IsSubScription INTEGER, lecture_schedule_type INTEGER, isGroupEnabled INTEGER, isStoreEnabled INTEGER, isDynamicTestEnabled INTEGER, isGroupNative INTEGER, isStoreNative INTEGER, isTestNative INTEGER, is_share_show INTEGER, is_video_slow_loading_show INTEGER, isBooksEnabled INTEGER, isPerformanceEnabled INTEGER, isSubjectivePaperUploadEnabled INTEGER, marketing_analytics_appsflyer_enabled INTEGER, isMessageEnabled INTEGER, is_download_contentstructure INTEGER, is_download_test INTEGER, is_download_lecture INTEGER, is_download_test_activation INTEGER, is_referal_show INTEGER, savedvideoplayedcount INTEGER, is_qr_scanner_show INTEGER)";
+
   //
   Future<Database> get database async {
     // if _database is null we instantiate it
@@ -40,14 +44,15 @@ class DbManager {
     return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
         onCreate: (Database db, int version) async {
       await db.execute(createUserBatchTableQuery);
+      await db.execute(createUserProductTableQuery);
     });
   }
 
-  Future<void> insertData(String table, List<dynamic> data) async {
+  Future<void> insertData(String table, List<ProductModel> data) async {
     final db = await database;
     Batch batch = db.batch();
     for (var record in data) {
-      batch.insert(table, record);
+      batch.insert(table, record.toMap());
     }
     await batch.commit();
   }
@@ -100,22 +105,22 @@ class DbManager {
     return await db.delete(table);
   }
 
-  // Future<void> exportDatabase() async {
-  //   Database db = await database;
-  //
-  //   // Get external storage directory
-  //   Directory? externalDir = await getExternalStorageDirectory();
-  //
-  //   if (externalDir != null) {
-  //     // Define the export path
-  //     String exportPath = join(externalDir.path, 'exported_database.db');
-  //
-  //     // Copy the database file to the export path
-  //     await File(exportPath).writeAsBytes(await File(db.path).readAsBytes());
-  //
-  //     print('Database exported to: $exportPath');
-  //   } else {
-  //     print('External storage directory not found.');
-  //   }
-  // }
+// Future<void> exportDatabase() async {
+//   Database db = await database;
+//
+//   // Get external storage directory
+//   Directory? externalDir = await getExternalStorageDirectory();
+//
+//   if (externalDir != null) {
+//     // Define the export path
+//     String exportPath = join(externalDir.path, 'exported_database.db');
+//
+//     // Copy the database file to the export path
+//     await File(exportPath).writeAsBytes(await File(db.path).readAsBytes());
+//
+//     print('Database exported to: $exportPath');
+//   } else {
+//     print('External storage directory not found.');
+//   }
+// }
 }

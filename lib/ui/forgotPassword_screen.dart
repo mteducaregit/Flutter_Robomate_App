@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../bloc/signIn/password_bloc.dart';
+import '../bloc/auth/password_bloc.dart';
 import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
 

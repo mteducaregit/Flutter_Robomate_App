@@ -5,7 +5,7 @@ import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import '../bloc/signIn/signIn_bloc.dart';
+import '../bloc/auth/signIn_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
 
 class SignInScreen extends BasePage {
@@ -18,42 +18,14 @@ class SignInScreen extends BasePage {
 class _SignInScreenState extends BaseState<SignInScreen> {
   SignInBloc bloc = SignInBloc();
   WebViewController webViewController = WebViewController();
+
   @override
   void initState() {
     super.initState();
     bloc.createController();
-    webViewController.enableZoom(false);
-    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
-    webViewController.setNavigationDelegate(
-      NavigationDelegate(
-        onPageStarted: (String url) {
-          showLoader(context);
-        },
-        onProgress: (int progress) {
-          showLoader(context);
-        },
-        onPageFinished: (String url) {
-          hideLoader(context);
-        },
-        onWebResourceError: (WebResourceError error) {
-          hideLoader(context);
-        },
-      ),
-    );
+    setupWebController();
     if (pref.deviceCode == null) {
-      Future.delayed(const Duration(seconds: 2), () {
-        AppMessage.webViewDialog(
-            context: context,
-            url: "https://robomateplus.com/terms_and_conditions/robomate_plus/",
-            webViewController: webViewController,
-            buttonName: "I Agree, Conditions",
-            barrierDismissible: false,
-            onPressedCallback: () async {
-              await registerDevice();
-              await getAndSaveConfiguration();
-              Navigator.pop(context);
-            });
-      });
+      showTermsDialog();
     }
     //getAndSaveConfiguration();
   }
@@ -120,6 +92,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               height: 10,
             ),
           ),
+          vSpace(10),
           CheckboxListTile(
               controlAffinity: ListTileControlAffinity.leading,
               title: const Text(
@@ -165,7 +138,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             style: ElevatedButton.styleFrom(
               textStyle:
                   const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
-              backgroundColor: createAccountButtonColor, // Background color
+              backgroundColor: createAccountButtonColor,
+              // Background color
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
               shape: RoundedRectangleBorder(
@@ -215,7 +189,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               ? handleLogin
               : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: loginButtonColor, // Background color
+            backgroundColor: loginButtonColor,
+            // Background color
             foregroundColor: Colors.white,
             disabledBackgroundColor: loginButtonDisableColor,
             disabledForegroundColor: Colors.white,
@@ -290,6 +265,42 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
       'url': 'https://roboestore.com/PrivacyPolicy.html',
       'title': 'Privacy Policy'
+    });
+  }
+
+  setupWebController() {
+    webViewController.enableZoom(false);
+    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+    webViewController.setNavigationDelegate(
+      NavigationDelegate(
+        onPageStarted: (String url) {
+          showLoader(context);
+        },
+        onProgress: (int progress) {
+          showLoader(context);
+        },
+        onPageFinished: (String url) {
+          hideLoader(context);
+        },
+        onWebResourceError: (WebResourceError error) {
+          hideLoader(context);
+        },
+      ),
+    );
+  }
+
+  showTermsDialog() {
+    Future.delayed(const Duration(seconds: 1), () {
+      AppMessage.webViewDialog(
+          context: context,
+          url: "https://robomateplus.com/terms_and_conditions/robomate_plus/",
+          webViewController: webViewController,
+          buttonName: "I Agree, Conditions",
+          barrierDismissible: false,
+          onPressedCallback: () async {
+            await registerDevice();
+            await getAndSaveConfiguration();
+          });
     });
   }
 }

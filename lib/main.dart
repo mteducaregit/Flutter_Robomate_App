@@ -5,11 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:robomate/bloc/signIn/signIn_bloc.dart';
+import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:robomate/theme/themes.dart';
 import 'package:robomate/ui/signIn_screen.dart';
-import 'package:robomate/ui/welcome_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'bloc/bloc_observer.dart';
 import 'helpers/widgets/loader.dart';
@@ -20,8 +20,8 @@ void main() async {
     //
     try {
       await dotenv.load(fileName: ".env");
-    } catch (e) {
-      print(e);
+    } catch (_) {
+
     }
     //
     await SessionManager.instance.init();
@@ -58,6 +58,7 @@ class MyApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             title: 'Robomate',
             routes: Routes.routes,
+            theme: createTheme(context),
             builder: (context, child) {
               return LoaderView(
                 child: child!,

@@ -31,7 +31,7 @@ ThemeData createDarkTheme(BuildContext context) => createTheme(
       cardColor: cardBackgroundColor,
     );
 
-const Color primaryColor = Color(0xff3F70E0);
+const Color primaryColor = Color(0xFFBD424A);
 const Color primaryColorDark = Color(0xff3E46E0);
 const Color primaryColorLight = Color(0xff1E9EFF);
 const Color cardBackgroundColor = Color(0xff272643);
@@ -153,4 +153,10 @@ extension TextStyleExt on TextStyle {
   TextStyle colorWhite() => copyWith(color: Colors.white);
 
   TextStyle colorBlack() => copyWith(color: Colors.black);
+
+  TextStyle colorBlue() => copyWith(color: Colors.blueAccent);
+
+  TextStyle fw300() => copyWith(fontWeight: FontWeight.w300);
+
+  TextStyle fw500() => copyWith(fontWeight: FontWeight.w500);
 }

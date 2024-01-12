@@ -1,0 +1,27 @@
+import 'package:dio/dio.dart';
+
+import '../network/app_exceptions.dart';
+import '../network/endpoints.dart';
+import 'base_repo.dart';
+
+class HomeRepository extends BaseRepository {
+  Future<Response> logout() async {
+    try {
+      return await dio.post(Endpoints.logOut);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> demoYoutubeVideo() async {
+    try {
+      return await dio.post(Endpoints.demoYoutubeVideo, data: {"coCode": ""});
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+}

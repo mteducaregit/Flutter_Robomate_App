@@ -33,6 +33,7 @@ dependencies:
   flutter_svg: ^2.0.9
   webview_flutter: ^4.4.3
   path: ^1.9.0
+  youtube_player_iframe:
 
 dev_dependencies:
 #  flutter_test:

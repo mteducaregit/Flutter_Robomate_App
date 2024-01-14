@@ -6,6 +6,8 @@ import 'package:robomate/models/user_model.dart';
 import '../../helpers/app_common.dart';
 import '../../models/app_config_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
+import '../../models/demo_video_model.dart';
+import '../../repository/home_repo.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -41,6 +43,8 @@ class SignInBloc extends BaseCubit<SignInState> {
   SignInBloc() : super(initialValue: SignInState());
 
   final AuthRepository _authRepository = AuthRepository();
+  final HomeRepository _homeRepository = HomeRepository();
+
   late TextEditingController emailController;
   late TextEditingController passwordController;
 
@@ -170,6 +174,24 @@ class SignInBloc extends BaseCubit<SignInState> {
       AppMessage.errorMessage(e.toString());
       rethrow;
     }
+  }
+
+  Future<bool> demoYoutubeVideo() async {
+    try {
+      return await _homeRepository.demoYoutubeVideo().then((response) {
+        final demoVideo = DemoYoutubeVideoModel.fromJson(response.data[0]);
+        saveYoutubeFreeVideos(demoVideo);
+        AppLogger.log("demo Video : ${demoVideo.data.tblst.toString()}");
+        return true;
+      });
+    } catch (e) {
+      AppMessage.errorMessage(e.toString());
+      rethrow;
+    }
+  }
+
+  saveYoutubeFreeVideos(DemoYoutubeVideoModel demoYoutubeVideoModel) async {
+    await DBHelper.saveYoutubeFreeVideos(demoYoutubeVideoModel);
   }
 
   saveUserDetails(List<UserBatchModel> listBatchModel) async {

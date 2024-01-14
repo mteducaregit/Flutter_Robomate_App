@@ -248,6 +248,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       Future.wait([
         bloc.getUserBatchDetails(),
         bloc.getUserProductDetails(),
+        bloc.demoYoutubeVideo()
       ]).then((results) => {
             if (results.first && results.last)
               {

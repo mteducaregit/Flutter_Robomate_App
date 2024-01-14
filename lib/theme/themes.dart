@@ -43,6 +43,9 @@ const Color createAccountButtonColor = Color(0xFFEF1F57);
 
 const Color logInTopColor = Color(0xff2596be);
 
+const Color resendButtonColor = Color(0xff2596be);
+const Color resendButtonDisableColor = Color(0xa12596be);
+
 class PoppinsTextStyle extends TextStyle {
   static const String family = "Poppins";
 

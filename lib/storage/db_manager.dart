@@ -21,6 +21,9 @@ class DbManager {
   static const databaseName = "robomate.db";
   static const userBatchTable = 'UserBatchDetails';
   static const userProductTable = 'UserProductDetails';
+  static const allLMSCategoryListTable = 'AllLMSCategoryList';
+  static const youtubeTbcntListTable = "YoutubeTbcntList";
+  static const youtubeTblstListTable = "YoutubeTblstList";
 
   static const String createUserBatchTableQuery =
       "CREATE TABLE IF NOT EXISTS $userBatchTable(UserCode TEXT, CenterCode TEXT, CenterName TEXT, BatchCode TEXT, BatchName TEXT, ProductCode TEXT, ClassRoomProductCode TEXT);";
@@ -28,6 +31,11 @@ class DbManager {
   static const String createUserProductTableQuery =
       "CREATE TABLE IF NOT EXISTS $userProductTable(CustomerCode TEXT, UserCode TEXT, ProductCode TEXT, ProductName TEXT,UserProductCode TEXT, ClassProductCode TEXT, ClassProductName TEXT, AssignedProductVersionId TEXT, ValidityStartDate TEXT, ValidityEndDate TEXT, ValidityEndDateInitial TEXT, InstallationMedia TEXT, ProductPlatformCode TEXT, IsOnline INTEGER , IsAssessment INTEGER, CourseCode TEXT, CourseName TEXT, CourseDisplayName TEXT, SubjectCodes TEXT, SubscriptionType INTEGER, IsSubScription INTEGER, lecture_schedule_type INTEGER, isGroupEnabled INTEGER, isStoreEnabled INTEGER, isDynamicTestEnabled INTEGER, isGroupNative INTEGER, isStoreNative INTEGER, isTestNative INTEGER, is_share_show INTEGER, is_video_slow_loading_show INTEGER, isBooksEnabled INTEGER, isPerformanceEnabled INTEGER, isSubjectivePaperUploadEnabled INTEGER, marketing_analytics_appsflyer_enabled INTEGER, isMessageEnabled INTEGER, is_download_contentstructure INTEGER, is_download_test INTEGER, is_download_lecture INTEGER, is_download_test_activation INTEGER, is_referal_show INTEGER, savedvideoplayedcount INTEGER, is_qr_scanner_show INTEGER)";
 
+  static const String createYoutubeTbcntListTableQuery =
+      "CREATE TABLE IF NOT EXISTS $youtubeTbcntListTable(id TEXT, cccode TEXT, ccname TEXT, ccode TEXT, path TEXT, desc TEXT, iconfont TEXT,displayname TEXT, graphics TEXT,colorcode TEXT, Boardcode TEXT,cccodeID TEXT);";
+
+  static const String createYoutubeTblstListTableQuery =
+      "CREATE TABLE IF NOT EXISTS $youtubeTblstListTable(code TEXT, name TEXT);";
   //
   Future<Database> get database async {
     // if _database is null we instantiate it
@@ -44,6 +52,8 @@ class DbManager {
         onCreate: (Database db, int version) async {
       await db.execute(createUserBatchTableQuery);
       await db.execute(createUserProductTableQuery);
+      await db.execute(createYoutubeTbcntListTableQuery);
+      await db.execute(createYoutubeTblstListTableQuery);
     });
   }
 

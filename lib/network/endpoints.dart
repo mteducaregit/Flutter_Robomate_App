@@ -24,4 +24,12 @@ class Endpoints {
       "device/authenticate?DeviceID=";
   static const String forgotPassword = "user/forgotPassword?emailId=";
   static const String generateOTP = "user/generateOTP?MobileNumber=";
+  static const String verifyOTP = "user/validateOTP?OTP=";
+  static const String register = "user/registerUser";
+  static const String allLMSCourseList = "masterdata/getAllLMSCourseList";
+  static const String logOut = "logout";
+
+  //freeYoutubeVideo
+  static const String demoYoutubeVideo =
+      "https://www.roboestore.com/HomePage/GetDemoVideosDetails";
 }

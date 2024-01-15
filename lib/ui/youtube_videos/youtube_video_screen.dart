@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
-import '../bloc/youtube_bloc.dart';
-import '../helpers/app_common.dart';
-import '../models/demo_video_model.dart';
+import '../../bloc/youtube_bloc.dart';
+import '../../helpers/app_common.dart';
+import '../../models/demo_video_model.dart';
 
 class YoutubeVideoScreen extends BasePage {
   const YoutubeVideoScreen({super.key});

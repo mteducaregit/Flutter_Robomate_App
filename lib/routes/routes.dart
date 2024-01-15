@@ -3,7 +3,7 @@ import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/webView_screen.dart';
-import 'package:robomate/ui/youtubeVideo_screen.dart';
+import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 import '../ui/allCategoryList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/register_screen.dart';

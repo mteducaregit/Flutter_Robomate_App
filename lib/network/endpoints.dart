@@ -27,6 +27,7 @@ class Endpoints {
   static const String verifyOTP = "user/validateOTP?OTP=";
   static const String register = "user/registerUser";
   static const String allLMSCourseList = "masterdata/getAllLMSCourseList";
+  static const String getProductBanners = "/lmsService/getUserProductBannerDetails?productCode=";
   static const String logOut = "logout";
 
   //freeYoutubeVideo

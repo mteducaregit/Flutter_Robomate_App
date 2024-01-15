@@ -166,4 +166,14 @@ class AuthRepository extends BaseRepository {
       rethrow;
     }
   }
+
+  Future<Response> logoutRequest() async {
+    try {
+      return await dio.post(Endpoints.logOut);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

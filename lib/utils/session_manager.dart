@@ -14,6 +14,7 @@ class SessionManager {
   late UserModel userModel;
   List<UserBatchModel> listBatchModel = [];
   List<ProductModel> listProductModel = [];
+  late ProductModel selectedProduct;
 
   Future init() async {
     try {

@@ -166,6 +166,9 @@ class SignInBloc extends BaseCubit<SignInState> {
         listProductModels.addAll(productResponse.updateList ?? []);
         //
         SessionManager.instance.listProductModel = listProductModels;
+        if (listProductModels.isNotEmpty) {
+          SessionManager.instance.selectedProduct = listProductModels.first;
+        }
         //save user batch details to local db
         await saveProductDetails(listProductModels);
         return true;

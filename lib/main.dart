@@ -6,6 +6,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
+import 'package:robomate/bloc/home_bloc.dart';
+import 'package:robomate/bloc/profile_bloc.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/theme/themes.dart';
@@ -20,9 +22,7 @@ void main() async {
     //
     try {
       await dotenv.load(fileName: ".env");
-    } catch (_) {
-
-    }
+    } catch (_) {}
     //
     await SessionManager.instance.init();
     await AppHelper.instance.initSetup();
@@ -52,6 +52,9 @@ class MyApp extends StatelessWidget {
           providers: [
             BlocProvider<SignInBloc>(
               create: (BuildContext context) => SignInBloc(),
+            ),
+            BlocProvider<HomeBloc>(
+              create: (BuildContext context) => HomeBloc(),
             ),
           ],
           child: MaterialApp(

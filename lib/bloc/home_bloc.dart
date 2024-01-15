@@ -15,16 +15,27 @@ enum HomeStatus {
 // State
 class HomeState {
   HomeStatus status;
+  final List<Tbcnt> tbcntList;
+  final List<Tblst> tblistList;
+  int selectedTbListIndex = 0;
 
   HomeState({
     this.status = HomeStatus.invalid,
+    this.tbcntList = const [],
+    this.tblistList = const [],
+    this.selectedTbListIndex = 0,
   });
 
-  HomeState copyWith({
-    HomeStatus? status,
-  }) {
+  HomeState copyWith(
+      {HomeStatus? status,
+      List<Tbcnt>? tbcntList,
+      List<Tblst>? tblistList,
+      int? selectedTbListIndex}) {
     return HomeState(
       status: status ?? this.status,
+      tbcntList: tbcntList ?? this.tbcntList,
+      tblistList: tblistList ?? this.tblistList,
+      selectedTbListIndex: selectedTbListIndex ?? this.selectedTbListIndex,
     );
   }
 
@@ -37,9 +48,17 @@ class HomeState {
 class HomeBloc extends BaseCubit<HomeState> {
   HomeBloc() : super(initialValue: HomeState());
   final HomeRepository _homeRepository = HomeRepository();
-  List<Tbcnt> tbcntList = [];
-  List<Tblst> tblistList = [];
-  int selectedTbListIndex = 0;
+
+  Future getProductBanner(String? productCode) async {
+    try {
+      return await _homeRepository.getProductBanner(productCode).then((response) {
+        return true;
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<bool> logout() async {
     try {
       return await _homeRepository.logout().then((response) {
@@ -53,23 +72,21 @@ class HomeBloc extends BaseCubit<HomeState> {
   }
 
   getYoutubeTbcntList(int index) async {
-    var code = tblistList.elementAtOrNull(index)?.code;
+    var code = state.tblistList.elementAtOrNull(index)?.code;
     AppLogger.log("getYoutubeTbcntList code:  $code");
-    tbcntList.clear();
     var tbcnt = await DBHelper.getYoutubeTbcntList(code!);
-    selectedTbListIndex = index;
-    tbcntList.addAll(tbcnt);
-    AppLogger.log("getYoutubeTbcntList:  $tbcntList");
-    commit(state.copyWith(status: HomeStatus.valid));
+    AppLogger.log("getYoutubeTbcntList:  ${state.tbcntList}");
+    commit(state.copyWith(
+        status: HomeStatus.valid,
+        tbcntList: tbcnt,
+        selectedTbListIndex: index));
   }
 
   getYoutubeTblstList() async {
-    tblistList.clear();
     var tblst = await DBHelper.getYoutubeTblstList();
-    tblistList.addAll(tblst);
+    commit(state.copyWith(status: HomeStatus.valid, tblistList: tblst));
     await getYoutubeTbcntList(0);
-    AppLogger.log("getYoutubeTblstList:  $tblistList");
-    commit(state.copyWith(status: HomeStatus.valid));
+    AppLogger.log("getYoutubeTblstList:  ${state.tblistList}");
   }
 
   deleteDemoYoutubeVideo() async {

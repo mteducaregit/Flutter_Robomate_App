@@ -34,4 +34,14 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+
+  Future<Response> getLiveStats() async {
+    try {
+      return await dio.get(Endpoints.liveStats ?? "");
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/demo_video_model.dart';
+import 'package:robomate/models/live_stats_model.dart';
 import 'package:robomate/repository/home_repo.dart';
 
 import '../helpers/app_message.dart';
@@ -18,24 +19,34 @@ class HomeState {
   final List<Tbcnt> tbcntList;
   final List<Tblst> tblistList;
   int selectedTbListIndex = 0;
+  int liveStatusBlinkCurrentIndex = 0;
+  int radorCurrentIndex = 0;
 
   HomeState({
     this.status = HomeStatus.invalid,
     this.tbcntList = const [],
     this.tblistList = const [],
     this.selectedTbListIndex = 0,
+    this.liveStatusBlinkCurrentIndex = 0,
+    this.radorCurrentIndex = 0,
   });
 
-  HomeState copyWith(
-      {HomeStatus? status,
-      List<Tbcnt>? tbcntList,
-      List<Tblst>? tblistList,
-      int? selectedTbListIndex}) {
+  HomeState copyWith({
+    HomeStatus? status,
+    List<Tbcnt>? tbcntList,
+    List<Tblst>? tblistList,
+    int? selectedTbListIndex,
+    int? liveStatusBlinkCurrentIndex,
+    int? radorCurrentIndex,
+  }) {
     return HomeState(
       status: status ?? this.status,
       tbcntList: tbcntList ?? this.tbcntList,
       tblistList: tblistList ?? this.tblistList,
       selectedTbListIndex: selectedTbListIndex ?? this.selectedTbListIndex,
+      liveStatusBlinkCurrentIndex:
+          liveStatusBlinkCurrentIndex ?? this.liveStatusBlinkCurrentIndex,
+      radorCurrentIndex: radorCurrentIndex ?? this.radorCurrentIndex,
     );
   }
 
@@ -48,10 +59,52 @@ class HomeState {
 class HomeBloc extends BaseCubit<HomeState> {
   HomeBloc() : super(initialValue: HomeState());
   final HomeRepository _homeRepository = HomeRepository();
+  LiveStatsModel? liveStatsData;
+  bool isLiveDataReceive = false;
+  List<String> rador = [
+    'assets/images/radors/radar_01.png',
+    'assets/images/radors/radar_02.png',
+    'assets/images/radors/radar_03.png',
+    'assets/images/radors/radar_04.png',
+    'assets/images/radors/radar_05.png',
+    'assets/images/radors/radar_06.png',
+    'assets/images/radors/radar_07.png',
+    'assets/images/radors/radar_08.png',
+    'assets/images/radors/radar_09.png',
+    'assets/images/radors/radar_10.png',
+    'assets/images/radors/radar_11.png',
+    'assets/images/radors/radar_12.png',
+    'assets/images/radors/radar_13.png',
+    'assets/images/radors/radar_14.png',
+  ];
+
+  List<String> liveStateBlink = [
+    'assets/images/livestate/live_state_blink_01.webp',
+    'assets/images/livestate/live_state_blink_02.webp',
+    'assets/images/livestate/live_state_blink_03.webp',
+    'assets/images/livestate/live_state_blink_04.webp'
+  ];
 
   Future getProductBanner(String? productCode) async {
     try {
-      return await _homeRepository.getProductBanner(productCode).then((response) {
+      return await _homeRepository
+          .getProductBanner(productCode)
+          .then((response) {
+        return true;
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future getLiveStats() async {
+    try {
+      return await _homeRepository.getLiveStats().then((response) {
+        final datas = LiveStatsModel.fromJson(response.data);
+        AppLogger.log("LiveStatsModel data : ${datas.toJson()}");
+        liveStatsData = datas;
+        isLiveDataReceive = true;
+        commit(state.copyWith(status: HomeStatus.valid));
         return true;
       });
     } catch (e) {
@@ -91,5 +144,19 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   deleteDemoYoutubeVideo() async {
     await DBHelper.deleteDemoYoutubeVideos();
+  }
+
+  radorImageChange() {
+    var curretRadorIndex = ((state.radorCurrentIndex + 1) % rador.length);
+    commit(state.copyWith(
+        status: HomeStatus.valid, radorCurrentIndex: curretRadorIndex));
+  }
+
+  liveStatsBlinkChange() {
+    var curretliveStatsBlinkIndex =
+        ((state.liveStatusBlinkCurrentIndex + 1) % liveStateBlink.length);
+    commit(state.copyWith(
+        status: HomeStatus.valid,
+        liveStatusBlinkCurrentIndex: curretliveStatsBlinkIndex));
   }
 }

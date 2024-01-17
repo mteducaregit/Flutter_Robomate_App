@@ -36,8 +36,6 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
   }
 
   Widget youtubeVideoCourseList() {
-    AppLogger.log(
-        "listview: tblistList length ${bloc.state.tblistList.length}");
     return SizedBox(
       width: 100.w,
       height: 5.h,
@@ -46,11 +44,8 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
         scrollDirection: Axis.horizontal,
         itemCount: bloc.state.tblistList.length,
         itemBuilder: (BuildContext context, int index) {
-          AppLogger.log(
-              "listview: tblistList ${bloc.state.tblistList.elementAtOrNull(index)?.name.toString()}");
           return TextButton(
               onPressed: () {
-                // Navigator.push(context,MaterialPageRoute(builder: (context) => YoutubeAppDemo()));
                 selectTbcntList(index);
               },
               child: Text(
@@ -182,7 +177,6 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
   selectTbcntList(int index) async {
     await bloc.getYoutubeTbcntList(index);
   }
-
 
   void goToYoutubeVideoScreen(String? videoId, List<Tbcnt> tbcntList) {
     Navigator.of(context).pushNamed(Routes.youtubeVideoScreen,

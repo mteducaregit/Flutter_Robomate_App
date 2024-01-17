@@ -11,6 +11,7 @@ import 'package:robomate/bloc/profile_bloc.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/theme/themes.dart';
+import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'bloc/bloc_observer.dart';

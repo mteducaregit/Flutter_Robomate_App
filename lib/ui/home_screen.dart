@@ -10,6 +10,7 @@ import 'package:robomate/utils/session_manager.dart';
 
 import '../bloc/home_bloc.dart';
 import '../models/live_stats_model.dart';
+import 'bottomContainer_screen.dart';
 
 class HomeScreen extends BasePage {
   const HomeScreen({Key? key}) : super(key: key);
@@ -50,6 +51,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     await bloc.getYoutubeTblstList();
     await bloc
         .getProductBanner(SessionManager.instance.selectedProduct.productCode);
+    await bloc.getProductDetils();
   }
 
   @override
@@ -104,10 +106,13 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   }
 
   Widget homeContainer() {
-    return Column(
+    return ListView(
+      shrinkWrap: true,
       children: [
         BannerView(banners: banners),
-        vSpace(20),
+        vSpace(2),
+        const BottomContainer(),
+        vSpace(2),
         bloc.state.tblistList.isNotEmpty
             ? const FreeCourseList()
             : const SizedBox(),
@@ -119,20 +124,20 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     late Timer? liveStatsTimer;
 
     List<Widget> positionlogo = [];
-    bool condition = false;
+    bool isRadorCompleted = false;
     cancelTimer() {
       liveStatsTimer?.cancel();
       liveStatsTimer = null;
     }
 
-    Future.delayed(const Duration(seconds: 6), () {
-      condition = true;
-      bloc.getLiveStats();
+    Future.delayed(const Duration(seconds: 6), () async {
+      await bloc.getLiveStats();
+      isRadorCompleted = true;
     });
 
     liveStatsTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
       bloc.radorImageChange();
-      if (condition) {
+      if (isRadorCompleted) {
         AppLogger.log("cancelTimer: true");
         cancelTimer();
       }
@@ -197,15 +202,15 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        SizedBox(height: 2.h),
+                        vSpace(2.h),
                         Text(
                           "Live Status",
                           style:
                               const PoppinsTextStyle.bold(color: Colors.green)
                                   .size20(),
                         ),
-                        SizedBox(height: 2.h),
-                        condition
+                        vSpace(2.h),
+                        isRadorCompleted
                             ? liveStatsData()
                             : buildRadorWidget(state, positionlogo)
                       ],
@@ -228,28 +233,34 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   Widget liveStatsData() {
     final statDataList = bloc.liveStatsData?.statData;
     if (statDataList == null || statDataList.isEmpty) {
-      return Container();
-    }
-    return Expanded(
-      child: SizedBox(
-        height: 80.h,
-        width: 100.w,
-        child: ListView.separated(
-          itemCount: statDataList.length,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemBuilder: (context, index) {
-            return liveStatsDataItem(statDataList.elementAt(index), index);
-          },
-          separatorBuilder: (BuildContext context, int index) {
-            return const Divider(
-              thickness: 1.5,
-              color: Colors.black54,
-            );
-          },
+      return Center(
+        child: Text(
+          "Error in Connection, Please try later .",
+          style: PoppinsTextStyle.light().size14(),
         ),
-      ),
-    );
+      );
+    } else {
+      return Expanded(
+        child: SizedBox(
+          height: 80.h,
+          width: 100.w,
+          child: ListView.separated(
+            itemCount: statDataList.length,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) {
+              return liveStatsDataItem(statDataList.elementAt(index), index);
+            },
+            separatorBuilder: (BuildContext context, int index) {
+              return const Divider(
+                thickness: 1.5,
+                color: Colors.black54,
+              );
+            },
+          ),
+        ),
+      );
+    }
   }
 
   Widget liveStatsDataItem(StatData? statData, int index) {

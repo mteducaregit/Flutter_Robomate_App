@@ -6,6 +6,8 @@ import 'package:robomate/repository/home_repo.dart';
 
 import '../helpers/app_message.dart';
 import '../helpers/db_helper.dart';
+import '../models/product_model.dart';
+import '../utils/session_manager.dart';
 import 'base_bloc.dart';
 
 enum HomeStatus {
@@ -21,24 +23,27 @@ class HomeState {
   int selectedTbListIndex = 0;
   int liveStatusBlinkCurrentIndex = 0;
   int radorCurrentIndex = 0;
+  String? courseCode = '';
+  String? productCode = '';
+  HomeState(
+      {this.status = HomeStatus.invalid,
+      this.tbcntList = const [],
+      this.tblistList = const [],
+      this.selectedTbListIndex = 0,
+      this.liveStatusBlinkCurrentIndex = 0,
+      this.radorCurrentIndex = 0,
+      this.courseCode = '',
+      this.productCode = ''});
 
-  HomeState({
-    this.status = HomeStatus.invalid,
-    this.tbcntList = const [],
-    this.tblistList = const [],
-    this.selectedTbListIndex = 0,
-    this.liveStatusBlinkCurrentIndex = 0,
-    this.radorCurrentIndex = 0,
-  });
-
-  HomeState copyWith({
-    HomeStatus? status,
-    List<Tbcnt>? tbcntList,
-    List<Tblst>? tblistList,
-    int? selectedTbListIndex,
-    int? liveStatusBlinkCurrentIndex,
-    int? radorCurrentIndex,
-  }) {
+  HomeState copyWith(
+      {HomeStatus? status,
+      List<Tbcnt>? tbcntList,
+      List<Tblst>? tblistList,
+      int? selectedTbListIndex,
+      int? liveStatusBlinkCurrentIndex,
+      int? radorCurrentIndex,
+      String? courseCode,
+      String? productCode}) {
     return HomeState(
       status: status ?? this.status,
       tbcntList: tbcntList ?? this.tbcntList,
@@ -47,6 +52,8 @@ class HomeState {
       liveStatusBlinkCurrentIndex:
           liveStatusBlinkCurrentIndex ?? this.liveStatusBlinkCurrentIndex,
       radorCurrentIndex: radorCurrentIndex ?? this.radorCurrentIndex,
+      courseCode: courseCode ?? this.courseCode,
+      productCode: productCode ?? this.productCode,
     );
   }
 
@@ -108,8 +115,20 @@ class HomeBloc extends BaseCubit<HomeState> {
         return true;
       });
     } catch (e) {
+      liveStatsData?.statData?.clear();
       rethrow;
     }
+  }
+
+  Future getProductDetils() async {
+    List<ProductModel> productDetails = await DBHelper.getUserProductDetails(
+        SessionManager.instance.userModel.userCode);
+    commit(state.copyWith(
+        status: productDetails.first.courseCode!.isNotEmpty
+            ? HomeStatus.valid
+            : HomeStatus.invalid,
+        courseCode: productDetails.first.courseCode,
+        productCode: productDetails.first.productCode));
   }
 
   Future<bool> logout() async {
@@ -133,6 +152,7 @@ class HomeBloc extends BaseCubit<HomeState> {
         status: HomeStatus.valid,
         tbcntList: tbcnt,
         selectedTbListIndex: index));
+    AppLogger.log("getYoutubeTbcntList index :${index}");
   }
 
   getYoutubeTblstList() async {

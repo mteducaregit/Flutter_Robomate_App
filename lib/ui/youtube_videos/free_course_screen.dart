@@ -14,25 +14,28 @@ class FreeCourseList extends BasePage {
 }
 
 class _FreeCourseListState extends BaseState<FreeCourseList> {
-  late HomeBloc bloc;
+  HomeBloc bloc = HomeBloc();
 
   @override
   Widget build(BuildContext context) {
-    bloc = BlocProvider.of<HomeBloc>(context);
-
-    return Padding(
-      padding: const EdgeInsets.all(10.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text("Free Class", style: const PoppinsTextStyle.regular().size16()),
-          vSpace(2.h),
-          youtubeVideoCourseList(),
-          vSpace(2.h),
-          youtubeVideoList()
-        ],
-      ),
-    );
+    return BlocBuilder<HomeBloc, HomeState>(
+        bloc: bloc,
+        builder: (context, state) {
+          return Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Free Class",
+                    style: const PoppinsTextStyle.regular().size16()),
+                vSpace(2.h),
+                youtubeVideoCourseList(),
+                vSpace(2.h),
+                youtubeVideoList()
+              ],
+            ),
+          );
+        });
   }
 
   Widget youtubeVideoCourseList() {

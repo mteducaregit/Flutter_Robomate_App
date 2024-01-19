@@ -40,7 +40,7 @@ class Routes {
     allCategoryListScreen: (BuildContext context) =>
         const AllCategoryListScreen(),
     youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
-    appStoreScreen: (BuildContext context) => const AppStoreScreen()
+    appStoreScreen: (BuildContext context) => const AppStoreScreen(),
     youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
     subscribedCourseScreen: (BuildContext context) =>
         const MySubscribedCourseScreen(),

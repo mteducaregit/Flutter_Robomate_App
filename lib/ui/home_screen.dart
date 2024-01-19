@@ -34,7 +34,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      bloc.liveStatsBlinkChange();
+      _bloc.liveStatsBlinkChange();
     });
     super.initState();
   }
@@ -60,7 +60,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       }
     });
     await _bloc.getAllLMSCourseList();
-    await _bloc.getProductDetils();
   }
 
   void _makeCall() async {
@@ -81,48 +80,36 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HomeBloc, HomeState>(
-        bloc: bloc,
+        bloc: _bloc,
         builder: (context, state) {
           return Scaffold(
             appBar: appBar(context, state),
             drawer: const AppDrawer(),
             body: homeContainer(),
+            floatingActionButton: FloatingActionButton(
+              onPressed: () async {
+                _makeCall();
+              },
+              backgroundColor: Colors.green,
+              elevation: 10.0,
+              // Set the elevation
+              mini: false,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30.0),
+              ),
+              // child: const Icon(
+              //   Icons.phone,
+              //   color: Colors.white,
+              // ),
+              child: Image.asset(
+                "assets/icons/ic_tollfree.png",
+                height: 30,
+                width: 30,
+                fit: BoxFit.contain,
+              ),
+            ),
           );
         });
-    fetchData();
-    return Scaffold(
-      appBar: appBar(),
-      drawer: const AppDrawer(),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          _makeCall();
-        },
-        backgroundColor: Colors.green,
-        elevation: 10.0,
-        // Set the elevation
-        mini: false,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30.0),
-        ),
-        // child: const Icon(
-        //   Icons.phone,
-        //   color: Colors.white,
-        // ),
-        child: Image.asset(
-          "assets/icons/ic_tollfree.png",
-          height: 30,
-          width: 30,
-          fit: BoxFit.contain,
-        ),
-      ),
-      body: BlocBuilder<HomeBloc, HomeState>(
-        bloc: _bloc,
-        builder: (context, state) {
-          AppLogger.log("home BlocBuilder");
-          return homeContainer();
-        },
-      ),
-    );
   }
 
   PreferredSizeWidget appBar(BuildContext context, HomeState state) {
@@ -143,7 +130,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                 top: 0,
                 right: 15,
                 child: Image.asset(
-                  bloc.liveStateBlink[state.liveStatusBlinkCurrentIndex],
+                  _bloc.liveStateBlink[state.liveStatusBlinkCurrentIndex],
                   height: 40,
                 ),
               ),
@@ -173,9 +160,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         vSpace(2),
         const BottomContainer(),
         vSpace(2),
-        _bloc.state.tblistList.isNotEmpty
-            ? const FreeCourseList()
-            : const SizedBox(),
+        _bloc.state.tblistList.isNotEmpty ? FreeCourseList() : const SizedBox(),
       ],
     );
   }
@@ -191,12 +176,12 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     }
 
     Future.delayed(const Duration(seconds: 6), () async {
-      await bloc.getLiveStats();
+      await _bloc.getLiveStats();
       isRadorCompleted = true;
     });
 
     liveStatsTimer = Timer.periodic(const Duration(milliseconds: 200), (timer) {
-      bloc.radorImageChange();
+      _bloc.radorImageChange();
       if (isRadorCompleted) {
         AppLogger.log("cancelTimer: true");
         cancelTimer();
@@ -243,7 +228,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       context: context,
       builder: (BuildContext context) {
         return BlocBuilder<HomeBloc, HomeState>(
-            bloc: bloc,
+            bloc: _bloc,
             builder: (context, state) {
               return AlertDialog(
                   backgroundColor: Colors.transparent,
@@ -284,14 +269,14 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   Stack buildRadorWidget(HomeState state, List<Widget> positionlogo) {
     return Stack(
       children: [
-        Image.asset(bloc.rador[state.radorCurrentIndex]),
+        Image.asset(_bloc.rador[state.radorCurrentIndex]),
         ...positionlogo
       ],
     );
   }
 
   Widget liveStatsData() {
-    final statDataList = bloc.liveStatsData?.statData;
+    final statDataList = _bloc.liveStatsData?.statData;
     if (statDataList == null || statDataList.isEmpty) {
       return Center(
         child: Text(

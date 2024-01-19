@@ -80,16 +80,6 @@ class AuthRepository extends BaseRepository {
     }
   }
 
-  Future<Response> getAllLMSCourseList() async {
-    try {
-      return await dio.get(Endpoints.allLMSCourseList);
-    } on DioException catch (error) {
-      throw AppExceptions.fromDioError(error).errorMessage();
-    } catch (e) {
-      rethrow;
-    }
-  }
-
   Future<Response> getUserBatchDetails() async {
     try {
       return await dio.get(Endpoints.getUserBatchDetails +

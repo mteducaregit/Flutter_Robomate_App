@@ -7,6 +7,7 @@ import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 import '../ui/allCategoryList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/register_screen.dart';
+import '../ui/subcribed_courses_screen.dart';
 import '../ui/welcome_screen.dart';
 
 class Routes {
@@ -23,6 +24,7 @@ class Routes {
   static const String forgotPasswordScreen = '/forgotPasswordScreen';
   static const String allCategoryListScreen = '/allCategoryListScreen';
   static const String youtubeVideoScreen = '/youtubeVideoScreen';
+  static const String subscribedCourseScreen = '/subscribedCourseScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -35,6 +37,8 @@ class Routes {
         const ForgotPasswordScreen(),
     allCategoryListScreen: (BuildContext context) =>
         const AllCategoryListScreen(),
-    youtubeVideoScreen: (BuildContext context) => YoutubeVideoScreen()
+    youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
+    subscribedCourseScreen: (BuildContext context) =>
+        const MySubscribedCourseScreen(),
   };
 }

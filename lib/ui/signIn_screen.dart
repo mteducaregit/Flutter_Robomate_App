@@ -16,14 +16,15 @@ class SignInScreen extends BasePage {
 }
 
 class _SignInScreenState extends BaseState<SignInScreen> {
-  SignInBloc bloc = SignInBloc();
-  WebViewController webViewController = WebViewController();
+  final SignInBloc _bloc = SignInBloc();
+  final WebViewController _webViewController = WebViewController();
 
   @override
   void initState() {
     super.initState();
-    bloc.createController();
+    _bloc.createController();
     setupWebController();
+    //
     if (pref.deviceCode == null) {
       showTermsDialog();
     }
@@ -35,7 +36,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: BlocBuilder<SignInBloc, SignInState>(
-          bloc: bloc,
+          bloc: _bloc,
           builder: (context, state) {
             return Stack(
               children: [
@@ -73,7 +74,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           ),
           vSpace(3.h),
           SignInTextField(
-            controller: bloc.emailController,
+            controller: _bloc.emailController,
             keyboardType: TextInputType.emailAddress,
             labelText: 'Enter Your Username/Email ID',
             prefixIcon: SvgPicture.asset(
@@ -83,7 +84,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           ),
           vSpace(10),
           SignInTextField(
-            controller: bloc.passwordController,
+            controller: _bloc.passwordController,
             keyboardType: TextInputType.text,
             obscureText: true,
             labelText: 'Enter Your  password',
@@ -99,9 +100,9 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                 "I agree to all the Terms and Conditions",
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
               ),
-              value: bloc.isTermAndCondition,
+              value: _bloc.isTermAndCondition,
               onChanged: (bool? newValue) {
-                bloc.changeTermsAndCondition(newValue!);
+                _bloc.changeTermsAndCondition(newValue!);
                 if (newValue == true) {
                   goToTermsAndConditions();
                 }
@@ -182,9 +183,9 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     return Positioned(
       child: Center(
         child: ElevatedButton(
-          onPressed: bloc.emailController.text.isNotEmpty &&
-                  bloc.passwordController.text.isNotEmpty &&
-                  bloc.isTermAndCondition &&
+          onPressed: _bloc.emailController.text.isNotEmpty &&
+                  _bloc.passwordController.text.isNotEmpty &&
+                  _bloc.isTermAndCondition &&
                   state.status == SignInStatus.valid
               ? handleLogin
               : null,
@@ -211,7 +212,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   Future<void> registerDevice() async {
     showLoader(context);
-    await bloc.requestDeviceRegistration().then((value) async {
+    await _bloc.requestDeviceRegistration().then((value) async {
       hideLoader(context);
       //   await signInRequest();
     }, onError: (error) {
@@ -221,7 +222,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   getAndSaveConfiguration() async {
     showLoader(context);
-    await bloc.getConfiguration().then((value) {
+    await _bloc.getConfiguration().then((value) {
       hideLoader(context);
     }, onError: (error) {
       hideLoader(context);
@@ -230,7 +231,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   Future<void> signInRequest() async {
     showLoader(context);
-    await bloc.onSignInRequest().then((value) async {
+    await _bloc.onSignInRequest().then((value) async {
       hideLoader(context);
       if (value) {
         await getUserDetails();
@@ -243,19 +244,20 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   Future getUserDetails() async {
     showLoader(context);
-    await bloc.getUserDetails().then((value) async {
-      hideLoader(context);
+    await _bloc.getUserDetails().then((value) async {
       Future.wait([
-        bloc.getUserBatchDetails(),
-        bloc.getUserProductDetails(),
-        bloc.demoYoutubeVideo()
-      ]).then((results) => {
-            if (results.first && results.last)
-              {
-                Navigator.of(context)
-                    .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false)
-              }
-          });
+        _bloc.getUserBatchDetails(),
+        _bloc.getUserProductDetails(),
+        _bloc.demoYoutubeVideo()
+      ]).then((results) {
+        hideLoader(context);
+        if (results.first && results.last) {
+          pref.isLoggedIn = true;
+          pref.userEmail = _bloc.emailController.text.trim();
+          Navigator.of(context)
+              .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+        }
+      });
     }, onError: (error) {
       hideLoader(context);
       AppMessage.errorMessage(error);
@@ -270,9 +272,9 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   }
 
   setupWebController() {
-    webViewController.enableZoom(false);
-    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
-    webViewController.setNavigationDelegate(
+    _webViewController.enableZoom(false);
+    _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+    _webViewController.setNavigationDelegate(
       NavigationDelegate(
         onPageStarted: (String url) {
           showLoader(context);
@@ -291,11 +293,11 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   }
 
   showTermsDialog() {
-    Future.delayed(const Duration(seconds: 1), () {
+    Future.delayed(const Duration(seconds: 2), () {
       AppMessage.webViewDialog(
           context: context,
           url: "https://robomateplus.com/terms_and_conditions/robomate_plus/",
-          webViewController: webViewController,
+          webViewController: _webViewController,
           buttonName: "I Agree, Conditions",
           barrierDismissible: false,
           onPressedCallback: () async {

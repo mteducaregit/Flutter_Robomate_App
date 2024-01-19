@@ -18,6 +18,9 @@ ThemeData createTheme(BuildContext context, {Brightness? brightness}) =>
                   brightness == Brightness.dark ? Colors.white : Colors.black)),
       elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(backgroundColor: primaryColorDark)),
+      appBarTheme: const AppBarTheme(
+        iconTheme:  IconThemeData(color: Colors.white),
+      ),
     );
 
 ThemeData createDarkTheme(BuildContext context) => createTheme(
@@ -36,6 +39,10 @@ const Color primaryColorDark = Color(0xff3E46E0);
 const Color primaryColorLight = Color(0xff1E9EFF);
 const Color cardBackgroundColor = Color(0xff272643);
 const Color redDarkColor = Color(0xffcc3644);
+const Color lightYellow = Color(0xfffdf5a4);
+const Color premiumYellow = Color(0xfffdf5a4);
+const Color greenTrail = Color(0xff60bf86);
+const Color expiredColor = Color(0xffb8b8b7);
 
 const Color loginButtonColor = Colors.orange;
 Color loginButtonDisableColor = Colors.orange.shade200;
@@ -133,6 +140,8 @@ extension TextStyleExt on TextStyle {
   TextStyle size12() => copyWith(fontSize: 12.sp);
 
   TextStyle size14() => copyWith(fontSize: 14.sp);
+
+  TextStyle size15() => copyWith(fontSize: 15.sp);
 
   TextStyle size16() => copyWith(fontSize: 16.sp);
 

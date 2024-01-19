@@ -34,3 +34,15 @@ extension ListDynamicToMapExtension on List<dynamic> {
     }).toList();
   }
 }
+
+extension StrExt on String {
+  bool isStringURL() {
+    // Regular expression for a basic URL pattern
+    RegExp urlRegExp = RegExp(
+      r'^(http|https)?://([\w-]+\.)+[\w-]+(/[\w- ;,./?%&=]*)?$',
+      caseSensitive: false,
+    );
+
+    return urlRegExp.hasMatch(this);
+  }
+}

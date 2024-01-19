@@ -9,6 +9,7 @@ class AppSharedPref {
   final String _token = "token";
   final String _config = "config";
   final String _userModel = "userModel";
+  final String _userEmail = "userEmail";
   static SharedPreferences? _preferences;
 
   AppSharedPref._privateConstructor();
@@ -56,6 +57,19 @@ class AppSharedPref {
       return data;
     }
     return false;
+  }
+
+  ///
+  set userEmail(String? code) {
+    _saveToDisk(_userEmail, code);
+  }
+
+  String? get userEmail {
+    var data = _getFromDisk(_userEmail);
+    if (data != null) {
+      return data;
+    }
+    return null;
   }
 
   ///

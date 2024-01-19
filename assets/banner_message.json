@@ -1,0 +1,19 @@
+{
+  "Banner": [
+    {
+      "BannerLink": "assets/images/ic_banner_1.jpeg",
+      "LinkType": "image",
+      "Sequence": 1
+    },
+    {
+      "BannerLink": "assets/images/ic_banner_2.jpeg",
+      "LinkType": "image",
+      "Sequence": 2
+    },
+    {
+      "BannerLink": "assets/images/ic_banner_3.jpeg",
+      "LinkType": "image",
+      "Sequence": 3
+    }
+  ]
+}

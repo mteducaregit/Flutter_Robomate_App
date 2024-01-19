@@ -10,7 +10,9 @@ import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/profile_bloc.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:robomate/theme/themes.dart';
+import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'bloc/bloc_observer.dart';
@@ -26,6 +28,7 @@ void main() async {
     //
     await SessionManager.instance.init();
     await AppHelper.instance.initSetup();
+    await AppSharedPref.instance.initSetup();
     //
     initBlocObserver();
     //
@@ -46,6 +49,8 @@ class MyApp extends StatelessWidget {
       statusBarColor: Colors.transparent,
     ));
 
+    AppSharedPref _pref = AppSharedPref.instance;
+
     return ResponsiveSizer(builder: (context, orientation, screenType) {
       return OverlaySupport.global(
         child: MultiBlocProvider(
@@ -59,7 +64,7 @@ class MyApp extends StatelessWidget {
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
-            title: 'Robomate',
+            title: 'Robomate+',
             routes: Routes.routes,
             theme: createTheme(context),
             builder: (context, child) {
@@ -67,7 +72,7 @@ class MyApp extends StatelessWidget {
                 child: child!,
               );
             },
-            home: const SignInScreen(),
+            home: _pref.isLoggedIn ? HomeScreen() : const SignInScreen(),
           ),
         ),
       );

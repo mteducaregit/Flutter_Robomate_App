@@ -26,9 +26,8 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("Free Class", style: const PoppinsTextStyle.regular().size16()),
-          vSpace(2.h),
+          vSpace(1.h),
           youtubeVideoCourseList(),
-          vSpace(2.h),
           youtubeVideoList()
         ],
       ),
@@ -40,7 +39,7 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
         "listview: tblistList length ${bloc.state.tblistList.length}");
     return SizedBox(
       width: 100.w,
-      height: 5.h,
+      height: 3.h,
       child: ListView.builder(
         shrinkWrap: true,
         scrollDirection: Axis.horizontal,

@@ -240,15 +240,6 @@ class RegisterBloc extends BaseCubit<RegisterState> {
     }
   }
 
-  Future getAllLMSCourseList() async {
-    try {
-      await _authRepository.getAllLMSCourseList().then((response) {});
-    } catch (e) {
-      AppMessage.errorMessage(e.toString());
-      rethrow;
-    }
-  }
-
   enableResendButton() {
     _resendOTPEnable = true;
     AppLogger.log("enableResendButton :$_resendOTPEnable");

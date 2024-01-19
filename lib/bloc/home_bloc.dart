@@ -1,7 +1,13 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/models/banner_model.dart';
+import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/repository/home_repo.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 import '../helpers/app_message.dart';
 import '../helpers/db_helper.dart';
@@ -49,12 +55,26 @@ class HomeBloc extends BaseCubit<HomeState> {
   HomeBloc() : super(initialValue: HomeState());
   final HomeRepository _homeRepository = HomeRepository();
 
-  Future getProductBanner(String? productCode) async {
+  Future<BannerModelResponse?> getProductBanner(String? productCode) async {
     try {
-      return await _homeRepository.getProductBanner(productCode).then((response) {
-        return true;
+      return await _homeRepository
+          .getProductBanner(productCode)
+          .then((response) {
+        return BannerModelResponse.fromJson(response.data);
       });
     } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future getAllLMSCourseList() async {
+    try {
+      await _homeRepository.getAllLMSCourseList().then((response) {
+        final categoryResponse = CourseCategoryResponse.fromJson(response.data);
+        print(categoryResponse);
+      });
+    } catch (e) {
+      AppMessage.errorMessage(e.toString());
       rethrow;
     }
   }
@@ -63,6 +83,8 @@ class HomeBloc extends BaseCubit<HomeState> {
     try {
       return await _homeRepository.logout().then((response) {
         deleteDemoYoutubeVideo();
+        pref.isLoggedIn = false;
+        pref.userModel = null;
         return true;
       });
     } catch (e) {
@@ -91,5 +113,25 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   deleteDemoYoutubeVideo() async {
     await DBHelper.deleteDemoYoutubeVideos();
+  }
+
+  Future<BannerModelResponse> loadBannerFromLocal() async {
+    String data = await rootBundle.loadString('assets/banner_message.json');
+    return BannerModelResponse.fromJson(jsonDecode(data));
+  }
+
+  initialiseData() async {
+    SessionManager.instance.userModel = pref.userModel!;
+    if (SessionManager.instance.userModel.userCode != null) {
+      loadDataFromDB(SessionManager.instance.userModel.userCode!);
+    }
+  }
+
+  //load data from DB
+  loadDataFromDB(String userCode) async {
+    final listProductModel = await DBHelper.getUserProductDetails(userCode);
+    final listBatchModel = await DBHelper.getUserBatchDetails(userCode);
+    SessionManager.instance.listProductModel = listProductModel;
+    SessionManager.instance.listBatchModel = listBatchModel;
   }
 }

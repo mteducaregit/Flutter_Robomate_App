@@ -70,6 +70,9 @@ class SignInBloc extends BaseCubit<SignInState> {
   createController() {
     emailController = TextEditingController();
     passwordController = TextEditingController();
+    // get email from preference
+    emailController.text = pref.userEmail ?? "";
+    //
     emailController.addListener(() {
       validator();
     });

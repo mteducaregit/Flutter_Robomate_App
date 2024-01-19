@@ -30,6 +30,7 @@ class AppMessage {
     bool barrierDismissible = true,
     required VoidCallback onPressedCallback,
   }) {
+    webViewController.setBackgroundColor(Colors.white);
     showDialog(
       context: context,
       barrierDismissible: barrierDismissible,

@@ -39,7 +39,8 @@ dependencies:
   video_player: ^2.8.2
   chewie: ^1.7.4
   url_launcher: ^6.2.3
-
+  animate_do: ^3.1.2
+  sprintf: ^7.0.0
 
 dev_dependencies:
 #  flutter_test:
@@ -55,6 +56,8 @@ flutter:
     - assets/icons/
     - assets/images/
     - assets/banner_message.json
+    - assets/images/livestate/
+    - assets/images/radors/
 
   fonts:
     - family: Poppins
@@ -88,3 +91,8 @@ flutter:
         - asset: assets/fonts/Poppins/Poppins-ExtraBoldItalic.ttf
           weight: 800
           style: italic
+
+    - family: Robo
+      fonts:
+        - asset: assets/fonts/Robo.ttf
+

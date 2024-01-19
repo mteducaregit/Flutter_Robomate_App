@@ -10,10 +10,9 @@ import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:url_launcher/url_launcher.dart';
-
 import '../bloc/home_bloc.dart';
 import '../models/live_stats_model.dart';
-import 'bottomContainer_screen.dart';
+import 'widgets/menu_Container.dart';
 
 class HomeScreen extends BasePage {
   const HomeScreen({Key? key}) : super(key: key);
@@ -157,9 +156,9 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       shrinkWrap: true,
       children: [
         if (_banners.isNotEmpty) BannerView(banners: _banners),
-        vSpace(2),
-        const BottomContainer(),
-        vSpace(2),
+        vSpace(20),
+        const MenuContainer(),
+        vSpace(20),
         _bloc.state.tblistList.isNotEmpty ? FreeCourseList() : const SizedBox(),
       ],
     );

@@ -1,0 +1,146 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/helpers/app_common.dart';
+import 'package:sprintf/sprintf.dart';
+import '../../bloc/home_bloc.dart';
+import '../../routes/routes.dart';
+
+class MenuContainer extends BasePage {
+  const MenuContainer({super.key});
+
+  @override
+  State<MenuContainer> createState() => _BottomContainerState();
+}
+
+class _BottomContainerState extends BaseState<MenuContainer> {
+  late HomeBloc bloc;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    bloc = context.read<HomeBloc>();
+
+    return BlocBuilder<HomeBloc, HomeState>(
+        bloc: bloc,
+        builder: (context, state) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0),
+            child: GridView(
+              shrinkWrap: true,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 2,
+                  childAspectRatio: MediaQuery.sizeOf(context).width /
+                      (MediaQuery.sizeOf(context).height / 2.3)),
+              scrollDirection: Axis.vertical,
+              children: [
+                buildGridItem(
+                  icon: "A",
+                  title: "TEST",
+                  description:
+                      "Check your knowledge competency with our Test Module",
+                ),
+                buildGridItem(
+                  icon: "ŕ",
+                  title: "COURSE PROGRESS",
+                  description:
+                      "Learn better & monitor your Course progress to ache your milestone.",
+                ),
+                buildGridItem(
+                  icon: "b",
+                  title: "Books",
+                  description: "Learn from large variety of Books.",
+                ),
+                buildGridItem(
+                    icon: "g",
+                    title: "BUY NOW",
+                    description:
+                        "Buy/Subscribe/Renew your courses, Test Series, eBooks, etc. online.",
+                    onTap: () {
+                      renew(state.courseCode, state.productCode);
+                    }),
+              ],
+            ),
+          );
+        });
+  }
+
+  checkAndOpenStorePage(String? courseCode) {
+    final appConfi = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfi?.config?.storeUrl?.isNotEmpty == true) {
+      url = sprintf(appConfi!.config!.storeUrl.toString(), [token, courseCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
+          [token, courseCode]);
+    }
+    AppLogger.log("checkAndOpenStorePage url  : $url");
+  }
+
+  Widget buildGridItem(
+      {required String icon,
+      required String title,
+      required String description,
+      Function? onTap}) {
+    return GestureDetector(
+      onTap: () {
+        if (onTap != null) {
+          onTap();
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.all(5),
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(20)),
+            border: Border.all(color: Colors.grey.shade300, width: 2)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              icon,
+              style: TextStyle(
+                  fontFamily: "Robo", fontSize: 30, color: Colors.red.shade700),
+            ),
+            Text(
+              title,
+              style: PoppinsTextStyle.bold(color: Colors.red.shade700).size16(),
+            ),
+            Text(
+              description,
+              style: const PoppinsTextStyle.medium().size12(),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  renew(String? courseCode, String? productCode) {
+    final appConfig = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfig?.config?.storeUrlRenew?.isNotEmpty == true) {
+      url = sprintf(appConfig!.config!.storeUrlRenew.toString(),
+          [token, courseCode, productCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$sPC=%3\$s",
+          [token, courseCode, productCode]);
+    }
+    goToStorePage(url);
+    AppLogger.log("renew url  : $url");
+  }
+
+  void goToStorePage(String? url) {
+    Navigator.of(context)
+        .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
+  }
+}

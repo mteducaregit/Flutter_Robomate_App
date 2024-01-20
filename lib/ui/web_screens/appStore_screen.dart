@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../helpers/app_common.dart';
+import '../../helpers/app_common.dart';
 
 class AppStoreScreen extends StatefulWidget {
   const AppStoreScreen({super.key});

@@ -54,4 +54,24 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+
+  Future<Response> getFreeCourseList(String userCode) async {
+    try {
+      return await dio.get(Endpoints.freeCourseList ?? "");
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getBookList(String courseCode) async {
+    try {
+      return await dio.get(Endpoints.bookList ?? "");
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

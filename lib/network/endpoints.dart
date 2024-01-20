@@ -37,4 +37,9 @@ class Endpoints {
 
   //liveStats
   static const String liveStats = "lmsService/getLiveStat";
+
+  //BookList
+  static const String freeCourseList =
+      "product/getUserFreeCourseList?usercode=";
+  static const String bookList = "ebook/getBookListing?CourseCode=";
 }

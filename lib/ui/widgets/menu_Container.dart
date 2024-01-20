@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../bloc/home_bloc.dart';
+import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 
 class MenuContainer extends BasePage {
@@ -50,17 +51,19 @@ class _BottomContainerState extends BaseState<MenuContainer> {
                       "Learn better & monitor your Course progress to ache your milestone.",
                 ),
                 buildGridItem(
-                  icon: "b",
-                  title: "Books",
-                  description: "Learn from large variety of Books.",
-                ),
+                    icon: "b",
+                    title: "Books",
+                    description: "Learn from large variety of Books.",
+                    onTap: () {
+                      goToBookListPage(state.selectedProduct?.courseCode);
+                    }),
                 buildGridItem(
                     icon: "g",
                     title: "BUY NOW",
                     description:
                         "Buy/Subscribe/Renew your courses, Test Series, eBooks, etc. online.",
                     onTap: () {
-                      renew(state.courseCode, state.productCode);
+                      renew(state.selectedProduct);
                     }),
               ],
             ),
@@ -68,16 +71,17 @@ class _BottomContainerState extends BaseState<MenuContainer> {
         });
   }
 
-  checkAndOpenStorePage(String? courseCode) {
+  checkAndOpenStorePage(ProductModel? selectedProduct) {
     final appConfi = pref.appConfiguration;
     String? token = pref.token;
     String? url = '';
     if (appConfi?.config?.storeUrl?.isNotEmpty == true) {
-      url = sprintf(appConfi!.config!.storeUrl.toString(), [token, courseCode]);
+      url = sprintf(appConfi!.config!.storeUrl.toString(),
+          [token, selectedProduct?.courseCode]);
     } else {
       url = sprintf(
           "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
-          [token, courseCode]);
+          [token, selectedProduct?.courseCode]);
     }
     AppLogger.log("checkAndOpenStorePage url  : $url");
   }
@@ -123,17 +127,17 @@ class _BottomContainerState extends BaseState<MenuContainer> {
     );
   }
 
-  renew(String? courseCode, String? productCode) {
+  renew(ProductModel? selectedProduct) {
     final appConfig = pref.appConfiguration;
     String? token = pref.token;
     String? url = '';
     if (appConfig?.config?.storeUrlRenew?.isNotEmpty == true) {
       url = sprintf(appConfig!.config!.storeUrlRenew.toString(),
-          [token, courseCode, productCode]);
+          [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
     } else {
       url = sprintf(
           "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$sPC=%3\$s",
-          [token, courseCode, productCode]);
+          [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
     }
     goToStorePage(url);
     AppLogger.log("renew url  : $url");
@@ -142,5 +146,10 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   void goToStorePage(String? url) {
     Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
+  }
+
+  void goToBookListPage(String? courseCode) {
+    Navigator.of(context).pushNamed(Routes.bookListScreen,
+        arguments: {'courseCode': courseCode});
   }
 }

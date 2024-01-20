@@ -29,8 +29,7 @@ class HomeState {
   int selectedTbListIndex = 0;
   int liveStatusBlinkCurrentIndex = 0;
   int radorCurrentIndex = 0;
-  String? courseCode = '';
-  String? productCode = '';
+  ProductModel? selectedProduct;
   HomeState(
       {this.status = HomeStatus.invalid,
       this.tbcntList = const [],
@@ -38,8 +37,7 @@ class HomeState {
       this.selectedTbListIndex = 0,
       this.liveStatusBlinkCurrentIndex = 0,
       this.radorCurrentIndex = 0,
-      this.courseCode = '',
-      this.productCode = ''});
+      this.selectedProduct});
 
   HomeState copyWith(
       {HomeStatus? status,
@@ -48,19 +46,16 @@ class HomeState {
       int? selectedTbListIndex,
       int? liveStatusBlinkCurrentIndex,
       int? radorCurrentIndex,
-      String? courseCode,
-      String? productCode}) {
+      ProductModel? selectedProduct}) {
     return HomeState(
-      status: status ?? this.status,
-      tbcntList: tbcntList ?? this.tbcntList,
-      tblistList: tblistList ?? this.tblistList,
-      selectedTbListIndex: selectedTbListIndex ?? this.selectedTbListIndex,
-      liveStatusBlinkCurrentIndex:
-          liveStatusBlinkCurrentIndex ?? this.liveStatusBlinkCurrentIndex,
-      radorCurrentIndex: radorCurrentIndex ?? this.radorCurrentIndex,
-      courseCode: courseCode ?? this.courseCode,
-      productCode: productCode ?? this.productCode,
-    );
+        status: status ?? this.status,
+        tbcntList: tbcntList ?? this.tbcntList,
+        tblistList: tblistList ?? this.tblistList,
+        selectedTbListIndex: selectedTbListIndex ?? this.selectedTbListIndex,
+        liveStatusBlinkCurrentIndex:
+            liveStatusBlinkCurrentIndex ?? this.liveStatusBlinkCurrentIndex,
+        radorCurrentIndex: radorCurrentIndex ?? this.radorCurrentIndex,
+        selectedProduct: selectedProduct ?? this.selectedProduct);
   }
 
   @override
@@ -156,7 +151,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     var code = state.tblistList.elementAtOrNull(index)?.code;
     AppLogger.log("getYoutubeTbcntList code:  $code");
     var tbcnt = await DBHelper.getYoutubeTbcntList(code!);
-    AppLogger.log("getYoutubeTbcntList:  ${state.tbcntList}");
+    AppLogger.log("getYoutubeTbcntList:  ${tbcnt}");
     commit(state.copyWith(
         status: HomeStatus.valid,
         tbcntList: tbcnt,

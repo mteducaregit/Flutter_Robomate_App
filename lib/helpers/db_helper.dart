@@ -83,8 +83,9 @@ class DBHelper {
     AppLogger.log("receive getYoutubeTbcntList from DB : ${receiveDate}");
     if (receiveDate != null) {
       return List<Tbcnt>.from(receiveDate.map((x) => Tbcnt.fromJson(x)));
+    } else {
+      return [];
     }
-    return [];
   }
 
   static Future<List<Tblst>> getYoutubeTblstList() async {

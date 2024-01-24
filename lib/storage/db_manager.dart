@@ -213,8 +213,8 @@ class DbManager {
           break;
         case scheduleDatabaseName:
           db = await schedulerDatabase;
-          return await db.delete(table);
       }
+      return await db.delete(table);
     } catch (e) {
       print(e);
     }

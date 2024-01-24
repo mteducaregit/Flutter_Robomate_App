@@ -1,13 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:reorderable_tabbar/reorderable_tabbar.dart';
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/models/book_list_DB_model.dart';
+import 'package:robomate/utils/session_manager.dart';
+import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../helpers/widgets/app_textfield.dart';
-import '../../models/book_category_model.dart';
+import '../../models/product_model.dart';
+import '../../routes/routes.dart';
 
 class BookListScreen extends BasePage {
   const BookListScreen({Key? key}) : super(key: key);
@@ -19,6 +20,8 @@ class BookListScreen extends BasePage {
 class _BookListScreenState extends BaseState<BookListScreen>
     with TickerProviderStateMixin {
   late BookBloc _bloc;
+  bool rendered = false;
+  bool canPop = false;
   @override
   void initState() {
     super.initState();
@@ -29,14 +32,26 @@ class _BookListScreenState extends BaseState<BookListScreen>
 
   @override
   Widget build(BuildContext context) {
+    Intro intro = Intro.of(context);
+    bool isOpen = intro.status.isOpen;
     return BlocBuilder<BookBloc, BookState>(
       bloc: _bloc,
       builder: (context, state) {
         AppLogger.log(
             "bookCategorySubjects : ${state.bookCategorySubject?.length}");
-        return state.bookCategorySubject?.length != null
-            ? buildBookDetails(state)
-            : buildEmptyBookCategory();
+        return PopScope(
+            canPop: !isOpen || canPop,
+            onPopInvoked: (didPop) {
+              if (!didPop && isOpen) {
+                intro.dispose();
+                setState(() {
+                  canPop = true;
+                });
+              }
+            },
+            child: state.bookCategorySubject?.length != null
+                ? buildBookDetails(state)
+                : buildEmptyBookCategory());
       },
     );
   }
@@ -64,15 +79,23 @@ class _BookListScreenState extends BaseState<BookListScreen>
                   const SizedBox(
                     height: 10,
                   ),
-                  SizedBox(
-                    height: 5.h,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: state.bookCategorySubject?.length,
-                      itemBuilder: (context, index) {
-                        final cate = state.bookCategorySubject![index].name;
-                        return subjectListItem(state, cate!, index);
-                      },
+                  IntroStepBuilder(
+                    order: 3,
+                    overlayBuilder: (params) {
+                      return buildHelperOverlay(
+                          params, _bloc.bookCategoryHelpText);
+                    },
+                    builder: (context, key) => SizedBox(
+                      key: key,
+                      height: 5.h,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: state.bookCategorySubject?.length,
+                        itemBuilder: (context, index) {
+                          final cate = state.bookCategorySubject![index].name;
+                          return subjectListItem(state, cate!, index);
+                        },
+                      ),
                     ),
                   )
                 ],
@@ -109,37 +132,46 @@ class _BookListScreenState extends BaseState<BookListScreen>
         Expanded(child: buildSearchForm(state)),
         IconButton(
           icon: const Icon(Icons.add_alert, color: Colors.white),
-          onPressed: () {},
+          onPressed: () {
+            Intro.of(context).start();
+          },
         )
       ],
     );
   }
 
   Widget buildSearchForm(BookState state) {
-    return TextFormField(
-      controller: _bloc.searchController,
-      keyboardType: TextInputType.text,
-      decoration: InputDecoration(
-        fillColor: Colors.transparent,
-        filled: true,
-        enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.grey),
+    return IntroStepBuilder(
+      order: 4,
+      overlayBuilder: (params) {
+        return buildHelperOverlay(params, _bloc.searchHelpText);
+      },
+      builder: (context, key) => TextFormField(
+        key: key,
+        controller: _bloc.searchController,
+        keyboardType: TextInputType.text,
+        decoration: InputDecoration(
+          fillColor: Colors.transparent,
+          filled: true,
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey),
+          ),
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: Colors.grey),
+          ),
+          suffixIcon: IconButton(
+              onPressed: () async {
+                await _bloc.enableSearch(false);
+                await getBookItemsFromDB(
+                    state.bookCategorySubject
+                        ?.elementAt(state.selectedSubject!)
+                        .id,
+                    state.selectedSubject!);
+              },
+              icon: Icon(Icons.cancel_outlined)),
         ),
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.grey),
-        ),
-        suffixIcon: IconButton(
-            onPressed: () async {
-              await _bloc.enableSearch(false);
-              await getBookItemsFromDB(
-                  state.bookCategorySubject
-                      ?.elementAt(state.selectedSubject!)
-                      .id,
-                  state.selectedSubject!);
-            },
-            icon: Icon(Icons.cancel_outlined)),
+        style: const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
       ),
-      style: const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
     );
   }
 
@@ -157,15 +189,24 @@ class _BookListScreenState extends BaseState<BookListScreen>
         Spacer(),
         Row(
           children: [
-            IconButton(
-              icon: const Icon(Icons.search, color: Colors.white),
-              onPressed: () {
-                _bloc.enableSearch(true);
+            IntroStepBuilder(
+              order: 1,
+              overlayBuilder: (params) {
+                return buildHelperOverlay(params, _bloc.searchHelpText);
               },
+              builder: (context, key) => IconButton(
+                key: key,
+                icon: const Icon(Icons.search, color: Colors.white),
+                onPressed: () {
+                  _bloc.enableSearch(true);
+                },
+              ),
             ),
             IconButton(
               icon: const Icon(Icons.add_alert, color: Colors.white),
-              onPressed: () {},
+              onPressed: () {
+                Intro.of(context).start();
+              },
             ),
           ],
         ),
@@ -294,15 +335,58 @@ class _BookListScreenState extends BaseState<BookListScreen>
       height: 75.0,
       width: 75.0,
       color: Colors.transparent,
-      child: FloatingActionButton(
-          onPressed: () {},
-          backgroundColor: redDarkColor,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
-          child: Text(
-            "BuyNow",
-            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
-          )),
+      child: IntroStepBuilder(
+        order: 2,
+        overlayBuilder: (params) {
+          return buildHelperOverlay(params, _bloc.buyNowHelpText);
+        },
+        builder: (context, key) => FloatingActionButton(
+            key: key,
+            onPressed: () {
+              renew(SessionManager.instance.selectedProduct);
+            },
+            backgroundColor: redDarkColor,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+            child: Text(
+              "BuyNow",
+              style:
+                  const PoppinsTextStyle.medium(color: Colors.white).size14(),
+            )),
+      ),
+    );
+  }
+
+  Widget buildHelperOverlay(StepWidgetParams params, String searchHelpText) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          Text(
+            searchHelpText,
+            style: PoppinsTextStyle.medium(color: Colors.white).size14(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 16,
+            ),
+            child: Row(
+              children: [
+                IntroButton(
+                  onPressed: params.onNext,
+                  text: 'Next',
+                ),
+                const SizedBox(width: 4),
+                IntroButton(
+                  onPressed: params.onFinish,
+                  text: 'Finish',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -324,5 +408,41 @@ class _BookListScreenState extends BaseState<BookListScreen>
     } catch (error) {
       AppMessage.errorMessage(error.toString());
     }
+  }
+
+  checkAndOpenStorePage(ProductModel? selectedProduct) {
+    final appConfi = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfi?.config?.storeUrl?.isNotEmpty == true) {
+      url = sprintf(appConfi!.config!.storeUrl.toString(),
+          [token, selectedProduct?.courseCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
+          [token, selectedProduct?.courseCode]);
+    }
+    AppLogger.log("checkAndOpenStorePage url  : $url");
+  }
+
+  renew(ProductModel? selectedProduct) {
+    final appConfig = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfig?.config?.storeUrlRenew?.isNotEmpty == true) {
+      url = sprintf(appConfig!.config!.storeUrlRenew.toString(),
+          [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$sPC=%3\$s",
+          [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
+    }
+    goToStorePage(url);
+    AppLogger.log("renew url  : $url");
+  }
+
+  void goToStorePage(String? url) {
+    Navigator.of(context)
+        .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
 }

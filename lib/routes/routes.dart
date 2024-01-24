@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
@@ -46,6 +47,7 @@ class Routes {
     youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
     subscribedCourseScreen: (BuildContext context) =>
         const MySubscribedCourseScreen(),
-    bookListScreen: (BuildContext context) => const BookListScreen(),
+    bookListScreen: (BuildContext context) =>
+        Intro(maskClosable: true, child: BookListScreen()),
   };
 }

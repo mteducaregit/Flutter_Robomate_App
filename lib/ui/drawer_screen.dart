@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
@@ -5,6 +7,7 @@ import 'package:robomate/bloc/home_bloc.dart';
 import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
 import '../routes/routes.dart';
+import '../utils/session_manager.dart';
 
 class AppDrawer extends BasePage {
   const AppDrawer({Key? key}) : super(key: key);
@@ -81,12 +84,17 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               title: Text('Test'),
             ),
           ),
-          const Flexible(
-            child: ListTile(
-              leading: Icon(
-                Icons.menu_book_sharp,
+          Flexible(
+            child: InkWell(
+              onTap: () {
+                getBooks(homeBloc.state);
+              },
+              child: const ListTile(
+                leading: Icon(
+                  Icons.menu_book_sharp,
+                ),
+                title: Text('Books'),
               ),
-              title: Text('Books'),
             ),
           ),
           const Flexible(
@@ -180,5 +188,39 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       hideLoader(context);
       AppMessage.errorMessage(error);
     });
+  }
+
+  Future<void> getBooks(HomeState state) async {
+    if (SessionManager.instance.userModel.userCode != null) {
+      try {
+        showLoader(context);
+        await homeBloc.onSignInRequest().then((value) {
+          if (value) {
+            homeBloc
+                .getFreeCourseList(
+                    SessionManager.instance.userModel.userCode.toString())
+                .then((value) {
+              if (value) {
+                homeBloc.getBookList().then((value) {
+                  if (value) {
+                    hideLoader(context);
+                    goToBookListPage(state.selectedProduct?.courseCode);
+                  }
+                });
+              }
+            });
+          }
+          hideLoader(context);
+        });
+      } catch (error) {
+        hideLoader(context);
+        AppMessage.errorMessage(error.toString());
+      }
+    }
+  }
+
+  void goToBookListPage(String? courseCode) {
+    Navigator.of(context).pushNamed(Routes.bookListScreen,
+        arguments: {'courseCode': courseCode});
   }
 }

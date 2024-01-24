@@ -54,7 +54,12 @@ class BookState {
 class BookBloc extends BaseCubit<BookState> {
   BookBloc() : super(initialValue: BookState());
   final HomeRepository _homeRepository = HomeRepository();
-
+  String searchHelpText =
+      "Search \n Quickly search a particular book by typing say the book title";
+  String bookCategoryHelpText =
+      "Subject \n Select a to view books associated with it.";
+  String buyNowHelpText =
+      "BUY NOW \n Buy/Subscribe/Renew your courses,Test Series,eBooks,etc.online.";
   late TextEditingController searchController;
 
   String get _searchBook => searchController.text;

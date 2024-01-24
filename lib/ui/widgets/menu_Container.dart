@@ -1,9 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../bloc/home_bloc.dart';
+import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
+import '../../utils/session_manager.dart';
 
 class MenuContainer extends BasePage {
   const MenuContainer({super.key});
@@ -23,7 +26,6 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   @override
   Widget build(BuildContext context) {
     bloc = context.read<HomeBloc>();
-
     return BlocBuilder<HomeBloc, HomeState>(
         bloc: bloc,
         builder: (context, state) {
@@ -55,7 +57,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
                     title: "Books",
                     description: "Learn from large variety of Books.",
                     onTap: () {
-                      goToBookListPage(state.selectedProduct?.courseCode);
+                      getBooks(state);
                     }),
                 buildGridItem(
                     icon: "g",
@@ -141,6 +143,35 @@ class _BottomContainerState extends BaseState<MenuContainer> {
     }
     goToStorePage(url);
     AppLogger.log("renew url  : $url");
+  }
+
+  Future<void> getBooks(HomeState state) async {
+    if (SessionManager.instance.userModel.userCode != null) {
+      try {
+        showLoader(context);
+        await bloc.onSignInRequest().then((value) {
+          if (value) {
+            bloc
+                .getFreeCourseList(
+                    SessionManager.instance.userModel.userCode.toString())
+                .then((value) {
+              if (value) {
+                bloc.getBookList().then((value) {
+                  if (value) {
+                    hideLoader(context);
+                    goToBookListPage(state.selectedProduct?.courseCode);
+                  }
+                });
+              }
+            });
+          }
+          hideLoader(context);
+        });
+      } catch (error) {
+        hideLoader(context);
+        AppMessage.errorMessage(error.toString());
+      }
+    }
   }
 
   void goToStorePage(String? url) {

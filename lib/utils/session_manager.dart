@@ -24,6 +24,9 @@ class SessionManager {
         userModel = _prefs.userModel!;
         listBatchModel = await DBHelper.getUserBatchDetails(userModel.userCode);
       }
+      if (_prefs.selectedProduct != null) {
+        selectedProduct = _prefs.selectedProduct!;
+      }
     } catch (e) {
       log(e.toString());
     }

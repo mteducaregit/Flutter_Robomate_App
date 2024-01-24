@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:robomate/ui/book/bookList_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
@@ -7,6 +6,7 @@ import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 import '../ui/allCategoryList_screen.dart';
+import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
@@ -28,7 +28,7 @@ class Routes {
   static const String youtubeVideoScreen = '/youtubeVideoScreen';
   static const String appStoreScreen = '/appStoreScreen';
   static const String subscribedCourseScreen = '/subscribedCourseScreen';
-  static const String bookListScreen='/BookListScreen';
+  static const String bookListScreen = '/BookListScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -46,6 +46,6 @@ class Routes {
     youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
     subscribedCourseScreen: (BuildContext context) =>
         const MySubscribedCourseScreen(),
-    bookListScreen:(BuildContext context) =>  const BookListScreen()
+    bookListScreen: (BuildContext context) => const BookListScreen(),
   };
 }

@@ -59,6 +59,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       }
     });
     await _bloc.getAllLMSCourseList();
+    await _bloc.getProductDetils();
   }
 
   void _makeCall() async {

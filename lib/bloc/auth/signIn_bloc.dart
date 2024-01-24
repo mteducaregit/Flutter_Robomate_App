@@ -72,6 +72,10 @@ class SignInBloc extends BaseCubit<SignInState> {
     passwordController = TextEditingController();
     // get email from preference
     emailController.text = pref.userEmail ?? "";
+
+    // get password from preference
+    passwordController.text = pref.userPassword ?? "";
+
     //
     emailController.addListener(() {
       validator();
@@ -170,7 +174,9 @@ class SignInBloc extends BaseCubit<SignInState> {
         //
         SessionManager.instance.listProductModel = listProductModels;
         if (listProductModels.isNotEmpty) {
-          SessionManager.instance.selectedProduct = listProductModels.first;
+          pref.selectedProduct = listProductModels.elementAt(1);
+          SessionManager.instance.selectedProduct =
+              listProductModels.elementAt(1);
         }
         //save user batch details to local db
         await saveProductDetails(listProductModels);

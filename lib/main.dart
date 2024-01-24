@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
+import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/profile_bloc.dart';
 import 'package:robomate/helpers/app_helper.dart';
@@ -61,6 +62,9 @@ class MyApp extends StatelessWidget {
             BlocProvider<HomeBloc>(
               create: (BuildContext context) => HomeBloc(),
             ),
+            BlocProvider<BookBloc>(
+              create: (BuildContext context) => BookBloc(),
+            )
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,

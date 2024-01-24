@@ -12,6 +12,7 @@ class DbManager {
 
   // static final DbManager db = DbManager._();
   static late Database _database;
+  static late Database _schedulerDatabase;
 
   static Future<DbManager> getInstance() async {
     return DbManager.instance;
@@ -25,6 +26,11 @@ class DbManager {
   static const youtubeTbcntListTable = "YoutubeTbcntList";
   static const youtubeTblstListTable = "YoutubeTblstList";
 
+  ///scheduler DB
+  static const scheduleDatabaseName = "schedule.db";
+  static const bookTable = 'Book';
+  static const bookCategoryTable = 'BookCategory';
+
   static const String createUserBatchTableQuery =
       "CREATE TABLE IF NOT EXISTS $userBatchTable(UserCode TEXT, CenterCode TEXT, CenterName TEXT, BatchCode TEXT, BatchName TEXT, ProductCode TEXT, ClassRoomProductCode TEXT);";
 
@@ -36,11 +42,25 @@ class DbManager {
 
   static const String createYoutubeTblstListTableQuery =
       "CREATE TABLE IF NOT EXISTS $youtubeTblstListTable(code TEXT, name TEXT);";
+
+  ///scheduler DB
+  static const String createBookTableQuery =
+      "CREATE TABLE IF NOT EXISTS $bookTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, categoryid INTEGER, bookid TEXT, bookname TEXT,metadata TEXT,totalpages TEXT, baseurl TEXT , thumbnail TEXT,dburl TEXT ,isbn TEXT,authorcount INTEGER ,courseid TEXT ,distatus INTEGER , displayname TEXT );";
+
+  static const String createBookCategoryTableQuery =
+      "CREATE TABLE IF NOT EXISTS $bookCategoryTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, code TEXT,name TEXT , bookcount INTEGER , categorycourseid TEXT);";
   //
   Future<Database> get database async {
     // if _database is null we instantiate it
     _database = await initDB();
     return _database;
+  }
+
+  ///scheduler DB
+  Future<Database> get schedulerDatabase async {
+    // if _database is null we instantiate it
+    _schedulerDatabase = await initSchedulerDB();
+    return _schedulerDatabase;
   }
 
   /// initialize DB
@@ -57,8 +77,27 @@ class DbManager {
     });
   }
 
-  Future<void> insertData(String table, List<ProductModel> data) async {
-    final db = await database;
+  initSchedulerDB() async {
+    Directory documentsDirectory = await getApplicationDocumentsDirectory();
+    String path = join(documentsDirectory.path, scheduleDatabaseName);
+    AppLogger.log(" Scheduler  DBpath->$path");
+    return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
+        onCreate: (Database db, int version) async {
+      await db.execute(createBookTableQuery);
+      await db.execute(createBookCategoryTableQuery);
+    });
+  }
+
+  Future<void> insertData(
+      String dBName, String table, List<ProductModel> data) async {
+    Database db = await database;
+    switch (dBName) {
+      case databaseName:
+        db = await database;
+        break;
+      case scheduleDatabaseName:
+        db = await schedulerDatabase;
+    }
     Batch batch = db.batch();
     for (var record in data) {
       batch.insert(table, record.toMap());
@@ -66,25 +105,57 @@ class DbManager {
     await batch.commit();
   }
 
-  Future<int> insert(
-      String table, Map<String, dynamic> row, bool isReplace) async {
-    Database db = await database;
-    AppLogger.log('insert into $table');
-    return await db.insert(table, row,
-        conflictAlgorithm: isReplace == true
-            ? ConflictAlgorithm.replace
-            : ConflictAlgorithm.ignore);
-  }
-
-  Future<List<Map<String, dynamic>>> queryAllRows(String table) async {
-    Database db = await database;
-    return await db.query(table);
-  }
-
-  Future<List<Map<String, dynamic>>?> queryRows(
-      String table, String whereCondition, List<dynamic> arguments) async {
+  Future<int?> insert(String dBName, String table, Map<String, dynamic> row,
+      bool isReplace) async {
     try {
       Database db = await database;
+      switch (dBName) {
+        case databaseName:
+          db = await database;
+          break;
+        case scheduleDatabaseName:
+          db = await schedulerDatabase;
+      }
+      AppLogger.log('insert into $table');
+      return await db.insert(table, row,
+          conflictAlgorithm: isReplace == true
+              ? ConflictAlgorithm.replace
+              : ConflictAlgorithm.fail);
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>?> queryAllRows(
+      String dBName, String table) async {
+    try {
+      Database db = await database;
+      switch (dBName) {
+        case databaseName:
+          db = await database;
+          break;
+        case scheduleDatabaseName:
+          db = await schedulerDatabase;
+      }
+      return await db.query(table);
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>?> queryRows(String dBName, String table,
+      String whereCondition, List<dynamic> arguments) async {
+    try {
+      Database db = await database;
+      switch (dBName) {
+        case databaseName:
+          db = await database;
+          break;
+        case scheduleDatabaseName:
+          db = await schedulerDatabase;
+      }
       return await db.query(table, where: whereCondition, whereArgs: arguments);
     } catch (e) {
       print(e);
@@ -92,26 +163,62 @@ class DbManager {
     return null;
   }
 
-  Future<int> update(String table, String whereCondition,
+  Future<int?> update(String dBName, String table, String whereCondition,
       List<dynamic> arguments, Map<String, dynamic> row) async {
-    Database db = await database;
-    final result = await db.update(table, row,
-        where: whereCondition, whereArgs: arguments);
-    AppLogger.log('update into $table $result');
-    return result;
+    try {
+      Database db = await database;
+      switch (dBName) {
+        case databaseName:
+          db = await database;
+          break;
+        case scheduleDatabaseName:
+          db = await schedulerDatabase;
+      }
+      final result = await db.update(table, row,
+          where: whereCondition, whereArgs: arguments);
+      AppLogger.log('update into $table $result');
+      return result;
+    } catch (e) {
+      print(e);
+    }
+    return null;
   }
 
-  Future<int> delete(
-      String table, String whereCondition, List<dynamic> arguments) async {
-    Database db = await database;
-    final result =
-        await db.delete(table, where: whereCondition, whereArgs: arguments);
-    return result;
+  Future<int?> delete(String dBName, String table, String whereCondition,
+      List<dynamic> arguments) async {
+    try {
+      Database db = await database;
+      switch (dBName) {
+        case databaseName:
+          db = await database;
+          break;
+        case scheduleDatabaseName:
+          db = await schedulerDatabase;
+      }
+      final result =
+          await db.delete(table, where: whereCondition, whereArgs: arguments);
+      return result;
+    } catch (e) {
+      print(e);
+    }
+    return null;
   }
 
-  Future<int> deleteAll(String table) async {
-    Database db = await database;
-    return await db.delete(table);
+  Future<int?> deleteAll(String dBName, String table) async {
+    try {
+      Database db = await database;
+      switch (dBName) {
+        case databaseName:
+          db = await database;
+          break;
+        case scheduleDatabaseName:
+          db = await schedulerDatabase;
+          return await db.delete(table);
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
   }
 
 // Future<void> exportDatabase() async {

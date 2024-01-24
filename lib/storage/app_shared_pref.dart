@@ -3,13 +3,17 @@ import 'package:robomate/models/user_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
+import '../models/product_model.dart';
+
 class AppSharedPref {
   final String _loggedIn = "LoggedIn";
   final String _deviCode = "deviCode";
   final String _token = "token";
   final String _config = "config";
   final String _userModel = "userModel";
+  final String _selectedProduct = "selectedProduct";
   final String _userEmail = "userEmail";
+  final String _userPassword = "userPassword";
   static SharedPreferences? _preferences;
 
   AppSharedPref._privateConstructor();
@@ -66,6 +70,19 @@ class AppSharedPref {
 
   String? get userEmail {
     var data = _getFromDisk(_userEmail);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  ///
+  set userPassword(String? code) {
+    _saveToDisk(_userPassword, code);
+  }
+
+  String? get userPassword {
+    var data = _getFromDisk(_userPassword);
     if (data != null) {
       return data;
     }
@@ -133,6 +150,24 @@ class AppSharedPref {
       Map<String, dynamic> decodedMap = json.decode(data);
       UserModel userModel = UserModel.fromJson(decodedMap);
       return userModel;
+    }
+    return null;
+  }
+
+  set selectedProduct(ProductModel? response) {
+    if (response != null) {
+      Map<String, dynamic> data = response.toJson();
+      String encodedMap = json.encode(data);
+      _saveToDisk(_selectedProduct, encodedMap);
+    }
+  }
+
+  ProductModel? get selectedProduct {
+    var data = _getFromDisk(_selectedProduct);
+    if (data != null) {
+      Map<String, dynamic> decodedMap = json.decode(data);
+      ProductModel selectedProduct = ProductModel.fromJson(decodedMap);
+      return selectedProduct;
     }
     return null;
   }

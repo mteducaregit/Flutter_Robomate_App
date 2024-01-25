@@ -72,21 +72,28 @@ class DBHelper {
   }
 
   static Future saveBookList(List<BooksModel> book) async {
-    DbManager db = await DbManager.getInstance();
-    bool isLock = false;
-    List<BooksModel> bookList = await getAllBookList(
-        SessionManager.instance.selectedProduct.courseCode.toString());
-    for (var element in bookList) {
-      if (book.firstOrNull?.courseId == element.courseId) {
-        isLock = true;
+    try {
+      if (book == null || book.isEmpty) {
+        return;
       }
-    }
-    if (!isLock) {
-      for (var books in book) {
-        Map<String, dynamic>? map = books.toJson();
-        await db.insert(
-            DbManager.scheduleDatabaseName, DbManager.bookTable, map, false);
+      DbManager db = await DbManager.getInstance();
+      List<BooksModel> existingBookList = await getAllBookList(
+          SessionManager.instance.selectedProduct.courseCode.toString());
+
+      for (var newBooks in book) {
+        if (!existingBookList
+            .any((existing) => existing.courseId == newBooks.courseId)) {
+          Map<String, dynamic> map = newBooks.toJson();
+          await db.insert(
+            DbManager.scheduleDatabaseName,
+            DbManager.bookTable,
+            map,
+            false,
+          );
+        }
       }
+    } catch (e) {
+      print('Error in saveBookList: $e');
     }
   }
 

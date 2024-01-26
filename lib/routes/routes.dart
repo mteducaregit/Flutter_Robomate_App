@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:robomate/ui/appstore_screen.dart';
 import 'package:robomate/ui/live_status_screen.dart';
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/webview_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 import '../ui/allCategoryList_screen.dart';
+import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
@@ -29,6 +31,7 @@ class Routes {
   static const String appStoreScreen = '/appStoreScreen';
   static const String subscribedCourseScreen = '/subscribedCourseScreen';
   static const String liveStatusScreen = '/liveStatusScreen';
+  static const String bookListScreen = '/BookListScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -43,9 +46,10 @@ class Routes {
         const AllCategoryListScreen(),
     youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
     appStoreScreen: (BuildContext context) => const AppStoreScreen(),
-    youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
     subscribedCourseScreen: (BuildContext context) =>
         const MySubscribedCourseScreen(),
     liveStatusScreen: (BuildContext context) => const LiveStatusScreen(),
+    bookListScreen: (BuildContext context) =>
+        Intro(maskClosable: true, child: const BookListScreen()),
   };
 }

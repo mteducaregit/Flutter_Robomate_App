@@ -178,6 +178,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           _bloc.getProductBanner(
               SessionManager.instance.selectedProduct.productCode),
           _bloc.getAllLMSCourseList(),
+          _bloc.getProductDetils(),
         ]);
         _banners = responses[0].banner ?? [];
         if (responses[2].banner != null && responses[2]!.banner!.isNotEmpty) {

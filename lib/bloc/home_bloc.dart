@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/course_model.dart';
@@ -12,8 +11,11 @@ import 'package:robomate/utils/session_manager.dart';
 
 import '../helpers/app_message.dart';
 import '../helpers/db_helper.dart';
+import '../models/book_category_model.dart';
+import '../models/book_list_DB_model.dart';
+import '../models/book_list_model.dart';
 import '../models/product_model.dart';
-import '../utils/session_manager.dart';
+import '../repository/auth_repo.dart';
 import 'base_bloc.dart';
 
 enum HomeStatus {
@@ -69,6 +71,8 @@ class HomeState {
 class HomeBloc extends BaseCubit<HomeState> {
   HomeBloc() : super(initialValue: HomeState());
   final HomeRepository _homeRepository = HomeRepository();
+  final AuthRepository _authRepository = AuthRepository();
+
   LiveStatsModel? liveStatsData;
   bool isLiveDataReceive = false;
 
@@ -82,6 +86,16 @@ class HomeBloc extends BaseCubit<HomeState> {
     } catch (e) {
       rethrow;
     }
+  }
+
+  Future getProductDetils() async {
+    List<ProductModel> productDetails = await DBHelper.getUserProductDetails(
+        SessionManager.instance.userModel.userCode);
+    commit(state.copyWith(
+      status: productDetails.first.courseCode!.isNotEmpty
+          ? HomeStatus.valid
+          : HomeStatus.invalid,
+    ));
   }
 
   Future getAllLMSCourseList() async {
@@ -114,8 +128,8 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   Future<bool> logout() async {
     try {
-      return await _homeRepository.logout().then((response) {
-        deleteDemoYoutubeVideo();
+      return await _homeRepository.logout().then((response) async {
+        await deleteDemoYoutubeVideo();
         pref.isLoggedIn = false;
         pref.userModel = null;
         return true;
@@ -130,7 +144,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     var code = state.tblistList.elementAtOrNull(index)?.code;
     AppLogger.log("getYoutubeTbcntList code:  $code");
     var tbcnt = await DBHelper.getYoutubeTbcntList(code!);
-    AppLogger.log("getYoutubeTbcntList:  ${state.tbcntList}");
+    AppLogger.log("getYoutubeTbcntList:  ${tbcnt}");
     commit(state.copyWith(
         status: HomeStatus.valid,
         tbcntList: tbcnt,
@@ -169,6 +183,89 @@ class HomeBloc extends BaseCubit<HomeState> {
     SessionManager.instance.listBatchModel = listBatchModel;
     if (listProductModel.isNotEmpty) {
       SessionManager.instance.selectedProduct = listProductModel.first;
+    }
+  }
+
+  Future<bool> onSignInRequest() async {
+    try {
+      return await _authRepository
+          .onSignInRequest(
+              email: pref.userEmail.toString(),
+              password: pref.userPassword.toString())
+          .then((response) {
+        Map<String, List<String>> headers = response.headers.map;
+        pref.token = headers["token"]?.first;
+        return true;
+      });
+    } catch (e) {
+      AppMessage.errorMessage(e.toString());
+      rethrow;
+    }
+  }
+
+  //BookList API's
+  Future<bool> getFreeCourseList(String userCode) async {
+    try {
+      return await _homeRepository.getFreeCourseList().then((response) async {
+        AppLogger.log("getFreeCourseList : ${response}");
+        return true;
+      });
+    } catch (e) {
+      print(e);
+      rethrow;
+    }
+  }
+
+  Future<bool> getBookList() async {
+    try {
+      return await _homeRepository
+          .getBookList(
+              SessionManager.instance.selectedProduct.courseCode.toString())
+          .then((response) async {
+        BookListModel bookDetails = BookListModel.fromJson(response.data);
+        List<BookCategoryModel> bookcategory = [];
+        late List<BooksModel> bookList = [];
+        int categoryId = 1;
+        await DBHelper.getBookAllCategoryList().then((value) {
+          if (value.isNotEmpty) {
+            categoryId = ((value.last.id ?? 0)) + 1;
+          }
+        });
+        bookDetails.add?.subject?.forEach((subject) {
+          bookcategory.add(BookCategoryModel(
+              id: categoryId,
+              code: subject.code,
+              name: subject.name,
+              bookCount: subject.books!.length,
+              categoryCourseID:
+                  SessionManager.instance.selectedProduct.courseCode));
+          subject.books?.forEach((book) {
+            bookList.add(BooksModel(
+                bookid: book.bookid,
+                name: book.name,
+                displayname: book.displayname,
+                isbn: book.isbn,
+                authorCount: book.authorCount,
+                metadata: book.metadata,
+                totalpages: book.totalpages,
+                dburl: book.dburl,
+                baseurl: book.baseurl,
+                thumbnail: book.thumbnail,
+                categoryId: categoryId,
+                courseId: SessionManager.instance.selectedProduct.courseCode
+                    .toString(),
+                diStatus: 0));
+          });
+          categoryId++;
+        });
+        await DBHelper.saveBookCategoryList(bookcategory);
+        await DBHelper.saveBookList(bookList);
+        AppLogger.log("getBookCategory : $bookcategory");
+        return true;
+      });
+    } catch (e) {
+      print(e);
+      rethrow;
     }
   }
 }

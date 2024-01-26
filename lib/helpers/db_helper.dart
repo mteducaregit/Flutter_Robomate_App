@@ -2,7 +2,10 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
+import 'package:robomate/utils/session_manager.dart';
 
+import '../models/book_category_model.dart';
+import '../models/book_list_DB_model.dart';
 import '../storage/db_manager.dart';
 
 class DBHelper {
@@ -10,15 +13,16 @@ class DBHelper {
     DbManager db = await DbManager.getInstance();
     for (var batchModel in listUserBatch) {
       Map<String, dynamic> map = batchModel.toJson();
-      await db.insert(DbManager.userBatchTable, map, false);
+      await db.insert(
+          DbManager.databaseName, DbManager.userBatchTable, map, false);
     }
   }
 
   static Future<List<UserBatchModel>> getUserBatchDetails(
       String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    final listUserBatch = await db
-        .queryRows(DbManager.userBatchTable, 'UserCode = ?', [userCode]);
+    final listUserBatch = await db.queryRows(DbManager.databaseName,
+        DbManager.userBatchTable, 'UserCode = ?', [userCode]);
     if (listUserBatch != null) {
       return List<UserBatchModel>.from(
           listUserBatch.map((x) => UserBatchModel.fromJson(x)));
@@ -28,25 +32,27 @@ class DBHelper {
 
   static Future deleteAllUserBatch(String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    await db.delete(DbManager.userBatchTable, 'UserCode = ?', [userCode]);
+    await db.delete(DbManager.databaseName, DbManager.userBatchTable,
+        'UserCode = ?', [userCode]);
   }
 
   static Future deleteDemoYoutubeVideos() async {
     DbManager db = await DbManager.getInstance();
-    await db.deleteAll(DbManager.youtubeTbcntListTable);
-    await db.deleteAll(DbManager.youtubeTblstListTable);
+    await db.deleteAll(DbManager.databaseName, DbManager.youtubeTbcntListTable);
+    await db.deleteAll(DbManager.databaseName, DbManager.youtubeTblstListTable);
   }
 
   static Future deleteAllUserProduct(String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    await db.delete(DbManager.userProductTable, 'UserCode = ?', [userCode]);
+    await db.delete(DbManager.databaseName, DbManager.userProductTable,
+        'UserCode = ?', [userCode]);
   }
 
   static Future<List<ProductModel>> getUserProductDetails(
       String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    final listProductBatch = await db
-        .queryRows(DbManager.userProductTable, 'UserCode = ?', [userCode]);
+    final listProductBatch = await db.queryRows(DbManager.databaseName,
+        DbManager.userProductTable, 'UserCode = ?', [userCode]);
     if (listProductBatch != null) {
       return List<ProductModel>.from(
           listProductBatch.map((x) => ProductModel.fromMap(x)));
@@ -59,8 +65,129 @@ class DBHelper {
     DbManager db = await DbManager.getInstance();
     for (var productModel in listUserProducts) {
       Map<String, dynamic> map = productModel.toMap();
-      await db.insert(DbManager.userProductTable, map, false);
+      await db.insert(
+          DbManager.databaseName, DbManager.userProductTable, map, false);
     }
+  }
+
+  static Future saveBookList(List<BooksModel> book) async {
+    try {
+      if (book.isEmpty) {
+        return;
+      }
+      DbManager db = await DbManager.getInstance();
+      List<BooksModel> existingBookList = await getAllBookList(
+          SessionManager.instance.selectedProduct.courseCode.toString());
+
+      for (var newBooks in book) {
+        if (!existingBookList
+            .any((existing) => existing.courseId == newBooks.courseId)) {
+          Map<String, dynamic> map = newBooks.toJson();
+          await db.insert(
+            DbManager.scheduleDatabaseName,
+            DbManager.bookTable,
+            map,
+            false,
+          );
+        }
+      }
+    } catch (e) {
+      print('Error in saveBookList: $e');
+    }
+  }
+
+  static Future<void> saveBookCategoryList(
+      List<BookCategoryModel>? bookCategory) async {
+    try {
+      if (bookCategory == null || bookCategory.isEmpty) {
+        return;
+      }
+
+      DbManager db = await DbManager.getInstance();
+      List<BookCategoryModel> existingCategories =
+          await getBookAllCategoryList();
+
+      for (var newCategory in bookCategory) {
+        if (!existingCategories.any((existing) =>
+            existing.categoryCourseID == newCategory.categoryCourseID)) {
+          Map<String, dynamic> map = newCategory.toJson();
+          await db.insert(
+            DbManager.scheduleDatabaseName,
+            DbManager.bookCategoryTable,
+            map,
+            false,
+          );
+        }
+      }
+    } catch (e) {
+      print('Error in saveBookCategoryList: $e');
+    }
+  }
+
+  static Future<List<BookCategoryModel>> getBookCategoryList(
+      String categorycourseid) async {
+    DbManager db = await DbManager.getInstance();
+    final bookCateList = await db.queryRows(
+        DbManager.scheduleDatabaseName,
+        DbManager.bookCategoryTable,
+        'categorycourseid = ?',
+        [categorycourseid]);
+    if (bookCateList != null) {
+      return List<BookCategoryModel>.from(
+          bookCateList.map((x) => BookCategoryModel.fromJson(x)));
+    }
+    return [];
+  }
+
+  static Future<List<BookCategoryModel>> getBookAllCategoryList() async {
+    DbManager db = await DbManager.getInstance();
+    final bookCateList = await db.queryAllRows(
+      DbManager.scheduleDatabaseName,
+      DbManager.bookCategoryTable,
+    );
+    if (bookCateList != null) {
+      return List<BookCategoryModel>.from(
+          bookCateList.map((x) => BookCategoryModel.fromJson(x)));
+    }
+    return [];
+  }
+
+  static Future<List<BooksModel>> getBookList(
+      int? categoryid, String courseid) async {
+    DbManager db = await DbManager.getInstance();
+    final bookList = await db.queryRows(
+        DbManager.scheduleDatabaseName,
+        DbManager.bookTable,
+        'categoryid = ? AND courseid = ?',
+        [categoryid, courseid]);
+    if (bookList != null) {
+      return List<BooksModel>.from(bookList.map((x) => BooksModel.fromJson(x)));
+    }
+    return [];
+  }
+
+  static Future<List<BooksModel>> searchBookItems(
+      String? courseId, int? categoryId, String searchValue) async {
+    DbManager db = await DbManager.getInstance();
+    final bookList = await db.queryRows(
+        DbManager.scheduleDatabaseName,
+        DbManager.bookTable,
+        ' courseid = ? AND categoryid =?  AND displayname LIKE ?',
+        [courseId, categoryId, '%$searchValue%']);
+    if (bookList != null) {
+      return List<BooksModel>.from(bookList.map((x) => BooksModel.fromJson(x)));
+    }
+    return [];
+  }
+
+  static Future<List<BooksModel>> getAllBookList(String courseid) async {
+    DbManager db = await DbManager.getInstance();
+    final bookList = await db.queryRows(DbManager.scheduleDatabaseName,
+        DbManager.bookTable, 'courseid = ?', [courseid]);
+    if (bookList != null) {
+      return List<BooksModel>.from(bookList.map((x) => BooksModel.fromJson(x)));
+    }
+    return [];
   }
 
   static Future saveYoutubeFreeVideos(
@@ -68,28 +195,32 @@ class DBHelper {
     DbManager db = await DbManager.getInstance();
     for (var tbcnt in demoYoutubeVideoModel.data.tbcnt) {
       Map<String, dynamic> map = tbcnt.toJson();
-      await db.insert(DbManager.youtubeTbcntListTable, map, false);
+      await db.insert(
+          DbManager.databaseName, DbManager.youtubeTbcntListTable, map, false);
     }
     for (var tblst in demoYoutubeVideoModel.data.tblst) {
       Map<String, dynamic> map = tblst.toJson();
-      await db.insert(DbManager.youtubeTblstListTable, map, false);
+      await db.insert(
+          DbManager.databaseName, DbManager.youtubeTblstListTable, map, false);
     }
   }
 
   static Future<List<Tbcnt>> getYoutubeTbcntList(String code) async {
     DbManager db = await DbManager.getInstance();
-    var receiveDate = await db
-        .queryRows(DbManager.youtubeTbcntListTable, 'cccode = ?', [code]);
+    var receiveDate = await db.queryRows(DbManager.databaseName,
+        DbManager.youtubeTbcntListTable, 'cccode = ?', [code]);
     AppLogger.log("receive getYoutubeTbcntList from DB : ${receiveDate}");
     if (receiveDate != null) {
       return List<Tbcnt>.from(receiveDate.map((x) => Tbcnt.fromJson(x)));
+    } else {
+      return [];
     }
-    return [];
   }
 
   static Future<List<Tblst>> getYoutubeTblstList() async {
     DbManager db = await DbManager.getInstance();
-    var receiveDate = await db.queryAllRows(DbManager.youtubeTblstListTable);
+    var receiveDate = await db.queryAllRows(
+        DbManager.databaseName, DbManager.youtubeTblstListTable);
     AppLogger.log("receive getYoutubeTblstList from DB : ${receiveDate}");
     if (receiveDate != null) {
       return List<Tblst>.from(receiveDate.map((x) => Tblst.fromJson(x)));

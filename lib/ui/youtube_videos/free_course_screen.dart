@@ -37,7 +37,7 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
   Widget youtubeVideoCourseList() {
     return SizedBox(
       width: 100.w,
-      height: 3.h,
+      height: 5.h,
       child: ListView.builder(
         shrinkWrap: true,
         scrollDirection: Axis.horizontal,

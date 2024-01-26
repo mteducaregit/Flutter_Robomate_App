@@ -254,6 +254,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
         if (results.first && results.last) {
           pref.isLoggedIn = true;
           pref.userEmail = _bloc.emailController.text.trim();
+          pref.userPassword = _bloc.passwordController.text.trim();
           Navigator.of(context)
               .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
         }

@@ -7,7 +7,6 @@ import 'package:robomate/utils/session_manager.dart';
 import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
 import '../routes/routes.dart';
-import '../utils/session_manager.dart';
 
 class AppDrawer extends BasePage {
   const AppDrawer({Key? key}) : super(key: key);
@@ -40,15 +39,12 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 vSpace(
                   5.h,
                 ),
-                _profilePic(
-                  url:
-                  _userModel.profilePic ?? ''
-                ),
+                _profilePic(url: _userModel.profilePic ?? ''),
                 vSpace(
                   1.h,
                 ),
                 Text(
-                 _userModel.firstName!,
+                  "${_userModel.firstName} ${_userModel.lastName} ",
                   style:
                       const PoppinsTextStyle.semiBold().size16().colorWhite(),
                 ),
@@ -62,13 +58,13 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               ],
             ),
           ),
-           Flexible(
+          Flexible(
             child: ListTile(
-              leading:const Icon(
+              leading: const Icon(
                 Icons.person_outline,
               ),
               title: const Text('My Profile'),
-              onTap: (){
+              onTap: () {
                 Navigator.of(context).pushNamed(Routes.profileScreen);
               },
             ),

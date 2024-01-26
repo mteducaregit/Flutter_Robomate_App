@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
-import '../bloc/home_bloc.dart';
-import '../models/live_stats_model.dart';
+import '../../bloc/home_bloc.dart';
+import '../../models/live_stats_model.dart';
 
 class LiveStatusScreen extends BasePage {
   const LiveStatusScreen({Key? key}) : super(key: key);
@@ -255,7 +255,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
       children: [
         Text(
           statData!.items!.first.parameter.toString(),
-          style: const PoppinsTextStyle.medium().size14(),
+          style: const PoppinsTextStyle.medium().size15(),
         ),
         vSpace(1.h),
         TweenAnimationBuilder(
@@ -268,7 +268,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
           builder: (context, double value, child) {
             return Text(
               value.toInt().toString(),
-              style: const PoppinsTextStyle.bold().size16(),
+              style: const PoppinsTextStyle.bold().size18(),
             );
           },
         ),
@@ -281,7 +281,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
       children: [
         Text(
           statData!.items!.last.parameter.toString(),
-          style: const PoppinsTextStyle.medium().size14(),
+          style: const PoppinsTextStyle.medium().size15(),
         ),
         vSpace(1.h),
         TweenAnimationBuilder(
@@ -294,7 +294,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
           builder: (context, double value, child) {
             return Text(
               value.toInt().toString(),
-              style: const PoppinsTextStyle.bold().size16(),
+              style: const PoppinsTextStyle.bold().size18(),
             );
           },
         ),

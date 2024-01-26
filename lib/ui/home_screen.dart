@@ -5,7 +5,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/ui/drawer_screen.dart';
-import 'package:robomate/ui/live_status_screen.dart';
+import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/session_manager.dart';

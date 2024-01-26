@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:robomate/ui/live_status_screen.dart';
+import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';

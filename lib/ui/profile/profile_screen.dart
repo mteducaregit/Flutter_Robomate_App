@@ -4,6 +4,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:super_banners/super_banners.dart';
 
 class ProfileScreen extends BasePage {
   const ProfileScreen({super.key});
@@ -33,7 +34,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _profileAppBar(),
-      body: _body(),
+      body: SafeArea(child: _body()),
     );
   }
 
@@ -49,8 +50,9 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   }
 
   Widget _header() {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * .2,
+    return Container(
+      height: MediaQuery.of(context).size.height * .25,
+      padding: const EdgeInsets.all(10.0),
       child: Row(
         children: [
           Padding(
@@ -61,37 +63,33 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
             ),
           ),
           hSpace(20),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '${_userModel.firstName} ${_userModel.lastName}',
-                style: const PoppinsTextStyle.bold().size18(),
-              ),
-              vSpace(10),
-              const Text(
-                'Product Name',
-              ),
-              const Text(
-                'XII std high',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 22,
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '${_userModel.firstName} ${_userModel.lastName}',
+                  style: const PoppinsTextStyle.medium().size17(),
                 ),
-              ),
-              vSpace(10),
-              const Text(
-                'Batch ID',
-              ),
-              const Text(
-                'NEET 2002323',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 22,
+                vSpace(10),
+                const Text(
+                  'Product Name',
                 ),
-              ),
-            ],
+                Text(
+                  'XII-NEET AND AIIMS(2122)',
+                  style: const PoppinsTextStyle.medium().size17(),
+                ),
+                vSpace(10),
+                const Text(
+                  'Batch ID',
+                ),
+                Text(
+                  'XII-NEET2122',
+                  style: const PoppinsTextStyle.medium().size17(),
+                ),
+              ],
+            ),
           )
         ],
       ),
@@ -110,15 +108,18 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   PreferredSizeWidget _profileAppBar() {
     return AppBar(
       backgroundColor: primaryColor,
-      title: const Text('Profile'),
+      title: const Text(
+        'Profile Settings',
+        style: TextStyle(color: Colors.white),
+      ),
       centerTitle: false,
     );
   }
 
   Widget _tabBarView() {
     return TabBar(
-      unselectedLabelColor: primaryColor,
-      labelColor: Colors.grey,
+      unselectedLabelColor: Colors.grey,
+      labelColor: primaryColor,
       indicatorColor: primaryColor,
       indicatorWeight: 5,
       tabs: const [
@@ -171,7 +172,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                 const Text('Primary Center'),
                 Text(
                   _sessionManager.listBatchModel[0].centerName ?? '',
-                  style: const PoppinsTextStyle.semiBold().size18(),
+                  style: const PoppinsTextStyle().size17(),
                 ),
                 const Spacer(),
                 Center(
@@ -186,7 +187,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 90, vertical: 15),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8.0),
+                        borderRadius: BorderRadius.circular(4.0),
                       ),
                     ),
                     child: const Text("Change password"),
@@ -195,7 +196,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 15),
+              padding: const EdgeInsets.symmetric(vertical: 0),
               child: ListView.builder(
                 itemCount: _productListModel.length,
                 itemBuilder: (context, index) {
@@ -206,13 +207,16 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
 
                   return Card(
                     child: ListTile(
-                      tileColor: subscriptionType == PREMIUM
-                          ? const Color(0xFFfdf5a4)
-                          : const Color(0xFFb8b8b7),
+                      contentPadding: const EdgeInsets.only(left: 10),
+                      // tileColor: subscriptionType == PREMIUM
+                      //     ? const Color(0xFFfdf5a4)
+                      //     : const Color(0xFFb8b8b7),
                       title: Text(_productListModel[index].productName ?? ''),
                       trailing: RotationTransition(
-                        turns: const AlwaysStoppedAnimation(60 / 360),
+                        turns: const AlwaysStoppedAnimation(45 / 360),
                         child: Container(
+                          height: 20,
+                          width: 80,
                           color: Colors.red,
                           child: const Text(
                             'Premium +',

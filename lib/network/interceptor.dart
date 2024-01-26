@@ -75,9 +75,8 @@ class AppInterceptors extends Interceptor {
       AppLogger.log("onUnAuthorize: ${err.response?.realUri}");
       actions.onUnAuthorize?.call(err);
     } else {
-
+      handler.next(err);
     }
-    handler.next(err);
   }
 }
 

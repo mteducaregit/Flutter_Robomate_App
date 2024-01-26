@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:robomate/ui/appstore_screen.dart';
 import 'package:robomate/ui/live_status_screen.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
-import 'package:robomate/ui/webview_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 import '../ui/allCategoryList_screen.dart';
 import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
+import '../ui/web_screens/appstore_screen.dart';
+import '../ui/web_screens/webview_screen.dart';
 import '../ui/welcome_screen.dart';
 
 class Routes {

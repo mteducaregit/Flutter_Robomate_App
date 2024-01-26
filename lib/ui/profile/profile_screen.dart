@@ -1,5 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/models/product_model.dart';
+import 'package:robomate/models/user_model.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 class ProfileScreen extends BasePage {
   const ProfileScreen({super.key});
@@ -11,10 +15,17 @@ class ProfileScreen extends BasePage {
 class _ProfileScreenState extends BaseState<ProfileScreen>
     with SingleTickerProviderStateMixin {
   TabController? tabController;
+  late UserModel _userModel;
+  late SessionManager _sessionManager;
+  late List<ProductModel> _productListModel;
+  static const int PREMIUM = 2;
 
   @override
   void initState() {
     tabController = TabController(length: 2, vsync: this);
+    _sessionManager = SessionManager.instance;
+    _userModel = _sessionManager.userModel;
+    _productListModel = _sessionManager.listProductModel;
     super.initState();
   }
 
@@ -46,10 +57,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
             padding: const EdgeInsets.all(8.0),
             child: Align(
               alignment: Alignment.center,
-              child: _profilePic(
-                url:
-                    'https://c.ndtvimg.com/2021-10/nn6emufo_ms-dhoni-ipl_650x400_07_October_21.jpg?im=FeatureCrop,algorithm=dnn,width=806,height=605',
-              ),
+              child: _profilePic(url: _userModel.profilePic ?? ''),
             ),
           ),
           hSpace(20),
@@ -57,12 +65,9 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text(
-                'Name_ROBOMATE',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 22,
-                ),
+              Text(
+                '${_userModel.firstName} ${_userModel.lastName}',
+                style: const PoppinsTextStyle.bold().size18(),
               ),
               vSpace(10),
               const Text(
@@ -130,45 +135,81 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   }
 
   Widget _tabBody() {
+    final userIdController =
+        TextEditingController(text: _userModel.studentCode);
+    final emailController = TextEditingController(text: _userModel.emailId);
+    final mobileController = TextEditingController(text: _userModel.contactNo1);
+
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: TabBarView(
           controller: tabController,
           children: [
-            SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const TextField(
-                    decoration: InputDecoration(labelText: 'User ID'),
-                  ),
-                  const TextField(
-                    decoration: InputDecoration(labelText: 'Email ID'),
-                  ),
-                  const TextField(
-                    decoration: InputDecoration(labelText: 'Mobile Number'),
-                  ),
-                  vSpace(15),
-                  const Text('Primary Center'),
-                  const Text(
-                    'Cloud Campus',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 22,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _userModel.studentCode == null ||
+                        _userModel.studentCode!.isEmpty
+                    ? const SizedBox()
+                    : TextField(
+                        readOnly: true,
+                        decoration: const InputDecoration(labelText: 'User ID'),
+                        controller: userIdController,
+                      ),
+                TextField(
+                  decoration: const InputDecoration(labelText: 'Email ID'),
+                  controller: emailController,
+                  readOnly: true,
+                ),
+                TextField(
+                  decoration: const InputDecoration(labelText: 'Mobile Number'),
+                  controller: mobileController,
+                  readOnly: true,
+                ),
+                vSpace(15),
+                const Text('Primary Center'),
+                Text(
+                  _sessionManager.listBatchModel[0].centerName ?? '',
+                  style: const PoppinsTextStyle.semiBold().size18(),
+                ),
+                const Spacer(),
+                Center(
+                  child: ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: loginButtonColor,
+                      // Background color
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: loginButtonDisableColor,
+                      disabledForegroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 90, vertical: 15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
                     ),
+                    child: const Text("Change password"),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 15),
               child: ListView.builder(
-                itemCount: 15,
+                itemCount: _productListModel.length,
                 itemBuilder: (context, index) {
+                  int subscriptionType =
+                      _productListModel[index].subscriptionType ?? 0;
+                  String formattedDate = DateFormat('dd MMM yyyy')
+                      .format(_productListModel[index].validityEndDate!);
+
                   return Card(
                     child: ListTile(
-                      title: const Text('Class VII Eng'),
+                      tileColor: subscriptionType == PREMIUM
+                          ? const Color(0xFFfdf5a4)
+                          : const Color(0xFFb8b8b7),
+                      title: Text(_productListModel[index].productName ?? ''),
                       trailing: RotationTransition(
                         turns: const AlwaysStoppedAnimation(60 / 360),
                         child: Container(
@@ -176,16 +217,15 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                           child: const Text(
                             'Premium +',
                             style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                              color: Colors.white
-                            ),
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                                color: Colors.white),
                           ),
                         ),
                       ),
-                      subtitle: const Text(
-                        'Validity Apr 30 2023',
-                        style: TextStyle(
+                      subtitle: Text(
+                        'Validity $formattedDate',
+                        style: const TextStyle(
                           color: Colors.blue,
                         ),
                       ),

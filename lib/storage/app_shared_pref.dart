@@ -10,6 +10,8 @@ class AppSharedPref {
   final String _config = "config";
   final String _userModel = "userModel";
   final String _userEmail = "userEmail";
+  final String _selectedCourseName = "selectedCourseName";
+  final String _selectedCourseCode = "selectedCourseCode";
   static SharedPreferences? _preferences;
 
   AppSharedPref._privateConstructor();
@@ -133,6 +135,32 @@ class AppSharedPref {
       Map<String, dynamic> decodedMap = json.decode(data);
       UserModel userModel = UserModel.fromJson(decodedMap);
       return userModel;
+    }
+    return null;
+  }
+
+  ///
+  set selectedCourseCode(String? token) {
+    _saveToDisk(_selectedCourseCode, token);
+  }
+
+  String? get selectedCourseCode {
+    var data = _getFromDisk(_selectedCourseCode);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  ///
+  set selectedCourseName(String? token) {
+    _saveToDisk(_selectedCourseName, token);
+  }
+
+  String? get selectedCourseName {
+    var data = _getFromDisk(_selectedCourseName);
+    if (data != null) {
+      return data;
     }
     return null;
   }

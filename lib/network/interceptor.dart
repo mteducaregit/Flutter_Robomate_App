@@ -74,7 +74,7 @@ class AppInterceptors extends Interceptor {
     // handle unauthorized user or expired token.
     if (err.response != null && err.response?.statusCode == 401) {
       AppLogger.log("onUnAuthorize: ${err.response?.realUri}");
-      // actions.onUnAuthorize?.call(err);
+      actions.onUnAuthorize?.call(err);
     }
     handler.next(err);
   }

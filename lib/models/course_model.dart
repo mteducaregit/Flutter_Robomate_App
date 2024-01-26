@@ -47,12 +47,15 @@ class CourseCategory {
         id: json["courseCategory"]["id"],
         board: json["board"] == null
             ? null
-            : List<CourseBoardModel>.from(json["board"]!.map((x) => CourseBoardModel.fromJson(x))),
+            : List<CourseBoardModel>.from(
+                json["board"]!.map((x) => CourseBoardModel.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
-        "name": name,
-        "id": id,
+        "courseCategory": {
+          "name": name,
+          "id": id,
+        },
         "board": board == null
             ? []
             : List<dynamic>.from(board!.map((x) => x.toJson())),
@@ -72,13 +75,15 @@ class CourseBoardModel {
     this.course,
   });
 
-  factory CourseBoardModel.fromJson(Map<String, dynamic> json) => CourseBoardModel(
+  factory CourseBoardModel.fromJson(Map<String, dynamic> json) =>
+      CourseBoardModel(
         boardId: json["BoardId"],
         boardCode: json["BoardCode"],
         boardName: json["BoardName"],
         course: json["course"] == null
             ? []
-            : List<CourseModel>.from(json["course"]!.map((x) => CourseModel.fromJson(x))),
+            : List<CourseModel>.from(
+                json["course"]!.map((x) => CourseModel.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {

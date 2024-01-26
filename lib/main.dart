@@ -30,7 +30,6 @@ void main() async {
     await AppHelper.instance.initSetup();
     await AppSharedPref.instance.initSetup();
     //
-    initBlocObserver();
     //
     SystemChrome.setPreferredOrientations(
             [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown])

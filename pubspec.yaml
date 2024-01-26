@@ -58,6 +58,7 @@ flutter:
     - assets/banner_message.json
     - assets/images/livestate/
     - assets/images/radors/
+    - assets/images/gif/
 
   fonts:
     - family: Poppins

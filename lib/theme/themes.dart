@@ -39,10 +39,11 @@ const Color primaryColorDark = Color(0xff3E46E0);
 const Color primaryColorLight = Color(0xff1E9EFF);
 const Color cardBackgroundColor = Color(0xff272643);
 const Color redDarkColor = Color(0xffcc3644);
-const Color lightYellow = Color(0xfffdf5a4);
-const Color premiumYellow = Color(0xfffdf5a4);
+const Color lightYellow = Color(0xfffff4bb);
 const Color greenTrail = Color(0xff60bf86);
 const Color expiredColor = Color(0xffb8b8b7);
+const Color brownColor = Color(0xff7f3b25);
+const Color lightBrownColor = Color(0xffb17b56);
 
 const Color loginButtonColor = Colors.orange;
 Color loginButtonDisableColor = Colors.orange.shade200;
@@ -144,6 +145,8 @@ extension TextStyleExt on TextStyle {
   TextStyle size15() => copyWith(fontSize: 15.sp);
 
   TextStyle size16() => copyWith(fontSize: 16.sp);
+
+  TextStyle size17() => copyWith(fontSize: 17.sp);
 
   TextStyle size18() => copyWith(fontSize: 18.sp);
 

@@ -1,7 +1,12 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/routes/routes.dart';
 import '../bloc/auth/signIn_bloc.dart';
 import '../helpers/app_common.dart';
+import '../network/interceptor.dart';
 import '../storage/app_shared_pref.dart';
+import '../utils/session_manager.dart';
+import 'home_bloc.dart';
 
 AppBlocObserver initBlocObserver() {
   final observer = AppBlocObserver();
@@ -13,6 +18,15 @@ class AppBlocObserver extends BlocObserver {
   BuildContext? _context;
 
   set context(context) => _context = context;
+
+  void addHandlers() {
+    AppInterceptors.actions.onUnAuthorize ??= (e) async {
+      await _context!.read<HomeBloc>().logout().then((value) {
+        Navigator.of(_context!)
+            .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+      });
+    };
+  }
 
   void register(BuildContext context) {
     _context = context;

@@ -28,16 +28,15 @@ class HomeState {
   final List<Tblst> tblistList;
   int selectedTbListIndex = 0;
   int liveStatusBlinkCurrentIndex = 0;
-  int radorCurrentIndex = 0;
   String? courseCode = '';
   String? productCode = '';
+
   HomeState(
       {this.status = HomeStatus.invalid,
       this.tbcntList = const [],
       this.tblistList = const [],
       this.selectedTbListIndex = 0,
       this.liveStatusBlinkCurrentIndex = 0,
-      this.radorCurrentIndex = 0,
       this.courseCode = '',
       this.productCode = ''});
 
@@ -47,7 +46,6 @@ class HomeState {
       List<Tblst>? tblistList,
       int? selectedTbListIndex,
       int? liveStatusBlinkCurrentIndex,
-      int? radorCurrentIndex,
       String? courseCode,
       String? productCode}) {
     return HomeState(
@@ -57,7 +55,6 @@ class HomeState {
       selectedTbListIndex: selectedTbListIndex ?? this.selectedTbListIndex,
       liveStatusBlinkCurrentIndex:
           liveStatusBlinkCurrentIndex ?? this.liveStatusBlinkCurrentIndex,
-      radorCurrentIndex: radorCurrentIndex ?? this.radorCurrentIndex,
       courseCode: courseCode ?? this.courseCode,
       productCode: productCode ?? this.productCode,
     );
@@ -74,29 +71,6 @@ class HomeBloc extends BaseCubit<HomeState> {
   final HomeRepository _homeRepository = HomeRepository();
   LiveStatsModel? liveStatsData;
   bool isLiveDataReceive = false;
-  List<String> rador = [
-    'assets/images/radors/radar_01.png',
-    'assets/images/radors/radar_02.png',
-    'assets/images/radors/radar_03.png',
-    'assets/images/radors/radar_04.png',
-    'assets/images/radors/radar_05.png',
-    'assets/images/radors/radar_06.png',
-    'assets/images/radors/radar_07.png',
-    'assets/images/radors/radar_08.png',
-    'assets/images/radors/radar_09.png',
-    'assets/images/radors/radar_10.png',
-    'assets/images/radors/radar_11.png',
-    'assets/images/radors/radar_12.png',
-    'assets/images/radors/radar_13.png',
-    'assets/images/radors/radar_14.png',
-  ];
-
-  List<String> liveStateBlink = [
-    'assets/images/livestate/live_state_blink_01.webp',
-    'assets/images/livestate/live_state_blink_02.webp',
-    'assets/images/livestate/live_state_blink_03.webp',
-    'assets/images/livestate/live_state_blink_04.webp'
-  ];
 
   Future<BannerModelResponse?> getProductBanner(String? productCode) async {
     try {
@@ -112,9 +86,9 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   Future getAllLMSCourseList() async {
     try {
-      await _homeRepository.getAllLMSCourseList().then((response) {
+      return await _homeRepository.getAllLMSCourseList().then((response) {
         final categoryResponse = CourseCategoryResponse.fromJson(response.data);
-        print(categoryResponse);
+        SessionManager.instance.listCourseCategory = categoryResponse.add ?? [];
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -164,7 +138,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     AppLogger.log("getYoutubeTbcntList index :${index}");
   }
 
-  getYoutubeTblstList() async {
+  Future<void> getYoutubeTblstList() async {
     var tblst = await DBHelper.getYoutubeTblstList();
     commit(state.copyWith(status: HomeStatus.valid, tblistList: tblst));
     await getYoutubeTbcntList(0);
@@ -180,10 +154,10 @@ class HomeBloc extends BaseCubit<HomeState> {
     return BannerModelResponse.fromJson(jsonDecode(data));
   }
 
-  initialiseData() async {
+  Future<void> initialiseData() async {
     SessionManager.instance.userModel = pref.userModel!;
     if (SessionManager.instance.userModel.userCode != null) {
-      loadDataFromDB(SessionManager.instance.userModel.userCode!);
+      await loadDataFromDB(SessionManager.instance.userModel.userCode!);
     }
   }
 
@@ -193,19 +167,8 @@ class HomeBloc extends BaseCubit<HomeState> {
     final listBatchModel = await DBHelper.getUserBatchDetails(userCode);
     SessionManager.instance.listProductModel = listProductModel;
     SessionManager.instance.listBatchModel = listBatchModel;
-  }
-
-  radorImageChange() {
-    var curretRadorIndex = ((state.radorCurrentIndex + 1) % rador.length);
-    commit(state.copyWith(
-        status: HomeStatus.valid, radorCurrentIndex: curretRadorIndex));
-  }
-
-  liveStatsBlinkChange() {
-    var curretliveStatsBlinkIndex =
-        ((state.liveStatusBlinkCurrentIndex + 1) % liveStateBlink.length);
-    commit(state.copyWith(
-        status: HomeStatus.valid,
-        liveStatusBlinkCurrentIndex: curretliveStatsBlinkIndex));
+    if (listProductModel.isNotEmpty) {
+      SessionManager.instance.selectedProduct = listProductModel.first;
+    }
   }
 }

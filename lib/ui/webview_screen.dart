@@ -15,7 +15,13 @@ class _WebViewState extends State<WebViewScreen> {
 
   @override
   void initState() {
+
     webViewController.enableZoom(false);
+    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+    webViewController.addJavaScriptChannel("Android",
+        onMessageReceived: (JavaScriptMessage message) {
+            print('Message received from JavaScript: ${message.message}');
+        });
     SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(statusBarColor: Colors.red));
     super.initState();

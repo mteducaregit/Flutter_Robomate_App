@@ -276,24 +276,28 @@ class ProductModel {
         subscriptionType: json["SubscriptionType"],
         isSubScription: json["IsSubScription"] == 1 ? true : false,
         lectureScheduleType: json["lecture_schedule_type"],
-        isGroupEnabled: json["isGroupEnabled"]  == 1 ? true : false,
-        isStoreEnabled: json["isStoreEnabled"]  == 1 ? true : false,
+        isGroupEnabled: json["isGroupEnabled"] == 1 ? true : false,
+        isStoreEnabled: json["isStoreEnabled"] == 1 ? true : false,
         isDynamicTestEnabled: json["isDynamicTestEnabled"] == 1 ? true : false,
         isGroupNative: json["isGroupNative"] == 1 ? true : false,
         isStoreNative: json["isStoreNative"] == 1 ? true : false,
         isTestNative: json["isTestNative"] == 1 ? true : false,
         isShareShow: json["is_share_show"] == 1 ? true : false,
-        isVideoSlowLoadingShow: json["is_video_slow_loading_show"] == 1 ? true : false,
+        isVideoSlowLoadingShow:
+            json["is_video_slow_loading_show"] == 1 ? true : false,
         isBooksEnabled: json["isBooksEnabled"] == 1 ? true : false,
         isPerformanceEnabled: json["isPerformanceEnabled"] == 1 ? true : false,
-        isSubjectivePaperUploadEnabled: json["isSubjectivePaperUploadEnabled"] == 1 ? true : false,
+        isSubjectivePaperUploadEnabled:
+            json["isSubjectivePaperUploadEnabled"] == 1 ? true : false,
         marketingAnalyticsAppsflyerEnabled:
             json["marketing_analytics_appsflyer_enabled"] == 1 ? true : false,
         isMessageEnabled: json["isMessageEnabled"] == 1 ? true : false,
-        isDownloadContentstructure: json["is_download_contentstructure"] == 1 ? true : false,
+        isDownloadContentstructure:
+            json["is_download_contentstructure"] == 1 ? true : false,
         isDownloadTest: json["is_download_test"] == 1 ? true : false,
         isDownloadLecture: json["is_download_lecture"] == 1 ? true : false,
-        isDownloadTestActivation: json["is_download_test_activation"] == 1 ? true : false,
+        isDownloadTestActivation:
+            json["is_download_test_activation"] == 1 ? true : false,
         isReferalShow: json["is_referal_show"] == 1 ? true : false,
         savedvideoplayedcount: json["savedvideoplayedcount"],
         isQrScannerShow: json["is_qr_scanner_show"] == 1 ? true : false,
@@ -366,4 +370,17 @@ class ProductModel {
         "is_qr_scanner_show":
             isQrScannerShow != null ? isQrScannerShow!.toInt() : 0,
       };
+
+  String getSubscriptionType() {
+    if (subscriptionType != null) {
+      return subscriptionType == 0
+          ? "Flipped Classroom"
+          : subscriptionType == 2
+              ? "Premium"
+              : subscriptionType == 3
+                  ? "Premium+"
+                  : "Premium";
+    }
+    return "Premium";
+  }
 }

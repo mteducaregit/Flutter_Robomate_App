@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
+import 'package:robomate/models/user_model.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
@@ -15,10 +17,12 @@ class AppDrawer extends BasePage {
 
 class _AppDrawerState extends BaseState<AppDrawer> {
   late HomeBloc homeBloc;
+  late UserModel _userModel;
 
   @override
   void initState() {
     homeBloc = context.read<HomeBloc>();
+    _userModel = SessionManager.instance.userModel;
     super.initState();
   }
 
@@ -37,13 +41,13 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 ),
                 _profilePic(
                   url:
-                      'https://c.ndtvimg.com/2021-10/nn6emufo_ms-dhoni-ipl_650x400_07_October_21.jpg?im=FeatureCrop,algorithm=dnn,width=806,height=605',
+                  _userModel.profilePic ?? ''
                 ),
                 vSpace(
                   1.h,
                 ),
                 Text(
-                  'NAME_ROBOMATE',
+                 _userModel.firstName!,
                   style:
                       const PoppinsTextStyle.semiBold().size16().colorWhite(),
                 ),
@@ -57,12 +61,15 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               ],
             ),
           ),
-          const Flexible(
+           Flexible(
             child: ListTile(
-              leading: Icon(
+              leading:const Icon(
                 Icons.person_outline,
               ),
-              title: Text('My Profile'),
+              title: const Text('My Profile'),
+              onTap: (){
+                Navigator.of(context).pushNamed(Routes.profileScreen);
+              },
             ),
           ),
           const Flexible(

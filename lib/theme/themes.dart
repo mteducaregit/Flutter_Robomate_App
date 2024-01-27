@@ -19,7 +19,7 @@ ThemeData createTheme(BuildContext context, {Brightness? brightness}) =>
       elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(backgroundColor: primaryColorDark)),
       appBarTheme: const AppBarTheme(
-        iconTheme:  IconThemeData(color: Colors.white),
+        iconTheme: IconThemeData(color: Colors.white),
       ),
     );
 
@@ -52,6 +52,7 @@ const Color logInTopColor = Color(0xff2596be);
 
 const Color resendButtonColor = Color(0xff2596be);
 const Color resendButtonDisableColor = Color(0xa12596be);
+const Color darkPinkColor = Color(0xffC11E54);
 
 class PoppinsTextStyle extends TextStyle {
   static const String family = "Poppins";

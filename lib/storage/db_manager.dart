@@ -28,8 +28,9 @@ class DbManager {
 
   ///scheduler DB
   static const scheduleDatabaseName = "schedule.db";
-  static const bookTable = 'Book';
-  static const bookCategoryTable = 'BookCategory';
+  static const bookTable = 'book';
+  static const bookCategoryTable = 'book_category';
+  static const bookTocTable = 'book_toc';
 
   static const String createUserBatchTableQuery =
       "CREATE TABLE IF NOT EXISTS $userBatchTable(UserCode TEXT, CenterCode TEXT, CenterName TEXT, BatchCode TEXT, BatchName TEXT, ProductCode TEXT, ClassRoomProductCode TEXT);";
@@ -45,10 +46,13 @@ class DbManager {
 
   ///scheduler DB
   static const String createBookTableQuery =
-      "CREATE TABLE IF NOT EXISTS $bookTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, categoryid INTEGER, bookid TEXT, bookname TEXT,metadata TEXT,totalpages TEXT, baseurl TEXT , thumbnail TEXT,dburl TEXT ,isbn TEXT,authorcount INTEGER ,courseid TEXT ,distatus INTEGER , displayname TEXT );";
+      "CREATE TABLE IF NOT EXISTS $bookTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, categoryid INTEGER, bookwebid TEXT, bookname TEXT,metadata TEXT,totalpages TEXT, baseurl TEXT , thumbnail TEXT,dburl TEXT ,isbn TEXT,authorcount INTEGER ,courseid TEXT ,distatus INTEGER , displayname TEXT );";
 
   static const String createBookCategoryTableQuery =
       "CREATE TABLE IF NOT EXISTS $bookCategoryTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, code TEXT,name TEXT , bookcount INTEGER , categorycourseid TEXT);";
+
+  static const String createBookTocTableQuery =
+      "CREATE TABLE IF NOT EXISTS $bookTocTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, book_id INTEGER,pdf TEXT , toc_id TEXT , title TEXT, start_page_no TEXT, start_page_display TEXT , end_page_no TEXT, end_page_display TEXT , complete_status INTEGER);";
   //
   Future<Database> get database async {
     // if _database is null we instantiate it
@@ -85,6 +89,7 @@ class DbManager {
         onCreate: (Database db, int version) async {
       await db.execute(createBookTableQuery);
       await db.execute(createBookCategoryTableQuery);
+      await db.execute(createBookTocTableQuery);
     });
   }
 

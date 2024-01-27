@@ -42,4 +42,6 @@ class Endpoints {
   static const String freeCourseList =
       "product/getUserFreeCourseList?usercode=";
   static const String bookList = "ebook/getBookListing?CourseCode=";
+
+  static const String bookToc = "ebook/getBookTOC?BookId=";
 }

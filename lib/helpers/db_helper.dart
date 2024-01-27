@@ -7,6 +7,7 @@ import 'package:robomate/utils/session_manager.dart';
 import '../models/book_category_model.dart';
 import '../models/book_list_DB_model.dart';
 import '../models/book_list_model.dart';
+import '../models/toc_item_DB_model.dart';
 import '../storage/db_manager.dart';
 
 class DBHelper {
@@ -73,7 +74,7 @@ class DBHelper {
 
   static Future saveBookList(List<BooksModel> book) async {
     try {
-      if (book == null || book.isEmpty) {
+      if (book.isEmpty) {
         return;
       }
       DbManager db = await DbManager.getInstance();
@@ -125,6 +126,32 @@ class DBHelper {
     }
   }
 
+  static Future<void> saveBookTocList(
+      List<TocItemDBModel>? bookToc, int bookId) async {
+    try {
+      if (bookToc == null || bookToc.isEmpty) {
+        return;
+      }
+      DbManager db = await DbManager.getInstance();
+      List<TocItemDBModel>? existingBookToc = await getBookTocList(bookId);
+
+      for (var newBookToc in bookToc) {
+        if (!existingBookToc
+            .any((element) => element.bookId == newBookToc.bookId)) {
+          Map<String, dynamic> map = newBookToc.toJson();
+          await db.insert(
+            DbManager.scheduleDatabaseName,
+            DbManager.bookTocTable,
+            map,
+            false,
+          );
+        }
+      }
+    } catch (e) {
+      print('Error in saveBookTocList: $e');
+    }
+  }
+
   static Future<List<BookCategoryModel>> getBookCategoryList(
       String categorycourseid) async {
     DbManager db = await DbManager.getInstance();
@@ -163,6 +190,17 @@ class DBHelper {
         [categoryid, courseid]);
     if (bookList != null) {
       return List<BooksModel>.from(bookList.map((x) => BooksModel.fromJson(x)));
+    }
+    return [];
+  }
+
+  static Future<List<TocItemDBModel>> getBookTocList(int? bookId) async {
+    DbManager db = await DbManager.getInstance();
+    final bookTocList = await db.queryRows(DbManager.scheduleDatabaseName,
+        DbManager.bookTocTable, 'book_id = ?', [bookId]);
+    if (bookTocList != null) {
+      return List<TocItemDBModel>.from(
+          bookTocList.map((x) => TocItemDBModel.fromJson(x)));
     }
     return [];
   }

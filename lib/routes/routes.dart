@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
+import 'package:robomate/ui/book/bookOverView_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
@@ -30,6 +31,7 @@ class Routes {
   static const String appStoreScreen = '/appStoreScreen';
   static const String subscribedCourseScreen = '/subscribedCourseScreen';
   static const String bookListScreen = '/BookListScreen';
+  static const String bookOverViewScreen = '/BookOverViewScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -48,6 +50,8 @@ class Routes {
     subscribedCourseScreen: (BuildContext context) =>
         const MySubscribedCourseScreen(),
     bookListScreen: (BuildContext context) =>
-        Intro(maskClosable: true, child: BookListScreen()),
+        Intro(maskClosable: true, child: const BookListScreen()),
+    bookOverViewScreen: (BuildContext context) =>const BookOverViewScreen(),
+
   };
 }

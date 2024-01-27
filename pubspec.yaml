@@ -20,7 +20,7 @@ dependencies:
   connectivity_plus: ^5.0.2
   path_provider: ^2.1.1
   responsive_sizer: ^3.2.0
-  permission_handler: ^11.1.0
+  permission_handler: ^11.2.0
   cached_network_image: ^3.3.0
   flutter_secure_storage: ^9.0.0
   shared_preferences: ^2.2.2
@@ -42,6 +42,9 @@ dependencies:
   animate_do: ^3.1.2
   sprintf: ^7.0.0
   flutter_intro: ^3.0.4
+  blur: ^3.1.0
+  simple_circular_progress_bar: ^1.0.2
+  flutter_file_downloader: ^1.2.1
 
 dev_dependencies:
 #  flutter_test:

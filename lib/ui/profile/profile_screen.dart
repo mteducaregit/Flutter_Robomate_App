@@ -4,7 +4,6 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/utils/session_manager.dart';
-import 'package:super_banners/super_banners.dart';
 
 class ProfileScreen extends BasePage {
   const ProfileScreen({super.key});

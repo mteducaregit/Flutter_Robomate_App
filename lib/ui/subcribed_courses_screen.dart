@@ -19,7 +19,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   TabController? _tabController;
   List<Tab> _tabs = [];
   List<CourseCategory> _listCourseCategory = [];
-
+  ProductModel? selectedProduct;
   @override
   void initState() {
     _listProductModel = SessionManager.instance.listProductModel;
@@ -252,6 +252,18 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                           style: const PoppinsTextStyle.regular().size16(),
                         ),
                         onTap: () {
+                          selectedProduct = ProductModel(
+                              courseCode: course.courseCode,
+                              courseName: course.courseName,
+                              productCode: course.courseCode,
+                              productName: course.courseName,
+                              courseDisplayName: course.courseName,
+                              subscriptionType: 2);
+                          SessionManager.instance.selectedProduct =
+                              selectedProduct!;
+                          AppLogger.log(
+                              selectedProduct?.courseDisplayName.toString() ??
+                                  "");
                           saveCourseAndRefresh(
                               courseCode: course.courseCode,
                               courseName: course.courseName);

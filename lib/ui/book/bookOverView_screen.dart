@@ -85,7 +85,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
               body: ListView.builder(
                 itemCount: bookTocList?.length,
                 itemBuilder: (context, index) {
-                  return buildTocItem(bookTocList!.elementAt(index));
+                  return buildTocItem(bookTocList!.elementAt(index), index);
                   /*
                   ListTile(
                   title: Text(
@@ -210,14 +210,14 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     );
   }
 
-  Widget buildTocItem(TocItemDBModel tocItem) {
+  Widget buildTocItem(TocItemDBModel tocItem, int index) {
     return Container(
       margin: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
       child: Row(children: [
         Expanded(
           flex: 6,
           child: Text(
-            "${tocItem.id}  ${tocItem.title.toString()}",
+            "${index}  ${tocItem.title.toString()}",
             style: PoppinsTextStyle.medium(
               color: Colors.grey.shade900,
             ).size14(),
@@ -233,9 +233,14 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          bookItem!.name.toString(),
-          style: PoppinsTextStyle.bold(color: Colors.white).size16(),
+        SizedBox(
+          width: 60.w,
+          child: Text(
+            bookItem!.name.toString(),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            style: PoppinsTextStyle.bold(color: Colors.white).size16(),
+          ),
         ),
         vSpace(1.h),
         SizedBox(

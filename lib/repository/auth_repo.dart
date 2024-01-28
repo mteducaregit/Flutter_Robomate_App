@@ -156,7 +156,15 @@ class AuthRepository extends BaseRepository {
       rethrow;
     }
   }
-
+  Future<Response> getAllLMSCourseList() async {
+    try {
+      return await dio.get(Endpoints.allLMSCourseList);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
   Future<Response> logoutRequest() async {
     try {
       return await dio.post(Endpoints.logOut);

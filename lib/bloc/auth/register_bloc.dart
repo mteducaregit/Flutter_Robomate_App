@@ -49,7 +49,7 @@ class RegisterBloc extends BaseCubit<RegisterState> {
   String get _userName => userNameController.text;
   String get _password => passwordController.text;
   String get _mobileNumber => mobileNumberController.text;
-  String get _promoCode => mobileNumberController.text;
+  String get _promoCode => promoCodeController.text;
   String get _otpNumber => otpController.text;
 
   bool get _isRegisterFormValid =>
@@ -234,6 +234,15 @@ class RegisterBloc extends BaseCubit<RegisterState> {
         SessionManager.instance.userModel = userModel;
         pref.userModel = userModel;
       });
+    } catch (e) {
+      AppMessage.errorMessage(e.toString());
+      rethrow;
+    }
+  }
+
+  Future getAllLMSCourseList() async {
+    try {
+      await _authRepository.getAllLMSCourseList().then((response) {});
     } catch (e) {
       AppMessage.errorMessage(e.toString());
       rethrow;

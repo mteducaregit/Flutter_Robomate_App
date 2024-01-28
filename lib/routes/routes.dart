@@ -51,7 +51,6 @@ class Routes {
         const MySubscribedCourseScreen(),
     bookListScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const BookListScreen()),
-    bookOverViewScreen: (BuildContext context) =>const BookOverViewScreen(),
-
+    bookOverViewScreen: (BuildContext context) => const BookOverViewScreen(),
   };
 }

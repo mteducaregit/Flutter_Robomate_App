@@ -75,9 +75,11 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       backgroundColor: primaryColor,
       title: GestureDetector(
         onTap: () {
-          showDialog(context: context, builder: (context) {
-            return const LiveStatusScreen();
-          });
+          showDialog(
+              context: context,
+              builder: (context) {
+                return const LiveStatusScreen();
+              });
         },
         child: Container(
           margin: const EdgeInsets.all(10),

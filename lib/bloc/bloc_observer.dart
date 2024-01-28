@@ -21,10 +21,10 @@ class AppBlocObserver extends BlocObserver {
 
   void addHandlers() {
     AppInterceptors.actions.onUnAuthorize ??= (e) async {
-      await _context!.read<HomeBloc>().logout().then((value) {
-        Navigator.of(_context!)
-            .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
-      });
+      // await _context!.read<HomeBloc>().logout().then((value) {
+      Navigator.of(_context!)
+          .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+      // });
     };
   }
 

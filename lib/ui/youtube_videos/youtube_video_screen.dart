@@ -17,32 +17,43 @@ class YoutubeVideoScreen extends BasePage {
 class _YoutubeVideoScreenState extends BaseState<YoutubeVideoScreen> {
   YoutubeBloc bloc = YoutubeBloc();
   YoutubePlayerController? _controller;
+
   @override
   void initState() {
     SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(statusBarColor: Colors.red));
+    Future.delayed(const Duration(milliseconds: 100)).then((value) {
+      setupData();
+    });
     super.initState();
+  }
+
+  setupData() {
+    final arg = context.arguments as Map;
+    setupYoutubeController(arg['videoId']);
+    bloc.saveDataInTbcnt(arg['tbcntList'] as List<Tbcnt>);
   }
 
   @override
   Widget build(BuildContext context) {
-    final arg = context.arguments as Map;
-    setupYoutubeController(arg['videoId']);
-    return YoutubePlayerScaffold(
-        controller: _controller!,
-        builder: (context, player) {
-          return Scaffold(
-            appBar: appBar(),
-            body: SafeArea(
-              child: BlocBuilder<YoutubeBloc, YoutubeState>(
-                  bloc: bloc,
-                  builder: (context, state) {
-                    bloc.saveDataInTbcnt(arg['tbcntList'] as List<Tbcnt>);
-                    return buildPortraitLayout(player);
-                  }),
-            ),
+    return _controller != null
+        ? YoutubePlayerScaffold(
+            controller: _controller!,
+            builder: (context, player) {
+              return Scaffold(
+                appBar: appBar(),
+                body: SafeArea(
+                  child: BlocBuilder<YoutubeBloc, YoutubeState>(
+                      bloc: bloc,
+                      builder: (context, state) {
+                        return buildPortraitLayout(player);
+                      }),
+                ),
+              );
+            })
+        : Container(
+            color: Colors.transparent,
           );
-        });
   }
 
   PreferredSizeWidget appBar() {
@@ -162,7 +173,7 @@ class _YoutubeVideoScreenState extends BaseState<YoutubeVideoScreen> {
     if (bloc.selectedVideoIndex >= 0 &&
         bloc.selectedVideoIndex < bloc.tbcntList.length) {
       var selectedTbcnt = bloc.tbcntList[bloc.selectedVideoIndex];
-      var videoId = convertYoutubeUrlToId(selectedTbcnt?.path ?? "");
+      var videoId = convertYoutubeUrlToId(selectedTbcnt.path);
 
       // Check if the videoId is not null or empty before loading
       if (videoId != null && videoId.isNotEmpty) {
@@ -186,6 +197,7 @@ class _YoutubeVideoScreenState extends BaseState<YoutubeVideoScreen> {
       },
     );
     _controller?.loadVideoById(videoId: videoId);
+    setState(() {});
   }
 
   String? getYoutubeThumbnail(String videoUrl) {

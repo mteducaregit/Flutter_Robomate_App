@@ -14,7 +14,7 @@ class LiveStatusScreen extends BasePage {
 
 class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
   late Timer? liveStatsTimer;
-  List<String> rador = [
+  List<String> radar = [
     'assets/images/radors/radar_01.png',
     'assets/images/radors/radar_02.png',
     'assets/images/radors/radar_03.png',
@@ -44,7 +44,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
   }
 
   radarImageChange() {
-    if (radarCurrentIndex < rador.length - 1) {
+    if (radarCurrentIndex < radar.length - 1) {
       radarCurrentIndex = radarCurrentIndex + 1;
     } else {
       radarCurrentIndex = 0;
@@ -306,7 +306,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
     return SizedBox(
       width: 80.w,
       child: Stack(
-        children: [Image.asset(rador[radarCurrentIndex]), ...positionalLogo],
+        children: [Image.asset(radar[radarCurrentIndex]), ...positionalLogo],
       ),
     );
   }

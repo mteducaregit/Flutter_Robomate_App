@@ -58,100 +58,101 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               ],
             ),
           ),
-          Flexible(
-            child: ListTile(
-              leading: const Icon(
-                Icons.person_outline,
-              ),
-              title: const Text('My Profile'),
-              onTap: () {
-                Navigator.of(context).pushNamed(Routes.profileScreen);
-              },
+          ListTile(
+            leading: const Icon(
+              Icons.person_outline,
             ),
+            title: const Text('My Profile'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.of(context).pushNamed(Routes.profileScreen);
+            },
           ),
-          const Flexible(
-            child: ListTile(
+          const ListTile(
+            leading: Icon(
+              Icons.list,
+            ),
+            title: Text('Courses'),
+          ),
+          const ListTile(
+            leading: Icon(
+              Icons.my_library_books_outlined,
+            ),
+            title: Text('Test'),
+          ),
+          InkWell(
+            onTap: () {
+              getBooks(homeBloc.state);
+            },
+            child: const ListTile(
               leading: Icon(
-                Icons.list,
+                Icons.menu_book_sharp,
               ),
-              title: Text('Courses'),
+              title: Text('Books'),
             ),
           ),
-          const Flexible(
-            child: ListTile(
-              leading: Icon(
-                Icons.my_library_books_outlined,
-              ),
-              title: Text('Test'),
+          const ListTile(
+            leading: Icon(
+              Icons.cloud_sync,
             ),
+            title: Text('Sync Course Data'),
           ),
-          Flexible(
-            child: InkWell(
-              onTap: () {
-                getBooks(homeBloc.state);
-              },
-              child: const ListTile(
-                leading: Icon(
-                  Icons.menu_book_sharp,
-                ),
-                title: Text('Books'),
-              ),
+          const ListTile(
+            leading: Icon(
+              Icons.share,
             ),
+            title: Text('Share This App'),
           ),
-          const Flexible(
-            child: ListTile(
-              leading: Icon(
-                Icons.cloud_sync,
-              ),
-              title: Text('Sync Course Data'),
+          const ListTile(
+            leading: Icon(
+              Icons.settings_outlined,
             ),
+            title: Text('Content Settings'),
           ),
-          const Flexible(
-            child: ListTile(
-              leading: Icon(
-                Icons.share,
-              ),
-              title: Text('Share This App'),
+          const ListTile(
+            leading: Icon(
+              Icons.read_more,
             ),
-          ),
-          const Flexible(
-            child: ListTile(
-              leading: Icon(
-                Icons.settings_outlined,
-              ),
-              title: Text('Content Settings'),
-            ),
-          ),
-          const Flexible(
-            child: ListTile(
-              leading: Icon(
-                Icons.read_more,
-              ),
-              title: Text('About Robomate+'),
-            ),
+            title: Text('About Robomate+'),
           ),
           const Spacer(),
-          Flexible(
-            child: ListTile(
-              title: Text(
-                'Privacy Policy',
-                style: const PoppinsTextStyle.semiBold()
-                    .size12()
-                    .colorBlue()
-                    .fw500(),
-                textAlign: TextAlign.center,
+          ListTile(
+            title: Text(
+              'Privacy Policy',
+              style: const PoppinsTextStyle.semiBold()
+                  .size14()
+                  .colorBlue()
+                  .fw500(),
+              textAlign: TextAlign.center,
+            ),
+            onTap: () {
+              Navigator.pop(context);
+              goToTermsAndConditions();
+            },
+          ),
+          SizedBox(
+            width: 70.w,
+            height: 50,
+            child: ElevatedButton(
+              onPressed: () {
+                showLogoutAlert();
+              },
+              style: ElevatedButton.styleFrom(
+                textStyle: const PoppinsTextStyle.semiBold(color: Colors.white)
+                    .size16(),
+                backgroundColor: createAccountButtonColor,
+                // Background color
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.0),
+                ),
               ),
+              child: const Text("Logout"),
             ),
           ),
-          Flexible(
-            child: ListTile(
-              title:
-                  InkWell(onTap: showLogoutAlert, child: const Text('Logout')),
-            ),
-          ),
-          vSpace(
-            2.h,
-          ),
+          vSpace(20)
         ],
       ),
     );
@@ -223,5 +224,12 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   void goToBookListPage(String? courseCode) {
     Navigator.of(context).pushNamed(Routes.bookListScreen,
         arguments: {'courseCode': courseCode});
+  }
+
+  void goToTermsAndConditions() {
+    Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
+      'url': 'https://roboestore.com/PrivacyPolicy.html',
+      'title': 'Privacy Policy'
+    });
   }
 }

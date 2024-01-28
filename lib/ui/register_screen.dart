@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,6 +7,8 @@ import '../bloc/auth/register_bloc.dart';
 import '../helpers/app_common.dart';
 import '../helpers/app_helper.dart';
 import '../helpers/widgets/app_textfield.dart';
+import '../helpers/widgets/time_counter/timer_controller.dart';
+import '../helpers/widgets/time_counter/timer_count_down.dart';
 import '../routes/routes.dart';
 
 class RegisterScreen extends BasePage {
@@ -16,11 +20,29 @@ class RegisterScreen extends BasePage {
 
 class _RegisterScreenState extends BaseState<RegisterScreen> {
   RegisterBloc bloc = RegisterBloc();
-
+  int counter = 0;
+  StreamController<int>? events;
+  CountdownController countdownController =
+      CountdownController(autoStart: true);
+  Timer? timer;
   @override
   void initState() {
     bloc.createController();
     super.initState();
+  }
+
+  void startTimer() {
+    events = StreamController<int>();
+    events?.add(10);
+    counter = 10;
+    print(counter);
+    if (timer != null) {
+      timer!.cancel();
+    }
+    timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      (counter > 0) ? counter-- : timer!.cancel();
+      events?.add(counter);
+    });
   }
 
   @override
@@ -153,9 +175,8 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
 
   Widget buildRegisterButton(RegisterState state) {
     return OutlinedButton(
-      onPressed: state.status == RegisterStatus.valid
-          ? handleVerifyAndRegister()
-          : null,
+      onPressed:
+          state.status == RegisterStatus.valid ? handleVerifyAndRegister : null,
       style: OutlinedButton.styleFrom(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(5.0),
@@ -198,5 +219,192 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
     );
   }
 
-  handleVerifyAndRegister() async {}
+  showOTPDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        AppLogger.log("showOTPDialog");
+
+        return BlocBuilder<RegisterBloc, RegisterState>(
+            bloc: bloc,
+            builder: (context, state) {
+              return AlertDialog(
+                  content: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text("One Time Password(OTP)",
+                          style: const PoppinsTextStyle.regular(
+                                  color: Colors.black)
+                              .size14()),
+                      Spacer(),
+                      IconButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        icon: const Icon(Icons.cancel_outlined),
+                        iconSize: 3.5.h,
+                      )
+                    ],
+                  ),
+                  Text("Sit back and Relax! while we verify your mobile No.",
+                      style: const PoppinsTextStyle.regular(color: Colors.black)
+                          .size14()),
+                  vSpace(2.h),
+                  buildOTPTimerWidget(),
+                  vSpace(2.h),
+                  Text(
+                      "Enter the OTP below,if we fail to detect the SMS automatically. Your OTP is valid for 2 hours.",
+                      style: const PoppinsTextStyle.regular(color: Colors.black)
+                          .size14()),
+                  vSpace(2.h),
+                  buildOTPVerifyRow(state),
+                  vSpace(2.h),
+                  Text(
+                      "If you don't receive OTP on SMS then tap on 'Resend OTP'.",
+                      style:
+                          const PoppinsTextStyle.regular(color: Colors.black54)
+                              .size14()),
+                  vSpace(2.h),
+                  buildResendButtonWidget(),
+                ],
+              ));
+            });
+        //    );
+      },
+    ).then((value) {
+      bloc.disableResendOTPButton();
+    });
+  }
+
+  Widget buildResendButtonWidget() {
+    return ElevatedButton(
+      onPressed: bloc.resendOTPEnable ? handleResendOTP : null,
+      style: ElevatedButton.styleFrom(
+        textStyle:
+            const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
+        backgroundColor: resendButtonColor,
+        disabledBackgroundColor: resendButtonDisableColor,
+        foregroundColor: Colors.white,
+        disabledForegroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 5),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8.0),
+        ),
+      ),
+      child: const Text("Resend OTP"),
+    );
+  }
+
+  Row buildOTPVerifyRow(RegisterState state) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        Expanded(
+          child: RegisterTextField(
+              controller: bloc.otpController,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              hintText: "Enter OTP"),
+        ),
+        MaterialButton(
+          onPressed:
+              state.status == RegisterStatus.valid ? handleVerifyOTP : null,
+          color: Colors.blueAccent,
+          disabledColor: Colors.blueAccent.shade200,
+          disabledTextColor: Colors.white,
+          textColor: Colors.white,
+          height: 3.5.h,
+          child: const Text("Verify"),
+        )
+      ],
+    );
+  }
+
+  Widget buildOTPTimerWidget() {
+    return Countdown(
+      seconds: bloc.timerCount,
+      build: (BuildContext context, double time) => RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+                text: "00:${time.toInt()} ",
+                style: PoppinsTextStyle.bold(color: Colors.green).size22()),
+            TextSpan(
+                text: "Secs",
+                style: PoppinsTextStyle.semiBold(color: Colors.green).size20()),
+          ],
+        ),
+      ),
+      interval: Duration(seconds: 1),
+      onFinished: () {
+        bloc.enableResendButton();
+        countdownController.onPause!();
+      },
+      controller: countdownController,
+    );
+  }
+
+  Future<void> handleVerifyAndRegister() async {
+    showLoader(context);
+    await registerDevice();
+    await userAuthByDeviceId();
+    await bloc.generateOTP().then((value) async {
+      hideLoader(context);
+      if (value) {
+        showOTPDialog();
+      }
+    }, onError: (error) {
+      hideLoader(context);
+    });
+  }
+
+  Future<void> registerDevice() async {
+    await bloc.requestDeviceRegistration().then((value) async {
+      hideLoader(context);
+    }, onError: (error) {
+      hideLoader(context);
+    });
+  }
+
+  Future<void> userAuthByDeviceId() async {
+    return await bloc.userAuthByDeviceId(pref.deviceCode).then((value) async {
+      hideLoader(context);
+    }, onError: (error) {
+      hideLoader(context);
+    });
+  }
+
+  handleResendOTP() async {
+    await bloc.resendOTP();
+    countdownController.onRestart!();
+  }
+
+  handleVerifyOTP() async {
+    showLoader(context);
+    await bloc.verifyOTP().then((value) {
+      hideLoader(context);
+      bloc.registerUser().then((value) async {
+        var singInSuccess = await bloc.onSignInRequest();
+        if (singInSuccess) {
+          Future.wait([bloc.getUserDetails(), bloc.getAllLMSCourseList()])
+              .then((results) => {
+                    if (results.first && results.last)
+                      {
+                        Navigator.pop(context),
+                        Navigator.of(context).pushNamedAndRemoveUntil(
+                            Routes.allCategoryListScreen, (r) => false)
+                      }
+                  });
+        }
+        ;
+      });
+    }, onError: (error) {
+      hideLoader(context);
+    });
+  }
 }

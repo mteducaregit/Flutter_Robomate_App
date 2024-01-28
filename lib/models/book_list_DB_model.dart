@@ -1,7 +1,8 @@
 ///This  model used for Request send  to LOCALDB
 
 class BooksModel {
-  final String? bookid;
+  final int? id;
+  final String? bookWebid;
   final String? name;
   final String? displayname;
   final String? isbn;
@@ -15,7 +16,8 @@ class BooksModel {
   final String? thumbnail;
   final int? diStatus;
   BooksModel(
-      {this.bookid,
+      {this.id,
+      this.bookWebid,
       this.name,
       this.displayname,
       this.isbn,
@@ -30,7 +32,8 @@ class BooksModel {
       this.diStatus = 0});
 
   BooksModel.fromJson(Map<String, dynamic> json)
-      : bookid = json['bookid'] as String?,
+      : id = json['id'] as int?,
+        bookWebid = json['bookwebid'] as String?,
         name = json['bookname'] as String?,
         displayname = json['displayname'] as String?,
         isbn = json['isbn'] as String?,
@@ -45,7 +48,8 @@ class BooksModel {
         diStatus = 0;
 
   Map<String, dynamic> toJson() => {
-        'bookid': bookid,
+        'id': id,
+        'bookwebid': bookWebid,
         'bookname': name,
         'displayname': displayname,
         'isbn': isbn,

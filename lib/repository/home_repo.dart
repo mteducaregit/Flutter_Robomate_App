@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../helpers/app_logger.dart';
 import '../network/app_exceptions.dart';
 import '../network/endpoints.dart';
 import '../utils/session_manager.dart';
@@ -70,6 +71,37 @@ class HomeRepository extends BaseRepository {
   Future<Response> getBookList(String courseCode) async {
     try {
       return await dio.get(Endpoints.bookList + (courseCode));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getBookToc(String bookWebId) async {
+    try {
+      return await dio.get(Endpoints.bookToc + (bookWebId));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> downloadTocBook(
+    String url,
+    String destinationFileName,
+    CancelToken? cancelToken,
+    ProgressCallback? progressCallback,
+  ) async {
+    try {
+      return await dio.download(url, destinationFileName,
+          cancelToken: cancelToken, onReceiveProgress: (received, total) {
+        if (total != -1) {
+          AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
+          progressCallback?.call(received, total);
+        }
+      });
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

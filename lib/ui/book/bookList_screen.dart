@@ -8,6 +8,7 @@ import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
+import '../../models/toc_item_DB_model.dart';
 import '../../routes/routes.dart';
 
 class BookListScreen extends BasePage {
@@ -63,7 +64,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
         children: [
           Container(
             decoration: const BoxDecoration(
-              color: Color(0xffC11E54),
+              color: darkPinkColor,
               image: DecorationImage(
                 image: AssetImage('assets/images/bg_bookList_header.png'),
                 fit: BoxFit.cover,
@@ -131,7 +132,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
       children: [
         Expanded(child: buildSearchForm(state)),
         IconButton(
-          icon: const Icon(Icons.add_alert, color: Colors.white),
+          icon: const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {
             Intro.of(context).start();
           },
@@ -203,7 +204,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.add_alert, color: Colors.white),
+              icon: const Icon(Icons.help_outline, color: Colors.white),
               onPressed: () {
                 Intro.of(context).start();
               },
@@ -225,66 +226,71 @@ class _BookListScreenState extends BaseState<BookListScreen>
   Widget bookContainerItems(BooksModel books) {
     var thumNailUrl = "${books.baseurl}${books.thumbnail}";
     AppLogger.log("thumNailUrl : ${thumNailUrl}");
-    return Container(
-      margin: const EdgeInsets.all(10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Flexible(
-            flex: 2,
-            child: Image(
-              image: CachedNetworkImageProvider(thumNailUrl),
-              width: 150,
-              height: 150,
+    return InkWell(
+      onTap: () {
+        saveBookToc(books);
+      },
+      child: Container(
+        margin: const EdgeInsets.all(10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Flexible(
+              flex: 2,
+              child: Image(
+                image: CachedNetworkImageProvider(thumNailUrl),
+                width: 150,
+                height: 150,
+              ),
             ),
-          ),
-          SizedBox(
-            width: 10,
-          ),
-          Flexible(
-            flex: 4,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  books.name.toString(),
-                  style:
-                      const PoppinsTextStyle.bold(color: Colors.black).size18(),
-                ),
-                vSpace(2.h),
-                SizedBox(
-                  width: 40.w,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: LinearProgressIndicator(
-                          value: 0,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.pink),
-                          color: Colors.pink,
-                          backgroundColor: Colors.pinkAccent.shade100,
-                          semanticsLabel: 'Linear progress indicator',
-                        ),
-                      ),
-                      hSpace(2.w),
-                      Text(
-                        "0.0%",
-                        style: PoppinsTextStyle.medium(color: Colors.grey)
-                            .size14(),
-                      )
-                    ],
+            const SizedBox(
+              width: 10,
+            ),
+            Flexible(
+              flex: 4,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    books.name.toString(),
+                    style: const PoppinsTextStyle.bold(color: Colors.black)
+                        .size18(),
                   ),
-                ),
-                vSpace(2.h),
-                Text(
-                  "00:00:00  (hh:mm:ss)",
-                  style: PoppinsTextStyle.medium().size14(),
-                )
-              ],
+                  vSpace(2.h),
+                  SizedBox(
+                    width: 40.w,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: LinearProgressIndicator(
+                            value: 0,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.pink),
+                            color: Colors.pink,
+                            backgroundColor: Colors.pinkAccent.shade100,
+                            semanticsLabel: 'Linear progress indicator',
+                          ),
+                        ),
+                        hSpace(2.w),
+                        Text(
+                          "0.0%",
+                          style: PoppinsTextStyle.medium(color: Colors.grey)
+                              .size14(),
+                        )
+                      ],
+                    ),
+                  ),
+                  vSpace(2.h),
+                  Text(
+                    "00:00:00  (hh:mm:ss)",
+                    style: PoppinsTextStyle.medium().size14(),
+                  )
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -306,7 +312,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.add_alert, color: Colors.white),
+          icon: const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {},
         ),
       ],
@@ -441,8 +447,26 @@ class _BookListScreenState extends BaseState<BookListScreen>
     AppLogger.log("renew url  : $url");
   }
 
+  saveBookToc(BooksModel books) async {
+    showLoader(context);
+    _bloc.saveBookToc(books.bookWebid!, books.id!).then((value) async {
+      hideLoader(context);
+      if (value) {
+        await _bloc.getBookToc(books.id!).then((value) async {
+          goToBookOverViewPage(value, books);
+        });
+      }
+    });
+  }
+
   void goToStorePage(String? url) {
     Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
+  }
+
+  void goToBookOverViewPage(
+      List<TocItemDBModel> bookTocList, BooksModel bookItem) {
+    Navigator.of(context).pushNamed(Routes.bookOverViewScreen,
+        arguments: {'bookTocList': bookTocList, 'bookItem': bookItem});
   }
 }

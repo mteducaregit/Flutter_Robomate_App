@@ -6,6 +6,7 @@ import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/live_stats_model.dart';
+import 'package:robomate/models/toc_item_DB_model.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/utils/session_manager.dart';
 
@@ -14,6 +15,7 @@ import '../helpers/db_helper.dart';
 import '../models/book_category_model.dart';
 import '../models/book_list_DB_model.dart';
 import '../models/book_list_model.dart';
+import '../models/book_toc_model.dart';
 import '../models/product_model.dart';
 import '../repository/auth_repo.dart';
 import 'base_bloc.dart';
@@ -241,7 +243,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                   SessionManager.instance.selectedProduct.courseCode));
           subject.books?.forEach((book) {
             bookList.add(BooksModel(
-                bookid: book.bookid,
+                bookWebid: book.bookid,
                 name: book.name,
                 displayname: book.displayname,
                 isbn: book.isbn,
@@ -268,4 +270,6 @@ class HomeBloc extends BaseCubit<HomeState> {
       rethrow;
     }
   }
+
+
 }

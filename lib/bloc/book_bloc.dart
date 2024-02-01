@@ -1,7 +1,8 @@
+import 'dart:ffi';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_file_downloader/flutter_file_downloader.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -30,6 +31,8 @@ class BookState {
   List<TocItemDBModel>? bookTocItem;
   int? selectedSubject = 0;
   bool enableSearch = false;
+  bool isDownloading = false;
+  bool? isFileAvailable = false;
   double? bookDownloadValue = 0;
   BookState(
       {this.status = BookStatus.invalid,
@@ -39,6 +42,8 @@ class BookState {
       this.bookTocItem,
       this.selectedSubject = 0,
       this.enableSearch = false,
+      this.isDownloading = false,
+      this.isFileAvailable = false,
       this.bookDownloadValue = 0});
 
   BookState copyWith({
@@ -49,6 +54,8 @@ class BookState {
     List<TocItemDBModel>? bookTocItem,
     int? selectedSubject,
     bool? enableSearch,
+    bool? isDownloading,
+    bool? isFileAvailable,
     double? bookDownloadValue,
   }) {
     return BookState(
@@ -59,6 +66,8 @@ class BookState {
         bookTocItem: bookTocItem ?? this.bookTocItem,
         selectedSubject: selectedSubject ?? this.selectedSubject,
         enableSearch: enableSearch ?? this.enableSearch,
+        isDownloading: isDownloading ?? this.isDownloading,
+        isFileAvailable: isFileAvailable ?? this.isFileAvailable,
         bookDownloadValue: bookDownloadValue ?? this.bookDownloadValue);
   }
 
@@ -120,7 +129,7 @@ class BookBloc extends BaseCubit<BookState> {
         bookItems: bookItems));
   }
 
-  Future getCategorysFromDB() async {
+  Future getCategoryFromDB() async {
     List<BookCategoryModel>? bookCategorySubjects =
         await DBHelper.getBookCategoryList(
             SessionManager.instance.selectedProduct.courseCode.toString());
@@ -191,16 +200,16 @@ class BookBloc extends BaseCubit<BookState> {
         enableSearch: value));
   }
 
-  downloading(String url, String destinationFileName) async {
-/*    // Cancel the ongoing download if it exists
+  downloading(String url, String? destinationFileNames,
+      String destinationZipFileName) async {
+    // Cancel the ongoing download if it exists
     _cancelToken?.cancel();
 
     // Create a new CancelToken
     _cancelToken = CancelToken();
 
     double progress = 0;
-    String? file = await createBookDirectory(destinationFileName);
-    AppLogger.log("file path: $file");
+    String? file = await createBookDirectory(destinationZipFileName);
 
     if (file != null) {
       await _homeRepository.downloadTocBook(url, file!, _cancelToken,
@@ -208,13 +217,23 @@ class BookBloc extends BaseCubit<BookState> {
         if (total != -1) {
           AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
           progress = (received / total * 100);
-          commit(state.copyWith(
-            status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
-            bookDownloadValue: progress,
-          )); // Update progress value
+          if (progress == 100) {
+            progressCompleted(file, destinationFileNames);
+            commit(state.copyWith(
+              status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
+              isDownloading: false,
+              bookDownloadValue: 0,
+            ));
+          } else {
+            commit(state.copyWith(
+              status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
+              isDownloading: true,
+              bookDownloadValue: progress,
+            )); // Update progress value
+          }
         }
       });
-    }*/
+    }
   }
 
   Future<String?> createBookDirectory(String bookWebId) async {
@@ -222,17 +241,95 @@ class BookBloc extends BaseCubit<BookState> {
       // Get the external storage directory
       final Directory? externalDir = await getExternalStorageDirectory();
 
-      // Create a subdirectory named ".Books" and the bookWebId within it
       String directory =
-          "${externalDir?.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$bookWebId";
-
-      // Create the directory if it doesn't exist
-      Directory(directory).createSync(recursive: true);
+          "${externalDir?.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}$bookWebId";
       AppLogger.log('Book Directory Path: $directory');
       return directory;
     } catch (e) {
       AppLogger.log('Error creating book directory: $e');
       return null;
+    }
+  }
+
+  Future<void> getDownloadBookFromFile(
+      String? fileName, String? zipFileName) async {
+    try {
+      var fileIsAvailable =
+          await checkDownloadBookFromFile(fileName, zipFileName);
+      AppLogger.log('fileIsAvailable: $fileIsAvailable');
+      commit(state.copyWith(
+          status: fileIsAvailable ? BookStatus.valid : BookStatus.invalid,
+          isFileAvailable: fileIsAvailable));
+    } catch (e) {
+      AppLogger.log('Error getDownloadBookFromFile: $e');
+    }
+  }
+
+  Future<bool> checkDownloadBookFromFile(
+      String? fileName, String? zipFileName) async {
+    try {
+      // Get the external storage directory
+      final Directory? externalDir = await getExternalStorageDirectory();
+
+      String directory =
+          "${externalDir?.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$fileName";
+
+      // Create the directory if it doesn't exist
+      //  Directory(directory).createSync(recursive: true);
+      AppLogger.log('checkDownloadBookFromFile Path: $directory');
+      return await Directory(directory).exists();
+    } catch (e) {
+      AppLogger.log('Error checkDownloadBookFromFile: $e');
+      return false;
+    }
+  }
+
+  progressCompleted(String zipFilePath, String? destinationFileName) async {
+    final Directory? externalDir = await getExternalStorageDirectory();
+
+    String pathDirectory =
+        "${externalDir?.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$destinationFileName";
+    await unzipFile(zipFile: File(zipFilePath), extractToPath: pathDirectory);
+    var fileIsAvailable =
+        await checkDownloadBookFromFile(destinationFileName, zipFilePath);
+    AppLogger.log('fileIsAvailable: $fileIsAvailable');
+    commit(state.copyWith(
+        status: fileIsAvailable ? BookStatus.valid : BookStatus.invalid,
+        isFileAvailable: fileIsAvailable));
+  }
+
+  Future<void> unzipFile({
+    required File zipFile,
+    required String extractToPath,
+  }) async {
+    // Read the Zip file from disk.
+    final bytes = await zipFile.readAsBytes();
+    // Decode the Zip file
+    final Archive archive = ZipDecoder().decodeBytes(bytes);
+    // Extract the contents of the Zip archive to extractToPath.
+    for (final ArchiveFile file in archive) {
+      final String filename = file.name;
+      if (file.isFile) {
+        final data = file.content as List<int>;
+        File('$extractToPath/$filename')
+          ..createSync(recursive: true)
+          ..writeAsBytesSync(data);
+      } else {
+        // it should be a directory
+        Directory('$extractToPath/$filename').create(recursive: true);
+      }
+      await deleteFile(zipFile.path);
+    }
+  }
+
+  Future<void> deleteFile(String zipFile) async {
+    try {
+      AppLogger.log('deleteFile: $zipFile');
+
+      final file = await File(zipFile);
+      await file.delete();
+    } catch (e) {
+      AppLogger.log('Error deleteFile: $e');
     }
   }
 }

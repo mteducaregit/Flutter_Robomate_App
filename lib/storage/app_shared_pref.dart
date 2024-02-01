@@ -28,6 +28,13 @@ class AppSharedPref {
     _preferences = await SharedPreferences.getInstance();
   }
 
+  clear() {
+    _preferences?.remove(_selectedProduct);
+    _preferences?.remove(_userModel);
+    _preferences?.remove(_selectedCourseName);
+    _preferences?.remove(_selectedCourseCode);
+  }
+
   void _saveToDisk<T>(String key, T content) {
     if (content is String) {
       _preferences?.setString(key, content);

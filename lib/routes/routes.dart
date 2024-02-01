@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/book/bookOverView_screen.dart';
+import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
-import '../ui/allCategoryList_screen.dart';
 import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/register_screen.dart';
@@ -26,12 +26,12 @@ class Routes {
   static const String webViewScreen = '/webViewScreen';
   static const String registerScreen = '/registerScreen';
   static const String forgotPasswordScreen = '/forgotPasswordScreen';
-  static const String allCategoryListScreen = '/allCategoryListScreen';
   static const String youtubeVideoScreen = '/youtubeVideoScreen';
   static const String appStoreScreen = '/appStoreScreen';
   static const String subscribedCourseScreen = '/subscribedCourseScreen';
   static const String bookListScreen = '/BookListScreen';
   static const String bookOverViewScreen = '/BookOverViewScreen';
+  static const String lmsCategoryScreen = '/LMSCategoryScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -42,15 +42,13 @@ class Routes {
     registerScreen: (BuildContext context) => const RegisterScreen(),
     forgotPasswordScreen: (BuildContext context) =>
         const ForgotPasswordScreen(),
-    allCategoryListScreen: (BuildContext context) =>
-        const AllCategoryListScreen(),
     youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
     appStoreScreen: (BuildContext context) => const AppStoreScreen(),
-    youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
     subscribedCourseScreen: (BuildContext context) =>
-        const MySubscribedCourseScreen(),
+        MySubscribedCourseScreen(),
     bookListScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const BookListScreen()),
     bookOverViewScreen: (BuildContext context) => const BookOverViewScreen(),
+    lmsCategoryScreen: (BuildContext context) => const LMSCategoryScreen(),
   };
 }

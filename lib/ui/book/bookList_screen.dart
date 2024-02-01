@@ -402,7 +402,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
 
   Future<void> getDataFromDB() async {
     try {
-      return await _bloc.getCategorysFromDB();
+      return await _bloc.getCategoryFromDB();
     } catch (error) {
       AppMessage.errorMessage(error.toString());
     }

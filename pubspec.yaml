@@ -44,7 +44,8 @@ dependencies:
   flutter_intro: ^3.0.4
   blur: ^3.1.0
   simple_circular_progress_bar: ^1.0.2
-  flutter_file_downloader: ^1.2.1
+  archive: ^3.4.10
+
 
 dev_dependencies:
 #  flutter_test:
@@ -62,6 +63,7 @@ flutter:
     - assets/banner_message.json
     - assets/images/livestate/
     - assets/images/radors/
+    - assets/images/gif/
 
   fonts:
     - family: Poppins

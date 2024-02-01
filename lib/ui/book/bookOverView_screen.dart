@@ -47,55 +47,65 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     bookItem = arg['bookItem'];
     bookTocList = arg['bookTocList'];
     AppLogger.log("bookTocList  : ${bookTocList?.length}");
+    getDownloadBookFromFile(bookItem?.bookWebid, bookItem?.dburl);
     return BlocBuilder<BookBloc, BookState>(
         bloc: _bloc,
         builder: (context, state) {
           valueNotifier.value = state.bookDownloadValue!;
-          return Scaffold(
-            appBar: AppBar(
-              shadowColor: darkPinkColor,
-              elevation: 0,
-              backgroundColor: darkPinkColor,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-                onPressed: () => Navigator.of(context).pop(),
+          return PopScope(
+            canPop: false,
+            onPopInvoked: (didPop) async {
+              if (didPop) {
+                return;
+              }
+              bool value = state.isDownloading;
+              if (!value) {
+                Navigator.of(context).pop();
+              }
+            },
+            child: Scaffold(
+              appBar: AppBar(
+                shadowColor: darkPinkColor,
+                elevation: 0,
+                backgroundColor: darkPinkColor,
+                leading: IconButton(
+                  icon:
+                      const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+                  onPressed: () {
+                    bool value = state.isDownloading;
+                    if (!value) {
+                      Navigator.pop(context);
+                    }
+                  },
+                ),
+                title: Text(
+                  "OverView",
+                  style: const PoppinsTextStyle.semiBold(color: Colors.white)
+                      .size16(),
+                ),
               ),
-              title: Text(
-                "OverView",
-                style: const PoppinsTextStyle.semiBold(color: Colors.white)
-                    .size16(),
-              ),
-            ),
-            body: NestedScrollView(
-              controller: _scrollController,
-              headerSliverBuilder:
-                  (BuildContext context, bool innerBoxIsScrolled) {
-                return <Widget>[
-                  // User information section
-                  SliverToBoxAdapter(child: buildHeader(state)),
-                  // Tap bar
-                  SliverPersistentHeader(
-                    delegate:
-                        CustomSliverDelegate(), // Your CustomSliverDelegate
-                    pinned: true,
-                    floating: true,
-                  ),
-                ];
-              },
-              body: ListView.builder(
-                itemCount: bookTocList?.length,
-                itemBuilder: (context, index) {
-                  return buildTocItem(bookTocList!.elementAt(index), index);
-                  /*
-                  ListTile(
-                  title: Text(
-                    bookTocList!.elementAt(index).title.toString(),
-                    style: PoppinsTextStyle.medium(
-                      color: Colors.grey.shade900,
-                    ).size14(),
-                  ),
-                );*/
+              body: NestedScrollView(
+                controller: _scrollController,
+                headerSliverBuilder:
+                    (BuildContext context, bool innerBoxIsScrolled) {
+                  return <Widget>[
+                    // User information section
+                    SliverToBoxAdapter(child: buildHeader(state)),
+                    // Tap bar
+                    SliverPersistentHeader(
+                      delegate:
+                          CustomSliverDelegate(), // Your CustomSliverDelegate
+                      pinned: true,
+                      floating: true,
+                    ),
+                  ];
                 },
+                body: ListView.builder(
+                  itemCount: bookTocList?.length,
+                  itemBuilder: (context, index) {
+                    return buildTocItem(bookTocList!.elementAt(index), index);
+                  },
+                ),
               ),
             ),
           );
@@ -123,7 +133,9 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildDisableDownload(state),
+              state.isDownloading || !state.isFileAvailable!
+                  ? buildDisableDownload(state)
+                  : buildEnableDownload(),
               hSpace(2.h),
               buildBookDetails()
             ],
@@ -156,7 +168,6 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                       bookItem?.baseurl, bookItem?.dburl, bookItem?.bookWebid);
                 },
                 child: Container(
-                  margin: const EdgeInsets.only(top: 8, bottom: 8),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -180,7 +191,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                               "Is Downloading",
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const PoppinsTextStyle.medium(
+                              style: const PoppinsTextStyle.bold(
                                       color: Colors.black54)
                                   .size12(),
                             )
@@ -196,17 +207,36 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     );
   }
 
+  Widget buildEnableDownload() {
+    return Material(
+      elevation: 2,
+      child: InkWell(
+        onTap: () {},
+        child: Image.network(
+          "${bookItem?.baseurl}${bookItem?.thumbnail}",
+          width: 25.w,
+          height: 17.h,
+          fit: BoxFit.fill,
+        ),
+      ),
+    );
+  }
+
   Text buildDownloadStop() {
     return const Text(
       "D",
-      style: TextStyle(fontFamily: "Robo", fontSize: 30, color: Colors.grey),
+      style: TextStyle(
+          fontFamily: "Robo",
+          fontSize: 40,
+          color: Colors.black54,
+          fontWeight: FontWeight.bold),
     );
   }
 
   Text buildDownloadStart(double value) {
     return Text(
       value.toInt().toString(),
-      style: PoppinsTextStyle.medium().size14(),
+      style: const PoppinsTextStyle.bold().size16(),
     );
   }
 
@@ -285,9 +315,13 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     var status = await Permission.mediaLibrary.request();
 
     if (status.isGranted) {
-      _bloc.downloading(url, fileName!);
+      _bloc.downloading(url, fileName, bookWebid!);
     } else {
       AppMessage.errorMessage("Please enable the Permission");
     }
+  }
+
+  getDownloadBookFromFile(String? fileName, String? zipFileName) {
+    _bloc.getDownloadBookFromFile(fileName, zipFileName);
   }
 }

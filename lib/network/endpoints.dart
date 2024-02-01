@@ -29,6 +29,8 @@ class Endpoints {
   static const String allLMSCourseList = "masterdata/getAllLMSCourseList";
   static const String getProductBanners =
       "/lmsService/getUserProductBannerDetails?productCode=";
+  static const String sendFreeCourseList = "product/assignFreeCourse";
+  static const String courseDB = "coursecontent/getLMSCourseDB?courseCode=";
   static const String logOut = "logout";
 
   //freeYoutubeVideo
@@ -39,7 +41,7 @@ class Endpoints {
   static const String liveStats = "lmsService/getLiveStat";
 
   //BookList
-  static const String freeCourseList =
+  static const String getFreeCourseList =
       "product/getUserFreeCourseList?usercode=";
   static const String bookList = "ebook/getBookListing?CourseCode=";
 

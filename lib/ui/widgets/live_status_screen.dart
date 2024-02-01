@@ -115,7 +115,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
           top: 0,
           child: Container(
             height: 70.h,
-            margin: const EdgeInsets.all(20),
+            margin: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
             decoration: const BoxDecoration(
               borderRadius: BorderRadius.all(Radius.circular(25)),
               image: DecorationImage(
@@ -158,7 +158,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
       );
     } else {
       return SizedBox(
-        height: 50.h,
+        height: 55.h,
         width: 80.w,
         child: ListView.separated(
           itemCount: statDataList.length,
@@ -227,7 +227,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
               Text(
                 statData?.header.toString() ?? "",
                 maxLines: 3,
-                style: const PoppinsTextStyle.regular().size18(),
+                style: const PoppinsTextStyle.regular().size16(),
               ),
               vSpace(2.h),
               IntrinsicHeight(
@@ -255,7 +255,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
       children: [
         Text(
           statData!.items!.first.parameter.toString(),
-          style: const PoppinsTextStyle.medium().size15(),
+          style: const PoppinsTextStyle.medium().size14(),
         ),
         vSpace(1.h),
         TweenAnimationBuilder(
@@ -268,7 +268,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
           builder: (context, double value, child) {
             return Text(
               value.toInt().toString(),
-              style: const PoppinsTextStyle.bold().size18(),
+              style: const PoppinsTextStyle.bold().size16(),
             );
           },
         ),
@@ -281,7 +281,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
       children: [
         Text(
           statData!.items!.last.parameter.toString(),
-          style: const PoppinsTextStyle.medium().size15(),
+          style: const PoppinsTextStyle.medium().size14(),
         ),
         vSpace(1.h),
         TweenAnimationBuilder(
@@ -294,7 +294,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
           builder: (context, double value, child) {
             return Text(
               value.toInt().toString(),
-              style: const PoppinsTextStyle.bold().size18(),
+              style: const PoppinsTextStyle.bold().size16(),
             );
           },
         ),

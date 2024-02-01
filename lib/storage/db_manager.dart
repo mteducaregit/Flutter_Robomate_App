@@ -74,8 +74,6 @@ class DbManager {
     AppLogger.log("DBpath->$path");
     return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
         onCreate: (Database db, int version) async {
-      await db.execute(createUserBatchTableQuery);
-      await db.execute(createUserProductTableQuery);
       await db.execute(createYoutubeTbcntListTableQuery);
       await db.execute(createYoutubeTblstListTableQuery);
     });
@@ -87,6 +85,8 @@ class DbManager {
     AppLogger.log(" Scheduler  DBpath->$path");
     return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
         onCreate: (Database db, int version) async {
+      await db.execute(createUserBatchTableQuery);
+      await db.execute(createUserProductTableQuery);
       await db.execute(createBookTableQuery);
       await db.execute(createBookCategoryTableQuery);
       await db.execute(createBookTocTableQuery);

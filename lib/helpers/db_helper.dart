@@ -16,14 +16,14 @@ class DBHelper {
     for (var batchModel in listUserBatch) {
       Map<String, dynamic> map = batchModel.toJson();
       await db.insert(
-          DbManager.databaseName, DbManager.userBatchTable, map, false);
+          DbManager.scheduleDatabaseName, DbManager.userBatchTable, map, false);
     }
   }
 
   static Future<List<UserBatchModel>> getUserBatchDetails(
       String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    final listUserBatch = await db.queryRows(DbManager.databaseName,
+    final listUserBatch = await db.queryRows(DbManager.scheduleDatabaseName,
         DbManager.userBatchTable, 'UserCode = ?', [userCode]);
     if (listUserBatch != null) {
       return List<UserBatchModel>.from(
@@ -34,7 +34,7 @@ class DBHelper {
 
   static Future deleteAllUserBatch(String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    await db.delete(DbManager.databaseName, DbManager.userBatchTable,
+    await db.delete(DbManager.scheduleDatabaseName, DbManager.userBatchTable,
         'UserCode = ?', [userCode]);
   }
 
@@ -46,14 +46,14 @@ class DBHelper {
 
   static Future deleteAllUserProduct(String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    await db.delete(DbManager.databaseName, DbManager.userProductTable,
+    await db.delete(DbManager.scheduleDatabaseName, DbManager.userProductTable,
         'UserCode = ?', [userCode]);
   }
 
   static Future<List<ProductModel>> getUserProductDetails(
       String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    final listProductBatch = await db.queryRows(DbManager.databaseName,
+    final listProductBatch = await db.queryRows(DbManager.scheduleDatabaseName,
         DbManager.userProductTable, 'UserCode = ?', [userCode]);
     if (listProductBatch != null) {
       return List<ProductModel>.from(
@@ -67,8 +67,8 @@ class DBHelper {
     DbManager db = await DbManager.getInstance();
     for (var productModel in listUserProducts) {
       Map<String, dynamic> map = productModel.toMap();
-      await db.insert(
-          DbManager.databaseName, DbManager.userProductTable, map, false);
+      await db.insert(DbManager.scheduleDatabaseName,
+          DbManager.userProductTable, map, false);
     }
   }
 

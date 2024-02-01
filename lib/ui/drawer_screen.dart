@@ -44,7 +44,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                   1.h,
                 ),
                 Text(
-                  "${_userModel.firstName} ${_userModel.lastName} ",
+                  "${_userModel.firstName ?? ""} ${_userModel.lastName ?? ""} ",
                   style:
                       const PoppinsTextStyle.semiBold().size16().colorWhite(),
                 ),
@@ -152,7 +152,6 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               child: const Text("Logout"),
             ),
           ),
-          vSpace(20)
         ],
       ),
     );

@@ -397,7 +397,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                       {
                         Navigator.pop(context),
                         Navigator.of(context).pushNamedAndRemoveUntil(
-                            Routes.allCategoryListScreen, (r) => false)
+                            Routes.lmsCategoryScreen, (r) => false)
                       }
                   });
         }

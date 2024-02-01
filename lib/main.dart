@@ -73,7 +73,7 @@ class MyApp extends StatelessWidget {
                 child: child!,
               );
             },
-            home: _pref.isLoggedIn ? HomeScreen() : const SignInScreen(),
+            home: _pref.isLoggedIn ? const HomeScreen() : const SignInScreen(),
           ),
         ),
       );

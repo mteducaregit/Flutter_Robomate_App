@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../helpers/app_logger.dart';
 import '../network/app_exceptions.dart';
@@ -27,9 +30,9 @@ class HomeRepository extends BaseRepository {
     }
   }
 
-  Future<Response> getProductBanner(String? productCode) async {
+  Future<Response> getAllLMSCourseList() async {
     try {
-      return await dio.get(Endpoints.getProductBanners + (productCode ?? ""));
+      return await dio.get(Endpoints.allLMSCourseList);
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -37,9 +40,9 @@ class HomeRepository extends BaseRepository {
     }
   }
 
-  Future<Response> getAllLMSCourseList() async {
+  Future<Response> getProductBanner(String? productCode) async {
     try {
-      return await dio.get(Endpoints.allLMSCourseList);
+      return await dio.get(Endpoints.getProductBanners + (productCode ?? ""));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -59,8 +62,36 @@ class HomeRepository extends BaseRepository {
 
   Future<Response> getFreeCourseList() async {
     try {
-      return await dio.get(Endpoints.freeCourseList +
+      return await dio.get(Endpoints.getFreeCourseList +
           (SessionManager.instance.userModel.userCode ?? ""));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> sendFreeCourseList(
+      {required String? usercode,
+      required String? courseCode,
+      required String? deviceCode}) async {
+    try {
+      return await dio.post(Endpoints.sendFreeCourseList, data: {
+        "userCode": usercode,
+        "courseCode": courseCode,
+        "deviceCode": deviceCode
+      });
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getCoursePath() async {
+    try {
+      return await dio.get(Endpoints.courseDB +
+          (SessionManager.instance.selectedProduct.courseCode ?? ""));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -100,6 +131,24 @@ class HomeRepository extends BaseRepository {
         if (total != -1) {
           AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
           progressCallback?.call(received, total);
+        }
+      });
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> downloadCourseDB(
+    String url,
+    String destinationFileName,
+  ) async {
+    try {
+      return await dio.download(url, destinationFileName,
+          onReceiveProgress: (received, total) {
+        if (total != -1) {
+          AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
         }
       });
     } on DioException catch (error) {

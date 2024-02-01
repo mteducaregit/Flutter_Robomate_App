@@ -7,6 +7,7 @@ import 'package:robomate/routes/routes.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../bloc/auth/signIn_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
+import '../utils/session_manager.dart';
 
 class SignInScreen extends BasePage {
   const SignInScreen({Key? key}) : super(key: key);
@@ -248,15 +249,21 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       Future.wait([
         _bloc.getUserBatchDetails(),
         _bloc.getUserProductDetails(),
-        _bloc.demoYoutubeVideo()
+        _bloc.getAllLMSCourseList(),
+        _bloc.demoYoutubeVideo(),
       ]).then((results) {
         hideLoader(context);
         if (results.first && results.last) {
-          pref.isLoggedIn = true;
           pref.userEmail = _bloc.emailController.text.trim();
           pref.userPassword = _bloc.passwordController.text.trim();
-          Navigator.of(context)
-              .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+          if (pref.selectedProduct?.productCode?.isNotEmpty == true) {
+            pref.isLoggedIn = true;
+            Navigator.of(context)
+                .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+          } else {
+            Navigator.of(context).pushNamedAndRemoveUntil(
+                Routes.lmsCategoryScreen, (r) => false);
+          }
         }
       });
     }, onError: (error) {

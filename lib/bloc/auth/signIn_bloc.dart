@@ -6,6 +6,7 @@ import 'package:robomate/models/user_model.dart';
 import '../../helpers/app_common.dart';
 import '../../models/app_config_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
+import '../../models/course_model.dart';
 import '../../models/demo_video_model.dart';
 import '../../repository/home_repo.dart';
 import '../../utils/session_manager.dart';
@@ -110,6 +111,18 @@ class SignInBloc extends BaseCubit<SignInState> {
         pref.appConfiguration = appConfigurationResponse;
       });
     } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future getAllLMSCourseList() async {
+    try {
+      return await _authRepository.getAllLMSCourseList().then((response) {
+        final categoryResponse = CourseCategoryResponse.fromJson(response.data);
+        SessionManager.instance.listCourseCategory = categoryResponse.add ?? [];
+      });
+    } catch (e) {
+      AppMessage.errorMessage(e.toString());
       rethrow;
     }
   }

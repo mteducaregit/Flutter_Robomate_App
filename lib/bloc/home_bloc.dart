@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/course_model.dart';
@@ -9,6 +12,7 @@ import 'package:robomate/models/live_stats_model.dart';
 import 'package:robomate/models/toc_item_DB_model.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../helpers/app_message.dart';
 import '../helpers/db_helper.dart';
@@ -90,16 +94,6 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  Future getProductDetils() async {
-    List<ProductModel> productDetails = await DBHelper.getUserProductDetails(
-        SessionManager.instance.userModel.userCode);
-    commit(state.copyWith(
-      status: productDetails.first.courseCode!.isNotEmpty
-          ? HomeStatus.valid
-          : HomeStatus.invalid,
-    ));
-  }
-
   Future getAllLMSCourseList() async {
     try {
       return await _homeRepository.getAllLMSCourseList().then((response) {
@@ -110,6 +104,16 @@ class HomeBloc extends BaseCubit<HomeState> {
       AppMessage.errorMessage(e.toString());
       rethrow;
     }
+  }
+
+  Future getProductDetils() async {
+    List<ProductModel>? productDetails = await DBHelper.getUserProductDetails(
+        SessionManager.instance.userModel.userCode);
+    commit(state.copyWith(
+      status: productDetails.first.courseCode!.isNotEmpty
+          ? HomeStatus.valid
+          : HomeStatus.invalid,
+    ));
   }
 
   Future getLiveStats() async {
@@ -134,6 +138,7 @@ class HomeBloc extends BaseCubit<HomeState> {
         await deleteDemoYoutubeVideo();
         pref.isLoggedIn = false;
         pref.userModel = null;
+        pref.clear();
         return true;
       });
     } catch (e) {
@@ -271,5 +276,110 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
+  Future<bool> sendFreeCourseList() async {
+    try {
+      return await _homeRepository
+          .sendFreeCourseList(
+              usercode: SessionManager.instance.userModel.userCode,
+              courseCode: SessionManager.instance.selectedProduct.courseCode,
+              deviceCode: pref.deviceCode)
+          .then((value) {
+        return true;
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
 
+  Future<bool> getCoursePath() async {
+    try {
+      final String? externalDir = await getUnZipTempDirectory();
+      String directory =
+          "${externalDir}${Platform.pathSeparator}${SessionManager.instance.selectedProduct.courseCode}.Zip";
+
+      return await _homeRepository.getCoursePath().then((value) {
+        AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
+        AppLogger.log("getCoursePath externalDir  path :${directory}");
+        downloadCourse(
+          url: value.data['coursedbpath'],
+          destinationFileName: directory,
+        ).then((value) {
+          if (value) {
+            return true;
+          }
+        });
+        return false;
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<bool> downloadCourse(
+      {required String url, required String destinationFileName}) async {
+    try {
+      final String externalDir = await getDatabasesPath();
+      String directory = "${externalDir}${Platform.pathSeparator}";
+
+      return await _homeRepository
+          .downloadCourseDB(url, destinationFileName)
+          .then((value) {
+        unzipFile(zipFile: File(destinationFileName), extractToPath: directory);
+        AppLogger.log("downloadCourseDB :${value.data}");
+        return true;
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<String?> getUnZipTempDirectory() async {
+    try {
+      // Get the external storage directory
+      final Directory? externalDir = await getExternalStorageDirectory();
+
+      String directory =
+          "${externalDir?.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}";
+      AppLogger.log('getUnZipTempDirectory Path: $directory');
+      return directory;
+    } catch (e) {
+      AppLogger.log('Error creating getUnZipTempDirectory: $e');
+      return null;
+    }
+  }
+
+  Future<void> unzipFile({
+    required File zipFile,
+    required String extractToPath,
+  }) async {
+    // Read the Zip file from disk.
+    final bytes = await zipFile.readAsBytes();
+    // Decode the Zip file
+    final Archive archive = ZipDecoder().decodeBytes(bytes);
+    // Extract the contents of the Zip archive to extractToPath.
+    for (final ArchiveFile file in archive) {
+      final String filename = file.name;
+      if (file.isFile) {
+        final data = file.content as List<int>;
+        File('$extractToPath/$filename')
+          ..createSync(recursive: true)
+          ..writeAsBytesSync(data);
+      } else {
+        // it should be a directory
+        Directory('$extractToPath/$filename').create(recursive: true);
+      }
+    }
+    await deleteFile(zipFile.path);
+  }
+
+  Future<void> deleteFile(String zipFile) async {
+    try {
+      AppLogger.log('deleteFile: $zipFile');
+
+      final file = await File(zipFile);
+      await file.delete();
+    } catch (e) {
+      AppLogger.log('Error deleteFile: $e');
+    }
+  }
 }

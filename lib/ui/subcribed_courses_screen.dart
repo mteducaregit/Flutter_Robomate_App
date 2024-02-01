@@ -1,13 +1,17 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/utils/session_manager.dart';
 
+import '../bloc/home_bloc.dart';
+import '../helpers/app_message.dart';
 import '../models/course_model.dart';
 import '../models/product_model.dart';
+import '../routes/routes.dart';
 
 class MySubscribedCourseScreen extends BasePage {
-  const MySubscribedCourseScreen({Key? key}) : super(key: key);
-
+  MySubscribedCourseScreen({Key? key}) : super(key: key);
+  bool isFromLMSCategory = false;
   @override
   State<MySubscribedCourseScreen> createState() =>
       _MySubscribedCourseScreenState();
@@ -20,8 +24,10 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   List<Tab> _tabs = [];
   List<CourseCategory> _listCourseCategory = [];
   ProductModel? selectedProduct;
+  late HomeBloc _bloc = HomeBloc();
   @override
   void initState() {
+    _bloc = context.read<HomeBloc>();
     _listProductModel = SessionManager.instance.listProductModel;
     _listCourseCategory = SessionManager.instance.listCourseCategory;
     _tabs = _listCourseCategory.map((category) {
@@ -34,63 +40,99 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     }).toList();
     _tabController = TabController(length: _tabs.length, vsync: this);
     _tabController?.addListener(_handleTabSelection);
-
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(
-          "My Subscribed Course(s)",
-          style: const PoppinsTextStyle().size18().colorWhite(),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-      ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          Container(
-            height: 330,
-            padding: const EdgeInsets.only(top: 100, bottom: 0),
-            decoration: const BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage('assets/images/bg_curriculum.png'),
-                  fit: BoxFit.contain,
-                ),
-                color: redDarkColor),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final arg = context.arguments as Map?;
+    if (arg?.isNotEmpty ?? false) {
+      widget.isFromLMSCategory = arg?['isFromLMSCategory'];
+      //  _tabController?.animateTo(arg['position'] ?? 1);
+    }
+    return BlocBuilder<HomeBloc, HomeState>(
+        bloc: _bloc,
+        builder: (context, state) {
+          return Scaffold(
+            extendBodyBehindAppBar: true,
+            appBar: AppBar(
+              leading: IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new,
+                    color: Colors.white,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                  }),
+              title: Text(
+                widget.isFromLMSCategory
+                    ? "Please select a course below"
+                    : "My Subscribed Course(s)",
+                style: const PoppinsTextStyle().size18().colorWhite(),
+              ),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+            ),
+            body: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                buildCourseList(),
-                vSpace(10),
-                buildDivider(),
-                vSpace(10),
-                Padding(
-                  padding: const EdgeInsets.only(left: 10.0),
-                  child: Text(
-                    "Browse Other Course(s)",
-                    style: const PoppinsTextStyle().size17().colorWhite(),
-                  ),
+                Container(
+                  height: widget.isFromLMSCategory
+                      ? 20.h
+                      : _listProductModel.isEmpty
+                          ? 26.5.h
+                          : 50.h,
+                  padding: const EdgeInsets.only(top: 100, bottom: 0),
+                  decoration: const BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('assets/images/bg_curriculum.png'),
+                        fit: BoxFit.contain,
+                      ),
+                      color: redDarkColor),
+                  child: widget.isFromLMSCategory == false
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            _listProductModel.isNotEmpty
+                                ? buildProductListContainer()
+                                : SizedBox(),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 20.0),
+                              child: Text(
+                                "Browse Other Course(s)",
+                                style: const PoppinsTextStyle()
+                                    .size17()
+                                    .colorWhite(),
+                              ),
+                            ),
+                            if (_tabController != null) _tabBarView(),
+                          ],
+                        )
+                      : _tabBarView(),
                 ),
-                if (_tabController != null) _tabBarView(),
+                Expanded(child: buildBoardAndCourse()),
               ],
             ),
-          ),
-          Expanded(child: buildBoardAndCourse()),
-        ],
-      ),
+          );
+        });
+  }
+
+  Widget buildProductListContainer() {
+    return Column(
+      children: [
+        buildCourseList(),
+        vSpace(2.h),
+        buildDivider(),
+        vSpace(2.h),
+      ],
     );
   }
 
   Widget buildCourseList() {
     return Container(
-      height: 90,
+      height: 13.h,
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -100,8 +142,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           return GestureDetector(
             onTap: () {
               SessionManager.instance.selectedProduct = course;
-              saveCourseAndRefresh(
-                  courseCode: course.courseCode, courseName: course.courseName);
+              saveCourseAndRefresh(course);
             },
             child: Container(
               width: 70.w,
@@ -186,22 +227,25 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Widget _tabBarView() {
-    return TabBar(
-      unselectedLabelStyle: const PoppinsTextStyle.regular()
-          .size17()
-          .copyWith(color: Colors.white),
-      labelStyle: const PoppinsTextStyle.regular()
-          .size17()
-          .copyWith(color: lightYellow),
-      padding: const EdgeInsets.all(0),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 10.0),
-      isScrollable: true,
-      indicatorColor: lightYellow,
-      tabs: _tabs,
-      controller: _tabController,
-      dividerColor: Colors.transparent,
-      indicatorSize: TabBarIndicatorSize.tab,
-      indicatorWeight: 5,
+    return SizedBox(
+      height: 9.h,
+      child: TabBar(
+        unselectedLabelStyle: const PoppinsTextStyle.regular()
+            .size17()
+            .copyWith(color: Colors.white),
+        labelStyle: const PoppinsTextStyle.regular()
+            .size17()
+            .copyWith(color: lightYellow),
+        padding: const EdgeInsets.all(0),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 10.0),
+        isScrollable: true,
+        indicatorColor: lightYellow,
+        tabs: _tabs,
+        controller: _tabController,
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicatorWeight: 5,
+      ),
     );
   }
 
@@ -264,9 +308,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                           AppLogger.log(
                               selectedProduct?.courseDisplayName.toString() ??
                                   "");
-                          saveCourseAndRefresh(
-                              courseCode: course.courseCode,
-                              courseName: course.courseName);
+                          saveCourseAndRefresh(selectedProduct);
                         },
                       ),
                     );
@@ -283,11 +325,42 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     setState(() {});
   }
 
-  void saveCourseAndRefresh(
-      {required String? courseCode, required String? courseName}) {
+  void saveCourseAndRefresh(ProductModel? selectedProduct) {
     //save selected course
-    pref.selectedCourseCode = courseCode;
-    pref.selectedCourseName = courseName;
-    Navigator.pop(context, true);
+    pref.selectedProduct = selectedProduct;
+    pref.selectedCourseCode = selectedProduct?.courseCode;
+    pref.selectedCourseName = selectedProduct?.courseName;
+
+    //   showLoader(context);
+    _bloc.sendFreeCourseList().then((value) {
+      if (value) {
+        if (pref.selectedProduct == SessionManager.instance.selectedProduct) {
+          _bloc.getCoursePath().then((value) {
+            if (value) {
+              pref.selectedProduct = SessionManager.instance.selectedProduct;
+              gotoHomeScreen();
+            }
+          }, onError: (error) {
+            hideLoader(context);
+            AppMessage.errorMessage(error);
+          });
+        } else {
+          gotoHomeScreen();
+        }
+      }
+    }, onError: (error) {
+      hideLoader(context);
+      AppMessage.errorMessage(error);
+    });
+  }
+
+  gotoHomeScreen() {
+    if (widget.isFromLMSCategory) {
+      pref.isLoggedIn = true;
+      Navigator.pushNamedAndRemoveUntil(
+          context, Routes.homeScreen, (route) => false);
+    } else {
+      Navigator.pop(context, true);
+    }
   }
 }

@@ -65,7 +65,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
                     description:
                         "Buy/Subscribe/Renew your courses, Test Series, eBooks, etc. online.",
                     onTap: () {
-                      // renew(state.selectedProduct);
+                      renew(SessionManager.instance.selectedProduct);
                     }),
               ],
             ),
@@ -121,6 +121,8 @@ class _BottomContainerState extends BaseState<MenuContainer> {
             ),
             Text(
               description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: const PoppinsTextStyle.medium().size12(),
             )
           ],

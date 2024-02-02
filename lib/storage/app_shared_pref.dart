@@ -18,6 +18,13 @@ class AppSharedPref {
   final String _selectedCourseCode = "selectedCourseCode";
   static SharedPreferences? _preferences;
 
+  final String _freeCourseListData = "freeCourseListData";
+  final String _userTestCount = "userTestCount";
+  final String _userVideoViewCount = "userTestCount";
+  final String _productStartDate = "productStartDate";
+  final String _productEndDate = "productEndDate";
+  final String _courseValidityFilter = "courseValidityFilter";
+  final String _productSubscriptionType = "productSubscriptionType";
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -201,6 +208,90 @@ class AppSharedPref {
 
   String? get selectedCourseName {
     var data = _getFromDisk(_selectedCourseName);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set freeCourseListData(String? data) {
+    _saveToDisk(_freeCourseListData, data);
+  }
+
+  String? get freeCourseListData {
+    var data = _getFromDisk(_freeCourseListData);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set userTestCount(int? data) {
+    _saveToDisk(_userTestCount, data);
+  }
+
+  int? get userTestCount {
+    var data = _getFromDisk(_userTestCount);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set userVideoViewCount(int? data) {
+    _saveToDisk(_userVideoViewCount, data);
+  }
+
+  int? get userVideoViewCount {
+    var data = _getFromDisk(_userVideoViewCount);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set productStartDate(String? data) {
+    _saveToDisk(_productStartDate, data);
+  }
+
+  String? get productStartDate {
+    var data = _getFromDisk(_productStartDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set productEndDate(String? data) {
+    _saveToDisk(_productEndDate, data);
+  }
+
+  String? get productEndDate {
+    var data = _getFromDisk(_productEndDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set courseValidityFilter(String? data) {
+    _saveToDisk(_courseValidityFilter, data);
+  }
+
+  String? get courseValidityFilter {
+    var data = _getFromDisk(_courseValidityFilter);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set productSubscriptionType(int? data) {
+    _saveToDisk(_productSubscriptionType, data);
+  }
+
+  int? get productSubscriptionType {
+    var data = _getFromDisk(_productSubscriptionType);
     if (data != null) {
       return data;
     }

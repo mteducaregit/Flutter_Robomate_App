@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 
+import '../utils/enums/subScriptionType.dart';
+
 ProductModelResponse productModelResponseFromJson(String str) =>
     ProductModelResponse.fromJson(json.decode(str));
 
@@ -71,7 +73,7 @@ class ProductModel {
   String? courseDisplayName;
   List<String>? subjectCodes;
   int? subscriptionType;
-  bool? isSubScription;
+  bool? isMonthlySubscription = false;
   int? lectureScheduleType;
   bool? isGroupEnabled;
   bool? isStoreEnabled;
@@ -115,7 +117,7 @@ class ProductModel {
     this.courseDisplayName,
     this.subjectCodes,
     this.subscriptionType,
-    this.isSubScription,
+    this.isMonthlySubscription,
     this.lectureScheduleType,
     this.isGroupEnabled,
     this.isStoreEnabled,
@@ -168,7 +170,7 @@ class ProductModel {
             ? []
             : List<String>.from(json["SubjectCodes"]!.map((x) => x)),
         subscriptionType: json["SubscriptionType"],
-        isSubScription: json["IsSubScription"],
+        isMonthlySubscription: json["IsSubScription"],
         lectureScheduleType: json["lecture_schedule_type"],
         isGroupEnabled: json["isGroupEnabled"],
         isStoreEnabled: json["isStoreEnabled"],
@@ -216,7 +218,7 @@ class ProductModel {
             ? []
             : List<dynamic>.from(subjectCodes!.map((x) => x)),
         "SubscriptionType": subscriptionType,
-        "IsSubScription": isSubScription,
+        "IsSubScription": isMonthlySubscription,
         "lecture_schedule_type": lectureScheduleType,
         "isGroupEnabled": isGroupEnabled,
         "isStoreEnabled": isStoreEnabled,
@@ -274,7 +276,7 @@ class ProductModel {
             : List<String>.from(
                 jsonDecode(json["SubjectCodes"]!).map((x) => x)),
         subscriptionType: json["SubscriptionType"],
-        isSubScription: json["IsSubScription"] == 1 ? true : false,
+        isMonthlySubscription: json["IsSubScription"] == 1 ? true : false,
         lectureScheduleType: json["lecture_schedule_type"],
         isGroupEnabled: json["isGroupEnabled"] == 1 ? true : false,
         isStoreEnabled: json["isStoreEnabled"] == 1 ? true : false,
@@ -332,7 +334,8 @@ class ProductModel {
             ? []
             : jsonEncode(List<dynamic>.from(subjectCodes!.map((x) => x))),
         "SubscriptionType": subscriptionType,
-        "IsSubScription": isSubScription != null ? isSubScription!.toInt() : 0,
+        "IsSubScription":
+            isMonthlySubscription != null ? isMonthlySubscription!.toInt() : 0,
         "lecture_schedule_type": lectureScheduleType,
         "isGroupEnabled": isGroupEnabled != null ? isGroupEnabled!.toInt() : 0,
         "isStoreEnabled": isStoreEnabled != null ? isStoreEnabled!.toInt() : 0,
@@ -371,16 +374,16 @@ class ProductModel {
             isQrScannerShow != null ? isQrScannerShow!.toInt() : 0,
       };
 
-  String getSubscriptionType() {
-    if (subscriptionType != null) {
-      return subscriptionType == 0
-          ? "Flipped Classroom"
-          : subscriptionType == 2
-              ? "Premium"
-              : subscriptionType == 3
-                  ? "Premium+"
-                  : "Premium";
+  String? getSubscriptionType() {
+    if (SubScriptionType != null) {
+      return SubScriptionType.MTCLASSROOM.getValue == subscriptionType
+          ? SubScriptionType.MTCLASSROOM.getStringName
+          : SubScriptionType.PRIMIUM.getValue == subscriptionType
+              ? SubScriptionType.PRIMIUM.getStringName
+              : SubScriptionType.PRIMIUMPLUS.getValue == subscriptionType
+                  ? SubScriptionType.PRIMIUMPLUS.getStringName
+                  : SubScriptionType.PRIMIUM.getStringName;
     }
-    return "Premium";
+    return SubScriptionType.PRIMIUM.getStringName;
   }
 }

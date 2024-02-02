@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/banner_model.dart';
@@ -11,7 +12,9 @@ import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/live_stats_model.dart';
 import 'package:robomate/models/toc_item_DB_model.dart';
 import 'package:robomate/repository/home_repo.dart';
+import 'package:robomate/utils/enums/subScriptionType.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../helpers/app_message.dart';
@@ -20,6 +23,7 @@ import '../models/book_category_model.dart';
 import '../models/book_list_DB_model.dart';
 import '../models/book_list_model.dart';
 import '../models/book_toc_model.dart';
+import '../models/free_course_model.dart';
 import '../models/product_model.dart';
 import '../repository/auth_repo.dart';
 import 'base_bloc.dart';
@@ -38,24 +42,37 @@ class HomeState {
   int liveStatusBlinkCurrentIndex = 0;
   String? courseCode = '';
   String? productCode = '';
+  bool subscribeButton = true;
+  String? subscribeButtonText = "N/A";
+  String? subscriptionRemaining = "N/A";
+  bool isSubscriptionExpired = false;
+  HomeState({
+    this.status = HomeStatus.invalid,
+    this.tbcntList = const [],
+    this.tblistList = const [],
+    this.selectedTbListIndex = 0,
+    this.liveStatusBlinkCurrentIndex = 0,
+    this.courseCode = '',
+    this.productCode = '',
+    this.subscribeButton = true,
+    this.subscribeButtonText = "N/A",
+    this.subscriptionRemaining = "N/A",
+    this.isSubscriptionExpired = false,
+  });
 
-  HomeState(
-      {this.status = HomeStatus.invalid,
-      this.tbcntList = const [],
-      this.tblistList = const [],
-      this.selectedTbListIndex = 0,
-      this.liveStatusBlinkCurrentIndex = 0,
-      this.courseCode = '',
-      this.productCode = ''});
-
-  HomeState copyWith(
-      {HomeStatus? status,
-      List<Tbcnt>? tbcntList,
-      List<Tblst>? tblistList,
-      int? selectedTbListIndex,
-      int? liveStatusBlinkCurrentIndex,
-      String? courseCode,
-      String? productCode}) {
+  HomeState copyWith({
+    HomeStatus? status,
+    List<Tbcnt>? tbcntList,
+    List<Tblst>? tblistList,
+    int? selectedTbListIndex,
+    int? liveStatusBlinkCurrentIndex,
+    String? courseCode,
+    String? productCode,
+    bool? subscribeButton,
+    String? subscribeButtonText,
+    String? subscriptionRemaining,
+    bool? isSubscriptionExpired,
+  }) {
     return HomeState(
       status: status ?? this.status,
       tbcntList: tbcntList ?? this.tbcntList,
@@ -65,6 +82,12 @@ class HomeState {
           liveStatusBlinkCurrentIndex ?? this.liveStatusBlinkCurrentIndex,
       courseCode: courseCode ?? this.courseCode,
       productCode: productCode ?? this.productCode,
+      subscribeButton: subscribeButton ?? this.subscribeButton,
+      subscribeButtonText: subscribeButtonText ?? this.subscribeButtonText,
+      subscriptionRemaining:
+          subscriptionRemaining ?? this.subscriptionRemaining,
+      isSubscriptionExpired:
+          isSubscriptionExpired ?? this.isSubscriptionExpired,
     );
   }
 
@@ -81,6 +104,10 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   LiveStatsModel? liveStatsData;
   bool isLiveDataReceive = false;
+  bool subscribeButton = true;
+  String subscribeButtonText = "N/A";
+  String? subscriptionRemaining = "Premium";
+  bool isSubscriptionExpired = false;
 
   Future<BannerModelResponse?> getProductBanner(String? productCode) async {
     try {
@@ -210,11 +237,14 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  //BookList API's
   Future<bool> getFreeCourseList(String userCode) async {
     try {
       return await _homeRepository.getFreeCourseList().then((response) async {
-        AppLogger.log("getFreeCourseList : ${response}");
+        //   final freeCourseList = FreeCourseModel.fromJson(response.data);
+        pref.freeCourseListData = json.encode(response.data);
+
+        //    freeCourseList.courses.toString();
+        await checkAndChangeStartEndProductDate();
         return true;
       });
     } catch (e) {
@@ -380,6 +410,285 @@ class HomeBloc extends BaseCubit<HomeState> {
       await file.delete();
     } catch (e) {
       AppLogger.log('Error deleteFile: $e');
+    }
+  }
+
+  Future<void> checkAndChangeStartEndProductDate() async {
+    var strFreeCourseData = pref.freeCourseListData;
+    final DateTime now = DateTime.now();
+    final DateFormat formatter = DateFormat('yyyy-MM-dd');
+    final DateFormat formateYYYYMMDDHHMMSS = DateFormat('yyyy-MM-ddTHH:mm:ss');
+
+    try {
+      if (strFreeCourseData != null) {
+        final data = json.decode(strFreeCourseData);
+        FreeCourseModel freeCourse = FreeCourseModel.fromJson(data);
+
+        var strToday = formatter.format(now);
+        var videoViewCount = 0;
+        var testViewCount = 0;
+        var strValidityFilter = "D";
+        if (freeCourse.ToDay != null) {
+          strToday = freeCourse.ToDay!;
+        }
+        if (freeCourse.courses != null) {
+          bool isFreemiumProduct = false;
+          for (var course in freeCourse.courses!) {
+            String? courseCode, startDate, endDate;
+            bool is_qr_scanner_show = false;
+            if (course.courseCode != null) {
+              courseCode = course.courseCode;
+            }
+            if (course.endDate != null) {
+              endDate = course.endDate;
+            }
+            if (course.startDate != null) {
+              startDate = course.startDate;
+            }
+            if (course.FreeVideo != null) {
+              videoViewCount = course.FreeVideo!;
+            }
+            if (course.FreeTest != null) {
+              testViewCount = course.FreeTest!;
+            }
+            if (course.ValidateOn != null) {
+              strValidityFilter = course.ValidateOn!;
+            }
+            if (course.isQrScannerShow != null) {
+              is_qr_scanner_show = course.isQrScannerShow!;
+              // write a logic for qr code enable
+            }
+
+            if (courseCode != null) {
+              if (SessionManager.instance.selectedProduct.productCode ==
+                  courseCode) {
+                if (is_qr_scanner_show) {
+                  // enable QRScanner
+                } else {
+                  // Disable QRScanner
+                }
+
+                isFreemiumProduct = true;
+                pref.userTestCount = testViewCount;
+                pref.userVideoViewCount = videoViewCount;
+                pref.productStartDate = startDate;
+                pref.productEndDate = endDate;
+                pref.courseValidityFilter = strValidityFilter;
+
+                if (strValidityFilter.equalsIgnoreCase("D")) {
+                  if (endDate == null) {
+                    subscribeButton = false;
+                    if (SessionManager.instance.selectedProduct.productCode ==
+                        SessionManager.instance.selectedProduct.courseCode) {
+                      subscriptionRemaining = "Freemium";
+                    } else {
+                      subscriptionRemaining = SessionManager
+                          .instance.selectedProduct
+                          .getSubscriptionType()!;
+                    }
+                  } else {
+                    var dateDifference =
+                        now.getDateDiff(strToday!, endDate!, "yyyy-MM-dd");
+                    subscribeButton = true;
+                    if (dateDifference > 1) {
+                      if (dateDifference < 16) {
+                        subscriptionRemaining = sprintf(
+                            "Trial period ends in  %1\$s days.",
+                            [dateDifference]);
+                      } else {
+                        subscribeButton = false;
+                      }
+                    } else {
+                      if (dateDifference == 1) {
+                        subscriptionRemaining = "Trial period ends today.";
+                      } else {
+                        isSubscriptionExpired = true;
+                        subscriptionRemaining = "Trial period has expired.";
+                      }
+                    }
+                    subscribeButtonText = "BUY";
+                  }
+                } else {
+                  subscribeButton = true;
+                  if (videoViewCount > 0 || testViewCount > 0) {
+                    isSubscriptionExpired = false;
+                    subscriptionRemaining = sprintf(
+                        "Trial videos (%1\$s) \n Tests (%2\$s) remaining",
+                        [videoViewCount, testViewCount]);
+                  } else {
+                    isSubscriptionExpired = true;
+                    subscriptionRemaining =
+                        "Your trial videos and tests have expired.";
+                  }
+                }
+                break;
+              }
+            }
+          }
+          if (!isFreemiumProduct &&
+              (SessionManager.instance.selectedProduct.getSubscriptionType() !=
+                  SubScriptionType.MTCLASSROOM.getStringName)) {
+            if (!(pref.selectedProduct?.isMonthlySubscription ?? false)) {
+              subscribeButton = false;
+            } else {
+              subscribeButton = true;
+            }
+            strValidityFilter = "D";
+            pref.courseValidityFilter = strValidityFilter;
+            if (strValidityFilter.equalsIgnoreCase("D")) {
+              try {
+                var strDate = pref.productEndDate;
+                if (strDate == null) {
+                  subscribeButton = false;
+                  if (pref.selectedProduct?.userCode ==
+                      pref.selectedProduct?.productCode) {
+                    subscriptionRemaining = "Freemium";
+                  } else {
+                    subscriptionRemaining = SessionManager
+                        .instance.selectedProduct
+                        .getSubscriptionType()!;
+                  }
+                } else {
+                  subscriptionRemaining = SessionManager
+                      .instance.selectedProduct
+                      .getSubscriptionType()!;
+                  DateTime date;
+                  DateTime startDate;
+                  if (pref.productEndDate?.contains('T') ?? false) {
+                    date = formateYYYYMMDDHHMMSS
+                        .parse(pref.productEndDate.toString());
+                  } else {
+                    date = formatter.parse(pref.productEndDate.toString());
+                  }
+                  if (pref.productStartDate?.contains('T') ?? false) {
+                    startDate = formateYYYYMMDDHHMMSS
+                        .parse(pref.productStartDate.toString());
+                  } else {
+                    startDate =
+                        formatter.parse(pref.productStartDate.toString());
+                  }
+
+                  var difference = now.getDateDiff(strToday.toString(),
+                      formatter.format(date), "yyyy-MM-dd");
+                  if (difference > 1) {
+                    if (difference < 16) {
+                      subscriptionRemaining = sprintf(
+                          "Your subscription ends in  %1\$s days",
+                          [difference]);
+                    } else {
+                      subscribeButton = false;
+                    }
+                  } else {
+                    if (difference == 1) {
+                      subscriptionRemaining = "Your subscription ends today.";
+                    } else {
+                      isSubscriptionExpired = true;
+                      pref.productStartDate = formatter.format(date);
+                      pref.productEndDate = formatter.format(startDate);
+                      subscriptionRemaining = "Your subscription has Expired.";
+                    }
+                  }
+                  subscribeButtonText = "Renew";
+                }
+              } catch (e) {
+                print(e);
+              }
+            } else {
+              if (videoViewCount > 0 || testViewCount > 0) {
+                isSubscriptionExpired = false;
+                subscriptionRemaining = sprintf(
+                    "Trial videos (%1\$s) \n Tests (%2\$s) remaining",
+                    [videoViewCount, testViewCount]);
+              } else {
+                isSubscriptionExpired = true;
+                subscriptionRemaining =
+                    "Your trial videos and tests have expired.";
+              }
+            }
+          }
+        } else {
+          if (SessionManager.instance.selectedProduct.getSubscriptionType() !=
+              SubScriptionType.MTCLASSROOM.getStringName) {
+            if (!(SessionManager
+                    .instance.selectedProduct.isMonthlySubscription ??
+                false)) {
+              subscribeButton = false;
+            } else {
+              subscribeButton = true;
+            }
+            strValidityFilter = "D";
+            pref.courseValidityFilter = strValidityFilter;
+            if (strValidityFilter.equalsIgnoreCase("D")) {
+              try {
+                String? strDate = pref.productEndDate;
+                if (strDate == null) {
+                  subscribeButton = false;
+                  subscriptionRemaining = SessionManager
+                      .instance.selectedProduct
+                      .getSubscriptionType()!;
+                } else {
+                  DateTime date;
+                  if (strDate.contains('T')) {
+                    date = formateYYYYMMDDHHMMSS.parse(strDate!);
+                  } else {
+                    date = formatter.parse(strDate);
+                  }
+
+                  DateTime startdate;
+                  if (pref.productStartDate?.contains('T') ?? false) {
+                    startdate =
+                        formateYYYYMMDDHHMMSS.parse(pref.productStartDate!);
+                  } else {
+                    startdate = formatter.parse(pref.productStartDate!);
+                  }
+                  DateTime filter = DateTime.now();
+                  var difference = filter.getDateDiff(
+                      strToday, formatter.format(date), "yyyy-MM-dd");
+                  if (difference > 1) {
+                    if (difference < 16) {
+                      subscriptionRemaining = sprintf(
+                          "Your subscription ends in  %1\$s days",
+                          [difference]);
+                    } else {
+                      subscribeButton = false;
+                    }
+                  } else {
+                    if (difference == 1) {
+                      subscriptionRemaining = "Your subscription ends today.";
+                    } else {
+                      isSubscriptionExpired = true;
+                      pref.productStartDate = formatter.format(startdate);
+                      pref.productEndDate = formatter.format(date);
+                      subscriptionRemaining = "Your subscription has Expired.";
+                    }
+                  }
+                }
+              } catch (e) {
+                print(e);
+              }
+            } else {
+              if (videoViewCount > 0 || testViewCount > 0) {
+                isSubscriptionExpired = false;
+                subscriptionRemaining = sprintf(
+                    "Trial videos (%1\$s) \n Tests (%2\$s) remaining",
+                    [videoViewCount, testViewCount]);
+              } else {
+                isSubscriptionExpired = true;
+                subscriptionRemaining =
+                    "Your trial videos and tests have expired.";
+              }
+            }
+          }
+        }
+        commit(state.copyWith(
+            status: HomeStatus.valid,
+            subscribeButton: subscribeButton,
+            subscribeButtonText: subscribeButtonText,
+            subscriptionRemaining: subscriptionRemaining,
+            isSubscriptionExpired: isSubscriptionExpired));
+      }
+    } catch (e) {
+      print("Error in freeCourseList: $e");
     }
   }
 }

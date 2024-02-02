@@ -9,9 +9,11 @@ import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../bloc/bloc_observer.dart';
 import '../bloc/home_bloc.dart';
+import '../models/product_model.dart';
 import 'widgets/menu_container.dart';
 
 class HomeScreen extends BasePage {
@@ -40,14 +42,22 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    AppLogger.log("didUpdateWidget");
+    super.didUpdateWidget(oldWidget);
+  }
+
+  bool lock = false;
+  @override
   Widget build(BuildContext context) {
+    AppLogger.log("build change");
     return BlocBuilder<HomeBloc, HomeState>(
         bloc: _bloc,
         builder: (context, state) {
           return Scaffold(
             appBar: appBar(context, state),
             drawer: const AppDrawer(),
-            body: isDataLoaded ? homeContainer() : Container(),
+            body: isDataLoaded ? homeContainer(state) : Container(),
             floatingActionButton: FloatingActionButton(
               onPressed: () async {
                 _makeCall();
@@ -113,11 +123,11 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     );
   }
 
-  Widget homeContainer() {
+  Widget homeContainer(HomeState state) {
     return SingleChildScrollView(
       child: Column(
         children: [
-          buildCourseContainer(),
+          buildCourseContainer(state),
           if (_banners.isNotEmpty) BannerView(banners: _banners),
           vSpace(20),
           const MenuContainer(),
@@ -132,7 +142,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     );
   }
 
-  Widget buildCourseContainer() {
+  Widget buildCourseContainer(HomeState state) {
     final currentCourse = SessionManager.instance.selectedProduct;
     return InkWell(
       onTap: () async {
@@ -145,25 +155,48 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       child: Container(
         color: lightYellow,
         child: Center(
-          child: ListTile(
-            dense: true,
-            leading: Text(
-              "Ɣ",
-              style: TextStyle(
-                  fontFamily: 'Robo', fontSize: 22.sp, color: brownColor),
-            ),
-            title: Text(
-              currentCourse.productName ?? "",
-              style: const PoppinsTextStyle.medium()
-                  .size15()
-                  .copyWith(color: brownColor),
-            ),
-            subtitle: Text(
-              currentCourse.getSubscriptionType(),
-              style: const PoppinsTextStyle.light()
-                  .size14()
-                  .copyWith(color: brownColor),
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 7,
+                child: ListTile(
+                    dense: true,
+                    leading: Text(
+                      "Ɣ",
+                      style: TextStyle(
+                          fontFamily: 'Robo',
+                          fontSize: 22.sp,
+                          color: brownColor),
+                    ),
+                    title: Text(
+                      currentCourse.productName ?? "",
+                      style: const PoppinsTextStyle.medium()
+                          .size15()
+                          .copyWith(color: brownColor),
+                    ),
+                    subtitle: Text(
+                      state.subscriptionRemaining ?? "",
+                      style: const PoppinsTextStyle.light()
+                          .size14()
+                          .copyWith(color: brownColor),
+                    )),
+              ),
+              Expanded(
+                  flex: 2,
+                  child: state.subscribeButton
+                      ? Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: OutlinedButton(
+                              onPressed: buyButtonHandled,
+                              child: Text(
+                                state.subscribeButtonText ?? "N/A",
+                                style: const PoppinsTextStyle.light()
+                                    .size14()
+                                    .copyWith(color: brownColor),
+                              )),
+                        )
+                      : const Spacer())
+            ],
           ),
         ),
       ),
@@ -180,6 +213,8 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           _bloc.getProductBanner(
               SessionManager.instance.selectedProduct.productCode),
           _bloc.getAllLMSCourseList(),
+          _bloc.getFreeCourseList(
+              SessionManager.instance.userModel.userCode.toString())
           //   _bloc.getProductDetils(),
         ]);
         _banners = responses[0].banner ?? [];
@@ -227,5 +262,50 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     } catch (e) {
       AppLogger.log(e.toString());
     }
+  }
+
+  void buyButtonHandled() {
+    if (_bloc.state.subscribeButtonText?.contains("BUY") ?? true) {
+      checkAndOpenStorePage(SessionManager.instance.selectedProduct);
+    } else {
+      renew(SessionManager.instance.selectedProduct);
+    }
+  }
+
+  checkAndOpenStorePage(ProductModel? selectedProduct) {
+    final appConfi = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfi?.config?.storeUrl?.isNotEmpty == true) {
+      url = sprintf(appConfi!.config!.storeUrl.toString(),
+          [token, selectedProduct?.courseCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
+          [token, selectedProduct?.courseCode]);
+    }
+    goToStorePage(url);
+    AppLogger.log("checkAndOpenStorePage url  : $url");
+  }
+
+  renew(ProductModel? selectedProduct) {
+    final appConfig = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfig?.config?.storeUrlRenew?.isNotEmpty == true) {
+      url = sprintf(appConfig!.config!.storeUrlRenew.toString(),
+          [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$sPC=%3\$s",
+          [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
+    }
+    goToStorePage(url);
+    AppLogger.log("renew url  : $url");
+  }
+
+  void goToStorePage(String? url) {
+    Navigator.of(context)
+        .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
 }

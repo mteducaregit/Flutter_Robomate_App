@@ -168,7 +168,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                       ),
                     ),
                     Text(
-                      course.getSubscriptionType(),
+                      course?.getSubscriptionType() ?? "",
                       style: const PoppinsTextStyle()
                           .size14()
                           .copyWith(color: brownColor),
@@ -330,8 +330,10 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     pref.selectedProduct = selectedProduct;
     pref.selectedCourseCode = selectedProduct?.courseCode;
     pref.selectedCourseName = selectedProduct?.courseName;
+    pref.productStartDate = selectedProduct?.validityStartDate.toString();
+    pref.productEndDate = selectedProduct?.validityEndDate.toString();
 
-    //   showLoader(context);
+    showLoader(context);
     _bloc.sendFreeCourseList().then((value) {
       if (value) {
         if (pref.selectedProduct == SessionManager.instance.selectedProduct) {
@@ -354,13 +356,25 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     });
   }
 
-  gotoHomeScreen() {
-    if (widget.isFromLMSCategory) {
-      pref.isLoggedIn = true;
-      Navigator.pushNamedAndRemoveUntil(
-          context, Routes.homeScreen, (route) => false);
-    } else {
-      Navigator.pop(context, true);
-    }
+  gotoHomeScreen() async {
+    showLoader(context);
+    await _bloc
+        .getFreeCourseList(
+            SessionManager.instance.userModel.userCode.toString())
+        .then((value) {
+      hideLoader(context);
+      if (value) {
+        if (widget.isFromLMSCategory) {
+          pref.isLoggedIn = true;
+          Navigator.pushNamedAndRemoveUntil(
+              context, Routes.homeScreen, (route) => false);
+        } else {
+          Navigator.pop(context, true);
+        }
+      }
+    }, onError: (error) {
+      hideLoader(context);
+      AppMessage.errorMessage(error);
+    });
   }
 }

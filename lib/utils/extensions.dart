@@ -1,3 +1,7 @@
+import 'package:intl/intl.dart';
+
+import 'enums/subScriptionType.dart';
+
 extension MapExtension on Map<String, dynamic> {
   Map<String, dynamic> encodeMap() {
     return Map<String, dynamic>.from(this)
@@ -18,6 +22,29 @@ extension BoolExtensions on bool {
 extension IntExtensions on int {
   bool toBool() {
     return this == 1 ? true : false;
+  }
+}
+
+extension StringQuealIgnoreCase on String {
+  bool equalsIgnoreCase(String? string2) {
+    return this?.toLowerCase() == string2?.toLowerCase();
+  }
+}
+
+extension DaysBetweenExtension on DateTime {
+  int getDateDiff(String strOneDate, String strTwoDate, String format) {
+    DateFormat dateFormat = DateFormat("yyyy-MM-dd");
+    DateTime dtOne, dtTwo;
+    try {
+      dtOne = dateFormat.parse(strOneDate);
+      dtTwo = dateFormat.parse(strTwoDate);
+    } catch (e) {
+      return 0;
+    }
+
+    final Duration difference = dtTwo.difference(dtOne);
+    final int delta = difference.inDays;
+    return delta.abs();
   }
 }
 
@@ -44,5 +71,33 @@ extension StrExt on String {
     );
 
     return urlRegExp.hasMatch(this);
+  }
+}
+
+extension SubScriptionTypeExtension on SubScriptionType {
+  int? get getValue {
+    switch (this) {
+      case SubScriptionType.PRIMIUM:
+        return 2;
+      case SubScriptionType.PRIMIUMPLUS:
+        return 3;
+      case SubScriptionType.MTCLASSROOM:
+        return 0;
+      default:
+        return null;
+    }
+  }
+
+  String? get getStringName {
+    switch (this) {
+      case SubScriptionType.PRIMIUM:
+        return 'Premium';
+      case SubScriptionType.PRIMIUMPLUS:
+        return 'Premium+';
+      case SubScriptionType.MTCLASSROOM:
+        return 'Flipped Classroom';
+      default:
+        return null;
+    }
   }
 }

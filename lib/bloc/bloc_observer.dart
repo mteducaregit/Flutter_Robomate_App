@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:bloc/bloc.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/routes/routes.dart';
 import '../bloc/auth/signIn_bloc.dart';
 import '../helpers/app_common.dart';
+import '../network/endpoints.dart';
 import '../network/interceptor.dart';
 import '../storage/app_shared_pref.dart';
 import '../utils/session_manager.dart';
@@ -16,15 +20,27 @@ AppBlocObserver initBlocObserver() {
 
 class AppBlocObserver extends BlocObserver {
   BuildContext? _context;
-
+  AppSharedPref pref = AppSharedPref.instance;
+  Dio dio = Dio();
   set context(context) => _context = context;
 
   void addHandlers() {
     AppInterceptors.actions.onUnAuthorize ??= (e) async {
-      // await _context!.read<HomeBloc>().logout().then((value) {
+      /* // await _context!.read<HomeBloc>().logout().then((value) {
       Navigator.of(_context!)
           .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
-      // });
+      // });*/
+      String credentials = "${pref.userEmail}:${pref.userEmail}";
+      Codec<String, String> stringToBase64 = utf8.fuse(base64);
+      String encoded = stringToBase64.encode(credentials);
+      await dio.post(
+        Endpoints.authenticate,
+        options: Options(
+          headers: {
+            "Authorization": "Basic $encoded",
+          },
+        ),
+      );
     };
   }
 

@@ -190,6 +190,10 @@ class SignInBloc extends BaseCubit<SignInState> {
           pref.selectedProduct = listProductModels.elementAt(1);
           SessionManager.instance.selectedProduct =
               listProductModels.elementAt(1);
+          pref.productStartDate =
+              pref.selectedProduct?.validityStartDate.toString();
+          pref.productEndDate =
+              pref.selectedProduct?.validityEndDate.toString();
         }
         //save user batch details to local db
         await saveProductDetails(listProductModels);

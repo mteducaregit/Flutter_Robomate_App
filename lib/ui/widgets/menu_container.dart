@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
@@ -148,30 +149,49 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   }
 
   Future<void> getBooks(HomeState state) async {
-    if (SessionManager.instance.userModel.userCode != null) {
-      try {
-        showLoader(context);
-        await bloc.onSignInRequest().then((value) {
-          if (value) {
-            bloc
-                .getFreeCourseList(
-                    SessionManager.instance.userModel.userCode.toString())
-                .then((value) {
-              if (value) {
-                bloc.getBookList().then((value) {
-                  if (value) {
-                    hideLoader(context);
-                    goToBookListPage(pref.selectedCourseCode);
-                  }
-                });
-              }
-            });
+    final connectivityResult = await (Connectivity().checkConnectivity());
+
+    if (state.isSubscriptionExpired) {
+      popupSubscriptionExpired();
+    } else {
+      if (SessionManager.instance.selectedProduct.productCode?.isEmpty ??
+          false) {
+        showSubscribedCourseScreen();
+      } else {
+        if (SessionManager.instance.selectedProduct.productCode
+                .toString()
+                .equalsIgnoreCase(
+                    SessionManager.instance.selectedProduct.courseCode) &&
+            (connectivityResult == ConnectivityResult.none)) {
+          AppMessage.errorMessage("Internet connection unavailable.");
+        } else {
+          if (SessionManager.instance.userModel.userCode != null) {
+            try {
+              showLoader(context);
+              await bloc.onSignInRequest().then((value) {
+                if (value) {
+                  bloc
+                      .getFreeCourseList(
+                          SessionManager.instance.userModel.userCode.toString())
+                      .then((value) {
+                    if (value) {
+                      bloc.getBookList().then((value) {
+                        if (value) {
+                          hideLoader(context);
+                          goToBookListPage(pref.selectedCourseCode);
+                        }
+                      });
+                    }
+                  });
+                }
+                hideLoader(context);
+              });
+            } catch (error) {
+              hideLoader(context);
+              AppMessage.errorMessage(error.toString());
+            }
           }
-          hideLoader(context);
-        });
-      } catch (error) {
-        hideLoader(context);
-        AppMessage.errorMessage(error.toString());
+        }
       }
     }
   }
@@ -184,5 +204,11 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   void goToBookListPage(String? courseCode) {
     Navigator.of(context).pushNamed(Routes.bookListScreen,
         arguments: {'courseCode': courseCode});
+  }
+
+  void popupSubscriptionExpired() {}
+
+  void showSubscribedCourseScreen() {
+    Navigator.pushNamed(context, Routes.subscribedCourseScreen);
   }
 }

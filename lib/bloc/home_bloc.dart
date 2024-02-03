@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,7 +13,7 @@ import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/live_stats_model.dart';
 import 'package:robomate/models/toc_item_DB_model.dart';
 import 'package:robomate/repository/home_repo.dart';
-import 'package:robomate/utils/enums/subScriptionType.dart';
+import 'package:robomate/utils/enums/sub_scription_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
@@ -42,8 +43,8 @@ class HomeState {
   int liveStatusBlinkCurrentIndex = 0;
   String? courseCode = '';
   String? productCode = '';
-  bool subscribeButton = true;
-  String? subscribeButtonText = "N/A";
+  bool subscribeButton = false;
+  String? subscribeButtonText = "BUY";
   String? subscriptionRemaining = "N/A";
   bool isSubscriptionExpired = false;
   HomeState({
@@ -54,7 +55,7 @@ class HomeState {
     this.liveStatusBlinkCurrentIndex = 0,
     this.courseCode = '',
     this.productCode = '',
-    this.subscribeButton = true,
+    this.subscribeButton = false,
     this.subscribeButtonText = "N/A",
     this.subscriptionRemaining = "N/A",
     this.isSubscriptionExpired = false,
@@ -104,10 +105,14 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   LiveStatsModel? liveStatsData;
   bool isLiveDataReceive = false;
-  bool subscribeButton = true;
-  String subscribeButtonText = "N/A";
+  bool subscribeButton = false;
+  String subscribeButtonText = "BUY";
   String? subscriptionRemaining = "Premium";
   bool isSubscriptionExpired = false;
+
+  final DateTime now = DateTime.now();
+  final DateFormat formatter = DateFormat('yyyy-MM-dd');
+  final DateFormat formateYYYYMMDDHHMMSS = DateFormat('yyyy-MM-ddTHH:mm:ss');
 
   Future<BannerModelResponse?> getProductBanner(String? productCode) async {
     try {
@@ -240,11 +245,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<bool> getFreeCourseList(String userCode) async {
     try {
       return await _homeRepository.getFreeCourseList().then((response) async {
-        //   final freeCourseList = FreeCourseModel.fromJson(response.data);
         pref.freeCourseListData = json.encode(response.data);
-
-        //    freeCourseList.courses.toString();
-        await checkAndChangeStartEndProductDate();
         return true;
       });
     } catch (e) {
@@ -325,7 +326,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     try {
       final String? externalDir = await getUnZipTempDirectory();
       String directory =
-          "${externalDir}${Platform.pathSeparator}${SessionManager.instance.selectedProduct.courseCode}.Zip";
+          "${externalDir}${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.Zip";
 
       return await _homeRepository.getCoursePath().then((value) {
         AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
@@ -333,12 +334,8 @@ class HomeBloc extends BaseCubit<HomeState> {
         downloadCourse(
           url: value.data['coursedbpath'],
           destinationFileName: directory,
-        ).then((value) {
-          if (value) {
-            return true;
-          }
-        });
-        return false;
+        ).then((value) {});
+        return true;
       });
     } catch (e) {
       rethrow;
@@ -413,11 +410,137 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
+  Future<void> getContentRatingAndTestRanking() async {
+    try {
+      final connectivityResult = await (Connectivity().checkConnectivity());
+      if (connectivityResult != ConnectivityResult.none) {
+        if (SessionManager.instance.selectedProduct.getSubscriptionType() !=
+            SubScriptionType.MTCLASSROOM.getStringName) {
+          if (SessionManager.instance.selectedProduct.getSubscriptionType() ==
+              SubScriptionType.PRIMIUM.getStringName) {
+            await getFreeCourseList(
+                    SessionManager.instance.userModel.userCode.toString())
+                .then((value) {
+              checkAndChangeStartEndProductDate();
+            });
+          } else {
+            var strToday = formatter.format(now);
+            try {
+              DateTime? date = (pref.productEndDate?.contains('T') ?? false)
+                  ? formateYYYYMMDDHHMMSS.parse(pref.productEndDate!)
+                  : formatter.parse(pref.productEndDate!);
+              var difference = now.getDateDiff(
+                  strToday, formatter.format(date), "yyyy-MM-dd");
+              subscribeButton = true;
+              difference > 1
+                  ? (difference < 16
+                      ? subscriptionRemaining = sprintf(
+                          "Your subscription ends in  %1\$s days.",
+                          [difference])
+                      : subscribeButton = false)
+                  : {
+                      if (difference == 1)
+                        {
+                          subscriptionRemaining =
+                              "Your subscription ends today."
+                        }
+                      else
+                        {
+                          isSubscriptionExpired = true,
+                          subscriptionRemaining =
+                              "Your subscription has Expired."
+                        }
+                    };
+              commit(state.copyWith(
+                  status: HomeStatus.valid,
+                  subscribeButton: subscribeButton,
+                  subscriptionRemaining: subscriptionRemaining,
+                  isSubscriptionExpired: isSubscriptionExpired));
+            } catch (e) {
+              print(e);
+            }
+          }
+        } else {
+          takeActionAccordingToNotificationData();
+          commit(state.copyWith(
+              status: HomeStatus.valid,
+              subscribeButton: false,
+              subscriptionRemaining:
+                  SessionManager.instance.selectedProduct.getSubscriptionType(),
+              isSubscriptionExpired: false));
+        }
+        bool? isReferal = SessionManager.instance.selectedProduct.productCode ==
+                SessionManager.instance.selectedProduct.courseCode
+            ? pref.appConfiguration?.config?.isReferralShow
+            : pref.selectedProduct?.isReferalShow;
+        if (isReferal != null && isReferal) {
+          // service call for getting referal code and count
+          // Referal Code Api Call here
+          uploadUserActivityDAata();
+          takeActionAccordingToNotificationData();
+        }
+      } else {
+        if (SessionManager.instance.selectedProduct.getSubscriptionType() !=
+            SubScriptionType.MTCLASSROOM.getStringName) {
+          var totalSavedVideoCount =
+              pref.appConfiguration?.config?.savedVideoPlayedCount ?? 10;
+          var savedVideoCount =
+              pref.selectedProduct?.savedvideoplayedcount ?? 0;
+          if ((pref.selectedProduct?.isMonthlySubscription ?? false) &&
+              savedVideoCount > totalSavedVideoCount) {
+            //no internet container visible
+            //hide MainScroller
+            //hide SubjectScroller
+
+            // show internet unavailable alertbox
+          } else {
+            try {
+              var strToday = formatter.format(now);
+              DateTime? date;
+              date = (pref.productEndDate?.contains('T') ?? false)
+                  ? formateYYYYMMDDHHMMSS.parse(pref.productEndDate!)
+                  : formatter.parse(pref.productEndDate!);
+              var difference = now.getDateDiff(
+                  strToday, formatter.format(date), "yyyy-MM-dd");
+              subscribeButton = true;
+              difference > 1
+                  ? (difference < 16
+                      ? subscriptionRemaining = sprintf(
+                          "Your subscription ends in  %1\$s days.",
+                          [difference])
+                      : subscribeButton = false)
+                  : {
+                      if (difference == 1)
+                        {
+                          subscriptionRemaining =
+                              "Your subscription ends today."
+                        }
+                      else
+                        {
+                          isSubscriptionExpired = true,
+                          subscriptionRemaining =
+                              "Your subscription has Expired."
+                        }
+                    };
+              commit(state.copyWith(
+                  status: HomeStatus.valid,
+                  subscribeButton: subscribeButton,
+                  subscriptionRemaining: subscriptionRemaining,
+                  isSubscriptionExpired: isSubscriptionExpired));
+            } catch (e) {
+              print(e);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print(e);
+      rethrow;
+    }
+  }
+
   Future<void> checkAndChangeStartEndProductDate() async {
     var strFreeCourseData = pref.freeCourseListData;
-    final DateTime now = DateTime.now();
-    final DateFormat formatter = DateFormat('yyyy-MM-dd');
-    final DateFormat formateYYYYMMDDHHMMSS = DateFormat('yyyy-MM-ddTHH:mm:ss');
 
     try {
       if (strFreeCourseData != null) {
@@ -552,21 +675,16 @@ class HomeBloc extends BaseCubit<HomeState> {
                   subscriptionRemaining = SessionManager
                       .instance.selectedProduct
                       .getSubscriptionType()!;
-                  DateTime date;
-                  DateTime startDate;
-                  if (pref.productEndDate?.contains('T') ?? false) {
-                    date = formateYYYYMMDDHHMMSS
-                        .parse(pref.productEndDate.toString());
-                  } else {
-                    date = formatter.parse(pref.productEndDate.toString());
-                  }
-                  if (pref.productStartDate?.contains('T') ?? false) {
-                    startDate = formateYYYYMMDDHHMMSS
-                        .parse(pref.productStartDate.toString());
-                  } else {
-                    startDate =
-                        formatter.parse(pref.productStartDate.toString());
-                  }
+
+                  DateTime date = (pref.productEndDate?.contains('T') ?? false)
+                      ? formateYYYYMMDDHHMMSS
+                          .parse(pref.productEndDate.toString())
+                      : formatter.parse(pref.productEndDate.toString());
+                  DateTime startDate =
+                      (pref.productStartDate?.contains('T') ?? false)
+                          ? formateYYYYMMDDHHMMSS
+                              .parse(pref.productStartDate.toString())
+                          : formatter.parse(pref.productStartDate.toString());
 
                   var difference = now.getDateDiff(strToday.toString(),
                       formatter.format(date), "yyyy-MM-dd");
@@ -627,20 +745,15 @@ class HomeBloc extends BaseCubit<HomeState> {
                       .instance.selectedProduct
                       .getSubscriptionType()!;
                 } else {
-                  DateTime date;
-                  if (strDate.contains('T')) {
-                    date = formateYYYYMMDDHHMMSS.parse(strDate!);
-                  } else {
-                    date = formatter.parse(strDate);
-                  }
+                  DateTime date = (strDate.contains('T'))
+                      ? formateYYYYMMDDHHMMSS.parse(strDate!)
+                      : formatter.parse(strDate);
 
-                  DateTime startdate;
-                  if (pref.productStartDate?.contains('T') ?? false) {
-                    startdate =
-                        formateYYYYMMDDHHMMSS.parse(pref.productStartDate!);
-                  } else {
-                    startdate = formatter.parse(pref.productStartDate!);
-                  }
+                  DateTime startdate =
+                      (pref.productStartDate?.contains('T') ?? false)
+                          ? formateYYYYMMDDHHMMSS.parse(pref.productStartDate!)
+                          : formatter.parse(pref.productStartDate!);
+
                   DateTime filter = DateTime.now();
                   var difference = filter.getDateDiff(
                       strToday, formatter.format(date), "yyyy-MM-dd");
@@ -691,4 +804,8 @@ class HomeBloc extends BaseCubit<HomeState> {
       print("Error in freeCourseList: $e");
     }
   }
+
+  void uploadUserActivityDAata() {}
+
+  void takeActionAccordingToNotificationData() {}
 }

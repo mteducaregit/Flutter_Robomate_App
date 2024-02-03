@@ -170,17 +170,10 @@ class _BottomContainerState extends BaseState<MenuContainer> {
               showLoader(context);
               await bloc.onSignInRequest().then((value) {
                 if (value) {
-                  bloc
-                      .getFreeCourseList(
-                          SessionManager.instance.userModel.userCode.toString())
-                      .then((value) {
+                  bloc.getBookList().then((value) {
                     if (value) {
-                      bloc.getBookList().then((value) {
-                        if (value) {
-                          hideLoader(context);
-                          goToBookListPage(pref.selectedCourseCode);
-                        }
-                      });
+                      hideLoader(context);
+                      goToBookListPage(pref.selectedCourseCode);
                     }
                   });
                 }

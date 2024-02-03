@@ -181,7 +181,9 @@ class SignInBloc extends BaseCubit<SignInState> {
           .getUserProductDetails()
           .then((response) async {
         final productResponse = ProductModelResponse.fromJson(response.data);
+        pref.isUATProduct=productResponse.isUatUser;
         List<ProductModel> listProductModels = [];
+
         listProductModels.addAll(productResponse.addList ?? []);
         listProductModels.addAll(productResponse.updateList ?? []);
         //

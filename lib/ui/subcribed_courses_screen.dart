@@ -336,10 +336,11 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     showLoader(context);
     _bloc.sendFreeCourseList().then((value) {
       if (value) {
+        hideLoader(context);
         if (pref.selectedProduct == SessionManager.instance.selectedProduct) {
           _bloc.getCoursePath().then((value) {
             if (value) {
-              pref.selectedProduct = SessionManager.instance.selectedProduct;
+              //  pref.selectedProduct = SessionManager.instance.selectedProduct;
               gotoHomeScreen();
             }
           }, onError: (error) {
@@ -357,8 +358,15 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   gotoHomeScreen() async {
-    showLoader(context);
-    await _bloc
+    if (widget.isFromLMSCategory) {
+      pref.isLoggedIn = true;
+      Navigator.pushNamedAndRemoveUntil(
+          context, Routes.homeScreen, (route) => false);
+    } else {
+      Navigator.pop(context, true);
+    }
+
+/*    await _bloc
         .getFreeCourseList(
             SessionManager.instance.userModel.userCode.toString())
         .then((value) {
@@ -375,6 +383,6 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     }, onError: (error) {
       hideLoader(context);
       AppMessage.errorMessage(error);
-    });
+    });*/
   }
 }

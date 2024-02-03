@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
-import 'enums/subScriptionType.dart';
+import 'enums/sub_scription_type.dart';
+import 'enums/switch_test.dart';
 
 extension MapExtension on Map<String, dynamic> {
   Map<String, dynamic> encodeMap() {
@@ -98,6 +99,21 @@ extension SubScriptionTypeExtension on SubScriptionType {
         return 'Flipped Classroom';
       default:
         return null;
+    }
+  }
+}
+
+extension SwitchTestExtension on SwitchTest {
+  String? get getString {
+    switch (this) {
+      case SwitchTest.DYNAMICTEST:
+        return "DynamicTest";
+      case SwitchTest.TESTOMANIA:
+        return "Testtomania";
+      case SwitchTest.NORMAL:
+        return "Normal";
+      default:
+        return "Normal";
     }
   }
 }

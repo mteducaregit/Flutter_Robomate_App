@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
@@ -8,6 +9,7 @@ import 'package:robomate/ui/drawer_screen.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
+import 'package:robomate/utils/enums/sub_scription_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -30,12 +32,15 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
   @override
   void initState() {
+    AppLogger.log("initState");
     initBlocObserver()
       ..context = context
       ..addHandlers();
 
     _bloc = context.read<HomeBloc>();
     fetchData();
+    checkDatabaseVersion();
+    _bloc.getContentRatingAndTestRanking();
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     super.initState();
@@ -148,8 +153,12 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       onTap: () async {
         final result =
             await Navigator.pushNamed(context, Routes.subscribedCourseScreen);
+        AppLogger.log("back navigation :$result");
         if (result != null && result == true) {
-          setState(() {});
+          setState(() {
+            _bloc.getContentRatingAndTestRanking();
+            checkDatabaseVersion();
+          });
         }
       },
       child: Container(
@@ -213,8 +222,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           _bloc.getProductBanner(
               SessionManager.instance.selectedProduct.productCode),
           _bloc.getAllLMSCourseList(),
-          _bloc.getFreeCourseList(
-              SessionManager.instance.userModel.userCode.toString())
           //   _bloc.getProductDetils(),
         ]);
         _banners = responses[0].banner ?? [];
@@ -308,4 +315,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
+
+  void checkDatabaseVersion() {}
 }

@@ -91,7 +91,7 @@ class HomeRepository extends BaseRepository {
   Future<Response> getCoursePath() async {
     try {
       return await dio.get(Endpoints.courseDB +
-          (SessionManager.instance.selectedProduct.courseCode ?? ""));
+          (SessionManager.instance.selectedProduct.productCode ?? ""));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

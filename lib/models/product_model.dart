@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 
-import '../utils/enums/subScriptionType.dart';
+import '../utils/enums/sub_scription_type.dart';
 
 ProductModelResponse productModelResponseFromJson(String str) =>
     ProductModelResponse.fromJson(json.decode(str));

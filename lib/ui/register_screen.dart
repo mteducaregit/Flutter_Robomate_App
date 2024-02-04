@@ -35,12 +35,11 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
     events = StreamController<int>();
     events?.add(10);
     counter = 10;
-    print(counter);
     if (timer != null) {
       timer!.cancel();
     }
     timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      (counter > 0) ? counter-- : timer!.cancel();
+      (counter > 0) ? counter-- : timer.cancel();
       events?.add(counter);
     });
   }
@@ -241,7 +240,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                           style: const PoppinsTextStyle.regular(
                                   color: Colors.black)
                               .size14()),
-                      Spacer(),
+                      const Spacer(),
                       IconButton(
                         onPressed: () {
                           Navigator.pop(context);
@@ -333,14 +332,16 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
           children: [
             TextSpan(
                 text: "00:${time.toInt()} ",
-                style: PoppinsTextStyle.bold(color: Colors.green).size22()),
+                style:
+                    const PoppinsTextStyle.bold(color: Colors.green).size22()),
             TextSpan(
                 text: "Secs",
-                style: PoppinsTextStyle.semiBold(color: Colors.green).size20()),
+                style: const PoppinsTextStyle.semiBold(color: Colors.green)
+                    .size20()),
           ],
         ),
       ),
-      interval: Duration(seconds: 1),
+      interval: const Duration(seconds: 1),
       onFinished: () {
         bloc.enableResendButton();
         countdownController.onPause!();
@@ -401,7 +402,6 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
                       }
                   });
         }
-        ;
       });
     }, onError: (error) {
       hideLoader(context);

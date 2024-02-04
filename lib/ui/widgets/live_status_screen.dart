@@ -115,7 +115,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
           top: 0,
           child: Container(
             height: 70.h,
-            margin: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+            margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
             decoration: const BoxDecoration(
               borderRadius: BorderRadius.all(Radius.circular(25)),
               image: DecorationImage(

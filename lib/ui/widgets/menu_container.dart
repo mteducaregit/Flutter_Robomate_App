@@ -19,11 +19,6 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   late HomeBloc bloc;
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     bloc = context.read<HomeBloc>();
     return BlocBuilder<HomeBloc, HomeState>(

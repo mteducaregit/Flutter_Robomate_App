@@ -1,8 +1,8 @@
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -172,7 +172,9 @@ class BookBloc extends BaseCubit<BookState> {
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
-      print(e);
+      if (kDebugMode) {
+        print(e);
+      }
       rethrow;
     }
   }
@@ -212,10 +214,10 @@ class BookBloc extends BaseCubit<BookState> {
     String? file = await createBookDirectory(destinationZipFileName);
 
     if (file != null) {
-      await _homeRepository.downloadTocBook(url, file!, _cancelToken,
+      await _homeRepository.downloadTocBook(url, file, _cancelToken,
           (received, total) {
         if (total != -1) {
-          AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
+          AppLogger.log("${(received / total * 100).toStringAsFixed(0)}%");
           progress = (received / total * 100);
           if (progress == 100) {
             progressCompleted(file, destinationFileNames);
@@ -326,7 +328,7 @@ class BookBloc extends BaseCubit<BookState> {
     try {
       AppLogger.log('deleteFile: $zipFile');
 
-      final file = await File(zipFile);
+      final file =  File(zipFile);
       await file.delete();
     } catch (e) {
       AppLogger.log('Error deleteFile: $e');

@@ -40,7 +40,7 @@ class _LMSCategoryScreenState extends BaseState<LMSCategoryScreen> {
               builder: (context, state) {
                 return Container(
                   height: 100.h,
-                  padding: EdgeInsets.symmetric(vertical: 30),
+                  padding: const EdgeInsets.symmetric(vertical: 30),
                   decoration: const BoxDecoration(
                     image: DecorationImage(
                       image: AssetImage('assets/images/category_bg.png'),
@@ -79,12 +79,12 @@ class _LMSCategoryScreenState extends BaseState<LMSCategoryScreen> {
                           ],
                         ),
                       ),
-                      DotLine(
+                      const DotLine(
                         color: Colors.grey,
                       ),
                       Container(
                         height: 80.h,
-                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: ListView.builder(
                             itemCount: SessionManager
                                 .instance.listCourseCategory.length,

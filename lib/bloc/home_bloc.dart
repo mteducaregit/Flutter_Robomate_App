@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -11,7 +12,6 @@ import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/live_stats_model.dart';
-import 'package:robomate/models/toc_item_DB_model.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/utils/enums/sub_scription_type.dart';
 import 'package:robomate/utils/session_manager.dart';
@@ -23,7 +23,6 @@ import '../helpers/db_helper.dart';
 import '../models/book_category_model.dart';
 import '../models/book_list_DB_model.dart';
 import '../models/book_list_model.dart';
-import '../models/book_toc_model.dart';
 import '../models/free_course_model.dart';
 import '../models/product_model.dart';
 import '../repository/auth_repo.dart';
@@ -183,12 +182,12 @@ class HomeBloc extends BaseCubit<HomeState> {
     var code = state.tblistList.elementAtOrNull(index)?.code;
     AppLogger.log("getYoutubeTbcntList code:  $code");
     var tbcnt = await DBHelper.getYoutubeTbcntList(code!);
-    AppLogger.log("getYoutubeTbcntList:  ${tbcnt}");
+    AppLogger.log("getYoutubeTbcntList:  $tbcnt");
     commit(state.copyWith(
         status: HomeStatus.valid,
         tbcntList: tbcnt,
         selectedTbListIndex: index));
-    AppLogger.log("getYoutubeTbcntList index :${index}");
+    AppLogger.log("getYoutubeTbcntList index :$index");
   }
 
   Future<void> getYoutubeTblstList() async {
@@ -249,7 +248,9 @@ class HomeBloc extends BaseCubit<HomeState> {
         return true;
       });
     } catch (e) {
-      print(e);
+      if (kDebugMode) {
+        AppLogger.log(e.toString());
+      }
       rethrow;
     }
   }
@@ -302,7 +303,9 @@ class HomeBloc extends BaseCubit<HomeState> {
         return true;
       });
     } catch (e) {
-      print(e);
+      if (kDebugMode) {
+        AppLogger.log(e.toString());
+      }
       rethrow;
     }
   }
@@ -326,11 +329,11 @@ class HomeBloc extends BaseCubit<HomeState> {
     try {
       final String? externalDir = await getUnZipTempDirectory();
       String directory =
-          "${externalDir}${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.Zip";
+          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.Zip";
 
       return await _homeRepository.getCoursePath().then((value) {
         AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
-        AppLogger.log("getCoursePath externalDir  path :${directory}");
+        AppLogger.log("getCoursePath externalDir  path :$directory");
         downloadCourse(
           url: value.data['coursedbpath'],
           destinationFileName: directory,
@@ -346,7 +349,7 @@ class HomeBloc extends BaseCubit<HomeState> {
       {required String url, required String destinationFileName}) async {
     try {
       final String externalDir = await getDatabasesPath();
-      String directory = "${externalDir}${Platform.pathSeparator}";
+      String directory = "$externalDir${Platform.pathSeparator}";
 
       return await _homeRepository
           .downloadCourseDB(url, destinationFileName)
@@ -403,7 +406,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     try {
       AppLogger.log('deleteFile: $zipFile');
 
-      final file = await File(zipFile);
+      final file = File(zipFile);
       await file.delete();
     } catch (e) {
       AppLogger.log('Error deleteFile: $e');
@@ -457,7 +460,9 @@ class HomeBloc extends BaseCubit<HomeState> {
                   subscriptionRemaining: subscriptionRemaining,
                   isSubscriptionExpired: isSubscriptionExpired));
             } catch (e) {
-              print(e);
+              if (kDebugMode) {
+                AppLogger.log(e.toString());
+              }
             }
           }
         } else {
@@ -528,13 +533,17 @@ class HomeBloc extends BaseCubit<HomeState> {
                   subscriptionRemaining: subscriptionRemaining,
                   isSubscriptionExpired: isSubscriptionExpired));
             } catch (e) {
-              print(e);
+              if (kDebugMode) {
+                AppLogger.log(e.toString());
+              }
             }
           }
         }
       }
     } catch (e) {
-      print(e);
+      if (kDebugMode) {
+        AppLogger.log(e.toString());
+      }
       rethrow;
     }
   }
@@ -558,7 +567,7 @@ class HomeBloc extends BaseCubit<HomeState> {
           bool isFreemiumProduct = false;
           for (var course in freeCourse.courses!) {
             String? courseCode, startDate, endDate;
-            bool is_qr_scanner_show = false;
+            bool isQrScannerShow = false;
             if (course.courseCode != null) {
               courseCode = course.courseCode;
             }
@@ -578,14 +587,14 @@ class HomeBloc extends BaseCubit<HomeState> {
               strValidityFilter = course.ValidateOn!;
             }
             if (course.isQrScannerShow != null) {
-              is_qr_scanner_show = course.isQrScannerShow!;
+              isQrScannerShow = course.isQrScannerShow!;
               // write a logic for qr code enable
             }
 
             if (courseCode != null) {
               if (SessionManager.instance.selectedProduct.productCode ==
                   courseCode) {
-                if (is_qr_scanner_show) {
+                if (isQrScannerShow) {
                   // enable QRScanner
                 } else {
                   // Disable QRScanner
@@ -611,7 +620,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                     }
                   } else {
                     var dateDifference =
-                        now.getDateDiff(strToday!, endDate!, "yyyy-MM-dd");
+                        now.getDateDiff(strToday, endDate, "yyyy-MM-dd");
                     subscribeButton = true;
                     if (dateDifference > 1) {
                       if (dateDifference < 16) {
@@ -709,7 +718,9 @@ class HomeBloc extends BaseCubit<HomeState> {
                   subscribeButtonText = "Renew";
                 }
               } catch (e) {
-                print(e);
+                if (kDebugMode) {
+                  AppLogger.log(e.toString());
+                }
               }
             } else {
               if (videoViewCount > 0 || testViewCount > 0) {
@@ -746,7 +757,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                       .getSubscriptionType()!;
                 } else {
                   DateTime date = (strDate.contains('T'))
-                      ? formateYYYYMMDDHHMMSS.parse(strDate!)
+                      ? formateYYYYMMDDHHMMSS.parse(strDate)
                       : formatter.parse(strDate);
 
                   DateTime startdate =
@@ -777,7 +788,9 @@ class HomeBloc extends BaseCubit<HomeState> {
                   }
                 }
               } catch (e) {
-                print(e);
+                if (kDebugMode) {
+                  AppLogger.log(e.toString());
+                }
               }
             } else {
               if (videoViewCount > 0 || testViewCount > 0) {
@@ -801,7 +814,9 @@ class HomeBloc extends BaseCubit<HomeState> {
             isSubscriptionExpired: isSubscriptionExpired));
       }
     } catch (e) {
-      print("Error in freeCourseList: $e");
+      if (kDebugMode) {
+        print("Error in freeCourseList: $e");
+      }
     }
   }
 

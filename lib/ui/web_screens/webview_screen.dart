@@ -3,7 +3,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../helpers/app_common.dart';
 
-
 class WebViewScreen extends StatefulWidget {
   const WebViewScreen({super.key});
 
@@ -16,13 +15,12 @@ class _WebViewState extends State<WebViewScreen> {
 
   @override
   void initState() {
-
     webViewController.enableZoom(false);
     webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
     webViewController.addJavaScriptChannel("Android",
         onMessageReceived: (JavaScriptMessage message) {
-          print('Message received from JavaScript: ${message.message}');
-        });
+      AppLogger.log('Message received from JavaScript: ${message.message}');
+    });
     SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(statusBarColor: Colors.red));
     super.initState();
@@ -43,7 +41,7 @@ class _WebViewState extends State<WebViewScreen> {
           title: Text(
             arg['title'] ?? "",
             style:
-            const PoppinsTextStyle.semiBold(color: Colors.white).size16(),
+                const PoppinsTextStyle.semiBold(color: Colors.white).size16(),
           ),
         ),
         body: WebViewWidget(

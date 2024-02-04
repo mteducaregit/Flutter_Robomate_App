@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
@@ -9,7 +8,6 @@ import 'package:robomate/ui/drawer_screen.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
-import 'package:robomate/utils/enums/sub_scription_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -44,12 +42,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     super.initState();
-  }
-
-  @override
-  void didUpdateWidget(covariant HomeScreen oldWidget) {
-    AppLogger.log("didUpdateWidget");
-    super.didUpdateWidget(oldWidget);
   }
 
   bool lock = false;
@@ -138,7 +130,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           const MenuContainer(),
           vSpace(20),
           _bloc.state.tblistList.isNotEmpty
-              ? FreeCourseList()
+              ? const FreeCourseList()
               : const SizedBox(),
           //Space for floating button
           vSpace(60),

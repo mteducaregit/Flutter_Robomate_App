@@ -118,7 +118,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                             color: Colors.black54,
                           );
                         })
-                    : Center(child: Text("No eBooks  available")),
+                    : const Center(child: Text("No eBooks  available")),
           )
         ],
       ),
@@ -169,7 +169,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                         .id,
                     state.selectedSubject!);
               },
-              icon: Icon(Icons.cancel_outlined)),
+              icon: const Icon(Icons.cancel_outlined)),
         ),
         style: const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
       ),
@@ -187,7 +187,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
           'RoboBook',
           style: const PoppinsTextStyle.medium(color: Colors.white).size18(),
         ),
-        Spacer(),
+        const Spacer(),
         Row(
           children: [
             IntroStepBuilder(
@@ -225,7 +225,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
 
   Widget bookContainerItems(BooksModel books) {
     var thumNailUrl = "${books.baseurl}${books.thumbnail}";
-    AppLogger.log("thumNailUrl : ${thumNailUrl}");
+    AppLogger.log("thumNailUrl : $thumNailUrl");
     return InkWell(
       onTap: () {
         saveBookToc(books);
@@ -265,8 +265,8 @@ class _BookListScreenState extends BaseState<BookListScreen>
                         Expanded(
                           child: LinearProgressIndicator(
                             value: 0,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.pink),
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                                Colors.pink),
                             color: Colors.pink,
                             backgroundColor: Colors.pinkAccent.shade100,
                             semanticsLabel: 'Linear progress indicator',
@@ -275,8 +275,9 @@ class _BookListScreenState extends BaseState<BookListScreen>
                         hSpace(2.w),
                         Text(
                           "0.0%",
-                          style: PoppinsTextStyle.medium(color: Colors.grey)
-                              .size14(),
+                          style:
+                              const PoppinsTextStyle.medium(color: Colors.grey)
+                                  .size14(),
                         )
                       ],
                     ),
@@ -284,7 +285,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                   vSpace(2.h),
                   Text(
                     "00:00:00  (hh:mm:ss)",
-                    style: PoppinsTextStyle.medium().size14(),
+                    style: const PoppinsTextStyle.medium().size14(),
                   )
                 ],
               ),
@@ -371,7 +372,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
         children: [
           Text(
             searchHelpText,
-            style: PoppinsTextStyle.medium(color: Colors.white).size14(),
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
           ),
           Padding(
             padding: const EdgeInsets.only(

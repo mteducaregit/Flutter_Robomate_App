@@ -1,11 +1,8 @@
 import 'package:blur/blur.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../bloc/book_bloc.dart';
 import '../../helpers/app_common.dart';
@@ -36,17 +33,11 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   }
 
   @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final arg = context.arguments as Map;
     bookItem = arg['bookItem'];
     bookTocList = arg['bookTocList'];
-    AppLogger.log("bookTocList  : ${bookTocList?.length}");
+    AppLogger.log("bookTocList  : ${bookTocList.length}");
     getDownloadBookFromFile(bookItem?.bookWebid, bookItem?.dburl);
     return BlocBuilder<BookBloc, BookState>(
         bloc: _bloc,
@@ -101,9 +92,9 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                   ];
                 },
                 body: ListView.builder(
-                  itemCount: bookTocList?.length,
+                  itemCount: bookTocList.length,
                   itemBuilder: (context, index) {
-                    return buildTocItem(bookTocList!.elementAt(index), index);
+                    return buildTocItem(bookTocList.elementAt(index), index);
                   },
                 ),
               ),
@@ -129,7 +120,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           ),
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 15),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -167,37 +158,35 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                   downloadStart(
                       bookItem?.baseurl, bookItem?.dburl, bookItem?.bookWebid);
                 },
-                child: Container(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      SimpleCircularProgressBar(
-                        valueNotifier: valueNotifier,
-                        progressStrokeWidth: 6,
-                        backStrokeWidth: 6,
-                        mergeMode: true,
-                        onGetText: (value) {
-                          return state.status == BookStatus.valid &&
-                                  state.bookDownloadValue! > 0
-                              ? buildDownloadStart(value)
-                              : buildDownloadStop();
-                        },
-                        progressColors: [Colors.green.shade700],
-                        backColor: Colors.black.withOpacity(0.2),
-                      ),
-                      state.status == BookStatus.valid &&
-                              state.bookDownloadValue! > 0
-                          ? Text(
-                              "Is Downloading",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const PoppinsTextStyle.bold(
-                                      color: Colors.black54)
-                                  .size12(),
-                            )
-                          : Spacer()
-                    ],
-                  ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    SimpleCircularProgressBar(
+                      valueNotifier: valueNotifier,
+                      progressStrokeWidth: 6,
+                      backStrokeWidth: 6,
+                      mergeMode: true,
+                      onGetText: (value) {
+                        return state.status == BookStatus.valid &&
+                                state.bookDownloadValue! > 0
+                            ? buildDownloadStart(value)
+                            : buildDownloadStop();
+                      },
+                      progressColors: [Colors.green.shade700],
+                      backColor: Colors.black.withOpacity(0.2),
+                    ),
+                    state.status == BookStatus.valid &&
+                            state.bookDownloadValue! > 0
+                        ? Text(
+                            "Is Downloading",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const PoppinsTextStyle.bold(
+                                    color: Colors.black54)
+                                .size12(),
+                          )
+                        : const Spacer()
+                  ],
                 ),
               ),
             ),
@@ -242,19 +231,19 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   Widget buildTocItem(TocItemDBModel tocItem, int index) {
     return Container(
-      margin: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+      margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
       child: Row(children: [
         Expanded(
           flex: 6,
           child: Text(
-            "${index}  ${tocItem.title.toString()}",
+            "$index  ${tocItem.title.toString()}",
             style: PoppinsTextStyle.medium(
               color: Colors.grey.shade900,
             ).size14(),
           ),
         ),
-        Expanded(flex: 1, child: Text("0%")),
-        Expanded(flex: 1, child: Text("0:00"))
+        const Expanded(flex: 1, child: Text("0%")),
+        const Expanded(flex: 1, child: Text("0:00"))
       ]),
     );
   }
@@ -269,7 +258,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
             bookItem!.name.toString(),
             overflow: TextOverflow.ellipsis,
             maxLines: 2,
-            style: PoppinsTextStyle.bold(color: Colors.white).size16(),
+            style: const PoppinsTextStyle.bold(color: Colors.white).size16(),
           ),
         ),
         vSpace(1.h),
@@ -280,7 +269,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
               Expanded(
                 child: LinearProgressIndicator(
                   value: 0,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.pink),
+                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.pink),
                   color: Colors.pink,
                   backgroundColor: Colors.pinkAccent.shade100,
                   semanticsLabel: 'Linear progress indicator',
@@ -289,7 +278,8 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
               hSpace(2.w),
               Text(
                 "0.0%",
-                style: PoppinsTextStyle.medium(color: Colors.grey).size14(),
+                style:
+                    const PoppinsTextStyle.medium(color: Colors.grey).size14(),
               )
             ],
           ),
@@ -297,12 +287,12 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
         vSpace(1.h),
         Text(
           "00:00:00  (hh:mm:ss)",
-          style: PoppinsTextStyle.medium(color: Colors.white).size14(),
+          style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
         ),
         vSpace(1.h),
         Text(
           "Pages ${bookItem?.totalpages.toString()}",
-          style: PoppinsTextStyle.medium(color: Colors.white).size14(),
+          style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
         )
       ],
     );
@@ -310,8 +300,8 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   downloadStart(String? baseUrl, String? bookWebid, String? fileName) async {
     var url = "$baseUrl$bookWebid";
-    AppLogger.log("downloadStart url :${url}");
-    AppLogger.log("downloadStart fileName :${fileName}");
+    AppLogger.log("downloadStart url :$url");
+    AppLogger.log("downloadStart fileName :$fileName");
     var status = await Permission.mediaLibrary.request();
 
     if (status.isGranted) {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
@@ -43,12 +44,16 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     super.initState();
   }
 
+  bool lock = false;
   @override
   Widget build(BuildContext context) {
     final arg = context.arguments as Map?;
     if (arg?.isNotEmpty ?? false) {
       widget.isFromLMSCategory = arg?['isFromLMSCategory'];
-      //  _tabController?.animateTo(arg['position'] ?? 1);
+      if (!lock) {
+        lock = true;
+        _tabController?.animateTo(arg?['position'] ?? 1);
+      }
     }
     return BlocBuilder<HomeBloc, HomeState>(
         bloc: _bloc,
@@ -82,7 +87,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                       ? 20.h
                       : _listProductModel.isEmpty
                           ? 26.5.h
-                          : 50.h,
+                          : 44.h,
                   padding: const EdgeInsets.only(top: 100, bottom: 0),
                   decoration: const BoxDecoration(
                       image: DecorationImage(
@@ -97,7 +102,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                           children: [
                             _listProductModel.isNotEmpty
                                 ? buildProductListContainer()
-                                : SizedBox(),
+                                : const SizedBox(),
                             Padding(
                               padding: const EdgeInsets.only(left: 20.0),
                               child: Text(
@@ -132,7 +137,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
 
   Widget buildCourseList() {
     return Container(
-      height: 13.h,
+      height: 11.h,
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -168,7 +173,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                       ),
                     ),
                     Text(
-                      course?.getSubscriptionType() ?? "",
+                      course.getSubscriptionType() ?? "",
                       style: const PoppinsTextStyle()
                           .size14()
                           .copyWith(color: brownColor),
@@ -321,7 +326,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   void _handleTabSelection() {
-    print("Selected Tab Index: ${_tabController?.index}");
+    if (kDebugMode) {
+      AppLogger.log("Selected Tab Index: ${_tabController?.index}");
+    }
     setState(() {});
   }
 

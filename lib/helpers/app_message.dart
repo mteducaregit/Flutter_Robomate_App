@@ -120,4 +120,48 @@ class AppMessage {
       },
     );
   }
+
+  static void showSingleButtonAlertDialog(
+    BuildContext context, {
+    required String title,
+    required String content,
+    required String iconText,
+    String? buttonText,
+    Function? onPositivePressed,
+  }) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return PopScope(
+          child: AlertDialog(
+            surfaceTintColor: Colors.white,
+            backgroundColor: Colors.white,
+            icon: Center(
+              child: Text(
+                iconText,
+                style: TextStyle(fontFamily: 'Robo', fontSize: 50),
+              ),
+            ),
+            title: Text(title),
+            content: Text(content),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            actions: <Widget>[
+              if (buttonText != null)
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    if (onPositivePressed != null) onPositivePressed();
+                  },
+                  child: Text(
+                    buttonText,
+                    style: TextStyle(color: Colors.greenAccent),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

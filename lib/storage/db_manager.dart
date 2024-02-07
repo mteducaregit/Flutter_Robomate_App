@@ -31,6 +31,7 @@ class DbManager {
   static const bookTable = 'book';
   static const bookCategoryTable = 'book_category';
   static const bookTocTable = 'book_toc';
+  static const bookAnalyseTable = 'book_analyse';
 
   static const String createUserBatchTableQuery =
       "CREATE TABLE IF NOT EXISTS $userBatchTable(UserCode TEXT, CenterCode TEXT, CenterName TEXT, BatchCode TEXT, BatchName TEXT, ProductCode TEXT, ClassRoomProductCode TEXT);";
@@ -53,6 +54,10 @@ class DbManager {
 
   static const String createBookTocTableQuery =
       "CREATE TABLE IF NOT EXISTS $bookTocTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, book_id INTEGER,pdf TEXT , toc_id TEXT , title TEXT, start_page_no TEXT, start_page_display TEXT , end_page_no TEXT, end_page_display TEXT , complete_status INTEGER);";
+
+  static const String createBookAnalyseTabQuery =
+      "CREATE TABLE IF NOT EXISTS $bookAnalyseTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, book_id INTEGER, book_page_id TEXT, book_userid TEXT,book_tocid TEXT,book_time_spent TEXT );";
+
   //
   Future<Database> get database async {
     // if _database is null we instantiate it
@@ -90,6 +95,7 @@ class DbManager {
       await db.execute(createBookTableQuery);
       await db.execute(createBookCategoryTableQuery);
       await db.execute(createBookTocTableQuery);
+      await db.execute(createBookAnalyseTabQuery);
     });
   }
 

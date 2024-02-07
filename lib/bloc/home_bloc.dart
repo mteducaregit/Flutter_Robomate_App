@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app_settings/app_settings.dart';
 import 'package:archive/archive.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
@@ -106,7 +107,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   bool isLiveDataReceive = false;
   bool subscribeButton = false;
   String subscribeButtonText = "BUY";
-  String? subscriptionRemaining = "Premium";
+  String? subscriptionRemaining = "Freemium";
   bool isSubscriptionExpired = false;
 
   final DateTime now = DateTime.now();
@@ -413,8 +414,10 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  Future<void> getContentRatingAndTestRanking() async {
+  Future<void> getContentRatingAndTestRanking(BuildContext context) async {
     try {
+      isSubscriptionExpired = false;
+      subscriptionRemaining = "Freemium";
       final connectivityResult = await (Connectivity().checkConnectivity());
       if (connectivityResult != ConnectivityResult.none) {
         if (SessionManager.instance.selectedProduct.getSubscriptionType() !=
@@ -481,7 +484,7 @@ class HomeBloc extends BaseCubit<HomeState> {
         if (isReferal != null && isReferal) {
           // service call for getting referal code and count
           // Referal Code Api Call here
-          uploadUserActivityDAata();
+          uploadUserActivityData();
           takeActionAccordingToNotificationData();
         }
       } else {
@@ -496,8 +499,15 @@ class HomeBloc extends BaseCubit<HomeState> {
             //no internet container visible
             //hide MainScroller
             //hide SubjectScroller
-
-            // show internet unavailable alertbox
+            AppMessage.showSingleButtonAlertDialog(
+              context,
+              title: "Oops",
+              iconText: "ŋ",
+              content:
+                  'Your device seems to have got disconnected.\nPlease check your connection.',
+              buttonText: 'Enable Internet',
+              onPositivePressed: handleWifiButton,
+            );
           } else {
             try {
               var strToday = formatter.format(now);
@@ -546,6 +556,10 @@ class HomeBloc extends BaseCubit<HomeState> {
       }
       rethrow;
     }
+  }
+
+  handleWifiButton() {
+    AppSettings.openAppSettings(type: AppSettingsType.wifi);
   }
 
   Future<void> checkAndChangeStartEndProductDate() async {
@@ -820,7 +834,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  void uploadUserActivityDAata() {}
+  void uploadUserActivityData() {}
 
   void takeActionAccordingToNotificationData() {}
 }

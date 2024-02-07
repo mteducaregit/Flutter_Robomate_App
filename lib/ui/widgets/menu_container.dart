@@ -1,7 +1,9 @@
+import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../bloc/home_bloc.dart';
 import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
@@ -194,7 +196,9 @@ class _BottomContainerState extends BaseState<MenuContainer> {
         arguments: {'courseCode': courseCode});
   }
 
-  void popupSubscriptionExpired() {}
+  void popupSubscriptionExpired() {
+    AppLogger.log("popupSubscriptionExpired");
+  }
 
   void showSubscribedCourseScreen() {
     Navigator.pushNamed(context, Routes.subscribedCourseScreen);

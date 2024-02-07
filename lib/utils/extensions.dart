@@ -39,6 +39,9 @@ extension DaysBetweenExtension on DateTime {
     try {
       dtOne = dateFormat.parse(strOneDate);
       dtTwo = dateFormat.parse(strTwoDate);
+      if (dtOne.compareTo(dtTwo) > 0) {
+        return 0;
+      }
     } catch (e) {
       return 0;
     }

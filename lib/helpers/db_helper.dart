@@ -1,4 +1,5 @@
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/models/book_analyse_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
@@ -265,5 +266,37 @@ class DBHelper {
       return List<Tblst>.from(receiveDate.map((x) => Tblst.fromJson(x)));
     }
     return [];
+  }
+
+  static Future<void> storeBookAnalyticsDate(
+      BookAnalyseModel bookAnalyseData) async {
+    try {
+      DbManager db = await DbManager.getInstance();
+
+      Map<String, dynamic> map = bookAnalyseData.toJson();
+      await db.insert(
+        DbManager.scheduleDatabaseName,
+        DbManager.bookAnalyseTable,
+        map,
+        true,
+      );
+    } catch (e) {
+      print('Error in saveBookTocList: $e');
+    }
+  }
+
+  static Future<void> getBookAnalyticsDate(
+      BookAnalyseModel bookAnalyseData) async {
+    try {
+      DbManager db = await DbManager.getInstance();
+
+      await db.queryRows(
+          DbManager.scheduleDatabaseName,
+          DbManager.bookAnalyseTable,
+          'book_id = ? AND book_page_id=?',
+          [bookAnalyseData.bookId]);
+    } catch (e) {
+      print('Error in saveBookTocList: $e');
+    }
   }
 }

@@ -8,6 +8,7 @@ import '../../bloc/book_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../models/book_list_DB_model.dart';
 import '../../models/toc_item_DB_model.dart';
+import '../../routes/routes.dart';
 import '../widgets/custome_silver_delegate.dart';
 
 class BookOverViewScreen extends BasePage {
@@ -124,9 +125,45 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              state.isDownloading || !state.isFileAvailable!
-                  ? buildDisableDownload(state)
-                  : buildEnableDownload(),
+              Hero(
+                flightShuttleBuilder: (
+                  flightContext,
+                  animation,
+                  flightDirection,
+                  fromHeroContext,
+                  toHeroContext,
+                ) {
+                  switch (flightDirection) {
+                    case HeroFlightDirection.push:
+                      return Material(
+                        color: Colors.transparent,
+                        child: ScaleTransition(
+                          scale: animation.drive(
+                            Tween<double>(
+                              begin: 0.0,
+                              end: 1.0,
+                            ).chain(
+                              CurveTween(
+                                curve: Curves.fastOutSlowIn,
+                              ),
+                            ),
+                          ),
+                          child: toHeroContext.widget,
+                        ),
+                      );
+                    case HeroFlightDirection.pop:
+                      return Material(
+                        color: Colors.transparent,
+                        child: fromHeroContext.widget,
+                      );
+                  }
+                },
+                tag: bookItem!.name.toString(),
+                transitionOnUserGestures: true,
+                child: state.isDownloading || !state.isFileAvailable!
+                    ? buildDisableDownload(state)
+                    : buildEnableDownload(),
+              ),
               hSpace(2.h),
               buildBookDetails()
             ],
@@ -200,7 +237,9 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     return Material(
       elevation: 2,
       child: InkWell(
-        onTap: () {},
+        onTap: () {
+          goToPdfReaderScreen(bookItem);
+        },
         child: Image.network(
           "${bookItem?.baseurl}${bookItem?.thumbnail}",
           width: 25.w,
@@ -313,5 +352,34 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   getDownloadBookFromFile(String? fileName, String? zipFileName) {
     _bloc.getDownloadBookFromFile(fileName, zipFileName);
+  }
+
+  goToPdfReaderScreen(
+    BooksModel? bookItem,
+  ) async {
+    String? pdfPath =
+        await _bloc.getPdfFileFromBook(bookItem?.bookWebid, bookItem?.name);
+    String? strPasswordFirstPart = bookItem?.name?.replaceAll(" ", "");
+    String? passwordFirstPartFinal = strPasswordFirstPart!.length < 6
+        ? strPasswordFirstPart
+        : strPasswordFirstPart.substring(0, 5);
+
+    String? strPasswordSecondPart = bookItem?.isbn?.replaceAll(" ", "");
+
+    String? passwordSecondPartFinal = strPasswordSecondPart!.length < 6
+        ? strPasswordSecondPart
+        : strPasswordSecondPart.substring(0, 5);
+    String? pdfPassword =
+        "${passwordFirstPartFinal + passwordSecondPartFinal.trim()}";
+    AppLogger.log(
+        "book password  passwordFirstPartFinal:$passwordFirstPartFinal");
+    AppLogger.log(
+        "book password  passwordSecondPartFinal:$passwordSecondPartFinal");
+    AppLogger.log("book password :$pdfPassword");
+    Navigator.pushNamed(context, Routes.pdfReaderScreen, arguments: {
+      "pdfPath": pdfPath,
+      "pdfPassword": pdfPassword,
+      "bookItem": bookItem
+    });
   }
 }

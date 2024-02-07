@@ -286,6 +286,25 @@ class BookBloc extends BaseCubit<BookState> {
     }
   }
 
+  Future<String?> getPdfFileFromBook(
+      String? fileName, String? pdfFileName) async {
+    try {
+      // Get the external storage directory
+      final Directory? externalDir = await getExternalStorageDirectory();
+
+      String directory =
+          "${externalDir?.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$fileName${Platform.pathSeparator}pdf${Platform.pathSeparator}$pdfFileName.pdf";
+
+      // Create the directory if it doesn't exist
+      //  Directory(directory).createSync(recursive: true);
+      AppLogger.log('getPdfFileFromBook Path: $directory');
+      return await directory;
+    } catch (e) {
+      AppLogger.log('Error getPdfFileFromBook: $e');
+      return "";
+    }
+  }
+
   progressCompleted(String zipFilePath, String? destinationFileName) async {
     final Directory? externalDir = await getExternalStorageDirectory();
 
@@ -328,7 +347,7 @@ class BookBloc extends BaseCubit<BookState> {
     try {
       AppLogger.log('deleteFile: $zipFile');
 
-      final file =  File(zipFile);
+      final file = File(zipFile);
       await file.delete();
     } catch (e) {
       AppLogger.log('Error deleteFile: $e');

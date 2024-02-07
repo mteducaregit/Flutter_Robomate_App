@@ -87,7 +87,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                       ? 20.h
                       : _listProductModel.isEmpty
                           ? 26.5.h
-                          : 44.h,
+                          : 48.h,
                   padding: const EdgeInsets.only(top: 100, bottom: 0),
                   decoration: const BoxDecoration(
                       image: DecorationImage(

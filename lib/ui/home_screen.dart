@@ -38,7 +38,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     _bloc = context.read<HomeBloc>();
     fetchData();
     checkDatabaseVersion();
-    _bloc.getContentRatingAndTestRanking();
+    _bloc.getContentRatingAndTestRanking(context);
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     super.initState();
@@ -148,7 +148,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         AppLogger.log("back navigation :$result");
         if (result != null && result == true) {
           setState(() {
-            _bloc.getContentRatingAndTestRanking();
+            _bloc.getContentRatingAndTestRanking(context);
             checkDatabaseVersion();
           });
         }

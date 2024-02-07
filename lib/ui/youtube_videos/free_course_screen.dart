@@ -15,42 +15,50 @@ class FreeCourseList extends BasePage {
 
 class _FreeCourseListState extends BaseState<FreeCourseList> {
   late HomeBloc bloc;
+  @override
+  void initState() {
+    bloc = BlocProvider.of<HomeBloc>(context);
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    bloc = BlocProvider.of<HomeBloc>(context);
-
     return Padding(
       padding: const EdgeInsets.all(10.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text("Free Class", style: const PoppinsTextStyle.regular().size16()),
-          vSpace(1.h),
-          youtubeVideoCourseList(),
-          youtubeVideoList()
-        ],
-      ),
+      child: BlocBuilder<HomeBloc, HomeState>(
+          bloc: bloc,
+          builder: (context, state) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Free Class",
+                    style: const PoppinsTextStyle.regular().size16()),
+                vSpace(1.h),
+                youtubeVideoCourseList(state),
+                youtubeVideoList(state)
+              ],
+            );
+          }),
     );
   }
 
-  Widget youtubeVideoCourseList() {
+  Widget youtubeVideoCourseList(HomeState state) {
     return SizedBox(
       width: 100.w,
       height: 5.h,
       child: ListView.builder(
         shrinkWrap: true,
         scrollDirection: Axis.horizontal,
-        itemCount: bloc.state.tblistList.length,
+        itemCount: state.tblistList.length,
         itemBuilder: (BuildContext context, int index) {
           return TextButton(
               onPressed: () {
                 selectTbcntList(index);
               },
               child: Text(
-                bloc.state.tblistList.elementAtOrNull(index)!.name.toString(),
+                state.tblistList.elementAtOrNull(index)!.name.toString(),
                 style: PoppinsTextStyle.semiBold(
-                  color: bloc.state.selectedTbListIndex == index
+                  color: state.selectedTbListIndex == index
                       ? Colors.redAccent
                       : Colors.blueAccent,
                 ).size16(),
@@ -60,16 +68,16 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
     );
   }
 
-  Widget youtubeVideoList() {
+  Widget youtubeVideoList(HomeState state) {
     return SizedBox(
       width: 200.w,
       height: 13.h,
       child: ListView.builder(
         shrinkWrap: true,
         scrollDirection: Axis.horizontal,
-        itemCount: bloc.state.tbcntList.length,
+        itemCount: state.tbcntList.length,
         itemBuilder: (BuildContext context, int index) {
-          return youtubeVideoListItem(bloc.state.tbcntList.elementAt(index));
+          return youtubeVideoListItem(state.tbcntList.elementAt(index));
         },
       ),
     );

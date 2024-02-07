@@ -237,10 +237,13 @@ class _BookListScreenState extends BaseState<BookListScreen>
           children: [
             Flexible(
               flex: 2,
-              child: Image(
-                image: CachedNetworkImageProvider(thumNailUrl),
-                width: 150,
-                height: 150,
+              child: Hero(
+                tag: books.name.toString(),
+                child: Image(
+                  image: CachedNetworkImageProvider(thumNailUrl),
+                  width: 150,
+                  height: 150,
+                ),
               ),
             ),
             const SizedBox(

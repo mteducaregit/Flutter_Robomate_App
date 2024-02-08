@@ -67,29 +67,23 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
             children: [
               Text(
                 '${_userModel.firstName} ${_userModel.lastName}',
-                style: const PoppinsTextStyle.bold().size18(),
+                style:  const PoppinsTextStyle.semiBold().size18(),
               ),
               vSpace(10),
               const Text(
                 'Product Name',
               ),
-              const Text(
-                'XII std high',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 22,
-                ),
+               Text(
+                'XII-NEET AND AIIMS(2122) ',
+                style: const PoppinsTextStyle.semiBold().size18(),
               ),
               vSpace(10),
               const Text(
                 'Batch ID',
               ),
-              const Text(
-                'NEET 2002323',
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 22,
-                ),
+               Text(
+                'XII-NEET2122',
+                style: const PoppinsTextStyle.semiBold().size18(),
               ),
             ],
           )

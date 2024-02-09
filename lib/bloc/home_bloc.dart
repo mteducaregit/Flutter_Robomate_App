@@ -435,7 +435,7 @@ class HomeBloc extends BaseCubit<HomeState> {
           bool isFreemiumProduct = false;
           for (var course in freeCourse.courses!) {
             String? courseCode, startDate, endDate;
-            bool is_qr_scanner_show = false;
+            bool isQRScannerShow = false;
             if (course.courseCode != null) {
               courseCode = course.courseCode;
             }
@@ -455,14 +455,14 @@ class HomeBloc extends BaseCubit<HomeState> {
               strValidityFilter = course.ValidateOn!;
             }
             if (course.isQrScannerShow != null) {
-              is_qr_scanner_show = course.isQrScannerShow!;
+              isQRScannerShow = course.isQrScannerShow!;
               // write a logic for qr code enable
             }
 
             if (courseCode != null) {
               if (SessionManager.instance.selectedProduct.productCode ==
                   courseCode) {
-                if (is_qr_scanner_show) {
+                if (isQRScannerShow) {
                   // enable QRScanner
                 } else {
                   // Disable QRScanner

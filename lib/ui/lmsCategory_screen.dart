@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:robomate/bloc/auth/LMSCategory_bloc.dart';
+import 'package:robomate/bloc/auth/category_bloc.dart';
 import 'package:robomate/models/course_model.dart';
 import 'package:robomate/ui/widgets/dot_line_view.dart';
 

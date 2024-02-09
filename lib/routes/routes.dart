@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
-import 'package:robomate/ui/book/bookOverView_screen.dart';
+import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';

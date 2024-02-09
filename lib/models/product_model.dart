@@ -375,7 +375,7 @@ class ProductModel {
       };
 
   String? getSubscriptionType() {
-    if (SubScriptionType != null) {
+    if (subscriptionType != null) {
       return SubScriptionType.MTCLASSROOM.getValue == subscriptionType
           ? SubScriptionType.MTCLASSROOM.getStringName
           : SubScriptionType.PRIMIUM.getValue == subscriptionType

@@ -375,7 +375,6 @@ class ProductModel {
       };
 
   String? getSubscriptionType() {
-    if (SubScriptionType != null) {
       return SubScriptionType.MTCLASSROOM.getValue == subscriptionType
           ? SubScriptionType.MTCLASSROOM.getStringName
           : SubScriptionType.PRIMIUM.getValue == subscriptionType
@@ -383,7 +382,5 @@ class ProductModel {
               : SubScriptionType.PRIMIUMPLUS.getValue == subscriptionType
                   ? SubScriptionType.PRIMIUMPLUS.getStringName
                   : SubScriptionType.PRIMIUM.getStringName;
-    }
-    return SubScriptionType.PRIMIUM.getStringName;
   }
 }

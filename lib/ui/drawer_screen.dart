@@ -115,7 +115,6 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             ),
             title: Text('About Robomate+'),
           ),
-          const Spacer(),
           ListTile(
             title: Text(
               'Privacy Policy',

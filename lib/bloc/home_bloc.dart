@@ -366,6 +366,18 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
+  Future<bool> getProductDatabasePath() async {
+    try {
+      final String externalDir = await getDatabasesPath();
+      String directory =
+          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
+      return Directory(directory).exists();
+    } catch (e) {
+      AppLogger.log(e.toString());
+      return false;
+    }
+  }
+
   Future<String?> getUnZipTempDirectory() async {
     try {
       // Get the external storage directory

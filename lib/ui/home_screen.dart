@@ -37,6 +37,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
     _bloc = context.read<HomeBloc>();
     fetchData();
+    productDownload();
     checkDatabaseVersion();
     _bloc.getContentRatingAndTestRanking(context);
     SystemChrome.setPreferredOrientations(
@@ -149,6 +150,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         if (result != null && result == true) {
           setState(() {
             _bloc.getContentRatingAndTestRanking(context);
+            productDownload();
             checkDatabaseVersion();
           });
         }
@@ -246,6 +248,14 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     //   }
     // });
     // await _bloc.getAllLMSCourseList();
+  }
+
+  productDownload() {
+    _bloc.getProductDatabasePath().then((value) {
+      if (!value) {
+        _bloc.getCoursePath();
+      }
+    });
   }
 
   void _makeCall() async {

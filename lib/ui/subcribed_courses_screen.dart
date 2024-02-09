@@ -161,16 +161,15 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
               ),
               child: Center(
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        course.productName?.replaceAll("_", "") ?? "N/A",
-                        maxLines: 2,
-                        style: const PoppinsTextStyle.semiBold()
-                            .size15()
-                            .copyWith(color: brownColor),
-                      ),
+                    Text(
+                      course.productName?.replaceAll("_", "") ?? "N/A",
+                      maxLines: 2,
+                      style: const PoppinsTextStyle.semiBold()
+                          .size15()
+                          .copyWith(color: brownColor),
                     ),
                     Text(
                       course.getSubscriptionType() ?? "",
@@ -344,19 +343,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     _bloc.sendFreeCourseList().then((value) {
       if (value) {
         hideLoader(context);
-        if (pref.selectedProduct == SessionManager.instance.selectedProduct) {
-          _bloc.getCoursePath().then((value) {
-            if (value) {
-              //  pref.selectedProduct = SessionManager.instance.selectedProduct;
-              gotoHomeScreen();
-            }
-          }, onError: (error) {
-            hideLoader(context);
-            AppMessage.errorMessage(error);
-          });
-        } else {
-          gotoHomeScreen();
-        }
+        gotoHomeScreen();
       }
     }, onError: (error) {
       hideLoader(context);

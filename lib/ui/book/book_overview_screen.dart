@@ -238,7 +238,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
       elevation: 2,
       child: InkWell(
         onTap: () {
-          goToPdfReaderScreen(bookItem);
+          goToPdfReaderScreen(bookItem, context);
         },
         child: Image.network(
           "${bookItem?.baseurl}${bookItem?.thumbnail}",
@@ -356,6 +356,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   goToPdfReaderScreen(
     BooksModel? bookItem,
+    BuildContext context1,
   ) async {
     String? pdfPath =
         await _bloc.getPdfFileFromBook(bookItem?.bookWebid, bookItem?.name);
@@ -370,12 +371,12 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
         ? strPasswordSecondPart
         : strPasswordSecondPart.substring(0, 5);
     String? pdfPassword =
-        "${passwordFirstPartFinal + passwordSecondPartFinal.trim()}";
-    AppLogger.log(
-        "book password  passwordFirstPartFinal:$passwordFirstPartFinal");
-    AppLogger.log(
-        "book password  passwordSecondPartFinal:$passwordSecondPartFinal");
-    AppLogger.log("book password :$pdfPassword");
+        passwordFirstPartFinal + passwordSecondPartFinal.trim();
+
+    goToPdfScreen(pdfPath, pdfPassword, bookItem);
+  }
+
+  goToPdfScreen(String? pdfPath, String pdfPassword, BooksModel? bookItem) {
     Navigator.pushNamed(context, Routes.pdfReaderScreen, arguments: {
       "pdfPath": pdfPath,
       "pdfPassword": pdfPassword,

@@ -513,15 +513,7 @@ class HomeBloc extends BaseCubit<HomeState> {
             //no internet container visible
             //hide MainScroller
             //hide SubjectScroller
-            AppMessage.showSingleButtonWithIconAlertDialog(
-              context,
-              title: "Oops",
-              iconText: "ŋ",
-              content:
-                  'Your device seems to have got disconnected.\nPlease check your connection.',
-              buttonText: 'Enable Internet',
-              onPositivePressed: handleWifiButton,
-            );
+            showSingleButtonWithIconAlertDialog(context);
           } else {
             try {
               var strToday = formatter.format(now);
@@ -570,6 +562,18 @@ class HomeBloc extends BaseCubit<HomeState> {
       }
       rethrow;
     }
+  }
+
+  showSingleButtonWithIconAlertDialog(BuildContext context) {
+    AppMessage.showSingleButtonWithIconAlertDialog(
+      context,
+      title: "Oops",
+      iconText: "ŋ",
+      content:
+          'Your device seems to have got disconnected.\nPlease check your connection.',
+      buttonText: 'Enable Internet',
+      onPositivePressed: handleWifiButton,
+    );
   }
 
   handleWifiButton() {

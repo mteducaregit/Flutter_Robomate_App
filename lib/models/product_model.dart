@@ -375,12 +375,12 @@ class ProductModel {
       };
 
   String? getSubscriptionType() {
-      return SubScriptionType.MTCLASSROOM.getValue == subscriptionType
-          ? SubScriptionType.MTCLASSROOM.getStringName
-          : SubScriptionType.PRIMIUM.getValue == subscriptionType
-              ? SubScriptionType.PRIMIUM.getStringName
-              : SubScriptionType.PRIMIUMPLUS.getValue == subscriptionType
-                  ? SubScriptionType.PRIMIUMPLUS.getStringName
-                  : SubScriptionType.PRIMIUM.getStringName;
+    return SubScriptionType.MTCLASSROOM.getValue == subscriptionType
+        ? SubScriptionType.MTCLASSROOM.getStringName
+        : SubScriptionType.PRIMIUM.getValue == subscriptionType
+            ? SubScriptionType.PRIMIUM.getStringName
+            : SubScriptionType.PRIMIUMPLUS.getValue == subscriptionType
+                ? SubScriptionType.PRIMIUMPLUS.getStringName
+                : SubScriptionType.PRIMIUM.getStringName;
   }
 }

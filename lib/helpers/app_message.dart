@@ -121,7 +121,7 @@ class AppMessage {
     );
   }
 
-  static void showSingleButtonAlertDialog(
+  static void showSingleButtonWithIconAlertDialog(
     BuildContext context, {
     required String title,
     required String content,
@@ -155,10 +155,88 @@ class AppMessage {
                   },
                   child: Text(
                     buttonText,
-                    style: TextStyle(color: Colors.greenAccent),
+                    style: PoppinsTextStyle.medium(color: Colors.greenAccent)
+                        .size14(),
                   ),
                 ),
             ],
+          ),
+        );
+      },
+    );
+  }
+
+  static void showMySubscriptionAlertDialog(
+    BuildContext context, {
+    required String title,
+    required String? content1,
+    required String? content2,
+    String? content3,
+    required String iconText,
+    String? buttonText,
+    Function? onPositivePressed,
+  }) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20.0)), //this right here
+          child: Container(
+            height: 250,
+            padding: EdgeInsets.all(10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Text(
+                      title,
+                      style: PoppinsTextStyle.medium().size18(),
+                    ),
+                    InkWell(
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        iconText,
+                        style: TextStyle(fontFamily: 'Robo', fontSize: 20),
+                      ),
+                    )
+                  ],
+                ),
+                Text(
+                  content1 ?? "",
+                  style: PoppinsTextStyle.medium().size16(),
+                ),
+                Text(
+                  content2 ?? "",
+                  style: PoppinsTextStyle.medium().size16(),
+                ),
+                content3 != null
+                    ? Text(
+                        content3,
+                        style: PoppinsTextStyle.medium().size16(),
+                      )
+                    : SizedBox(height: 0),
+                Center(
+                  child: MaterialButton(
+                      minWidth: 150,
+                      height: 50,
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        if (onPositivePressed != null) onPositivePressed();
+                      },
+                      child: Text(
+                        buttonText!,
+                        style: TextStyle(color: Colors.white),
+                      ),
+                      color: Colors.green),
+                )
+              ],
+            ),
           ),
         );
       },

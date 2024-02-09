@@ -1,6 +1,7 @@
 import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -58,17 +59,27 @@ class _BottomContainerState extends BaseState<MenuContainer> {
                       getBooks(state);
                     }),
                 buildGridItem(
-                    icon: "g",
-                    title: "BUY NOW",
-                    description:
-                        "Buy/Subscribe/Renew your courses, Test Series, eBooks, etc. online.",
-                    onTap: () {
-                      renew(SessionManager.instance.selectedProduct);
-                    }),
+                  icon: "g",
+                  title: "BUY NOW",
+                  description:
+                      "Buy/Subscribe/Renew your courses, Test Series, eBooks, etc. online.",
+                  onTap: buyNowTapHandle,
+                )
               ],
             ),
           );
         });
+  }
+
+  buyNowTapHandle() {
+    if (bloc.state.subscribeButtonText
+        .toString()
+        .trim()
+        .equalsIgnoreCase("BUY")) {
+      checkAndOpenStorePage(SessionManager.instance.selectedProduct);
+    } else {
+      renew(SessionManager.instance.selectedProduct);
+    }
   }
 
   checkAndOpenStorePage(ProductModel? selectedProduct) {
@@ -83,6 +94,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
           "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
           [token, selectedProduct?.courseCode]);
     }
+    goToStorePage(url);
     AppLogger.log("checkAndOpenStorePage url  : $url");
   }
 
@@ -197,7 +209,50 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   }
 
   void popupSubscriptionExpired() {
-    AppLogger.log("popupSubscriptionExpired");
+    final DateTime now = DateTime.now();
+    final DateFormat formatter = DateFormat('yyyy-MM-dd');
+    final DateFormat formateDDMMMMYYYY = DateFormat("dd-MMMM-yyyy");
+    String? title = "MySubscription";
+    String? content1;
+    String? content2 = "Please renew your subscription to access the course.";
+    String? iconText = "x";
+    String? content3;
+    String? buttonText = "Renew";
+    if (pref.courseValidityFilter != null &&
+        pref.courseValidityFilter.toString().equalsIgnoreCase("D")) {
+      if (pref.productStartDate != null && pref.productEndDate != null) {
+        try {
+          var startDate = formatter.parse(pref.productStartDate.toString());
+          var endDate = formatter.parse(pref.productEndDate.toString());
+          AppLogger.log("startDate :$startDate");
+          AppLogger.log("endDate :$endDate");
+
+          content1 =
+              "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
+          content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
+        } catch (e) {
+          AppLogger.log("");
+        }
+      } else {
+        content1 = "Your current subscription has expired.";
+      }
+    } else {
+      content1 = "Your trial videos and tests have expired.";
+    }
+    AppMessage.showMySubscriptionAlertDialog(
+      context,
+      title: title,
+      content1: content1,
+      content2: content2,
+      content3: content3,
+      buttonText: buttonText,
+      iconText: iconText,
+      onPositivePressed: handleRenewButton,
+    );
+  }
+
+  void handleRenewButton() {
+    checkAndOpenStorePage(SessionManager.instance.selectedProduct);
   }
 
   void showSubscribedCourseScreen() {

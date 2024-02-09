@@ -221,7 +221,9 @@ class HomeBloc extends BaseCubit<HomeState> {
     SessionManager.instance.listProductModel = listProductModel;
     SessionManager.instance.listBatchModel = listBatchModel;
     if (listProductModel.isNotEmpty) {
-      SessionManager.instance.selectedProduct = listProductModel.first;
+      if (SessionManager.instance.selectedProduct == null) {
+        SessionManager.instance.selectedProduct = listProductModel.first;
+      }
     }
   }
 
@@ -499,7 +501,7 @@ class HomeBloc extends BaseCubit<HomeState> {
             //no internet container visible
             //hide MainScroller
             //hide SubjectScroller
-            AppMessage.showSingleButtonAlertDialog(
+            AppMessage.showSingleButtonWithIconAlertDialog(
               context,
               title: "Oops",
               iconText: "ŋ",

@@ -206,6 +206,15 @@ class DBHelper {
     return [];
   }
 
+  static Future<TocItemDBModel?> getBookToc(int? bookId, String? tocId) async {
+    DbManager db = await DbManager.getInstance();
+    final bookTocList = await db.queryRows(DbManager.scheduleDatabaseName,
+        DbManager.bookTocTable, 'book_id = ? AND toc_id = ?', [bookId, tocId]);
+    if (bookTocList != null) {
+      return TocItemDBModel.fromJson(bookTocList.first);
+    }
+  }
+
   static Future<List<BooksModel>> searchBookItems(
       String? courseId, int? categoryId, String searchValue) async {
     DbManager db = await DbManager.getInstance();

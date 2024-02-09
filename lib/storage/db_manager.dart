@@ -20,13 +20,14 @@ class DbManager {
 
   static const _databaseVersion = 1;
   static const databaseName = "robomate.db";
-  static const userBatchTable = 'UserBatchDetails';
-  static const userProductTable = 'UserProductDetails';
+
   static const allLMSCategoryListTable = 'AllLMSCategoryList';
   static const youtubeTbcntListTable = "YoutubeTbcntList";
   static const youtubeTblstListTable = "YoutubeTblstList";
 
   ///scheduler DB
+  static const userBatchTable = 'UserBatchDetails';
+  static const userProductTable = 'UserProductDetails';
   static const scheduleDatabaseName = "schedule.db";
   static const bookTable = 'book';
   static const bookCategoryTable = 'book_category';

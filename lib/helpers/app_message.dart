@@ -196,6 +196,7 @@ class AppMessage {
                       title,
                       style: PoppinsTextStyle.medium().size18(),
                     ),
+                    Spacer(),
                     InkWell(
                       onTap: () {
                         Navigator.pop(context);

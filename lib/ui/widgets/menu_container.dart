@@ -18,25 +18,16 @@ class MenuContainer extends BasePage {
   State<MenuContainer> createState() => _BottomContainerState();
 }
 
-class _BottomContainerState extends BaseState<MenuContainer>
-    with TickerProviderStateMixin {
-  late AnimationController _controller;
+class _BottomContainerState extends BaseState<MenuContainer> {
   late HomeBloc bloc;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-        duration: const Duration(milliseconds: 700), vsync: this);
-    _controller.repeat(reverse: true);
-    Future.delayed(Duration(seconds: 1), () {
-      _controller.stop();
-    });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
     super.dispose();
   }
 
@@ -128,40 +119,33 @@ class _BottomContainerState extends BaseState<MenuContainer>
           onTap();
         }
       },
-      child: ScaleTransition(
-        scale: Tween(begin: 0.01, end: 1.0).animate(
-            CurvedAnimation(parent: _controller, curve: Curves.elasticOut)),
-        child: Container(
-          margin: const EdgeInsets.all(5),
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-              borderRadius: const BorderRadius.all(Radius.circular(20)),
-              border: Border.all(color: Colors.grey.shade300, width: 2)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                icon,
-                style: TextStyle(
-                    fontFamily: "Robo",
-                    fontSize: 30,
-                    color: Colors.red.shade700),
-              ),
-              Text(
-                title,
-                style:
-                    PoppinsTextStyle.bold(color: Colors.red.shade700).size16(),
-              ),
-              Text(
-                description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const PoppinsTextStyle.medium().size12(),
-              )
-            ],
-          ),
+      child: Container(
+        margin: const EdgeInsets.all(5),
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(20)),
+            border: Border.all(color: Colors.grey.shade300, width: 2)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              icon,
+              style: TextStyle(
+                  fontFamily: "Robo", fontSize: 30, color: Colors.red.shade700),
+            ),
+            Text(
+              title,
+              style: PoppinsTextStyle.bold(color: Colors.red.shade700).size16(),
+            ),
+            Text(
+              description,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const PoppinsTextStyle.medium().size12(),
+            )
+          ],
         ),
       ),
     );

@@ -10,7 +10,6 @@ import 'package:robomate/models/book_category_model.dart';
 import 'package:robomate/models/book_list_model.dart';
 
 import '../helpers/db_helper.dart';
-import '../models/book_list_DB_model.dart';
 import '../models/book_toc_model.dart';
 import '../models/toc_item_DB_model.dart';
 import '../repository/home_repo.dart';
@@ -27,7 +26,7 @@ class BookState {
   BookStatus status;
   Subject? subjectName;
   List<BookCategoryModel>? bookCategorySubject;
-  List<BooksModel>? bookItems;
+  List<Books>? bookItems;
   List<TocItemDBModel>? bookTocItem;
   int? selectedSubject = 0;
   bool enableSearch = false;
@@ -50,7 +49,7 @@ class BookState {
     BookStatus? status,
     Subject? subjectName,
     List<BookCategoryModel>? bookCategorySubject,
-    List<BooksModel>? bookItems,
+    List<Books>? bookItems,
     List<TocItemDBModel>? bookTocItem,
     int? selectedSubject,
     bool? enableSearch,
@@ -118,7 +117,7 @@ class BookBloc extends BaseCubit<BookState> {
         await DBHelper.getBookCategoryList(
             SessionManager.instance.selectedProduct.courseCode.toString());
     AppLogger.log("getCategorysFromDB  in init: $bookCategorySubjects");
-    List<BooksModel>? bookItems = await DBHelper.getBookList(
+    List<Books>? bookItems = await DBHelper.getBookList(
         bookCategorySubjects.first.id,
         SessionManager.instance.selectedProduct.courseCode.toString());
     AppLogger.log("getBookItemFromDB in init : $bookItems");
@@ -141,7 +140,7 @@ class BookBloc extends BaseCubit<BookState> {
   }
 
   Future getBookItemFromDB(int? categoryId, int index) async {
-    List<BooksModel>? bookItems = await DBHelper.getBookList(categoryId,
+    List<Books>? bookItems = await DBHelper.getBookList(categoryId,
         SessionManager.instance.selectedProduct.courseCode.toString());
     AppLogger.log("getBookItemFromDB : $bookItems");
     commit(state.copyWith(
@@ -190,7 +189,7 @@ class BookBloc extends BaseCubit<BookState> {
 
   Future searchBookItems(
       String? courseId, int? categoryId, String searchValue) async {
-    List<BooksModel>? bookItems =
+    List<Books>? bookItems =
         await DBHelper.searchBookItems(courseId, categoryId, searchValue);
     AppLogger.log("searchBookItems : $bookItems");
     commit(state.copyWith(status: BookStatus.valid, bookItems: bookItems));

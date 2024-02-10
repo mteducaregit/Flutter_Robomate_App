@@ -6,7 +6,6 @@ import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import '../models/book_category_model.dart';
-import '../models/book_list_DB_model.dart';
 import '../models/book_list_model.dart';
 import '../models/toc_item_DB_model.dart';
 import '../storage/db_manager.dart';
@@ -73,19 +72,19 @@ class DBHelper {
     }
   }
 
-  static Future saveBookList(List<BooksModel> book) async {
+  static Future saveBookList(List<Books> book) async {
     try {
       if (book.isEmpty) {
         return;
       }
       DbManager db = await DbManager.getInstance();
-      List<BooksModel> existingBookList = await getAllBookList(
+      List<Books> existingBookList = await getAllBookList(
           SessionManager.instance.selectedProduct.courseCode.toString());
 
       for (var newBooks in book) {
         if (!existingBookList
             .any((existing) => existing.courseId == newBooks.courseId)) {
-          Map<String, dynamic> map = newBooks.toJson();
+          Map<String, dynamic> map = newBooks.toMap();
           await db.insert(
             DbManager.scheduleDatabaseName,
             DbManager.bookTable,
@@ -181,7 +180,7 @@ class DBHelper {
     return [];
   }
 
-  static Future<List<BooksModel>> getBookList(
+  static Future<List<Books>> getBookList(
       int? categoryid, String courseid) async {
     DbManager db = await DbManager.getInstance();
     final bookList = await db.queryRows(
@@ -189,8 +188,9 @@ class DBHelper {
         DbManager.bookTable,
         'categoryid = ? AND courseid = ?',
         [categoryid, courseid]);
+    AppLogger.log("categoryid:$categoryid courseid:$courseid");
     if (bookList != null) {
-      return List<BooksModel>.from(bookList.map((x) => BooksModel.fromJson(x)));
+      return List<Books>.from(bookList.map((x) => Books.fromMap(x)));
     }
     return [];
   }
@@ -215,7 +215,7 @@ class DBHelper {
     }
   }
 
-  static Future<List<BooksModel>> searchBookItems(
+  static Future<List<Books>> searchBookItems(
       String? courseId, int? categoryId, String searchValue) async {
     DbManager db = await DbManager.getInstance();
     final bookList = await db.queryRows(
@@ -224,17 +224,17 @@ class DBHelper {
         ' courseid = ? AND categoryid =?  AND displayname LIKE ?',
         [courseId, categoryId, '%$searchValue%']);
     if (bookList != null) {
-      return List<BooksModel>.from(bookList.map((x) => BooksModel.fromJson(x)));
+      return List<Books>.from(bookList.map((x) => Books.fromMap(x)));
     }
     return [];
   }
 
-  static Future<List<BooksModel>> getAllBookList(String courseid) async {
+  static Future<List<Books>> getAllBookList(String courseid) async {
     DbManager db = await DbManager.getInstance();
     final bookList = await db.queryRows(DbManager.scheduleDatabaseName,
         DbManager.bookTable, 'courseid = ?', [courseid]);
     if (bookList != null) {
-      return List<BooksModel>.from(bookList.map((x) => BooksModel.fromJson(x)));
+      return List<Books>.from(bookList.map((x) => Books.fromMap(x)));
     }
     return [];
   }

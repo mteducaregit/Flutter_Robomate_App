@@ -67,6 +67,7 @@ class Subject {
 }
 
 class Books {
+  final int? id;
   final String? bookid;
   final String? name;
   final String? displayname;
@@ -79,9 +80,12 @@ class Books {
   final String? dburl;
   final String? baseurl;
   final String? thumbnail;
+  final int? categoryId;
+  final String? courseId;
   final int? diStatus;
   Books(
-      {this.bookid,
+      {this.id,
+      this.bookid,
       this.name,
       this.displayname,
       this.isbn,
@@ -93,10 +97,13 @@ class Books {
       this.dburl,
       this.baseurl,
       this.thumbnail,
+      this.categoryId,
+      this.courseId,
       this.diStatus});
 
   Books.fromJson(Map<String, dynamic> json)
-      : bookid = json['bookid'] as String?,
+      : id = json['id'] as int?,
+        bookid = json['bookid'] as String?,
         name = json['name'] as String?,
         displayname = json['displayname'] as String?,
         isbn = json['isbn'] as String?,
@@ -107,6 +114,8 @@ class Books {
         isonline = json['isonline'] as bool?,
         dburl = json['dburl'] as String?,
         baseurl = json['baseurl'] as String?,
+        categoryId = json['categoryid'] as int?,
+        courseId = json['courseid'] as String?,
         thumbnail = json['thumbnail'] as String?,
         diStatus = 0;
 
@@ -122,6 +131,41 @@ class Books {
         'baseurl': baseurl,
         'thumnail': thumbnail,
         'distatus': diStatus
+      };
+
+  Books.fromMap(Map<String, dynamic> json)
+      : id = json['id'] as int?,
+        bookid = json['bookwebid'] as String?,
+        name = json['bookname'] as String?,
+        displayname = json['displayname'] as String?,
+        isbn = json['isbn'] as String?,
+        authorCount = json['authorcount'] as int?,
+        metadata = json['metadata'] as String?,
+        isonline = json['isonline'] as bool?,
+        totalpages = json['totalpages'] as String?,
+        dburl = json['dburl'] as String?,
+        baseurl = json['baseurl'] as String?,
+        thumbnail = json['thumbnail'] as String?,
+        categoryId = json['categoryid'] as int?,
+        courseId = json['courseid'] as String?,
+        version = json['version'] as String?,
+        diStatus = 0;
+
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'bookwebid': bookid,
+        'bookname': name,
+        'displayname': displayname,
+        'isbn': isbn,
+        'authorcount': authorCount,
+        'metadata': metadata,
+        'categoryid': categoryId,
+        'totalpages': totalpages,
+        'dburl': dburl,
+        'baseurl': baseurl,
+        'thumbnail': thumbnail,
+        'distatus': diStatus,
+        'courseid': courseId
       };
 }
 

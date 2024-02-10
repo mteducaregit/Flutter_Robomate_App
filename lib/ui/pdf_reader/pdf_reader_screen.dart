@@ -6,7 +6,7 @@ import 'package:robomate/bloc/pdf_reader_bloc.dart';
 import '../../helpers/app_common.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 
-import '../../models/book_list_DB_model.dart';
+import '../../models/book_list_model.dart';
 
 class PdfReaderScreen extends StatefulWidget {
   const PdfReaderScreen({super.key});
@@ -23,7 +23,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
   int? pages = 0;
   double? currentPage = 3;
   bool isReady = false;
-  BooksModel? bookItem;
+  Books? bookItem;
   @override
   void initState() {
     //  _bloc = context.read<PdfReaderBloc>();

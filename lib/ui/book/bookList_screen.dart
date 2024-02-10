@@ -2,11 +2,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/bloc/book_bloc.dart';
-import 'package:robomate/models/book_list_DB_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../models/book_list_model.dart';
 import '../../models/product_model.dart';
 import '../../models/toc_item_DB_model.dart';
 import '../../routes/routes.dart';
@@ -223,7 +223,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
         ));
   }
 
-  Widget bookContainerItems(BooksModel books) {
+  Widget bookContainerItems(Books books) {
     var thumNailUrl = "${books.baseurl}${books.thumbnail}";
     AppLogger.log("thumNailUrl : $thumNailUrl");
     return InkWell(
@@ -239,10 +239,19 @@ class _BookListScreenState extends BaseState<BookListScreen>
               flex: 2,
               child: Hero(
                 tag: books.name.toString(),
-                child: Image(
-                  image: CachedNetworkImageProvider(thumNailUrl),
-                  width: 150,
+                child: FadeInImage(
                   height: 150,
+                  width: 150,
+                  image: CachedNetworkImageProvider(thumNailUrl),
+                  placeholder: AssetImage("assets/images/book_placeholder.png"),
+                  imageErrorBuilder: (context, error, stackTrace) {
+                    return Image.asset(
+                      'assets/images/book_placeholder.png',
+                      height: 150,
+                      width: 150,
+                    );
+                  },
+                  fit: BoxFit.cover,
                 ),
               ),
             ),
@@ -451,9 +460,9 @@ class _BookListScreenState extends BaseState<BookListScreen>
     AppLogger.log("renew url  : $url");
   }
 
-  saveBookToc(BooksModel books) async {
+  saveBookToc(Books books) async {
     showLoader(context);
-    _bloc.saveBookToc(books.bookWebid!, books.id!).then((value) async {
+    _bloc.saveBookToc(books.bookid!, books.id!).then((value) async {
       hideLoader(context);
       if (value) {
         await _bloc.getBookToc(books.id!).then((value) async {
@@ -468,8 +477,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
 
-  void goToBookOverViewPage(
-      List<TocItemDBModel> bookTocList, BooksModel bookItem) {
+  void goToBookOverViewPage(List<TocItemDBModel> bookTocList, Books bookItem) {
     Navigator.of(context).pushNamed(Routes.bookOverViewScreen,
         arguments: {'bookTocList': bookTocList, 'bookItem': bookItem});
   }

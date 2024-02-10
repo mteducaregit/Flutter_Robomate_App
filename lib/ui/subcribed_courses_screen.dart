@@ -87,7 +87,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                       ? 20.h
                       : _listProductModel.isEmpty
                           ? 26.5.h
-                          : 48.h,
+                          : 50.h,
                   padding: const EdgeInsets.only(top: 100, bottom: 0),
                   decoration: const BoxDecoration(
                       image: DecorationImage(
@@ -137,7 +137,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
 
   Widget buildCourseList() {
     return Container(
-      height: 11.h,
+      height: 12.h,
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,

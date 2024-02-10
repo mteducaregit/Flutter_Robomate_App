@@ -1,4 +1,5 @@
 import 'package:blur/blur.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -6,7 +7,7 @@ import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 
 import '../../bloc/book_bloc.dart';
 import '../../helpers/app_common.dart';
-import '../../models/book_list_DB_model.dart';
+import '../../models/book_list_model.dart';
 import '../../models/toc_item_DB_model.dart';
 import '../../routes/routes.dart';
 import '../widgets/custome_silver_delegate.dart';
@@ -20,7 +21,7 @@ class BookOverViewScreen extends BasePage {
 
 class _BookOverViewState extends BaseState<BookOverViewScreen> {
   late BookBloc _bloc;
-  BooksModel? bookItem;
+  Books? bookItem;
   late List<TocItemDBModel> bookTocList;
   late ScrollController _scrollController;
   late ValueNotifier<double> valueNotifier;
@@ -39,7 +40,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     bookItem = arg['bookItem'];
     bookTocList = arg['bookTocList'];
     AppLogger.log("bookTocList  : ${bookTocList.length}");
-    getDownloadBookFromFile(bookItem?.bookWebid, bookItem?.dburl);
+    getDownloadBookFromFile(bookItem?.bookid, bookItem?.dburl);
     return BlocBuilder<BookBloc, BookState>(
         bloc: _bloc,
         builder: (context, state) {
@@ -179,51 +180,63 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
       child: Stack(
         children: [
           Blur(
-            blur: 0.5,
-            blurColor: Colors.white54,
-            child: Image.network(
-              "${bookItem?.baseurl}${bookItem?.thumbnail}",
-              width: 25.w,
-              height: 17.h,
-              fit: BoxFit.fill,
-            ),
-          ),
+              blur: 0.5,
+              blurColor: Colors.white54,
+              child: FadeInImage(
+                width: 25.w,
+                height: 17.h,
+                fit: BoxFit.fill,
+                image: CachedNetworkImageProvider(
+                    "${bookItem?.baseurl}${bookItem?.thumbnail}"),
+                placeholder: AssetImage("assets/images/book_placeholder.png"),
+                imageErrorBuilder: (context, error, stackTrace) {
+                  return Image.asset(
+                    'assets/images/book_placeholder.png',
+                    width: 25.w,
+                    height: 17.h,
+                    fit: BoxFit.fill,
+                  );
+                },
+              )),
           Positioned.fill(
             child: Center(
-              child: InkWell(
-                onTap: () {
-                  downloadStart(
-                      bookItem?.baseurl, bookItem?.dburl, bookItem?.bookWebid);
-                },
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    SimpleCircularProgressBar(
-                      valueNotifier: valueNotifier,
-                      progressStrokeWidth: 6,
-                      backStrokeWidth: 6,
-                      mergeMode: true,
-                      onGetText: (value) {
-                        return state.status == BookStatus.valid &&
-                                state.bookDownloadValue! > 0
-                            ? buildDownloadStart(value)
-                            : buildDownloadStop();
-                      },
-                      progressColors: [Colors.green.shade700],
-                      backColor: Colors.black.withOpacity(0.2),
-                    ),
-                    state.status == BookStatus.valid &&
-                            state.bookDownloadValue! > 0
-                        ? Text(
-                            "Is Downloading",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const PoppinsTextStyle.bold(
-                                    color: Colors.black54)
-                                .size12(),
-                          )
-                        : const Spacer()
-                  ],
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: InkWell(
+                  onTap: () {
+                    downloadStart(
+                        bookItem?.baseurl, bookItem?.dburl, bookItem?.bookid);
+                  },
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      SimpleCircularProgressBar(
+                        valueNotifier: valueNotifier,
+                        progressStrokeWidth: 6,
+                        backStrokeWidth: 6,
+                        mergeMode: true,
+                        onGetText: (value) {
+                          return state.status == BookStatus.valid &&
+                                  state.bookDownloadValue! > 0
+                              ? buildDownloadStart(value)
+                              : buildDownloadStop();
+                        },
+                        progressColors: [Colors.green.shade700],
+                        backColor: Colors.black.withOpacity(0.2),
+                      ),
+                      state.status == BookStatus.valid &&
+                              state.bookDownloadValue! > 0
+                          ? Text(
+                              "Is Downloading",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const PoppinsTextStyle.bold(
+                                      color: Colors.black54)
+                                  .size12(),
+                            )
+                          : const Spacer()
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -237,16 +250,25 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     return Material(
       elevation: 2,
       child: InkWell(
-        onTap: () {
-          goToPdfReaderScreen(bookItem, context);
-        },
-        child: Image.network(
-          "${bookItem?.baseurl}${bookItem?.thumbnail}",
-          width: 25.w,
-          height: 17.h,
-          fit: BoxFit.fill,
-        ),
-      ),
+          onTap: () {
+            goToPdfReaderScreen(bookItem, context);
+          },
+          child: FadeInImage(
+            width: 25.w,
+            height: 17.h,
+            fit: BoxFit.fill,
+            image: CachedNetworkImageProvider(
+                "${bookItem?.baseurl}${bookItem?.thumbnail}"),
+            placeholder: AssetImage("assets/images/book_placeholder.png"),
+            imageErrorBuilder: (context, error, stackTrace) {
+              return Image.asset(
+                'assets/images/book_placeholder.png',
+                width: 25.w,
+                height: 17.h,
+                fit: BoxFit.fill,
+              );
+            },
+          )),
     );
   }
 
@@ -355,11 +377,11 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   }
 
   goToPdfReaderScreen(
-    BooksModel? bookItem,
+    Books? bookItem,
     BuildContext context1,
   ) async {
     String? pdfPath =
-        await _bloc.getPdfFileFromBook(bookItem?.bookWebid, bookItem?.name);
+        await _bloc.getPdfFileFromBook(bookItem?.bookid, bookItem?.name);
     String? strPasswordFirstPart = bookItem?.name?.replaceAll(" ", "");
     String? passwordFirstPartFinal = strPasswordFirstPart!.length < 6
         ? strPasswordFirstPart
@@ -376,7 +398,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     goToPdfScreen(pdfPath, pdfPassword, bookItem);
   }
 
-  goToPdfScreen(String? pdfPath, String pdfPassword, BooksModel? bookItem) {
+  goToPdfScreen(String? pdfPath, String pdfPassword, Books? bookItem) {
     Navigator.pushNamed(context, Routes.pdfReaderScreen, arguments: {
       "pdfPath": pdfPath,
       "pdfPassword": pdfPassword,

@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../helpers/app_message.dart';
 import '../../storage/app_shared_pref.dart';
 
 abstract class BasePage extends StatefulWidget {

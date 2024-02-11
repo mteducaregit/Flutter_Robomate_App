@@ -251,9 +251,11 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   }
 
   productDownload() {
-    _bloc.getProductDatabasePath().then((value) {
+    _bloc.checkProductDBExist().then((value) {
       if (!value) {
         _bloc.getCoursePath();
+      } else {
+        _bloc.getSubjectList();
       }
     });
   }

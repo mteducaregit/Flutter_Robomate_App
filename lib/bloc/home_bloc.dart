@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/course_db_helper.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
@@ -46,6 +47,7 @@ class HomeState {
   String? subscribeButtonText = "BUY";
   String? subscriptionRemaining = "N/A";
   bool isSubscriptionExpired = false;
+
   HomeState({
     this.status = HomeStatus.invalid,
     this.tbcntList = const [],
@@ -331,7 +333,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     try {
       final String? externalDir = await getUnZipTempDirectory();
       String directory =
-          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.Zip";
+          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.zip";
 
       return await _homeRepository.getCoursePath().then((value) {
         AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
@@ -350,7 +352,9 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<bool> downloadCourse(
       {required String url, required String destinationFileName}) async {
     try {
-      final String externalDir = await getDatabasesPath();
+      Directory? externalDir = Platform.isAndroid
+          ? await getExternalStorageDirectory()
+          : await getApplicationSupportDirectory();
       String directory = "$externalDir${Platform.pathSeparator}";
 
       return await _homeRepository
@@ -365,22 +369,37 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  Future<bool> getProductDatabasePath() async {
+  Future<String?> getProductDatabasePath() async {
     try {
-      final String externalDir = await getDatabasesPath();
+      Directory? externalDir = Platform.isAndroid
+          ? await getExternalStorageDirectory()
+          : await getApplicationSupportDirectory();
       String directory =
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
-      return Directory(directory).exists();
+      return directory;
     } catch (e) {
       AppLogger.log(e.toString());
-      return false;
+      return null;
     }
+  }
+
+  Future<bool> checkProductDBExist() async {
+    await getProductDatabasePath().then((directory) {
+      if (directory != null) {
+        return Directory(directory).exists();
+      } else {
+        return false;
+      }
+    });
+    return false;
   }
 
   Future<String?> getUnZipTempDirectory() async {
     try {
       // Get the external storage directory
-      final Directory? externalDir = await getExternalStorageDirectory();
+      Directory? externalDir = Platform.isAndroid
+          ? await getExternalStorageDirectory()
+          : await getApplicationSupportDirectory();
 
       String directory =
           "${externalDir?.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}";
@@ -865,6 +884,13 @@ class HomeBloc extends BaseCubit<HomeState> {
     } catch (e) {
       AppLogger.log("Error in isNotMtClassRoomProduct: $e");
     }
+  }
+
+  Future<List<Subject>> getSubjectList(String courseCode) async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    return CourseDBHelper.getSubjectListForCourse(courseCode);
   }
 
   void uploadUserActivityData() {}

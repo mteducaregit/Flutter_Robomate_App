@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:robomate/ui/appStore_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
+import 'package:robomate/ui/qr_scanner_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
@@ -27,6 +28,7 @@ class Routes {
   static const String youtubeVideoScreen = '/youtubeVideoScreen';
   static const String appStoreScreen = '/appStoreScreen';
   static const String subscribedCourseScreen = '/subscribedCourseScreen';
+  static const String qrScannerScreen = '/qrScannerScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -35,6 +37,7 @@ class Routes {
     profileScreen: (BuildContext context) => const ProfileScreen(),
     webViewScreen: (BuildContext context) => const WebViewScreen(),
     registerScreen: (BuildContext context) => const RegisterScreen(),
+    qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
     forgotPasswordScreen: (BuildContext context) =>
         const ForgotPasswordScreen(),
     allCategoryListScreen: (BuildContext context) =>

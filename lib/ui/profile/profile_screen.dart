@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +27,8 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   static const int PREMIUM = 2;
 
   final ProfileBloc _bloc = ProfileBloc();
+
+  File? fileProfilePic;
 
   @override
   void initState() {
@@ -104,12 +108,17 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   }
 
   Widget _profilePic({required String url}) {
-    return CircleAvatar(
-      radius: 50,
-      backgroundImage: CachedNetworkImageProvider(
-        url,
-      ),
-    );
+    return fileProfilePic == null
+        ? CircleAvatar(
+            radius: 50,
+            backgroundImage: CachedNetworkImageProvider(
+              url,
+            ),
+          )
+        : CircleAvatar(
+            radius: 50,
+            child: ClipOval(child: Image.file(fileProfilePic!)),
+          );
   }
 
   PreferredSizeWidget _profileAppBar() {
@@ -163,16 +172,19 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                             ? const SizedBox()
                             : TextField(
                                 readOnly: true,
-                                decoration: const InputDecoration(labelText: 'User ID'),
+                                decoration:
+                                    const InputDecoration(labelText: 'User ID'),
                                 controller: userIdController,
                               ),
                         TextField(
-                          decoration: const InputDecoration(labelText: 'Email ID'),
+                          decoration:
+                              const InputDecoration(labelText: 'Email ID'),
                           controller: emailController,
                           readOnly: true,
                         ),
                         TextField(
-                          decoration: const InputDecoration(labelText: 'Mobile Number'),
+                          decoration:
+                              const InputDecoration(labelText: 'Mobile Number'),
                           controller: mobileController,
                           readOnly: true,
                         ),
@@ -182,7 +194,6 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                           _sessionManager.listBatchModel[0].centerName ?? '',
                           style: const PoppinsTextStyle.semiBold().size18(),
                         ),
-
                       ],
                     ),
                   ),
@@ -353,8 +364,13 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
               children: [
                 ListTile(
                   onTap: () async {
+                    Navigator.pop(context);
                     final XFile? image =
                         await picker.pickImage(source: ImageSource.gallery);
+                    if (image != null) {
+                      fileProfilePic = File.fromUri(Uri.parse(image.path));
+                      setState(() {});
+                    }
                   },
                   title: const Text(
                     'Choose from Gallery',
@@ -362,13 +378,22 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                 ),
                 ListTile(
                   onTap: () async {
+                    Navigator.pop(context);
                     final XFile? photo =
                         await picker.pickImage(source: ImageSource.camera);
+                    if (photo != null) {
+                      fileProfilePic = File.fromUri(Uri.parse(photo.path));
+                      setState(() {});
+                    }
                   },
-                  title: const Text('Take Piscture'),
+                  title: const Text('Take Picture'),
                 ),
                 ListTile(
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.pop(context);
+                    fileProfilePic = null;
+                    setState(() {});
+                  },
                   title: const Text('Clear Profile Picture'),
                 ),
               ],

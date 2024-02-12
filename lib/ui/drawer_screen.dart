@@ -68,6 +68,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               ),
               title: const Text('My Profile'),
               onTap: (){
+                Navigator.pop(context);
                 Navigator.of(context).pushNamed(Routes.profileScreen);
               },
             ),

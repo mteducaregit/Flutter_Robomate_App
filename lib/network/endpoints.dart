@@ -30,7 +30,7 @@ class Endpoints {
   static const String getProductBanners =
       "/lmsService/getUserProductBannerDetails?productCode=";
   static const String logOut = "logout";
-
+  static const String changePassword = "user/changePassword?oldPassword=";
   //freeYoutubeVideo
   static const String demoYoutubeVideo =
       "https://www.roboestore.com/HomePage/GetDemoVideosDetails";

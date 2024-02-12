@@ -30,6 +30,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
             padding: const EdgeInsets.symmetric(horizontal: 10.0),
             child: GridView(
               shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   mainAxisSpacing: 2,

@@ -127,7 +127,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
               onTap: () {
                 Navigator.pop(context);
               },
-              child: Text("Already registed? Login .",
+              child: Text("Already registered? Login .",
                   style: PoppinsTextStyle.regular(color: Colors.red.shade700)),
             ),
           ],

@@ -166,4 +166,28 @@ class AuthRepository extends BaseRepository {
       rethrow;
     }
   }
+
+  Future<Response> changePasswordRequest(String oldPwd, String newPwd) async {
+    try {
+      String updatedUrl =
+          '${Endpoints.changePassword + oldPwd}&newPassword=$newPwd';
+
+      String requestBody = "";
+      Map<String, String> headers = <String, String>{};
+      headers["appversion"] = ''; // Utility.getAppVersion(mContext));
+      String appId = '';
+      headers["AppId"] = appId;
+      String deviceCode =  '';
+      headers["DeviceCode"]= deviceCode;
+      String token = '';
+      headers["Token"]= token;
+      headers['InstitutionId'] = '';
+
+      return await dio.post(updatedUrl);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

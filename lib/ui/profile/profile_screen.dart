@@ -1,9 +1,13 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:robomate/bloc/profile_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/utils/session_manager.dart';
+
+import '../../helpers/app_message.dart';
 
 class ProfileScreen extends BasePage {
   const ProfileScreen({super.key});
@@ -19,6 +23,8 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   late SessionManager _sessionManager;
   late List<ProductModel> _productListModel;
   static const int PREMIUM = 2;
+
+  final ProfileBloc _bloc = ProfileBloc();
 
   @override
   void initState() {
@@ -53,11 +59,16 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
       height: MediaQuery.of(context).size.height * .2,
       child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Align(
-              alignment: Alignment.center,
-              child: _profilePic(url: _userModel.profilePic ?? ''),
+          InkWell(
+            onTap: () {
+              _changePicDialog();
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Align(
+                alignment: Alignment.center,
+                child: _profilePic(url: _userModel.profilePic ?? ''),
+              ),
             ),
           ),
           hSpace(20),
@@ -67,13 +78,13 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
             children: [
               Text(
                 '${_userModel.firstName} ${_userModel.lastName}',
-                style:  const PoppinsTextStyle.semiBold().size18(),
+                style: const PoppinsTextStyle.semiBold().size18(),
               ),
               vSpace(10),
               const Text(
                 'Product Name',
               ),
-               Text(
+              Text(
                 'XII-NEET AND AIIMS(2122) ',
                 style: const PoppinsTextStyle.semiBold().size18(),
               ),
@@ -81,7 +92,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
               const Text(
                 'Batch ID',
               ),
-               Text(
+              Text(
                 'XII-NEET2122',
                 style: const PoppinsTextStyle.semiBold().size18(),
               ),
@@ -141,36 +152,46 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
           controller: tabController,
           children: [
             Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _userModel.studentCode == null ||
-                        _userModel.studentCode!.isEmpty
-                    ? const SizedBox()
-                    : TextField(
-                        readOnly: true,
-                        decoration: const InputDecoration(labelText: 'User ID'),
-                        controller: userIdController,
-                      ),
-                TextField(
-                  decoration: const InputDecoration(labelText: 'Email ID'),
-                  controller: emailController,
-                  readOnly: true,
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _userModel.studentCode == null ||
+                                _userModel.studentCode!.isEmpty
+                            ? const SizedBox()
+                            : TextField(
+                                readOnly: true,
+                                decoration: const InputDecoration(labelText: 'User ID'),
+                                controller: userIdController,
+                              ),
+                        TextField(
+                          decoration: const InputDecoration(labelText: 'Email ID'),
+                          controller: emailController,
+                          readOnly: true,
+                        ),
+                        TextField(
+                          decoration: const InputDecoration(labelText: 'Mobile Number'),
+                          controller: mobileController,
+                          readOnly: true,
+                        ),
+                        vSpace(15),
+                        const Text('Primary Center'),
+                        Text(
+                          _sessionManager.listBatchModel[0].centerName ?? '',
+                          style: const PoppinsTextStyle.semiBold().size18(),
+                        ),
+
+                      ],
+                    ),
+                  ),
                 ),
-                TextField(
-                  decoration: const InputDecoration(labelText: 'Mobile Number'),
-                  controller: mobileController,
-                  readOnly: true,
-                ),
-                vSpace(15),
-                const Text('Primary Center'),
-                Text(
-                  _sessionManager.listBatchModel[0].centerName ?? '',
-                  style: const PoppinsTextStyle.semiBold().size18(),
-                ),
-                const Spacer(),
                 Center(
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      _displayChangePasswordDialog();
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: loginButtonColor,
                       // Background color
@@ -232,5 +253,127 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
         ),
       ),
     );
+  }
+
+  Future<void> _displayChangePasswordDialog() async {
+    final newPwdController = TextEditingController();
+    final cNewPwdController = TextEditingController();
+    final oldPwdController = TextEditingController();
+    return showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text(
+              'Change Password',
+              style: const PoppinsTextStyle.bold().copyWith(
+                color: Colors.grey,
+              ),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  obscureText: true,
+                  controller: oldPwdController,
+                  decoration: const InputDecoration(hintText: "Old password"),
+                ),
+                TextField(
+                  obscureText: true,
+                  controller: newPwdController,
+                  decoration: const InputDecoration(hintText: "Old password"),
+                ),
+                TextField(
+                  obscureText: true,
+                  controller: cNewPwdController,
+                  decoration: const InputDecoration(hintText: "Old password"),
+                ),
+              ],
+            ),
+            actions: <Widget>[
+              MaterialButton(
+                textColor: Colors.black,
+                child: const Text('Cancel'),
+                onPressed: () {
+                  setState(() {
+                    Navigator.pop(context);
+                  });
+                },
+              ),
+              MaterialButton(
+                color: loginButtonColor,
+                textColor: Colors.white,
+                child: const Text('Change'),
+                onPressed: () {
+                  final oldPwd = oldPwdController.text.trim();
+                  final newPwd = newPwdController.text.trim();
+                  final cNewPwd = cNewPwdController.text.trim();
+
+                  if (oldPwd.isEmpty || newPwd.isEmpty || cNewPwd.isEmpty) {
+                    AppMessage.errorMessage('Please Enter Mandatory Fields.');
+                    return;
+                  }
+
+                  if (oldPwd == newPwd) {
+                    AppMessage.errorMessage(
+                        'New Password and Old Password do not Same.');
+                    return;
+                  }
+
+                  if (newPwd != cNewPwd) {
+                    AppMessage.errorMessage(
+                        'Password and Confirm Password do not match.');
+                  }
+                  _bloc.changePassword(oldPwd, newPwd);
+                  setState(() {
+                    Navigator.pop(context);
+                  });
+                },
+              ),
+            ],
+          );
+        });
+  }
+
+  Future<void> _changePicDialog() async {
+    final ImagePicker picker = ImagePicker();
+
+    return showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text(
+              'Change Profile Picture',
+              style: const PoppinsTextStyle.semiBold().copyWith(
+                color: Colors.grey,
+                fontSize: 16,
+              ),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  onTap: () async {
+                    final XFile? image =
+                        await picker.pickImage(source: ImageSource.gallery);
+                  },
+                  title: const Text(
+                    'Choose from Gallery',
+                  ),
+                ),
+                ListTile(
+                  onTap: () async {
+                    final XFile? photo =
+                        await picker.pickImage(source: ImageSource.camera);
+                  },
+                  title: const Text('Take Piscture'),
+                ),
+                ListTile(
+                  onTap: () {},
+                  title: const Text('Clear Profile Picture'),
+                ),
+              ],
+            ),
+          );
+        });
   }
 }

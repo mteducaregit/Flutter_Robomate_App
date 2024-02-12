@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper.dart';
 import 'package:robomate/models/product_model.dart';
@@ -181,7 +183,7 @@ class SignInBloc extends BaseCubit<SignInState> {
           .getUserProductDetails()
           .then((response) async {
         final productResponse = ProductModelResponse.fromJson(response.data);
-        pref.isUATProduct=productResponse.isUatUser;
+        pref.isUATProduct = productResponse.isUatUser;
         List<ProductModel> listProductModels = [];
 
         listProductModels.addAll(productResponse.addList ?? []);
@@ -189,9 +191,8 @@ class SignInBloc extends BaseCubit<SignInState> {
         //
         SessionManager.instance.listProductModel = listProductModels;
         if (listProductModels.isNotEmpty) {
-          pref.selectedProduct = listProductModels.elementAt(1);
-          SessionManager.instance.selectedProduct =
-              listProductModels.elementAt(1);
+          pref.selectedProduct = listProductModels.first;
+          SessionManager.instance.selectedProduct = listProductModels.first;
           pref.productStartDate =
               pref.selectedProduct?.validityStartDate.toString();
           pref.productEndDate =

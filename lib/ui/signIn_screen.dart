@@ -6,7 +6,9 @@ import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../bloc/auth/signIn_bloc.dart';
+import '../bloc/home_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
+import '../utils/session_manager.dart';
 
 class SignInScreen extends BasePage {
   const SignInScreen({Key? key}) : super(key: key);
@@ -17,6 +19,7 @@ class SignInScreen extends BasePage {
 
 class _SignInScreenState extends BaseState<SignInScreen> {
   final SignInBloc _bloc = SignInBloc();
+  final HomeBloc _homeBloc = HomeBloc();
   final WebViewController _webViewController = WebViewController();
 
   @override
@@ -257,8 +260,20 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           pref.userPassword = _bloc.passwordController.text.trim();
           if (pref.selectedProduct?.productCode?.isNotEmpty == true) {
             pref.isLoggedIn = true;
-            Navigator.of(context)
-                .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+            _homeBloc.checkProductDBExist().then((value) async {
+              AppLogger.log("checkProductDBExist value :$value");
+              if (!value) {
+                await _homeBloc.getCoursePath().then((value) {
+                  if (value) {
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                        Routes.homeScreen, (r) => false);
+                  }
+                });
+              } else {
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+              }
+            });
           } else {
             Navigator.of(context).pushNamedAndRemoveUntil(
                 Routes.lmsCategoryScreen, (r) => false);

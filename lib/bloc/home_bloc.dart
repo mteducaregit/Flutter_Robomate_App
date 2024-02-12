@@ -26,6 +26,7 @@ import '../models/book_category_model.dart';
 import '../models/book_list_model.dart';
 import '../models/free_course_model.dart';
 import '../models/product_model.dart';
+import '../models/subject_list_model.dart';
 import '../repository/auth_repo.dart';
 import 'base_bloc.dart';
 
@@ -39,6 +40,7 @@ class HomeState {
   HomeStatus status;
   final List<Tbcnt> tbcntList;
   final List<Tblst> tblistList;
+  final List<SubjectListModel>? subjectList;
   int selectedTbListIndex = 0;
   int liveStatusBlinkCurrentIndex = 0;
   String? courseCode = '';
@@ -52,6 +54,7 @@ class HomeState {
     this.status = HomeStatus.invalid,
     this.tbcntList = const [],
     this.tblistList = const [],
+    this.subjectList = const [],
     this.selectedTbListIndex = 0,
     this.liveStatusBlinkCurrentIndex = 0,
     this.courseCode = '',
@@ -66,6 +69,7 @@ class HomeState {
     HomeStatus? status,
     List<Tbcnt>? tbcntList,
     List<Tblst>? tblistList,
+    List<SubjectListModel>? subjectList,
     int? selectedTbListIndex,
     int? liveStatusBlinkCurrentIndex,
     String? courseCode,
@@ -79,6 +83,7 @@ class HomeState {
       status: status ?? this.status,
       tbcntList: tbcntList ?? this.tbcntList,
       tblistList: tblistList ?? this.tblistList,
+      subjectList: subjectList ?? this.subjectList,
       selectedTbListIndex: selectedTbListIndex ?? this.selectedTbListIndex,
       liveStatusBlinkCurrentIndex:
           liveStatusBlinkCurrentIndex ?? this.liveStatusBlinkCurrentIndex,
@@ -335,14 +340,15 @@ class HomeBloc extends BaseCubit<HomeState> {
       String directory =
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.zip";
 
-      return await _homeRepository.getCoursePath().then((value) {
+      return await _homeRepository.getCoursePath().then((value) async {
         AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
         AppLogger.log("getCoursePath externalDir  path :$directory");
-        downloadCourse(
+        return await downloadCourse(
           url: value.data['coursedbpath'],
           destinationFileName: directory,
-        ).then((value) {});
-        return true;
+        ).then((value) {
+          return true;
+        });
       });
     } catch (e) {
       rethrow;
@@ -352,15 +358,26 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<bool> downloadCourse(
       {required String url, required String destinationFileName}) async {
     try {
-      Directory? externalDir = Platform.isAndroid
-          ? await getExternalStorageDirectory()
-          : await getApplicationSupportDirectory();
+      String? externalDir = await getDatabasesPath();
+      if (Platform.isIOS) {
+        externalDir = (await getApplicationSupportDirectory()).path;
+      }
+      double progress = 0;
       String directory = "$externalDir${Platform.pathSeparator}";
-
-      return await _homeRepository
-          .downloadCourseDB(url, destinationFileName)
-          .then((value) {
-        unzipFile(zipFile: File(destinationFileName), extractToPath: directory);
+      AppLogger.log("downloadCourse directory  :${directory}");
+      return await _homeRepository.downloadCourseDB(url, destinationFileName,
+          (received, total) async {
+        if (total != -1) {
+          AppLogger.log("${(received / total * 100).toStringAsFixed(0)}%");
+          progress = (received / total * 100);
+          if (progress == 100) {
+            await unzipFile(
+                zipFile: File(destinationFileName), extractToPath: directory);
+            getSubjectList(
+                SessionManager.instance.selectedProduct.productCode!);
+          }
+        }
+      }).then((value) {
         AppLogger.log("downloadCourseDB :${value.data}");
         return true;
       });
@@ -371,11 +388,13 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   Future<String?> getProductDatabasePath() async {
     try {
-      Directory? externalDir = Platform.isAndroid
-          ? await getExternalStorageDirectory()
-          : await getApplicationSupportDirectory();
+      String? externalDir = await getDatabasesPath();
+      if (Platform.isIOS) {
+        externalDir = (await getApplicationSupportDirectory()).path;
+      }
       String directory =
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
+      AppLogger.log("getProductDatabasePath directory:$directory");
       return directory;
     } catch (e) {
       AppLogger.log(e.toString());
@@ -384,14 +403,20 @@ class HomeBloc extends BaseCubit<HomeState> {
   }
 
   Future<bool> checkProductDBExist() async {
-    await getProductDatabasePath().then((directory) {
+    var isExistingPath = false;
+
+    try {
+      var directory = await getProductDatabasePath();
       if (directory != null) {
-        return Directory(directory).exists();
-      } else {
-        return false;
+        AppLogger.log("checkProductDBExist directory: $directory");
+        isExistingPath = await Directory(directory).exists();
+        AppLogger.log("checkProductDBExist condition: $isExistingPath");
       }
-    });
-    return false;
+    } catch (e) {
+      AppLogger.log("Error in checkProductDBExist: $e");
+    }
+
+    return isExistingPath;
   }
 
   Future<String?> getUnZipTempDirectory() async {
@@ -411,7 +436,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  Future<void> unzipFile({
+  Future<bool> unzipFile({
     required File zipFile,
     required String extractToPath,
   }) async {
@@ -433,6 +458,7 @@ class HomeBloc extends BaseCubit<HomeState> {
       }
     }
     await deleteFile(zipFile.path);
+    return true;
   }
 
   Future<void> deleteFile(String zipFile) async {
@@ -886,11 +912,18 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  Future<List<Subject>> getSubjectList(String courseCode) async {
+  Future<void> getSubjectList(String courseCode) async {
     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
-    return CourseDBHelper.getSubjectListForCourse(courseCode);
+    List<SubjectListModel>? subjectList;
+    await CourseDBHelper.getSubjectListForCourse(courseCode).then((value) {
+      subjectList = value;
+    });
+
+    commit(state.copyWith(
+        status: subjectList != null ? HomeStatus.valid : HomeStatus.invalid,
+        subjectList: subjectList));
   }
 
   void uploadUserActivityData() {}

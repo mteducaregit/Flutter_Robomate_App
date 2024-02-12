@@ -143,12 +143,14 @@ class HomeRepository extends BaseRepository {
   Future<Response> downloadCourseDB(
     String url,
     String destinationFileName,
+    ProgressCallback? progressCallback,
   ) async {
     try {
       return await dio.download(url, destinationFileName,
           onReceiveProgress: (received, total) {
         if (total != -1) {
           AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
+          progressCallback?.call(received, total);
         }
       });
     } on DioException catch (error) {

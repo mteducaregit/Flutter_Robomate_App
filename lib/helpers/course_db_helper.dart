@@ -1,5 +1,7 @@
 import 'package:path/path.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/book_list_model.dart';
+import '../models/subject_list_model.dart';
 import '../storage/course_db_manager.dart';
 
 class CourseDBHelper {
@@ -14,13 +16,14 @@ class CourseDBHelper {
     return join(dbPath, dbName);
   }
 
-  static Future<List<Subject>> getSubjectListForCourse(
+  static Future<List<SubjectListModel>> getSubjectListForCourse(
       String? courseCode) async {
     CourseDBManager db = await CourseDBManager.getInstance();
-    final listProductBatch = await db.queryAllRows(tableSubject);
-    if (listProductBatch != null) {
-      return List<Subject>.from(
-          listProductBatch.map((x) => Subject.fromJson(x)));
+    final listOfSubjects = await db.queryAllRows(tableSubject);
+    AppLogger.log("listOfSubjects:$listOfSubjects");
+    if (listOfSubjects != null) {
+      return List<SubjectListModel>.from(
+          listOfSubjects.map((x) => SubjectListModel.fromJson(x)));
     }
     return [];
   }

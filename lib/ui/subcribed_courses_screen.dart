@@ -342,8 +342,20 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     showLoader(context);
     _bloc.sendFreeCourseList().then((value) {
       if (value) {
-        hideLoader(context);
-        gotoHomeScreen();
+        _bloc.checkProductDBExist().then((value) {
+          AppLogger.log("checkProductDBExist value :$value");
+          if (!value) {
+            _bloc.getCoursePath().then((value) {
+              if (value) {
+                hideLoader(context);
+                gotoHomeScreen();
+              }
+            });
+          } else {
+            hideLoader(context);
+            gotoHomeScreen();
+          }
+        });
       }
     }, onError: (error) {
       hideLoader(context);

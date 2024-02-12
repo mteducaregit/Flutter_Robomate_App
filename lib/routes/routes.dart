@@ -3,6 +3,7 @@ import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/pdf_reader/pdf_reader_screen.dart';
+import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
@@ -35,6 +36,7 @@ class Routes {
   static const String lmsCategoryScreen = '/LMSCategoryScreen';
 
   static const String pdfReaderScreen = "/PdfReaderScreen";
+  static const String subjectDetailScreen = "/SubjectDetailScreen";
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -54,5 +56,6 @@ class Routes {
     bookOverViewScreen: (BuildContext context) => const BookOverViewScreen(),
     lmsCategoryScreen: (BuildContext context) => const LMSCategoryScreen(),
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
+    subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen()
   };
 }

@@ -16,7 +16,7 @@ class CourseDBManager {
 // Initialize the database
   initDB() async {
     final path = await CourseDBHelper.getDatabasePath();
-    _database = await openDatabase(path);
+    return _database = await openDatabase(path);
   }
 
   //

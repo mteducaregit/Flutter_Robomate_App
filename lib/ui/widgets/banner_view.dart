@@ -121,7 +121,7 @@ class _BannerViewState extends State<BannerView> {
   Widget buildVideo(BannerModel bannerModel) {
     return Container(
       width: MediaQuery.of(context).size.width,
-      height: 200,
+      height: 150,
       margin: const EdgeInsets.symmetric(horizontal: 0.0),
       child: _chewieController != null
           ? Chewie(

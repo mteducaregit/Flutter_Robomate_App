@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -346,43 +347,73 @@ class HomeBloc extends BaseCubit<HomeState> {
         return await downloadCourse(
           url: value.data['coursedbpath'],
           destinationFileName: directory,
-        ).then((value) {
-          return true;
-        });
+        );
       });
     } catch (e) {
       rethrow;
     }
   }
 
-  Future<bool> downloadCourse(
-      {required String url, required String destinationFileName}) async {
+  Future<bool> downloadCourse({
+    required String url,
+    required String destinationFileName,
+  }) async {
     try {
+      var completer =
+          Completer<bool>(); // Completer to handle asynchronous result
       String? externalDir = await getDatabasesPath();
       if (Platform.isIOS) {
         externalDir = (await getApplicationSupportDirectory()).path;
       }
-      double progress = 0;
       String directory = "$externalDir${Platform.pathSeparator}";
-      AppLogger.log("downloadCourse directory  :${directory}");
-      return await _homeRepository.downloadCourseDB(url, destinationFileName,
+
+      double progress = 0;
+
+      await _homeRepository.downloadCourseDB(url, destinationFileName,
           (received, total) async {
         if (total != -1) {
-          AppLogger.log("${(received / total * 100).toStringAsFixed(0)}%");
-          progress = (received / total * 100);
+          progress = (received / total) * 100;
+          AppLogger.log("${progress.toStringAsFixed(0)}%");
           if (progress == 100) {
-            await unzipFile(
-                zipFile: File(destinationFileName), extractToPath: directory);
-            getSubjectList(
-                SessionManager.instance.selectedProduct.productCode!);
+            // Call the unzipAndDeleteFile method and complete the completer
+            completer.complete(
+                await unzipAndDeleteFile(destinationFileName, directory));
           }
         }
-      }).then((value) {
-        AppLogger.log("downloadCourseDB :${value.data}");
-        return true;
       });
+      // Wait for the completer to complete and return its result
+      return await completer.future;
     } catch (e) {
+      AppLogger.log('Error downloading course: ${e}');
+      // Rethrow the error to be handled elsewhere.
       rethrow;
+    }
+  }
+
+  Future<bool> unzipAndDeleteFile(
+      String zipFilePath, String extractToPath) async {
+    try {
+      final File zipFile = File(zipFilePath);
+      final bytes = await zipFile.readAsBytes();
+      final Archive archive = ZipDecoder().decodeBytes(bytes);
+
+      for (final ArchiveFile file in archive) {
+        final String filename = file.name;
+        if (file.isFile) {
+          final data = file.content as List<int>;
+          File('$extractToPath/$filename')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(data);
+        } else {
+          Directory('$extractToPath/$filename').create(recursive: true);
+        }
+      }
+
+      await zipFile.delete(); // Delete the zip file after extraction.
+      return true;
+    } catch (e) {
+      AppLogger.log('Error unzipping and deleting file: $e');
+      return false;
     }
   }
 
@@ -433,42 +464,6 @@ class HomeBloc extends BaseCubit<HomeState> {
     } catch (e) {
       AppLogger.log('Error creating getUnZipTempDirectory: $e');
       return null;
-    }
-  }
-
-  Future<bool> unzipFile({
-    required File zipFile,
-    required String extractToPath,
-  }) async {
-    // Read the Zip file from disk.
-    final bytes = await zipFile.readAsBytes();
-    // Decode the Zip file
-    final Archive archive = ZipDecoder().decodeBytes(bytes);
-    // Extract the contents of the Zip archive to extractToPath.
-    for (final ArchiveFile file in archive) {
-      final String filename = file.name;
-      if (file.isFile) {
-        final data = file.content as List<int>;
-        File('$extractToPath/$filename')
-          ..createSync(recursive: true)
-          ..writeAsBytesSync(data);
-      } else {
-        // it should be a directory
-        Directory('$extractToPath/$filename').create(recursive: true);
-      }
-    }
-    await deleteFile(zipFile.path);
-    return true;
-  }
-
-  Future<void> deleteFile(String zipFile) async {
-    try {
-      AppLogger.log('deleteFile: $zipFile');
-
-      final file = File(zipFile);
-      await file.delete();
-    } catch (e) {
-      AppLogger.log('Error deleteFile: $e');
     }
   }
 

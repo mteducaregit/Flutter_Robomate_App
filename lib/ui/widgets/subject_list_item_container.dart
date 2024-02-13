@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 import '../../bloc/home_bloc.dart';
 import '../../models/subject_list_model.dart';
@@ -15,10 +16,6 @@ class SubjectListItem extends BasePage {
 
 class _SubjectListItem extends BaseState<SubjectListItem> {
   Color? subjectColor = HexColor.fromHex("#478fcc");
-  @override
-  void initState() {
-    super.initState();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,29 +24,22 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
       height: 17.h,
       width: 20.w,
       margin: EdgeInsets.symmetric(horizontal: 10),
-      child: InkWell(
-        onTap: goToSubjectDetailsScreen,
+      child: GestureDetector(
+        onTap: () => goToSubjectDetailsScreen(widget.subject),
         child: Stack(
           children: [
             Column(
               children: [
-                widget.subject?.subjectIconText != null
-                    ? Text(
-                        widget.subject!.subjectIconText.toString(),
-                        style: TextStyle(
-                          fontFamily: 'Robo',
-                          fontSize: 50,
-                          color: subjectColor,
-                        ),
-                      )
-                    : Text(
-                        "ù",
-                        style: TextStyle(
-                          fontFamily: 'Robo',
-                          fontSize: 50,
-                          color: subjectColor,
-                        ),
-                      ),
+                Text(
+                  widget.subject?.subjectIconText?.isNotEmpty == true
+                      ? widget.subject!.subjectIconText.toString()
+                      : "±",
+                  style: TextStyle(
+                    fontFamily: 'Robo',
+                    fontSize: 50,
+                    color: subjectColor,
+                  ),
+                ),
                 Text(
                   "${widget.subject?.subjectName?.replaceAll("_", "")}",
                   maxLines: 1,
@@ -102,7 +92,8 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
     );
   }
 
-  goToSubjectDetailsScreen() {
+  goToSubjectDetailsScreen(SubjectListModel? subject) {
+    SessionManager.instance.selectedSubject = subject;
     Navigator.pushNamed(context, Routes.subjectDetailScreen);
   }
 }

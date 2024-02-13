@@ -254,7 +254,6 @@ class _SignInScreenState extends BaseState<SignInScreen> {
         _bloc.getAllLMSCourseList(),
         _bloc.demoYoutubeVideo(),
       ]).then((results) {
-        hideLoader(context);
         if (results.first && results.last) {
           pref.userEmail = _bloc.emailController.text.trim();
           pref.userPassword = _bloc.passwordController.text.trim();
@@ -262,6 +261,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             pref.isLoggedIn = true;
             _homeBloc.checkProductDBExist().then((value) async {
               AppLogger.log("checkProductDBExist value :$value");
+              hideLoader(context);
               if (!value) {
                 await _homeBloc.getCoursePath().then((value) {
                   if (value) {

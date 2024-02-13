@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'package:robomate/models/app_config_model.dart';
 import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/product_model.dart';
+import 'package:robomate/models/subject_list_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
@@ -17,6 +18,9 @@ class SessionManager {
   List<ProductModel> listProductModel = [];
   late ProductModel selectedProduct;
   List<CourseCategory> listCourseCategory = [];
+
+  List<SubjectListModel> listSubject = [];
+  SubjectListModel? selectedSubject;
 
   Future init() async {
     try {

@@ -510,6 +510,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                               "Your subscription has Expired."
                         }
                     };
+              pref.subscribeButtonText = subscribeButtonText;
               commit(state.copyWith(
                   status: HomeStatus.valid,
                   subscribeButton: subscribeButton,
@@ -696,6 +697,8 @@ class HomeBloc extends BaseCubit<HomeState> {
                 strValidityFilter, strToday, videoViewCount, testViewCount);
           }
         }
+        pref.subscribeButtonText = subscribeButtonText;
+
         commit(state.copyWith(
             status: HomeStatus.valid,
             subscribeButton: subscribeButton,
@@ -907,18 +910,16 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  Future<void> getSubjectList(String courseCode) async {
+  Future<void> getSubjectList(String productCode) async {
     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
     List<SubjectListModel>? subjectList;
-    await CourseDBHelper.getSubjectListForCourse(courseCode).then((value) {
+    await CourseDBHelper.getSubjectListForCourse(productCode).then((value) {
       subjectList = value;
     });
-
-    commit(state.copyWith(
-        status: subjectList != null ? HomeStatus.valid : HomeStatus.invalid,
-        subjectList: subjectList));
+    SessionManager.instance.listSubject = subjectList ?? [];
+    commit(state.copyWith(status: HomeStatus.valid, subjectList: subjectList));
   }
 
   void uploadUserActivityData() {}

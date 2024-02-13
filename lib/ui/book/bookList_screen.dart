@@ -361,9 +361,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
         },
         builder: (context, key) => FloatingActionButton(
             key: key,
-            onPressed: () {
-              renew(SessionManager.instance.selectedProduct);
-            },
+            onPressed: buyNowTapHandle,
             backgroundColor: redDarkColor,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
@@ -470,6 +468,14 @@ class _BookListScreenState extends BaseState<BookListScreen>
         });
       }
     });
+  }
+
+  buyNowTapHandle() {
+    if (pref.subscribeButtonText?.trim().equalsIgnoreCase("BUY") ?? true) {
+      checkAndOpenStorePage(SessionManager.instance.selectedProduct);
+    } else {
+      renew(SessionManager.instance.selectedProduct);
+    }
   }
 
   void goToStorePage(String? url) {

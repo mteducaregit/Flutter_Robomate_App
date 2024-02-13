@@ -26,6 +26,8 @@ class AppSharedPref {
   final String _courseValidityFilter = "courseValidityFilter";
   final String _productSubscriptionType = "productSubscriptionType";
   final String _isUATProduct = "isUATProduct";
+  final String _subscribeButtonText = "subscribeButtonText";
+  final String _selectedSubjectName = "selectedSubjectName";
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -305,6 +307,18 @@ class AppSharedPref {
 
   bool? get isUATProduct {
     var data = _getFromDisk(_isUATProduct);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set subscribeButtonText(String? data) {
+    _saveToDisk(_subscribeButtonText, data);
+  }
+
+  String? get subscribeButtonText {
+    var data = _getFromDisk(_subscribeButtonText);
     if (data != null) {
       return data;
     }

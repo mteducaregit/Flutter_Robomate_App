@@ -220,7 +220,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           itemBuilder: (context, index) {
             return SubjectListItem(
                 subject: state.subjectList?.elementAt(index));
-            // buildSubjectListItem(state.subjectList?.elementAt(index));
           }),
     );
   }

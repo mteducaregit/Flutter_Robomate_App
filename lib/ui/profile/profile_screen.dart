@@ -1,9 +1,15 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:robomate/bloc/profile_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/utils/session_manager.dart';
+
+import '../../helpers/app_message.dart';
 
 class ProfileScreen extends BasePage {
   const ProfileScreen({super.key});
@@ -20,6 +26,10 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   late List<ProductModel> _productListModel;
   static const int PREMIUM = 2;
 
+  final ProfileBloc _bloc = ProfileBloc();
+
+  File? fileProfilePic;
+
   @override
   void initState() {
     tabController = TabController(length: 2, vsync: this);
@@ -33,7 +43,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _profileAppBar(),
-      body: SafeArea(child: _body()),
+      body: _body(),
     );
   }
 
@@ -49,35 +59,45 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   }
 
   Widget _header() {
-    return Container(
-      height: MediaQuery.of(context).size.height * .25,
-      padding: const EdgeInsets.all(10.0),
+    return SizedBox(
+      width: 100.w,
+      height: MediaQuery.of(context).size.height * .2,
       child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Align(
-              alignment: Alignment.center,
-              child: _profilePic(url: _userModel.profilePic ?? ''),
+          Expanded(
+            flex: 2,
+            child: InkWell(
+              onTap: () {
+                _changePicDialog();
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Align(
+                  alignment: Alignment.center,
+                  child: _profilePic(url: _userModel.profilePic ?? ''),
+                ),
+              ),
             ),
           ),
-          hSpace(20),
-          Flexible(
+          Expanded(
+            flex: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   '${_userModel.firstName} ${_userModel.lastName}',
-                  style: const PoppinsTextStyle.medium().size17(),
+                  style: const PoppinsTextStyle.semiBold().size18(),
                 ),
                 vSpace(10),
                 const Text(
                   'Product Name',
                 ),
                 Text(
-                  'XII-NEET AND AIIMS(2122)',
-                  style: const PoppinsTextStyle.medium().size17(),
+                  'XII-NEET AND AIIMS(2122) ',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const PoppinsTextStyle.semiBold().size18(),
                 ),
                 vSpace(10),
                 const Text(
@@ -85,7 +105,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                 ),
                 Text(
                   'XII-NEET2122',
-                  style: const PoppinsTextStyle.medium().size17(),
+                  style: const PoppinsTextStyle.semiBold().size18(),
                 ),
               ],
             ),
@@ -96,29 +116,37 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   }
 
   Widget _profilePic({required String url}) {
-    return CircleAvatar(
-      radius: 50,
-      backgroundImage: CachedNetworkImageProvider(
-        url,
-      ),
-    );
+    return fileProfilePic == null
+        ? CircleAvatar(
+            radius: 50,
+            backgroundImage: CachedNetworkImageProvider(
+              url,
+            ),
+          )
+        : CircleAvatar(
+            radius: 48,
+            child: ClipOval(
+                child: Image.file(
+              fileProfilePic!,
+              fit: BoxFit.cover,
+              width: 100,
+              height: 100,
+            )),
+          );
   }
 
   PreferredSizeWidget _profileAppBar() {
     return AppBar(
       backgroundColor: primaryColor,
-      title: const Text(
-        'Profile Settings',
-        style: TextStyle(color: Colors.white),
-      ),
+      title: const Text('Profile'),
       centerTitle: false,
     );
   }
 
   Widget _tabBarView() {
     return TabBar(
-      unselectedLabelColor: Colors.grey,
-      labelColor: primaryColor,
+      unselectedLabelColor: primaryColor,
+      labelColor: Colors.grey,
       indicatorColor: primaryColor,
       indicatorWeight: 5,
       tabs: const [
@@ -147,36 +175,48 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
           controller: tabController,
           children: [
             Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _userModel.studentCode == null ||
-                        _userModel.studentCode!.isEmpty
-                    ? const SizedBox()
-                    : TextField(
-                        readOnly: true,
-                        decoration: const InputDecoration(labelText: 'User ID'),
-                        controller: userIdController,
-                      ),
-                TextField(
-                  decoration: const InputDecoration(labelText: 'Email ID'),
-                  controller: emailController,
-                  readOnly: true,
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _userModel.studentCode == null ||
+                                _userModel.studentCode!.isEmpty
+                            ? const SizedBox()
+                            : TextField(
+                                readOnly: true,
+                                decoration:
+                                    const InputDecoration(labelText: 'User ID'),
+                                controller: userIdController,
+                              ),
+                        TextField(
+                          decoration:
+                              const InputDecoration(labelText: 'Email ID'),
+                          controller: emailController,
+                          readOnly: true,
+                        ),
+                        TextField(
+                          decoration:
+                              const InputDecoration(labelText: 'Mobile Number'),
+                          controller: mobileController,
+                          readOnly: true,
+                        ),
+                        vSpace(15),
+                        const Text('Primary Center'),
+                        Text(
+                          _sessionManager.listBatchModel[0].centerName ?? '',
+                          style: const PoppinsTextStyle.semiBold().size18(),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                TextField(
-                  decoration: const InputDecoration(labelText: 'Mobile Number'),
-                  controller: mobileController,
-                  readOnly: true,
-                ),
-                vSpace(15),
-                const Text('Primary Center'),
-                Text(
-                  _sessionManager.listBatchModel[0].centerName ?? '',
-                  style: const PoppinsTextStyle().size17(),
-                ),
-                const Spacer(),
                 Center(
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      _displayChangePasswordDialog();
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: loginButtonColor,
                       // Background color
@@ -186,7 +226,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 90, vertical: 15),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4.0),
+                        borderRadius: BorderRadius.circular(8.0),
                       ),
                     ),
                     child: const Text("Change password"),
@@ -195,7 +235,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 0),
+              padding: const EdgeInsets.symmetric(vertical: 15),
               child: ListView.builder(
                 itemCount: _productListModel.length,
                 itemBuilder: (context, index) {
@@ -206,16 +246,13 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
 
                   return Card(
                     child: ListTile(
-                      contentPadding: const EdgeInsets.only(left: 10),
-                      // tileColor: subscriptionType == PREMIUM
-                      //     ? const Color(0xFFfdf5a4)
-                      //     : const Color(0xFFb8b8b7),
+                      tileColor: subscriptionType == PREMIUM
+                          ? const Color(0xFFfdf5a4)
+                          : const Color(0xFFb8b8b7),
                       title: Text(_productListModel[index].productName ?? ''),
                       trailing: RotationTransition(
-                        turns: const AlwaysStoppedAnimation(45 / 360),
+                        turns: const AlwaysStoppedAnimation(60 / 360),
                         child: Container(
-                          height: 20,
-                          width: 80,
                           color: Colors.red,
                           child: const Text(
                             'Premium +',
@@ -241,5 +278,141 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
         ),
       ),
     );
+  }
+
+  Future<void> _displayChangePasswordDialog() async {
+    final newPwdController = TextEditingController();
+    final cNewPwdController = TextEditingController();
+    final oldPwdController = TextEditingController();
+    return showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text(
+              'Change Password',
+              style: const PoppinsTextStyle.bold().copyWith(
+                color: Colors.grey,
+              ),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  obscureText: true,
+                  controller: oldPwdController,
+                  decoration: const InputDecoration(hintText: "Old password"),
+                ),
+                TextField(
+                  obscureText: true,
+                  controller: newPwdController,
+                  decoration: const InputDecoration(hintText: "Old password"),
+                ),
+                TextField(
+                  obscureText: true,
+                  controller: cNewPwdController,
+                  decoration: const InputDecoration(hintText: "Old password"),
+                ),
+              ],
+            ),
+            actions: <Widget>[
+              MaterialButton(
+                textColor: Colors.black,
+                child: const Text('Cancel'),
+                onPressed: () {
+                  setState(() {
+                    Navigator.pop(context);
+                  });
+                },
+              ),
+              MaterialButton(
+                color: loginButtonColor,
+                textColor: Colors.white,
+                child: const Text('Change'),
+                onPressed: () {
+                  final oldPwd = oldPwdController.text.trim();
+                  final newPwd = newPwdController.text.trim();
+                  final cNewPwd = cNewPwdController.text.trim();
+
+                  if (oldPwd.isEmpty || newPwd.isEmpty || cNewPwd.isEmpty) {
+                    AppMessage.errorMessage('Please Enter Mandatory Fields.');
+                    return;
+                  }
+
+                  if (oldPwd == newPwd) {
+                    AppMessage.errorMessage(
+                        'New Password and Old Password do not Same.');
+                    return;
+                  }
+
+                  if (newPwd != cNewPwd) {
+                    AppMessage.errorMessage(
+                        'Password and Confirm Password do not match.');
+                  }
+                  _bloc.changePassword(oldPwd, newPwd);
+                  setState(() {
+                    Navigator.pop(context);
+                  });
+                },
+              ),
+            ],
+          );
+        });
+  }
+
+  Future<void> _changePicDialog() async {
+    final ImagePicker picker = ImagePicker();
+
+    return showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text(
+              'Change Profile Picture',
+              style: const PoppinsTextStyle.semiBold().copyWith(
+                color: Colors.grey,
+                fontSize: 16,
+              ),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  onTap: () async {
+                    Navigator.pop(context);
+                    final XFile? image =
+                        await picker.pickImage(source: ImageSource.gallery);
+                    if (image != null) {
+                      fileProfilePic = File.fromUri(Uri.parse(image.path));
+                      setState(() {});
+                    }
+                  },
+                  title: const Text(
+                    'Choose from Gallery',
+                  ),
+                ),
+                ListTile(
+                  onTap: () async {
+                    Navigator.pop(context);
+                    final XFile? photo =
+                        await picker.pickImage(source: ImageSource.camera);
+                    if (photo != null) {
+                      fileProfilePic = File.fromUri(Uri.parse(photo.path));
+                      setState(() {});
+                    }
+                  },
+                  title: const Text('Take Picture'),
+                ),
+                ListTile(
+                  onTap: () {
+                    Navigator.pop(context);
+                    fileProfilePic = null;
+                    setState(() {});
+                  },
+                  title: const Text('Clear Profile Picture'),
+                ),
+              ],
+            ),
+          );
+        });
   }
 }

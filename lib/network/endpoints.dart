@@ -32,7 +32,7 @@ class Endpoints {
   static const String sendFreeCourseList = "product/assignFreeCourse";
   static const String courseDB = "coursecontent/getLMSCourseDB?courseCode=";
   static const String logOut = "logout";
-
+  static const String changePassword = "user/changePassword?oldPassword=";
   //freeYoutubeVideo
   static const String demoYoutubeVideo =
       "https://www.roboestore.com/HomePage/GetDemoVideosDetails";

@@ -6,13 +6,25 @@ import 'base_bloc.dart';
 class ProfileState {}
 
 class ProfileBloc extends BaseCubit<ProfileState> {
-  ProfileBloc({required super.initialValue});
+  ProfileBloc() : super(initialValue: ProfileState());
 
-  final AuthRepository _authRepository  = AuthRepository();
+  final AuthRepository _authRepository = AuthRepository();
 
   Future logout() async {
     try {
-      await _authRepository.logoutRequest().then((response) {
+      await _authRepository.logoutRequest().then((response) {});
+    } catch (e) {
+      AppMessage.errorMessage(e.toString());
+      rethrow;
+    }
+  }
+
+  Future<void> changePassword(String oldPwd, String newPwd) async {
+    try {
+      await _authRepository
+          .changePasswordRequest(oldPwd, newPwd)
+          .then((response) {
+       print(response.statusCode);
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());

@@ -30,6 +30,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   Widget build(BuildContext context) {
     return Drawer(
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           Container(
             width: 100.h,

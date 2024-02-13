@@ -12,6 +12,7 @@ import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
+import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
 import '../ui/welcome_screen.dart';
@@ -37,6 +38,7 @@ class Routes {
 
   static const String pdfReaderScreen = "/PdfReaderScreen";
   static const String subjectDetailScreen = "/SubjectDetailScreen";
+  static const String qrScannerScreen = '/qrScannerScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -56,6 +58,7 @@ class Routes {
     bookOverViewScreen: (BuildContext context) => const BookOverViewScreen(),
     lmsCategoryScreen: (BuildContext context) => const LMSCategoryScreen(),
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
-    subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen()
+    subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen(),
+    qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
   };
 }

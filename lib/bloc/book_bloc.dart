@@ -11,7 +11,6 @@ import 'package:robomate/models/book_list_model.dart';
 
 import '../helpers/db_helper.dart';
 import '../models/book_toc_model.dart';
-import '../models/toc_item_DB_model.dart';
 import '../repository/home_repo.dart';
 import '../utils/session_manager.dart';
 import 'base_bloc.dart';

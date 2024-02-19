@@ -9,7 +9,6 @@ import '../../bloc/book_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../models/book_list_model.dart';
 import '../../models/book_toc_model.dart';
-import '../../models/toc_item_DB_model.dart';
 import '../../routes/routes.dart';
 import '../widgets/custome_silver_delegate.dart';
 

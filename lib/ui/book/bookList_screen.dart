@@ -9,7 +9,6 @@ import '../../helpers/app_message.dart';
 import '../../models/book_list_model.dart';
 import '../../models/book_toc_model.dart';
 import '../../models/product_model.dart';
-import '../../models/toc_item_DB_model.dart';
 import '../../routes/routes.dart';
 
 class BookListScreen extends BasePage {

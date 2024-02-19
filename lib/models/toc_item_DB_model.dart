@@ -1,5 +1,5 @@
 class TocItemDBModel {
-  late final int? id;
+/*  late final int? id;
   late final int? bookId;
   late final String? pdf;
   late final String? tocId;
@@ -46,5 +46,5 @@ class TocItemDBModel {
     _data['end_page_display'] = endPageDisplayName;
     _data['complete_status'] = completeStatus;
     return _data;
-  }
+  }*/
 }

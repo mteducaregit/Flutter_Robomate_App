@@ -1,3 +1,4 @@
+import 'package:robomate/helpers/app_common.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../helpers/course_db_helper.dart';
@@ -34,6 +35,36 @@ class CourseDBManager {
       print(e);
     }
     return null;
+  }
+
+  Future<List<Map<String, dynamic>>?> rawQueryAllRows(String query) async {
+    try {
+      Database db = await database;
+      return await db.rawQuery(query);
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>?> rawQueryRows(
+      String query1, String query2) async {
+    try {
+      Database db = await database;
+      return await db.rawQuery(query1);
+    } catch (e) {
+      AppLogger.log("error in rawQueryRows :$e");
+      execute(query2);
+    }
+  }
+
+  Future<void> execute(String query) async {
+    try {
+      Database db = await database;
+      await db.execute(query);
+    } catch (e) {
+      AppLogger.log("error in execute : $e");
+    }
   }
 
   Future<List<Map<String, dynamic>>?> queryRows(

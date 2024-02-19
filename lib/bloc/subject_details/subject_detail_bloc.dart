@@ -1,11 +1,16 @@
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/models/chapter_module_model.dart';
+import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:collection/collection.dart';
+import '../../helpers/app_common.dart';
 import '../../helpers/app_logger.dart';
 import '../../helpers/course_db_helper.dart';
+import '../../models/chapter_model.dart';
 import '../../models/subject_list_model.dart';
+import '../../models/topic_model.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -17,22 +22,21 @@ enum SubjectDetailsStatus {
 // State
 class SubjectDetailsState {
   SubjectDetailsStatus status;
-  final List<SubjectListModel>? subjectList;
-  final SubjectListModel? selectedSubject;
-  SubjectDetailsState(
-      {this.status = SubjectDetailsStatus.invalid,
-      this.subjectList = const [],
-      this.selectedSubject});
+  List<ChapterModel>? chapterList = [];
+
+  SubjectDetailsState({
+    this.status = SubjectDetailsStatus.invalid,
+    this.chapterList = const [],
+  });
 
   SubjectDetailsState copyWith({
     SubjectDetailsStatus? status,
-    List<SubjectListModel>? subjectList,
-    SubjectListModel? selectedSubject,
+    List<ChapterModel>? chapterList,
   }) {
     return SubjectDetailsState(
-        status: status ?? this.status,
-        subjectList: subjectList ?? this.subjectList,
-        selectedSubject: selectedSubject ?? this.selectedSubject);
+      status: status ?? this.status,
+      chapterList: chapterList ?? this.chapterList,
+    );
   }
 
   @override
@@ -52,7 +56,6 @@ class SubjectDetailsBloc extends BaseCubit<SubjectDetailsState> {
       }
       String directory =
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
-      AppLogger.log("getProductDatabasePath directory:$directory");
       return directory;
     } catch (e) {
       AppLogger.log(e.toString());
@@ -60,13 +63,28 @@ class SubjectDetailsBloc extends BaseCubit<SubjectDetailsState> {
     }
   }
 
-  Future<void> getTopicList(
-      {required String chapterCode,
-      required String subjectCode,
-      required String userCode}) async {
-    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
-    CourseDBHelper.dbName =
-        '${SessionManager.instance.selectedProduct.productCode}.db';
-    await CourseDBHelper.getTopicList(chapterCode, subjectCode, userCode);
+  Future<bool> getChapterList() async {
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+          '${SessionManager.instance.selectedProduct.productCode}.db';
+      List<ChapterModel> chapterList = [];
+      await CourseDBHelper.getChapterList(
+              subjectCode: SessionManager.instance.selectedSubject?.subjectCode
+                      .toString() ??
+                  "",
+              userCode: SessionManager.instance.userModel.userCode ?? "")
+          .then((value) {
+        chapterList = value;
+      });
+
+      commit(state.copyWith(
+          status: SubjectDetailsStatus.valid, chapterList: chapterList));
+
+      return true;
+    } catch (e) {
+      AppLogger.log("$e");
+      return false;
+    }
   }
 }

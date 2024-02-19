@@ -59,23 +59,51 @@ class _HomeScreenState extends BaseState<HomeScreen> {
             appBar: appBar(context, state),
             drawer: const AppDrawer(),
             body: isDataLoaded ? homeContainer(state) : Container(),
-            floatingActionButton: FloatingActionButton(
-              onPressed: () async {
-                _makeCall();
-              },
-              backgroundColor: Colors.green,
-              elevation: 10.0,
-              // Set the elevation
-              mini: false,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30.0),
-              ),
-              child: Image.asset(
-                "assets/icons/ic_tollfree.png",
-                height: 30,
-                width: 30,
-                fit: BoxFit.contain,
-              ),
+            floatingActionButton: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                FloatingActionButton(
+                  onPressed: () async {
+                    _makeCall();
+                  },
+                  backgroundColor: Colors.green,
+                  elevation: 10.0,
+                  // Set the elevation
+                  mini: false,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30.0),
+                  ),
+                  // child: const Icon(
+                  //   Icons.phone,
+                  //   color: Colors.white,
+                  // ),
+                  child: Image.asset(
+                    "assets/icons/ic_tollfree.png",
+                    height: 30,
+                    width: 30,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
+                FloatingActionButton(
+                  onPressed: () async {
+                    Navigator.of(context).pushNamed(Routes.qrScannerScreen);
+                  },
+                  backgroundColor: Colors.green,
+                  elevation: 10.0,
+                  // Set the elevation
+                  mini: false,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30.0),
+                  ),
+                  child: const Icon(
+                    Icons.qr_code_scanner,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
             ),
           );
         });

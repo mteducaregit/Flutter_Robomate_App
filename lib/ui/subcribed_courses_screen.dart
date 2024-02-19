@@ -348,6 +348,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
             _bloc.getCoursePath().then((value) {
               if (value) {
                 hideLoader(context);
+                _bloc.insertColumnInCourseDB();
                 gotoHomeScreen();
               }
             });

@@ -27,7 +27,7 @@ class BookState {
   Subject? subjectName;
   List<BookCategoryModel>? bookCategorySubject;
   List<Books>? bookItems;
-  List<TocItemDBModel>? bookTocItem;
+  List<Tocitem>? bookTocItem;
   int? selectedSubject = 0;
   bool enableSearch = false;
   bool isDownloading = false;
@@ -50,7 +50,7 @@ class BookState {
     Subject? subjectName,
     List<BookCategoryModel>? bookCategorySubject,
     List<Books>? bookItems,
-    List<TocItemDBModel>? bookTocItem,
+    List<Tocitem>? bookTocItem,
     int? selectedSubject,
     bool? enableSearch,
     bool? isDownloading,
@@ -150,20 +150,20 @@ class BookBloc extends BaseCubit<BookState> {
   }
 
   Future<bool> saveBookToc(String bookWebId, int id) async {
-    List<TocItemDBModel>? tocItem = [];
+    List<Tocitem>? tocItem = [];
     try {
       return await _homeRepository.getBookToc(bookWebId).then((value) async {
         BookTocModel bookToc = BookTocModel.fromJson(value.data);
         for (var tocItems in bookToc.tocitem) {
-          tocItem.add(TocItemDBModel(
+          tocItem.add(Tocitem(
               bookId: id,
               pdf: tocItems.pdf,
               tocId: tocItems.tocId,
               title: tocItems.title,
-              startPageNo: tocItems.startPage.pageno,
-              startPageDisplayName: tocItems.startPage.display,
-              endPageNo: tocItems.endPage.pageno,
-              endPageDisplayName: tocItems.endPage.display,
+              startPageNo: tocItems.startPage?.pageno,
+              startPageDisplayName: tocItems.startPage?.display,
+              endPageNo: tocItems.endPage?.pageno,
+              endPageDisplayName: tocItems.endPage?.display,
               completeStatus: 0));
         }
         await DBHelper.saveBookTocList(tocItem, id);
@@ -178,7 +178,7 @@ class BookBloc extends BaseCubit<BookState> {
     }
   }
 
-  Future<List<TocItemDBModel>> getBookToc(int bookId) async {
+  Future<List<Tocitem>> getBookToc(int bookId) async {
     try {
       return await DBHelper.getBookTocList(bookId);
     } catch (e) {
@@ -187,7 +187,7 @@ class BookBloc extends BaseCubit<BookState> {
     }
   }
 
-  Future searchBookItems(
+  Future<void> searchBookItems(
       String? courseId, int? categoryId, String searchValue) async {
     List<Books>? bookItems =
         await DBHelper.searchBookItems(courseId, categoryId, searchValue);

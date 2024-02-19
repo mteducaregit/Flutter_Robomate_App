@@ -1,0 +1,149 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/models/chapter_model.dart';
+import 'package:robomate/models/chapter_module_model.dart';
+import 'package:robomate/utils/session_manager.dart';
+
+import '../../bloc/subject_details/test_bloc.dart';
+import '../../helpers/app_message.dart';
+
+class TestListItemContainer extends BasePage {
+  final ChapterModel? chapter;
+
+  const TestListItemContainer({Key? key, required this.chapter})
+      : super(key: key);
+
+  @override
+  State<TestListItemContainer> createState() => _TestListItemContainer();
+}
+
+class _TestListItemContainer extends BaseState<TestListItemContainer> {
+  Color? subjectColor = HexColor.fromHex("#478fcc");
+  TestBloc bloc = TestBloc();
+  int selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<TestBloc, TestState>(
+        bloc: bloc,
+        builder: (context, state) {
+          return SizedBox(
+            height: 9.h,
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: CircleAvatar(
+                        radius: 10,
+                        backgroundColor: Colors.white,
+                        backgroundImage:
+                            const AssetImage("assets/images/circular.png"),
+                        child: Padding(
+                            padding: const EdgeInsets.all(1), // Border radius
+                            child: Text(
+                              "C",
+                              style: const PoppinsTextStyle.medium(
+                                      color: Colors.black54)
+                                  .size16(),
+                            )),
+                      ),
+                    ),
+                    Expanded(
+                        flex: 9,
+                        child: Text(
+                          "${widget.chapter?.chapterDisplayName}",
+                          style: const PoppinsTextStyle.semiBold(
+                                  color: Colors.black54)
+                              .size16(),
+                        )),
+                  ],
+                ),
+                SizedBox(
+                  width: 80.w,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: LinearProgressIndicator(
+                          value: 0,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                              HexColor.fromHex(SessionManager
+                                      .instance.selectedSubject?.subjectColor ??
+                                  "")),
+                          color: HexColor.fromHex(SessionManager
+                                      .instance.selectedSubject?.subjectColor ??
+                                  "")
+                              .withOpacity(0.5),
+                          backgroundColor: HexColor.fromHex(SessionManager
+                                      .instance.selectedSubject?.subjectColor ??
+                                  "")
+                              .withOpacity(0.5),
+                          semanticsLabel: 'Linear progress indicator',
+                        ),
+                      ),
+                      hSpace(2.w),
+                      Text(
+                        "0.0%",
+                        style: const PoppinsTextStyle.medium(color: Colors.grey)
+                            .size14(),
+                      )
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        });
+  }
+
+  Widget buildChapterModuleItem(ChapterModuleModel item) {
+    return InkWell(
+      onTap: () => chapterModuleItemHandler,
+      child: Container(
+        padding: const EdgeInsets.only(top: 10, right: 10, left: 20),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Text(
+              "j",
+              style: TextStyle(
+                  fontFamily: "Robo",
+                  fontSize: 30,
+                  color: HexColor.fromHex("#2f667c")),
+            ),
+            hSpace(2.w),
+            Expanded(
+              child: Text(
+                item.moduleDisplayName ?? "",
+                style:
+                    PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
+                        .size14(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  chapterModuleItemHandler() {}
+  getModelList(String chapterCode) {
+    showLoader(context);
+    bloc
+        .getModelList(
+            chapterCode: chapterCode,
+            topicCode: "",
+            subTopicCode: "",
+            type: "chapter",
+            userCode: SessionManager.instance.userModel.userCode ?? "")
+        .then((value) {
+      hideLoader(context);
+    }, onError: (error) {
+      hideLoader(context);
+      AppMessage.errorMessage(error);
+    });
+  }
+}

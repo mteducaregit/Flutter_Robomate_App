@@ -1,6 +1,1 @@
-enum SwitchTest
-{
-  DYNAMICTEST,
-  TESTOMANIA,
-  NORMAL
-}
+enum SwitchTest { DYNAMICTEST, TESTOMANIA, NORMAL }

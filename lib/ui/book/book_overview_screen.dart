@@ -8,6 +8,7 @@ import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 import '../../bloc/book_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../models/book_list_model.dart';
+import '../../models/book_toc_model.dart';
 import '../../models/toc_item_DB_model.dart';
 import '../../routes/routes.dart';
 import '../widgets/custome_silver_delegate.dart';
@@ -22,7 +23,7 @@ class BookOverViewScreen extends BasePage {
 class _BookOverViewState extends BaseState<BookOverViewScreen> {
   late BookBloc _bloc;
   Books? bookItem;
-  late List<TocItemDBModel> bookTocList;
+  late List<Tocitem> bookTocList;
   late ScrollController _scrollController;
   late ValueNotifier<double> valueNotifier;
 
@@ -290,7 +291,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     );
   }
 
-  Widget buildTocItem(TocItemDBModel tocItem, int index) {
+  Widget buildTocItem(Tocitem tocItem, int index) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
       child: Row(children: [

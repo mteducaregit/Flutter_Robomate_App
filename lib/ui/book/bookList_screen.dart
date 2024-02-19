@@ -7,6 +7,7 @@ import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../models/book_list_model.dart';
+import '../../models/book_toc_model.dart';
 import '../../models/product_model.dart';
 import '../../models/toc_item_DB_model.dart';
 import '../../routes/routes.dart';
@@ -483,7 +484,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
 
-  void goToBookOverViewPage(List<TocItemDBModel> bookTocList, Books bookItem) {
+  void goToBookOverViewPage(List<Tocitem> bookTocList, Books bookItem) {
     Navigator.of(context).pushNamed(Routes.bookOverViewScreen,
         arguments: {'bookTocList': bookTocList, 'bookItem': bookItem});
   }

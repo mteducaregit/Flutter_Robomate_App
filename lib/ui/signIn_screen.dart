@@ -265,6 +265,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               if (!value) {
                 await _homeBloc.getCoursePath().then((value) {
                   if (value) {
+                    _homeBloc.insertColumnInCourseDB();
                     Navigator.of(context).pushNamedAndRemoveUntil(
                         Routes.homeScreen, (r) => false);
                   }

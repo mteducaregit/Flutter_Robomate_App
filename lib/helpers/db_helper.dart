@@ -7,6 +7,7 @@ import 'package:robomate/utils/session_manager.dart';
 
 import '../models/book_category_model.dart';
 import '../models/book_list_model.dart';
+import '../models/book_toc_model.dart';
 import '../models/toc_item_DB_model.dart';
 import '../storage/db_manager.dart';
 
@@ -127,13 +128,13 @@ class DBHelper {
   }
 
   static Future<void> saveBookTocList(
-      List<TocItemDBModel>? bookToc, int bookId) async {
+      List<Tocitem>? bookToc, int bookId) async {
     try {
       if (bookToc == null || bookToc.isEmpty) {
         return;
       }
       DbManager db = await DbManager.getInstance();
-      List<TocItemDBModel>? existingBookToc = await getBookTocList(bookId);
+      List<Tocitem>? existingBookToc = await getBookTocList(bookId);
 
       for (var newBookToc in bookToc) {
         if (!existingBookToc
@@ -195,23 +196,22 @@ class DBHelper {
     return [];
   }
 
-  static Future<List<TocItemDBModel>> getBookTocList(int? bookId) async {
+  static Future<List<Tocitem>> getBookTocList(int? bookId) async {
     DbManager db = await DbManager.getInstance();
     final bookTocList = await db.queryRows(DbManager.scheduleDatabaseName,
         DbManager.bookTocTable, 'book_id = ?', [bookId]);
     if (bookTocList != null) {
-      return List<TocItemDBModel>.from(
-          bookTocList.map((x) => TocItemDBModel.fromJson(x)));
+      return List<Tocitem>.from(bookTocList.map((x) => Tocitem.fromJson(x)));
     }
     return [];
   }
 
-  static Future<TocItemDBModel?> getBookToc(int? bookId, String? tocId) async {
+  static Future<Tocitem?> getBookToc(int? bookId, String? tocId) async {
     DbManager db = await DbManager.getInstance();
     final bookTocList = await db.queryRows(DbManager.scheduleDatabaseName,
         DbManager.bookTocTable, 'book_id = ? AND toc_id = ?', [bookId, tocId]);
     if (bookTocList != null) {
-      return TocItemDBModel.fromJson(bookTocList.first);
+      return Tocitem.fromJson(bookTocList.first);
     }
   }
 

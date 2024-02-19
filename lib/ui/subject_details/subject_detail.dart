@@ -1,11 +1,7 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:path/path.dart';
-import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/ui/subject_details/community_screen.dart';
 import 'package:robomate/ui/subject_details/revision_screen.dart';
 import 'package:robomate/ui/subject_details/save_lecture_screen.dart';
-import 'package:robomate/ui/subject_details/tab_item.dart';
+import 'package:robomate/ui/widgets/tab_item.dart';
 import 'package:collection/collection.dart';
 import 'package:robomate/ui/subject_details/test_screen.dart';
 import 'package:sprintf/sprintf.dart';
@@ -33,12 +29,12 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   final _selectedBgColor = HexColor.fromHex("#F9A21A");
   final _unselectedBgColor = Colors.white;
 
-  static List<Widget> _widgetOptions = <Widget>[
-    CourseScreen(),
-    TestScreen(),
-    RevisionListScreen(),
-    SavedLectureScreen(),
-    CommunityScreen()
+  static final List<Widget> _widgetOptions = <Widget>[
+    const CourseScreen(),
+    const TestScreen(),
+    const RevisionListScreen(),
+    const SavedLectureScreen(),
+    const CommunityScreen()
   ];
 
   void _onItemTapped(int index) {
@@ -95,15 +91,15 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
       );
   @override
   void initState() {
-    /*bloc.getSubjectList(
-        SessionManager.instance.selectedProduct.productCode ?? "");*/
+    bloc.getChapterList();
+
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: buildAppBar(context),
+        //  appBar: buildAppBar(context),
         body: _widgetOptions.elementAt(_selectedIndex),
         bottomNavigationBar: buildBottomNavigationBar(),
         floatingActionButton: buildBuyNow(context));
@@ -116,7 +112,7 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
       backgroundColor: darkPinkColor,
       title: Text(
         "Course",
-        style: PoppinsTextStyle.medium(color: Colors.white).size16(),
+        style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
       ),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
@@ -129,7 +125,7 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
             onTap: () {},
-            child: Text("ũ",
+            child: const Text("ũ",
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),
@@ -138,7 +134,7 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
             onTap: () {},
-            child: Text("S",
+            child: const Text("S",
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),

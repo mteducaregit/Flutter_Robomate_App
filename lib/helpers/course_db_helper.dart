@@ -1,6 +1,8 @@
 import 'package:path/path.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/book_list_model.dart';
+import 'package:robomate/models/chapter_module_model.dart';
+import '../models/chapter_model.dart';
 import '../models/subject_list_model.dart';
 import '../models/topic_model.dart';
 import '../storage/course_db_manager.dart';
@@ -29,6 +31,77 @@ class CourseDBHelper {
     return [];
   }
 
+  static Future<List<ChapterModel>> getChapterList(
+      {required String subjectCode, required String userCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    String query = '''
+  SELECT DISTINCT c.ChapterCode, c.ChapterDisplayName, ca.Status
+  FROM ContentStructure cs
+  INNER JOIN Chapter c ON cs.ChapterCode = c.ChapterCode
+  LEFT JOIN ChapterActivation ca ON ca.ChapterCode = c.ChapterCode AND ca.UserCode = '$userCode'
+  WHERE (cs.ChapterCode IS NOT NULL OR cs.ChapterCode != '')
+    AND cs.SubjectCode='$subjectCode'
+    AND c.IsDeleted ='0'
+  ORDER BY c.ChapterSequenceNo
+''';
+    AppLogger.log("query:$query");
+    final chapterList = await db.rawQueryAllRows(query);
+    AppLogger.log("chapterList:$chapterList");
+    if (chapterList != null) {
+      return List<ChapterModel>.from(
+          chapterList.map((x) => ChapterModel.fromJson(x)));
+    }
+    return [];
+  }
+
+  static Future<List<ChapterModuleModel>> getChapterModuleList(
+      String chapterCode,
+      String topicCode,
+      String subTopicCode,
+      String type,
+      String userCode) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      String query = '';
+      query = switch (type) {
+        "subtopic" =>
+          "select distinct CS.ChapterCode,cs.LessonPlanCode,CS.TopicCode,CS.SubTopicCode,CS.ModuleCode,CS.ProductContentAVChanged,CS.ProductContentDownloadState,CS.ProductContentVidPlayResumeWindow,CS.ProductContentVidPlayResumePos, M.ModuleDisplayName , CS.ContentTypeCode, sa.ContentAccessCount from ContentStructure CS inner join Module M  on CS.ModuleCode = M.ModuleCode and (CS.ModuleCode!=null or CS.ModuleCode != '') and CS.ChapterCode = '$chapterCode'  and TopicCode= '$topicCode' and CS.SubTopicCode = '$subTopicCode' and cs.IsDeleted =0 and CS.ContentTypeCode in ('01','09','10','11','12')  left join  StudentContentActivitySummaryDetails sa on sa.ProductContentCode = CS.ProductContentCode  and  sa.StudentUserCode = '$userCode'  group by CS.ChapterCode,CS.TopicCode,CS.SubTopicCode,CS.ModuleCode order by M.ModuleSequenceNo",
+        "topic" =>
+          "select distinct CS.ChapterCode,cs.LessonPlanCode,CS.TopicCode,CS.SubTopicCode,CS.ModuleCode,CS.ProductContentAVChanged,CS.ProductContentDownloadState,CS.ProductContentVidPlayResumeWindow,CS.ProductContentVidPlayResumePos, M.ModuleDisplayName , CS.ContentTypeCode, sa.ContentAccessCount from ContentStructure CS inner join Module M on CS.ModuleCode = M.ModuleCode and (CS.ModuleCode!=null or CS.ModuleCode!='')  and (CS.SubTopicCode=null or CS.SubTopicCode='') and CS.ChapterCode = '$chapterCode' and TopicCode= '$topicCode' and cs.IsDeleted ='0' and CS.ContentTypeCode in ('01','09','10','11','12')  left join  StudentContentActivitySummaryDetails sa on sa.ProductContentCode = CS.ProductContentCode  and  sa.StudentUserCode = '$userCode'  group by CS.ChapterCode,CS.TopicCode,CS.ModuleCode order by M.ModuleSequenceNo",
+        "chapter" =>
+          "select distinct CS.ChapterCode,cs.LessonPlanCode,CS.TopicCode,CS.SubTopicCode,CS.ModuleCode,CS.ProductContentAVChanged,CS.ProductContentDownloadState ,CS.ProductContentVidPlayResumeWindow,CS.ProductContentVidPlayResumePos, M.ModuleDisplayName , CS.ContentTypeCode, sa.ContentAccessCount from ContentStructure CS inner join Module M on CS.ModuleCode = M.ModuleCode and (CS.TopicCode=null or CS.TopicCode='') and (CS.ModuleCode!=null or CS.ModuleCode!='') and CS.ChapterCode = '$chapterCode' and cs.IsDeleted ='0' and CS.ContentTypeCode in ('01','09','10','11','12') left join  StudentContentActivitySummaryDetails sa on sa.ProductContentCode = CS.ProductContentCode and sa.StudentUserCode = '$userCode' group by CS.ChapterCode,CS.ModuleCode order by M.ModuleSequenceNo",
+        _ =>
+          "select distinct CS.ChapterCode,cs.LessonPlanCode,CS.TopicCode,CS.SubTopicCode,CS.ModuleCode,CS.ProductContentAVChanged,CS.ProductContentDownloadState ,CS.ProductContentVidPlayResumeWindow,CS.ProductContentVidPlayResumePos, M.ModuleDisplayName, CS.ContentTypeCode, sa.ContentAccessCount from ContentStructure CS inner join Module M on CS.ModuleCode = M.ModuleCode and (CS.ModuleCode!=null or CS.ModuleCode!='') and cs.IsDeleted ='0' and M.ModuleDisplayName like '%$chapterCode%'  and CS.SubjectCode ='$topicCode' and CS.ContentTypeCode in ('01','09','10','11','12')  left join  StudentContentActivitySummaryDetails sa on sa.ProductContentCode = CS.ProductContentCode  and  sa.StudentUserCode = '$userCode'  left join ChapterActivation ca on ca.ChapterCode = CS.ChapterCode where ca.ChapterCode is null or ca.Status = 0  group by CS.ChapterCode,CS.ModuleCode order by M.ModuleSequenceNo"
+      };
+      AppLogger.log("ChapterModule query:$query");
+
+      final chapterModuleList = await db.rawQueryAllRows(query);
+      AppLogger.log("ChapterModuleList:$chapterModuleList");
+      if (chapterModuleList != null) {
+        return List<ChapterModuleModel>.from(
+            chapterModuleList.map((x) => ChapterModuleModel.fromJson(x)));
+      }
+    } catch (e) {
+      AppLogger.log(" error in getModuleList query --> $e");
+    }
+    return [];
+  }
+
+  static Future<void> insertColumnIfNotAvailableInTable(
+      String tableName, String columnName, String columnType) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query = "";
+    try {
+      query = "SELECT $columnName FROM $tableName";
+      db.rawQueryRows(
+          query, "ALTER TABLE $tableName ADD COLUMN $columnName $columnType");
+    } catch (e) {
+      AppLogger.log("error in insertColumnIfNotAvailableInTable :$e");
+      // db.execute("ALTER TABLE $tableName ADD COLUMN $columnName $columnType");
+    }
+  }
+
   static Future<List<TopicModel>> getTopicList(
       String chapterCode, String subjectCode, String userCode) async {
     CourseDBManager db = await CourseDBManager.getInstance();
@@ -42,8 +115,9 @@ class CourseDBHelper {
     AND c.IsDeleted ='0'
   ORDER BY c.TopicSequenceNo;
 ''';
+    AppLogger.log("query:$query");
 
-    final topicList = await db.queryAllRows(query);
+    final topicList = await db.rawQueryAllRows(query);
     AppLogger.log("topicList:$topicList");
     if (topicList != null) {
       return List<TopicModel>.from(

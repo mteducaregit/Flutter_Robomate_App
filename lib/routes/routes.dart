@@ -15,6 +15,7 @@ import '../ui/home_screen.dart';
 import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
+import '../ui/subject_details/video_play_screen.dart';
 import '../ui/welcome_screen.dart';
 
 class Routes {
@@ -39,6 +40,7 @@ class Routes {
   static const String pdfReaderScreen = "/PdfReaderScreen";
   static const String subjectDetailScreen = "/SubjectDetailScreen";
   static const String qrScannerScreen = '/qrScannerScreen';
+  static const String videoPlayScreen ='/videoPlayScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -60,5 +62,6 @@ class Routes {
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
     subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen(),
     qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
+    videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
   };
 }

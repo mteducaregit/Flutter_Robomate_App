@@ -28,6 +28,8 @@ class AppSharedPref {
   final String _isUATProduct = "isUATProduct";
   final String _subscribeButtonText = "subscribeButtonText";
   final String _selectedSubjectName = "selectedSubjectName";
+  final String _keyUnlockContentUserProduct = "%1\$s_%2\$s_unlock_content";
+
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -319,6 +321,18 @@ class AppSharedPref {
 
   String? get subscribeButtonText {
     var data = _getFromDisk(_subscribeButtonText);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set keyUnlockContentUserProduct(bool? data) {
+    _saveToDisk(_keyUnlockContentUserProduct, data);
+  }
+
+  bool? get keyUnlockContentUserProduct {
+    var data = _getFromDisk(_keyUnlockContentUserProduct);
     if (data != null) {
       return data;
     }

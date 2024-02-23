@@ -6,7 +6,7 @@ class CourseDBTableColumn {
   static const tableContentStructure = "ContentStructure";
   static const tableEOLSubjAnswerSheetDetails = "EOLSubjAnswersheetDetails";
   static const tableEOCSubjAnswerSheetDetails = "EOCSubAnswersheetDetails";
-
+  static const tableHTMLContent = "HtmlContents";
   //column
   static const columnQuestionInstruction = "Instructions";
   static const columnQuestionMatchA = "MatchA";
@@ -21,4 +21,5 @@ class CourseDBTableColumn {
       "ProductContentVidPlayResumePos";
   static const columnContentVideoPlayResumeWindow =
       "ProductContentVidPlayResumeWindow";
+  static const columnHTMLContentProductCode = "ProductContentCode";
 }

@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:robomate/models/app_config_model.dart';
+import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/subject_list_model.dart';
@@ -21,7 +22,7 @@ class SessionManager {
 
   List<SubjectListModel> listSubject = [];
   SubjectListModel? selectedSubject;
-
+  ChapterModuleModel? selectedChapterModule;
   Future init() async {
     try {
       _prefs = AppSharedPref.instance;

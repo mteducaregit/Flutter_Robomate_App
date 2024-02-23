@@ -2,10 +2,12 @@ import 'package:path/path.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
+import 'package:robomate/models/product_content_details_model.dart';
 import '../models/chapter_model.dart';
 import '../models/subject_list_model.dart';
 import '../models/topic_model.dart';
 import '../storage/course_db_manager.dart';
+import '../utils/course_db_table_column.dart';
 
 class CourseDBHelper {
   static String dbPath = '';
@@ -124,5 +126,49 @@ class CourseDBHelper {
           topicList.map((x) => TopicModel.fromJson(x)));
     }
     return [];
+  }
+
+  static Future<List<ProductContentDetailModel>> getContentList(
+      String modelCode, String contentTypeCode, String userCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query =
+        " SELECT distinct c.*, s.ContentAccessCount,s.Rating,s.VNotesData, t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount, te.IsTextSolution, te.IsAVSolution ,te.TestUpdateStatus, m.ModuleDisplayName  FROM ContentStructure c  inner join Module m on c.ModuleCode = m.ModuleCode  left outer join ( select ProductContentCode, sum(ContentAccessCount) 'ContentAccessCount', Rating, VNotesData from StudentContentActivitySummaryDetails where StudentuserCode = '$userCode' group by ProductContentCode) s on c.ProductContentCode = s.ProductContentCode left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount'  from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode   WHERE c.ModuleCode='$modelCode' and c.ContentTypeCode='$contentTypeCode' and c.IsDeleted ='0'";
+    AppLogger.log("query:$query");
+
+    final contentList = await db.rawQueryAllRows(query);
+    AppLogger.log("contentList:$contentList");
+    if (contentList != null) {
+      return List<ProductContentDetailModel>.from(
+          contentList.map((x) => ProductContentDetailModel.fromMap(x)));
+    }
+    return [];
+  }
+
+  static Future<List<String>> getContentTypeCode(
+    String modelCode,
+  ) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query =
+        "SELECT DISTINCT ContentTypeCode FROM ${CourseDBTableColumn.tableContentStructure} WHERE ModuleCode = '$modelCode' ";
+    AppLogger.log("query:$query");
+
+    final contentTypeCode = await db.rawQueryAllRows(query);
+    AppLogger.log("contentTypeCode:$contentTypeCode");
+    if (contentTypeCode != null) {
+      return List<String>.from(contentTypeCode
+          .map((x) => ProductContentDetailModel.fromJson(x).contentTypeCode));
+    }
+    return [];
+  }
+
+  static Future<String> getHtmlData(String productContentCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query =
+        "SELECT * FROM ${CourseDBTableColumn.tableHTMLContent} WHERE ${CourseDBTableColumn.columnHTMLContentProductCode} = '$productContentCode' ;";
+    AppLogger.log("query:$query");
+
+    final content = await db.rawQueryAllRows(query);
+    AppLogger.log("getHtmlData:$content");
+    return content.toString();
   }
 }

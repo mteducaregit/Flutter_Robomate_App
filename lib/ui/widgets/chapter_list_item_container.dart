@@ -6,6 +6,7 @@ import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import '../../helpers/app_message.dart';
+import '../../routes/routes.dart';
 
 class ChapterListItemContainer extends BasePage {
   final ChapterModel? chapter;
@@ -107,7 +108,7 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
 
   Widget buildChapterModuleItem(ChapterModuleModel item) {
     return InkWell(
-      onTap: () => testModuleItemHandler,
+      onTap: () => courseModuleItemHandler(item),
       child: Container(
         padding: const EdgeInsets.only(top: 10, right: 10, left: 20),
         child: Row(
@@ -137,7 +138,13 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     );
   }
 
-  testModuleItemHandler() {}
+  courseModuleItemHandler(ChapterModuleModel chapterModule) {
+    SessionManager.instance.selectedChapterModule = chapterModule;
+    Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
+      'chapterModuleDisplayName': widget.chapter?.chapterDisplayName
+    });
+  }
+
   getModelList(String chapterCode) {
     showLoader(context);
     bloc

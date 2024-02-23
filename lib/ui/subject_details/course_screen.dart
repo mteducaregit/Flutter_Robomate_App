@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/subject_list_model.dart';
+import 'package:robomate/routes/routes.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_common.dart';
@@ -266,6 +267,7 @@ class _CourseScreenState extends BaseState<CourseScreen>
   }
 
   chapterModuleItemHandler() {}
+
   Future<void> handleSearchDisable() async {
     await bloc.disableSearchItems();
     await getChapterList();

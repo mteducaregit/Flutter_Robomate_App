@@ -1,15 +1,6 @@
-import 'dart:async';
-
-import 'package:flutter/material.dart';
 import 'package:overlay_support/overlay_support.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../bloc/home_bloc.dart';
-import '../theme/themes.dart';
 
 class AppMessage {
   static errorMessage(String message) {

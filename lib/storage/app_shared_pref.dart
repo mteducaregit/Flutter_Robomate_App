@@ -1,6 +1,8 @@
 import 'package:robomate/models/app_config_model.dart';
 import 'package:robomate/models/user_model.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sprintf/sprintf.dart';
 import 'dart:convert';
 
 import '../models/product_model.dart';
@@ -19,8 +21,8 @@ class AppSharedPref {
   static SharedPreferences? _preferences;
 
   final String _freeCourseListData = "freeCourseListData";
-  final String _userTestCount = "userTestCount";
-  final String _userVideoViewCount = "userTestCount";
+  final String _userTestCount = "%1\$s_%2\$s_key_user_test_count";
+  final String _userVideoViewCount = "%1\$s_%2\$s_key_user_video_view_count";
   final String _productStartDate = "productStartDate";
   final String _productEndDate = "productEndDate";
   final String _courseValidityFilter = "courseValidityFilter";
@@ -29,6 +31,8 @@ class AppSharedPref {
   final String _subscribeButtonText = "subscribeButtonText";
   final String _selectedSubjectName = "selectedSubjectName";
   final String _keyUnlockContentUserProduct = "%1\$s_%2\$s_unlock_content";
+  final String _keyConfigSubjectivePaperUploadShow =
+      "%1\$s_%2\$s_pref_config_subjective_paper_upload_show";
 
   AppSharedPref._privateConstructor();
 
@@ -232,11 +236,16 @@ class AppSharedPref {
   }
 
   set userTestCount(int? data) {
-    _saveToDisk(_userTestCount, data);
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_userTestCount, [courseCode, productCode]), data);
   }
 
   int? get userTestCount {
-    var data = _getFromDisk(_userTestCount);
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+
+    var data = _getFromDisk(sprintf(_userTestCount, [courseCode, productCode]));
     if (data != null) {
       return data;
     }
@@ -244,11 +253,16 @@ class AppSharedPref {
   }
 
   set userVideoViewCount(int? data) {
-    _saveToDisk(_userVideoViewCount, data);
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_userVideoViewCount, [courseCode, productCode]), data);
   }
 
   int? get userVideoViewCount {
-    var data = _getFromDisk(_userVideoViewCount);
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data =
+        _getFromDisk(sprintf(_userVideoViewCount, [courseCode, productCode]));
     if (data != null) {
       return data;
     }
@@ -335,6 +349,26 @@ class AppSharedPref {
     var data = _getFromDisk(_keyUnlockContentUserProduct);
     if (data != null) {
       return data;
+    }
+    return null;
+  }
+
+  set keyConfigSubjectivePaperUploadShow(String? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_keyConfigSubjectivePaperUploadShow, [courseCode, productCode]),
+        data);
+  }
+
+  String? get keyConfigSubjectivePaperUploadShow {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var datas = _getFromDisk(
+      sprintf(_keyConfigSubjectivePaperUploadShow, [courseCode, productCode]),
+    );
+    if (datas != null) {
+      return datas;
     }
     return null;
   }

@@ -9,6 +9,7 @@ import '../../helpers/app_common.dart';
 import '../../models/chapter_module_model.dart';
 import '../../utils/session_manager.dart';
 import '../widgets/chapter_list_item_container.dart';
+import '../widgets/gamification_view.dart';
 
 class CourseScreen extends BasePage {
   const CourseScreen({super.key});

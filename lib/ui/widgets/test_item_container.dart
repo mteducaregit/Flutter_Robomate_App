@@ -1,13 +1,12 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/bloc/subject_details/course_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/models/chapter_model.dart';
-import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_message.dart';
 import '../../models/product_content_details_model.dart';
+import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/enums/sub_scription_type.dart';
@@ -26,29 +25,78 @@ class TestItemContainer extends BasePage {
 class _TestItemContainer extends BaseState<TestItemContainer> {
   Color? subjectColor = HexColor.fromHex("#478fcc");
   final VideoPlayBloc _bloc = VideoPlayBloc();
-  bool? isLock = AppSharedPref.instance.keyUnlockContentUserProduct;
+  bool? isUnLock = AppSharedPref.instance.keyUnlockContentUserProduct;
   bool testSolutionIsLock = false;
-
+  bool testLimit = false;
+  String? testLimitText = "";
+  String? totalMark = "0";
+  String playIcon = "";
   initData() {
-    if (isLock ??
+    totalMark = widget.lectureTest?.paperTotalMarks ?? "0";
+    if (widget.lectureTest?.testAttemptCount == null ||
+        widget.lectureTest?.testAttemptCount == "0") {
+      playIcon = ">";
+    } else {
+      playIcon = "8";
+    }
+    if (isUnLock ??
         false ||
             pref.productSubscriptionType
                 .toString()
                 .equalsIgnoreCase(SubScriptionType.PRIMIUMPLUS.getStringName)) {
-      if (isLock ?? false) {
+      if (isUnLock ?? false) {
         //
 
         testSolutionIsLock = true;
       } else {
-        //
+        // unlocking solution only
         if (widget.lectureTest?.testCategoryName != null) {
           if (widget.lectureTest!.testCategoryName
               .toString()
               .equalsIgnoreCase("subjective")) {
-            testSolutionIsLock = false;
-          } else {
+            bool isSubjectivePaperUploadEnabled = false;
+            if (pref.keyConfigSubjectivePaperUploadShow?.isNotEmpty ?? false) {
+              isSubjectivePaperUploadEnabled = true;
+            } else {
+              isSubjectivePaperUploadEnabled = false;
+            }
+            if (!isSubjectivePaperUploadEnabled) {
+              testSolutionIsLock = false;
+            }
+          } else if (widget.lectureTest!.solutionStatus
+              .toString()
+              .equalsIgnoreCase("R")) {
             //
+            testSolutionIsLock = true;
+          } else {
+            if (widget.lectureTest?.testAttemptCount?.isNotEmpty ?? false) {
+              testSolutionIsLock = true;
+            } else if (widget.lectureTest!.solutionStatus
+                .toString()
+                .equalsIgnoreCase("L")) {
+              testSolutionIsLock = false;
+            } else if (widget.lectureTest!.testAttemptCount != null &&
+                widget.lectureTest!.contentTypeCode
+                    .toString()
+                    .equalsIgnoreCase("02")) {
+              testSolutionIsLock = true;
+            }
           }
+        } else {
+          testSolutionIsLock = false;
+        }
+
+        if (SessionManager.instance.selectedProduct.isOnline ?? false) {
+          var startValidityType = pref.courseValidityFilter;
+          if (startValidityType.toString().equalsIgnoreCase("v")) {
+            testLimit = true;
+            var limit = pref.userTestCount;
+            testLimitText = sprintf("Trial left: %1\$s", [limit]);
+          } else {
+            testLimit = false;
+          }
+        } else {
+          testLimit = false;
         }
       }
     } else {}
@@ -64,8 +112,8 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: new EdgeInsets.all(15),
-      padding: EdgeInsets.all(5),
+      margin: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         border: Border.all(
           width: 1,
@@ -74,61 +122,272 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-              padding: const EdgeInsets.all(15),
-              child: Text(
-                "${widget.lectureTest?.productContentDisplayName}",
-                style: PoppinsTextStyle.medium().size14(),
-              )),
+          buildHeaderContainer(),
           const Divider(
             height: 0.5,
           ),
-          buildTestDetailsRow()
+          buildMainContainer()
+        ],
+      ),
+    );
+  }
+
+  Widget buildHeaderContainer() {
+    return Container(
+        padding: const EdgeInsets.all(5),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 8,
+              child: Text(
+                "${widget.lectureTest?.productContentDisplayName}",
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: PoppinsTextStyle.medium().size14(),
+              ),
+            ),
+            InkWell(
+              onTap: () => handlePlayButton(),
+              child: Expanded(
+                flex: 1,
+                child: Text(
+                  playIcon,
+                  style: TextStyle(fontFamily: "Robo", color: Colors.black54),
+                ),
+              ),
+            )
+          ],
+        ));
+  }
+
+  Widget buildMainContainer() {
+    return InkWell(
+      onTap: () => containerTapHandle(),
+      child: Column(
+        children: [
+          buildTestDetailsRow(),
+          testSolutionIsLock
+              ? buildSolutionContainer()
+              : const SizedBox(
+                  height: 0,
+                )
         ],
       ),
     );
   }
 
   Widget buildTestDetailsRow() {
-    return Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-      buildTestDetailColumn(title: "Duration", value: ""),
-      buildTestDetailColumn(
-          title: "Type", value: widget.lectureTest?.contentTypeName),
-      buildTestDetailColumn(title: "Question", value: ""),
-      MaterialButton(
-        onPressed: () {},
-        color: HexColor.fromHex("#4E9975"),
-        child: const Row(
-          children: [
-            Text("Attampt"),
-          ],
+    return IntrinsicHeight(
+      child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+        buildTestDetailColumn(
+            title: "Duration",
+            value:
+                "${widget.lectureTest?.dimension3Value}  ${widget.lectureTest?.dimension3Unit}"),
+        const VerticalDivider(
+          width: 1,
         ),
-      )
-    ]);
+        buildTestDetailColumn(
+            title: "Type", value: widget.lectureTest?.testCategoryName),
+        const VerticalDivider(
+          width: 1,
+        ),
+        buildTestDetailColumn(
+            title: widget?.lectureTest?.dimension2,
+            value: widget?.lectureTest?.dimension2Value),
+        const VerticalDivider(
+          width: 1,
+        ),
+        buildAttamptButton()
+      ]),
+    );
   }
 
-  Widget buildTestDetailColumn({title, value}) {
-    return IntrinsicHeight(
-      child: Row(
+  Widget buildAttamptButton() {
+    return MaterialButton(
+      onPressed: () {},
+      color: HexColor.fromHex("#4E9975"),
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                Text(
-                  title,
-                  style: PoppinsTextStyle.semiBold().size14(),
-                ),
-                Text(value, style: PoppinsTextStyle.medium().size14()),
-              ],
-            ),
+          Text.rich(
+            overflow: TextOverflow.ellipsis,
+            TextSpan(
+                text: 'Attampt',
+                style:
+                    const PoppinsTextStyle.medium(color: Colors.white).size12(),
+                children: const <InlineSpan>[
+                  TextSpan(
+                    text: 'u',
+                    style: TextStyle(fontFamily: "Robo", color: Colors.white),
+                  )
+                ]),
           ),
-          VerticalDivider(
-            width: 1,
-          ),
+          testLimit
+              ? Container(
+                  width: 50,
+                  child: Text(
+                    testLimitText ?? "",
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: PoppinsTextStyle.medium(color: Colors.red).size12(),
+                  ),
+                )
+              : SizedBox(
+                  height: 0,
+                )
         ],
       ),
     );
   }
+
+  Widget buildTestDetailColumn({title, value}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            children: [
+              Text(
+                title,
+                style: PoppinsTextStyle.semiBold().size14(),
+              ),
+              Text(value, style: PoppinsTextStyle.medium().size14()),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  void popupSubscriptionExpired() {
+    final DateTime now = DateTime.now();
+    final DateFormat formatter = DateFormat('yyyy-MM-dd');
+    final DateFormat formateDDMMMMYYYY = DateFormat("dd-MMMM-yyyy");
+    String? title = "MySubscription";
+    String? content1;
+    String? content2 = "Please renew your subscription to access the course.";
+    String? iconText = "x";
+    String? content3;
+    String? buttonText = "Renew";
+    if (pref.courseValidityFilter != null &&
+        pref.courseValidityFilter.toString().equalsIgnoreCase("D")) {
+      if (pref.productStartDate != null && pref.productEndDate != null) {
+        try {
+          var startDate = formatter.parse(pref.productStartDate.toString());
+          var endDate = formatter.parse(pref.productEndDate.toString());
+          AppLogger.log("startDate :$startDate");
+          AppLogger.log("endDate :$endDate");
+
+          content1 =
+              "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
+          content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
+        } catch (e) {
+          AppLogger.log("");
+        }
+      } else {
+        content1 = "Your current subscription has expired.";
+      }
+    } else {
+      content1 = "Your trial videos and tests have expired.";
+    }
+    AppMessage.showMySubscriptionAlertDialog(
+      context,
+      title: title,
+      content1: content1,
+      content2: content2,
+      content3: content3,
+      buttonText: buttonText,
+      iconText: iconText,
+      onPositivePressed: handleRenewButton,
+    );
+  }
+
+  void handleRenewButton() {
+    checkAndOpenStorePage(SessionManager.instance.selectedProduct);
+  }
+
+  checkAndOpenStorePage(ProductModel? selectedProduct) {
+    final appConfi = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfi?.config?.storeUrl?.isNotEmpty == true) {
+      url = sprintf(appConfi!.config!.storeUrl.toString(),
+          [token, selectedProduct?.courseCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
+          [token, selectedProduct?.courseCode]);
+    }
+    goToStorePage(url);
+  }
+
+  void goToStorePage(String? url) {
+    Navigator.of(context)
+        .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
+  }
+
+  Widget buildSolutionContainer() {
+    return Container(
+      color: HexColor.fromHex("#DEF3FF"),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          Container(
+            margin: EdgeInsets.all(10),
+            child: Text.rich(
+              TextSpan(
+                  text: '#',
+                  style: PoppinsTextStyle.semiBold(color: Colors.blueAccent)
+                      .size16(),
+                  children: <InlineSpan>[
+                    TextSpan(
+                      text: 'View Solution',
+                      style: PoppinsTextStyle.semiBold(color: Colors.black54)
+                          .size16(),
+                    )
+                  ]),
+            ),
+          ),
+          buildTestDetailColumn(title: "Mark", value: totalMark),
+          buildTestDetailColumn(
+              title: "Attempt",
+              value: widget.lectureTest?.testAttemptCount ?? "0"),
+        ],
+      ),
+    );
+  }
+
+  void containerTapHandle() {
+    if (SessionManager.instance.selectedProduct.isOnline ?? false) {
+      var startValidityType = pref.courseValidityFilter;
+      if (startValidityType.toString().equalsIgnoreCase("v")) {
+        testLimit = true;
+        var limit = pref.userTestCount;
+        if (limit == 0) {
+          testLimitText = sprintf("Trial left: %1\$s", [limit]);
+          popupSubscriptionExpired();
+        } else {
+          testLimitText = sprintf("Trial left: %1\$s", [limit]);
+          goToTestWelcomeScreen();
+        }
+      } else {
+        testLimit = false;
+        goToTestWelcomeScreen();
+      }
+    } else {
+      testLimit = false;
+      goToTestWelcomeScreen();
+    }
+  }
+
+  void handlePlayButton() {
+    setState(() {
+      if (!testSolutionIsLock) {
+        testSolutionIsLock = true;
+      }
+    });
+  }
+
+  goToTestWelcomeScreen() {}
 }

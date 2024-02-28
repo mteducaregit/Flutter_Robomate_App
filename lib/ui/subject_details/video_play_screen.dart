@@ -1,11 +1,18 @@
 import 'package:chewie/chewie.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_intro/flutter_intro.dart';
+import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:video_player/video_player.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
+import '../../models/product_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
 import '../widgets/test_item_container.dart';
 
@@ -22,6 +29,9 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   late VideoPlayerController _videoPlayerController;
   ChewieController? _chewieController;
+
+  WebViewController webViewController = WebViewController();
+
   @override
   void initState() {
     initVideoController();
@@ -39,107 +49,138 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       body: BlocBuilder<VideoPlayBloc, VideoPlayState>(
           bloc: _bloc,
           builder: (context, state) {
-            return Column(
-              mainAxisSize: MainAxisSize.max,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: 30.h,
-                  width: 100.w,
-                  child: _videoPlayerController.value.isInitialized
-                      ? AspectRatio(
-                          aspectRatio: _videoPlayerController.value.aspectRatio,
-                          child: VideoPlayer(_videoPlayerController),
-                        )
-                      : Container(
-                          child: Text("Video is not intitialized"),
-                        ),
-                ),
-                Text(
-                  "   ${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
-                  style: const PoppinsTextStyle.medium(color: Colors.black)
-                      .size16(),
-                ),
-                Container(
-                  height: 11.h,
-                  width: 100.w,
-                  margin: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            return state.htmlUrl != null
+                ? state.isHtmlContentAvl == true
+                    ? WebViewWidget(
+                        controller: webViewController
+                          ..loadRequest(Uri.parse(state.htmlUrl.toString())))
+                    : WebViewWidget(
+                        controller: webViewController
+                          ..loadHtmlString(loadHTMLData(
+                            state.htmlUrl.toString(),
+                            true,
+                          )))
+                : Column(
+                    mainAxisSize: MainAxisSize.max,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Size : 11.1 MB",
-                            style: PoppinsTextStyle.medium().size14(),
-                          ),
-                          vSpace(0.5.h),
-                          Text(
-                            "Duration : 4.12 Minutes",
-                            style: PoppinsTextStyle.medium().size14(),
-                          ),
-                          vSpace(0.5.h),
-                          Text(
-                            "View : 0",
-                            style: PoppinsTextStyle.medium().size14(),
-                          )
-                        ],
+                      SizedBox(
+                        height: 30.h,
+                        width: 100.w,
+                        child: _videoPlayerController.value.isInitialized
+                            ? AspectRatio(
+                                aspectRatio:
+                                    _videoPlayerController.value.aspectRatio,
+                                child: VideoPlayer(_videoPlayerController),
+                              )
+                            : Container(
+                                child: Text("Video is not intitialized"),
+                              ),
                       ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            children: [
-                              Container(
-                                  height: 45,
-                                  width: 35,
-                                  child: circularWithOutProgress()),
-                              //circularProgressWithText(percentage: 10)),
-                              vSpace(0.3.h),
-                              Text(
-                                "Save\nOffline",
-                                style: PoppinsTextStyle.medium().size14(),
-                              ),
-                            ],
-                          ),
-                          hSpace(5.w),
-                          Column(
-                            children: [
-                              const Text(
-                                "ĩ",
-                                style: TextStyle(
-                                    fontFamily: 'Robo',
-                                    fontSize: 30,
-                                    color: Colors.black54),
-                              ),
-                              vSpace(0.3.h),
-                              Text(
-                                "Rate\nVideo",
-                                style: PoppinsTextStyle.medium().size14(),
-                              ),
-                            ],
-                          )
-                        ],
+                      Text(
+                        "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
+                        style:
+                            const PoppinsTextStyle.medium(color: Colors.black)
+                                .size16(),
                       ),
+                      state.isLoading == true
+                          ? const AppLoader()
+                          : Container(
+                              height: 11.h,
+                              width: 100.w,
+                              margin: EdgeInsets.symmetric(
+                                  horizontal: 15, vertical: 10),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
+                                        style:
+                                            PoppinsTextStyle.medium().size14(),
+                                      ),
+                                      vSpace(0.5.h),
+                                      Text(
+                                        "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
+                                        style:
+                                            PoppinsTextStyle.medium().size14(),
+                                      ),
+                                      vSpace(0.5.h),
+                                      Text(
+                                        sprintf("View: %1\$s", [
+                                          state.avLecture
+                                                  ?.elementAtOrNull(0)
+                                                  ?.contentAccessCount ??
+                                              ""
+                                        ]),
+                                        style: const PoppinsTextStyle.medium()
+                                            .size14(),
+                                      )
+                                    ],
+                                  ),
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Column(
+                                        children: [
+                                          Container(
+                                              height: 45,
+                                              width: 35,
+                                              child: circularWithOutProgress()),
+                                          //circularProgressWithText(percentage: 10)),
+                                          vSpace(0.3.h),
+                                          Text(
+                                            "Save\nOffline",
+                                            style: PoppinsTextStyle.medium()
+                                                .size14(),
+                                          ),
+                                        ],
+                                      ),
+                                      hSpace(5.w),
+                                      Column(
+                                        children: [
+                                          const Text(
+                                            "ĩ",
+                                            style: TextStyle(
+                                                fontFamily: 'Robo',
+                                                fontSize: 30,
+                                                color: Colors.black54),
+                                          ),
+                                          vSpace(0.3.h),
+                                          Text(
+                                            "Rate\nVideo",
+                                            style: PoppinsTextStyle.medium()
+                                                .size14(),
+                                          ),
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                      const Divider(
+                        color: Colors.black54,
+                      ),
+                      Expanded(
+                        child: ListView.builder(
+                            itemCount: state.avLectureTest?.length,
+                            itemBuilder: (context, index) {
+                              return TestItemContainer(
+                                  lectureTest:
+                                      state.avLectureTest?.elementAt(index));
+                            }),
+                      )
                     ],
-                  ),
-                ),
-                const Divider(
-                  color: Colors.black54,
-                ),
-                Expanded(
-                  child: ListView.builder(
-                      itemCount: state.avLectureTest?.length,
-                      itemBuilder: (context, index) {
-                        return TestItemContainer(
-                            lectureTest: state.avLectureTest?.elementAt(index));
-                      }),
-                )
-              ],
-            );
+                  );
           }),
+      floatingActionButton: buildBuyNow(),
     );
   }
 
@@ -177,7 +218,9 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
-            onTap: () {},
+            onTap: () {
+              handleGamification();
+            },
             child: Image.asset(
               "assets/images/coinbag.png",
               height: 35,
@@ -246,6 +289,186 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         )),
       ],
     );
+  }
+
+  Widget buildBuyNow() {
+    return Container(
+      height: 75.0,
+      width: 75.0,
+      color: Colors.transparent,
+      child: FloatingActionButton(
+          onPressed: () => buyNowTapHandle(context),
+          backgroundColor: redDarkColor,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+          child: Text(
+            "BuyNow",
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          )),
+    );
+  }
+
+  buyNowTapHandle(BuildContext context) {
+    if (pref.subscribeButtonText?.trim().equalsIgnoreCase("BUY") ?? true) {
+      checkAndOpenStorePage(context, SessionManager.instance.selectedProduct);
+    } else {
+      renew(context, SessionManager.instance.selectedProduct);
+    }
+  }
+
+  checkAndOpenStorePage(BuildContext context, ProductModel? selectedProduct) {
+    final appConfi = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfi?.config?.storeUrl?.isNotEmpty == true) {
+      url = sprintf(appConfi!.config!.storeUrl.toString(),
+          [token, selectedProduct?.courseCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
+          [token, selectedProduct?.courseCode]);
+    }
+    AppLogger.log("checkAndOpenStorePage url  : $url");
+  }
+
+  renew(BuildContext context, ProductModel? selectedProduct) {
+    final appConfig = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfig?.config?.storeUrlRenew?.isNotEmpty == true) {
+      url = sprintf(appConfig!.config!.storeUrlRenew.toString(),
+          [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$sPC=%3\$s",
+          [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
+    }
+    goToStorePage(context, url);
+    AppLogger.log("renew url  : $url");
+  }
+
+  void goToStorePage(BuildContext context, String? url) {
+    Navigator.of(context)
+        .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
+  }
+
+  handleGamification() {
+    AppLogger.log("handleGamification");
+    showDialog(
+        context: context,
+        builder: (context) {
+          return const PopScope(
+              canPop: true, // prevent back
+              child: AlertDialog(content: GamificationScreen()));
+        }).then((value) {});
+  }
+
+  setupWebController() {
+    webViewController.enableZoom(false);
+    webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+    webViewController.setNavigationDelegate(
+      NavigationDelegate(
+        onPageStarted: (String url) {
+          showLoader(context);
+        },
+        onProgress: (int progress) {
+          hideLoader(context);
+        },
+        onPageFinished: (String url) {
+          hideLoader(context);
+        },
+        onWebResourceError: (WebResourceError error) {
+          hideLoader(context);
+        },
+      ),
+    );
+  }
+
+  String loadHTMLData(String data, bool screenTypeMobile) {
+    StringBuffer str = StringBuffer();
+    str.write('<!DOCTYPE html>');
+    str.write('<html>');
+    str.write('<head>');
+    str.write(
+        '<meta http-equiv="content-type" content="text/html; charset=UTF-8">');
+    if (screenTypeMobile) {
+      str.write(
+          '<link rel="stylesheet" href="file:///android_asset/mt_template.css" type="text/css" />');
+    } else {
+      str.write(
+          '<link rel="stylesheet" href="file:///android_asset/mt_template_tablet.css" type="text/css" />');
+    }
+    str.write(
+        '<link rel="stylesheet" href="file:///android_asset/style.css" type="text/css" />');
+    if (data.toLowerCase().contains("akrutidevnatraj") ||
+        data.toLowerCase().contains("akruti_marathi")) {
+      str.write('<style type="text/css">\n'
+              '@font-face {font-family:"Akruti";\n'
+              'src: url("file:///android_asset/fonts/AakritiRegular.ttf");}' +
+          '\n' +
+          '@font-face {font-family:"Akruti_Marathi";\n'
+              'src: url("file:///android_asset/fonts/AKRUTI_L.ttf");}' +
+          '\n' +
+          '@font-face {font-family:"akrutidevnatraj";' +
+          'src: url("file:///android_asset/fonts/akrutidevnatrajnormal.ttf");}' +
+          '\n');
+      str.write(applySymbolFont());
+      str.write('\n');
+      str.write('p {\n'
+          '    margin: 0 0 10px;\n'
+          '}\n');
+      str.write(
+          '#questionTemplateQuestion > table > tbody > tr:first-child > td:first-child {\n'
+          '            min-width: 30px;\n'
+          '        #questionTemplateQuestion > table > tbody > tr > td:last-child {\n'
+          '            min-width: 15px;\n'
+          '            text-align: left !important;\n'
+          '        }');
+      str.write('</style>');
+    }
+    // Replace "your_mathjax_delimeter" with your actual MathJax delimiter
+    String delimiter = "your_mathjax_delimiter";
+    if (data.contains(delimiter)) {
+      str.write(getMathJaxData(delimiter));
+    }
+    str.write(
+        '<script src="file:///android_asset/appjs/jquery-2.2.0.min.js"></script>');
+    str.write('</head>');
+    str.write('<body>');
+    str.write(data);
+    str.write('</body></html>');
+    return str.toString();
+  }
+
+  String applySymbolFont() {
+    String strReturn = "";
+    // Implement your symbol font logic here
+    strReturn = "@font-face {font-family:\"symbol\";" +
+        "src: url(\"file:///android_asset/fonts/symbol.ttf\");}\n";
+    strReturn = strReturn +
+        "@font-face {font-family:\"Renfrew\";" +
+        "src:url(\"file:///android_asset/fonts/RENFREWN.ttf\");}\n";
+    strReturn = strReturn +
+        "@font-face {font-family:\"Rupee Foradian\";" +
+        "src: url(\"file:///android_asset/fonts/Rupee_Foradian_0.ttf\");}";
+    return strReturn;
+  }
+
+  String getMathJaxData(String delimiter) {
+    StringBuffer str = StringBuffer();
+    str.write('<script type="text/x-mathjax-config">\n');
+    str.write('MathJax.Hub.Config({\n');
+    str.write(
+        'tex2jax: {inlineMath: [["$delimiter","$delimiter"],["\\\\(","\\\\)"]]},\n');
+    str.write('webFont: "STIX-Web",\n');
+    str.write('imageFont: null,\n');
+    str.write('MathMenu: { showRenderer: false },\n');
+    str.write('showMathMenu: false\n');
+    str.write('});\n');
+    str.write('</script>\n');
+    str.write(
+        '<script type="text/javascript" src="file:///android_asset/MathJax/MathJax.js?config=TeX-AMS_HTML-full"></script>\n');
+    return str.toString();
   }
 
   initVideoController() {

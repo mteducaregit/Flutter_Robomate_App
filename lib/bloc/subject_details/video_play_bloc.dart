@@ -26,34 +26,46 @@ class VideoPlayState {
   List<List<ProductContentDetailModel>>? avTotalLectureContent = [];
   List<ProductContentDetailModel>? avLecture = [];
   List<ProductContentDetailModel>? avLectureTest = [];
+  bool? isLoading = true;
   bool? testIsLock = false;
   bool? testSolutionIsLock = false;
+  bool? isHtmlContentAvl = false;
+  String? htmlUrl;
   VideoPlayState(
       {this.status = VideoPlayStatus.invalid,
       this.contentTypeCode,
       this.avTotalLectureContent = const [],
+      this.isLoading = true,
       this.avLecture = const [],
       this.avLectureTest = const [],
       this.testIsLock,
-      this.testSolutionIsLock});
+      this.testSolutionIsLock,
+      this.htmlUrl,
+      this.isHtmlContentAvl});
 
   VideoPlayState copyWith(
       {VideoPlayStatus? status,
       List<String>? contentTypeCode,
       List<List<ProductContentDetailModel>>? avTotalLectureContent,
+      bool? isLoading,
       List<ProductContentDetailModel>? avLecture,
       List<ProductContentDetailModel>? avLectureTest,
       bool? testIsLock,
-      bool? testSolutionIsLock}) {
+      bool? testSolutionIsLock,
+      String? htmlUrl,
+      bool? isHtmlContentAvl}) {
     return VideoPlayState(
         status: status ?? this.status,
         contentTypeCode: contentTypeCode ?? this.contentTypeCode,
         avTotalLectureContent:
             avTotalLectureContent ?? this.avTotalLectureContent,
+        isLoading: isLoading ?? this.isLoading,
         avLecture: avLecture ?? this.avLecture,
         avLectureTest: avLectureTest ?? this.avLectureTest,
         testIsLock: testIsLock ?? this.testIsLock,
-        testSolutionIsLock: testSolutionIsLock ?? this.testSolutionIsLock);
+        testSolutionIsLock: testSolutionIsLock ?? this.testSolutionIsLock,
+        htmlUrl: htmlUrl ?? this.htmlUrl,
+        isHtmlContentAvl: isHtmlContentAvl ?? this.isHtmlContentAvl);
   }
 
   @override
@@ -96,7 +108,9 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         avLectureTest = value;
       });
       commit(state.copyWith(
-          status: VideoPlayStatus.valid, avLectureTest: avLectureTest));
+          status: VideoPlayStatus.valid,
+          isLoading: false,
+          avLectureTest: avLectureTest));
 
       return true;
     } catch (e) {
@@ -122,7 +136,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       List<ProductContentDetailModel> avLecture = [];
       List<ProductContentDetailModel> avLectureTest = [];
       List<List<ProductContentDetailModel>> avTotalLectureContent = [];
-
+      String? htmlUrl;
       for (var mContentTypeCode in contentTypeCode) {
         if (mContentTypeCode.equalsIgnoreCase("11")) {
           avLecture = await CourseDBHelper.getContentList(
@@ -134,6 +148,12 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           if (strHTML.isNotEmpty) {
             avLecture.elementAtOrNull(0)?.productContentCode = strHTML;
             isHtmlContentAvl = true;
+          }
+
+          if (isHtmlContentAvl) {
+            htmlUrl = avLecture.elementAtOrNull(0)?.productContentCode;
+          } else {
+            htmlUrl = avLecture.elementAtOrNull(0)?.productContentCode;
           }
           avTotalLectureContent.add(avLecture);
           AppLogger.log("avLecture : ${avLecture.first.contentTypeCode}");
@@ -171,15 +191,14 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       }
       var tempAvLecture = avTotalLectureContent.elementAt(0);
       var tempAvLectureTest = avTotalLectureContent.elementAt(1);
-      AppLogger.log(
-          "tempAvLecture outside: ${tempAvLecture.first.contentTypeCode}");
-      AppLogger.log(
-          "tempAvLectureTest outside: ${tempAvLectureTest.first.contentTypeCode}");
 
       commit(state.copyWith(
           status: VideoPlayStatus.valid,
           contentTypeCode: contentTypeCode,
           avTotalLectureContent: avTotalLectureContent,
+          isLoading: false,
+          isHtmlContentAvl: isHtmlContentAvl,
+          htmlUrl: htmlUrl,
           avLecture: tempAvLecture,
           avLectureTest: tempAvLectureTest));
     } catch (e) {

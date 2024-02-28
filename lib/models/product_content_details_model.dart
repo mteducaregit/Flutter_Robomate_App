@@ -43,6 +43,9 @@ class ProductContentDetailModel {
   String? isStantdardTest;
   String? isDeleted;
   bool? isAvChanged;
+  String? testAttemptCount;
+  String? paperTotalMarks;
+  String? contentAccessCount;
 
   ProductContentDetailModel({
     this.productContentCode,
@@ -87,6 +90,9 @@ class ProductContentDetailModel {
     this.contentStatus,
     this.solutionStatus,
     this.isStantdardTest,
+    this.testAttemptCount,
+    this.paperTotalMarks,
+    this.contentAccessCount,
     this.isDeleted,
     this.isAvChanged,
   });
@@ -134,12 +140,15 @@ class ProductContentDetailModel {
     contentStatus = json["ContentStatus"];
     solutionStatus = json["SolutionStatus"];
     isStantdardTest = json["IsStantdardTest"];
+    testAttemptCount = json["TestAttemptedCount"];
+    paperTotalMarks = json["PaperTotalMarks"];
+    contentAccessCount = json["ContentAccessCount"];
     isDeleted = json["IsDeleted"];
     isAvChanged = json["IsAvChanged"];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data["pcc"] = productContentCode;
     data["pcn"] = productContentName;
     data["pcdn"] = productContentDisplayName;
@@ -182,6 +191,9 @@ class ProductContentDetailModel {
     data["contst"] = contentStatus;
     data["solst"] = solutionStatus;
     data["isstdt"] = isStantdardTest;
+    data["TestAttemptedCount"] = testAttemptCount;
+    data["PaperTotalMarks"] = paperTotalMarks;
+    data["contentAccessCount"] = contentAccessCount;
     data["isdel"] = isDeleted;
     data["isavchanged"] = isAvChanged;
     return data;
@@ -231,6 +243,9 @@ class ProductContentDetailModel {
     solutionStatus = json["SolutionStatus"];
     isStantdardTest = json["IsStantdardTest"];
     isDeleted = json["IsDeleted"];
+    testAttemptCount = json["TestAttemptedCount"];
+    paperTotalMarks = json["PaperTotalMarks"];
+    contentAccessCount = json["ContentAccessCount"];
     isAvChanged = json["IsAvChanged"];
   }
 }

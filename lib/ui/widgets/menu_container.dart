@@ -2,6 +2,7 @@ import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,10 +21,16 @@ class MenuContainer extends BasePage {
 
 class _BottomContainerState extends BaseState<MenuContainer> {
   late HomeBloc bloc;
+  late BookBloc bookBloc;
+  @override
+  void initState() {
+    bloc = context.read<HomeBloc>();
+    bookBloc = context.read<BookBloc>();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    bloc = context.read<HomeBloc>();
     return BlocBuilder<HomeBloc, HomeState>(
         bloc: bloc,
         builder: (context, state) {
@@ -204,8 +211,12 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   }
 
   void goToBookListPage(String? courseCode) {
-    Navigator.of(context).pushNamed(Routes.bookListScreen,
-        arguments: {'courseCode': courseCode});
+    bookBloc.init().then((value) {
+      if (value) {
+        Navigator.of(context).pushNamed(Routes.bookListScreen,
+            arguments: {'courseCode': courseCode});
+      }
+    });
   }
 
   void popupSubscriptionExpired() {

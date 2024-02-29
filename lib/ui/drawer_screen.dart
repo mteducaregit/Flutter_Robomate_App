@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/utils/session_manager.dart';
@@ -17,11 +18,13 @@ class AppDrawer extends BasePage {
 
 class _AppDrawerState extends BaseState<AppDrawer> {
   late HomeBloc homeBloc;
+  late BookBloc bookBloc;
   late UserModel _userModel;
 
   @override
   void initState() {
     homeBloc = context.read<HomeBloc>();
+    bookBloc = context.read<BookBloc>();
     _userModel = SessionManager.instance.userModel;
     super.initState();
   }
@@ -221,8 +224,10 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   }
 
   void goToBookListPage(String? courseCode) {
-    Navigator.of(context).pushNamed(Routes.bookListScreen,
-        arguments: {'courseCode': courseCode});
+    bookBloc.init().then((value) {
+      Navigator.of(context).pushNamed(Routes.bookListScreen,
+          arguments: {'courseCode': courseCode});
+    });
   }
 
   void goToTermsAndConditions() {

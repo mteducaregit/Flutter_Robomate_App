@@ -276,6 +276,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               }
             });
           } else {
+            hideLoader(context);
             Navigator.of(context).pushNamedAndRemoveUntil(
                 Routes.lmsCategoryScreen, (r) => false);
           }

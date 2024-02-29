@@ -134,7 +134,7 @@ class DbManager {
               ? ConflictAlgorithm.replace
               : ConflictAlgorithm.fail);
     } catch (e) {
-      print(e);
+      AppLogger.log('fail insert into $e');
     }
     return null;
   }

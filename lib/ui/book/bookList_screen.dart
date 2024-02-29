@@ -6,6 +6,7 @@ import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../models/book_category_model.dart';
 import '../../models/book_list_model.dart';
 import '../../models/book_toc_model.dart';
 import '../../models/product_model.dart';
@@ -23,12 +24,39 @@ class _BookListScreenState extends BaseState<BookListScreen>
   late BookBloc _bloc;
   bool rendered = false;
   bool canPop = false;
+
+  TabController? _tabController;
+
+  List<Tab> _tabs = [];
+  List<BookCategoryModel> _listBookCategory = [];
+
   @override
   void initState() {
     super.initState();
     _bloc = context.read<BookBloc>();
     _bloc.createController();
-    init();
+
+    _listBookCategory = _bloc.state.bookCategorySubject ?? [];
+    _tabs = _listBookCategory.map((bookCategory) {
+      return Tab(
+        child: Text(
+          bookCategory.name?.trim() ?? "",
+        ),
+      );
+    }).toList();
+    _tabController =
+        TabController(length: _tabs.length, vsync: this, initialIndex: 0);
+    _tabController?.addListener(_handleTabSelection);
+  }
+
+  void _handleTabSelection() {
+    getBookItemsFromDB(
+        _bloc.state.bookCategorySubject
+            ?.elementAt(_tabController?.index ?? 0)
+            .id,
+        _tabController?.index ?? 0);
+    AppLogger.log("Selected Tab Index: ${_tabController?.index}");
+    setState(() {});
   }
 
   @override
@@ -60,77 +88,116 @@ class _BookListScreenState extends BaseState<BookListScreen>
   Widget buildBookDetails(BookState state) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: Column(
-        children: [
-          Container(
-            decoration: const BoxDecoration(
-              color: darkPinkColor,
-              image: DecorationImage(
-                image: AssetImage('assets/images/bg_bookList_header.png'),
-                fit: BoxFit.cover,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.only(left: 10, right: 10, top: 50),
-              child: Column(
-                children: [
-                  state.enableSearch
-                      ? buildEnableSearchContainer(state)
-                      : buildDisableSearchContainer(),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  IntroStepBuilder(
-                    order: 3,
-                    overlayBuilder: (params) {
-                      return buildHelperOverlay(
-                          params, _bloc.bookCategoryHelpText);
-                    },
-                    builder: (context, key) => SizedBox(
-                      key: key,
-                      height: 5.h,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: state.bookCategorySubject?.length,
-                        itemBuilder: (context, index) {
-                          final cate = state.bookCategorySubject![index].name;
-                          return subjectListItem(state, cate!, index);
-                        },
-                      ),
-                    ),
-                  )
-                ],
-              ),
-            ),
-          ),
-          Expanded(
-            child:
-                (state.bookItems?.length != null && state.bookItems!.isNotEmpty)
-                    ? ListView.separated(
-                        itemCount: state.bookItems?.length ?? 0,
-                        itemBuilder: (context, index) {
-                          final book = state.bookItems?[index];
-                          return bookContainerItems(book!);
-                        },
-                        separatorBuilder: (BuildContext context, int index) {
-                          return const Divider(
-                            thickness: 1.5,
-                            color: Colors.black54,
-                          );
-                        })
-                    : const Center(child: Text("No eBooks  available")),
-          )
-        ],
+      appBar:
+          state.enableSearch ? searchEnableAppBar(state) : disableAppBar(state),
+      body: Expanded(
+        child: (state.bookItems?.length != null && state.bookItems!.isNotEmpty)
+            ? ListView.separated(
+                itemCount: state.bookItems?.length ?? 0,
+                itemBuilder: (context, index) {
+                  final book = state.bookItems?[index];
+                  return bookContainerItems(book!);
+                },
+                separatorBuilder: (BuildContext context, int index) {
+                  return const Divider(
+                    thickness: 1.5,
+                    color: Colors.black54,
+                  );
+                })
+            : const Center(child: Text("No eBooks  available")),
       ),
       floatingActionButton: buildBuyNow(),
     );
     //  );
   }
 
+  AppBar searchEnableAppBar(BookState state) {
+    return AppBar(
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      title: buildSearchForm(state),
+      flexibleSpace: Container(
+        decoration: const BoxDecoration(
+          color: darkPinkColor,
+          image: DecorationImage(
+            image: AssetImage('assets/images/bg_bookList_header.png'),
+            fit: BoxFit.cover,
+          ),
+        ),
+      ),
+      bottom: PreferredSize(
+        preferredSize: Size.fromHeight(50), // Adjust the height as needed
+        child: IntroStepBuilder(
+          order: 3,
+          overlayBuilder: (params) {
+            return buildHelperOverlay(params, _bloc.bookCategoryHelpText);
+          },
+          builder: (context, key) => _tabBarView(key),
+        ),
+      ),
+      actions: [buildEnableSearchContainer(state)],
+    );
+  }
+
+  AppBar disableAppBar(BookState state) {
+    return AppBar(
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      title: Text(
+        'RoboBook',
+        style: const PoppinsTextStyle.medium(color: Colors.white).size18(),
+      ),
+      flexibleSpace: Container(
+        decoration: const BoxDecoration(
+          color: darkPinkColor,
+          image: DecorationImage(
+            image: AssetImage('assets/images/bg_bookList_header.png'),
+            fit: BoxFit.cover,
+          ),
+        ),
+      ),
+      bottom: PreferredSize(
+        preferredSize: Size.fromHeight(50), // Adjust the height as needed
+        child: IntroStepBuilder(
+          order: 3,
+          overlayBuilder: (params) {
+            return buildHelperOverlay(params, _bloc.bookCategoryHelpText);
+          },
+          builder: (context, key) => _tabBarView(key),
+        ),
+      ),
+      actions: [buildDisableSearchContainer()],
+    );
+  }
+
+  PreferredSizeWidget _tabBarView(key) {
+    return TabBar(
+      key: key,
+      unselectedLabelStyle: const PoppinsTextStyle.regular()
+          .size17()
+          .copyWith(color: Colors.white),
+      labelStyle: const PoppinsTextStyle.regular()
+          .size17()
+          .copyWith(color: Colors.yellowAccent),
+      padding: const EdgeInsets.all(0),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 10.0),
+      isScrollable: true,
+      indicatorColor: Colors.yellowAccent,
+      tabs: _tabs,
+      controller: _tabController,
+      dividerColor: Colors.transparent,
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicatorWeight: 5,
+    );
+  }
+
   Widget buildEnableSearchContainer(BookState state) {
     return Row(
       children: [
-        Expanded(child: buildSearchForm(state)),
         IconButton(
           icon: const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {
@@ -171,7 +238,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
               },
               icon: const Icon(Icons.cancel_outlined)),
         ),
-        style: const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
+        style: const PoppinsTextStyle.semiBold(color: Colors.white).size16(),
       ),
     );
   }
@@ -179,37 +246,24 @@ class _BookListScreenState extends BaseState<BookListScreen>
   Widget buildDisableSearchContainer() {
     return Row(
       children: [
+        IntroStepBuilder(
+          order: 1,
+          overlayBuilder: (params) {
+            return buildHelperOverlay(params, _bloc.searchHelpText);
+          },
+          builder: (context, key) => IconButton(
+            key: key,
+            icon: const Icon(Icons.search, color: Colors.white),
+            onPressed: () {
+              _bloc.enableSearch(true);
+            },
+          ),
+        ),
         IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        Text(
-          'RoboBook',
-          style: const PoppinsTextStyle.medium(color: Colors.white).size18(),
-        ),
-        const Spacer(),
-        Row(
-          children: [
-            IntroStepBuilder(
-              order: 1,
-              overlayBuilder: (params) {
-                return buildHelperOverlay(params, _bloc.searchHelpText);
-              },
-              builder: (context, key) => IconButton(
-                key: key,
-                icon: const Icon(Icons.search, color: Colors.white),
-                onPressed: () {
-                  _bloc.enableSearch(true);
-                },
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.help_outline, color: Colors.white),
-              onPressed: () {
-                Intro.of(context).start();
-              },
-            ),
-          ],
+          icon: const Icon(Icons.help_outline, color: Colors.white),
+          onPressed: () {
+            Intro.of(context).start();
+          },
         ),
       ],
     );

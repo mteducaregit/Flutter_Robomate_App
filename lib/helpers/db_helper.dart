@@ -138,7 +138,8 @@ class DBHelper {
       for (var newBookToc in bookToc) {
         if (!existingBookToc
             .any((element) => element.bookId == newBookToc.bookId)) {
-          Map<String, dynamic> map = newBookToc.toJson();
+          Map<String, dynamic> map = newBookToc.toMap();
+          AppLogger.log("saveBookTocList map: ${map}");
           await db.insert(
             DbManager.scheduleDatabaseName,
             DbManager.bookTocTable,
@@ -200,7 +201,7 @@ class DBHelper {
     final bookTocList = await db.queryRows(DbManager.scheduleDatabaseName,
         DbManager.bookTocTable, 'book_id = ?', [bookId]);
     if (bookTocList != null) {
-      return List<Tocitem>.from(bookTocList.map((x) => Tocitem.fromJson(x)));
+      return List<Tocitem>.from(bookTocList.map((x) => Tocitem.fromMap(x)));
     }
     return [];
   }
@@ -210,7 +211,7 @@ class DBHelper {
     final bookTocList = await db.queryRows(DbManager.scheduleDatabaseName,
         DbManager.bookTocTable, 'book_id = ? AND toc_id = ?', [bookId, tocId]);
     if (bookTocList != null) {
-      return Tocitem.fromJson(bookTocList.first);
+      return Tocitem.fromMap(bookTocList.first);
     }
   }
 

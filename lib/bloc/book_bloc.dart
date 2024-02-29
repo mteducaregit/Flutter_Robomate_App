@@ -111,20 +111,26 @@ class BookBloc extends BaseCubit<BookState> {
     commit(state.copyWith(status: BookStatus.valid, enableSearch: false));
   }
 
-  Future init() async {
-    List<BookCategoryModel>? bookCategorySubjects =
-        await DBHelper.getBookCategoryList(
-            SessionManager.instance.selectedProduct.courseCode.toString());
-    AppLogger.log("getCategorysFromDB  in init: $bookCategorySubjects");
-    List<Books>? bookItems = await DBHelper.getBookList(
-        bookCategorySubjects.first.id,
-        SessionManager.instance.selectedProduct.courseCode.toString());
-    AppLogger.log("getBookItemFromDB in init : $bookItems");
-    commit(state.copyWith(
-        status: BookStatus.valid,
-        selectedSubject: 0,
-        bookCategorySubject: bookCategorySubjects,
-        bookItems: bookItems));
+  Future<bool> init() async {
+    try {
+      List<BookCategoryModel>? bookCategorySubjects =
+          await DBHelper.getBookCategoryList(
+              SessionManager.instance.selectedProduct.courseCode.toString());
+      AppLogger.log("getCategorysFromDB  in init: $bookCategorySubjects");
+      List<Books>? bookItems = await DBHelper.getBookList(
+          bookCategorySubjects.first.id,
+          SessionManager.instance.selectedProduct.courseCode.toString());
+      AppLogger.log("getBookItemFromDB in init : $bookItems");
+
+      commit(state.copyWith(
+          status: BookStatus.valid,
+          selectedSubject: 0,
+          bookCategorySubject: bookCategorySubjects,
+          bookItems: bookItems));
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   Future getCategoryFromDB() async {

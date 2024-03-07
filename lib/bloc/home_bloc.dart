@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/course_db_helper.dart';
+import 'package:robomate/helpers/db_helper/course_db_helper.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
@@ -22,7 +22,7 @@ import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../helpers/app_message.dart';
-import '../helpers/db_helper.dart';
+import '../helpers/db_helper/db_helper.dart';
 import '../models/book_category_model.dart';
 import '../models/book_list_model.dart';
 import '../models/free_course_model.dart';
@@ -51,53 +51,57 @@ class HomeState {
   String? subscribeButtonText = "BUY";
   String? subscriptionRemaining = "N/A";
   bool isSubscriptionExpired = false;
+  bool qrScannerEnabled = false;
+  bool isReferal = false;
+  HomeState(
+      {this.status = HomeStatus.invalid,
+      this.tbcntList = const [],
+      this.tblistList = const [],
+      this.subjectList = const [],
+      this.selectedTbListIndex = 0,
+      this.liveStatusBlinkCurrentIndex = 0,
+      this.courseCode = '',
+      this.productCode = '',
+      this.subscribeButton = false,
+      this.subscribeButtonText = "N/A",
+      this.subscriptionRemaining = "N/A",
+      this.isSubscriptionExpired = false,
+      this.qrScannerEnabled = false,
+      this.isReferal = false});
 
-  HomeState({
-    this.status = HomeStatus.invalid,
-    this.tbcntList = const [],
-    this.tblistList = const [],
-    this.subjectList = const [],
-    this.selectedTbListIndex = 0,
-    this.liveStatusBlinkCurrentIndex = 0,
-    this.courseCode = '',
-    this.productCode = '',
-    this.subscribeButton = false,
-    this.subscribeButtonText = "N/A",
-    this.subscriptionRemaining = "N/A",
-    this.isSubscriptionExpired = false,
-  });
-
-  HomeState copyWith({
-    HomeStatus? status,
-    List<Tbcnt>? tbcntList,
-    List<Tblst>? tblistList,
-    List<SubjectListModel>? subjectList,
-    int? selectedTbListIndex,
-    int? liveStatusBlinkCurrentIndex,
-    String? courseCode,
-    String? productCode,
-    bool? subscribeButton,
-    String? subscribeButtonText,
-    String? subscriptionRemaining,
-    bool? isSubscriptionExpired,
-  }) {
+  HomeState copyWith(
+      {HomeStatus? status,
+      List<Tbcnt>? tbcntList,
+      List<Tblst>? tblistList,
+      List<SubjectListModel>? subjectList,
+      int? selectedTbListIndex,
+      int? liveStatusBlinkCurrentIndex,
+      String? courseCode,
+      String? productCode,
+      bool? subscribeButton,
+      String? subscribeButtonText,
+      String? subscriptionRemaining,
+      bool? isSubscriptionExpired,
+      bool? qrScannerEnabled,
+      bool? isReferal}) {
     return HomeState(
-      status: status ?? this.status,
-      tbcntList: tbcntList ?? this.tbcntList,
-      tblistList: tblistList ?? this.tblistList,
-      subjectList: subjectList ?? this.subjectList,
-      selectedTbListIndex: selectedTbListIndex ?? this.selectedTbListIndex,
-      liveStatusBlinkCurrentIndex:
-          liveStatusBlinkCurrentIndex ?? this.liveStatusBlinkCurrentIndex,
-      courseCode: courseCode ?? this.courseCode,
-      productCode: productCode ?? this.productCode,
-      subscribeButton: subscribeButton ?? this.subscribeButton,
-      subscribeButtonText: subscribeButtonText ?? this.subscribeButtonText,
-      subscriptionRemaining:
-          subscriptionRemaining ?? this.subscriptionRemaining,
-      isSubscriptionExpired:
-          isSubscriptionExpired ?? this.isSubscriptionExpired,
-    );
+        status: status ?? this.status,
+        tbcntList: tbcntList ?? this.tbcntList,
+        tblistList: tblistList ?? this.tblistList,
+        subjectList: subjectList ?? this.subjectList,
+        selectedTbListIndex: selectedTbListIndex ?? this.selectedTbListIndex,
+        liveStatusBlinkCurrentIndex:
+            liveStatusBlinkCurrentIndex ?? this.liveStatusBlinkCurrentIndex,
+        courseCode: courseCode ?? this.courseCode,
+        productCode: productCode ?? this.productCode,
+        subscribeButton: subscribeButton ?? this.subscribeButton,
+        subscribeButtonText: subscribeButtonText ?? this.subscribeButtonText,
+        subscriptionRemaining:
+            subscriptionRemaining ?? this.subscriptionRemaining,
+        isSubscriptionExpired:
+            isSubscriptionExpired ?? this.isSubscriptionExpired,
+        qrScannerEnabled: qrScannerEnabled ?? this.qrScannerEnabled,
+        isReferal: isReferal ?? this.isReferal);
   }
 
   @override
@@ -220,6 +224,10 @@ class HomeBloc extends BaseCubit<HomeState> {
     if (SessionManager.instance.userModel.userCode != null) {
       await loadDataFromDB(SessionManager.instance.userModel.userCode!);
     }
+    commit(state.copyWith(
+        status: HomeStatus.valid,
+        isReferal: pref.isReferalShow ?? false,
+        qrScannerEnabled: pref.isQrScannerShow ?? false));
   }
 
   //load data from DB
@@ -622,6 +630,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   }
 
   Future<void> checkAndChangeStartEndProductDate() async {
+    bool isQRScannerEnabled = false;
     var strFreeCourseData = pref.freeCourseListData;
     try {
       if (strFreeCourseData != null) {
@@ -667,9 +676,9 @@ class HomeBloc extends BaseCubit<HomeState> {
               if (SessionManager.instance.selectedProduct.productCode ==
                   courseCode) {
                 if (isQrScannerShow) {
-                  // enable QRScanner
+                  isQRScannerEnabled = true;
                 } else {
-                  // Disable QRScanner
+                  isQRScannerEnabled = false;
                 }
 
                 isFreemiumProduct = true;
@@ -705,7 +714,8 @@ class HomeBloc extends BaseCubit<HomeState> {
             subscribeButton: subscribeButton,
             subscribeButtonText: subscribeButtonText,
             subscriptionRemaining: subscriptionRemaining,
-            isSubscriptionExpired: isSubscriptionExpired));
+            isSubscriptionExpired: isSubscriptionExpired,
+            qrScannerEnabled: isQRScannerEnabled));
       }
     } catch (e) {
       AppLogger.log("Error in checkAndChangeStartEndProductDate: $e");

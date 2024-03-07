@@ -5,10 +5,10 @@ import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 
-import '../models/book_category_model.dart';
-import '../models/book_list_model.dart';
-import '../models/book_toc_model.dart';
-import '../storage/db_manager.dart';
+import '../../models/book_category_model.dart';
+import '../../models/book_list_model.dart';
+import '../../models/book_toc_model.dart';
+import '../../storage/db_manager.dart';
 
 class DBHelper {
   static Future saveUserBatchDetails(List<UserBatchModel> listUserBatch) async {

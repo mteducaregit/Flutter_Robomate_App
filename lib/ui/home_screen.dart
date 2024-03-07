@@ -87,22 +87,27 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                 const SizedBox(
                   height: 10,
                 ),
-                FloatingActionButton(
-                  onPressed: () async {
-                    Navigator.of(context).pushNamed(Routes.qrScannerScreen);
-                  },
-                  backgroundColor: Colors.green,
-                  elevation: 10.0,
-                  // Set the elevation
-                  mini: false,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.0),
-                  ),
-                  child: const Icon(
-                    Icons.qr_code_scanner,
-                    color: Colors.white,
-                  ),
-                ),
+                state.qrScannerEnabled
+                    ? FloatingActionButton(
+                        onPressed: () async {
+                          Navigator.of(context)
+                              .pushNamed(Routes.qrScannerScreen);
+                        },
+                        backgroundColor: Colors.green,
+                        elevation: 10.0,
+                        // Set the elevation
+                        mini: false,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30.0),
+                        ),
+                        child: const Icon(
+                          Icons.qr_code_scanner,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const SizedBox(
+                        height: 0,
+                      ),
               ],
             ),
           );
@@ -204,7 +209,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                           color: brownColor),
                     ),
                     title: Text(
-                      currentCourse.productName ?? "",
+                      currentCourse?.productName ?? "",
                       style: const PoppinsTextStyle.medium()
                           .size15()
                           .copyWith(color: brownColor),
@@ -260,7 +265,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           _bloc.loadBannerFromLocal(),
           _bloc.getYoutubeTblstList(),
           _bloc.getProductBanner(
-              SessionManager.instance.selectedProduct.productCode),
+              SessionManager.instance.selectedProduct?.productCode),
           _bloc.getAllLMSCourseList(),
           //   _bloc.getProductDetils(),
         ]);
@@ -301,7 +306,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       if (value) {
         _bloc.getCoursePath();
       } else {*/
-    _bloc.getSubjectList(SessionManager.instance.selectedProduct.productCode!);
+    _bloc.getSubjectList(SessionManager.instance.selectedProduct?.productCode ??"");
     // }
     //  });
   }

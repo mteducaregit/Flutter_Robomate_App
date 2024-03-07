@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:robomate/helpers/app_message.dart';
-import 'package:robomate/helpers/db_helper.dart';
+import 'package:robomate/helpers/db_helper/db_helper.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/models/user_model.dart';
@@ -189,6 +189,7 @@ class SignInBloc extends BaseCubit<SignInState> {
         listProductModels.addAll(productResponse.addList ?? []);
         listProductModels.addAll(productResponse.updateList ?? []);
         //
+
         SessionManager.instance.listProductModel = listProductModels;
         if (listProductModels.isNotEmpty) {
           pref.selectedProduct = listProductModels.first;
@@ -198,6 +199,35 @@ class SignInBloc extends BaseCubit<SignInState> {
           pref.productEndDate =
               pref.selectedProduct?.validityEndDate.toString();
         }
+
+        if (productResponse.addList != null) {
+          for (var addList in productResponse.addList ?? []) {
+            pref.isStoreEnabled = addList.isStoreEnabled ?? false;
+            pref.isGroupEnabled = addList.isGroupEnabled ?? false;
+            pref.lectureScheduleType =
+                addList.lectureScheduleType == 0 ? false : true;
+            pref.marketingAnalyticsAppsflyerEnabled =
+                addList.marketingAnalyticsAppsflyerEnabled;
+            pref.isShareShow = addList.isShareShow;
+            pref.isVideoSlowLoadingShow = addList.isVideoSlowLoadingShow;
+            pref.isTestNative = addList.isTestNative;
+            pref.isDynamicTestEnabled = addList.isDynamicTestEnabled;
+            pref.isBooksEnabled = addList.isBooksEnabled;
+            pref.isPerformanceEnabled = addList.isPerformanceEnabled;
+            pref.isSubjectivePaperUploadEnabled =
+                addList.isSubjectivePaperUploadEnabled;
+            pref.isMessageEnabled = addList.isMessageEnabled;
+            pref.isDownloadContentStructure =
+                addList.isDownloadContentstructure;
+            pref.isDownloadTest = addList.isDownloadTest;
+            pref.isDownloadLecture = addList.isDownloadLecture;
+            pref.isDownloadTestActivation = addList.isDownloadTestActivation;
+            pref.isTestomaniaEnabled = false;
+            pref.isReferalShow = addList.isReferalShow;
+            pref.isQrScannerShow = addList.isQrScannerShow;
+          }
+        }
+
         //save user batch details to local db
         await saveProductDetails(listProductModels);
         return true;

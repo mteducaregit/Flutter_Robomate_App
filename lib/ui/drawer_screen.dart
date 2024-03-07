@@ -225,8 +225,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
 
   void goToBookListPage(String? courseCode) {
     bookBloc.init().then((value) {
-      Navigator.of(context).pushNamed(Routes.bookListScreen,
-          arguments: {'courseCode': courseCode});
+      Navigator.of(context).pushNamed(Routes.bookListScreen);
     });
   }
 

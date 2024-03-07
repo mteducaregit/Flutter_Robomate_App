@@ -18,7 +18,7 @@ class _LiveStatusScreenState extends BaseState<GamificationScreen> {
   WebViewController webViewController = WebViewController();
 
   String url =
-      "http://roboassess.robomateplus.com/Student/RewardPoint?uc=${SessionManager.instance.userModel.userCode}&pd=${SessionManager.instance.selectedProduct.productCode}&type=m";
+      "http://roboassess.robomateplus.com/Student/RewardPoint?uc=${SessionManager.instance.userModel.userCode}&pd=${SessionManager.instance.selectedProduct?.productCode}&type=m";
 
   @override
   void initState() {

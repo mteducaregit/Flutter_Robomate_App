@@ -1,6 +1,15 @@
+import 'package:calendar_date_picker2/calendar_date_picker2.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/widgets/app_textfield.dart';
+import 'package:robomate/helpers/widgets/checkBox.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import '../bloc/filter_bloc.dart';
+import '../ui/widgets/test_option_radio.dart';
+import '../utils/enums/dynamic_test_filter.dart';
+import '../utils/extensions.dart';
 
 class AppMessage {
   static errorMessage(String message) {
@@ -233,5 +242,270 @@ class AppMessage {
         );
       },
     );
+  }
+
+  static void showTestFilterAlertDialog(
+    BuildContext context, {
+    String? positiveButtonText,
+    String? negativeButtonText,
+    Function? onPositivePressed,
+    Function? onNegativePressed,
+    required Function? onTimePickerPressed(FilterBloc bloc),
+  }) {
+    FilterBloc bloc = FilterBloc();
+    bloc.createController();
+
+    Widget groupFirstCheckBox(FilterState state) {
+      return Container(
+        color: Colors.grey.shade300,
+        child: Column(children: [
+          LinkedLabelCheckbox(
+            label: '${DynamicTestFilter.ATTEMPTED.getName}',
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            value: state.isAttemptedChecked ?? false,
+            onChanged: (bool newValue) {
+              bloc.changeCheckedBoxValue(DynamicTestFilter.ATTEMPTED, newValue);
+            },
+          ),
+          LinkedLabelCheckbox(
+            label: '${DynamicTestFilter.UNATTEMPTED.getName}',
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            value: state.isUnAttemptedChecked ?? false,
+            onChanged: (bool newValue) {
+              bloc.changeCheckedBoxValue(
+                  DynamicTestFilter.UNATTEMPTED, newValue);
+            },
+          )
+        ]),
+      );
+    }
+
+    Widget groupSecondCheckBox(FilterState state) {
+      return Container(
+        color: Colors.grey.shade300,
+        child: Column(children: [
+          LinkedLabelCheckbox(
+            label: '${DynamicTestFilter.OBJECTIVE.getName}',
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            value: state.isObjectiveChecked ?? false,
+            onChanged: (bool newValue) {
+              bloc.changeCheckedBoxValue(DynamicTestFilter.OBJECTIVE, newValue);
+            },
+          ),
+          LinkedLabelCheckbox(
+            label: '${DynamicTestFilter.SUBJECTIVE.getName}',
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            value: state.isSubjectiveChecked ?? false,
+            onChanged: (bool newValue) {
+              bloc.changeCheckedBoxValue(
+                  DynamicTestFilter.SUBJECTIVE, newValue);
+            },
+          ),
+        ]),
+      );
+    }
+
+    Widget groupRadioBox(FilterState state) {
+      return Column(
+        children: [
+          TestOptionRadio(
+            text: "${DynamicTestFilter.LASTWEEK.getName}",
+            index: 1,
+            selectedButton: state.selectedButton,
+            press: (val) {
+              bloc.changeCheckedBoxValue(DynamicTestFilter.LASTWEEK, true);
+            },
+          ),
+          TestOptionRadio(
+              text: "${DynamicTestFilter.LASTMONTH.getName}",
+              index: 2,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeCheckedBoxValue(DynamicTestFilter.LASTMONTH, true);
+              }),
+          TestOptionRadio(
+              text: "${DynamicTestFilter.CUSTOM.getName}",
+              index: 3,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeCheckedBoxValue(DynamicTestFilter.CUSTOM, true);
+              }),
+        ],
+      );
+    }
+
+    Widget datesTextContainer(FilterState state) {
+      return InkWell(
+        onTap: () {
+          if (onTimePickerPressed != null &&
+              state.isAllChecked == false &&
+              state.selectedButton == 3) {
+            AppLogger.log("timePicker open");
+            onTimePickerPressed(bloc);
+          } else {
+            null;
+          }
+        },
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    "From",
+                    style: PoppinsTextStyle.medium().size16(),
+                  ),
+                ),
+                const SizedBox(
+                  width: 10,
+                ),
+                Expanded(
+                  flex: 4,
+                  child: ReadOnlyTextField(
+                    isReadOnly: true,
+                    controller: bloc.fromDateController,
+                    keyboardType: TextInputType.text,
+                    hintText: state.labelText,
+                  ),
+                )
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    "To",
+                    style: PoppinsTextStyle.medium().size16(),
+                  ),
+                ),
+                const SizedBox(
+                  width: 10,
+                ),
+                Expanded(
+                  flex: 4,
+                  child: ReadOnlyTextField(
+                    isReadOnly: true,
+                    controller: bloc.toDateController,
+                    keyboardType: TextInputType.text,
+                    hintText: state.labelText,
+                  ),
+                )
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return BlocBuilder<FilterBloc, FilterState>(
+            bloc: bloc,
+            builder: (context, state) {
+              return AlertDialog(
+                title: Text(
+                  "Filter By",
+                  style: const PoppinsTextStyle.medium().size16(),
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      LinkedLabelCheckbox(
+                        label: '${DynamicTestFilter.ALL.getName}',
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        value: state.isAllChecked ?? false,
+                        onChanged: (bool newValue) {
+                          bloc.changeCheckedBoxValue(DynamicTestFilter.ALL,
+                              !(state.isAllChecked ?? true));
+                          /*  stfSetState(() {
+                        isAllChecked = newValue;
+                      });*/
+                        },
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      groupFirstCheckBox(state),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      groupSecondCheckBox(state),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      groupRadioBox(state),
+                      datesTextContainer(state)
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      if (onNegativePressed != null) onNegativePressed();
+                    },
+                    child: Text(
+                      negativeButtonText!,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      if (onPositivePressed != null) onPositivePressed();
+                    },
+                    style: ElevatedButton.styleFrom(
+                        shape: StadiumBorder(),
+                        backgroundColor: Colors.blueAccent),
+                    child: Text(
+                      positiveButtonText!,
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ],
+              );
+            });
+      },
+    );
+  }
+
+  static void showTimePicker(BuildContext context,
+      {required initValue,
+      required bloc,
+      required config,
+      required Function(List<DateTime?> dates) valueChanged}) {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return BlocBuilder<FilterBloc, FilterState>(
+              bloc: bloc,
+              builder: (context, state) {
+                return Dialog(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CalendarDatePicker2WithActionButtons(
+                        config: config,
+                        value: initValue,
+                        onValueChanged: (dates) {
+                          valueChanged(dates);
+                        },
+                        onOkTapped: () {
+                          Navigator.pop(context);
+                        },
+                        onCancelTapped: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ],
+                  ),
+                );
+              });
+        });
   }
 }

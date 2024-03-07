@@ -8,7 +8,7 @@ import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
-import '../helpers/db_helper.dart';
+import '../helpers/db_helper/db_helper.dart';
 
 class SessionManager {
   static final SessionManager instance = SessionManager();
@@ -32,7 +32,12 @@ class SessionManager {
         listBatchModel = await DBHelper.getUserBatchDetails(userModel.userCode);
       }
       if (_prefs.selectedProduct != null) {
-        selectedProduct = _prefs.selectedProduct!;
+        selectedProduct = _prefs.selectedProduct ?? ProductModel();
+      }
+      final appConfiguration = _prefs.appConfiguration;
+      if (appConfiguration != null) {
+        appConfigurationModel =
+            appConfiguration.config ?? AppConfigurationModel();
       }
     } catch (e) {
       log(e.toString());

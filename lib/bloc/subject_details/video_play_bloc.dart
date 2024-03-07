@@ -6,7 +6,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../helpers/course_db_helper.dart';
+import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../repository/auth_repo.dart';
 import '../../storage/app_shared_pref.dart';

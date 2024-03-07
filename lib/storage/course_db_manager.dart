@@ -1,7 +1,7 @@
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../helpers/course_db_helper.dart';
+import '../helpers/db_helper/course_db_helper.dart';
 
 class CourseDBManager {
   CourseDBManager._privateConstructor();

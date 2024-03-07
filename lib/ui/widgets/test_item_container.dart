@@ -86,7 +86,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
           testSolutionIsLock = false;
         }
 
-        if (SessionManager.instance.selectedProduct.isOnline ?? false) {
+        if (SessionManager.instance.selectedProduct?.isOnline ?? false) {
           var startValidityType = pref.courseValidityFilter;
           if (startValidityType.toString().equalsIgnoreCase("v")) {
             testLimit = true;
@@ -359,7 +359,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
   }
 
   void containerTapHandle() {
-    if (SessionManager.instance.selectedProduct.isOnline ?? false) {
+    if (SessionManager.instance.selectedProduct?.isOnline ?? false) {
       var startValidityType = pref.courseValidityFilter;
       if (startValidityType.toString().equalsIgnoreCase("v")) {
         testLimit = true;

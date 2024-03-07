@@ -7,7 +7,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:collection/collection.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_logger.dart';
-import '../../helpers/course_db_helper.dart';
+import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/chapter_model.dart';
 import '../../models/subject_list_model.dart';
 import '../../models/topic_model.dart';

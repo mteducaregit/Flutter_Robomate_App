@@ -33,6 +33,44 @@ class AppSharedPref {
   final String _keyUnlockContentUserProduct = "%1\$s_%2\$s_unlock_content";
   final String _keyConfigSubjectivePaperUploadShow =
       "%1\$s_%2\$s_pref_config_subjective_paper_upload_show";
+  final String _testType = "testType";
+  final String _isStoreEnabled = "%1\$s_%2\$s_pref_user_isstore_enabled";
+  final String _isGroupEnabled = "%1\$s_%2\$s_pref_user_isgroup_enabled";
+  final String _lectureScheduleType =
+      "%1\$s_%2\$s_pref_config_lecture_schedule_type";
+  final String _marketingAnalyticsEnabled =
+      "%1\$s_%2\$s_pref_marketing_analytics_enabled";
+  final String _marketingAnalyticsAppsflyerEnabled =
+      "%1\$s_%2\$s_pref_marketing_analytics_appsflyer_enabled";
+  final String _isShareShow = "%1\$s_%2\$s_pref_config_is_share_show";
+  final String _isVideoSlowLoadingShow =
+      "%1\$s_%2\$s_pref_config_is_videoslowloading_show";
+  final String _isTestNative = "%1\$s_%2\$s_pref_dynamic_test_native";
+  final String _isDynamicTestEnabled =
+      "%1\$s_%2\$s_pref_config_dynamic_test_show";
+  final String _isBooksEnabled = "%1\$s_%2\$s_pref_config_book_show";
+  final String _isPerformanceEnabled =
+      "%1\$s_%2\$s_pref_config_performance_show";
+
+  final String _isSubjectivePaperUploadEnabled =
+      "%1\$s_%2\$s_pref_config_subjective_paper_upload_show";
+
+  final String _isMessageEnabled = "%1\$s_%2\$s_pref_is_message_enabled";
+  final String _isDownloadContentStructure =
+      "%1\$s_%2\$s_pref_is_download_contentstructure";
+  final String _isDownloadTest = "%1\$s_%2\$s_pref_is_download_test";
+  final String _isDownloadLecture = "%1\$s_%2\$s_pref_is_download_lecture";
+  final String _isDownloadTestActivation =
+      "%1\$s_%2\$s_pref_is_download_test_activation";
+  final String _isTestomaniaEnabled = "%1\$s_%2\$s_pref_is_testomania_enabled";
+  final String _isReferalShow =
+      "%1\$s_%2\$s_pref_is_referral_show_product_wise";
+  final String _isQrScannerShow = "%1\$s_%2\$s_pref_is_qr_scanner_show";
+  final String _dynamicTestTileLastDownload =
+      "%1\$s_%2\$s_dynamic_test_tile_last_download";
+
+  final String _dynamicSelectFromDate = "dynamicSelectFromDate";
+  final String _dynamicSelectToDate = "dynamicSelectToDate";
 
   AppSharedPref._privateConstructor();
 
@@ -364,11 +402,436 @@ class AppSharedPref {
   String? get keyConfigSubjectivePaperUploadShow {
     var courseCode = SessionManager.instance.selectedProduct.courseCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
-    var datas = _getFromDisk(
+    var data = _getFromDisk(
       sprintf(_keyConfigSubjectivePaperUploadShow, [courseCode, productCode]),
     );
-    if (datas != null) {
-      return datas;
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set testType(String? data) {
+    _saveToDisk(_testType, data);
+  }
+
+  String? get testType {
+    var data = _getFromDisk(_testType);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isStoreEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isStoreEnabled, [courseCode, productCode]), data);
+  }
+
+  bool? get isStoreEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isStoreEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isGroupEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isGroupEnabled, [courseCode, productCode]), data);
+  }
+
+  bool? get isGroupEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isGroupEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set lectureScheduleType(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_lectureScheduleType, [courseCode, productCode]), data);
+  }
+
+  bool? get lectureScheduleType {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_lectureScheduleType, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set marketingAnalyticsEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_marketingAnalyticsEnabled, [courseCode, productCode]), data);
+  }
+
+  bool? get marketingAnalyticsEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_marketingAnalyticsEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set marketingAnalyticsAppsflyerEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_marketingAnalyticsAppsflyerEnabled, [courseCode, productCode]),
+        data);
+  }
+
+  bool? get marketingAnalyticsAppsflyerEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_marketingAnalyticsAppsflyerEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isShareShow(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isShareShow, [courseCode, productCode]), data);
+  }
+
+  bool? get isShareShow {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isShareShow, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isVideoSlowLoadingShow(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_isVideoSlowLoadingShow, [courseCode, productCode]), data);
+  }
+
+  bool? get isVideoSlowLoadingShow {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isVideoSlowLoadingShow, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isTestNative(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isTestNative, [courseCode, productCode]), data);
+  }
+
+  bool? get isTestNative {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isTestNative, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isDynamicTestEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_isDynamicTestEnabled, [courseCode, productCode]), data);
+  }
+
+  bool? get isDynamicTestEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isDynamicTestEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isBooksEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isBooksEnabled, [courseCode, productCode]), data);
+  }
+
+  bool? get isBooksEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isBooksEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isPerformanceEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_isPerformanceEnabled, [courseCode, productCode]), data);
+  }
+
+  bool? get isPerformanceEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isPerformanceEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isSubjectivePaperUploadEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_isSubjectivePaperUploadEnabled, [courseCode, productCode]),
+        data);
+  }
+
+  bool? get isSubjectivePaperUploadEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isSubjectivePaperUploadEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isMessageEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isMessageEnabled, [courseCode, productCode]), data);
+  }
+
+  bool? get isMessageEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isMessageEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isDownloadContentStructure(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_isDownloadContentStructure, [courseCode, productCode]), data);
+  }
+
+  bool? get isDownloadContentStructure {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isDownloadContentStructure, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isDownloadTest(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isDownloadTest, [courseCode, productCode]), data);
+  }
+
+  bool? get isDownloadTest {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isDownloadTest, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isDownloadLecture(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isDownloadLecture, [courseCode, productCode]), data);
+  }
+
+  bool? get isDownloadLecture {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isDownloadLecture, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isDownloadTestActivation(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_isDownloadTestActivation, [courseCode, productCode]), data);
+  }
+
+  bool? get isDownloadTestActivation {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isDownloadTestActivation, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isTestomaniaEnabled(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isTestomaniaEnabled, [courseCode, productCode]), data);
+  }
+
+  bool? get isTestomaniaEnabled {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isTestomaniaEnabled, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isReferalShow(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isReferalShow, [courseCode, productCode]), data);
+  }
+
+  bool? get isReferalShow {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isReferalShow, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set isQrScannerShow(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isQrScannerShow, [courseCode, productCode]), data);
+  }
+
+  bool? get isQrScannerShow {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isQrScannerShow, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set dynamicTestTileLastDownload(String? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_dynamicTestTileLastDownload, [courseCode, productCode]), data);
+  }
+
+  String? get dynamicTestTileLastDownload {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_dynamicTestTileLastDownload, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set dynamicSelectFromDate(String? data) {
+    _saveToDisk(_dynamicSelectFromDate, data);
+  }
+
+  String? get dynamicSelectFromDate {
+    var data = _getFromDisk(_dynamicSelectFromDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set dynamicSelectToDate(String? data) {
+    _saveToDisk(_dynamicSelectToDate, data);
+  }
+
+  String? get dynamicSelectToDate {
+    var data = _getFromDisk(_dynamicSelectToDate);
+    if (data != null) {
+      return data;
     }
     return null;
   }

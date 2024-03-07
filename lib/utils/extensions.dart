@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 
+import 'enums/dynamic_test_filter.dart';
 import 'enums/sub_scription_type.dart';
 import 'enums/switch_test.dart';
 
@@ -120,6 +121,56 @@ extension SwitchTestExtension on SwitchTest {
         return "Normal";
       default:
         return "Normal";
+    }
+  }
+}
+
+extension DynamicTestFilterExtension on DynamicTestFilter {
+  String? get getString {
+    switch (this) {
+      case DynamicTestFilter.ALL:
+        return "1";
+      case DynamicTestFilter.ATTEMPTED:
+        return "2";
+      case DynamicTestFilter.UNATTEMPTED:
+        return "3";
+      case DynamicTestFilter.OBJECTIVE:
+        return "4";
+      case DynamicTestFilter.SUBJECTIVE:
+        return "5";
+      case DynamicTestFilter.CUSTOM:
+        return "6";
+      case DynamicTestFilter.LASTWEEK:
+        return "7";
+      case DynamicTestFilter.LASTMONTH:
+        return "8";
+      case DynamicTestFilter.CUSTOM:
+        return "9";
+      default:
+        return "1";
+    }
+  }
+
+  String? get getName {
+    switch (this) {
+      case DynamicTestFilter.ALL:
+        return "All";
+      case DynamicTestFilter.ATTEMPTED:
+        return "Attempted";
+      case DynamicTestFilter.UNATTEMPTED:
+        return "Unattempted";
+      case DynamicTestFilter.OBJECTIVE:
+        return "Objective";
+      case DynamicTestFilter.SUBJECTIVE:
+        return "Subjective";
+      case DynamicTestFilter.CUSTOM:
+        return "Custom Dates";
+      case DynamicTestFilter.LASTWEEK:
+        return "Last Week";
+      case DynamicTestFilter.LASTMONTH:
+        return "Last Month";
+      default:
+        return "1";
     }
   }
 }

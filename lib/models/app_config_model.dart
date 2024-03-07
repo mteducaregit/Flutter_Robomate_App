@@ -133,7 +133,7 @@ class AppConfigurationModel {
         "lecture_schedule_type": lectureScheduleType,
         "is_referal_show": isReferralShow,
         "saved_video_played_count": savedVideoPlayedCount,
-        // "today": today?.toIso8601String(),
+        "today": today?.toIso8601String(),
         "portrait_mode": portraitMode,
       };
 }

@@ -4,6 +4,7 @@ import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/pdf_reader/pdf_reader_screen.dart';
 import 'package:robomate/ui/subject_details/subject_detail.dart';
+import 'package:robomate/ui/test/dynamic_test_list_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
@@ -40,7 +41,8 @@ class Routes {
   static const String pdfReaderScreen = "/PdfReaderScreen";
   static const String subjectDetailScreen = "/SubjectDetailScreen";
   static const String qrScannerScreen = '/qrScannerScreen';
-  static const String videoPlayScreen ='/videoPlayScreen';
+  static const String videoPlayScreen = '/videoPlayScreen';
+  static const String dynamicTestListScreen = '/dynamicTestListScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -63,5 +65,7 @@ class Routes {
     subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen(),
     qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
+    dynamicTestListScreen: (BuildContext context) =>
+        Intro(maskClosable: true, child: const DynamicTestListScreen())
   };
 }

@@ -46,4 +46,9 @@ class Endpoints {
   static const String bookList = "ebook/getBookListing?CourseCode=";
 
   static const String bookToc = "ebook/getBookTOC?BookId=";
+
+  static const String dynamicTestTile =
+      "DynamicTest/UserTestDetails?UserCode=%1\$s&Code=%2\$s&Type=%3\$s";
+  static const String dynamicTestTileWithDate =
+      "DynamicTest/UserTestDetails?UserCode=%1\$sCode=%2\$s&Type=%3\$s&Date=%4\$s";
 }

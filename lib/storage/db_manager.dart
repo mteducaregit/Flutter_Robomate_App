@@ -5,6 +5,8 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../utils/roboassess_db_table_column.dart';
+
 class DbManager {
   DbManager._privateConstructor();
 
@@ -56,7 +58,7 @@ class DbManager {
   static const String createBookTocTableQuery =
       "CREATE TABLE IF NOT EXISTS $bookTocTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, book_id INTEGER,pdf TEXT , toc_id TEXT , title TEXT, start_page_no TEXT, start_page_display TEXT , end_page_no TEXT, end_page_display TEXT , complete_status INTEGER);";
 
-  static const String createBookAnalyseTabQuery =
+  static const String createBookAnalyseTableQuery =
       "CREATE TABLE IF NOT EXISTS $bookAnalyseTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, book_id INTEGER, book_page_id TEXT, book_userid TEXT,book_tocid TEXT,book_time_spent TEXT );";
 
   //
@@ -88,7 +90,7 @@ class DbManager {
   initSchedulerDB() async {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
     String path = join(documentsDirectory.path, scheduleDatabaseName);
-    AppLogger.log(" Scheduler  DBpath->$path");
+    AppLogger.log("Scheduler  DBpath->$path");
     return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
         onCreate: (Database db, int version) async {
       await db.execute(createUserBatchTableQuery);
@@ -96,7 +98,7 @@ class DbManager {
       await db.execute(createBookTableQuery);
       await db.execute(createBookCategoryTableQuery);
       await db.execute(createBookTocTableQuery);
-      await db.execute(createBookAnalyseTabQuery);
+      await db.execute(createBookAnalyseTableQuery);
     });
   }
 

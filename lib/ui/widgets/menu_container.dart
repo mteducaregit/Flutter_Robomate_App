@@ -1,8 +1,11 @@
 import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
+import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,6 +13,7 @@ import '../../bloc/home_bloc.dart';
 import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
+import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
 
 class MenuContainer extends BasePage {
@@ -22,6 +26,9 @@ class MenuContainer extends BasePage {
 class _BottomContainerState extends BaseState<MenuContainer> {
   late HomeBloc bloc;
   late BookBloc bookBloc;
+  TestBloc testBloc = TestBloc();
+  final connectivityResult = Connectivity().checkConnectivity();
+
   @override
   void initState() {
     bloc = context.read<HomeBloc>();
@@ -49,6 +56,9 @@ class _BottomContainerState extends BaseState<MenuContainer> {
                 buildGridItem(
                   icon: "A",
                   title: "TEST",
+                  onTap: () {
+                    handleTestContainer(state);
+                  },
                   description:
                       "Check your knowledge competency with our Test Module",
                 ),
@@ -170,14 +180,14 @@ class _BottomContainerState extends BaseState<MenuContainer> {
     if (state.isSubscriptionExpired) {
       popupSubscriptionExpired();
     } else {
-      if (SessionManager.instance.selectedProduct.productCode?.isEmpty ??
+      if (SessionManager.instance.selectedProduct?.productCode?.isEmpty ??
           false) {
         showSubscribedCourseScreen();
       } else {
-        if (SessionManager.instance.selectedProduct.productCode
+        if (SessionManager.instance.selectedProduct!.productCode
                 .toString()
                 .equalsIgnoreCase(
-                    SessionManager.instance.selectedProduct.courseCode) &&
+                    SessionManager.instance.selectedProduct?.courseCode) &&
             (connectivityResult == ConnectivityResult.none)) {
           AppMessage.errorMessage("Internet connection unavailable.");
         } else {
@@ -213,10 +223,86 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   void goToBookListPage(String? courseCode) {
     bookBloc.init().then((value) {
       if (value) {
-        Navigator.of(context).pushNamed(Routes.bookListScreen,
-            arguments: {'courseCode': courseCode});
+        Navigator.of(context).pushNamed(Routes.bookListScreen);
       }
     });
+  }
+
+  handleTestContainer(HomeState state) async {
+    var isPortrait = MediaQuery.of(context).orientation == Orientation.portrait;
+
+    if (state.isSubscriptionExpired) {
+      popupSubscriptionExpired();
+    } else {
+      if (connectivityResult == ConnectivityResult.none) {
+        AppMessage.errorMessage("Internet connection unavailable.");
+      } else {
+        showLoader(context);
+        await bloc.onSignInRequest().then((value) {
+          if (value) {
+            pref.testType = SwitchTest.DYNAMICTEST.getString;
+            if (pref.isTestNative == true) {
+              goToDynamicTestListPage(state);
+            } else {
+              if (isPortrait) {
+                goToDynamicTestListPage(state);
+              } else {
+                var token = pref.token;
+                var courseCode =
+                    SessionManager.instance.selectedProduct?.courseCode ?? "0";
+                var productCode =
+                    SessionManager.instance.selectedProduct?.productCode ?? "0";
+                var appId = "1";
+                var storeUrl = sprintf(
+                    SessionManager
+                            .instance.appConfigurationModel?.dynamicTestUrl ??
+                        "http://roboassess.robomateplus.com/DynamicTest.aspx?Token=%1\$sCO=%2\$sPD=%3\$sAppId=%4\$s",
+                    [token, courseCode, productCode, appId]);
+                goToStorePage(storeUrl);
+              }
+            }
+          }
+          hideLoader(context);
+        });
+      }
+    }
+  }
+
+  goToDynamicTestListPage(HomeState state) async {
+    showLoader(context);
+    if (connectivityResult != ConnectivityResult.none) {
+      String? userCode = SessionManager.instance.userModel.userCode;
+      String? productCode = SessionManager.instance.selectedProduct.productCode;
+      String? date = pref.dynamicTestTileLastDownload ?? "";
+      var type = "";
+      if (userCode?.isNotEmpty ?? false) {
+        if (productCode?.isNotEmpty ?? false) {
+          if (userCode.toString().equalsIgnoreCase(productCode)) {
+            type = "course";
+          } else {
+            type = "product";
+          }
+        }
+      }
+
+      testBloc
+          .getDynamicTestTile(
+              userCode: userCode,
+              productCode: productCode,
+              type: type,
+              date: date)
+          .then((value) {
+        hideLoader(context);
+        if (value) {
+          Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
+        } else {
+          Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
+        }
+      });
+    } else {
+      hideLoader(context);
+      testBloc.getDynamicSubjectListFromDB();
+    }
   }
 
   void popupSubscriptionExpired() {

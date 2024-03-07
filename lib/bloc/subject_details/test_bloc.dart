@@ -1,14 +1,20 @@
 import 'dart:io';
 
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/helpers/app_message.dart';
+import 'package:robomate/storage/roboassess_db_manager.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../helpers/app_common.dart';
-import '../../helpers/course_db_helper.dart';
+import '../../helpers/db_helper/course_db_helper.dart';
+import '../../helpers/db_helper/test_db_helper.dart';
 import '../../models/chapter_model.dart';
 import '../../models/chapter_module_model.dart';
+import '../../models/dynamic_test_tile_model.dart';
 import '../../models/subject_list_model.dart';
 import '../../models/topic_model.dart';
+import '../../repository/test_repo.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -21,26 +27,38 @@ enum TestStatus {
 class TestState {
   TestStatus status;
   List<TopicModel> topicList = [];
+  List<TestTileModel> testTileList = [];
   List<ChapterModuleModel> chapterModuleList = [];
+  List<SubjectListModel> subjectList = [];
+  List<TestTileModel>? subjectWiseTests = [];
   final SubjectListModel? selectedSubject;
   bool? isSearchEnable = false;
   TestState(
       {this.status = TestStatus.invalid,
       this.topicList = const [],
+      this.testTileList = const [],
       this.chapterModuleList = const [],
+      this.subjectList = const [],
+      this.subjectWiseTests = const [],
       this.isSearchEnable = false,
       this.selectedSubject});
 
   TestState copyWith(
       {TestStatus? status,
       List<TopicModel>? topicList,
+      List<TestTileModel>? testTileList,
       List<ChapterModuleModel>? chapterModuleList,
+      List<SubjectListModel>? subjectList,
+      List<TestTileModel>? subjectWiseTests,
       SubjectListModel? selectedSubject,
       bool? isSearchEnable}) {
     return TestState(
         status: status ?? this.status,
         topicList: topicList ?? this.topicList,
+        testTileList: testTileList ?? this.testTileList,
         chapterModuleList: chapterModuleList ?? this.chapterModuleList,
+        subjectList: subjectList ?? this.subjectList,
+        subjectWiseTests: subjectWiseTests ?? this.subjectWiseTests,
         selectedSubject: selectedSubject ?? this.selectedSubject,
         isSearchEnable: isSearchEnable ?? this.isSearchEnable);
   }
@@ -53,6 +71,16 @@ class TestState {
 
 class TestBloc extends BaseCubit<TestState> {
   TestBloc() : super(initialValue: TestState());
+  final TestRepository _testRepository = TestRepository();
+
+  final DateFormat formatter = DateFormat('yyyy-MM-dd');
+
+  String searchHelpText =
+      "Search \n Quickly search a particular book by typing say the book title";
+  String subjectListHelpText =
+      "Subject \n Select a to view books associated with it.";
+  String buyNowHelpText =
+      "BUY NOW \n Buy/Subscribe/Renew your courses,Test Series,eBooks,etc.online.";
 
   late TextEditingController searchController;
   String get _searchChapterModule => searchController.text;
@@ -160,5 +188,87 @@ class TestBloc extends BaseCubit<TestState> {
       AppLogger.log("$e");
       return false;
     }
+  }
+
+  Future<bool> getDynamicTestTile({userCode, productCode, type, date}) async {
+    try {
+      await _testRepository
+          .getDynamicTestTile(userCode, productCode, type, date)
+          .then((value) {
+        var isResponseEmpty = true;
+        DynamicTestTileModel? dynamicTestTile =
+            DynamicTestTileModel.fromJson(value.data);
+        if (dynamicTestTile?.testTile?.isNotEmpty ?? false) {
+          isResponseEmpty = false;
+        }
+        if (!isResponseEmpty &&
+            (SessionManager.instance.selectedProduct.productCode?.isNotEmpty ??
+                false)) {
+          pref.dynamicTestTileLastDownload = dynamicTestTile?.ludt.toString();
+        }
+        if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
+          dynamicTestTile.testTile?.forEach((element) {
+            saveDynamicTestTile(element);
+          });
+        }
+        getDynamicSubjectListFromDB();
+        commit(state.copyWith(
+            status: TestStatus.valid, testTileList: dynamicTestTile.testTile));
+
+        return true;
+      });
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  saveDynamicTestTile(TestTileModel? testTile) async {
+    await TestDBHelper.insertDynamicTestTile(testTile ?? TestTileModel());
+  }
+
+  Future<void> getDynamicSubjectListFromDB() async {
+    await TestDBHelper.getDynamicSubjectList(
+            productCode: SessionManager.instance.selectedProduct.productCode,
+            userCode: SessionManager.instance.userModel.userCode)
+        .then((value) {
+      String? filter = "1";
+      String? fromDate = pref.dynamicSelectFromDate;
+      String? toDate = pref.dynamicSelectFromDate;
+      try {
+        fromDate = formatter.format(formatter.parse(fromDate ?? ""));
+
+        DateTime date2 = formatter.parse(toDate ?? "");
+        DateTime tomorrow = date2.add(const Duration(days: 1));
+        toDate = formatter.format(tomorrow);
+
+        String? todayDate =
+            pref.appConfiguration?.config?.today.toString() ?? "";
+
+        getDynamicTestTileFromDB(value?.first.subjectCode ?? "", fromDate,
+            toDate, filter, todayDate);
+      } on FormatException catch (e) {
+        print(e);
+      }
+      commit(state.copyWith(status: TestStatus.valid, subjectList: value));
+    });
+  }
+
+  Future<void> getDynamicTestTileFromDB(String subjectCode, String fromDate,
+      String toDate, String category, String today) async {
+    var userCode = SessionManager.instance.userModel.userCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+
+    await TestDBHelper.getDynamicTestList(
+            userCode: userCode,
+            productCode: productCode,
+            subjectCode: subjectCode,
+            fromDate: fromDate,
+            toDate: toDate,
+            category: category,
+            today: today)
+        .then((value) {
+      commit(state.copyWith(status: TestStatus.valid, subjectWiseTests: value));
+    });
   }
 }

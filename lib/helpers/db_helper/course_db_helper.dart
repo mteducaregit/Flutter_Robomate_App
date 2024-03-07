@@ -3,11 +3,11 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
-import '../models/chapter_model.dart';
-import '../models/subject_list_model.dart';
-import '../models/topic_model.dart';
-import '../storage/course_db_manager.dart';
-import '../utils/course_db_table_column.dart';
+import '../../models/chapter_model.dart';
+import '../../models/subject_list_model.dart';
+import '../../models/topic_model.dart';
+import '../../storage/course_db_manager.dart';
+import '../../utils/course_db_table_column.dart';
 
 class CourseDBHelper {
   static String dbPath = '';

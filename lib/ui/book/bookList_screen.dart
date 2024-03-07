@@ -87,7 +87,6 @@ class _BookListScreenState extends BaseState<BookListScreen>
 
   Widget buildBookDetails(BookState state) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
       appBar:
           state.enableSearch ? searchEnableAppBar(state) : disableAppBar(state),
       body: Expanded(

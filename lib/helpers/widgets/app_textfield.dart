@@ -93,3 +93,43 @@ class RegisterTextField extends StatelessWidget {
     );
   }
 }
+
+class ReadOnlyTextField extends StatelessWidget {
+  final TextEditingController controller;
+  final bool obscureText;
+  final String? hintText;
+  final TextInputType keyboardType;
+  final TextAlign? textAlign;
+  bool isReadOnly = false;
+  ReadOnlyTextField({
+    super.key,
+    required this.controller,
+    required this.keyboardType,
+    required this.hintText,
+    this.obscureText = false,
+    this.isReadOnly = false,
+    this.textAlign = TextAlign.start,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      obscureText: obscureText,
+      readOnly: isReadOnly,
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: const PoppinsTextStyle.medium().size14(),
+        enabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.blueAccent.shade700),
+        ),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.blueAccent.shade700),
+        ),
+      ),
+      textAlign: textAlign!,
+      style: const PoppinsTextStyle.medium().size16(),
+    );
+  }
+}

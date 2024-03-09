@@ -16,6 +16,7 @@ import '../ui/home_screen.dart';
 import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
+import '../ui/subject_details/test_chapter_list_screen.dart';
 import '../ui/subject_details/video_play_screen.dart';
 import '../ui/welcome_screen.dart';
 
@@ -44,6 +45,8 @@ class Routes {
   static const String videoPlayScreen = '/videoPlayScreen';
   static const String dynamicTestListScreen = '/dynamicTestListScreen';
 
+  static const String testChapterListScreen = '/testChapterListScreen';
+
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
     loginScreen: (BuildContext context) => const SignInScreen(),
@@ -66,6 +69,8 @@ class Routes {
     qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
-        Intro(maskClosable: true, child: const DynamicTestListScreen())
+        Intro(maskClosable: true, child: const DynamicTestListScreen()),
+    testChapterListScreen: (BuildContext context) =>
+        const TestChapterListScreen()
   };
 }

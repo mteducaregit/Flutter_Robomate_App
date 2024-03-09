@@ -22,4 +22,13 @@ class CourseDBTableColumn {
   static const columnContentVideoPlayResumeWindow =
       "ProductContentVidPlayResumeWindow";
   static const columnHTMLContentProductCode = "ProductContentCode";
+
+  static const columnProductContentCode = "ProductContentCode";
+
+  static const String columnEolSubjectAnswerSheetId =
+      "EOLSubjPaperCorrectionAnswersheetId";
+  static const String columnEocSubjectAnswerSheetId =
+      "EOCSubjPaperCorrectionAnswersheetId";
+
+  static const String columnSheetSequenceNo = "SheetSequenceNo";
 }

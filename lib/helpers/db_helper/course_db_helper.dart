@@ -1,10 +1,13 @@
 import 'package:path/path.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/book_list_model.dart';
+import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
+import 'package:sqflite/sqflite.dart';
 import '../../models/chapter_model.dart';
 import '../../models/subject_list_model.dart';
+import '../../models/subjective_answer_sheet_model.dart';
 import '../../models/topic_model.dart';
 import '../../storage/course_db_manager.dart';
 import '../../utils/course_db_table_column.dart';
@@ -170,5 +173,167 @@ class CourseDBHelper {
     final content = await db.rawQueryAllRows(query);
     AppLogger.log("getHtmlData:$content");
     return content.toString();
+  }
+
+  static Future<List<String>> getSubjectNameOfChapter(
+      String chapterCode) async {
+    List<String> strChapterName = ["", ""];
+
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query =
+        "select distinct c.ChapterDisplayName,s.SubjectDisplayName from ContentStructure cs inner join Chapter c on cs.ChapterCode = c.ChapterCode inner join Subject s on cs.SubjectCode = s.SubjectCode where c.ChapterCode = '$chapterCode'";
+
+    final content = await db.rawQueryAllRows(query);
+    if (content?.isNotEmpty ?? false) {
+      strChapterName[0] = content?[0]['ChapterDisplayName'];
+      strChapterName[1] = content?[0]['SubjectDisplayName'];
+    }
+    AppLogger.log("getSubjectNameOfChapter:$content");
+    return strChapterName;
+  }
+
+  static Future<void> manipulateChapterActivation(
+      List<ActivationDetails> chapterList,
+      String userCode,
+      String productCode) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      for (var chapter in chapterList) {
+        Map<String, dynamic> cv = {
+          'UserCode': userCode,
+          'ProductCode': productCode,
+          'ChapterCode': chapter.chapterCode,
+          'Status': chapter.isLock == true ? 1 : 0,
+        };
+
+        String whereClause =
+            "chapter_code = '${chapter.chapterCode}' AND user_code = '$userCode' AND product_code = '$productCode'";
+        bool? isRecordExists = await _isRecordExists(
+          'chapter_activation',
+          columnName: 'ChapterCode',
+          where: whereClause,
+        );
+
+        if (!isRecordExists) {
+          await db.insertWithConfig(
+            'chapter_activation',
+            cv,
+          );
+        } else {
+          await db.updateWithConfig(
+            'chapter_activation',
+            cv,
+            whereClause,
+          );
+        }
+      }
+    } catch (e) {}
+  }
+
+  static Future<bool> _isRecordExists(String table,
+      {String? columnName, required String where}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    try {
+      var count = await db.rawQueryAllRows(
+          "SELECT COUNT($columnName) FROM $table WHERE $where");
+      var v = count?.first;
+      return v?.values.first > 0;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<List<bool>> getTestTabStatus(String chapterCode) async {
+    AppLogger.log("getTestTabStatus  ${chapterCode}");
+
+    List<bool> testStatusList = [];
+    bool modelTestAvailable = await _isRecordExists(
+        CourseDBTableColumn.tableContentStructure,
+        columnName: CourseDBTableColumn.columnProductContentCode,
+        where:
+            "ChapterCode='$chapterCode' and ContentTypeCode = '02' and IsDeleted ='0'");
+
+    bool lectureTestAvailable = await _isRecordExists(
+        CourseDBTableColumn.tableContentStructure,
+        columnName: CourseDBTableColumn.columnProductContentCode,
+        where:
+            "ChapterCode='$chapterCode' and ContentTypeCode = '04' and IsDeleted ='0'");
+
+    bool chapterTestAvailable = await _isRecordExists(
+        CourseDBTableColumn.tableContentStructure,
+        columnName: CourseDBTableColumn.columnProductContentCode,
+        where:
+            "ChapterCode='$chapterCode' and ContentTypeCode in('05','06')  and IsDeleted ='0'");
+
+    testStatusList.add(modelTestAvailable);
+    testStatusList.add(lectureTestAvailable);
+    testStatusList.add(chapterTestAvailable);
+    AppLogger.log(
+        "getTestTabStatus   testStatusList  modelTestAvailable: ${modelTestAvailable}");
+    AppLogger.log(
+        "getTestTabStatus   testStatusList  lectureTestAvailable: ${lectureTestAvailable}");
+    AppLogger.log(
+        "getTestTabStatus   testStatusList  chapterTestAvailable: ${chapterTestAvailable}");
+
+    return testStatusList;
+  }
+
+  static Future<List<ProductContentDetailModel>?> getContentChapterWiseTestList(
+      {required String userCode,
+      required String productCode,
+      required String chapterCode,
+      required String contentTypeCode,
+      required String centerCode,
+      required String batchCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    try {
+      String query =
+          " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount  FROM ContentStructure c  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode in ($contentTypeCode) and c.IsDeleted ='0'";
+      if (contentTypeCode.isNotEmpty &&
+          contentTypeCode.equalsIgnoreCase("02")) {
+        query =
+            " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount, m.ModuleDisplayName   FROM ContentStructure c  inner join Module m on c.ModuleCode = m.ModuleCode  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode='$contentTypeCode' and c.IsDeleted ='0'";
+      }
+      final content = await db.rawQueryAllRows(query);
+      if (content != null) {
+        return List<ProductContentDetailModel>.from(
+            content.map((x) => ProductContentDetailModel.fromMap(x)));
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static Future<List<SubjectiveAnswerSheetModel>?> getSubjectiveAnswerSheetList(
+      {required String? userCode,
+      required String? testCode,
+      required String? testTypeCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String tableName = '';
+    String columnName = "";
+    try {
+      if (testTypeCode.toString().equalsIgnoreCase("04")) {
+        tableName = CourseDBTableColumn.tableEOLSubjAnswerSheetDetails;
+        columnName = CourseDBTableColumn.columnEolSubjectAnswerSheetId;
+      } else if (testTypeCode.toString().equalsIgnoreCase("05") ||
+          testTypeCode.toString().equalsIgnoreCase("06")) {
+        tableName = CourseDBTableColumn.tableEOCSubjAnswerSheetDetails;
+        columnName = CourseDBTableColumn.columnEocSubjectAnswerSheetId;
+      }
+
+      String query =
+          "select c.* from $tableName c  left outer join SubjectiveTestScoreSummaryDetails s on c.SubjPaperCorrectionSummaryId = s.SubjPaperCorrectionSummaryId where c.TestCode ='${testCode!}' and s.StudentUserCode ='${userCode!}' ORDER BY c.${CourseDBTableColumn.columnSheetSequenceNo};";
+      final content = await db.rawQueryAllRows(query);
+      if (content != null) {
+        return List<SubjectiveAnswerSheetModel>.from(
+            content.map((x) => SubjectiveAnswerSheetModel.fromJson(x)));
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
   }
 }

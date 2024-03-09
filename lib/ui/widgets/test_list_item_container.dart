@@ -5,7 +5,9 @@ import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import '../../bloc/subject_details/test_bloc.dart';
+import '../../bloc/subject_details/test_list_bloc.dart';
 import '../../helpers/app_message.dart';
+import '../../routes/routes.dart';
 
 class TestListItemContainer extends BasePage {
   final ChapterModel? chapter;
@@ -21,6 +23,12 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
   Color? subjectColor = HexColor.fromHex("#478fcc");
   TestBloc bloc = TestBloc();
   int selected = 0;
+  late TestListBloc testListBloc;
+  @override
+  void initState() {
+    testListBloc = context.read<TestListBloc>();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,75 +37,83 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
         builder: (context, state) {
           return SizedBox(
             height: 9.h,
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 1,
-                      child: CircleAvatar(
-                        radius: 10,
-                        backgroundColor: Colors.white,
-                        backgroundImage:
-                            const AssetImage("assets/images/circular.png"),
-                        child: Padding(
-                            padding: const EdgeInsets.all(1), // Border radius
-                            child: Text(
-                              "C",
-                              style: const PoppinsTextStyle.medium(
-                                      color: Colors.black54)
-                                  .size16(),
-                            )),
-                      ),
-                    ),
-                    Expanded(
-                        flex: 9,
-                        child: Text(
-                          "${widget.chapter?.chapterDisplayName}",
-                          style: const PoppinsTextStyle.semiBold(
-                                  color: Colors.black54)
-                              .size16(),
-                        )),
-                  ],
-                ),
-                SizedBox(
-                  width: 80.w,
-                  child: Row(
+            child: InkWell(
+              onTap: () {
+                chapterItemHandler(widget.chapter?.chapterCode);
+              },
+              child: Column(
+                children: [
+                  Row(
                     children: [
                       Expanded(
-                        child: LinearProgressIndicator(
-                          value: 0,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              HexColor.fromHex(SessionManager
-                                      .instance.selectedSubject?.subjectColor ??
-                                  "")),
-                          color: HexColor.fromHex(SessionManager
-                                      .instance.selectedSubject?.subjectColor ??
-                                  "")
-                              .withOpacity(0.5),
-                          backgroundColor: HexColor.fromHex(SessionManager
-                                      .instance.selectedSubject?.subjectColor ??
-                                  "")
-                              .withOpacity(0.5),
-                          semanticsLabel: 'Linear progress indicator',
+                        flex: 1,
+                        child: CircleAvatar(
+                          radius: 10,
+                          backgroundColor: Colors.white,
+                          backgroundImage:
+                              const AssetImage("assets/images/circular.png"),
+                          child: Padding(
+                              padding: const EdgeInsets.all(1), // Border radius
+                              child: Text(
+                                "C",
+                                style: const PoppinsTextStyle.medium(
+                                        color: Colors.black54)
+                                    .size16(),
+                              )),
                         ),
                       ),
-                      hSpace(2.w),
-                      Text(
-                        "0.0%",
-                        style: const PoppinsTextStyle.medium(color: Colors.grey)
-                            .size14(),
-                      )
+                      Expanded(
+                          flex: 9,
+                          child: Text(
+                            "${widget.chapter?.chapterDisplayName}",
+                            style: const PoppinsTextStyle.semiBold(
+                                    color: Colors.black54)
+                                .size16(),
+                          )),
                     ],
                   ),
-                ),
-              ],
+                  SizedBox(
+                    width: 80.w,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: LinearProgressIndicator(
+                            value: 0,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                HexColor.fromHex(SessionManager.instance
+                                        .selectedSubject?.subjectColor ??
+                                    "")),
+                            color: HexColor.fromHex(SessionManager.instance
+                                        .selectedSubject?.subjectColor ??
+                                    "")
+                                .withOpacity(0.5),
+                            backgroundColor: HexColor.fromHex(SessionManager
+                                        .instance
+                                        .selectedSubject
+                                        ?.subjectColor ??
+                                    "")
+                                .withOpacity(0.5),
+                            semanticsLabel: 'Linear progress indicator',
+                          ),
+                        ),
+                        hSpace(2.w),
+                        Text(
+                          "0.0%",
+                          style:
+                              const PoppinsTextStyle.medium(color: Colors.grey)
+                                  .size14(),
+                        )
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         });
   }
 
-  Widget buildChapterModuleItem(ChapterModuleModel item) {
+/*  Widget buildChapterModuleItem(ChapterModuleModel item) {
     return InkWell(
       onTap: () => chapterModuleItemHandler,
       child: Container(
@@ -127,9 +143,16 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
         ),
       ),
     );
+  }*/
+
+  chapterItemHandler(String? chapterCode) {
+    testListBloc.getTestTabStatus(chapterCode).then((value) {
+      if (value) {
+        goToTestChapterListScreen();
+      }
+    });
   }
 
-  chapterModuleItemHandler() {}
   getModelList(String chapterCode) {
     showLoader(context);
     bloc
@@ -145,5 +168,9 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
       hideLoader(context);
       AppMessage.errorMessage(error);
     });
+  }
+
+  goToTestChapterListScreen() {
+    Navigator.pushNamed(context, Routes.testChapterListScreen);
   }
 }

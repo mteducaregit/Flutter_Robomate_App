@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sprintf/sprintf.dart';
 
 import '../helpers/app_logger.dart';
 import '../network/app_exceptions.dart';
@@ -153,6 +154,22 @@ class HomeRepository extends BaseRepository {
           progressCallback?.call(received, total);
         }
       });
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getChapterActivation({userCode, productCode, date}) async {
+    try {
+      if (date.trim().isNotEmpty) {
+        return await dio.get(sprintf(Endpoints.chapterActivationWithDate,
+            [userCode, productCode, date]));
+      } else {
+        return await dio
+            .get(sprintf(Endpoints.chapterActivation, [userCode, productCode]));
+      }
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

@@ -8,6 +8,7 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
+import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
@@ -15,6 +16,7 @@ import 'package:robomate/theme/themes.dart';
 import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'bloc/subject_details/test_bloc.dart';
 import 'helpers/widgets/loader.dart';
 
 void main() async {
@@ -61,6 +63,12 @@ class MyApp extends StatelessWidget {
             ),
             BlocProvider<BookBloc>(
               create: (BuildContext context) => BookBloc(),
+            ),
+            BlocProvider<TestBloc>(
+              create: (BuildContext context) => TestBloc(),
+            ),
+            BlocProvider<TestListBloc>(
+              create: (BuildContext context) => TestListBloc(),
             )
           ],
           child: MaterialApp(

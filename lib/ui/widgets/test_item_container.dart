@@ -140,10 +140,10 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
             Expanded(
               flex: 8,
               child: Text(
-                "${widget.lectureTest?.productContentDisplayName}",
+                "${widget.lectureTest?.productContentName}",
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: PoppinsTextStyle.medium().size14(),
+                style: PoppinsTextStyle.bold().size14(),
               ),
             ),
             InkWell(
@@ -212,13 +212,16 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
           Text.rich(
             overflow: TextOverflow.ellipsis,
             TextSpan(
-                text: 'Attampt',
+                text: 'Attempt',
                 style:
                     const PoppinsTextStyle.medium(color: Colors.white).size12(),
                 children: const <InlineSpan>[
                   TextSpan(
                     text: 'u',
-                    style: TextStyle(fontFamily: "Robo", color: Colors.white),
+                    style: TextStyle(
+                        fontFamily: "Robo",
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold),
                   )
                 ]),
           ),
@@ -250,7 +253,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
             children: [
               Text(
                 title,
-                style: PoppinsTextStyle.semiBold().size14(),
+                style: PoppinsTextStyle.bold().size14(),
               ),
               Text(value, style: PoppinsTextStyle.medium().size14()),
             ],

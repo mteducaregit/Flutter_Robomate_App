@@ -267,7 +267,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           _bloc.getProductBanner(
               SessionManager.instance.selectedProduct?.productCode),
           _bloc.getAllLMSCourseList(),
-          //   _bloc.getProductDetils(),
+          _bloc.getChapterActivation(),
         ]);
         _banners = responses[0].banner ?? [];
         if (responses[2].banner != null && responses[2]!.banner!.isNotEmpty) {
@@ -306,7 +306,8 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       if (value) {
         _bloc.getCoursePath();
       } else {*/
-    _bloc.getSubjectList(SessionManager.instance.selectedProduct?.productCode ??"");
+    _bloc.getSubjectList(
+        SessionManager.instance.selectedProduct?.productCode ?? "");
     // }
     //  });
   }

@@ -77,4 +77,34 @@ class CourseDBManager {
     }
     return null;
   }
+
+  Future<int?> insertWithConfig(String table, Map<String, dynamic> row) async {
+    try {
+      Database db = await database;
+      final result = await db.insert(table, row,
+          conflictAlgorithm: ConflictAlgorithm.ignore);
+      AppLogger.log('update into $table $result');
+      return result;
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<int?> updateWithConfig(
+    String table,
+    Map<String, dynamic> row,
+    String whereCondition,
+  ) async {
+    try {
+      Database db = await database;
+      final result = await db.update(table, row,
+          where: whereCondition, conflictAlgorithm: ConflictAlgorithm.ignore);
+      AppLogger.log('update into $table $result');
+      return result;
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
 }

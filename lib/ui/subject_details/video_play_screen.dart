@@ -137,8 +137,9 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                                           vSpace(0.3.h),
                                           Text(
                                             "Save\nOffline",
-                                            style: PoppinsTextStyle.medium()
-                                                .size14(),
+                                            style:
+                                                const PoppinsTextStyle.medium()
+                                                    .size14(),
                                           ),
                                         ],
                                       ),
@@ -258,7 +259,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             ),
           ),
         ),
-        Center(
+        const Center(
             child: Text(
           "D",
           style: TextStyle(
@@ -281,7 +282,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             fit: BoxFit.cover,
           ),
         ),
-        Center(
+        const Center(
             child: Text(
           "D",
           style: TextStyle(

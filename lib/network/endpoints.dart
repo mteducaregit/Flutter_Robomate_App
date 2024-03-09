@@ -51,4 +51,9 @@ class Endpoints {
       "DynamicTest/UserTestDetails?UserCode=%1\$s&Code=%2\$s&Type=%3\$s";
   static const String dynamicTestTileWithDate =
       "DynamicTest/UserTestDetails?UserCode=%1\$sCode=%2\$s&Type=%3\$s&Date=%4\$s";
+
+  static const String chapterActivation =
+      "product/getChapterActivation?userCode=%1\$sproductCode=%2\$s";
+  static const String chapterActivationWithDate =
+      "product/getChapterActivation?userCode=%1\$sproductCode=%2\$sludt=%3\$s";
 }

@@ -198,13 +198,13 @@ class TestBloc extends BaseCubit<TestState> {
         var isResponseEmpty = true;
         DynamicTestTileModel? dynamicTestTile =
             DynamicTestTileModel.fromJson(value.data);
-        if (dynamicTestTile?.testTile?.isNotEmpty ?? false) {
+        if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
           isResponseEmpty = false;
         }
         if (!isResponseEmpty &&
             (SessionManager.instance.selectedProduct.productCode?.isNotEmpty ??
                 false)) {
-          pref.dynamicTestTileLastDownload = dynamicTestTile?.ludt.toString();
+          pref.dynamicTestTileLastDownload = dynamicTestTile.ludt.toString();
         }
         if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
           dynamicTestTile.testTile?.forEach((element) {

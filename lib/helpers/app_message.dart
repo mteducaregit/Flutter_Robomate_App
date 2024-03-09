@@ -250,7 +250,7 @@ class AppMessage {
     String? negativeButtonText,
     Function? onPositivePressed,
     Function? onNegativePressed,
-    required Function? onTimePickerPressed(FilterBloc bloc),
+    required Function? Function(FilterBloc bloc) onTimePickerPressed,
   }) {
     FilterBloc bloc = FilterBloc();
     bloc.createController();
@@ -337,9 +337,7 @@ class AppMessage {
     Widget datesTextContainer(FilterState state) {
       return InkWell(
         onTap: () {
-          if (onTimePickerPressed != null &&
-              state.isAllChecked == false &&
-              state.selectedButton == 3) {
+          if (onTimePickerPressed != null && state.isAllChecked == false) {
             AppLogger.log("timePicker open");
             onTimePickerPressed(bloc);
           } else {
@@ -422,9 +420,6 @@ class AppMessage {
                         onChanged: (bool newValue) {
                           bloc.changeCheckedBoxValue(DynamicTestFilter.ALL,
                               !(state.isAllChecked ?? true));
-                          /*  stfSetState(() {
-                        isAllChecked = newValue;
-                      });*/
                         },
                       ),
                       const SizedBox(

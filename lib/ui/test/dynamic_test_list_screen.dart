@@ -267,7 +267,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     });
   }
 
-  String _getValueText(
+  void _getValueText(
     List<DateTime?> values,
     FilterBloc bloc,
   ) {
@@ -285,10 +285,6 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
       valueText = '$startDate to $endDate';
       bloc.fromDateController.text = startDate;
       bloc.toDateController.text = endDate;
-    } else {
-      return 'null';
     }
-
-    return valueText;
   }
 }

@@ -25,6 +25,7 @@ import '../helpers/app_message.dart';
 import '../helpers/db_helper/db_helper.dart';
 import '../models/book_category_model.dart';
 import '../models/book_list_model.dart';
+import '../models/chapter_activation_model.dart';
 import '../models/free_course_model.dart';
 import '../models/product_model.dart';
 import '../models/subject_list_model.dart';
@@ -931,6 +932,49 @@ class HomeBloc extends BaseCubit<HomeState> {
     });
     SessionManager.instance.listSubject = subjectList ?? [];
     commit(state.copyWith(status: HomeStatus.valid, subjectList: subjectList));
+  }
+
+  getChapterActivation() async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    try {
+      var date = pref.lastChapterActivationDate;
+      return await _homeRepository
+          .getChapterActivation(
+              userCode: SessionManager.instance.userModel.userCode,
+              productCode: SessionManager.instance.selectedProduct.productCode,
+              date: date)
+          .then((response) async {
+        List<ActivationDetails> chapterList = [];
+
+        final chapterActivation =
+            ChapterActivationModel.fromJson(response.data);
+
+        if (chapterActivation.activationDetails != null) {
+          for (var activationDetail in chapterActivation.activationDetails!) {
+            List<String>? listString =
+                await CourseDBHelper.getSubjectNameOfChapter(
+                    activationDetail.chapterCode ?? "");
+
+            activationDetail
+                .setChapterDisplayName(listString.elementAtOrNull(0) ?? "");
+            activationDetail
+                .setSubjectDisplayName(listString.elementAtOrNull(1) ?? "");
+
+            chapterList.add(activationDetail);
+          }
+        }
+        pref.lastChapterActivationDate = chapterActivation.ludt;
+
+        if (chapterList.isNotEmpty) {
+          CourseDBHelper.manipulateChapterActivation(
+              chapterList,
+              SessionManager.instance.userModel.userCode ?? "",
+              SessionManager.instance.selectedProduct.productCode ?? "");
+        }
+      });
+    } catch (e) {}
   }
 
   Future<void> insertColumnInCourseDB() async {

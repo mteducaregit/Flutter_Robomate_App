@@ -71,6 +71,7 @@ class AppSharedPref {
 
   final String _dynamicSelectFromDate = "dynamicSelectFromDate";
   final String _dynamicSelectToDate = "dynamicSelectToDate";
+  final String _lastChapterActivationDate = "lastChapterActivationDate";
 
   AppSharedPref._privateConstructor();
 
@@ -830,6 +831,18 @@ class AppSharedPref {
 
   String? get dynamicSelectToDate {
     var data = _getFromDisk(_dynamicSelectToDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set lastChapterActivationDate(String? data) {
+    _saveToDisk(_lastChapterActivationDate, data);
+  }
+
+  String? get lastChapterActivationDate {
+    var data = _getFromDisk(_lastChapterActivationDate);
     if (data != null) {
       return data;
     }

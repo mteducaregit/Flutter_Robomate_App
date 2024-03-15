@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:robomate/models/subject_test_summary_model.dart';
+import 'package:robomate/models/subjective_answer_sheet_model.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../network/app_exceptions.dart';
@@ -16,6 +18,18 @@ class TestRepository extends BaseRepository {
         return await dio.get(
             sprintf(Endpoints.dynamicTestTile, [userCode, productCode, type]));
       }
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getCorrectSubjectAnswerSheet(
+      SubjectiveTestSummaryModel? testSummary) async {
+    try {
+      return await dio.get(sprintf(Endpoints.correctPaperDetails,
+          [testSummary?.subjPaperCorrectionSummaryId ?? ""]));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
+import 'package:robomate/utils/test_display_click_listener.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:video_player/video_player.dart';
@@ -11,6 +12,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
+import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
@@ -24,7 +26,8 @@ class VideoPlayScreen extends BasePage {
 }
 
 class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin
+    implements TestDisplayClickListener {
   final VideoPlayBloc _bloc = VideoPlayBloc();
 
   late VideoPlayerController _videoPlayerController;
@@ -174,8 +177,10 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                             itemCount: state.avLectureTest?.length,
                             itemBuilder: (context, index) {
                               return TestItemContainer(
-                                  lectureTest:
-                                      state.avLectureTest?.elementAt(index));
+                                lectureTest:
+                                    state.avLectureTest?.elementAt(index),
+                                listner: this,
+                              );
                             }),
                       )
                     ],
@@ -493,4 +498,12 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         AppLogger.log("error--->${e.toString()}");
       });
   }
+
+  @override
+  void testClick(ProductContentDetailModel? model, bool isTest) {
+    AppLogger.log("onClick    testChapterListScreen");
+    goToTestWelcomeScreen();
+  }
+
+  goToTestWelcomeScreen() {}
 }

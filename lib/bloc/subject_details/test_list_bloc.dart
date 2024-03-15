@@ -2,11 +2,16 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/models/notification_model.dart';
+import 'package:robomate/models/subject_test_summary_model.dart';
+import 'package:robomate/models/test_model.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/subjective_answer_sheet_model.dart';
+import '../../repository/test_repo.dart';
+import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -20,18 +25,22 @@ class TestListState {
   TestListStatus status;
   List<bool>? testTabList = [];
   List<ProductContentDetailModel>? testList = [];
-
+List<String>? testDataList=[];
   TestListState(
-      {this.status = TestListStatus.invalid, this.testTabList, this.testList});
+      {this.status = TestListStatus.invalid, this.testTabList, this.testList,this.testDataList});
 
-  TestListState copyWith(
-      {TestListStatus? status,
-      List<bool>? testTabList,
-      List<ProductContentDetailModel>? testList}) {
+  TestListState copyWith({
+    TestListStatus? status,
+    List<bool>? testTabList,
+    List<ProductContentDetailModel>? testList,
+    List<String>? testDataList
+  }) {
     return TestListState(
-        status: status ?? this.status,
-        testTabList: testTabList ?? this.testTabList,
-        testList: testList ?? this.testList);
+      status: status ?? this.status,
+      testTabList: testTabList ?? this.testTabList,
+      testList: testList ?? this.testList,
+        testDataList:testDataList ?? this.testDataList
+    );
   }
 
   @override
@@ -42,6 +51,7 @@ class TestListState {
 
 class TestListBloc extends BaseCubit<TestListState> {
   TestListBloc() : super(initialValue: TestListState());
+  final TestRepository _testRepository = TestRepository();
 
   Future<String?> getProductDatabasePath() async {
     try {
@@ -183,4 +193,91 @@ class TestListBloc extends BaseCubit<TestListState> {
       commit(state.copyWith(status: TestListStatus.valid, testList: dataList));
     } catch (e) {}
   }
+
+  Future<TestModel?> getTestCodeWiseTestList(
+      ProductContentDetailModel? model, bool isTest) async {
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+          '${SessionManager.instance.selectedProduct.productCode}.db';
+
+      TestModel? test =
+          await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
+      return test;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<bool?> isSubjectiveTestUploaded(String? testCode) async {
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+          '${SessionManager.instance.selectedProduct.productCode}.db';
+      var userCode = SessionManager.instance.userModel.userCode;
+
+      return await CourseDBHelper.isSubjectiveTestUploaded(
+          testCode: testCode, userCode: userCode);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<SubjectiveTestSummaryModel?> getSubjectiveAnswerSummeryVo(
+      String? testCode) async {
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+          '${SessionManager.instance.selectedProduct.productCode}.db';
+      var userCode = SessionManager.instance.userModel.userCode;
+      return await CourseDBHelper.getSubjectiveAnswerSummeryVo(
+          testCode: testCode ?? "", userCode: userCode ?? '');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<List<SubjectiveAnswerSheetModel>?> getSubjectiveAnswersheetList(
+      String? testCode, String? testTypeCode) async {
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+          '${SessionManager.instance.selectedProduct.productCode}.db';
+      var userCode = SessionManager.instance.userModel.userCode;
+      return await CourseDBHelper.getSubjectiveAnswersheetList(
+          testCode: testCode ?? "", userCode: userCode ?? '', testTypeCode: "");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<bool?> getCorrectedAnswerDetails(
+      {SubjectiveTestSummaryModel? testSummary,
+      NotificationModel? notification}) async {
+    await _testRepository
+        .getCorrectSubjectAnswerSheet(testSummary)
+        .then((value) {
+      if (value.statusCode == 200) {
+        return true;
+      }
+      return false;
+    });
+  }
+
+  Future<void> getTestSummaryDetails(
+      String? productContentCode) async {
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+      '${SessionManager.instance.selectedProduct.productCode}.db';
+      var userCode = SessionManager.instance.userModel.userCode;
+      var strTest = await CourseDBHelper.getTestSummaryDetails(
+          productContentCode: productContentCode ?? "",
+          userCode: userCode ?? '');
+      List<String>? testDataList = strTest?.split(",");
+      commit(state.copyWith(
+          status: TestListStatus.valid, testDataList: testDataList));
+    } catch (e) {}
+  }
+
 }

@@ -56,4 +56,7 @@ class Endpoints {
       "product/getChapterActivation?userCode=%1\$sproductCode=%2\$s";
   static const String chapterActivationWithDate =
       "product/getChapterActivation?userCode=%1\$sproductCode=%2\$sludt=%3\$s";
+
+  static const String correctPaperDetails =
+      "lmsService/getPaperCorrectionData?subjectivePaperCorrectionSummaryId=%1\$s";
 }

@@ -39,8 +39,9 @@ class SubjectiveAnswerSheetModel {
     this.isSynced,
   });
 
-  SubjectiveAnswerSheetModel.fromJson(Map<String, dynamic> json) {
-    answerSheetId = json['answersheetId'];
+  SubjectiveAnswerSheetModel.fromJson(
+      Map<String, dynamic> json, String columnName) {
+    answerSheetId = columnName;
     subjPaperCorrectionSummaryId = json['subjPaperCorrectionSummaryId'];
     subjAnswerSheetServerID = json['subjAnswerSheetServerID'];
     answerSheetImage = json['answersheetImage'];
@@ -79,5 +80,9 @@ class SubjectiveAnswerSheetModel {
     data['answersheetImagePath'] = this.answerSheetImagePath;
     data['isSynced'] = this.isSynced;
     return data;
+  }
+
+  setAnswerSheetId(String? mAnswerSheetId) {
+    answerSheetId = mAnswerSheetId;
   }
 }

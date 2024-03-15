@@ -7,6 +7,9 @@ class CourseDBTableColumn {
   static const tableEOLSubjAnswerSheetDetails = "EOLSubjAnswersheetDetails";
   static const tableEOCSubjAnswerSheetDetails = "EOCSubAnswersheetDetails";
   static const tableHTMLContent = "HtmlContents";
+  static const tableSubjectTestSummaryDetails =
+      "SubjectiveTestScoreSummaryDetails";
+
   //column
   static const columnQuestionInstruction = "Instructions";
   static const columnQuestionMatchA = "MatchA";

@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/utils/enums/notification_type.dart';
 
 import 'enums/dynamic_test_filter.dart';
 import 'enums/sub_scription_type.dart';
@@ -171,6 +172,26 @@ extension DynamicTestFilterExtension on DynamicTestFilter {
         return "Last Month";
       default:
         return "1";
+    }
+  }
+}
+
+extension NotificationTypeExtension on NotificationType {
+  String? get getName {
+    switch (this) {
+      case NotificationType.APP:
+        return "App";
+
+      case NotificationType.MARKETING:
+        return "Market";
+      case NotificationType.BANNER:
+        return "banner";
+
+      case NotificationType.DEEPLINK:
+        return "DeepLink";
+
+      case NotificationType.ROBOCONNECT:
+        return "RoboConnect";
     }
   }
 }

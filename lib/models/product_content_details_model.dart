@@ -45,6 +45,7 @@ class ProductContentDetailModel {
   bool? isAvChanged;
   String? testAttemptCount;
   String? paperTotalMarks;
+  bool? isQuestionUpdated;
   String? contentAccessCount;
 
   ProductContentDetailModel({
@@ -94,6 +95,7 @@ class ProductContentDetailModel {
     this.paperTotalMarks,
     this.contentAccessCount,
     this.isDeleted,
+    this.isQuestionUpdated,
     this.isAvChanged,
   });
 
@@ -144,6 +146,7 @@ class ProductContentDetailModel {
     paperTotalMarks = json["PaperTotalMarks"];
     contentAccessCount = json["ContentAccessCount"];
     isDeleted = json["IsDeleted"];
+    isQuestionUpdated = json["TestUpdateStatus"];
     isAvChanged = json["IsAvChanged"];
   }
 
@@ -195,6 +198,7 @@ class ProductContentDetailModel {
     data["PaperTotalMarks"] = paperTotalMarks;
     data["contentAccessCount"] = contentAccessCount;
     data["isdel"] = isDeleted;
+    data["TestUpdateStatus"] = isQuestionUpdated;
     data["isavchanged"] = isAvChanged;
     return data;
   }
@@ -246,6 +250,7 @@ class ProductContentDetailModel {
     testAttemptCount = json["TestAttemptedCount"];
     paperTotalMarks = json["PaperTotalMarks"];
     contentAccessCount = json["ContentAccessCount"];
+    isQuestionUpdated = json["TestUpdateStatus"];
     isAvChanged = json["IsAvChanged"];
   }
 }

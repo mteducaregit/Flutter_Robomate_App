@@ -10,12 +10,14 @@ import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/enums/sub_scription_type.dart';
+import '../../utils/test_display_click_listener.dart';
 
 /// This container screen used in VideoPlayScreen
 class TestItemContainer extends BasePage {
   final ProductContentDetailModel? lectureTest;
-
-  const TestItemContainer({Key? key, required this.lectureTest})
+  final TestDisplayClickListener listner;
+  TestItemContainer(
+      {Key? key, required this.lectureTest, required this.listner})
       : super(key: key);
 
   @override
@@ -31,6 +33,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
   String? testLimitText = "";
   String? totalMark = "0";
   String playIcon = "";
+
   initData() {
     totalMark = widget.lectureTest?.paperTotalMarks ?? "0";
     if (widget.lectureTest?.testAttemptCount == null ||
@@ -115,10 +118,10 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
       margin: const EdgeInsets.all(15),
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        border: Border.all(
-          width: 1,
-        ),
-      ),
+          border: Border.all(
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(15)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -204,7 +207,9 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
 
   Widget buildAttamptButton() {
     return MaterialButton(
-      onPressed: () {},
+      onPressed: () {
+        containerTapHandle();
+      },
       color: HexColor.fromHex("#4E9975"),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -372,15 +377,15 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
           popupSubscriptionExpired();
         } else {
           testLimitText = sprintf("Trial left: %1\$s", [limit]);
-          goToTestWelcomeScreen();
+          widget.listner.testClick(widget.lectureTest, true);
         }
       } else {
         testLimit = false;
-        goToTestWelcomeScreen();
+        widget.listner.testClick(widget.lectureTest, true);
       }
     } else {
       testLimit = false;
-      goToTestWelcomeScreen();
+      widget.listner.testClick(widget.lectureTest, true);
     }
   }
 
@@ -391,6 +396,4 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
       }
     });
   }
-
-  goToTestWelcomeScreen() {}
 }

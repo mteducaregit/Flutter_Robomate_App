@@ -27,7 +27,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
 
   List<SubjectListModel> _subjectList = [];
 
-  List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
+  final List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
 
   @override
   void initState() {

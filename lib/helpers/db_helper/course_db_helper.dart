@@ -4,6 +4,8 @@ import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
+import 'package:robomate/models/subject_test_summary_model.dart';
+import 'package:robomate/models/test_model.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../models/chapter_model.dart';
 import '../../models/subject_list_model.dart';
@@ -328,12 +330,126 @@ class CourseDBHelper {
           "select c.* from $tableName c  left outer join SubjectiveTestScoreSummaryDetails s on c.SubjPaperCorrectionSummaryId = s.SubjPaperCorrectionSummaryId where c.TestCode ='${testCode!}' and s.StudentUserCode ='${userCode!}' ORDER BY c.${CourseDBTableColumn.columnSheetSequenceNo};";
       final content = await db.rawQueryAllRows(query);
       if (content != null) {
-        return List<SubjectiveAnswerSheetModel>.from(
-            content.map((x) => SubjectiveAnswerSheetModel.fromJson(x)));
+        return List<SubjectiveAnswerSheetModel>.from(content
+            .map((x) => SubjectiveAnswerSheetModel.fromJson(x, columnName)));
       }
       return [];
     } catch (e) {
       return [];
     }
+  }
+
+  static Future<TestModel?> getTestCodeWiseTestList(testCode) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+
+      String query =
+          "${"select * from ${CourseDBTableColumn.tableTest} where TestCode = '" + testCode}' and IsDeleted = '0'";
+      final content = await db.rawQueryAllRows(query);
+      if (content != null) {
+        return List<TestModel>.from(content.map((x) => TestModel.fromJson(x)))
+            .first;
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
+  }
+
+  static Future<bool?> isSubjectiveTestUploaded(
+      {String? testCode, String? userCode}) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+
+      String query =
+          "Select SubjPaperCorrectionSummaryId from ${CourseDBTableColumn.tableSubjectTestSummaryDetails} where TestCode = '$testCode' AND StudentUserCode = '$userCode' AND IsSynced = 1";
+      final content = await db.rawQueryAllRows(query);
+
+      if (content != null) {
+        if (content.firstOrNull?.isNotEmpty ?? false) {
+          return true;
+        }
+      }
+    } catch (e) {
+      return false;
+    }
+    return false;
+  }
+
+  static Future<SubjectiveTestSummaryModel?> getSubjectiveAnswerSummeryVo(
+      {required String testCode, required String userCode}) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      String query =
+          "select * from SubjectiveTestScoreSummaryDetails where TestCode ='$testCode' and StudentUserCode ='$userCode';";
+      final content = await db.rawQueryAllRows(query);
+
+      if (content != null) {
+        return List<SubjectiveTestSummaryModel>.from(
+                content.map((x) => SubjectiveTestSummaryModel.fromJson(x, "")))
+            .first;
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
+  }
+
+  static Future<List<SubjectiveAnswerSheetModel>?>
+      getSubjectiveAnswersheetList({
+    required String userCode,
+    required String testCode,
+    required String testTypeCode,
+  }) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      String tableName = "";
+      String columnName = "";
+
+      if (testTypeCode.equalsIgnoreCase("04")) {
+        tableName = CourseDBTableColumn.tableEOLSubjAnswerSheetDetails;
+        columnName = CourseDBTableColumn.columnEolSubjectAnswerSheetId;
+      } else if (testTypeCode.equalsIgnoreCase("06")) {
+        tableName = CourseDBTableColumn.tableEOCSubjAnswerSheetDetails;
+        columnName = CourseDBTableColumn.columnEocSubjectAnswerSheetId;
+      }
+
+      String query =
+          "select c.* from $tableName c  left outer join SubjectiveTestScoreSummaryDetails s on c.SubjPaperCorrectionSummaryId = s.SubjPaperCorrectionSummaryId where c.TestCode ='$testCode' and s.StudentUserCode ='$userCode' ORDER BY c.${CourseDBTableColumn.columnSheetSequenceNo};";
+
+      final content = await db.rawQueryAllRows(query);
+
+      if (content != null) {
+        return List<SubjectiveAnswerSheetModel>.from(content
+            .map((x) => SubjectiveAnswerSheetModel.fromJson(x, columnName)));
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
+  }
+
+  static Future<String?> getTestSummaryDetails({
+    required String productContentCode,
+    required String userCode,
+  }) async {
+    String? strTest;
+
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      String query =
+          "${"select s.TestBestScoreObtained,i2.MarksObtained, i.MarksObtained, s.TestAttemptedCount ,i2.TestScoreIndividualDetailsId,i.TestScoreIndividualDetailsId from (select max(Marksobtained) 'TestBestScoreObtained', min(AttemptedTestDate) 'Mi', Max(AttemptedTestDate) 'Mx', count(1) 'TestAttemptedCount' from TestScoreIndividualDetails where  StudentuserCode = '$userCode'  and ProductContentCode = '$productContentCode') s  inner join TestScoreIndividualDetails i on s.Mx = i.AttemptedTestDate and i.StudentuserCode = '$userCode'  and i.ProductContentCode = '$productContentCode'  inner join TestScoreIndividualDetails i2 on i2.AttemptedTestDate = s.Mi and i2.StudentuserCode = '$userCode'  and i2.ProductContentCode = '$productContentCode"}' ;";
+      final content = await db.rawQueryAllRows(query);
+
+      if (content != null) {
+        strTest =
+            "${content.elementAtOrNull(0)},${content.elementAtOrNull(1)},${content.elementAtOrNull(2)},${content.elementAtOrNull(3)},${content.elementAtOrNull(4)},${content.elementAtOrNull(5)}";
+
+        return strTest;
+      }
+    } catch (e) {
+      return strTest;
+    }
+    return strTest;
   }
 }

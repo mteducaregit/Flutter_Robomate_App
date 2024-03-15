@@ -5,6 +5,7 @@ import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/pdf_reader/pdf_reader_screen.dart';
 import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/test/dynamic_test_list_screen.dart';
+import 'package:robomate/ui/test/test_welcome_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
@@ -16,7 +17,7 @@ import '../ui/home_screen.dart';
 import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
-import '../ui/subject_details/test_chapter_list_screen.dart';
+import '../ui/test/test_chapter_list_screen.dart';
 import '../ui/subject_details/video_play_screen.dart';
 import '../ui/welcome_screen.dart';
 
@@ -46,6 +47,7 @@ class Routes {
   static const String dynamicTestListScreen = '/dynamicTestListScreen';
 
   static const String testChapterListScreen = '/testChapterListScreen';
+  static const String testWelcomeScreen = '/TestWelcomeScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -71,6 +73,7 @@ class Routes {
     dynamicTestListScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const DynamicTestListScreen()),
     testChapterListScreen: (BuildContext context) =>
-        const TestChapterListScreen()
+        const TestChapterListScreen(),
+    testWelcomeScreen: (BuildContext context) => const TestWelcomeScreen()
   };
 }

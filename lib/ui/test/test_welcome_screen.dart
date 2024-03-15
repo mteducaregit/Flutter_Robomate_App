@@ -1,0 +1,302 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:sprintf/sprintf.dart';
+
+import '../../bloc/subject_details/test_list_bloc.dart';
+import '../../helpers/app_common.dart';
+import '../../utils/enums/switch_test.dart';
+import '../../utils/session_manager.dart';
+import '../base/base_page.dart';
+
+class TestWelcomeScreen extends BasePage {
+  const TestWelcomeScreen({super.key});
+
+  @override
+  State<TestWelcomeScreen> createState() => _TestWelcomeScreenState();
+}
+
+class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
+  late TestListBloc bloc;
+
+  String? testType;
+
+  String? attempt,
+      bestAttempt,
+      firstAttempt,
+      lastAttempt,
+      totalMarks,
+      testStartDate,
+      testEndDate;
+  int? onlineStudentAssignmentID, testPaperID, testID, maxAttempt;
+  bool? isAppliedTemplate, isShowEOMR, isShowQuestionInSinglePage, isRandom;
+
+  String? testDisPlayName,
+      chapterCode,
+      contentTypeCode,
+      testCode,
+      productContentCode,
+      noOfQuestion,
+      testCategory,
+      testTypeCode,
+      timeTableId,
+      solutionStatus;
+  int? testTotalDuration = 0;
+  bool? isTest = false, isQuestionChanged = false;
+
+  String? appName;
+  @override
+  void initState() {
+    bloc = context.read<TestListBloc>();
+    _initPackageInfo();
+    Future.delayed(const Duration(milliseconds: 100)).then((value) {
+      setupData();
+    });
+    super.initState();
+  }
+
+  Future<void> _initPackageInfo() async {
+    final info = await PackageInfo.fromPlatform();
+    appName = info.appName;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: buildAppBar(context),
+      body: BlocBuilder<TestListBloc, TestListState>(
+          bloc: bloc,
+          builder: (context, state) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 2, child: buildHeaderTitle(state)),
+                Expanded(flex: 7, child: buildBodyContainer(state)),
+              ],
+            );
+          }),
+    );
+  }
+
+  AppBar buildAppBar(BuildContext context) {
+    return AppBar(
+      elevation: 0,
+      backgroundColor: Colors.redAccent,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+        onPressed: () {
+          Navigator.pop(context);
+        },
+      ),
+      title: Text(
+        "Select your Category",
+        style: PoppinsTextStyle.medium(color: Colors.white).size16(),
+      ),
+    );
+  }
+
+  Widget buildHeaderTitle(TestListState state) {
+    return Container(
+      width: 100.w,
+      padding: const EdgeInsets.all(10.0),
+      color: HexColor.fromHex("#553DB67A"),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Best of Luck!",
+            style: PoppinsTextStyle.bold().size18(),
+          ),
+          vSpace(1.h),
+          Text(
+            "You are attempting${testDisPlayName}.\n Every test launch is considered as one attempt.\nFinish the assessment in given time.It is recommended to complete the test on the same device.",
+            style: PoppinsTextStyle.medium().size14(),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget buildBodyContainer(TestListState state) {
+    return Container(
+      padding: EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RichText(
+            text: TextSpan(
+              style: DefaultTextStyle.of(context).style,
+              children: [
+                TextSpan(
+                  text: 'Type : ',
+                  style: const PoppinsTextStyle.medium().size18(),
+                ),
+                TextSpan(
+                  text: "${testCategory}",
+                  style: const PoppinsTextStyle.semiBold().size18(),
+                ),
+              ],
+            ),
+          ),
+          vSpace(1.h),
+          buildQuestionContainer(state),
+          Text(
+            "Attempts",
+            style: PoppinsTextStyle.bold().size18(),
+          ),
+          vSpace(1.h),
+          buildAttemptsContainer(state),
+          vSpace(1.h),
+          buildInfoContainer(),
+          Spacer(),
+          buildButtonContainer()
+        ],
+      ),
+    );
+  }
+
+  Widget buildAttemptsContainer(TestListState state) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        buildAttemptsContainerItems(
+            "Best",
+            state.testDataList?.elementAt(0) == "null"
+                ? bestAttempt ?? "N/A"
+                : "N/A"),
+        buildAttemptsContainerItems(
+            "First",
+            state.testDataList?.elementAt(1) == "null"
+                ? firstAttempt ?? "N/A"
+                : "N/A"),
+        buildAttemptsContainerItems(
+            "Last",
+            state.testDataList?.elementAt(2) == "null"
+                ? lastAttempt ?? "N/A"
+                : "N/A")
+      ],
+    );
+  }
+
+  Widget buildAttemptsContainerItems(String title, String? value) {
+    return Container(
+      margin: const EdgeInsets.all(15.0),
+      padding: const EdgeInsets.all(20.0),
+      decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey),
+          borderRadius: BorderRadius.circular(15)),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(title, style: PoppinsTextStyle.medium().size16()),
+          vSpace(1.h),
+          Text(value ?? "N/A", style: PoppinsTextStyle.medium().size16())
+        ],
+      ),
+    );
+  }
+
+  Widget buildQuestionContainer(TestListState state) {
+    return Container(
+      margin: const EdgeInsets.all(15.0),
+      padding: const EdgeInsets.all(10.0),
+      decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey),
+          borderRadius: BorderRadius.circular(15)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          buildQuestionContainerItem("Question", noOfQuestion.toString()),
+          buildQuestionContainerItem("Time", " ${testTotalDuration} min"),
+          buildQuestionContainerItem(
+              "Marks",
+              state.testDataList!.elementAt(3) == "null"
+                  ? "0"
+                  : (state.testDataList?.elementAt(3) ?? "0")),
+        ],
+      ),
+    );
+  }
+
+  Widget buildQuestionContainerItem(String title, String? value) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(title, style: PoppinsTextStyle.medium().size16()),
+        vSpace(1.h),
+        Text(value ?? "N/A", style: PoppinsTextStyle.bold().size16())
+      ],
+    );
+  }
+
+  Widget buildInfoContainer() {
+    return Container(
+      padding: EdgeInsets.all(20),
+      child: RichText(
+        text: TextSpan(
+          style: DefaultTextStyle.of(context).style,
+          children: [
+            const TextSpan(
+              text: 'ũ ',
+              style: TextStyle(fontFamily: "Robo", color: Colors.blueAccent),
+            ),
+            TextSpan(
+              text:
+                  '*Before starting this test it is strongly recommended that you close all other apps running on this device except ${appName} app.',
+              style: const PoppinsTextStyle.medium().size14(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget buildButtonContainer() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        OutlinedButton(onPressed: () {}, child: Text("Cancel")),
+        ElevatedButton(
+          onPressed: () {},
+          child: Text("START TEST"),
+          style: ElevatedButton.styleFrom(
+              shape: StadiumBorder(),
+              backgroundColor: HexColor.fromHex("#FCA808")),
+        )
+      ],
+    );
+  }
+
+  void setupData() {
+    testType = pref.testType;
+    final arg = context.arguments as Map?;
+    testDisPlayName = arg?["testDisplayName"];
+    testCategory = arg?["testCategory"];
+    chapterCode = arg?["chapterCode"];
+    contentTypeCode = arg?["contentTypeCode"];
+    testCode = arg?["testCode"];
+    productContentCode = arg?["productContentCode"];
+    testTotalDuration = arg?["duration"];
+    isTest = arg?["isTest"];
+    noOfQuestion = arg?["noOfQuestion"];
+    if (testType
+        .toString()
+        .equalsIgnoreCase(SwitchTest.DYNAMICTEST.getString)) {
+      attempt = arg?["attempts"];
+      bestAttempt = arg?["bestAttempt"];
+      firstAttempt = arg?["firstAttempt"];
+      lastAttempt = arg?["lastAttempt"];
+      isAppliedTemplate = arg?["appliedTemplate"];
+      totalMarks = arg?["totalMarks"];
+      onlineStudentAssignmentID = arg?["onlineStudentAssignmentID"];
+      testPaperID = arg?["testPaperID"];
+      testID = arg?["testID"] ?? 0;
+      testStartDate = arg?["startDateTime"];
+      testEndDate = arg?["endDateTime"];
+      maxAttempt = arg?["maxAttemptNum"];
+      isShowEOMR = arg?["isShowEOMR"];
+      isShowQuestionInSinglePage = arg?["isShowQuestionInSinglePage"];
+      isRandom = arg?["isRandom"];
+    }
+    bloc.getTestSummaryDetails(productContentCode);
+  }
+}

@@ -13,7 +13,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     return Container(
       child: Center(
           child: Text(
-        " CommunityScreen Developing.....!",
+        "CommunityScreen Developing.....!",
         style: PoppinsTextStyle.bold().size22(),
       )),
     );

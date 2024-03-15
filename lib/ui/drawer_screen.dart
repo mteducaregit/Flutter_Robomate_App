@@ -4,7 +4,7 @@ import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/utils/session_manager.dart';
-
+import 'package:share_plus/share_plus.dart';
 import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
 import '../routes/routes.dart';
@@ -33,7 +33,6 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   Widget build(BuildContext context) {
     return Drawer(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           Container(
             width: 100.h,
@@ -50,7 +49,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 Text(
                   "${_userModel.firstName ?? ""} ${_userModel.lastName ?? ""} ",
                   style:
-                      const PoppinsTextStyle.semiBold().size16().colorWhite(),
+                  const PoppinsTextStyle.semiBold().size16().colorWhite(),
                 ),
                 Text(
                   'CLASS',
@@ -101,11 +100,17 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             ),
             title: Text('Sync Course Data'),
           ),
-          const ListTile(
-            leading: Icon(
+          ListTile(
+            leading: const Icon(
               Icons.share,
             ),
-            title: Text('Share This App'),
+            title: const Text('Share This App'),
+            onTap: () {
+              Navigator.pop(context);
+              Share.share(
+                  'Hey! My personal study coach, Robomate+ free study app, has helped me to improve my scores instantly. I think you should try too. Download the app using my referral code now. \n  http://m.onelink.me/db86e4b9',
+                  subject: "Share Robomate+");
+            },
           ),
           const ListTile(
             leading: Icon(
@@ -119,6 +124,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             ),
             title: Text('About Robomate+'),
           ),
+          const Spacer(),
           ListTile(
             title: Text(
               'Privacy Policy',
@@ -133,9 +139,9 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               goToTermsAndConditions();
             },
           ),
-          SizedBox(
+          Container(
             width: 70.w,
-            height: 50,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: ElevatedButton(
               onPressed: () {
                 showLogoutAlert();
@@ -147,7 +153,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 // Background color
                 foregroundColor: Colors.white,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.0),
                 ),
@@ -155,6 +161,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               child: const Text("Logout"),
             ),
           ),
+          vSpace(10),
         ],
       ),
     );
@@ -202,7 +209,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
           if (value) {
             homeBloc
                 .getFreeCourseList(
-                    SessionManager.instance.userModel.userCode.toString())
+                SessionManager.instance.userModel.userCode.toString())
                 .then((value) {
               if (value) {
                 homeBloc.getBookList().then((value) {

@@ -3,6 +3,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:chewie/chewie.dart';
 import 'package:dots_indicator/dots_indicator.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:video_player/video_player.dart';
 
@@ -59,10 +60,10 @@ class _BannerViewState extends State<BannerView> {
     return Column(
       children: [
         SizedBox(
-          height: 200,
+          height: AppHelper.instance.isTablet(context) ? 33.h : 200,
           child: CarouselSlider(
             options: CarouselOptions(
-                height: 200.0,
+                height: AppHelper.instance.isTablet(context) ? 33.h : 200,
                 autoPlay: true,
                 enlargeCenterPage: true,
                 viewportFraction: 1.0,

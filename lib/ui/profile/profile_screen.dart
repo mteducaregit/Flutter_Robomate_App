@@ -138,7 +138,10 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   PreferredSizeWidget _profileAppBar() {
     return AppBar(
       backgroundColor: primaryColor,
-      title: const Text('Profile'),
+      title: Text(
+        'Profile',
+        style: const PoppinsTextStyle.regular().colorWhite(),
+      ),
       centerTitle: false,
     );
   }

@@ -37,7 +37,7 @@ abstract class BaseRepository {
   }
 
   Future<Map<String, dynamic>> getDeviceInfo() async {
-    final advId = await AppHelper.instance.getAdvertisingId();
+    // final advId = await AppHelper.instance.getAdvertisingId();
     return {
       "DeviceMacId": AppHelper.instance.getDeviceId(),
       "DeviceOS": AppHelper.instance.getDeviceOSVersion(),
@@ -45,7 +45,7 @@ abstract class BaseRepository {
       "DeviceModel": AppHelper.instance.getDeviceModel(),
       "device_type": AppHelper.instance.getDevicePlatform(),
       "AppVersion": AppHelper.instance.getVersionNumber(),
-      "AdvRegID": advId,
+      "AdvRegID": '', //TODO add adv id
       "DeviceSerialNo": "unknown",
       "DeviceWifiMac": "",
       "GCMRegistrationId": "" //TODO add firebase token

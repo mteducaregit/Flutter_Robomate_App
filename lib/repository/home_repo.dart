@@ -176,4 +176,20 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+
+  Future<Response> getAccessContentUrl(
+      String path, String productContentCode) async {
+    try {
+      if (productContentCode.isNotEmpty) {
+        return await dio.get(sprintf(Endpoints.contentAccessUrlWithProductCode,
+            [path, productContentCode]));
+      } else {
+        return await dio.get(sprintf(Endpoints.contentAccessUrl, [path]));
+      }
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

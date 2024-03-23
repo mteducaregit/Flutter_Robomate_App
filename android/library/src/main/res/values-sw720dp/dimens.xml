@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="exoplayer_chronometer_width">60dp</dimen>
+    <dimen name="exoplayer_chronometer_height">38dp</dimen>
+    <dimen name="exoplayer_duration_text_size">14dp</dimen>
+    <dimen name="exoplayer_bottom_container_padding_LR">5dp</dimen>
+</resources>

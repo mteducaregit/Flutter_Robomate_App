@@ -1,9 +1,13 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
 import '../helpers/app_helper.dart';
+import '../utils/encryption_manager.dart';
 
 class AppInterceptors extends Interceptor {
   static final HttpErrorActions actions = HttpErrorActions();
@@ -71,7 +75,9 @@ class AppInterceptors extends Interceptor {
     AppLogger.log('Error Interceptor: ${err.message}');
     AppLogger.log('Error Interceptor: ${err.response}');
     // handle unauthorized user or expired token.
-    if (err.response != null && err.response?.statusCode == 401 && err.response?.data["code"] == 600) {
+    if (err.response != null &&
+        err.response?.statusCode == 401 &&
+        err.response?.data["code"] == 600) {
       AppLogger.log("onUnAuthorize: ${err.response?.realUri}");
       actions.onUnAuthorize?.call(err);
     } else {

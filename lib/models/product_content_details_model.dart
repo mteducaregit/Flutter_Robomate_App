@@ -250,7 +250,10 @@ class ProductContentDetailModel {
     testAttemptCount = json["TestAttemptedCount"];
     paperTotalMarks = json["PaperTotalMarks"];
     contentAccessCount = json["ContentAccessCount"];
-    isQuestionUpdated = json["TestUpdateStatus"];
+    isQuestionUpdated =
+        (json["TestUpdateStatus"] == true || json["TestUpdateStatus"] == 1)
+            ? true
+            : false;
     isAvChanged = json["IsAvChanged"];
   }
 }

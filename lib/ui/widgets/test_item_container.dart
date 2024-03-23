@@ -139,24 +139,19 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
     return Container(
         padding: const EdgeInsets.all(5),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(
-              flex: 8,
-              child: Text(
-                "${widget.lectureTest?.productContentName}",
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: PoppinsTextStyle.bold().size14(),
-              ),
+            Text(
+              "${widget.lectureTest?.productContentName}",
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: PoppinsTextStyle.bold().size14(),
             ),
             InkWell(
               onTap: () => handlePlayButton(),
-              child: Expanded(
-                flex: 1,
-                child: Text(
-                  playIcon,
-                  style: TextStyle(fontFamily: "Robo", color: Colors.black54),
-                ),
+              child: Text(
+                playIcon,
+                style: TextStyle(fontFamily: "Robo", color: Colors.black54),
               ),
             )
           ],

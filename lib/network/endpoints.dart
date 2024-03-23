@@ -59,4 +59,9 @@ class Endpoints {
 
   static const String correctPaperDetails =
       "lmsService/getPaperCorrectionData?subjectivePaperCorrectionSummaryId=%1\$s";
+
+  static const String contentAccessUrlWithProductCode =
+      "coursecontent/getLMSCourseContentURL?contentPath=%1\$s&pcCode=%2\$s";
+  static const String contentAccessUrl =
+      "coursecontent/getLMSCourseContentURL?contentPath=%1\$s";
 }

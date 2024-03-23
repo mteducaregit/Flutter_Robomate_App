@@ -156,7 +156,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                                           state.avLecture
                                                   ?.elementAtOrNull(0)
                                                   ?.contentAccessCount ??
-                                              ""
+                                              "0"
                                         ]),
                                         style: const PoppinsTextStyle.medium()
                                             .size14(),

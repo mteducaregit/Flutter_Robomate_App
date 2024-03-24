@@ -1,4 +1,5 @@
 import 'package:chewie/chewie.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_intro/flutter_intro.dart';
@@ -28,20 +29,26 @@ class VideoPlayScreen extends BasePage {
 class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     with SingleTickerProviderStateMixin
     implements TestDisplayClickListener {
-  final VideoPlayBloc _bloc = VideoPlayBloc();
-
-  late VideoPlayerController _videoPlayerController;
+  late VideoPlayBloc _bloc;
+  final connectivityResult = Connectivity().checkConnectivity();
+  VideoPlayerController? _videoPlayerController;
   ChewieController? _chewieController;
 
   WebViewController webViewController = WebViewController();
+  String? avFileUrlOffline;
+  String? playableUrl;
 
   @override
   void initState() {
+    _bloc = context.read<VideoPlayBloc>();
     initVideoController();
-    _bloc.getContentTypeCode(
-        modelCode:
-            SessionManager.instance.selectedChapterModule?.moduleCode ?? "");
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _videoPlayerController?.dispose();
+    super.dispose();
   }
 
   @override
@@ -68,18 +75,48 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                        height: 30.h,
-                        width: 100.w,
-                        child: _videoPlayerController.value.isInitialized
-                            ? AspectRatio(
-                                aspectRatio:
-                                    _videoPlayerController.value.aspectRatio,
-                                child: VideoPlayer(_videoPlayerController),
-                              )
-                            : Container(
-                                child: Text("Video is not intitialized"),
-                              ),
-                      ),
+                          height: 30.h,
+                          width: 100.w,
+                          child: _chewieController != null
+                              ? Chewie(
+                                  controller: _chewieController!,
+                                )
+
+                              /*               Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    AspectRatio(
+                                        aspectRatio: _videoPlayerController!
+                                            .value.aspectRatio,
+                                        child: VideoPlayer(
+                                            _videoPlayerController!)),
+                                    Positioned(
+                                      bottom: 10,
+                                      right: 10,
+                                      left: 10,
+                                      child: VideoProgressIndicator(
+                                        _videoPlayerController!,
+                                        allowScrubbing: true,
+                                        colors: VideoProgressColors(
+                                            playedColor: Colors.yellowAccent),
+                                      ),
+                                    ),
+                                  ],
+                                )*/
+                              : Container(
+                                  color: Colors.black,
+                                )
+
+                          /*  _videoPlayerController != null
+                              ? AspectRatio(
+                                  aspectRatio:
+                                      _videoPlayerController!.value.aspectRatio,
+                                  child: VideoPlayer(_videoPlayerController!))
+                              : Container(
+                                  color: Colors.black,
+                                )*/
+
+                          ),
                       Text(
                         "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
                         style:
@@ -119,7 +156,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                                           state.avLecture
                                                   ?.elementAtOrNull(0)
                                                   ?.contentAccessCount ??
-                                              ""
+                                              "0"
                                         ]),
                                         style: const PoppinsTextStyle.medium()
                                             .size14(),
@@ -478,11 +515,16 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   initVideoController() {
-    _videoPlayerController = VideoPlayerController.networkUrl(Uri.parse(
-        "https://8842eac4f101491e8444895ff77a5be0.azureedge.net/f257cfce-1990-4ada-bcd7-41ade28d7eac/Module_01.ism/manifest(format=m3u8-aapl)"))
-      ..initialize().then((_) {
+    String videoUrl = _bloc.state.playableUrl ?? "";
+    bool isHasToken = _bloc.state.isHasToken;
+    String authUrl = _bloc.state.authUrl ?? "";
+    _videoPlayerController = VideoPlayerController.networkUrl(
+      Uri.parse(videoUrl),
+      isHasToken: isHasToken,
+      authUrl: authUrl,
+    )..initialize().then((_) {
         _chewieController = ChewieController(
-          videoPlayerController: _videoPlayerController,
+          videoPlayerController: _videoPlayerController!,
           aspectRatio: 16 / 9,
           autoPlay: false,
           looping: true,
@@ -492,7 +534,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           showControls: true,
         );
         setState(() {
-          _chewieController!.play();
+          _videoPlayerController!.play();
         });
       }, onError: (e) {
         AppLogger.log("error--->${e.toString()}");

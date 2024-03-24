@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/subject_details/course_bloc.dart';
+import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/chapter_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
@@ -21,7 +22,13 @@ class ChapterListItemContainer extends BasePage {
 class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   Color? subjectColor = HexColor.fromHex("#478fcc");
   CourseBloc bloc = CourseBloc();
+  late VideoPlayBloc videoBloc;
   int selected = 0;
+  @override
+  void initState() {
+    videoBloc = context.read<VideoPlayBloc>();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -139,10 +146,28 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   }
 
   courseModuleItemHandler(ChapterModuleModel chapterModule) {
-    SessionManager.instance.selectedChapterModule = chapterModule;
-    Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
-      'chapterModuleDisplayName': widget.chapter?.chapterDisplayName
-    });
+    showLoader(context);
+    try {
+      SessionManager.instance.selectedChapterModule = chapterModule;
+      videoBloc
+          .getContentTypeCode(
+              modelCode:
+                  SessionManager.instance.selectedChapterModule?.moduleCode ??
+                      "")
+          .then((value) {
+        if (value) {
+          videoBloc.playOnlineVideo().then((value) {
+            Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
+              'chapterModuleDisplayName': widget.chapter?.chapterDisplayName
+            });
+          });
+        }
+      });
+      hideLoader(context);
+    } catch (e) {
+      hideLoader(context);
+      //   AppMessage.errorMessage("$e");
+    }
   }
 
   getModelList(String chapterCode) {

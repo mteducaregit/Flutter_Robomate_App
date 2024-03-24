@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?><!-- Copyright (C) 2016 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layoutDirection="ltr"
+    android:layout_gravity="bottom"
+    android:background="#CC000000"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/top_container_control_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:visibility="gone"
+        android:paddingTop="4dp"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@id/exo_prev"
+            style="@style/ExoMediaButton.Previous" />
+
+        <ImageButton
+            android:id="@id/exo_rew"
+            style="@style/ExoMediaButton.Rewind" />
+
+        <ImageButton
+            android:id="@id/exo_play"
+            style="@style/ExoMediaButton.Play" />
+
+        <ImageButton
+            android:id="@id/exo_pause"
+            style="@style/ExoMediaButton.Pause" />
+
+        <ImageButton
+            android:id="@id/exo_ffwd"
+            style="@style/ExoMediaButton.FastForward" />
+
+        <ImageButton
+            android:id="@id/exo_next"
+            style="@style/ExoMediaButton.Next" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
+        android:paddingLeft="@dimen/exoplayer_bottom_container_padding_LR"
+        android:paddingRight="@dimen/exoplayer_bottom_container_padding_LR"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@id/exo_position"
+            android:layout_width="@dimen/exoplayer_chronometer_width"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/exoplayer_duration_text_size"
+            android:textStyle="bold"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:includeFontPadding="false"
+            android:textColor="#e9b81f" />
+
+        <SeekBar
+            android:id="@id/exo_progress"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="@dimen/exoplayer_chronometer_height"
+            android:focusable="false"
+            android:progressDrawable="@drawable/apptheme_scrubber_progress_horizontal_holo_light"
+            android:thumb="@drawable/apptheme_scrubber_control_selector_holo_light"
+            style="?android:attr/progressBarStyleHorizontal" />
+
+        <TextView
+            android:id="@id/exo_duration"
+            android:layout_width="@dimen/exoplayer_chronometer_width"
+            android:layout_height="wrap_content"
+            android:textSize="@dimen/exoplayer_duration_text_size"
+            android:textStyle="bold"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp"
+            android:text="000000"
+            android:includeFontPadding="false"
+            android:textColor="#e9b81f" />
+
+        <TextView
+            android:id="@id/exo_fullscreen"
+            android:layout_width="@dimen/exoplayer_chronometer_width"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text=""
+            android:visibility="invisible"
+            android:textColor="#00000000"
+            android:textSize="20dp" />
+    </LinearLayout>
+
+</LinearLayout>

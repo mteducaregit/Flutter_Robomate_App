@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="exoplayer_chronometer_width">40dp</dimen>
+    <dimen name="exoplayer_chronometer_height">32dp</dimen>
+    <dimen name="exoplayer_duration_text_size">8dp</dimen>
+    <dimen name="exoplayer_bottom_container_padding_LR">5dp</dimen>
+</resources>

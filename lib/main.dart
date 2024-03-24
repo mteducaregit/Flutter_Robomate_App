@@ -17,6 +17,7 @@ import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'bloc/subject_details/test_bloc.dart';
+import 'bloc/subject_details/video_play_bloc.dart';
 import 'helpers/widgets/loader.dart';
 
 void main() async {
@@ -69,6 +70,9 @@ class MyApp extends StatelessWidget {
             ),
             BlocProvider<TestListBloc>(
               create: (BuildContext context) => TestListBloc(),
+            ),
+            BlocProvider<VideoPlayBloc>(
+              create: (BuildContext context) => VideoPlayBloc(),
             )
           ],
           child: MaterialApp(

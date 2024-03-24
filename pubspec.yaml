@@ -8,6 +8,9 @@ version: 2.4.6+1
 environment:
   sdk: '>=3.2.3 <4.0.0'
 
+
+# please don't upgrade or downgrade chewie and videoplayer. we are customized this  package
+
 dependencies:
   flutter:
     sdk: flutter
@@ -37,7 +40,7 @@ dependencies:
   carousel_slider: ^4.2.1
   dots_indicator: ^3.0.0
   video_player: ^2.8.2
-  chewie: ^1.7.4
+  chewie: 1.7.4
   url_launcher: ^6.2.4
   animate_do: ^3.1.2
   sprintf: ^7.0.0
@@ -52,6 +55,7 @@ dependencies:
   share_plus: ^7.2.2
   pointycastle: ^3.1.0
   calendar_date_picker2: ^0.5.5
+  json_string: ^3.0.1
 
 dev_dependencies:
 #  flutter_test:

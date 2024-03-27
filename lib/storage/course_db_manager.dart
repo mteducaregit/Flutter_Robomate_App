@@ -1,4 +1,5 @@
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/utils/course_db_table_column.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../helpers/db_helper/course_db_helper.dart';

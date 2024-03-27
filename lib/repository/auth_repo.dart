@@ -156,6 +156,7 @@ class AuthRepository extends BaseRepository {
       rethrow;
     }
   }
+
   Future<Response> getAllLMSCourseList() async {
     try {
       return await dio.get(Endpoints.allLMSCourseList);
@@ -165,6 +166,7 @@ class AuthRepository extends BaseRepository {
       rethrow;
     }
   }
+
   Future<Response> logoutRequest() async {
     try {
       return await dio.post(Endpoints.logOut);
@@ -185,10 +187,10 @@ class AuthRepository extends BaseRepository {
       headers["appversion"] = ''; // Utility.getAppVersion(mContext));
       String appId = '';
       headers["AppId"] = appId;
-      String deviceCode =  '';
-      headers["DeviceCode"]= deviceCode;
+      String deviceCode = '';
+      headers["DeviceCode"] = deviceCode;
       String token = '';
-      headers["Token"]= token;
+      headers["Token"] = token;
       headers['InstitutionId'] = '';
 
       return await dio.post(updatedUrl);

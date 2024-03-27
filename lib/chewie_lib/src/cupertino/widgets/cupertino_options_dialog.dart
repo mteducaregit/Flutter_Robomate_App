@@ -1,5 +1,7 @@
-import 'package:chewie/src/models/option_item.dart';
+
 import 'package:flutter/cupertino.dart';
+
+import '../../models/option_item.dart';
 
 class CupertinoOptionsDialog extends StatefulWidget {
   const CupertinoOptionsDialog({

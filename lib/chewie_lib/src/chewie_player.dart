@@ -1,16 +1,18 @@
 import 'dart:async';
 
-import 'package:chewie/src/chewie_progress_colors.dart';
-import 'package:chewie/src/models/option_item.dart';
-import 'package:chewie/src/models/options_translation.dart';
-import 'package:chewie/src/models/subtitle_model.dart';
-import 'package:chewie/src/notifiers/player_notifier.dart';
-import 'package:chewie/src/player_with_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:robomate/chewie_lib/src/player_with_controls.dart';
+import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+
+import 'chewie_progress_colors.dart';
+import 'models/option_item.dart';
+import 'models/options_translation.dart';
+import 'models/subtitle_model.dart';
+import 'notifiers/player_notifier.dart';
 
 typedef ChewieRoutePageBuilder = Widget Function(
   BuildContext context,
@@ -23,15 +25,15 @@ typedef ChewieRoutePageBuilder = Widget Function(
 ///
 /// `video_player` is pretty low level. Chewie wraps it in a friendly skin to
 /// make it easy to use!
+///
 class Chewie extends StatefulWidget {
-  const Chewie({
-    Key? key,
-    required this.controller,
-  }) : super(key: key);
+  Chewie({Key? key, required this.controller, required this.listener})
+      : super(key: key);
 
   /// The [ChewieController]
   final ChewieController controller;
 
+  VideoClickListener listener;
   @override
   ChewieState createState() {
     return ChewieState();
@@ -42,6 +44,7 @@ class ChewieState extends State<Chewie> {
   bool _isFullScreen = false;
 
   bool get isControllerFullScreen => widget.controller.isFullScreen;
+
   late PlayerNotifier notifier;
 
   @override
@@ -87,7 +90,7 @@ class ChewieState extends State<Chewie> {
       controller: widget.controller,
       child: ChangeNotifierProvider<PlayerNotifier>.value(
         value: notifier,
-        builder: (context, w) => const PlayerWithControls(),
+        builder: (context, w) => PlayerWithControls(listener: widget.listener),
       ),
     );
   }
@@ -130,7 +133,7 @@ class ChewieState extends State<Chewie> {
       controller: widget.controller,
       child: ChangeNotifierProvider<PlayerNotifier>.value(
         value: notifier,
-        builder: (context, w) => const PlayerWithControls(),
+        builder: (context, w) => PlayerWithControls(listener: widget.listener),
       ),
     );
 
@@ -276,7 +279,7 @@ class ChewieController extends ChangeNotifier {
     this.allowMuting = true,
     this.allowPlaybackSpeedChanging = true,
     this.useRootNavigator = true,
-    this.playbackSpeeds = const [ 1, 1.25, 1.5],
+    this.playbackSpeeds = const [1, 1.25, 1.5],
     this.systemOverlaysOnEnterFullScreen,
     this.deviceOrientationsOnEnterFullScreen,
     this.systemOverlaysAfterFullScreen = SystemUiOverlay.values,

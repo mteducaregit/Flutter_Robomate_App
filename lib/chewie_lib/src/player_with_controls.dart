@@ -1,12 +1,15 @@
-import 'package:chewie/src/chewie_player.dart';
-import 'package:chewie/src/helpers/adaptive_controls.dart';
-import 'package:chewie/src/notifiers/index.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../utils/listener/video_click_listener.dart';
+import 'chewie_player.dart';
+import 'helpers/adaptive_controls.dart';
+import 'notifiers/player_notifier.dart';
+
 class PlayerWithControls extends StatelessWidget {
-  const PlayerWithControls({Key? key}) : super(key: key);
+  PlayerWithControls({Key? key, required this.listener}) : super(key: key);
+  VideoClickListener? listener;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +28,8 @@ class PlayerWithControls extends StatelessWidget {
       ChewieController chewieController,
     ) {
       return chewieController.showControls
-          ? chewieController.customControls ?? const AdaptiveControls()
+          ? chewieController.customControls ??
+              AdaptiveControls(listener: listener)
           : const SizedBox();
     }
 

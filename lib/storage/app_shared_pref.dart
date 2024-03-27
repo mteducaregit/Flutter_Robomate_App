@@ -73,6 +73,8 @@ class AppSharedPref {
   final String _dynamicSelectToDate = "dynamicSelectToDate";
   final String _lastChapterActivationDate = "lastChapterActivationDate";
 
+  final String _sdcardLocation = "SDCardLocation";
+
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -843,6 +845,18 @@ class AppSharedPref {
 
   String? get lastChapterActivationDate {
     var data = _getFromDisk(_lastChapterActivationDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set sdcardLocation(String? data) {
+    _saveToDisk(_sdcardLocation, data);
+  }
+
+  String? get sdcardLocation {
+    var data = _getFromDisk(_sdcardLocation);
     if (data != null) {
       return data;
     }

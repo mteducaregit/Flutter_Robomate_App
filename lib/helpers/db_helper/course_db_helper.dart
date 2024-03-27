@@ -4,6 +4,7 @@ import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
+import 'package:robomate/models/revision_model.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:robomate/models/test_model.dart';
 import 'package:sqflite/sqflite.dart';
@@ -103,6 +104,16 @@ class CourseDBHelper {
       query = "SELECT $columnName FROM $tableName";
       db.rawQueryRows(
           query, "ALTER TABLE $tableName ADD COLUMN $columnName $columnType");
+    } catch (e) {
+      AppLogger.log("error in insertColumnIfNotAvailableInTable :$e");
+      // db.execute("ALTER TABLE $tableName ADD COLUMN $columnName $columnType");
+    }
+  }
+
+  static Future<void> insertTableIfNotAvailableInTable(String query) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    try {
+      db.rawQueryAllRows(query);
     } catch (e) {
       AppLogger.log("error in insertColumnIfNotAvailableInTable :$e");
       // db.execute("ALTER TABLE $tableName ADD COLUMN $columnName $columnType");
@@ -451,5 +462,144 @@ class CourseDBHelper {
       return strTest;
     }
     return strTest;
+  }
+
+  static Future<bool> manipulateRevisionDetails(
+      RevisionModel model, String userCode) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      final content;
+      AppLogger.log(" manipulateRevisionDetails  :${model.thumbPath}");
+      Map<String, dynamic> values = {
+        CourseDBTableColumn.columnRevisionName: model.revisionName,
+        CourseDBTableColumn.columnRevisionProductContentCode:
+            model.productContentCode,
+        CourseDBTableColumn.columnRevisionSubjectCode: model.subjectCode,
+        CourseDBTableColumn.columnRevisionUserCode: userCode,
+        CourseDBTableColumn.columnRevisionThumbPath: model.thumbPath,
+      };
+      String whereClause =
+          "${CourseDBTableColumn.columnRevisionProductContentCode} = '${model.productContentCode ?? ""}'  AND ${CourseDBTableColumn.columnRevisionUserCode} = '$userCode' ;";
+      AppLogger.log(" manipulateRevisionDetails  : ${whereClause}");
+      bool? isRecordExists = await _isRecordExists(
+        CourseDBTableColumn.tableRevision,
+        columnName: CourseDBTableColumn.columnRevisionProductContentCode,
+        where: whereClause,
+      );
+
+      if (!isRecordExists) {
+        content = await db.insertWithConfig(
+          CourseDBTableColumn.tableRevision,
+          values,
+        );
+      } else {
+        content = await db.updateWithConfig(
+          CourseDBTableColumn.tableRevision,
+          values,
+          whereClause,
+        );
+      }
+
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<List<RevisionModel>?> getRevisionList(
+      String userCode, String subjectCode) async {
+    List<RevisionModel> list = [];
+
+    String query =
+        "Select r.*, c.*,s.ContentAccessCount,s.VNotesData ,ca.status from Revision r left join ContentStructure c on c.ProductContentCode = r.ProductContentCode   left join ChapterActivation ca on ca.ChapterCode = c.ChapterCode  and ca.UserCode = '$userCode' left outer join ( select ProductContentCode, sum(ContentAccessCount) 'ContentAccessCount', Rating, VNotesData from StudentContentActivitySummaryDetails where StudentuserCode = '$userCode' group by ProductContentCode) s on c.ProductContentCode = s.ProductContentCode  where r.UserCode = '$userCode' and r.SubjectCode = '$subjectCode' order by r.Sequence";
+    AppLogger.log("getRevisionList  query : ${query}");
+    CourseDBManager db = await CourseDBManager.getInstance();
+    var content = await db.rawQueryAllRows(query);
+
+    if (content != null) {
+      for (var data in content) {
+        RevisionModel model = RevisionModel();
+        model.subjectCode = data["SubjectCode"];
+        model.productContentCode = data["ProductContentCode"];
+        model.contentAccessCount = data["ContentAccessCount"];
+        model.moduleCode = data["ModuleCode"];
+        model.productContentFileUrl = data["ProductContentFileUrl"];
+        model.dimension2 = data["Dimension2"];
+        model.dimension2Value = data["Dimension2Value"];
+        model.dimension2Unit = data["Dimension2Unit"];
+        model.dimension3 = data["Dimension3"];
+        model.dimension3Value = data["Dimension3Value"];
+        model.dimension3Unit = data["Dimension3Unit"];
+        model.isAvChanged = data["ProductContentAVChanged"] == 1 ? true : false;
+        model.revisionName = data['RevisionName'];
+        model.sequence = data['Sequence'];
+        model.thumbPath = data['ThumbPath'];
+        model.isLocked = data['Status'] ?? false;
+        model.isRevisionAdded =
+            await isRevisionAdded(model.productContentCode ?? "");
+
+        list.add(model);
+      }
+      return list;
+    }
+  }
+
+  static Future<bool> isRevisionAdded(
+      String productContentCodeAVLecture) async {
+    String query =
+        "SELECT COUNT(${CourseDBTableColumn.columnRevisionProductContentCode}) FROM ${CourseDBTableColumn.tableRevision} WHERE ${CourseDBTableColumn.columnRevisionProductContentCode} = '$productContentCodeAVLecture';";
+
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    var content = await db.rawQueryAllRows(query);
+    if (content != null) {
+      if (content.isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static Future<bool> deleteRevisionListItem(
+      String productContentCode, String userCode) async {
+    String query = "Delete from Revision where  ProductContentCode = '" +
+        productContentCode +
+        "' and " +
+        " UserCode = '" +
+        userCode +
+        "' ";
+    CourseDBManager db = await CourseDBManager.getInstance();
+    await db.rawQueryAllRows(query);
+
+    return true;
+  }
+
+  static Future<void> setRevisionSequence(
+      int sequence, String productContentCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    Map<String, dynamic> cv = {
+      CourseDBTableColumn.columnRevisionSequence: sequence,
+    };
+    String whereClause =
+        "${CourseDBTableColumn.columnRevisionProductContentCode} = '$productContentCode'";
+    await db.updateWithConfig(
+      CourseDBTableColumn.tableRevision,
+      cv,
+      whereClause,
+    );
+  }
+
+  static Future<bool> searchDataInRevisionList(
+      String productContentCode) async {
+    try {
+      String query =
+          "SELECT  * FROM ${CourseDBTableColumn.tableRevision} WHERE ${CourseDBTableColumn.columnRevisionProductContentCode}='${productContentCode}' ;";
+      CourseDBManager db = await CourseDBManager.getInstance();
+      var content = await db.rawQueryAllRows(query);
+
+      return content != null ? true : false;
+    } catch (e) {
+      return false;
+    }
   }
 }

@@ -9,6 +9,7 @@ class CourseDBTableColumn {
   static const tableHTMLContent = "HtmlContents";
   static const tableSubjectTestSummaryDetails =
       "SubjectiveTestScoreSummaryDetails";
+  static const String tableRevision = "Revision";
 
   //column
   static const columnQuestionInstruction = "Instructions";
@@ -34,4 +35,11 @@ class CourseDBTableColumn {
       "EOCSubjPaperCorrectionAnswersheetId";
 
   static const String columnSheetSequenceNo = "SheetSequenceNo";
+
+  static const String columnRevisionName = "RevisionName";
+  static const String columnRevisionProductContentCode = "ProductContentCode";
+  static const String columnRevisionSubjectCode = "SubjectCode";
+  static const String columnRevisionUserCode = "UserCode";
+  static const String columnRevisionSequence = "Sequence";
+  static const String columnRevisionThumbPath = "ThumbPath";
 }

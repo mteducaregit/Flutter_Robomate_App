@@ -1,10 +1,11 @@
-import 'package:chewie/chewie.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
-import 'package:robomate/utils/test_display_click_listener.dart';
+import 'package:robomate/utils/listener/test_display_click_listener.dart';
+import 'package:robomate/utils/listener/video_click_listener.dart';
+import 'package:robomate/utils/utils.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:video_player/video_player.dart';
@@ -12,7 +13,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
+import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
+import '../../helpers/app_message.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
@@ -28,12 +31,12 @@ class VideoPlayScreen extends BasePage {
 
 class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     with SingleTickerProviderStateMixin
-    implements TestDisplayClickListener {
+    implements TestDisplayClickListener, VideoClickListener {
   late VideoPlayBloc _bloc;
   final connectivityResult = Connectivity().checkConnectivity();
   VideoPlayerController? _videoPlayerController;
   ChewieController? _chewieController;
-
+  String? AVFileUrlOnline;
   WebViewController webViewController = WebViewController();
   String? avFileUrlOffline;
   String? playableUrl;
@@ -75,48 +78,16 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                          height: 30.h,
+                          height: 27.5.h,
                           width: 100.w,
                           child: _chewieController != null
                               ? Chewie(
                                   controller: _chewieController!,
+                                  listener: this,
                                 )
-
-                              /*               Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    AspectRatio(
-                                        aspectRatio: _videoPlayerController!
-                                            .value.aspectRatio,
-                                        child: VideoPlayer(
-                                            _videoPlayerController!)),
-                                    Positioned(
-                                      bottom: 10,
-                                      right: 10,
-                                      left: 10,
-                                      child: VideoProgressIndicator(
-                                        _videoPlayerController!,
-                                        allowScrubbing: true,
-                                        colors: VideoProgressColors(
-                                            playedColor: Colors.yellowAccent),
-                                      ),
-                                    ),
-                                  ],
-                                )*/
                               : Container(
                                   color: Colors.black,
-                                )
-
-                          /*  _videoPlayerController != null
-                              ? AspectRatio(
-                                  aspectRatio:
-                                      _videoPlayerController!.value.aspectRatio,
-                                  child: VideoPlayer(_videoPlayerController!))
-                              : Container(
-                                  color: Colors.black,
-                                )*/
-
-                          ),
+                                )),
                       Text(
                         "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
                         style:
@@ -515,6 +486,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   initVideoController() {
+    AVFileUrlOnline = _bloc.state.avFileUrlOnline;
     String videoUrl = _bloc.state.playableUrl ?? "";
     bool isHasToken = _bloc.state.isHasToken;
     String authUrl = _bloc.state.authUrl ?? "";
@@ -548,4 +520,32 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   goToTestWelcomeScreen() {}
+
+  @override
+  void revisionAddClick(bool isRemoveInRevision) {
+    AppMessage.showAddRevisionListDialog(context, isRemoveInRevision);
+  }
+
+  @override
+  void revisionRemoveClick(bool isRemoveInRevision) {
+    AppLogger.log("revisionRemoveClick");
+    showRemoveAlert(isRemoveInRevision);
+  }
+
+  showRemoveAlert(bool isRemoveInRevision) {
+    AppMessage.showAlertDialog(
+      context,
+      title: "Remove",
+      content: 'Are you sure you want to  remove this from the Revision List?',
+      positiveButtonText: 'YES',
+      negativeButtonText: "NO",
+      onPositivePressed: () {
+        handleRemoveItem(isRemoveInRevision);
+      },
+    );
+  }
+
+  handleRemoveItem(bool isRemoveInRevision) async {
+    await _bloc.deleteRevisionListItem(isRemoveInRevision);
+  }
 }

@@ -6,9 +6,9 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/src/response.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:json_string/json_string.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/repository/home_repo.dart';
+import 'package:robomate/utils/course_db_table_column.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -16,11 +16,13 @@ import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
+import '../../models/revision_model.dart';
 import '../../repository/auth_repo.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/encryption_manager.dart';
 import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/session_manager.dart';
+import '../../utils/utils.dart';
 import '../base_bloc.dart';
 
 enum VideoPlayStatus {
@@ -47,7 +49,7 @@ class VideoPlayState {
   bool isHasToken = false;
   String? subtitleUrl;
   String? authUrl;
-
+  bool isAddedInRevision = false;
   VideoPlayState(
       {this.status = VideoPlayStatus.invalid,
       this.contentTypeCode,
@@ -64,7 +66,8 @@ class VideoPlayState {
       this.avFileUrlOffline,
       this.isHasToken = false,
       this.subtitleUrl,
-      this.authUrl});
+      this.authUrl,
+      this.isAddedInRevision = false});
 
   VideoPlayState copyWith(
       {VideoPlayStatus? status,
@@ -82,7 +85,8 @@ class VideoPlayState {
       String? avFileUrlOffline,
       bool? isHasToken,
       String? subtitleUrl,
-      String? authUrl}) {
+      String? authUrl,
+      bool? isAddedInRevision}) {
     return VideoPlayState(
         status: status ?? this.status,
         contentTypeCode: contentTypeCode ?? this.contentTypeCode,
@@ -100,7 +104,8 @@ class VideoPlayState {
         avFileUrlOffline: avFileUrlOffline ?? this.avFileUrlOffline,
         isHasToken: isHasToken ?? this.isHasToken,
         subtitleUrl: subtitleUrl ?? this.subtitleUrl,
-        authUrl: authUrl ?? this.authUrl);
+        authUrl: authUrl ?? this.authUrl,
+        isAddedInRevision: isAddedInRevision ?? this.isAddedInRevision);
   }
 
   @override
@@ -117,6 +122,9 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   List<ProductContentDetailModel>? _avLecture;
   String? productContentCodeAV;
   var platform = const MethodChannel("example.robomate/channel");
+  var folderLocation;
+
+  var mAVFileUrlOnline;
 
   final connectivityResult = Connectivity().checkConnectivity();
 
@@ -255,6 +263,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
   Future<bool> playOnlineVideo() async {
     try {
+      folderLocation = pref.sdcardLocation;
+
       String authUrl =
           "${pref.appConfiguration?.config?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}${sprintf("ams/getkey?KID=%1\$s", [
             productContentCodeAV
@@ -302,7 +312,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
                     productContentCodeAV ?? "")
                 .then((value) async {
               var datas = await decodeResponse(value);
-              var mAVFileUrlOnline = datas?["ContentUrl"];
+              mAVFileUrlOnline = datas?["ContentUrl"];
               var mPlayableURL = datas?["ContentUrl"];
               var mIsHasToken = datas?["hasToken"];
               var SubtitleUrl = datas?["SubtitleUrl"];
@@ -332,7 +342,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       if (response.data.containsKey("ApiData")) {
         try {
           String strEncResponse = response.data["ApiData"];
-          // Uint8List byteResponse = base64.decode(strEncResponse);
           String key = "er48nsjPH7G593mj"; // Retrieve key from resources
           String? strIV;
           if (pref.userModel?.userCode == null ||
@@ -341,18 +350,10 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           } else {
             strIV = pref.userModel?.userCode?.substring(0, 16);
           }
-          AppLogger.log("strIV--> $strIV");
-          AppLogger.log("strEncResponse--> $strEncResponse");
-          AppLogger.log("key--> $key");
 
           var strDecResponse =
               await callNativeEncryption(strEncResponse, strIV ?? "", key);
-          AppLogger.log("strDec--> $strDecResponse");
-          /*  final jsonString = JsonString(strDecResponse ?? "");
-          AppLogger.log("jsonString--> $jsonString");*/
-
           Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
-          AppLogger.log("objDec--> $strDecResponse");
           return objDec;
         } catch (e) {
           AppLogger.log("$e");
@@ -364,11 +365,131 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     return null;
   }
 
+  Future<String?> getDestinationFile(String imageName) async {
+    imageName = '$imageName.png';
+    Directory? appFilesDir = await getExternalStorageDirectory();
+    if (appFilesDir != null) {
+      Directory plThumbnailDir = Directory('${appFilesDir.path}/PlThumbnail');
+      if (!await plThumbnailDir.exists()) {
+        await plThumbnailDir.create(recursive: true);
+        try {
+          File nomediaFile = File('${plThumbnailDir.path}/.nomedia');
+          await nomediaFile.create();
+        } catch (e) {
+          print(
+              'Can\'t create ".nomedia" file in application external cache directory');
+          return null;
+        }
+      }
+      return '${plThumbnailDir.path}/$imageName';
+    } else {
+      return null;
+    }
+  }
+
+  Future<bool> getCreatedThumbnailPath(String revisionName, isRemoveInRevision) async {
+    var bitMap;
+    var path;
+    final connectivityResult = Connectivity().checkConnectivity();
+
+    try {
+      if (SessionManager.instance.selectedProduct.isOnline == true) {
+        if (connectivityResult != ConnectivityResult.none) {
+          bitMap = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
+        }
+      } else {
+        if (false) {
+          // write a sdcard function here.
+          var relativeUrl = mAVFileUrlOnline?.replaceAll("\\.mp4", "\\.jpg");
+          var mFolderLocation = folderLocation;
+        } else {
+          bitMap = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
+        }
+      }
+      if (bitMap != null) {
+        path = await getDestinationFile(productContentCodeAV ?? "");
+        await Utils.copyBitmapToDestination(bitMap, path);
+      }
+
+      RevisionModel revisionModel = RevisionModel();
+      revisionModel.productContentCode = productContentCodeAV;
+      revisionModel.revisionName = revisionName;
+      revisionModel.subjectCode =
+          SessionManager.instance.selectedSubject?.subjectCode;
+      revisionModel.moduleCode = _avLecture?.elementAtOrNull(0)?.moduleCode;
+      revisionModel.thumbPath = path;
+      await insertRevisionColumnInCourseDB();
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+          '${SessionManager.instance.selectedProduct.productCode}.db';
+
+      var isSuccess = await CourseDBHelper.manipulateRevisionDetails(
+          revisionModel, SessionManager.instance.userModel.userCode ?? "");
+
+      if (isSuccess) {
+        AppMessage.successMessage("Saved Successfully.");
+      } else {
+        AppMessage.errorMessage("Unable to save revision list. Try Again.");
+      }
+
+      commit(state.copyWith(isAddedInRevision: !isRemoveInRevision));
+      return true;
+    } catch (e) {
+      print(e);
+      return true;
+    }
+  }
+
+  Future<void> insertRevisionColumnInCourseDB() async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+
+    var query =
+        "create table if not exists ${CourseDBTableColumn.tableRevision}(${CourseDBTableColumn.columnRevisionProductContentCode} TEXT ,${CourseDBTableColumn.columnRevisionName} TEXT ,${CourseDBTableColumn.columnRevisionUserCode} TEXT ,${CourseDBTableColumn.columnRevisionSubjectCode} TEXT ,${CourseDBTableColumn.columnRevisionThumbPath} TEXT ,${CourseDBTableColumn.columnRevisionSequence} INTEGER  DEFAULT 0 )";
+    CourseDBHelper.insertTableIfNotAvailableInTable(query);
+  }
+
+  Future<void> searchVideoInRevisionList() async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    var data = false;
+    data = await CourseDBHelper.searchDataInRevisionList(
+        productContentCodeAV ?? "");
+
+    AppLogger.log("searchVideoInRevisionList  : ${data}");
+    commit(
+        state.copyWith(status: VideoPlayStatus.valid, isAddedInRevision: data));
+  }
+
+  Future<void> deleteRevisionListItem(bool isRemoveInRevision) async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    await CourseDBHelper.deleteRevisionListItem(productContentCodeAV ?? "",
+        SessionManager.instance.userModel.userCode ?? "");
+
+    commit(state.copyWith(isAddedInRevision: !isRemoveInRevision));
+  }
+
   Future<String?> callNativeEncryption(
       String response, String strIV, String key) async {
     try {
       var arguments = {'response': response, 'strIV': strIV, 'key': key};
       var v = await platform.invokeMethod("nativeEncryption", arguments);
+      // {"response": response, "strIV": strIV, "key": key}
+      return v;
+    } catch (e) {
+      print('Error calling native method: $e');
+    }
+    return null;
+  }
+
+  Future<String?> callNativeThumFromVideo(String videoPat) async {
+    try {
+      var arguments = {'videoPath': videoPat};
+      var v = await platform.invokeMethod("nativeThumFromVideo", arguments);
       // {"response": response, "strIV": strIV, "key": key}
       return v;
     } catch (e) {

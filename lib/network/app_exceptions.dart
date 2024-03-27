@@ -26,8 +26,12 @@ class AppExceptions implements Exception {
         message = "Send timeout in connection with API server";
         break;
       case DioExceptionType.unknown:
-        if (dioError.message!.contains("SocketException")) {
+        if (dioError.message?.contains("SocketException") ?? false) {
           message = 'No Internet';
+          break;
+        }
+        if (dioError.message == null && dioError.response == null) {
+          message = "Please enter the valid UserName and Password";
           break;
         }
         message = "Unexpected error occurred";

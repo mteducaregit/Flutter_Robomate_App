@@ -1,11 +1,14 @@
 package com.example.robomate
 
 
+import android.graphics.Bitmap
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
+import android.media.MediaMetadataRetriever
+import android.os.Build
 
 
 class MainActivity: FlutterActivity() {
@@ -27,7 +30,24 @@ class MainActivity: FlutterActivity() {
                     } else {
                         result.error("ARGUMENT_ERROR", "One or more arguments are null", null)
                     }
-                } else {
+                } else if(call.method =="nativeThumFromVideo") {
+                    try {
+                        var videoPath = call.argument<String?>("videoPath") ?: ""
+
+                        if (videoPath != null) {
+                        var thumData = retriveVideoFrameFromVideo(videoPath);
+                        result.success(thumData)
+                    } else {
+                        result.error("ARGUMENT_ERROR", "One or more arguments are null", null)
+
+                    }
+
+                } catch (e:Exception){
+
+                }
+                }
+                 else
+                {
                     result.notImplemented()
                 }
             }
@@ -46,4 +66,32 @@ class MainActivity: FlutterActivity() {
           val objDec = JSONObject(strDecResponse)
            return strDecResponse;
       }
+
+
+    fun retriveVideoFrameFromVideo(videoPath: String?): Bitmap? {
+        var bitmap: Bitmap? = null
+        var mediaMetadataRetriever: MediaMetadataRetriever? = null
+        try {
+            mediaMetadataRetriever = MediaMetadataRetriever()
+            if (Build.VERSION.SDK_INT >= 14)
+
+            {mediaMetadataRetriever.setDataSource(
+                videoPath,
+                HashMap<String, String>())
+            }
+             else
+            {
+                mediaMetadataRetriever.setDataSource(videoPath)
+            }
+            //   mediaMetadataRetriever.setDataSource(videoPath);
+            bitmap = mediaMetadataRetriever.getFrameAtTime()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } finally {
+            if (mediaMetadataRetriever != null) {
+                mediaMetadataRetriever.release()
+            }
+        }
+        return bitmap
+    }
 }

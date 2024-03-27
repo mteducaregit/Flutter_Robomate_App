@@ -16,6 +16,7 @@ import 'package:robomate/theme/themes.dart';
 import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
 import 'helpers/widgets/loader.dart';
@@ -73,7 +74,10 @@ class MyApp extends StatelessWidget {
             ),
             BlocProvider<VideoPlayBloc>(
               create: (BuildContext context) => VideoPlayBloc(),
-            )
+            ),
+            BlocProvider<RevisionListBloc>(
+              create: (BuildContext context) => RevisionListBloc(),
+            ),
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,

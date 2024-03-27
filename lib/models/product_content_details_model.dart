@@ -48,56 +48,63 @@ class ProductContentDetailModel {
   bool? isQuestionUpdated;
   String? contentAccessCount;
 
-  ProductContentDetailModel({
-    this.productContentCode,
-    this.productContentName,
-    this.productContentDisplayName,
-    this.productContentDescription,
-    this.productCode,
-    this.productName,
-    this.versionId,
-    this.productContentFileUrl,
-    this.contentLocationCode,
-    this.contentLocationName,
-    this.courseCode,
-    this.courseName,
-    this.subjectCode,
-    this.chapterCode,
-    this.topicCode,
-    this.subTopicCode,
-    this.moduleCode,
-    this.lpcc,
-    this.contentTypeCode,
-    this.contentTypeName,
-    this.isAssessment,
-    this.testCode,
-    this.testCategoryCode,
-    this.testCategoryName,
-    this.dimension1,
-    this.dimension1Unit,
-    this.dimension1Value,
-    this.dimension2,
-    this.dimension2Unit,
-    this.dimension2Value,
-    this.dimension3,
-    this.dimension3Unit,
-    this.dimension3Value,
-    this.dimension4,
-    this.dimension4Unit,
-    this.dimension4Value,
-    this.dimension5,
-    this.dimension5Unit,
-    this.dimension5Value,
-    this.contentStatus,
-    this.solutionStatus,
-    this.isStantdardTest,
-    this.testAttemptCount,
-    this.paperTotalMarks,
-    this.contentAccessCount,
-    this.isDeleted,
-    this.isQuestionUpdated,
-    this.isAvChanged,
-  });
+  int? videoDownloadStatus;
+  double? videoPlayedResumePosition;
+  double? videoPlayedResumeWindow;
+  bool? isRevisionAdded;
+
+  ProductContentDetailModel(
+      {this.productContentCode,
+      this.productContentName,
+      this.productContentDisplayName,
+      this.productContentDescription,
+      this.productCode,
+      this.productName,
+      this.versionId,
+      this.productContentFileUrl,
+      this.contentLocationCode,
+      this.contentLocationName,
+      this.courseCode,
+      this.courseName,
+      this.subjectCode,
+      this.chapterCode,
+      this.topicCode,
+      this.subTopicCode,
+      this.moduleCode,
+      this.lpcc,
+      this.contentTypeCode,
+      this.contentTypeName,
+      this.isAssessment,
+      this.testCode,
+      this.testCategoryCode,
+      this.testCategoryName,
+      this.dimension1,
+      this.dimension1Unit,
+      this.dimension1Value,
+      this.dimension2,
+      this.dimension2Unit,
+      this.dimension2Value,
+      this.dimension3,
+      this.dimension3Unit,
+      this.dimension3Value,
+      this.dimension4,
+      this.dimension4Unit,
+      this.dimension4Value,
+      this.dimension5,
+      this.dimension5Unit,
+      this.dimension5Value,
+      this.contentStatus,
+      this.solutionStatus,
+      this.isStantdardTest,
+      this.testAttemptCount,
+      this.paperTotalMarks,
+      this.contentAccessCount,
+      this.isDeleted,
+      this.isQuestionUpdated,
+      this.isAvChanged,
+      this.videoDownloadStatus,
+      this.videoPlayedResumePosition,
+      this.isRevisionAdded});
 
   ProductContentDetailModel.fromJson(Map<String, dynamic> json) {
     productContentCode = json["ProductContentCode"];
@@ -148,6 +155,10 @@ class ProductContentDetailModel {
     isDeleted = json["IsDeleted"];
     isQuestionUpdated = json["TestUpdateStatus"];
     isAvChanged = json["IsAvChanged"];
+    videoDownloadStatus = json["ProductContentDownloadState"];
+    videoPlayedResumePosition = json["ProductContentVidPlayResumePos"];
+    videoPlayedResumeWindow = json["ProductContentVidPlayResumeWindow"];
+    isRevisionAdded = json["isRevisionAdded"];
   }
 
   Map<String, dynamic> toJson() {

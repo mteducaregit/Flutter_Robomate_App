@@ -91,8 +91,6 @@ public final class DebugTextViewHelper implements Runnable, ExoPlayer.EventListe
         updateAndPost();
     }
 
-
-
     @Override
     public void onTimelineChanged(Timeline timeline, Object manifest) {
         // Do nothing.

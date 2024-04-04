@@ -1,19 +1,17 @@
+import 'dart:io' show Platform;
+
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
-import 'package:robomate/utils/utils.dart';
-import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:video_player/video_player.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
-import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
-import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../models/product_content_details_model.dart';
@@ -34,29 +32,28 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     implements TestDisplayClickListener, VideoClickListener {
   late VideoPlayBloc _bloc;
   final connectivityResult = Connectivity().checkConnectivity();
-  VideoPlayerController? _videoPlayerController;
-  ChewieController? _chewieController;
+
   String? AVFileUrlOnline;
   WebViewController webViewController = WebViewController();
   String? avFileUrlOffline;
   String? playableUrl;
+  var arg;
+
+  String viewType = "videoplayer";
+  Map<String, dynamic>? creationParams;
 
   @override
   void initState() {
     _bloc = context.read<VideoPlayBloc>();
+    Future.delayed(const Duration(milliseconds: 100)).then((value) {
+      arg = context.arguments as Map?;
+    });
     initVideoController();
     super.initState();
   }
 
   @override
-  void dispose() {
-    _videoPlayerController?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final arg = context.arguments as Map?;
     return Scaffold(
       appBar: buildAppBar(context, arg),
       body: BlocBuilder<VideoPlayBloc, VideoPlayState>(
@@ -80,14 +77,9 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                       SizedBox(
                           height: 27.5.h,
                           width: 100.w,
-                          child: _chewieController != null
-                              ? Chewie(
-                                  controller: _chewieController!,
-                                  listener: this,
-                                )
-                              : Container(
-                                  color: Colors.black,
-                                )),
+                          child: Platform.isAndroid
+                              ? buildAndroidView()
+                              : buildIOSView()),
                       Text(
                         "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
                         style:
@@ -195,6 +187,42 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                   );
           }),
       floatingActionButton: buildBuyNow(),
+    );
+  }
+
+  Widget buildAndroidView() {
+    return PlatformViewLink(
+      viewType: viewType,
+      surfaceFactory: (context, controller) {
+        return AndroidViewSurface(
+          controller: controller as AndroidViewController,
+          gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{},
+          hitTestBehavior: PlatformViewHitTestBehavior.opaque,
+        );
+      },
+      onCreatePlatformView: (params) {
+        return PlatformViewsService.initSurfaceAndroidView(
+          id: params.id,
+          viewType: viewType,
+          layoutDirection: TextDirection.ltr,
+          creationParams: creationParams,
+          creationParamsCodec: const StandardMessageCodec(),
+          onFocus: () {
+            params.onFocusChanged(true);
+          },
+        )
+          ..addOnPlatformViewCreatedListener(params.onPlatformViewCreated)
+          ..create();
+      },
+    );
+  }
+
+  Widget buildIOSView() {
+    return UiKitView(
+      viewType: viewType,
+      layoutDirection: TextDirection.ltr,
+      creationParams: creationParams,
+      creationParamsCodec: const StandardMessageCodec(),
     );
   }
 
@@ -490,27 +518,13 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     String videoUrl = _bloc.state.playableUrl ?? "";
     bool isHasToken = _bloc.state.isHasToken;
     String authUrl = _bloc.state.authUrl ?? "";
-    _videoPlayerController = VideoPlayerController.networkUrl(
-      Uri.parse(videoUrl),
-      isHasToken: isHasToken,
-      authUrl: authUrl,
-    )..initialize().then((_) {
-        _chewieController = ChewieController(
-          videoPlayerController: _videoPlayerController!,
-          aspectRatio: 16 / 9,
-          autoPlay: false,
-          looping: true,
-          allowMuting: false,
-          allowedScreenSleep: false,
-          fullScreenByDefault: false,
-          showControls: true,
-        );
-        setState(() {
-          _videoPlayerController!.play();
-        });
-      }, onError: (e) {
-        AppLogger.log("error--->${e.toString()}");
-      });
+
+    creationParams = {
+      "videoUrl": videoUrl,
+      "isHasToken": isHasToken,
+      "authUrl": authUrl,
+      "isBanner": false
+    };
   }
 
   @override

@@ -1,11 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:chewie/chewie.dart';
 import 'package:dots_indicator/dots_indicator.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/models/banner_model.dart';
-import 'package:video_player/video_player.dart';
+import 'dart:io' show Platform;
 
 class BannerView extends StatefulWidget {
   final List<BannerModel> banners;
@@ -18,8 +21,9 @@ class BannerView extends StatefulWidget {
 
 class _BannerViewState extends State<BannerView> {
   int _bannerIndex = 0;
-  late VideoPlayerController _videoPlayerController;
-  ChewieController? _chewieController;
+
+  String viewType = "videoplayer";
+  Map<String, dynamic>? creationParams;
 
   @override
   void initState() {
@@ -29,29 +33,12 @@ class _BannerViewState extends State<BannerView> {
 
   initVideoController(BannerModel bannerModel) {
     if (bannerModel.linkType?.toLowerCase() == "video") {
-      _videoPlayerController = VideoPlayerController.networkUrl(
-          Uri.parse(bannerModel.bannerLink ?? ""))
-        ..initialize().then((_) {
-          _chewieController = ChewieController(
-            videoPlayerController: _videoPlayerController,
-            aspectRatio: 16 / 9,
-            autoPlay: false,
-            looping: true,
-            allowMuting: false,
-            allowedScreenSleep: false,
-            fullScreenByDefault: false,
-            showControls: true,
-          );
-          setState(() {
-            _chewieController!.play();
-          });
-        }, onError: (e) {
-          AppLogger.log(e.toString());
-        });
-    } else {
-      if (_chewieController != null) {
-        _chewieController!.pause();
-      }
+      creationParams = {
+        "videoUrl": Uri.parse(bannerModel.bannerLink ?? ""),
+        "isHasToken": false,
+        "authUrl": "",
+        "isBanner": true
+      };
     }
   }
 
@@ -124,19 +111,43 @@ class _BannerViewState extends State<BannerView> {
       width: MediaQuery.of(context).size.width,
       height: 150,
       margin: const EdgeInsets.symmetric(horizontal: 0.0),
-      child: _chewieController != null
-          ? Chewie(
-              controller: _chewieController!,
-            )
-          : const Center(
-              child: SizedBox(
-                height: 25,
-                width: 25,
-                child: CircularProgressIndicator(
-                  strokeWidth: 1.5,
-                ),
-              ),
-            ),
+      child: Platform.isAndroid ? buildAndroidView() : buildIOSView(),
+    );
+  }
+
+  Widget buildAndroidView() {
+    return PlatformViewLink(
+      viewType: viewType,
+      surfaceFactory: (context, controller) {
+        return AndroidViewSurface(
+          controller: controller as AndroidViewController,
+          gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{},
+          hitTestBehavior: PlatformViewHitTestBehavior.opaque,
+        );
+      },
+      onCreatePlatformView: (params) {
+        return PlatformViewsService.initSurfaceAndroidView(
+          id: params.id,
+          viewType: viewType,
+          layoutDirection: TextDirection.ltr,
+          creationParams: creationParams,
+          creationParamsCodec: const StandardMessageCodec(),
+          onFocus: () {
+            params.onFocusChanged(true);
+          },
+        )
+          ..addOnPlatformViewCreatedListener(params.onPlatformViewCreated)
+          ..create();
+      },
+    );
+  }
+
+  Widget buildIOSView() {
+    return UiKitView(
+      viewType: viewType,
+      layoutDirection: TextDirection.ltr,
+      creationParams: creationParams,
+      creationParamsCodec: const StandardMessageCodec(),
     );
   }
 }

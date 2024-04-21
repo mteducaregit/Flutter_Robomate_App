@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--  RoboLauncher .................................. -->
+    <color name="dim_container_color">#6a000000</color>
+    <color name="login_button_color">#E68E24</color>
+    <color name="login_button_pressed_color">#AFE68E24</color>
+    <color name="register_button_color">#ad255c</color>
+    <color name="register_button_pressed_color">#afa72a5c</color>
+    <color name="splash_statusbar">#E68E24</color>
+
+    <!-- Register .................................. -->
+    <bool name="isRegister">true</bool>
+    <bool name="is_standalone_dynamic_test">false</bool>
+    <bool name="is_standalone_ebook">false</bool>
+    <integer name="template">1</integer>
+    <!--    For Robomate+ 1
+            For RoboAsses 1.1
+            For RoboEbook 1.2-->
+    <string name="app_id" translatable="false">1</string>
+    <string name="app_ebook_content_authority" translatable="false">com.mteducare.robomate.plus.provider</string>
+
+    <!-- Landing page............................... -->
+    <color name="landing_page_actionbar_color">#cc060b</color>
+    <color name="homepage_statusbar">#CC3644</color>
+    <color name="course_change_icon_color">#7f3b25</color>
+    <color name="landing_header_color">#fff4bb</color>
+    <color name="landing_header_pressed">#FFF5D112</color>
+    <color name="landing_mtclassroom_sub_header_color">#f0f5f9</color>
+
+    <color name="course_selection_header">#e24f53</color>
+    <color name="test_started_color">#FFCE7B17</color>
+    <color name="test_finished_color">#e24f53</color>
+    <color name="test_submit_color">#4dac4a</color>
+    <color name="course_validity_text_color">#b17b56</color>
+    <color name="course_video_statusbar">#aa191e</color>
+    <color name="course_structure_header">#cc060b</color>
+
+    <color name="user_info_back_color">#724278</color>
+    <color name="user_info_status_bar">#cc060b</color>
+    <color name="reg_tab_selection_color">#cb2331</color>
+    <color name="user_profile_tab_non_selected">#ffad2c</color>
+    <color name="user_profile_tab_selected">#ffffff</color>
+
+    <color name="robo_cur_tab_blue_color">#cc060b</color>
+    <color name="robo_cur_tab_non_selected_text_color">#ffffff</color>
+    <color name="robo_cur_subject_tab_selected_color">#ece417</color>
+
+    <color name="test_list_back_top">#1BB899</color>
+    <color name="test_tile_top_text_color">#F4F6F7</color>
+    <color name="test_tile_bottom_text_color">#1BB899</color>
+    <color name="test_list_progress_bar">#0D9A7F</color>
+    <color name="test_welcome_text_color">#F4F6F7</color>
+    <color name="test_display_header_color">#20b688</color>
+    <color name="test_display_text_color">#ffffff</color>
+    <color name="test_display_skip_color">#20b688</color>
+    <color name="test_display_question_text_color">#20b688</color>
+    <color name="test_display_submit_selector">#FF7EBC47</color>
+    <color name="test_display_selcted_question_color">#9f04b780</color>
+    <color name="progress_test_background_color">#2f8c6d</color>
+    <color name="progress_test_progress_color">#851e20</color>
+    <color name="dynamic_test_mark_for_reiew_text_color">#20b688</color>
+
+    <color name="course_test_statusbar">#149b72</color>
+    <color name="progress_start">#3DB67A</color>
+    <color name="omr_progress_color">#64aa1a</color>
+    <color name="green_button">#4CAF50</color>
+
+    <color name="calender_statusbar">#206da7</color>
+    <color name="course_selection_action_bar">#b21f2d</color>
+    <color name="test_list_status_bar">#b21f2d</color>
+    <color name="login_page_text_color">#ffffff</color>
+    <color name="play_button_color">#e9b81f</color>
+    <color name="forgot_password_text_color">#0D371C</color>
+    <color name="curriculum_tab_selected">#F9A21A</color>
+    <color name="curriculum_tab_non_selected">#A4A4A4</color>
+    <color name="curriculum_tab_selected_text_color">#ffffff</color>
+    <color name="book_shelf_header_color">#C11E54</color>
+    <color name="book_shelf_header_pressed_color">#5ac11e54</color>
+    <color name="book_shelf_tab_non_selected">#f7f1f3</color>
+    <color name="bag_statusbar">#b01549</color>
+
+    <array name="mobile_image_slider">
+        <item>images/banner01.webp</item>
+        <item>images/banner02.webp</item>
+        <item>images/banner03.webp</item>
+        <item>images/banner04.webp</item>
+    </array>
+    <string name="clevertap_app_id" translatable="false">8W6-RZ6-874Z</string>
+    <string name="clevertap_app_token" translatable="false">612-60b</string>
+    <string name="google_sender_id" translatable="false">682514296619</string>
+    <string name="app_scheme_name" translatable="false">robomateplus</string>
+
+    <color name="robo_testomania_tab_color">#13B689</color>
+    <color name="robo_testomania_tab_non_selected_text_color">#ffffff</color>
+    <color name="robo_testomania_subject_tab_selected_color">#ece417</color>
+
+    <color name="login_template2_box_color">@color/transparent_bg</color>
+    <color name="login_template2_box_border_color">@color/transparent_bg</color>
+    <color name="login_powered_by_color">#34495E</color>
+</resources>

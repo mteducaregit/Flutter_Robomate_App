@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="curriculam_tree_text_color">#7fb1c3</color>
+    <color name="curriculam_tree_text_dark_color">#525352</color>
+<!--    <color name="play_button_color">#e9b81f</color>-->
+    <color name="transparent_bg">@android:color/transparent</color>
+    <color name="vnote_header">#fffb6f</color>
+    <color name="white">#ffffffff</color>
+    <color name="dimwhite">#d5ffffff</color>
+    <color name="black">#000000</color>
+
+    <color name="offline_color">#788f9b</color>
+    <color name="offline_pressed_color">#DED6E7F1</color>
+
+</resources>

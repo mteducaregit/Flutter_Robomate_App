@@ -1,0 +1,21 @@
+<resources>
+    <string name="stop" translatable="false">Stop</string>
+    <string name="pause" translatable="false">Pause</string>
+    <string name="play" translatable="false">Play</string>
+    <string name="add_v_note" translatable="false">Add\nNote</string>
+    <string name="add_revision" translatable="false">Add to\nRevision List</string>
+    <string name="remove_revision" translatable="false">Remove from\nRevision List</string>
+    <string name="status" translatable="false">Status</string>
+    <string name="al_no_video_avl" translatable="false">No Video Available.</string>
+    <string name="vnote_hint" translatable="false">Enter your notes here</string>
+    <string name="vnote_can_not_add" translatable="false">To add video note, you have to play first.</string>
+
+    <string name="video_can_not_increase_speed" translatable="false">Please start the video then adjust the video speed.</string>
+    <string name="video_speed_feature_not_supported" translatable="false">This feature is available on Android 6 &amp; above.</string>
+    <string name="yes_button_text" translatable="false">YES</string>
+    <string name="no_button_text" translatable="false">NO</string>
+    <string name="al_remove_vnote" translatable="false">Are you sure to remove this Note?</string>
+
+    <string name="al_remove_title" translatable="false">Remove</string>
+
+</resources>

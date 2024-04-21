@@ -207,7 +207,9 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<void> getYoutubeTblstList() async {
     var tblst = await DBHelper.getYoutubeTblstList();
     commit(state.copyWith(status: HomeStatus.valid, tblistList: tblst));
-    await getYoutubeTbcntList(0);
+    if (tblst.isNotEmpty) {
+      await getYoutubeTbcntList(0);
+    }
     AppLogger.log("getYoutubeTblstList:  ${state.tblistList}");
   }
 
@@ -299,6 +301,7 @@ class HomeBloc extends BaseCubit<HomeState> {
               categoryCourseID:
                   SessionManager.instance.selectedProduct.courseCode));
           subject.books?.forEach((book) {
+            book.categoryId = 0;
             bookList.add(Books(
                 bookid: book.bookid,
                 name: book.name,

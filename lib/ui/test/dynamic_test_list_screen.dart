@@ -36,7 +36,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     _tabs = _subjectList.map((subject) {
       return Tab(
         child: Text(
-          subject.subjectName?.trim() ?? "",
+          subject.subjectDisplayName?.trim() ?? "",
         ),
       );
     }).toList();

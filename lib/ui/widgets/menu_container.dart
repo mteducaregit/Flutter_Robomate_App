@@ -249,9 +249,9 @@ class _BottomContainerState extends BaseState<MenuContainer> {
               } else {
                 var token = pref.token;
                 var courseCode =
-                    SessionManager.instance.selectedProduct?.courseCode ?? "0";
+                    SessionManager.instance.selectedProduct.courseCode ?? "0";
                 var productCode =
-                    SessionManager.instance.selectedProduct?.productCode ?? "0";
+                    SessionManager.instance.selectedProduct.productCode ?? "0";
                 var appId = "1";
                 var storeUrl = sprintf(
                     SessionManager

@@ -277,7 +277,9 @@ class TestListBloc extends BaseCubit<TestListState> {
       List<String>? testDataList = strTest?.split(",");
       commit(state.copyWith(
           status: TestListStatus.valid, testDataList: testDataList));
-    } catch (e) {}
+    } catch (e) {
+      AppLogger.log(e.toString());
+    }
   }
 
 }

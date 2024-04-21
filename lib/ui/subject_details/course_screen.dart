@@ -34,7 +34,7 @@ class _CourseScreenState extends BaseState<CourseScreen>
     _tabs = _listSubject.map((subject) {
       return Tab(
         child: Text(
-          subject.subjectName?.trim() ?? "",
+          subject.subjectDisplayName?.trim() ?? "",
         ),
       );
     }).toList();

@@ -41,7 +41,7 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
     _tabs = _listSubject.map((subject) {
       return Tab(
         child: Text(
-          subject.subjectName?.trim() ?? "",
+          subject.subjectDisplayName?.trim() ?? "",
         ),
       );
     }).toList();

@@ -80,7 +80,7 @@ class Books {
   final String? dburl;
   final String? baseurl;
   final String? thumbnail;
-  final int? categoryId;
+  int? categoryId;
   final String? courseId;
   final int? diStatus;
   Books(

@@ -244,7 +244,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   }
 
   Widget buildSubjectList(HomeState state) {
-    return Container(
+    return SizedBox(
       height: 17.h,
       width: 100.w,
       child: ListView.builder(
@@ -265,7 +265,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           _bloc.loadBannerFromLocal(),
           _bloc.getYoutubeTblstList(),
           _bloc.getProductBanner(
-              SessionManager.instance.selectedProduct?.productCode),
+              SessionManager.instance.selectedProduct.productCode),
           _bloc.getAllLMSCourseList(),
           _bloc.getChapterActivation(),
         ]);

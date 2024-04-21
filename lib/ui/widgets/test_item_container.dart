@@ -15,9 +15,9 @@ import '../../utils/listener/test_display_click_listener.dart';
 /// This container screen used in VideoPlayScreen
 class TestItemContainer extends BasePage {
   final ProductContentDetailModel? lectureTest;
-  final TestDisplayClickListener listner;
-  TestItemContainer(
-      {Key? key, required this.lectureTest, required this.listner})
+  final TestDisplayClickListener listener;
+  const TestItemContainer(
+      {Key? key, required this.lectureTest, required this.listener})
       : super(key: key);
 
   @override
@@ -89,7 +89,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
           testSolutionIsLock = false;
         }
 
-        if (SessionManager.instance.selectedProduct?.isOnline ?? false) {
+        if (SessionManager.instance.selectedProduct.isOnline ?? false) {
           var startValidityType = pref.courseValidityFilter;
           if (startValidityType.toString().equalsIgnoreCase("v")) {
             testLimit = true;
@@ -145,13 +145,13 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
               "${widget.lectureTest?.productContentName}",
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: PoppinsTextStyle.bold().size14(),
+              style: const PoppinsTextStyle.bold().size14(),
             ),
             InkWell(
               onTap: () => handlePlayButton(),
               child: Text(
                 playIcon,
-                style: TextStyle(fontFamily: "Robo", color: Colors.black54),
+                style: const TextStyle(fontFamily: "Robo", color: Colors.black54),
               ),
             )
           ],
@@ -190,17 +190,17 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
           width: 1,
         ),
         buildTestDetailColumn(
-            title: widget?.lectureTest?.dimension2,
-            value: widget?.lectureTest?.dimension2Value),
+            title: widget.lectureTest?.dimension2,
+            value: widget.lectureTest?.dimension2Value),
         const VerticalDivider(
           width: 1,
         ),
-        buildAttamptButton()
+        buildAttemptButton()
       ]),
     );
   }
 
-  Widget buildAttamptButton() {
+  Widget buildAttemptButton() {
     return MaterialButton(
       onPressed: () {
         containerTapHandle();
@@ -226,17 +226,16 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
                 ]),
           ),
           testLimit
-              ? Container(
+              ? SizedBox(
                   width: 50,
                   child: Text(
                     testLimitText ?? "",
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: PoppinsTextStyle.medium(color: Colors.red).size12(),
+                    style: const PoppinsTextStyle.medium(color: Colors.red).size12(),
                   ),
                 )
-              : SizedBox(
-                  height: 0,
+              : const SizedBox(
                 )
         ],
       ),
@@ -253,9 +252,9 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
             children: [
               Text(
                 title,
-                style: PoppinsTextStyle.bold().size14(),
+                style: const PoppinsTextStyle.bold().size14(),
               ),
-              Text(value, style: PoppinsTextStyle.medium().size14()),
+              Text(value, style: const PoppinsTextStyle.medium().size14()),
             ],
           ),
         ),
@@ -311,11 +310,11 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
   }
 
   checkAndOpenStorePage(ProductModel? selectedProduct) {
-    final appConfi = pref.appConfiguration;
+    final appConfig = pref.appConfiguration;
     String? token = pref.token;
     String? url = '';
-    if (appConfi?.config?.storeUrl?.isNotEmpty == true) {
-      url = sprintf(appConfi!.config!.storeUrl.toString(),
+    if (appConfig?.config?.storeUrl?.isNotEmpty == true) {
+      url = sprintf(appConfig!.config!.storeUrl.toString(),
           [token, selectedProduct?.courseCode]);
     } else {
       url = sprintf(
@@ -337,16 +336,16 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           Container(
-            margin: EdgeInsets.all(10),
+            margin: const EdgeInsets.all(10),
             child: Text.rich(
               TextSpan(
                   text: '#',
-                  style: PoppinsTextStyle.semiBold(color: Colors.blueAccent)
+                  style: const PoppinsTextStyle.semiBold(color: Colors.blueAccent)
                       .size16(),
                   children: <InlineSpan>[
                     TextSpan(
                       text: 'View Solution',
-                      style: PoppinsTextStyle.semiBold(color: Colors.black54)
+                      style: const PoppinsTextStyle.semiBold(color: Colors.black54)
                           .size16(),
                     )
                   ]),
@@ -362,7 +361,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
   }
 
   void containerTapHandle() {
-    if (SessionManager.instance.selectedProduct?.isOnline ?? false) {
+    if (SessionManager.instance.selectedProduct.isOnline ?? false) {
       var startValidityType = pref.courseValidityFilter;
       if (startValidityType.toString().equalsIgnoreCase("v")) {
         testLimit = true;
@@ -372,15 +371,15 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
           popupSubscriptionExpired();
         } else {
           testLimitText = sprintf("Trial left: %1\$s", [limit]);
-          widget.listner.testClick(widget.lectureTest, true);
+          widget.listener.testClick(widget.lectureTest, true);
         }
       } else {
         testLimit = false;
-        widget.listner.testClick(widget.lectureTest, true);
+        widget.listener.testClick(widget.lectureTest, true);
       }
     } else {
       testLimit = false;
-      widget.listner.testClick(widget.lectureTest, true);
+      widget.listener.testClick(widget.lectureTest, true);
     }
   }
 

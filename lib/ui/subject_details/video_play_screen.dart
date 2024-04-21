@@ -187,7 +187,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                               return TestItemContainer(
                                 lectureTest:
                                     state.avLectureTest?.elementAt(index),
-                                listner: this,
+                                listener: this,
                               );
                             }),
                       )
@@ -492,8 +492,8 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     String authUrl = _bloc.state.authUrl ?? "";
     _videoPlayerController = VideoPlayerController.networkUrl(
       Uri.parse(videoUrl),
-      isHasToken: isHasToken,
-      authUrl: authUrl,
+      // isHasToken: isHasToken,
+      // authUrl: authUrl,
     )..initialize().then((_) {
         _chewieController = ChewieController(
           videoPlayerController: _videoPlayerController!,

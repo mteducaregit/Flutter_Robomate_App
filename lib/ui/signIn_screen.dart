@@ -247,14 +247,16 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   Future getUserDetails() async {
     showLoader(context);
-    await _bloc.getUserDetails().then((value) async {
+    try {
+
+      await _bloc.getUserDetails().then((value) async {
       Future.wait([
         _bloc.getUserBatchDetails(),
         _bloc.getUserProductDetails(),
         _bloc.getAllLMSCourseList(),
         _bloc.demoYoutubeVideo(),
       ]).then((results) {
-        if (results.first && results.last) {
+        // if (results.first && results.last) {
           pref.userEmail = _bloc.emailController.text.trim();
           pref.userPassword = _bloc.passwordController.text.trim();
           if (pref.selectedProduct?.productCode?.isNotEmpty == true) {
@@ -280,12 +282,18 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             Navigator.of(context).pushNamedAndRemoveUntil(
                 Routes.lmsCategoryScreen, (r) => false);
           }
-        }
+        // }
       });
     }, onError: (error) {
       hideLoader(context);
       AppMessage.errorMessage(error);
     });
+    } catch (error) {
+      hideLoader(context);
+      print('Error occurred: $error');
+      AppMessage.errorMessage(error.toString());
+      // Handle the error here
+    }
   }
 
   void goToTermsAndConditions() {

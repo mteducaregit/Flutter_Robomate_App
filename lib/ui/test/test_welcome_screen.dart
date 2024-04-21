@@ -44,6 +44,7 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
   bool? isTest = false, isQuestionChanged = false;
 
   String? appName;
+
   @override
   void initState() {
     bloc = context.read<TestListBloc>();
@@ -71,6 +72,7 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
               children: [
                 Expanded(flex: 2, child: buildHeaderTitle(state)),
                 Expanded(flex: 7, child: buildBodyContainer(state)),
+                vSpace(20.0),
               ],
             );
           }),
@@ -89,7 +91,7 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
       ),
       title: Text(
         "Select your Category",
-        style: PoppinsTextStyle.medium(color: Colors.white).size16(),
+        style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
       ),
     );
   }
@@ -104,12 +106,12 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
         children: [
           Text(
             "Best of Luck!",
-            style: PoppinsTextStyle.bold().size18(),
+            style: const PoppinsTextStyle.bold().size18(),
           ),
           vSpace(1.h),
           Text(
-            "You are attempting${testDisPlayName}.\n Every test launch is considered as one attempt.\nFinish the assessment in given time.It is recommended to complete the test on the same device.",
-            style: PoppinsTextStyle.medium().size14(),
+            "You are attempting$testDisPlayName.\n Every test launch is considered as one attempt.\nFinish the assessment in given time.It is recommended to complete the test on the same device.",
+            style: const PoppinsTextStyle.medium().size14(),
           )
         ],
       ),
@@ -118,7 +120,7 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
 
   Widget buildBodyContainer(TestListState state) {
     return Container(
-      padding: EdgeInsets.all(10),
+      padding: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -131,7 +133,7 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
                   style: const PoppinsTextStyle.medium().size18(),
                 ),
                 TextSpan(
-                  text: "${testCategory}",
+                  text: "$testCategory",
                   style: const PoppinsTextStyle.semiBold().size18(),
                 ),
               ],
@@ -141,13 +143,13 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
           buildQuestionContainer(state),
           Text(
             "Attempts",
-            style: PoppinsTextStyle.bold().size18(),
+            style: const PoppinsTextStyle.bold().size18(),
           ),
           vSpace(1.h),
           buildAttemptsContainer(state),
           vSpace(1.h),
           buildInfoContainer(),
-          Spacer(),
+          const Spacer(),
           buildButtonContainer()
         ],
       ),
@@ -187,9 +189,9 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(title, style: PoppinsTextStyle.medium().size16()),
+          Text(title, style: const PoppinsTextStyle.medium().size16()),
           vSpace(1.h),
-          Text(value ?? "N/A", style: PoppinsTextStyle.medium().size16())
+          Text(value ?? "N/A", style: const PoppinsTextStyle.medium().size16())
         ],
       ),
     );
@@ -206,12 +208,13 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           buildQuestionContainerItem("Question", noOfQuestion.toString()),
-          buildQuestionContainerItem("Time", " ${testTotalDuration} min"),
-          buildQuestionContainerItem(
-              "Marks",
-              state.testDataList!.elementAt(3) == "null"
-                  ? "0"
-                  : (state.testDataList?.elementAt(3) ?? "0")),
+          buildQuestionContainerItem("Time", " $testTotalDuration min"),
+          if (state.testDataList != null && state.testDataList!.isNotEmpty)
+            buildQuestionContainerItem(
+                "Marks",
+                state.testDataList!.elementAt(3) == "null"
+                    ? "0"
+                    : (state.testDataList?.elementAt(3) ?? "0")),
         ],
       ),
     );
@@ -221,16 +224,16 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(title, style: PoppinsTextStyle.medium().size16()),
+        Text(title, style: const PoppinsTextStyle.medium().size16()),
         vSpace(1.h),
-        Text(value ?? "N/A", style: PoppinsTextStyle.bold().size16())
+        Text(value ?? "N/A", style: const PoppinsTextStyle.bold().size16())
       ],
     );
   }
 
   Widget buildInfoContainer() {
     return Container(
-      padding: EdgeInsets.all(20),
+      padding: const EdgeInsets.all(20),
       child: RichText(
         text: TextSpan(
           style: DefaultTextStyle.of(context).style,
@@ -241,7 +244,7 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
             ),
             TextSpan(
               text:
-                  '*Before starting this test it is strongly recommended that you close all other apps running on this device except ${appName} app.',
+                  '*Before starting this test it is strongly recommended that you close all other apps running on this device except $appName app.',
               style: const PoppinsTextStyle.medium().size14(),
             ),
           ],
@@ -254,13 +257,13 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        OutlinedButton(onPressed: () {}, child: Text("Cancel")),
+        OutlinedButton(onPressed: () {}, child: const Text("Cancel")),
         ElevatedButton(
           onPressed: () {},
-          child: Text("START TEST"),
           style: ElevatedButton.styleFrom(
-              shape: StadiumBorder(),
+              shape: const StadiumBorder(),
               backgroundColor: HexColor.fromHex("#FCA808")),
+          child: const Text("START TEST"),
         )
       ],
     );

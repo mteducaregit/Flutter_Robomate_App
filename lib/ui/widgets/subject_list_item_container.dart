@@ -23,7 +23,7 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
     return Container(
       height: 17.h,
       width: 20.w,
-      margin: EdgeInsets.symmetric(horizontal: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 10),
       child: GestureDetector(
         onTap: () => goToSubjectDetailsScreen(widget.subject),
         child: Stack(

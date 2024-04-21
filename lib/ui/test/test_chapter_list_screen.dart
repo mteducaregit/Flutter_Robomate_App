@@ -38,7 +38,7 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
     bloc = context.read<TestListBloc>();
 
     _listModule = bloc.state.testTabList;
-    AppLogger.log(" initState  ${_listModule}");
+    AppLogger.log(" initState  $_listModule");
     if ((SessionManager.instance.selectedProduct.getSubscriptionType() ==
             SubScriptionType.PRIMIUM.getStringName) ||
         (SessionManager.instance.selectedProduct.getSubscriptionType() ==
@@ -51,25 +51,25 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
       if (_listModule?.elementAt(2) == true) {
         _tabs.add(Tab(
             child: Text("Chapter Test",
-                style: PoppinsTextStyle.medium().size14())));
+                style: const PoppinsTextStyle.medium().size14())));
       }
     } else {
       if (_listModule?.elementAt(0) == true) {
         _tabs.add(Tab(
             child: Text("Module Test",
-                style: PoppinsTextStyle.medium().size14())));
+                style: const PoppinsTextStyle.medium().size14())));
       }
       if (_listModule?.elementAt(0) == true) {
         _tabs.add(Tab(
             child: Text(
           "Lecture Test",
-          style: PoppinsTextStyle.medium().size14(),
+          style: const PoppinsTextStyle.medium().size14(),
         )));
       }
       if (_listModule?.elementAt(2) == true) {
         _tabs.add(Tab(
             child: Text("Chapter Test",
-                style: PoppinsTextStyle.medium().size14())));
+                style: const PoppinsTextStyle.medium().size14())));
       }
     }
 
@@ -93,7 +93,7 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
                       itemBuilder: (context, index) {
                         return TestItemContainer(
                           lectureTest: state.testList?.elementAt(index),
-                          listner: this,
+                          listener: this,
                         );
                       });
                 }).toList());

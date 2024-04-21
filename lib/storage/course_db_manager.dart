@@ -11,6 +11,12 @@ class CourseDBManager {
 
   static late Database _database;
 
+  static const _databaseVersion = 1;
+  static const String chapterActivationTable = "ChapterActivation";
+
+  static const String createChapterActivationTableQuery =
+      "CREATE TABLE IF NOT EXISTS $chapterActivationTable(UserCode TEXT, ProductCode TEXT, ChapterCode TEXT, BatchCode TEXT, Status INTEGER DEFAULT 0);";
+
   static Future<CourseDBManager> getInstance() async {
     return CourseDBManager.instance;
   }
@@ -18,7 +24,10 @@ class CourseDBManager {
 // Initialize the database
   initDB() async {
     final path = await CourseDBHelper.getDatabasePath();
-    return _database = await openDatabase(path);
+    return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
+        onCreate: (Database db, int version) async {
+      await db.execute(createChapterActivationTableQuery);
+    });
   }
 
   //

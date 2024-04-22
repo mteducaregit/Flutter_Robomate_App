@@ -217,7 +217,8 @@ class ProductContentDetailModel {
   ProductContentDetailModel.fromMap(Map<String, dynamic> json) {
     productContentCode = json["ProductContentCode"];
     productContentName = json["ProductContentName"];
-    productContentDisplayName = json["ModuleDisplayName"];
+    productContentDisplayName =
+        json["ModuleDisplayName"] ?? json["ProductContentDisplayName"];
     productContentDescription = json["ProductContentDescription"];
     productCode = json["ProductCode"];
     productName = json["ProductName"];

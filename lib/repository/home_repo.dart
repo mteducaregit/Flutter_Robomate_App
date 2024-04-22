@@ -192,4 +192,14 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+
+  Future<Response> sendFeedBack(String? featureRequest) async {
+    try {
+      return await dio.get(sprintf(Endpoints.feedback, [featureRequest]));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

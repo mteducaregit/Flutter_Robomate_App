@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
@@ -52,15 +53,21 @@ class PdfReaderBloc extends BaseCubit<PdfReaderState> {
     });
   }
 
-  trackerStop(Books? bookItem) {
+  trackerStop(Books? bookItem, double? page) {
     timer?.cancel();
-    storeBookAnalyticsDate(bookItem);
+    storeBookAnalyticsDate(bookItem, page);
   }
 
-  Future<void> storeBookAnalyticsDate(Books? bookItem) async {
+  Future<void> storeBookAnalyticsDate(Books? bookItem, double? page) async {
+    AppLogger.log(
+        "storeBookAnalyticsDate timer tick : ${timer?.tick.toString()}");
     var bookAnalyseData = BookAnalyseModel(
-      bookId: bookItem?.bookid,
-    );
+        bookId: bookItem?.bookid ?? "NULL",
+        bookTocId: bookItem?.id.toString(),
+        bookUserId: SessionManager.instance.userModel.userCode,
+        bookPageId: page?.toInt().toString() ?? "0",
+        bookTimeSpent: timer!.tick < 900 ? timer?.tick : 900);
+
     await DBHelper.storeBookAnalyticsDate(bookAnalyseData);
   }
 }

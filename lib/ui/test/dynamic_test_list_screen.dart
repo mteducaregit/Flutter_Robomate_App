@@ -259,7 +259,6 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
       disableModePicker: true,
     );
     AppMessage.showTimePicker(context,
-        bloc: bloc,
         initValue: _rangeDatePickerWithActionButtonsWithValue,
         config: config, valueChanged: (dates) {
       _getValueText(dates, bloc);

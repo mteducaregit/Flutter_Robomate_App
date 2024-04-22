@@ -339,7 +339,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                         ),
                         hSpace(2.w),
                         Text(
-                          "0.0%",
+                          "${books.bookCompleteStatus ?? 0}%",
                           style:
                               const PoppinsTextStyle.medium(color: Colors.grey)
                                   .size14(),
@@ -349,7 +349,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                   ),
                   vSpace(2.h),
                   Text(
-                    "00:00:00  (hh:mm:ss)",
+                    "${formatTime(books.totalTimeSpent ?? 0)}  (hh:mm:ss)",
                     style: const PoppinsTextStyle.medium().size14(),
                   )
                 ],
@@ -464,6 +464,10 @@ class _BookListScreenState extends BaseState<BookListScreen>
     await _bloc.init();
   }
 
+  String formatTime(int seconds) {
+    return '${(Duration(seconds: seconds))}'.split('.')[0].padLeft(8, '0');
+  }
+
   Future<void> getDataFromDB() async {
     try {
       return await _bloc.getCategoryFromDB();
@@ -537,6 +541,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
   }
 
   void goToBookOverViewPage(List<Tocitem> bookTocList, Books bookItem) {
+    AppLogger.log(" goToBookOverViewPage  : ${bookTocList.length}");
     Navigator.of(context).pushNamed(Routes.bookOverViewScreen,
         arguments: {'bookTocList': bookTocList, 'bookItem': bookItem});
   }

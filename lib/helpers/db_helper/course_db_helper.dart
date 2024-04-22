@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:path/path.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
+import 'package:robomate/models/lecture_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/revision_model.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
@@ -14,6 +17,7 @@ import '../../models/subjective_answer_sheet_model.dart';
 import '../../models/topic_model.dart';
 import '../../storage/course_db_manager.dart';
 import '../../utils/course_db_table_column.dart';
+import '../../utils/enums/content_location.dart';
 
 class CourseDBHelper {
   static String dbPath = '';
@@ -601,5 +605,471 @@ class CourseDBHelper {
     } catch (e) {
       return false;
     }
+  }
+
+  static Future<String?> isLectureScheduled(String date, int type) async {
+    String query = "";
+
+    switch (type) {
+      case 1:
+        {
+          query =
+              "select t.StopTime  from TimeTable t  inner join LESSONPLAN l on t.LessonPlanCode = l.LessonPlanCode  where t.StartTime LIKE '%$date%' and t.IsDeleted= '0' order by t.StopTIme desc";
+        }
+        break;
+      case 2:
+        {
+          query =
+              "select t.StopTime  from TimeTable t  inner join CustomLessonPlan l on t.LessonPlanCode = l.LPCode  where t.StartTime LIKE '%$date%' and t.IsDeleted= '0' order by t.StopTIme desc";
+        }
+        break;
+      default:
+        {
+          query =
+              "select t.StopTime  from TimeTable t  inner join CustomLessonPlan l on t.LessonPlanCode = l.LPCode  where t.StartTime LIKE '%$date%' and t.IsDeleted= '0' order by t.StopTIme desc";
+        }
+        break;
+    }
+
+    CourseDBManager db = await CourseDBManager.getInstance();
+    await db.rawQueryAllRows(query);
+  }
+
+  static Future<List<LectureModel>?> getDateWiseLectureDetails(
+      String date, int lectureScheduleType) async {
+    try {
+      String query;
+      if (lectureScheduleType == 1) {
+        query =
+            " select distinct t.TeacherName, t.TeacherCode,t.StartTime, t.StopTime,t.TimeTableId,t.IsCancelled, s.SubjectDisplayName,s.SubjectName, s.SubjectCode, l.LessonPlanCode ,l.LessonPlanName, l.LessonPlanDisplayName , l.LessonPlanDesc, l.IsEOC , l.IsDeleted ,c.ChapterDisplayName from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join Chapter  c on t.ChapterCode = c.ChapterCode inner join LESSONPLAN l on t.LessonPlanCode = l.LessonPlanCode where StartTime LIKE '%$date%' and t.IsDeleted= '0'  order by StartTime";
+      } else if (lectureScheduleType == 2) {
+        query =
+            "select distinct t.TeacherName, t.TeacherCode,t.StartTime, t.StopTime,t.TimeTableId,t.IsCancelled, s.SubjectDisplayName,s.SubjectName,s.SubjectCode, clp.LPCode as LessonPlanCode , clp.LPName as LessonPlanName, clp.LPDisplayName as LessonPlanDisplayName , clp.LPDescription as LessonPlanDesc , clp.ModuleJSON as IsEOC, null as IsDeleted,c.ChapterDisplayName from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join Chapter  c on t.ChapterCode = c.ChapterCode inner join CustomLessonPlan clp on t.LessonPlanCode = clp.LPCode where StartTime LIKE '%$date%' and t.IsDeleted= '0'  order by StartTime";
+      } else {
+        query =
+            "select TeacherName,TeacherCode,StartTime,StopTime,TimeTableId,IsCancelled,SubjectDisplayName,SubjectName,SubjectCode,LessonPlanCode,LessonPlanName,LessonPlanDisplayName,LessonPlanDesc,IsEOC,IsDeleted,ChapterDisplayName from (select distinct t.TeacherName, t.TeacherCode,t.StartTime, t.StopTime,t.TimeTableId,t.IsCancelled, s.SubjectDisplayName,s.SubjectName, s.SubjectCode, l.LessonPlanCode ,l.LessonPlanName, l.LessonPlanDisplayName , l.LessonPlanDesc, l.IsEOC , l.IsDeleted ,c.ChapterDisplayName from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join Chapter  c on t.ChapterCode = c.ChapterCode inner join LESSONPLAN l on t.LessonPlanCode = l.LessonPlanCode where StartTime LIKE '%$date%' and t.IsDeleted= '0' union select distinct t.TeacherName, t.TeacherCode,t.StartTime, t.StopTime,t.TimeTableId,t.IsCancelled, s.SubjectDisplayName,s.SubjectName,s.SubjectCode, clp.LPCode , clp.LPName, clp.LPDisplayName , clp.LPDescription, clp.ModuleJSON , null as IsDeleted,c.ChapterDisplayName from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join Chapter  c on t.ChapterCode = c.ChapterCode inner join CustomLessonPlan clp on t.LessonPlanCode = clp.LPCode where StartTime LIKE '%$date%' and t.IsDeleted= '0'  ) order by StartTime";
+      }
+
+      AppLogger.log("getDateWiseLectureDetails  query  : ${query}");
+
+      CourseDBManager db = await CourseDBManager.getInstance();
+      var content = await db.rawQueryAllRows(query);
+
+      String jsonSampleData = '''
+  [
+    {
+      "TimeTableId": "1",
+      "AcademicYear": "2023",
+      "LectureCode": "LEC001",
+      "ClassRoomNo": "101",
+      "SlotNo": "1",
+      "StartTime": "2024-04-10 08:30",
+      "StopTime": "2024-04-11 13:45",
+      "SubjectCode": "MATH101",
+      "SubjectName": "Mathematics",
+      "SubjectDisplayName": "Math",
+      "ChapterCode": "CH01",
+      "ChapterName": "Algebra",
+      "TopicCode": "TP01",
+      "SubTopicCode": "ST01",
+      "ModuleCode": "MOD001",
+      "TeacherCode": "TCH001",
+      "TeacherName": "John Doe",
+      "LessonPlanVo": {
+        "Title": "Lesson Plan Title",
+        "Description": "Lesson Plan Description"
+      },
+      "IsReschedule": false,
+      "RescheduleDate": null,
+      "IsCancelled": false,
+      "IsTest": false,
+      "CancelledDate": null,
+      "IsDeleted": false,
+      "InTime": "08:50 AM",
+      "OutTime": "10:40 AM",
+      "Feedback": null,
+      "CreatedOn": "2023-04-08",
+      "selected": false,
+      "arrChildList": null,
+      "TotalActivity": 10,
+      "ActivityCount": 5,
+      "TestCategory": "Midterm",
+      "AttendanceStatus": "Present",
+      "Reason": null,
+      "ScheduleId": "SCH001",
+      "ScheduleDate": "2023-04-08",
+      "ScheduleStatus": "Completed",
+      "StatusCode": "SC001",
+      "CenterCode": "CEN001",
+      "BatchCode": "BAT001",
+      "TestID": null,
+      "OnlineAssignTestId": null,
+      "OnlineStudentAssignmentId": null,
+      "TestName": null,
+      "Duration": null,
+      "MaxMarks": null
+    },
+    {
+      "TimeTableId": "2",
+      "AcademicYear": "2023",
+      "LectureCode": "LEC002",
+      "ClassRoomNo": "102",
+      "SlotNo": "2",
+      "StartTime": "2024-04-10 08:30",
+      "StopTime": "2024-04-11 13:45",
+      "SubjectCode": "ENG101",
+      "SubjectName": "English",
+      "SubjectDisplayName": "Eng",
+      "ChapterCode": "CH02",
+      "ChapterName": "Grammar",
+      "TopicCode": "TP02",
+      "SubTopicCode": "ST02",
+      "ModuleCode": "MOD002",
+      "TeacherCode": "TCH002",
+      "TeacherName": "Jane Smith",
+      "LessonPlanVo": {
+        "Title": "Lesson Plan Title 2",
+        "Description": "Lesson Plan Description 2"
+      },
+      "IsReschedule": false,
+      "RescheduleDate": null,
+      "IsCancelled": false,
+      "IsTest": false,
+      "CancelledDate": null,
+      "IsDeleted": false,
+      "InTime": "10:35 AM",
+      "OutTime": "12:25 PM",
+      "Feedback": null,
+      "CreatedOn": "2023-04-08",
+      "selected": false,
+      "arrChildList": null,
+      "TotalActivity": 8,
+      "ActivityCount": 4,
+      "TestCategory": "Final",
+      "AttendanceStatus": "Present",
+      "Reason": null,
+      "ScheduleId": "SCH002",
+      "ScheduleDate": "2023-04-08",
+      "ScheduleStatus": "Completed",
+      "StatusCode": "SC002",
+      "CenterCode": "CEN002",
+      "BatchCode": "BAT002",
+      "TestID": null,
+      "OnlineAssignTestId": null,
+      "OnlineStudentAssignmentId": null,
+      "TestName": null,
+      "Duration": null,
+      "MaxMarks": null
+    }
+  ]
+  ''';
+
+      List<LectureModel> lectures = (jsonDecode(jsonSampleData) as List)
+          .map((item) => LectureModel.fromJson(item))
+          .toList();
+      return lectures;
+
+      /*   if (content != null) {
+        return List<LectureModel>.from(
+            content.map((x) => LectureModel.fromJson(x)));
+      }*/
+
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static Future<LectureModel?> getStudentLectureDetails(
+      String lectureCode) async {
+    try {
+      String query =
+          "select a.InTime, a.OutTime, a.Reason, a.CreatedOn, a.Status  from StudentLectureAttendanceDetails a where LectureDetailsCode = '$lectureCode' ;";
+
+      AppLogger.log("getStudentLectureDetails  query  : ${query}");
+
+      CourseDBManager db = await CourseDBManager.getInstance();
+      var content = await db.rawQueryAllRows(query);
+      String jsonSampleData = '''
+  [
+    {
+      "TimeTableId": "1",
+      "AcademicYear": "2023",
+      "LectureCode": "LEC001",
+      "ClassRoomNo": "101",
+      "SlotNo": "1",
+      "StartTime": "2024-04-10 08:30",
+      "StopTime": "2024-04-11 13:45",
+      "SubjectCode": "MATH101",
+      "SubjectName": "Mathematics",
+      "SubjectDisplayName": "Math",
+      "ChapterCode": "CH01",
+      "ChapterName": "Algebra",
+      "TopicCode": "TP01",
+      "SubTopicCode": "ST01",
+      "ModuleCode": "MOD001",
+      "TeacherCode": "TCH001",
+      "TeacherName": "John Doe",
+      "LessonPlanVo": {
+        "Title": "Lesson Plan Title",
+        "Description": "Lesson Plan Description"
+      },
+      "IsReschedule": false,
+      "RescheduleDate": null,
+      "IsCancelled": false,
+      "IsTest": false,
+      "CancelledDate": null,
+      "IsDeleted": false,
+      "InTime": "08:50 AM",
+      "OutTime": "10:40 AM",
+      "Feedback": null,
+      "CreatedOn": "2023-04-08",
+      "selected": false,
+      "arrChildList": null,
+      "TotalActivity": 10,
+      "ActivityCount": 5,
+      "TestCategory": "Midterm",
+      "AttendanceStatus": "Present",
+      "Reason": null,
+      "ScheduleId": "SCH001",
+      "ScheduleDate": "2023-04-08",
+      "ScheduleStatus": "Completed",
+      "StatusCode": "SC001",
+      "CenterCode": "CEN001",
+      "BatchCode": "BAT001",
+      "TestID": null,
+      "OnlineAssignTestId": null,
+      "OnlineStudentAssignmentId": null,
+      "TestName": null,
+      "Duration": null,
+      "MaxMarks": null
+    },
+    {
+      "TimeTableId": "2",
+      "AcademicYear": "2023",
+      "LectureCode": "LEC002",
+      "ClassRoomNo": "102",
+      "SlotNo": "2",
+      "StartTime": "2024-04-10 08:30",
+      "StopTime": "2024-04-11 13:45",
+      "SubjectCode": "ENG101",
+      "SubjectName": "English",
+      "SubjectDisplayName": "Eng",
+      "ChapterCode": "CH02",
+      "ChapterName": "Grammar",
+      "TopicCode": "TP02",
+      "SubTopicCode": "ST02",
+      "ModuleCode": "MOD002",
+      "TeacherCode": "TCH002",
+      "TeacherName": "Jane Smith",
+      "LessonPlanVo": {
+        "Title": "Lesson Plan Title 2",
+        "Description": "Lesson Plan Description 2"
+      },
+      "IsReschedule": false,
+      "RescheduleDate": null,
+      "IsCancelled": false,
+      "IsTest": false,
+      "CancelledDate": null,
+      "IsDeleted": false,
+      "InTime": "10:35 AM",
+      "OutTime": "12:25 PM",
+      "Feedback": null,
+      "CreatedOn": "2023-04-08",
+      "selected": false,
+      "arrChildList": null,
+      "TotalActivity": 8,
+      "ActivityCount": 4,
+      "TestCategory": "Final",
+      "AttendanceStatus": "Present",
+      "Reason": null,
+      "ScheduleId": "SCH002",
+      "ScheduleDate": "2023-04-08",
+      "ScheduleStatus": "Completed",
+      "StatusCode": "SC002",
+      "CenterCode": "CEN002",
+      "BatchCode": "BAT002",
+      "TestID": null,
+      "OnlineAssignTestId": null,
+      "OnlineStudentAssignmentId": null,
+      "TestName": null,
+      "Duration": null,
+      "MaxMarks": null
+    }
+  ]
+  ''';
+
+      if (content != null) {
+        List<LectureModel> lectures = (jsonDecode(jsonSampleData) as List)
+            .map((item) => LectureModel.fromJson(item))
+            .toList();
+        return lectures.elementAtOrNull(0);
+        //   return LectureModel.fromJson(content[0]);
+      } else {
+        return null;
+      }
+    } catch (e) {}
+  }
+
+  static Future<void> insertStudentLectureAttendanceDetails(
+      String lectureID,
+      String userCode,
+      String lectureDetailsCode,
+      String status,
+      String inTime,
+      String outTime,
+      String reasonCode,
+      String reason,
+      String createdOn,
+      String centerCode,
+      String batchCode,
+      int sync) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    Map<String, dynamic> cv = {
+      CourseDBTableColumn.columnLectureAttendanceDetailsId: lectureID,
+      CourseDBTableColumn.columnLectureAttendanceDetailsUserCode: userCode,
+      CourseDBTableColumn.columnLectureAttendanceDetailsLectureCode:
+          lectureDetailsCode,
+      CourseDBTableColumn.columnLectureAttendanceDetailsStatus: status,
+      CourseDBTableColumn.columnLectureAttendanceDetailsInTime: inTime,
+      CourseDBTableColumn.columnLectureAttendanceDetailsOutTime: outTime,
+      CourseDBTableColumn.columnLectureAttendanceDetailsReasonCode: reasonCode,
+      CourseDBTableColumn.columnLectureAttendanceDetailsReason: reason,
+      CourseDBTableColumn.columnLectureAttendanceDetailsCreatedOn: createdOn,
+      CourseDBTableColumn.columnLectureAttendanceDetailsCenterCode: centerCode,
+      CourseDBTableColumn.columnLectureAttendanceDetailsBatchCode: batchCode,
+      CourseDBTableColumn.columnLectureAttendanceDetailsIsSync: sync,
+    };
+
+    String whereClause =
+        "${CourseDBTableColumn.columnLectureAttendanceDetailsId} = '${lectureID}'";
+    bool? isRecordExists = await _isRecordExists(
+      CourseDBTableColumn.tableLectureAttendanceDetails,
+      columnName: CourseDBTableColumn.columnLectureAttendanceDetailsId,
+      where: whereClause,
+    );
+
+    if (!isRecordExists) {
+      await db.insertWithConfig(
+        CourseDBTableColumn.tableLectureAttendanceDetails,
+        cv,
+      );
+    } else {
+      await db.updateWithConfig(
+        CourseDBTableColumn.tableLectureAttendanceDetails,
+        cv,
+        whereClause,
+      );
+    }
+  }
+
+  static Future<void> updateStudentLectureAttendanceDetails(
+      {required String lectureID,
+      required String userCode,
+      required String outTime}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    Map<String, dynamic> cv = {
+      CourseDBTableColumn.columnLectureAttendanceDetailsOutTime: outTime,
+    };
+
+    String whereClause =
+        "${CourseDBTableColumn.columnLectureAttendanceDetailsId} = '${lectureID}'  AND ${CourseDBTableColumn.columnRevisionUserCode} = '$userCode' ;";
+
+    await db.updateWithConfig(
+      CourseDBTableColumn.tableLectureAttendanceDetails,
+      cv,
+      whereClause,
+    );
+  }
+
+  static Future<List<ProductContentDetailModel>> getLectureProductDetails(
+      {required String lessonCode,
+      required ContentLocation contentLocation,
+      required String productCode,
+      required String date,
+      required String subscriptionType,
+      required List<ProductContentDetailModel>? customLessonList}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String testFilter;
+
+    String query = "";
+    if (contentLocation == ContentLocation.HOME) {
+      testFilter = "'01', '05'";
+      if (lessonCode.contains("LPC")) {
+        query =
+            "select c.*, t.TestStatus,t.SolutionStatus, t.TestAttemptedCount, test.PaperTotalMarks, m.ModuleDisplayName, test.IsTextSolution, test.IsAVSolution ,test.TestUpdateStatus from ContentStructure  c  inner join Module m on c.ModuleCode = m.ModuleCode left outer join TestScoreSummaryDetails t on c.ProductContentCode = t.ProductContentCode left outer join Test test on c.TestCode = test.TestCode  where c.LessonPlanCode = '$lessonCode' and ContentTypeCode in ($testFilter) order by ContentTypeCode,ProductContentDisplayName;";
+      } else if (lessonCode.contains("DLP")) {
+        if (customLessonList != null && customLessonList.isNotEmpty) {
+          String productContentCodes = "";
+          for (var i = 0; i < customLessonList.length; i++) {
+            if (i == customLessonList.length) {
+              productContentCodes +=
+                  "' ${customLessonList.elementAt(i).productContentCode.toString()}'";
+            } else {
+              productContentCodes +=
+                  "'${customLessonList.elementAt(i).productContentCode}',";
+            }
+          }
+
+          if (productContentCodes.isNotEmpty) {
+            query =
+                "select c.*, t.TestStatus,t.SolutionStatus, t.TestAttemptedCount, test.PaperTotalMarks, case when m.ModuleDisplayName is null then test.testname else m.ModuleDisplayName end ModuleDisplayName, test.IsTextSolution, test.IsAVSolution, test.TestUpdateStatus from ContentStructure  c    left join Module m on c.ModuleCode = m.ModuleCode  left outer join TestScoreSummaryDetails t on c.ProductContentCode = t.ProductContentCode left outer join Test test on c.TestCode = test.TestCode   where  ContentTypeCode in ($testFilter) and   c.ProductContentCode in ($productContentCodes)  order by ContentTypeCode,ProductContentDisplayName";
+          }
+        }
+      }
+    } else if (contentLocation == ContentLocation.CLASS) {
+      if (lessonCode.contains("LPC")) {
+        query =
+            "select c.*, t.TestStatus,t.SolutionStatus, t.TestAttemptedCount, test.PaperTotalMarks,  test.IsTextSolution, test.IsAVSolution,test.TestUpdateStatus from ContentStructure  c left outer join  TestScoreSummaryDetails t on c.ProductContentCode = t.ProductContentCode left outer join Test test on c.TestCode = test.TestCode   where c.LessonPlanCode = '$lessonCode' and  ContentLocationCode = 'CLOC02'";
+      } else if (lessonCode.contains("DLP")) {
+        if (customLessonList != null && customLessonList.isNotEmpty) {
+          String productContentCodes = "";
+          for (int i = 0; i < customLessonList.length; i++) {
+            if (i == customLessonList.length - 1) {
+              productContentCodes +=
+                  "'${customLessonList.elementAt(i).productContentCode}'";
+            } else {
+              productContentCodes +=
+                  "'${customLessonList.elementAt(i).productContentCode}',";
+            }
+          }
+          if (productContentCodes.isNotEmpty) {
+            query =
+                "select c.*, t.TestStatus,t.SolutionStatus, t.TestAttemptedCount, test.PaperTotalMarks,  test.IsTextSolution, test.IsAVSolution,test.TestUpdateStatus from ContentStructure  c  left outer join TestScoreSummaryDetails t on c.ProductContentCode = t.ProductContentCode left outer join Test test on c.TestCode = test.TestCode   where c.ProductContentCode in ($productContentCodes) and  ContentLocationCode = 'CLOC02'";
+          }
+        }
+      }
+    }
+    final content = await db.rawQueryAllRows(query);
+    List<ProductContentDetailModel>? listOfLectureProductDetails = [];
+
+    AppLogger.log("getLectureProductDetails:$content");
+    if (content != null) {
+      listOfLectureProductDetails = List<ProductContentDetailModel>.from(
+          content.map((x) => ProductContentDetailModel.fromMap(x)));
+
+      if (customLessonList?.length != listOfLectureProductDetails.length) {
+        int notAvailablePlanCount =
+            customLessonList!.length - listOfLectureProductDetails.length;
+
+        for (var i = 1; i < notAvailablePlanCount; i++) {
+          ProductContentDetailModel? productContentDetail;
+
+          productContentDetail?.productContentCode = "NotAvailable";
+          if (contentLocation == ContentLocation.HOME) {
+            productContentDetail?.isAssessment = "0";
+          } else {
+            productContentDetail?.isAssessment = "1";
+          }
+          listOfLectureProductDetails.add(productContentDetail!);
+        }
+      }
+
+      return listOfLectureProductDetails;
+    }
+
+    return [];
   }
 }

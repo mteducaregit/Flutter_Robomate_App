@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -14,6 +16,7 @@ import 'package:robomate/models/revision_model.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../bloc/base_bloc.dart';
 import '../bloc/filter_bloc.dart';
 import '../ui/widgets/revision_add_layout_container.dart';
 import '../ui/widgets/test_option_radio.dart';
@@ -483,36 +486,31 @@ class AppMessage {
 
   static void showTimePicker(BuildContext context,
       {required initValue,
-      required bloc,
       required config,
       required Function(List<DateTime?> dates) valueChanged}) {
     showDialog(
         context: context,
         builder: (BuildContext context) {
-          return BlocBuilder<FilterBloc, FilterState>(
-              bloc: bloc,
-              builder: (context, state) {
-                return Dialog(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CalendarDatePicker2WithActionButtons(
-                        config: config,
-                        value: initValue,
-                        onValueChanged: (dates) {
-                          valueChanged(dates);
-                        },
-                        onOkTapped: () {
-                          Navigator.pop(context);
-                        },
-                        onCancelTapped: () {
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              });
+          return Dialog(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CalendarDatePicker2WithActionButtons(
+                  config: config,
+                  value: initValue,
+                  onValueChanged: (dates) {
+                    valueChanged(dates);
+                  },
+                  onOkTapped: () {
+                    Navigator.pop(context);
+                  },
+                  onCancelTapped: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
+          );
         });
   }
 
@@ -523,6 +521,77 @@ class AppMessage {
         builder: (BuildContext context) {
           return Dialog(
             child: RevisionAddLayoutContainer(isRemoveInRevision),
+          );
+        });
+  }
+
+  static void showContentTokenDialog(
+      {required BuildContext context,
+      required VoidCallback? cancelCallback,
+      required Future<void> Function(String text) okayCallback}) {
+    final TextEditingController contentController = TextEditingController();
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Dialog(
+            child: Container(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Content Token",
+                      style: const PoppinsTextStyle.bold(color: Colors.black87)
+                          .size16(),
+                    ),
+                    SizedBox(
+                      width: 200,
+                      child: TextField(
+                        minLines: 1,
+                        maxLines: 12,
+                        toolbarOptions: ToolbarOptions(
+                          copy: false,
+                          cut: false,
+                          paste: false,
+                          selectAll: false,
+                        ),
+                        enableInteractiveSelection: false,
+                        controller: contentController,
+                        decoration: const InputDecoration(
+                          hintText: 'Enter content token no.',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        InkWell(
+                          onTap: cancelCallback,
+                          child: Text(
+                            "Cancel",
+                            style: const PoppinsTextStyle.medium(
+                                    color: Colors.black87)
+                                .size18(),
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        InkWell(
+                          onTap: () async {
+                            await okayCallback(contentController.text);
+                          },
+                          child: Text(
+                            "Ok",
+                            style: const PoppinsTextStyle.medium(
+                                    color: Colors.orange)
+                                .size18(),
+                          ),
+                        )
+                      ],
+                    )
+                  ],
+                )),
           );
         });
   }

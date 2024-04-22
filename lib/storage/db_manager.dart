@@ -59,7 +59,7 @@ class DbManager {
       "CREATE TABLE IF NOT EXISTS $bookTocTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, book_id INTEGER,pdf TEXT , toc_id TEXT , title TEXT, start_page_no TEXT, start_page_display TEXT , end_page_no TEXT, end_page_display TEXT , complete_status INTEGER);";
 
   static const String createBookAnalyseTableQuery =
-      "CREATE TABLE IF NOT EXISTS $bookAnalyseTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, book_id INTEGER, book_page_id TEXT, book_userid TEXT,book_tocid TEXT,book_time_spent TEXT );";
+      "CREATE TABLE IF NOT EXISTS $bookAnalyseTable(id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, book_id TEXT, book_page_id TEXT, book_userid TEXT,book_tocid TEXT,book_time_spent INTEGER );";
 
   //
   Future<Database> get database async {
@@ -212,6 +212,71 @@ class DbManager {
       final result =
           await db.delete(table, where: whereCondition, whereArgs: arguments);
       return result;
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<int?> insertWithConfig(
+      String dBName, String table, Map<String, dynamic> row) async {
+    try {
+      Database db = await database;
+      switch (dBName) {
+        case databaseName:
+          db = await database;
+          break;
+        case scheduleDatabaseName:
+          db = await schedulerDatabase;
+      }
+      final result = await db.insert(table, row,
+          conflictAlgorithm: ConflictAlgorithm.ignore);
+      AppLogger.log('update into $table $result');
+      return result;
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<int?> updateWithConfig(
+    String dBName,
+    String table,
+    Map<String, dynamic> row,
+    String whereCondition,
+  ) async {
+    try {
+      Database db = await database;
+      switch (dBName) {
+        case databaseName:
+          db = await database;
+          break;
+        case scheduleDatabaseName:
+          db = await schedulerDatabase;
+      }
+
+      final result = await db.update(table, row,
+          where: whereCondition, conflictAlgorithm: ConflictAlgorithm.ignore);
+      AppLogger.log('update into $table $result');
+      return result;
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<List<Map<String, dynamic>>?> rawQueryAllRows(
+      String dBName, String query) async {
+    try {
+      Database db = await database;
+      switch (dBName) {
+        case databaseName:
+          db = await database;
+          break;
+        case scheduleDatabaseName:
+          db = await schedulerDatabase;
+      }
+      return await db.rawQuery(query);
     } catch (e) {
       print(e);
     }

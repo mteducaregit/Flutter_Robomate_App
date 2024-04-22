@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/utils/enums/notification_type.dart';
 
+import 'enums/content_location.dart';
 import 'enums/dynamic_test_filter.dart';
 import 'enums/sub_scription_type.dart';
 import 'enums/switch_test.dart';
@@ -53,6 +54,25 @@ extension DaysBetweenExtension on DateTime {
 
     final Duration difference = dtTwo.difference(dtOne);
     final int delta = difference.inDays;
+    return delta.abs();
+  }
+
+  int getSingleDateDiff(String strRefDate) {
+    DateFormat dateFormat = DateFormat("yyyy-MM-dd HH:mm", "en_US");
+    DateTime today, refDate;
+    try {
+      today = dateFormat.parse(dateFormat.format(DateTime.now()));
+      refDate = dateFormat.parse(strRefDate);
+    } catch (e) {
+      print(e.toString());
+      return 0;
+    }
+
+    int timeOne = today.millisecondsSinceEpoch;
+    int timeTwo = refDate.millisecondsSinceEpoch;
+    int oneDay = 1000 * 60 * 60 * 24;
+    int delta = ((timeTwo - timeOne) / oneDay).round();
+
     return delta.abs();
   }
 }
@@ -122,6 +142,19 @@ extension SwitchTestExtension on SwitchTest {
         return "Normal";
       default:
         return "Normal";
+    }
+  }
+}
+
+extension ContentLocationExtension on ContentLocation {
+  String? get getString {
+    switch (this) {
+      case ContentLocation.HOME:
+        return "Home";
+      case ContentLocation.CLASS:
+        return "Class";
+      default:
+        return "Home";
     }
   }
 }

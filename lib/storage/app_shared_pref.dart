@@ -75,6 +75,10 @@ class AppSharedPref {
 
   final String _sdcardLocation = "SDCardLocation";
 
+  final String _calenderSelectedDate = "calenderSelectedDate";
+
+  final String _lectureBatchCode = "LectureBatchCode";
+
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -857,6 +861,30 @@ class AppSharedPref {
 
   String? get sdcardLocation {
     var data = _getFromDisk(_sdcardLocation);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set calenderSelectedDate(String? data) {
+    _saveToDisk(_calenderSelectedDate, data);
+  }
+
+  String? get calenderSelectedDate {
+    var data = _getFromDisk(_calenderSelectedDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set lectureBatchCode(String? data) {
+    _saveToDisk(_lectureBatchCode, data);
+  }
+
+  String? get lectureBatchCode {
+    var data = _getFromDisk(_lectureBatchCode);
     if (data != null) {
       return data;
     }

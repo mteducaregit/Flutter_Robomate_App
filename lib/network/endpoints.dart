@@ -64,4 +64,6 @@ class Endpoints {
       "coursecontent/getLMSCourseContentURL?contentPath=%1\$s&pcCode=%2\$s";
   static const String contentAccessUrl =
       "coursecontent/getLMSCourseContentURL?contentPath=%1\$s";
+
+  static const String feedback = "user/userRequest?uRequest=%1\$s";
 }

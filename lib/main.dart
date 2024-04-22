@@ -7,6 +7,7 @@ import 'package:overlay_support/overlay_support.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
+import 'package:robomate/bloc/class_schedule_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
 import 'package:robomate/helpers/app_helper.dart';
@@ -16,6 +17,7 @@ import 'package:robomate/theme/themes.dart';
 import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'bloc/schedule_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
@@ -77,6 +79,12 @@ class MyApp extends StatelessWidget {
             ),
             BlocProvider<RevisionListBloc>(
               create: (BuildContext context) => RevisionListBloc(),
+            ),
+            BlocProvider<ScheduleBloc>(
+              create: (BuildContext context) => ScheduleBloc(),
+            ),
+            BlocProvider<ClassScheduleBloc>(
+              create: (BuildContext context) => ClassScheduleBloc(),
             ),
           ],
           child: MaterialApp(

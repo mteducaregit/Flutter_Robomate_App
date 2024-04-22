@@ -221,6 +221,8 @@ class HomeBloc extends BaseCubit<HomeState> {
   }
 
   Future<void> initialiseData() async {
+    pref.calenderSelectedDate = formatter.format(now);
+
     SessionManager.instance.userModel = pref.userModel!;
     if (SessionManager.instance.userModel.userCode != null) {
       await loadDataFromDB(SessionManager.instance.userModel.userCode!);
@@ -926,10 +928,10 @@ class HomeBloc extends BaseCubit<HomeState> {
     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
-    List<SubjectListModel>? subjectList;
-    await CourseDBHelper.getSubjectListForCourse(productCode).then((value) {
-      subjectList = value;
-    });
+    List<SubjectListModel>? subjectList = [];
+
+    subjectList = await CourseDBHelper.getSubjectListForCourse(productCode);
+
     SessionManager.instance.listSubject = subjectList ?? [];
     commit(state.copyWith(status: HomeStatus.valid, subjectList: subjectList));
   }

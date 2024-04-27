@@ -36,11 +36,12 @@ void main() async {
     await AppSharedPref.instance.initSetup();
     //
     //
-    SystemChrome.setPreferredOrientations(
+    runApp(const MyApp());
+/*    SystemChrome.setPreferredOrientations(
             [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown])
         .then((_) {
       runApp(const MyApp());
-    });
+    });*/
   }, (Object error, StackTrace stack) {});
 }
 

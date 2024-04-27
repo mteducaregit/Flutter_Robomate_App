@@ -6,15 +6,12 @@ import 'package:robomate/utils/session_manager.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../helpers/db_helper/course_db_helper.dart';
-import '../models/day.dart';
-import '../models/demo_video_model.dart';
 import '../models/lecture_model.dart';
 import '../models/notification_model.dart';
 import '../models/product_content_details_model.dart';
 import '../models/subject_test_summary_model.dart';
 import '../models/subjective_answer_sheet_model.dart';
 import '../models/test_model.dart';
-import '../repository/home_repo.dart';
 import '../repository/test_repo.dart';
 import '../utils/utils.dart';
 import 'base_bloc.dart';
@@ -158,7 +155,6 @@ class ClassScheduleState {
 class ClassScheduleBloc extends BaseCubit<ClassScheduleState> {
   ClassScheduleBloc() : super(initialValue: ClassScheduleState());
 
-  final HomeRepository _homeRepository = HomeRepository();
   final TestRepository _testRepository = TestRepository();
 
   final DateFormat formatterEEE = DateFormat.E('en_US');
@@ -240,10 +236,9 @@ class ClassScheduleBloc extends BaseCubit<ClassScheduleState> {
           outContainerVisible = false;
           unStableContainerVisible = false;
         } else {
-          int noOfDays = int.parse(SessionManager.instance.appConfigurationModel
-                      ?.noOfDaysAttendanceAllowed ??
-                  "2") ??
-              2;
+          int noOfDays = int.parse(SessionManager
+                  .instance.appConfigurationModel?.noOfDaysAttendanceAllowed ??
+              "2");
           if (now.getSingleDateDiff(startDate.toString()) < noOfDays) {
             inContainerVisible = false;
             outContainerVisible = false;
@@ -364,8 +359,6 @@ class ClassScheduleBloc extends BaseCubit<ClassScheduleState> {
 
   void updateDateTimeWidgets(DateTime startDate, DateTime stopDate) {
     try {
-      final DateFormat inputFormatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-
       String formattedStartDate = formatterHMMA.format(startDate);
       String formattedStartTime = formatterKKMMA.format(startDate);
       String formattedStopTime = formatterKKMMA.format(stopDate);
@@ -476,7 +469,6 @@ class ClassScheduleBloc extends BaseCubit<ClassScheduleState> {
     var batchCode =
         SessionManager.instance.listBatchModel.elementAtOrNull(0)?.batchCode ??
             "";
-    var centerCode = SessionManager.instance.userModel.centerCode ?? "";
     var batchCodeFromLocal = lectureBatchCode;
     if (batchCodeFromLocal != null) {
       batchCode = batchCodeFromLocal;

@@ -1,10 +1,7 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../repository/auth_repo.dart';
 import '../../repository/password_repo.dart';
-import '../../storage/app_shared_pref.dart';
 import '../base_bloc.dart';
 
 enum PasswordStatus {

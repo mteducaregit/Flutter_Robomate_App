@@ -33,8 +33,9 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
               children: [
                 Text("Free Class",
                     style: const PoppinsTextStyle.regular().size16()),
-                vSpace(1.h),
+                vSpace(2.h),
                 youtubeVideoCourseList(state),
+                vSpace(2.h),
                 youtubeVideoList(state)
               ],
             );
@@ -70,7 +71,7 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
 
   Widget youtubeVideoList(HomeState state) {
     return SizedBox(
-      width: 200.w,
+      width: 100.w,
       height: 13.h,
       child: ListView.builder(
         shrinkWrap: true,
@@ -87,7 +88,7 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
     var videoId = convertYoutubeUrlToId(tbcnt.path);
     var thumbnail = getYoutubeThumbnail(tbcnt.path);
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.symmetric(horizontal: 10),
       child: GestureDetector(
         onTap: () {
           goToYoutubeVideoScreen(videoId, bloc.state.tbcntList);
@@ -114,7 +115,7 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
                 Row(
                   children: [
                     SizedBox(
-                      width: 10.h,
+                      width: 10.w,
                       child: Text(
                         tbcnt.ccname,
                         maxLines: 2,
@@ -125,7 +126,7 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
                       ),
                     ),
                     SizedBox(
-                      width: 10.h,
+                      width: 10.w,
                       child: Text(
                         tbcnt.displayname,
                         maxLines: 2,
@@ -139,7 +140,7 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
                 ),
                 vSpace(2.h),
                 SizedBox(
-                    width: 20.h,
+                    width: 20.w,
                     child: Text(
                       tbcnt.desc,
                       style: const PoppinsTextStyle.semiBold().size12(),

@@ -20,6 +20,7 @@ import '../ui/my_schedule_screen.dart';
 import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
+import '../ui/tablet_view/subject_details_tablet_screen.dart';
 import '../ui/test/test_chapter_list_screen.dart';
 import '../ui/subject_details/video_play_screen.dart';
 import '../ui/welcome_screen.dart';
@@ -58,6 +59,10 @@ class Routes {
 
   static const String classScheduleScreen = "/ClassScheduleScreen";
 
+  //tablet View
+
+  static const String subjectDetailTabletScreen = "/SubjectDetailTabletScreen";
+
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
     loginScreen: (BuildContext context) => const SignInScreen(),
@@ -88,5 +93,9 @@ class Routes {
     showPremiumFeatureScreen: (BuildContext context) =>
         const ShowPremiumFeatureScreen(),
     classScheduleScreen: (BuildContext context) => const ClassScheduleScreen(),
+
+    //tablet view
+    subjectDetailTabletScreen: (BuildContext context) =>
+        const SubjectDetailTabletScreen()
   };
 }

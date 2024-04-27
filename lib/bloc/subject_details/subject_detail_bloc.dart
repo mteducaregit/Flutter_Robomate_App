@@ -1,16 +1,13 @@
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/models/chapter_module_model.dart';
-import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:collection/collection.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_logger.dart';
+import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/chapter_model.dart';
-import '../../models/subject_list_model.dart';
-import '../../models/topic_model.dart';
+import '../../repository/auth_repo.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -47,6 +44,7 @@ class SubjectDetailsState {
 
 class SubjectDetailsBloc extends BaseCubit<SubjectDetailsState> {
   SubjectDetailsBloc() : super(initialValue: SubjectDetailsState());
+  final AuthRepository _authRepository = AuthRepository();
 
   Future<String?> getProductDatabasePath() async {
     try {
@@ -85,6 +83,23 @@ class SubjectDetailsBloc extends BaseCubit<SubjectDetailsState> {
     } catch (e) {
       AppLogger.log("$e");
       return false;
+    }
+  }
+
+  Future<bool> onSignInRequest() async {
+    try {
+      return await _authRepository
+          .onSignInRequest(
+              email: pref.userEmail.toString(),
+              password: pref.userPassword.toString())
+          .then((response) {
+        Map<String, List<String>> headers = response.headers.map;
+        pref.token = headers["token"]?.first;
+        return true;
+      });
+    } catch (e) {
+      AppMessage.errorMessage(e.toString());
+      rethrow;
     }
   }
 }

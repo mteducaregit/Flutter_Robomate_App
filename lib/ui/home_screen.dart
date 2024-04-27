@@ -51,8 +51,8 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     productDownload();
     checkDatabaseVersion();
     _bloc.getContentRatingAndTestRanking(context);
-    SystemChrome.setPreferredOrientations(
-        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+/*    SystemChrome.setPreferredOrientations(
+        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);*/
     super.initState();
   }
 
@@ -280,7 +280,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
   Widget buildSubjectList(HomeState state) {
     return Container(
-      height: 17.h,
+      height: 20.h,
       width: 100.w,
       child: ListView.builder(
           scrollDirection: Axis.horizontal,

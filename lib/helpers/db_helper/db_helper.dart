@@ -436,7 +436,7 @@ class DBHelper {
           [userCode, tocItem.tocId]);
       return content;
     } catch (e) {
-      print('Error in setBookTOCCompletedStatus: $e');
+      AppLogger.log('Error in setBookTOCCompletedStatus: $e');
     }
     return null;
   }

@@ -49,7 +49,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 Text(
                   "${_userModel.firstName ?? ""} ${_userModel.lastName ?? ""} ",
                   style:
-                  const PoppinsTextStyle.semiBold().size16().colorWhite(),
+                      const PoppinsTextStyle.semiBold().size16().colorWhite(),
                 ),
                 Text(
                   'CLASS',
@@ -153,7 +153,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 // Background color
                 foregroundColor: Colors.white,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.0),
                 ),
@@ -209,7 +209,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
           if (value) {
             homeBloc
                 .getFreeCourseList(
-                SessionManager.instance.userModel.userCode.toString())
+                    SessionManager.instance.userModel.userCode.toString())
                 .then((value) {
               if (value) {
                 homeBloc.getBookList().then((value) {

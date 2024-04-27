@@ -21,7 +21,7 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
   Widget build(BuildContext context) {
     subjectColor = HexColor.fromHex(widget.subject?.subjectColor ?? "#478fcc");
     return Container(
-      height: 17.h,
+      height: 20.h,
       width: 20.w,
       margin: EdgeInsets.symmetric(horizontal: 10),
       child: GestureDetector(
@@ -47,7 +47,7 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
                   style: const PoppinsTextStyle.medium().size16(),
                 ),
                 SizedBox(
-                  height: 2.h,
+                  height: 3.h,
                   width: 20.w,
                   child: Row(
                     children: [
@@ -94,6 +94,10 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
 
   goToSubjectDetailsScreen(SubjectListModel? subject) {
     SessionManager.instance.selectedSubject = subject;
-    Navigator.pushNamed(context, Routes.subjectDetailScreen);
+    if (context.deviceType() == ScreenType.mobile) {
+      Navigator.pushNamed(context, Routes.subjectDetailScreen);
+    } else {
+      Navigator.pushNamed(context, Routes.subjectDetailTabletScreen);
+    }
   }
 }

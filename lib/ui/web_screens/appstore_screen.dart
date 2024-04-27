@@ -3,7 +3,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../helpers/app_common.dart';
 
-
 class AppStoreScreen extends StatefulWidget {
   const AppStoreScreen({super.key});
 
@@ -28,8 +27,8 @@ class _AppStoreState extends State<AppStoreScreen> {
     return SafeArea(
       child: Scaffold(
           body: WebViewWidget(
-            controller: webViewController..loadRequest(Uri.parse(arg['url'] ?? "")),
-          )),
+        controller: webViewController..loadRequest(Uri.parse(arg['url'] ?? "")),
+      )),
     );
   }
 

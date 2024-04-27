@@ -2,12 +2,10 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_message.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../helpers/app_logger.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
-import '../../models/product_content_details_model.dart';
 import '../../models/revision_model.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';

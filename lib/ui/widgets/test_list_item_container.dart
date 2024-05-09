@@ -150,7 +150,7 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
         .checkAvailableTestForTab(chapterCode: chapterCode)
         .then((value) {
       if (value) {
-        goToTestChapterListScreen();
+        goToTestChapterListScreen(chapterCode: chapterCode ?? "");
       }
     });
   }
@@ -172,7 +172,8 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
     });
   }
 
-  goToTestChapterListScreen() {
+  goToTestChapterListScreen({required String chapterCode}) {
+    SessionManager.instance.chapterCode = chapterCode;
     Navigator.pushNamed(context, Routes.testChapterListScreen);
   }
 }

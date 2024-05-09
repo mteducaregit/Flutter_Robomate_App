@@ -11,7 +11,6 @@ import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/subjective_answer_sheet_model.dart';
 import '../../repository/test_repo.dart';
-import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -25,17 +24,14 @@ class TestListState {
   TestListStatus status;
   List<bool>? testTabList = [];
   List<ProductContentDetailModel>? testList = [];
-  List<String>? testDataList=[];
+  List<String>? testDataList = [];
 
-
-  TestListState(
-      {
-        this.status = TestListStatus.invalid,
-        this.testTabList,
-        this.testList,
-        this.testDataList,
-
-      });
+  TestListState({
+    this.status = TestListStatus.invalid,
+    this.testTabList,
+    this.testList,
+    this.testDataList,
+  });
 
   TestListState copyWith({
     TestListStatus? status,
@@ -47,7 +43,7 @@ class TestListState {
       status: status ?? this.status,
       testTabList: testTabList ?? this.testTabList,
       testList: testList ?? this.testList,
-        testDataList:testDataList ?? this.testDataList,
+      testDataList: testDataList ?? this.testDataList,
     );
   }
 
@@ -90,47 +86,40 @@ class TestListBloc extends BaseCubit<TestListState> {
       AppLogger.d(tag: "klt.test.dbPath", data: path);
       AppLogger.d(tag: "klt.test.dbName", data: name);
 
-      List<bool> testTabList = await CourseDBHelper.getTestTabStatus(chapterCode ?? "");
+      List<bool> testTabList =
+          await CourseDBHelper.getTestTabStatus(chapterCode ?? "");
 
       AppLogger.d(tag: "klt.test.testTabList", data: testTabList.length);
       AppLogger.d(tag: "klt.test.testTabList.1", data: testTabList[0]);
       AppLogger.d(tag: "klt.test.testTabList.2", data: testTabList[1]);
       AppLogger.d(tag: "klt.test.testTabList.3", data: testTabList[2]);
 
-      commit(
-          state.copyWith(
-              status: TestListStatus.valid,
-              testTabList: testTabList
-          )
-      );
+      commit(state.copyWith(
+          status: TestListStatus.valid, testTabList: testTabList));
 
-
-
-      AppLogger.log("getTestTabStatus true");
       if (testTabList.isNotEmpty) {
-        await getTestList(testTabList, chapterCode);
-        AppLogger.log("getTestTabStatus true");
-
+        await getTestList(
+            availableTests: testTabList, chapterCode: chapterCode);
         return true;
       }
-      AppLogger.log("getTestTabStatus false");
 
       return false;
     } catch (e) {
       AppLogger.log(" error in getTestTabStatus ${e}");
-
       return false;
     }
   }
 
-  Future<void> getTestList(List<bool> testTabList, String? _chapterCode) async {
+  Future<void> getTestList(
+      {required List<bool> availableTests, String? chapterCode}) async {
     List<ProductContentDetailModel>? dataList;
 
     String? batchCode = '0';
     String? centerCode = '0';
-    var userCode = SessionManager.instance.userModel.userCode;
-    var productCode = SessionManager.instance.selectedProduct.productCode;
-    var chapterCode = _chapterCode;
+
+    final userCode = SessionManager.instance.userModel.userCode;
+    final productCode = SessionManager.instance.selectedProduct.productCode;
+
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
@@ -152,8 +141,9 @@ class TestListBloc extends BaseCubit<TestListState> {
       // 1 - lecture
       // 2 - chapter
 
-      if (testTabList.elementAtOrNull(0) == true) {
-        //EOM
+      if (availableTests.elementAtOrNull(0) == true) {
+        // MODULE
+        // ContentTypeCode = 02
         final module = await CourseDBHelper.getContentChapterWiseTestList(
             userCode: userCode ?? '',
             productCode: productCode ?? '',
@@ -162,24 +152,25 @@ class TestListBloc extends BaseCubit<TestListState> {
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
 
-
-
-        dataList = await CourseDBHelper.getContentChapterWiseTestList(
-            userCode: userCode ?? '',
-            productCode: productCode ?? '',
-            chapterCode: chapterCode ?? '',
-            contentTypeCode: "02",
-            centerCode: centerCode ?? '',
-            batchCode: batchCode ?? '');
-      } else if (testTabList.elementAtOrNull(1) == true) {
-        //EOL
-        dataList = await CourseDBHelper.getContentChapterWiseTestList(
+        AppLogger.d(tag: "test.bloc.module", data: module?.length);
+        dataList = module;
+      } else if (availableTests.elementAtOrNull(1) == true) {
+        // LECTURE
+        // ContentTypeCode = 04
+        final lecture = await CourseDBHelper.getContentChapterWiseTestList(
             userCode: userCode ?? '',
             productCode: productCode ?? '',
             chapterCode: chapterCode ?? '',
             contentTypeCode: "04",
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
+
+        AppLogger.d(tag: "test.bloc.lecture", data: lecture?.length);
+        dataList = lecture;
+
+
+        // todo : check for subjective
+        // in android, just check list is not empty
         if (dataList?.isNotEmpty == true) {
           if (dataList!.length > 2) {
             for (var productContent in dataList) {
@@ -187,6 +178,7 @@ class TestListBloc extends BaseCubit<TestListState> {
                   productContent.testCategoryName
                       .toString()
                       .equalsIgnoreCase("subjective")) {
+
                 List<SubjectiveAnswerSheetModel>? answerSheet =
                     await CourseDBHelper.getSubjectiveAnswerSheetList(
                         userCode: userCode,
@@ -201,15 +193,23 @@ class TestListBloc extends BaseCubit<TestListState> {
             }
           }
         }
-      } else {
-        //EOC HOME
-        dataList = await CourseDBHelper.getContentChapterWiseTestList(
+      } else if (availableTests.elementAtOrNull(2) == true) {
+        // CHAPTER
+        // ContentTypeCode = 05,06
+
+        final chapter = await CourseDBHelper.getContentChapterWiseTestList(
             userCode: userCode ?? '',
             productCode: productCode ?? '',
             chapterCode: chapterCode ?? '',
             contentTypeCode: "'05','06'",
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
+
+        AppLogger.d(tag: "test.bloc.chapter", data: chapter?.length);
+        dataList = chapter;
+
+        // todo : check for subjective
+        // in android, just check list is not empty
         if (dataList?.isNotEmpty == true) {
           if (dataList!.length > 2) {
             for (var productContent in dataList) {
@@ -307,12 +307,11 @@ class TestListBloc extends BaseCubit<TestListState> {
     });
   }
 
-  Future<void> getTestSummaryDetails(
-      String? productContentCode) async {
+  Future<void> getTestSummaryDetails(String? productContentCode) async {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-      '${SessionManager.instance.selectedProduct.productCode}.db';
+          '${SessionManager.instance.selectedProduct.productCode}.db';
       var userCode = SessionManager.instance.userModel.userCode;
       var strTest = await CourseDBHelper.getTestSummaryDetails(
           productContentCode: productContentCode ?? "",
@@ -324,5 +323,4 @@ class TestListBloc extends BaseCubit<TestListState> {
       AppLogger.log(e.toString());
     }
   }
-
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,10 +17,13 @@ import 'package:robomate/theme/themes.dart';
 import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
+
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
 import 'helpers/widgets/loader.dart';
+import 'klt/core/bloc/test_blocs.dart';
+import 'klt/core/di/di.dart';
 
 void main() async {
   runZonedGuarded(() async {
@@ -39,6 +43,9 @@ void main() async {
         .then((_) {
       runApp(const MyApp());
     });
+
+    // setup DI
+    await setUpServiceLocators();
   }, (Object error, StackTrace stack) {});
 }
 
@@ -78,6 +85,7 @@ class MyApp extends StatelessWidget {
             BlocProvider<RevisionListBloc>(
               create: (BuildContext context) => RevisionListBloc(),
             ),
+            ...testBlocs,
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,

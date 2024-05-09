@@ -1,0 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/klt/chapters/bloc/chapters_test_bloc.dart';
+
+import '../di/di.dart';
+
+List<BlocProvider> testBlocs = [
+  BlocProvider<ChaptersTestBloc>(create: (context) => sl()),
+];

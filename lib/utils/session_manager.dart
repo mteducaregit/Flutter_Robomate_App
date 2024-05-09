@@ -23,6 +23,8 @@ class SessionManager {
   List<SubjectListModel> listSubject = [];
   SubjectListModel? selectedSubject;
   ChapterModuleModel? selectedChapterModule;
+  String chapterCode = "";
+
   Future init() async {
     try {
       _prefs = AppSharedPref.instance;

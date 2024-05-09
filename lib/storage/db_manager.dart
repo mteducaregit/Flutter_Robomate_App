@@ -36,6 +36,7 @@ class DbManager {
   static const bookTocTable = 'book_toc';
   static const bookAnalyseTable = 'book_analyse';
 
+
   static const String createUserBatchTableQuery =
       "CREATE TABLE IF NOT EXISTS $userBatchTable(UserCode TEXT, CenterCode TEXT, CenterName TEXT, BatchCode TEXT, BatchName TEXT, ProductCode TEXT, ClassRoomProductCode TEXT);";
 
@@ -119,8 +120,12 @@ class DbManager {
     await batch.commit();
   }
 
-  Future<int?> insert(String dBName, String table, Map<String, dynamic> row,
-      bool isReplace) async {
+  Future<int?> insert(
+      String dBName,
+      String table,
+      Map<String, dynamic> row,
+      bool isReplace
+      ) async {
     try {
       Database db = await database;
       switch (dBName) {
@@ -198,8 +203,12 @@ class DbManager {
     return null;
   }
 
-  Future<int?> delete(String dBName, String table, String whereCondition,
-      List<dynamic> arguments) async {
+  Future<int?> delete(
+      String dBName,
+      String table,
+      String whereCondition,
+      List<dynamic> arguments
+      ) async {
     try {
       Database db = await database;
       switch (dBName) {

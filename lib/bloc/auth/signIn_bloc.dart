@@ -1,17 +1,15 @@
-import 'dart:io';
-
-import 'package:dio/dio.dart';
+import 'package:path/path.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper/db_helper.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/models/user_model.dart';
+import 'package:robomate/repository/auth_repo.dart';
+
 import '../../helpers/app_common.dart';
 import '../../models/app_config_model.dart';
-import 'package:robomate/repository/auth_repo.dart';
 import '../../models/course_model.dart';
 import '../../models/demo_video_model.dart';
-import '../../network/app_exceptions.dart';
 import '../../repository/home_repo.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
@@ -90,13 +88,14 @@ class SignInBloc extends BaseCubit<SignInState> {
     });
   }
 
-  Future requestDeviceRegistration() async {
+  Future<void> requestDeviceRegistration() async {
     try {
       await _authRepository.requestDeviceRegistration().then((response) {
         if (response != null) {
           //save device code to preference
-          pref.deviceCode =
-              response.data["DeviceCode"] ?? response.data["Error"];
+          final code = response.data["DeviceCode"] ?? response.data["Error"];
+          AppLogger.d(tag: "kbz.$context", data: code);
+          pref.deviceCode = code;
         }
       });
     } catch (e) {
@@ -107,8 +106,10 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future getConfiguration() async {
     try {
       await _authRepository.getConfigurations().then((response) {
-        AppConfigurationResponse appConfigurationResponse =
-            AppConfigurationResponse.fromJson(response.data);
+        AppLogger.d(tag: "kbz.req.configuration" , data: response.data);
+        AppConfigurationResponse appConfigurationResponse = AppConfigurationResponse.fromJson(response.data);
+        final config = appConfigurationResponse.config;
+        AppLogger.d(tag: "kbz.req.configuration.model" , data: config?.toJson());
         SessionManager.instance.appConfigurationModel =
             appConfigurationResponse.config;
         //save configuration to preference
@@ -122,8 +123,12 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future getAllLMSCourseList() async {
     try {
       return await _authRepository.getAllLMSCourseList().then((response) {
+
+        AppLogger.d(tag: "kbz.req.course" , data: response.data);
         final categoryResponse = CourseCategoryResponse.fromJson(response.data);
-        SessionManager.instance.listCourseCategory = categoryResponse.add ?? [];
+        AppLogger.d(tag: "kbz.req.course.obj" , data: categoryResponse.toJson());
+        final add = categoryResponse.add ?? [];
+        SessionManager.instance.listCourseCategory = add;
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -136,7 +141,10 @@ class SignInBloc extends BaseCubit<SignInState> {
       return await _authRepository
           .onSignInRequest(email: _username, password: _password)
           .then((response) {
+        AppLogger.d(tag: "kbz.req.login" , data: response.data);
         Map<String, List<String>> headers = response.headers.map;
+        final token = headers["token"]?.first;
+        AppLogger.d(tag: "kbz.req.login.token" , data: token);
         pref.token = headers["token"]?.first;
         return true;
       });
@@ -149,9 +157,12 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future getUserDetails() async {
     try {
       await _authRepository.getUserDetail().then((response) {
-        final userModel = UserModel.fromJson(response.data);
+        AppLogger.d(tag: "kbz.req.user.detail" , data: response.data);
+        UserModel userModel = UserModel.fromJson(response.data);
+        AppLogger.d(tag: "kbz.req.user.detail.obj" , data: userModel.toJson());
         SessionManager.instance.userModel = userModel;
         pref.userModel = userModel;
+        AppLogger.d(tag: "kbz.req.user.detail.code" , data: userModel.userCode);
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -162,11 +173,16 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future<bool> getUserBatchDetails() async {
     try {
       return await _authRepository.getUserBatchDetails().then((response) async {
-        final userBatchResponse =
-            UserBatchModelResponse.fromJson(response.data);
+
+        AppLogger.d(tag: "kbz.req.user.batch" , data: response.data);
+        UserBatchModelResponse userBatchResponse = UserBatchModelResponse.fromJson(response.data);
+        List<UserBatchModel> add = userBatchResponse.addList ?? [];
+        List<UserBatchModel> update  = userBatchResponse.updateList ?? [];
+
         List<UserBatchModel> listBatchModels = [];
-        listBatchModels.addAll(userBatchResponse.addList ?? []);
-        listBatchModels.addAll(userBatchResponse.updateList ?? []);
+        listBatchModels.addAll(add);
+        listBatchModels.addAll(update);
+
         //save user batch details to local db
         await saveUserDetails(listBatchModels);
         //
@@ -184,13 +200,18 @@ class SignInBloc extends BaseCubit<SignInState> {
       return await _authRepository
           .getUserProductDetails()
           .then((response) async {
-        final productResponse = ProductModelResponse.fromJson(response.data);
-        pref.isUATProduct = productResponse.isUatUser;
+        AppLogger.d(tag: "kbz.req.user.product" , data: response.data);
+        ProductModelResponse productResponse = ProductModelResponse.fromJson(response.data);
+        AppLogger.d(tag: "kbz.req.user.product.obj" , data: productResponse.toJson());
+        final isUatUser = productResponse.isUatUser;
+        final add = productResponse.addList ?? [];
+        final update = productResponse.updateList ?? [];
+
+        pref.isUATProduct = isUatUser;
         List<ProductModel> listProductModels = [];
 
-        listProductModels.addAll(productResponse.addList ?? []);
-        listProductModels.addAll(productResponse.updateList ?? []);
-        //
+        listProductModels.addAll(add);
+        listProductModels.addAll(update);
 
         SessionManager.instance.listProductModel = listProductModels;
         if (listProductModels.isNotEmpty) {
@@ -230,7 +251,7 @@ class SignInBloc extends BaseCubit<SignInState> {
           }
         }
 
-        //save user batch details to local db
+        //save user product details to local db
         await saveProductDetails(listProductModels);
         return true;
       });
@@ -243,7 +264,10 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future<bool> demoYoutubeVideo() async {
     try {
       return await _homeRepository.demoYoutubeVideo().then((response) {
+        AppLogger.d(tag: "kbz.req.youtube" , data: response.data);
+
         final demoVideo = DemoYoutubeVideoModel.fromJson(response.data[0]);
+        AppLogger.d(tag: "kbz.req.youtube.obj" , data: demoVideo);
         saveYoutubeFreeVideos(demoVideo);
         AppLogger.log("demo Video : ${demoVideo.data.tblst.toString()}");
         return true;
@@ -259,14 +283,15 @@ class SignInBloc extends BaseCubit<SignInState> {
   }
 
   saveUserDetails(List<UserBatchModel> listBatchModel) async {
-    await DBHelper.deleteAllUserBatch(
-        SessionManager.instance.userModel.userCode);
+
+    final userCode = SessionManager.instance.userModel.userCode;
+    await DBHelper.deleteAllUserBatch(userCode);
     await DBHelper.saveUserBatchDetails(listBatchModel);
   }
 
   saveProductDetails(List<ProductModel> listProductModels) async {
-    await DBHelper.deleteAllUserProduct(
-        SessionManager.instance.userModel.userCode);
+    final userCode = SessionManager.instance.userModel.userCode;
+    await DBHelper.deleteAllUserProduct(userCode);
     await DBHelper.saveUserProductDetails(listProductModels);
   }
 

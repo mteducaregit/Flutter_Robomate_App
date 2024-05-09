@@ -25,21 +25,29 @@ class TestListState {
   TestListStatus status;
   List<bool>? testTabList = [];
   List<ProductContentDetailModel>? testList = [];
-List<String>? testDataList=[];
+  List<String>? testDataList=[];
+
+
   TestListState(
-      {this.status = TestListStatus.invalid, this.testTabList, this.testList,this.testDataList});
+      {
+        this.status = TestListStatus.invalid,
+        this.testTabList,
+        this.testList,
+        this.testDataList,
+
+      });
 
   TestListState copyWith({
     TestListStatus? status,
     List<bool>? testTabList,
     List<ProductContentDetailModel>? testList,
-    List<String>? testDataList
+    List<String>? testDataList,
   }) {
     return TestListState(
       status: status ?? this.status,
       testTabList: testTabList ?? this.testTabList,
       testList: testList ?? this.testList,
-        testDataList:testDataList ?? this.testDataList
+        testDataList:testDataList ?? this.testDataList,
     );
   }
 
@@ -68,16 +76,36 @@ class TestListBloc extends BaseCubit<TestListState> {
     }
   }
 
-  Future<bool> getTestTabStatus(String? chapterCode) async {
-    try {
-      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
-      CourseDBHelper.dbName =
-          '${SessionManager.instance.selectedProduct.productCode}.db';
-      var testTabList =
-          await CourseDBHelper.getTestTabStatus(chapterCode ?? "");
+  Future<bool> checkAvailableTestForTab({required String? chapterCode}) async {
+    AppLogger.d(tag: "klt.test.click.item", data: chapterCode);
+    AppLogger.d(tag: "klt.test.getTestTabStatus", data: chapterCode);
 
-      commit(state.copyWith(
-          status: TestListStatus.valid, testTabList: testTabList));
+    try {
+      final path = await getProductDatabasePath() ?? '';
+      final name = '${SessionManager.instance.selectedProduct.productCode}.db';
+
+      CourseDBHelper.dbPath = path;
+      CourseDBHelper.dbName = name;
+
+      AppLogger.d(tag: "klt.test.dbPath", data: path);
+      AppLogger.d(tag: "klt.test.dbName", data: name);
+
+      List<bool> testTabList = await CourseDBHelper.getTestTabStatus(chapterCode ?? "");
+
+      AppLogger.d(tag: "klt.test.testTabList", data: testTabList.length);
+      AppLogger.d(tag: "klt.test.testTabList.1", data: testTabList[0]);
+      AppLogger.d(tag: "klt.test.testTabList.2", data: testTabList[1]);
+      AppLogger.d(tag: "klt.test.testTabList.3", data: testTabList[2]);
+
+      commit(
+          state.copyWith(
+              status: TestListStatus.valid,
+              testTabList: testTabList
+          )
+      );
+
+
+
       AppLogger.log("getTestTabStatus true");
       if (testTabList.isNotEmpty) {
         await getTestList(testTabList, chapterCode);
@@ -119,8 +147,23 @@ class TestListBloc extends BaseCubit<TestListState> {
           }
         }
       }
+
+      // 0 - module
+      // 1 - lecture
+      // 2 - chapter
+
       if (testTabList.elementAtOrNull(0) == true) {
         //EOM
+        final module = await CourseDBHelper.getContentChapterWiseTestList(
+            userCode: userCode ?? '',
+            productCode: productCode ?? '',
+            chapterCode: chapterCode ?? '',
+            contentTypeCode: "02",
+            centerCode: centerCode ?? '',
+            batchCode: batchCode ?? '');
+
+
+
         dataList = await CourseDBHelper.getContentChapterWiseTestList(
             userCode: userCode ?? '',
             productCode: productCode ?? '',

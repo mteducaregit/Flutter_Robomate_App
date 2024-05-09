@@ -1,13 +1,12 @@
 import 'package:path/path.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/revision_model.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:robomate/models/test_model.dart';
-import 'package:sqflite/sqflite.dart';
+
 import '../../models/chapter_model.dart';
 import '../../models/subject_list_model.dart';
 import '../../models/subjective_answer_sheet_model.dart';
@@ -245,49 +244,56 @@ class CourseDBHelper {
 
   static Future<bool> _isRecordExists(String table,
       {String? columnName, required String where}) async {
+    AppLogger.d(tag: "klt.test.exist", data: "$table : $columnName : $where");
+
     CourseDBManager db = await CourseDBManager.getInstance();
 
     try {
       var count = await db.rawQueryAllRows(
           "SELECT COUNT($columnName) FROM $table WHERE $where");
-      var v = count?.first;
-      return v?.values.first > 0;
+      final map = count?.first;
+
+      AppLogger.d(tag: "klt.test.exist.try", data: map);
+      return map?.values.first > 0;
     } catch (e) {
       return false;
     }
   }
 
   static Future<List<bool>> getTestTabStatus(String chapterCode) async {
-    AppLogger.log("getTestTabStatus  ${chapterCode}");
+    AppLogger.d(tag: "klt.test.course_db.getTestTabStatus", data: chapterCode);
+    //In Android
+    // module = "ChapterCode='" + chapterCode + "' and ContentTypeCode = '02' and IsDeleted ='0'"
+    // lecture = "ChapterCode='" + chapterCode + "' and ContentTypeCode = '04' and IsDeleted ='0'"
+    // chapter = "ChapterCode='" + chapterCode + "' and ContentTypeCode in('05','06') and IsDeleted ='0'"
 
     List<bool> testStatusList = [];
-    bool modelTestAvailable = await _isRecordExists(
+
+    bool module = await _isRecordExists(
         CourseDBTableColumn.tableContentStructure,
         columnName: CourseDBTableColumn.columnProductContentCode,
         where:
             "ChapterCode='$chapterCode' and ContentTypeCode = '02' and IsDeleted ='0'");
 
-    bool lectureTestAvailable = await _isRecordExists(
+    bool lecture = await _isRecordExists(
         CourseDBTableColumn.tableContentStructure,
         columnName: CourseDBTableColumn.columnProductContentCode,
         where:
             "ChapterCode='$chapterCode' and ContentTypeCode = '04' and IsDeleted ='0'");
 
-    bool chapterTestAvailable = await _isRecordExists(
+    bool chapter = await _isRecordExists(
         CourseDBTableColumn.tableContentStructure,
         columnName: CourseDBTableColumn.columnProductContentCode,
         where:
             "ChapterCode='$chapterCode' and ContentTypeCode in('05','06')  and IsDeleted ='0'");
 
-    testStatusList.add(modelTestAvailable);
-    testStatusList.add(lectureTestAvailable);
-    testStatusList.add(chapterTestAvailable);
-    AppLogger.log(
-        "getTestTabStatus   testStatusList  modelTestAvailable: ${modelTestAvailable}");
-    AppLogger.log(
-        "getTestTabStatus   testStatusList  lectureTestAvailable: ${lectureTestAvailable}");
-    AppLogger.log(
-        "getTestTabStatus   testStatusList  chapterTestAvailable: ${chapterTestAvailable}");
+    AppLogger.d(tag: "klt.test.model.bool", data: module);
+    AppLogger.d(tag: "klt.test.lecture.bool", data: lecture);
+    AppLogger.d(tag: "klt.test.chapter.bool", data: chapter);
+
+    testStatusList.add(module);
+    testStatusList.add(lecture);
+    testStatusList.add(chapter);
 
     return testStatusList;
   }

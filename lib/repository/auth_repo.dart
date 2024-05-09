@@ -42,6 +42,7 @@ class AuthRepository extends BaseRepository {
       String credentials = "$email:$password";
       Codec<String, String> stringToBase64 = utf8.fuse(base64);
       String encoded = stringToBase64.encode(credentials);
+      AppLogger.d(tag: "sign.credential", data: encoded);
       return await dio.post(
         Endpoints.authenticate,
         options: Options(

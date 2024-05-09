@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/chapter_model.dart';
-import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import '../../bloc/subject_details/test_bloc.dart';
@@ -24,6 +23,7 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
   TestBloc bloc = TestBloc();
   int selected = 0;
   late TestListBloc testListBloc;
+
   @override
   void initState() {
     testListBloc = context.read<TestListBloc>();
@@ -146,7 +146,9 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
   }*/
 
   chapterItemHandler(String? chapterCode) {
-    testListBloc.getTestTabStatus(chapterCode).then((value) {
+    testListBloc
+        .checkAvailableTestForTab(chapterCode: chapterCode)
+        .then((value) {
       if (value) {
         goToTestChapterListScreen();
       }

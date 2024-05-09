@@ -16,7 +16,11 @@ class DBHelper {
     for (var batchModel in listUserBatch) {
       Map<String, dynamic> map = batchModel.toJson();
       await db.insert(
-          DbManager.scheduleDatabaseName, DbManager.userBatchTable, map, false);
+          DbManager.scheduleDatabaseName, // db name
+          DbManager.userBatchTable, // table name
+          map, // row
+          false // isReplace
+      );
     }
   }
 
@@ -34,8 +38,11 @@ class DBHelper {
 
   static Future deleteAllUserBatch(String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    await db.delete(DbManager.scheduleDatabaseName, DbManager.userBatchTable,
-        'UserCode = ?', [userCode]);
+    await db.delete(
+        DbManager.scheduleDatabaseName, // db name
+        DbManager.userBatchTable, // table name
+        'UserCode = ?', [userCode] // query
+    );
   }
 
   static Future deleteDemoYoutubeVideos() async {
@@ -242,11 +249,13 @@ class DBHelper {
   static Future saveYoutubeFreeVideos(
       DemoYoutubeVideoModel demoYoutubeVideoModel) async {
     DbManager db = await DbManager.getInstance();
+
     for (var tbcnt in demoYoutubeVideoModel.data.tbcnt) {
       Map<String, dynamic> map = tbcnt.toJson();
       await db.insert(
           DbManager.databaseName, DbManager.youtubeTbcntListTable, map, false);
     }
+
     for (var tblst in demoYoutubeVideoModel.data.tblst) {
       Map<String, dynamic> map = tblst.toJson();
       await db.insert(

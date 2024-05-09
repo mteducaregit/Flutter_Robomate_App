@@ -216,6 +216,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   Future<void> registerDevice() async {
     showLoader(context);
     await _bloc.requestDeviceRegistration().then((value) async {
+      AppLogger.d(tag: "kbz.req.device.id" , data: context);
       hideLoader(context);
       //   await signInRequest();
     }, onError: (error) {
@@ -247,6 +248,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   Future getUserDetails() async {
     showLoader(context);
+    await _bloc.getUserDetails();
     try {
 
       await _bloc.getUserDetails().then((value) async {
@@ -259,6 +261,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
         // if (results.first && results.last) {
           pref.userEmail = _bloc.emailController.text.trim();
           pref.userPassword = _bloc.passwordController.text.trim();
+
           if (pref.selectedProduct?.productCode?.isNotEmpty == true) {
             pref.isLoggedIn = true;
             _homeBloc.checkProductDBExist().then((value) async {

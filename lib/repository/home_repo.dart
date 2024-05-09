@@ -161,18 +161,31 @@ class HomeRepository extends BaseRepository {
     }
   }
 
-  Future<Response> getChapterActivation({userCode, productCode, date}) async {
+  // todo : this api got 404
+  Future<Response> getChapterActivation({
+    userCode,
+    productCode,
+    date
+  }) async {
+    AppLogger.d(tag: "klt.test.getChapter.api", data: "$userCode : $productCode : $date");
     try {
-      if (date.trim().isNotEmpty) {
+      if (date != null && date?.trim().isNotEmpty) {
+        AppLogger.d(tag: "klt.test.date.if", data: date);
         return await dio.get(sprintf(Endpoints.chapterActivationWithDate,
             [userCode, productCode, date]));
       } else {
-        return await dio
+        AppLogger.d(tag: "klt.test.date.else", data: date);
+        final response =  await dio
             .get(sprintf(Endpoints.chapterActivation, [userCode, productCode]));
+
+        AppLogger.d(tag: "klt.test.getChapter.api", data: response.data);
+        return response;
       }
     } on DioException catch (error) {
+      AppLogger.d(tag: "klt.test.getChapter.api.catch", data: error);
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
+      AppLogger.d(tag: "klt.test.getChapter.api.e", data: e);
       rethrow;
     }
   }

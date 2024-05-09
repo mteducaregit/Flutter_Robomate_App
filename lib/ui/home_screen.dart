@@ -30,6 +30,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   HomeBloc _bloc = HomeBloc();
   List<BannerModel> _banners = [];
   bool isDataLoaded = false;
+  bool lock = false;
 
   @override
   void initState() {
@@ -39,16 +40,81 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       ..addHandlers();
 
     _bloc = context.read<HomeBloc>();
-    fetchData();
-    productDownload();
-    checkDatabaseVersion();
-    _bloc.getContentRatingAndTestRanking(context);
+    _fetchData();
+    _productDownload();
+    _checkDatabaseVersion();
+    _getContentRatingAndTestRanking(context);
+
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     super.initState();
   }
 
-  bool lock = false;
+  void _fetchData() async {
+    showLoader(context);
+    await _bloc.initialiseData().then((value) async {
+      try {
+        List responses = await Future.wait([
+          _bloc.loadBannerFromLocal(),
+          _bloc.getYoutubeTblstList(),
+          _bloc.getProductBanner(),
+          _bloc.getAllLMSCourseList(),
+          _bloc.getChapterActivation(),
+        ]);
+
+        // 0 - local banner
+        // 1 - youtube free video
+        // 2 - api banner
+        // 3 - course
+        // 4 - chapter
+
+        _banners = responses[0].banner ?? [];
+        if (responses[2].banner != null && responses[2]!.banner!.isNotEmpty) {
+          _banners = responses[2].banner ?? [];
+        } else {
+          _bloc.loadBannerFromLocal();
+        }
+        setState(() {
+          isDataLoaded = true;
+        });
+        if (mounted) hideLoader(context);
+      } catch (e) {
+        if (mounted) hideLoader(context);
+        AppLogger.log(e.toString());
+      }
+    });
+
+    // await _bloc.loadBannerFromLocal().then((value) {
+    //   _banners = value.banner ?? [];
+    // });
+    // await _bloc.getYoutubeTblstList();
+    // await _bloc
+    //     .getProductBanner(SessionManager.instance.selectedProduct.productCode)
+    //     .then((value) {
+    //   if (value?.banner != null && value!.banner!.isNotEmpty) {
+    //     _banners = value.banner ?? [];
+    //   } else {
+    //     _bloc.loadBannerFromLocal();
+    //   }
+    // });
+    // await _bloc.getAllLMSCourseList();
+  }
+  void _productDownload() {
+    /*_bloc.checkProductDBExist().then((value) {
+      if (value) {
+        _bloc.getCoursePath();
+      } else {*/
+    _bloc.getSubjectList(
+        SessionManager.instance.selectedProduct.productCode ?? "");
+    // }
+    //  });
+  }
+  void _checkDatabaseVersion() {}
+  void _getContentRatingAndTestRanking(context){
+    _bloc.getContentRatingAndTestRanking(context);
+  }
+
+
   @override
   Widget build(BuildContext context) {
     AppLogger.log("build change");
@@ -186,9 +252,9 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         AppLogger.log("back navigation :$result");
         if (result != null && result == true) {
           setState(() {
-            _bloc.getContentRatingAndTestRanking(context);
-            productDownload();
-            checkDatabaseVersion();
+            _getContentRatingAndTestRanking(context);
+            _productDownload();
+            _checkDatabaseVersion();
           });
         }
       },
@@ -257,60 +323,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     );
   }
 
-  fetchData() async {
-    showLoader(context);
-    await _bloc.initialiseData().then((value) async {
-      try {
-        List responses = await Future.wait([
-          _bloc.loadBannerFromLocal(),
-          _bloc.getYoutubeTblstList(),
-          _bloc.getProductBanner(
-              SessionManager.instance.selectedProduct.productCode),
-          _bloc.getAllLMSCourseList(),
-          _bloc.getChapterActivation(),
-        ]);
-        _banners = responses[0].banner ?? [];
-        if (responses[2].banner != null && responses[2]!.banner!.isNotEmpty) {
-          _banners = responses[2].banner ?? [];
-        } else {
-          _bloc.loadBannerFromLocal();
-        }
-        setState(() {
-          isDataLoaded = true;
-        });
-        if (mounted) hideLoader(context);
-      } catch (e) {
-        if (mounted) hideLoader(context);
-        AppLogger.log(e.toString());
-      }
-    });
-
-    // await _bloc.loadBannerFromLocal().then((value) {
-    //   _banners = value.banner ?? [];
-    // });
-    // await _bloc.getYoutubeTblstList();
-    // await _bloc
-    //     .getProductBanner(SessionManager.instance.selectedProduct.productCode)
-    //     .then((value) {
-    //   if (value?.banner != null && value!.banner!.isNotEmpty) {
-    //     _banners = value.banner ?? [];
-    //   } else {
-    //     _bloc.loadBannerFromLocal();
-    //   }
-    // });
-    // await _bloc.getAllLMSCourseList();
-  }
-
-  productDownload() {
-    /*_bloc.checkProductDBExist().then((value) {
-      if (value) {
-        _bloc.getCoursePath();
-      } else {*/
-    _bloc.getSubjectList(
-        SessionManager.instance.selectedProduct?.productCode ?? "");
-    // }
-    //  });
-  }
 
   void _makeCall() async {
     final Uri launchUri = Uri(
@@ -372,5 +384,4 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
 
-  void checkDatabaseVersion() {}
 }

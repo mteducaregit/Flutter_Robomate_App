@@ -84,6 +84,7 @@ class Tbcnt {
       cccodeID: json['cccodeID'] as String,
     );
   }
+
   Map<String, dynamic> toJson() => {
         "id": id,
         "cccode": cccode,

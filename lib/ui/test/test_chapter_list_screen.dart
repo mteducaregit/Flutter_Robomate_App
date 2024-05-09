@@ -1,7 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
-import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:robomate/models/subjective_answer_sheet_model.dart';
@@ -32,17 +31,25 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
   final List<Tab> _tabs = [];
   TabController? _tabController;
   List<bool>? _listModule = [];
+
   @override
   void initState() {
     super.initState();
     bloc = context.read<TestListBloc>();
 
     _listModule = bloc.state.testTabList;
-    AppLogger.log(" initState  $_listModule");
+
+    AppLogger.d(tag: "plus.test.tab", data: _listModule?.length);
+    AppLogger.d(tag: "plus.test.tab.1", data: _listModule?[0]);
+    AppLogger.d(tag: "plus.test.tab.2", data: _listModule?[1]);
+    AppLogger.d(tag: "plus.test.tab.3", data: _listModule?[2]);
+
     if ((SessionManager.instance.selectedProduct.getSubscriptionType() ==
             SubScriptionType.PRIMIUM.getStringName) ||
         (SessionManager.instance.selectedProduct.getSubscriptionType() ==
             SubScriptionType.PRIMIUMPLUS.getStringName)) {
+      AppLogger.d(tag: "plus.test.premium", data: _listModule?.length);
+
       if (_listModule?.elementAt(0) == true) {
         _tabs.add(Tab(
             child: Text("Module Test",
@@ -54,12 +61,17 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
                 style: const PoppinsTextStyle.medium().size14())));
       }
     } else {
+      AppLogger.d(tag: "plus.test.not.premium", data: _listModule?.length);
+      // 0 - module
+      // 1 - lecture
+      // 2 - chapter
+
       if (_listModule?.elementAt(0) == true) {
         _tabs.add(Tab(
             child: Text("Module Test",
                 style: const PoppinsTextStyle.medium().size14())));
       }
-      if (_listModule?.elementAt(0) == true) {
+      if (_listModule?.elementAt(1) == true) {
         _tabs.add(Tab(
             child: Text(
           "Lecture Test",
@@ -80,25 +92,96 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: buildAppBar(context),
-      body: BlocBuilder<TestListBloc, TestListState>(
-          bloc: bloc,
-          builder: (context, state) {
-            return TabBarView(
-                controller: _tabController,
-                children: _tabs.map((tab) {
-                  return ListView.builder(
-                      itemCount: state.testList?.length,
-                      itemBuilder: (context, index) {
-                        return TestItemContainer(
-                          lectureTest: state.testList?.elementAt(index),
-                          listener: this,
-                        );
-                      });
-                }).toList());
-          }),
-      floatingActionButton: buildBuyNow(context),
+    return BlocBuilder<TestListBloc, TestListState>(
+        bloc: bloc,
+        builder: (context, state) {
+          if (_tabs.isEmpty) {
+            return Scaffold(
+              body: _noTestAvailable(),
+              floatingActionButton: buildBuyNow(context),
+            );
+          } else {
+            return Scaffold(
+              appBar: buildAppBar(context),
+              body: BlocBuilder<TestListBloc, TestListState>(
+                  bloc: bloc,
+                  builder: (context, state) {
+                    return TabBarView(
+                        controller: _tabController,
+                        children: _tabs.map((tab) {
+                          return ListView.builder(
+                              itemCount: state.testList?.length,
+                              itemBuilder: (context, index) {
+                                return TestItemContainer(
+                                  lectureTest: state.testList?.elementAt(index),
+                                  listener: this,
+                                );
+                              });
+                        }).toList());
+                  }),
+              floatingActionButton: buildBuyNow(context),
+            );
+          }
+        });
+  }
+
+  Widget _noTestAvailable() {
+    return Column(
+      children: [
+        AppBar(
+          shadowColor: HexColor.fromHex(
+              SessionManager.instance.selectedSubject?.subjectColor ?? ""),
+          elevation: 0,
+          backgroundColor: HexColor.fromHex(
+              SessionManager.instance.selectedSubject?.subjectColor ?? ""),
+          bottom: _tabBarView(),
+          title: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                SessionManager.instance.selectedProduct.courseDisplayName ?? "",
+                style:
+                    const PoppinsTextStyle.medium(color: Colors.white).size16(),
+              ),
+              Text(
+                SessionManager.instance.selectedSubject?.subjectDisplayName ??
+                    "",
+                style:
+                    const PoppinsTextStyle.medium(color: Colors.white).size20(),
+              ),
+            ],
+          ),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+          ),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: InkWell(
+                onTap: () {},
+                child: const Text("S",
+                    style: TextStyle(
+                        fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
+              ),
+            )
+          ],
+        ),
+        SizedBox(
+          width: double.maxFinite,
+          height: double.maxFinite,
+          child: Center(
+            child: Text(
+              "No Test Available",
+              style:
+                  const PoppinsTextStyle.medium(color: Colors.white).size16(),
+            ),
+          ),
+        )
+      ],
     );
   }
 
@@ -114,9 +197,19 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
       backgroundColor: HexColor.fromHex(
           SessionManager.instance.selectedSubject?.subjectColor ?? ""),
       bottom: _tabBarView(),
-      title: Text(
-        "Test",
-        style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
+      title: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            SessionManager.instance.selectedProduct.courseDisplayName ?? "",
+            style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
+          ),
+          Text(
+            SessionManager.instance.selectedSubject?.subjectDisplayName ?? "",
+            style: const PoppinsTextStyle.medium(color: Colors.white).size20(),
+          ),
+        ],
       ),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),

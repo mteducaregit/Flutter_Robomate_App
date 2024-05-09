@@ -11,6 +11,7 @@ import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
@@ -179,7 +180,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                               return TestItemContainer(
                                 lectureTest:
                                     state.avLectureTest?.elementAt(index),
-                                listner: this,
+                                listener: this,
                               );
                             }),
                       )

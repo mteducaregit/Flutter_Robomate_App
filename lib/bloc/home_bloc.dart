@@ -54,6 +54,7 @@ class HomeState {
   bool isSubscriptionExpired = false;
   bool qrScannerEnabled = false;
   bool isReferal = false;
+
   HomeState(
       {this.status = HomeStatus.invalid,
       this.tbcntList = const [],
@@ -127,11 +128,14 @@ class HomeBloc extends BaseCubit<HomeState> {
   final DateFormat formatter = DateFormat('yyyy-MM-dd');
   final DateFormat formateYYYYMMDDHHMMSS = DateFormat('yyyy-MM-ddTHH:mm:ss');
 
-  Future<BannerModelResponse?> getProductBanner(String? productCode) async {
+  Future<BannerModelResponse?> getProductBanner() async {
+    final productCode = SessionManager.instance.selectedProduct.productCode;
+
     try {
       return await _homeRepository
           .getProductBanner(productCode)
           .then((response) {
+        AppLogger.d(tag: "home.banner.api", data: response.data);
         return BannerModelResponse.fromJson(response.data);
       });
     } catch (e) {
@@ -142,8 +146,18 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future getAllLMSCourseList() async {
     try {
       return await _homeRepository.getAllLMSCourseList().then((response) {
+        AppLogger.d(tag: "home.course.res", data: response.data);
         final categoryResponse = CourseCategoryResponse.fromJson(response.data);
-        SessionManager.instance.listCourseCategory = categoryResponse.add ?? [];
+        AppLogger.d(tag: "home.course.obj", data: categoryResponse.toJson());
+        final add = categoryResponse.add ?? [];
+        AppLogger.d(tag: "home.course.add", data: add.length);
+        AppLogger.d(
+            tag: "home.course.session.before",
+            data: SessionManager.instance.listCourseCategory.length);
+        SessionManager.instance.listCourseCategory = add;
+        AppLogger.d(
+            tag: "home.course.session.after",
+            data: SessionManager.instance.listCourseCategory.length);
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -206,6 +220,7 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   Future<void> getYoutubeTblstList() async {
     var tblst = await DBHelper.getYoutubeTblstList();
+    AppLogger.d(tag: "home.tblst", data: tblst.length);
     commit(state.copyWith(status: HomeStatus.valid, tblistList: tblst));
     if (tblst.isNotEmpty) {
       await getYoutubeTbcntList(0);
@@ -219,22 +234,33 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   Future<BannerModelResponse> loadBannerFromLocal() async {
     String data = await rootBundle.loadString('assets/banner_message.json');
+    final banners = BannerModelResponse.fromJson(jsonDecode(data));
+    AppLogger.d(tag: "home.banners.local", data: banners.banner?.length);
     return BannerModelResponse.fromJson(jsonDecode(data));
   }
 
   Future<void> initialiseData() async {
     SessionManager.instance.userModel = pref.userModel!;
     if (SessionManager.instance.userModel.userCode != null) {
-      await loadDataFromDB(SessionManager.instance.userModel.userCode!);
+      await _loadDataFromDB(SessionManager.instance.userModel.userCode!);
     }
     commit(state.copyWith(
         status: HomeStatus.valid,
         isReferal: pref.isReferalShow ?? false,
         qrScannerEnabled: pref.isQrScannerShow ?? false));
+
+    final products = SessionManager.instance.listProductModel;
+    final batch = SessionManager.instance.listBatchModel;
+    final selectedProduct = SessionManager.instance.selectedProduct;
+
+    AppLogger.d(tag: "home.init.products", data: products.length);
+    AppLogger.d(tag: "home.init.batch", data: batch.length);
+    AppLogger.d(
+        tag: "home.init.selected.product", data: selectedProduct.toJson());
   }
 
   //load data from DB
-  loadDataFromDB(String userCode) async {
+  _loadDataFromDB(String userCode) async {
     final listProductModel = await DBHelper.getUserProductDetails(userCode);
     final listBatchModel = await DBHelper.getUserBatchDetails(userCode);
     SessionManager.instance.listProductModel = listProductModel;
@@ -523,6 +549,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                               "Your subscription has Expired."
                         }
                     };
+
               pref.subscribeButtonText = subscribeButtonText;
               commit(state.copyWith(
                   status: HomeStatus.valid,
@@ -935,12 +962,23 @@ class HomeBloc extends BaseCubit<HomeState> {
     });
     SessionManager.instance.listSubject = subjectList ?? [];
     commit(state.copyWith(status: HomeStatus.valid, subjectList: subjectList));
+    AppLogger.d(
+        tag: "klt.test.getSubjectList.session",
+        data: SessionManager.instance.listSubject.length);
+    AppLogger.d(
+        tag: "klt.test.getSubjectList.state", data: state.subjectList?.first.toJson());
+    AppLogger.d(
+        tag: "klt.test.getSubjectList.color",
+        data: state.subjectList?.first.subjectColor);
   }
 
-  getChapterActivation() async {
+  Future<void> getChapterActivation() async {
     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
+
+    AppLogger.d(tag: "klt.test.chapter", data:SessionManager.instance.selectedProduct.productCode );
+
     try {
       var date = pref.lastChapterActivationDate;
       return await _homeRepository
@@ -949,10 +987,16 @@ class HomeBloc extends BaseCubit<HomeState> {
               productCode: SessionManager.instance.selectedProduct.productCode,
               date: date)
           .then((response) async {
+
+        AppLogger.d(tag: "home.chapter.activate", data: response.data);
+
         List<ActivationDetails> chapterList = [];
 
         final chapterActivation =
             ChapterActivationModel.fromJson(response.data);
+
+        AppLogger.d(
+            tag: "home.chapter.activate.obj", data: chapterActivation.toJson());
 
         if (chapterActivation.activationDetails != null) {
           for (var activationDetail in chapterActivation.activationDetails!) {

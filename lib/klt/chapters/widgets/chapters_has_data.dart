@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:robomate/klt/chapters/list/test_list.dart';
 import 'package:robomate/klt/chapters/model/test_type.dart';
-import 'package:robomate/klt/chapters/widgets/test_list.dart';
 
 import '../../../models/product_content_details_model.dart';
-import '../../../utils/listener/test_display_click_listener.dart';
 import 'chapters_has_data_top_app_bar.dart';
 
 class KChaptersHasData extends StatelessWidget {
@@ -14,6 +13,9 @@ class KChaptersHasData extends StatelessWidget {
   final List<ProductContentDetailModel> modules;
   final List<ProductContentDetailModel> lectures;
   final List<ProductContentDetailModel> chapters;
+  final bool hasUnlocked;
+  final bool isValidCourse;
+  final String limit;
 
   const KChaptersHasData({
     super.key,
@@ -24,6 +26,9 @@ class KChaptersHasData extends StatelessWidget {
     required this.modules,
     required this.lectures,
     required this.chapters,
+    required this.hasUnlocked,
+    required this.isValidCourse,
+    required this.limit,
   });
 
   @override
@@ -53,9 +58,25 @@ class KChaptersHasData extends StatelessWidget {
       required List<ProductContentDetailModel> chapters}) {
     List<Widget> views = tabs
         .map((e) => switch (e) {
-              TestType.module => KTestListInChaptersScreen(data: modules),
-              TestType.lecture => KTestListInChaptersScreen(data: lectures),
-              TestType.chapter => KTestListInChaptersScreen(data: chapters),
+              TestType.module => KTestListInChaptersScreen(
+                  data: modules,
+                  hasUnlocked: hasUnlocked,
+                  isValidCourse: isValidCourse,
+                  limit: limit,
+                  enabled: true,
+                ),
+              TestType.lecture => KTestListInChaptersScreen(
+                  data: lectures,
+                  hasUnlocked: hasUnlocked,
+                  isValidCourse: isValidCourse,
+                  limit: limit,
+                  enabled: false),
+              TestType.chapter => KTestListInChaptersScreen(
+                  data: chapters,
+                  hasUnlocked: hasUnlocked,
+                  isValidCourse: isValidCourse,
+                  limit: limit,
+                  enabled: false),
             })
         .toList();
 
@@ -63,6 +84,4 @@ class KChaptersHasData extends StatelessWidget {
       children: views,
     );
   }
-
-
 }

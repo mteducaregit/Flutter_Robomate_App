@@ -33,6 +33,9 @@ class KChapterListScreenState extends State<KChaptersListScreen> {
               modules: state.modules ?? [],
               lectures: state.lectures ?? [],
               chapters: state.chapters ?? [],
+              hasUnlocked: state.hasUnlocked,
+              isValidCourse: state.isValidCourse,
+              limit: state.limit,
             )
           : KChaptersEmptyScreen(
               title: state.title, subTitle: state.subTitle, color: state.color);

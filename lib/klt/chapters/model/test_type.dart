@@ -1,11 +1,12 @@
 enum TestType {
-  module(_module),
-  lecture(_lecture),
-  chapter(_chapter);
+  module(name: _module, contentType: _moduleType),
+  lecture(name: _lecture, contentType: _lectureType),
+  chapter(name: _chapter, contentType: _chapterType);
 
-  final String value;
+  final String name;
+  final String contentType;
 
-  const TestType(this.value);
+  const TestType({required this.name, required this.contentType});
 
   factory TestType.fromValue(String value) {
     switch (value) {
@@ -24,3 +25,6 @@ enum TestType {
 const _module = "Module Tests";
 const _lecture = "Lecture Tests";
 const _chapter = "Chapter Tests";
+const _moduleType = "02";
+const _lectureType = "04";
+const _chapterType = "'05','06'";

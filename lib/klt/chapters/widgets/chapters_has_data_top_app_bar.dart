@@ -68,7 +68,7 @@ class KChaptersHasDataTopAppBar extends StatelessWidget
   List<Tab> _getTabsText({required List<TestType> tabs}) {
     return tabs
         .map((e) => Tab(
-              text: e.value,
+              text: e.name,
             ))
         .toList();
   }

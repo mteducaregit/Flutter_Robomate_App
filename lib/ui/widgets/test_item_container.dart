@@ -35,18 +35,25 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
   String playIcon = "";
 
   initData() {
+    // total mark
     totalMark = widget.lectureTest?.paperTotalMarks ?? "0";
+
+    // test icon
     if (widget.lectureTest?.testAttemptCount == null ||
         widget.lectureTest?.testAttemptCount == "0") {
       playIcon = ">";
     } else {
       playIcon = "8";
     }
+
+    // unlock
     if (isUnLock ??
         false ||
             pref.productSubscriptionType
                 .toString()
                 .equalsIgnoreCase(SubScriptionType.PRIMIUMPLUS.getStringName)) {
+
+
       if (isUnLock ?? false) {
         //
 
@@ -54,6 +61,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
       } else {
         // unlocking solution only
         if (widget.lectureTest?.testCategoryName != null) {
+
           if (widget.lectureTest!.testCategoryName
               .toString()
               .equalsIgnoreCase("subjective")) {
@@ -149,9 +157,12 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
             ),
             InkWell(
               onTap: () => handlePlayButton(),
-              child: Text(
-                playIcon,
-                style: const TextStyle(fontFamily: "Robo", color: Colors.black54),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  playIcon,
+                  style: const TextStyle(fontFamily: "Robo", color: Colors.black54),
+                ),
               ),
             )
           ],

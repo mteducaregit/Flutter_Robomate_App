@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/chapters/model/test_type.dart';
+import 'package:robomate/storage/app_shared_pref.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../helpers/db_helper/course_db_helper.dart';
@@ -35,10 +37,31 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
 
   Future<void> _initData({required Emitter<ChaptersTestState> emitter}) async {
     final session = SessionManager.instance;
+    final sharedPref = AppSharedPref.instance;
+    // tabs
     final title = session.selectedProduct.courseDisplayName ?? "";
     final subTitle = session.selectedSubject?.subjectDisplayName ?? "";
     final color = session.selectedSubject?.subjectColor ?? "";
     final code = session.chapterCode;
+    // unlock
+    bool unlocked = sharedPref.keyUnlockContentUserProduct ?? false;
+    final productSubscriptionType = sharedPref.productSubscriptionType;
+    bool premium = productSubscriptionType
+        .toString()
+        .equalsIgnoreCase(SubScriptionType.PRIMIUM.getStringName);
+    bool premiumPlus = productSubscriptionType
+        .toString()
+        .equalsIgnoreCase(SubScriptionType.PRIMIUMPLUS.getStringName);
+    bool hasUnlocked = unlocked || premium || premiumPlus;
+    // valid
+    bool isOnline = session.selectedProduct.isOnline ?? false;
+    bool valid =
+        sharedPref.courseValidityFilter?.toString().equalsIgnoreCase('v') ??
+            false;
+    bool isValidCourse = isOnline && valid;
+    // limit
+    String limit = sprintf("Trial left: %1\$s", [sharedPref.userTestCount]);
+
     List<bool> tabs = await _getTabs(chapterCode: code);
 
     List<TestType> tabTitles = [];
@@ -70,7 +93,13 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
     }
 
     emitter(state.updateInitialLoadedData(
-        title: title, subTitle: subTitle, color: color, tabs: tabTitles));
+        title: title,
+        subTitle: subTitle,
+        color: color,
+        tabs: tabTitles,
+        hasUnlocked: hasUnlocked,
+        isValidCourse: isValidCourse,
+        limit: limit));
 
     if (tabs.isNotEmpty) {
       add(ChaptersTestDataEvent(chapterCode: code, availableTest: tabs));
@@ -111,7 +140,7 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
             userCode: userCode ?? '',
             productCode: productCode ?? '',
             chapterCode: chapterCode,
-            contentTypeCode: "02",
+            contentTypeCode: TestType.module.contentType,
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
 
@@ -120,11 +149,12 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
       if (availableTests.elementAtOrNull(1) == true) {
         // LECTURE
         // ContentTypeCode = 04
+
         List<ProductContentDetailModel>? lectures = await _getTestListFromDb(
             userCode: userCode ?? '',
             productCode: productCode ?? '',
             chapterCode: chapterCode,
-            contentTypeCode: "04",
+            contentTypeCode: TestType.lecture.contentType,
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
 
@@ -158,7 +188,7 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
             userCode: userCode ?? '',
             productCode: productCode ?? '',
             chapterCode: chapterCode,
-            contentTypeCode: "'05','06'",
+            contentTypeCode: TestType.chapter.contentType,
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
 

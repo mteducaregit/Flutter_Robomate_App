@@ -9,14 +9,17 @@ class KTestListInChaptersScreen extends StatelessWidget {
   final bool hasUnlocked;
   final bool isValidCourse;
   final String limit;
+  final bool isSubjectivePaperUploadEnabled;
 
-  const KTestListInChaptersScreen(
-      {super.key,
-      required this.data,
-      required this.enabled,
-      required this.hasUnlocked,
-      required this.isValidCourse,
-      required this.limit});
+  const KTestListInChaptersScreen({
+    super.key,
+    required this.data,
+    required this.enabled,
+    required this.hasUnlocked,
+    required this.isValidCourse,
+    required this.limit,
+    required this.isSubjectivePaperUploadEnabled,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +37,8 @@ class KTestListInChaptersScreen extends StatelessWidget {
                     isValidCourse: isValidCourse,
                     limit: limit,
                     enabled: enabled,
+                    isSubjectivePaperUploadEnabled:
+                        isSubjectivePaperUploadEnabled,
                   ),
                 )
               : KTestListItem(
@@ -42,6 +47,8 @@ class KTestListInChaptersScreen extends StatelessWidget {
                   isValidCourse: isValidCourse,
                   limit: limit,
                   enabled: enabled,
+                  isSubjectivePaperUploadEnabled:
+                      isSubjectivePaperUploadEnabled,
                 );
         });
   }

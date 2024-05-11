@@ -38,37 +38,17 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
   Future<void> _initData({required Emitter<ChaptersTestState> emitter}) async {
     final session = SessionManager.instance;
     final sharedPref = AppSharedPref.instance;
-    // tabs
+    // title, subTitle, color
     final title = session.selectedProduct.courseDisplayName ?? "";
     final subTitle = session.selectedSubject?.subjectDisplayName ?? "";
     final color = session.selectedSubject?.subjectColor ?? "";
     final code = session.chapterCode;
-    // unlock
-    bool unlocked = sharedPref.keyUnlockContentUserProduct ?? false;
-    final productSubscriptionType = sharedPref.productSubscriptionType;
-    bool premium = productSubscriptionType
-        .toString()
-        .equalsIgnoreCase(SubScriptionType.PRIMIUM.getStringName);
-    bool premiumPlus = productSubscriptionType
-        .toString()
-        .equalsIgnoreCase(SubScriptionType.PRIMIUMPLUS.getStringName);
-    bool hasUnlocked = unlocked || premium || premiumPlus;
-    // valid
-    bool isOnline = session.selectedProduct.isOnline ?? false;
-    bool valid =
-        sharedPref.courseValidityFilter?.toString().equalsIgnoreCase('v') ??
-            false;
-    bool isValidCourse = isOnline && valid;
-    // limit
-    String limit = sprintf("Trial left: %1\$s", [sharedPref.userTestCount]);
-
+    // tabs
     List<bool> tabs = await _getTabs(chapterCode: code);
-
-    List<TestType> tabTitles = [];
     // 0 - module
     // 1 - lecture
     // 2 - chapter
-
+    List<TestType> tabTitles = [];
     // In Android, if PREMIUM, just only 0 module and 2 chapter
     if ((session.selectedProduct.getSubscriptionType() ==
             SubScriptionType.PRIMIUM.getStringName) ||
@@ -91,15 +71,41 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
         tabTitles.add(TestType.chapter);
       }
     }
+    // unlock
+    bool unlocked = sharedPref.keyUnlockContentUserProduct ?? false;
+    final productSubscriptionType = sharedPref.productSubscriptionType;
+    bool premium = productSubscriptionType
+        .toString()
+        .equalsIgnoreCase(SubScriptionType.PRIMIUM.getStringName);
+    bool premiumPlus = productSubscriptionType
+        .toString()
+        .equalsIgnoreCase(SubScriptionType.PRIMIUMPLUS.getStringName);
+    bool hasUnlocked = unlocked || premium || premiumPlus;
+
+    // valid
+    bool isOnline = session.selectedProduct.isOnline ?? false;
+    String courseValidityInPref =
+        sharedPref.courseValidityFilter ?? 'D'; // Default value in Android is D
+    bool valid = courseValidityInPref.toString().equalsIgnoreCase('v');
+    bool isValidCourse = isOnline && valid;
+    // limit
+    String limit = sprintf("Trial left: %1\$s", [sharedPref.userTestCount]);
+
+    // subjectivePaper
+    bool isSubjectivePaperUploadEnabled =
+        sharedPref.isSubjectivePaperUploadEnabled ??
+            true; // default value is true in Android
 
     emitter(state.updateInitialLoadedData(
-        title: title,
-        subTitle: subTitle,
-        color: color,
-        tabs: tabTitles,
-        hasUnlocked: hasUnlocked,
-        isValidCourse: isValidCourse,
-        limit: limit));
+      title: title,
+      subTitle: subTitle,
+      color: color,
+      tabs: tabTitles,
+      hasEnabled: hasUnlocked,
+      isValidCourse: isValidCourse,
+      limit: limit,
+      isSubjectivePaperUploadEnabled: isSubjectivePaperUploadEnabled,
+    ));
 
     if (tabs.isNotEmpty) {
       add(ChaptersTestDataEvent(chapterCode: code, availableTest: tabs));

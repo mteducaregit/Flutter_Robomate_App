@@ -4,14 +4,13 @@ import '../../../models/product_content_details_model.dart';
 import '../../../theme/themes.dart';
 import '../../../utils/extensions.dart';
 
-/*
-* In Android, contentType 02 ( MODULE ) can only click, enabled
-* */
+// In Android, contentType 02 ( MODULE ) can only click, enabled
 
 class KTestListItem extends StatelessWidget {
   final ProductContentDetailModel data;
   final bool enabled;
   final bool hasUnlocked;
+  final bool isSubjectivePaperUploadEnabled;
   final bool isValidCourse;
   final String limit;
 
@@ -20,11 +19,13 @@ class KTestListItem extends StatelessWidget {
       required this.data,
       required this.enabled,
       required this.hasUnlocked,
+      required this.isSubjectivePaperUploadEnabled,
       required this.isValidCourse,
       required this.limit});
 
   @override
   Widget build(BuildContext context) {
+    String attemptCount = data.testAttemptCount ?? '0';
     Color color = enabled ? Colors.black : Colors.grey.withOpacity(0.6);
     String playIcon =
         data.testAttemptCount == null || data.testAttemptCount == '0'
@@ -35,7 +36,31 @@ class KTestListItem extends StatelessWidget {
         data.testCategoryName.toString().equalsIgnoreCase("subjective");
     bool isSolutionR = data.solutionStatus.toString().equalsIgnoreCase("R");
     bool isSolutionL = data.solutionStatus.toString().equalsIgnoreCase("L");
-    bool isContentType = data.contentTypeCode.toString().equalsIgnoreCase("02");
+    bool notYetAttempt = attemptCount == '0';
+    // In Android, show Solution Container with this logic
+    // if hasUnlocked -> show
+    // if not ->
+    // 1. if 'subjective' && '!isSubjectivePaperUploadEnabled' -> hide
+    // 2. if 'R' -> true
+
+    bool shouldShowSolution = hasUnlocked || isSolutionR
+        ? true
+        : !(isSubjective && !isSubjectivePaperUploadEnabled)
+            ? true
+            : false;
+
+    // In Android, enabled Solution Container with this logic
+    // if hasUnlocked -> enabled
+    // if not ->
+    // 1. if '!subjective' && 'attemptCount is empty' -> disabled
+    // 2. if '!R' && 'attemptCount is empty' -> disabled
+    // 3. if 'L'  -> enabled
+
+    bool enabledSolution = hasUnlocked || isSolutionL
+        ? true
+        : (!isSubjective && notYetAttempt) || (!isSolutionR && notYetAttempt)
+            ? false
+            : true;
 
     return Container(
       margin: const EdgeInsets.all(15),
@@ -51,7 +76,11 @@ class KTestListItem extends StatelessWidget {
           _titleSection(playIcon: playIcon, onPlayClick: () {}, color: color),
           _horizontalDivider(color: color),
           _mainSection(
-              onMainSectionClick: () {}, onAttemptClick: () {}, color: color)
+              onMainSectionClick: () {},
+              onAttemptClick: () {},
+              color: color,
+              shouldShowSolution: shouldShowSolution,
+              enabledSolution: enabledSolution)
         ],
       ),
     );
@@ -111,10 +140,13 @@ class KTestListItem extends StatelessWidget {
     );
   }
 
-  Widget _mainSection(
-      {required VoidCallback onMainSectionClick,
-      required VoidCallback onAttemptClick,
-      required Color color}) {
+  Widget _mainSection({
+    required VoidCallback onMainSectionClick,
+    required VoidCallback onAttemptClick,
+    required Color color,
+    required bool shouldShowSolution,
+    required bool enabledSolution,
+  }) {
     return InkWell(
       onTap: enabled ? onMainSectionClick : null,
       child: Column(
@@ -143,8 +175,8 @@ class KTestListItem extends StatelessWidget {
                   _attemptButton(onClick: onAttemptClick)
                 ]),
           ),
-          !hasUnlocked
-              ? _solutionSection(color: color)
+          shouldShowSolution
+              ? _solutionSection(color: color, enabledSolution: enabledSolution)
               : const SizedBox(
                   height: 0,
                 )
@@ -153,11 +185,13 @@ class KTestListItem extends StatelessWidget {
     );
   }
 
-  Widget _solutionSection({required Color color}) {
+  Widget _solutionSection(
+      {required Color color, required bool enabledSolution}) {
     String mark = formatNumberString(data.paperTotalMarks ?? '0');
-
+    Color containerColor =
+        enabledSolution ? HexColor.fromHex("#DEF3FF") : Colors.grey;
     return Container(
-      color: HexColor.fromHex("#DEF3FF"),
+      color: containerColor,
       child: Column(
         children: [
           _horizontalDivider(color: color),

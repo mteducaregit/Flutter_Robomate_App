@@ -8,7 +8,8 @@ class ChaptersTestState {
   final List<ProductContentDetailModel>? modules;
   final List<ProductContentDetailModel>? lectures;
   final List<ProductContentDetailModel>? chapters;
-  final bool hasUnlocked;
+  final bool hasEnabled;
+  final bool isSubjectivePaperUploadEnabled;
   final bool isValidCourse;
   final String limit;
 
@@ -20,7 +21,8 @@ class ChaptersTestState {
     required this.modules,
     required this.lectures,
     required this.chapters,
-    required this.hasUnlocked,
+    required this.hasEnabled,
+    required this.isSubjectivePaperUploadEnabled,
     required this.isValidCourse,
     required this.limit,
   });
@@ -33,9 +35,11 @@ class ChaptersTestState {
       modules: null,
       lectures: null,
       chapters: null,
-      hasUnlocked: false,
+      hasEnabled: false,
+      isSubjectivePaperUploadEnabled: true,
       isValidCourse: false,
-      limit: '');
+      limit: '',
+  );
 
   ChaptersTestState copyWith({
     String? title,
@@ -45,7 +49,8 @@ class ChaptersTestState {
     List<ProductContentDetailModel>? modules,
     List<ProductContentDetailModel>? lectures,
     List<ProductContentDetailModel>? chapters,
-    bool? hasUnlocked,
+    bool? hasEnabled,
+    bool? isSubjectivePaperUploadEnabled,
     bool? isValidCourse,
     String? limit,
   }) =>
@@ -57,16 +62,20 @@ class ChaptersTestState {
           modules: modules ?? this.modules,
           lectures: lectures ?? this.lectures,
           chapters: chapters ?? this.chapters,
-          hasUnlocked: hasUnlocked ?? this.hasUnlocked,
+          hasEnabled: hasEnabled ?? this.hasEnabled,
+        isSubjectivePaperUploadEnabled: isSubjectivePaperUploadEnabled ?? this.isSubjectivePaperUploadEnabled,
           isValidCourse: isValidCourse ?? this.isValidCourse,
-          limit: limit ?? '');
+          limit: limit ?? '',
+
+      );
 
   ChaptersTestState updateInitialLoadedData({
     required String title,
     required String subTitle,
     required String color,
     required List<TestType> tabs,
-    required bool hasUnlocked,
+    required bool hasEnabled,
+    required bool isSubjectivePaperUploadEnabled,
     required bool isValidCourse,
     required String limit,
   }) =>
@@ -75,7 +84,8 @@ class ChaptersTestState {
         subTitle: subTitle,
         color: color,
         tabs: tabs,
-        hasUnlocked: hasUnlocked,
+        hasEnabled: hasEnabled,
+        isSubjectivePaperUploadEnabled: isSubjectivePaperUploadEnabled,
         isValidCourse: isValidCourse,
         limit: limit,
       );

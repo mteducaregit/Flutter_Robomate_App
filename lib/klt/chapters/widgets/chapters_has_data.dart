@@ -16,6 +16,7 @@ class KChaptersHasData extends StatelessWidget {
   final bool hasUnlocked;
   final bool isValidCourse;
   final String limit;
+  final bool isSubjectivePaperUploadEnabled;
 
   const KChaptersHasData({
     super.key,
@@ -29,6 +30,7 @@ class KChaptersHasData extends StatelessWidget {
     required this.hasUnlocked,
     required this.isValidCourse,
     required this.limit,
+    required this.isSubjectivePaperUploadEnabled,
   });
 
   @override
@@ -64,19 +66,27 @@ class KChaptersHasData extends StatelessWidget {
                   isValidCourse: isValidCourse,
                   limit: limit,
                   enabled: true,
+                  isSubjectivePaperUploadEnabled:
+                      isSubjectivePaperUploadEnabled,
                 ),
               TestType.lecture => KTestListInChaptersScreen(
                   data: lectures,
                   hasUnlocked: hasUnlocked,
                   isValidCourse: isValidCourse,
                   limit: limit,
-                  enabled: false),
+                  enabled: false,
+                  isSubjectivePaperUploadEnabled:
+                      isSubjectivePaperUploadEnabled,
+                ),
               TestType.chapter => KTestListInChaptersScreen(
                   data: chapters,
                   hasUnlocked: hasUnlocked,
                   isValidCourse: isValidCourse,
                   limit: limit,
-                  enabled: false),
+                  enabled: false,
+                  isSubjectivePaperUploadEnabled:
+                      isSubjectivePaperUploadEnabled,
+                ),
             })
         .toList();
 

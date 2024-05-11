@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bloc/bloc.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
@@ -63,6 +64,13 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
     // 1. check internet, if no internet -> prompt 'No Internet Access' snack bar.
     // 2. deserialize JSON like { courses : [] }
     // get 'courseCode' and save to pref with this key 'KEY_IS_QR_SCANNER_SHOW'
+
+    final connection = await (Connectivity().checkConnectivity());
+    if (connection == ConnectivityResult.none) {
+      oneTimeBloc.add(ChaptersOneTimeSnackBarEvent(
+          message: "Internet Connection Unavailable!"));
+      return;
+    }
 
     final session = SessionManager.instance;
     final sharedPref = AppSharedPref.instance;

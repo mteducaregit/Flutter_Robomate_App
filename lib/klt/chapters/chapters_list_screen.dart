@@ -54,6 +54,7 @@ class KChapterListScreenState extends State<KChaptersListScreen> {
             _showSnackBar(message: "${state.shouldShow}");
             break;
           case ChapterOneTimeSnackBar():
+            AppLogger.d(tag: "twelve.bloc.snack", data: state.message);
             _showSnackBar(message: state.message);
             break;
         }

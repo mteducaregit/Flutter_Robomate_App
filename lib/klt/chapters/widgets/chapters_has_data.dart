@@ -3,6 +3,7 @@ import 'package:robomate/klt/chapters/list/test_list.dart';
 import 'package:robomate/klt/chapters/model/test_type.dart';
 
 import '../../../models/product_content_details_model.dart';
+import '../../../theme/themes.dart';
 import 'chapters_has_data_top_app_bar.dart';
 
 class KChaptersHasData extends StatelessWidget {
@@ -17,6 +18,8 @@ class KChaptersHasData extends StatelessWidget {
   final bool isValidCourse;
   final String limit;
   final bool isSubjectivePaperUploadEnabled;
+  final VoidCallback onClickFab;
+  final Function(ProductContentDetailModel data) onClickAttempt;
 
   const KChaptersHasData({
     super.key,
@@ -31,6 +34,8 @@ class KChaptersHasData extends StatelessWidget {
     required this.isValidCourse,
     required this.limit,
     required this.isSubjectivePaperUploadEnabled,
+    required this.onClickFab,
+    required this.onClickAttempt,
   });
 
   @override
@@ -38,18 +43,27 @@ class KChaptersHasData extends StatelessWidget {
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
-        appBar: KChaptersHasDataTopAppBar(
-          title: title,
-          subTitle: subTitle,
-          color: color,
-          tabs: tabs,
-        ),
-        body: _tabBarView(
+          appBar: KChaptersHasDataTopAppBar(
+            title: title,
+            subTitle: subTitle,
+            color: color,
             tabs: tabs,
-            modules: modules,
-            lectures: lectures,
-            chapters: chapters),
-      ),
+          ),
+          body: _tabBarView(
+              tabs: tabs,
+              modules: modules,
+              lectures: lectures,
+              chapters: chapters),
+          floatingActionButton: FloatingActionButton(
+            onPressed: onClickFab,
+            backgroundColor: redDarkColor,
+            shape: const CircleBorder(),
+            child: Text(
+              "BuyNow",
+              style:
+                  const PoppinsTextStyle.medium(color: Colors.white).size14(),
+            ),
+          )),
     );
   }
 
@@ -68,6 +82,7 @@ class KChaptersHasData extends StatelessWidget {
                   enabled: true,
                   isSubjectivePaperUploadEnabled:
                       isSubjectivePaperUploadEnabled,
+                  onClickAttempt: onClickAttempt,
                 ),
               TestType.lecture => KTestListInChaptersScreen(
                   data: lectures,
@@ -77,6 +92,7 @@ class KChaptersHasData extends StatelessWidget {
                   enabled: false,
                   isSubjectivePaperUploadEnabled:
                       isSubjectivePaperUploadEnabled,
+                  onClickAttempt: onClickAttempt,
                 ),
               TestType.chapter => KTestListInChaptersScreen(
                   data: chapters,
@@ -86,6 +102,7 @@ class KChaptersHasData extends StatelessWidget {
                   enabled: false,
                   isSubjectivePaperUploadEnabled:
                       isSubjectivePaperUploadEnabled,
+                  onClickAttempt: onClickAttempt,
                 ),
             })
         .toList();

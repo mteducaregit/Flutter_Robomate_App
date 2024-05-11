@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:robomate/klt/chapters/bloc/chapters_test_bloc.dart';
+import 'package:robomate/klt/chapters/event/chapters_one_time_bloc.dart';
 import 'package:robomate/klt/welcome/bloc/welcome_bloc.dart';
 
 final sl = GetIt.instance;
@@ -13,4 +14,5 @@ Future<void> provideTest() async {
   //bloc
   sl.registerFactory<ChaptersTestBloc>(() => ChaptersTestBloc());
   sl.registerFactory<KWelcomeBloc>(() => KWelcomeBloc());
+  sl.registerFactory<ChaptersOneTimeBloc>(() => ChaptersOneTimeBloc());
 }

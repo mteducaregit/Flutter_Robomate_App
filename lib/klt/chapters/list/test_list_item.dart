@@ -13,6 +13,7 @@ class KTestListItem extends StatelessWidget {
   final bool isSubjectivePaperUploadEnabled;
   final bool isValidCourse;
   final String limit;
+  final VoidCallback onClickAttempt;
 
   const KTestListItem(
       {super.key,
@@ -21,7 +22,9 @@ class KTestListItem extends StatelessWidget {
       required this.hasUnlocked,
       required this.isSubjectivePaperUploadEnabled,
       required this.isValidCourse,
-      required this.limit});
+      required this.limit,
+      required this.onClickAttempt,
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +80,7 @@ class KTestListItem extends StatelessWidget {
           _horizontalDivider(color: color),
           _mainSection(
               onMainSectionClick: () {},
-              onAttemptClick: () {},
+              onAttemptClick: onClickAttempt,
               color: color,
               shouldShowSolution: shouldShowSolution,
               enabledSolution: enabledSolution)
@@ -189,7 +192,7 @@ class KTestListItem extends StatelessWidget {
       {required Color color, required bool enabledSolution}) {
     String mark = formatNumberString(data.paperTotalMarks ?? '0');
     Color containerColor =
-        enabledSolution ? HexColor.fromHex("#DEF3FF") : Colors.grey;
+        enabledSolution ? HexColor.fromHex("#DEF3FF") : HexColor.fromHex("#DEF3FF").withOpacity(0.4);
     return Container(
       color: containerColor,
       child: Column(

@@ -10,6 +10,7 @@ class KTestListInChaptersScreen extends StatelessWidget {
   final bool isValidCourse;
   final String limit;
   final bool isSubjectivePaperUploadEnabled;
+  final Function(ProductContentDetailModel data) onClickAttempt;
 
   const KTestListInChaptersScreen({
     super.key,
@@ -19,6 +20,7 @@ class KTestListInChaptersScreen extends StatelessWidget {
     required this.isValidCourse,
     required this.limit,
     required this.isSubjectivePaperUploadEnabled,
+    required this.onClickAttempt,
   });
 
   @override
@@ -39,6 +41,9 @@ class KTestListInChaptersScreen extends StatelessWidget {
                     enabled: enabled,
                     isSubjectivePaperUploadEnabled:
                         isSubjectivePaperUploadEnabled,
+                    onClickAttempt: () {
+                      onClickAttempt(currentItem);
+                    },
                   ),
                 )
               : KTestListItem(
@@ -49,6 +54,9 @@ class KTestListInChaptersScreen extends StatelessWidget {
                   enabled: enabled,
                   isSubjectivePaperUploadEnabled:
                       isSubjectivePaperUploadEnabled,
+                  onClickAttempt: () {
+                    onClickAttempt(currentItem);
+                  },
                 );
         });
   }

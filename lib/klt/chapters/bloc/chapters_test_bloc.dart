@@ -5,15 +5,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/chapters/model/test_type.dart';
+import 'package:robomate/models/app_config_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../../helpers/db_helper/course_db_helper.dart';
 import '../../../models/product_content_details_model.dart';
+import '../../../models/product_model.dart';
 import '../../../models/subjective_answer_sheet_model.dart';
+import '../../../routes/routes.dart';
 import '../../../utils/enums/sub_scription_type.dart';
 import '../../../utils/session_manager.dart';
+import '../event/chapters_one_time_bloc.dart';
 
 part 'chapters_test_event.dart';
 part 'chapters_test_state.dart';
@@ -31,8 +35,74 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
               chapterCode: event.chapterCode,
               emitter: emit);
           break;
+        case ChaptersClickFabEvent():
+          await _onClickFab(oneTimeBloc: event.oneTimeBloc);
+          break;
+        case ChaptersClickAttemptEvent():
+          await _onClickAttempt(
+              emitter: emit, oneTimeBloc: event.oneTimeBloc, data: event.data);
+          break;
       }
     });
+  }
+
+  Future<void> _onClickAttempt({
+    required Emitter<ChaptersTestState> emitter,
+    required ChaptersOneTimeBloc oneTimeBloc,
+    required ProductContentDetailModel data,
+  }) async {
+    // todo : logic
+
+    // emitter(state.updateChapters(chapters: []));
+    // oneTimeBloc.add(ChaptersOneTimeDialogEvent(true));
+    oneTimeBloc.add(ChaptersOneTimeSnackBarEvent(message: "$data"));
+  }
+
+  Future<void> _onClickFab({required ChaptersOneTimeBloc oneTimeBloc}) async {
+    // In Android,
+    // 1. check internet, if no internet -> prompt 'No Internet Access' snack bar.
+    // 2. deserialize JSON like { courses : [] }
+    // get 'courseCode' and save to pref with this key 'KEY_IS_QR_SCANNER_SHOW'
+
+    final session = SessionManager.instance;
+    final sharedPref = AppSharedPref.instance;
+
+    bool subscribe =
+        sharedPref.subscribeButtonText?.trim().equalsIgnoreCase("BUY") ?? true;
+    ProductModel productModel = session.selectedProduct;
+    AppConfigurationModel? appConfig = sharedPref.appConfiguration?.config;
+    String token = sharedPref.token ?? '';
+
+    String url = "";
+
+    if (subscribe) {
+      // check and open store page
+      if (appConfig?.storeUrl?.isNotEmpty == true) {
+        url = sprintf(
+            appConfig!.storeUrl.toString(), [token, productModel.courseCode]);
+      } else {
+        url = sprintf(
+            "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
+            [token, productModel.courseCode]);
+      }
+      AppLogger.d(tag: "Fab click in chapters: empty storeUrl", data: url);
+      oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+          route: Routes.appStoreScreen, arguments: {'url': url}));
+    } else {
+      // renew
+      if (appConfig?.storeUrlRenew?.isNotEmpty == true) {
+        url = sprintf(appConfig!.storeUrlRenew.toString(),
+            [token, productModel.courseCode, productModel.productCode]);
+      } else {
+        url = sprintf(
+            "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$sPC=%3\$s",
+            [token, productModel.courseCode, productModel.productCode]);
+      }
+      AppLogger.d(tag: "Fab click in chapters: not empty storeUrl", data: url);
+      // navigate to store page
+      oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+          route: Routes.appStoreScreen, arguments: {'url': url}));
+    }
   }
 
   Future<void> _initData({required Emitter<ChaptersTestState> emitter}) async {

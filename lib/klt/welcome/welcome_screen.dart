@@ -28,7 +28,8 @@ class KWelcomeScreenState extends State<KWelcomeScreen> {
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                WelcomeHeader(name: state.data.testDisplayName),
+                WelcomeHeader(
+                    name: state.data.testDisplayName, color: state.data.color),
                 WelcomeBody(
                   category: state.data.testCategory,
                   noOfQuestion: state.data.noOfQuestion,

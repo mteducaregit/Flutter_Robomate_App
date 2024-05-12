@@ -20,7 +20,14 @@ class WelcomeButtonSection extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        OutlinedButton(onPressed: onCancel, child: const Text("Cancel")),
+        OutlinedButton(
+            onPressed: onCancel,
+            child: Text(
+              "Cancel",
+              style: const PoppinsTextStyle.medium()
+                  .size14()
+                  .copyWith(color: background),
+            )),
         ElevatedButton(
           onPressed: onStart,
           style: ElevatedButton.styleFrom(

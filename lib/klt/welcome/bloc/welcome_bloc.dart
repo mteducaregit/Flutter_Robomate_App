@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:robomate/klt/welcome/model/welcome_test.dart';
 
 part 'welcome_event.dart';
@@ -18,7 +19,8 @@ class KWelcomeBloc extends Bloc<KWelcomeEvent, KWelcomeState> {
 
   Future<void> _setupData(
       {required Emitter<KWelcomeState> emitter,
-      required WelcomeTest data}) async {
-    emitter(state.setData(data: data));
+      required WelcomeTestModel data}) async {
+    final info = await PackageInfo.fromPlatform();
+    emitter(state.setData(data: data, appName: info.appName));
   }
 }

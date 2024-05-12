@@ -1,4 +1,6 @@
-class WelcomeTest {
+import '../../../models/product_content_details_model.dart';
+
+class WelcomeTestModel {
   final String noOfQuestion;
   final String testCategory;
   final String chapterCode;
@@ -10,19 +12,51 @@ class WelcomeTest {
   final String testTypeCode;
   final String solutionStatus;
   final bool isQuestionChanged;
+  final String color;
 
-  WelcomeTest(
-      {this.noOfQuestion = '',
-      this.testCategory = '',
-      this.chapterCode = '',
-      this.testDisplayName = '',
-      this.contentTypeCode = '',
-      this.testCode = '',
-      this.productContentCode = '',
-      this.duration = '',
-      this.testTypeCode = '',
-      this.solutionStatus = '',
-      this.isQuestionChanged = false});
+  WelcomeTestModel(
+      {required this.noOfQuestion,
+      required this.testCategory,
+      required this.chapterCode,
+      required this.testDisplayName,
+      required this.contentTypeCode,
+      required this.testCode,
+      required this.productContentCode,
+      required this.duration,
+      required this.testTypeCode,
+      required this.solutionStatus,
+      required this.isQuestionChanged,
+      required this.color});
+
+  factory WelcomeTestModel.initial() => WelcomeTestModel(
+      noOfQuestion: '',
+      testCategory: '',
+      chapterCode: '',
+      testDisplayName: '',
+      contentTypeCode: '',
+      testCode: '',
+      productContentCode: '',
+      duration: '',
+      testTypeCode: '',
+      solutionStatus: '',
+      isQuestionChanged: false,
+      color: '');
+
+  factory WelcomeTestModel.wrap(
+          {required ProductContentDetailModel data, required String color}) =>
+      WelcomeTestModel(
+          noOfQuestion: data.dimension2Value ?? '',
+          testCategory: data.testCategoryName ?? '',
+          chapterCode: data.chapterCode ?? '',
+          testDisplayName: data.productContentDisplayName ?? '',
+          contentTypeCode: data.contentTypeCode ?? '',
+          testCode: data.testCode ?? '',
+          productContentCode: data.productContentCode ?? '',
+          duration: data.dimension3Value ?? '',
+          testTypeCode: data.contentTypeCode ?? '',
+          solutionStatus: data.solutionStatus ?? '',
+          isQuestionChanged: data.isQuestionUpdated ?? false,
+          color: color);
 }
 
 // i.putExtra("NoofQuestion", vo.getDimension2Value());

@@ -3,7 +3,7 @@ part of 'welcome_bloc.dart';
 sealed class KWelcomeEvent {}
 
 final class KWelcomePassDataEvent extends KWelcomeEvent {
-  WelcomeTest data;
+  WelcomeTestModel data;
 
-  KWelcomePassDataEvent(this.data);
+  KWelcomePassDataEvent({required this.data});
 }

@@ -20,3 +20,8 @@ final class ChaptersOneTimeSnackBarEvent extends ChaptersOneTimeEvent {
 
   ChaptersOneTimeSnackBarEvent({required this.message});
 }
+final class ChaptersOneTimePassWelcomeEvent extends ChaptersOneTimeEvent {
+  final WelcomeTestModel model;
+
+  ChaptersOneTimePassWelcomeEvent({required this.model});
+}

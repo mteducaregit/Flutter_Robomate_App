@@ -1,4 +1,5 @@
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/klt/welcome/model/welcome_test.dart';
 
 part 'chapters_one_time_event.dart';
 part 'chapters_one_time_state.dart';
@@ -12,10 +13,14 @@ class ChaptersOneTimeBloc
           emit(ChapterOneTimeDialog(shouldShow: event.shouldShow));
           break;
         case ChaptersOneTimeNavigateEvent():
-          emit(ChapterOneTimeNavigate(route: event.route, arguments: event.arguments));
+          emit(ChapterOneTimeNavigate(
+              route: event.route, arguments: event.arguments));
           break;
         case ChaptersOneTimeSnackBarEvent():
           emit(ChapterOneTimeSnackBar(message: event.message));
+          break;
+        case ChaptersOneTimePassWelcomeEvent():
+          emit(ChapterOneTimePassWelcome(model: event.model));
           break;
       }
     });

@@ -3,6 +3,8 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/chapters/bloc/chapters_test_bloc.dart';
 import 'package:robomate/klt/chapters/widgets/chapters_empty.dart';
 import 'package:robomate/klt/chapters/widgets/chapters_has_data.dart';
+import 'package:robomate/klt/welcome/bloc/welcome_bloc.dart';
+import 'package:robomate/klt/welcome/model/welcome_test.dart';
 
 import '../../models/product_content_details_model.dart';
 import 'event/chapters_one_time_bloc.dart';
@@ -39,13 +41,18 @@ class KChapterListScreenState extends State<KChaptersListScreen> {
     Navigator.of(context).pushNamed(route, arguments: arguments);
   }
 
+  void _passWelcome({required WelcomeTestModel data}) {
+    BlocProvider.of<KWelcomeBloc>(context).add(
+      KWelcomePassDataEvent(data: data),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<ChaptersOneTimeBloc, ChaptersOneTimeState>(
       listener: (context, state) {
         switch (state) {
           case ChapterOneTimeInitial():
-            AppLogger.d(tag: "one.time", data: "initial");
             break;
           case ChapterOneTimeNavigate():
             _navigate(route: state.route, arguments: state.arguments);
@@ -54,8 +61,10 @@ class KChapterListScreenState extends State<KChaptersListScreen> {
             _showSnackBar(message: "${state.shouldShow}");
             break;
           case ChapterOneTimeSnackBar():
-            AppLogger.d(tag: "twelve.bloc.snack", data: state.message);
             _showSnackBar(message: state.message);
+            break;
+          case ChapterOneTimePassWelcome():
+            _passWelcome(data: state.model);
             break;
         }
       },

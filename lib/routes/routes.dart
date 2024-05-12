@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/klt/chapters/chapters_list_screen.dart';
-import 'package:robomate/klt/chapters/widgets/chapters_has_data.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
+import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/pdf_reader/pdf_reader_screen.dart';
+import 'package:robomate/ui/profile/profile_screen.dart';
+import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/test/dynamic_test_list_screen.dart';
-import 'package:robomate/ui/test/test_welcome_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
-import 'package:robomate/ui/profile/profile_screen.dart';
-import 'package:robomate/ui/forgotPassword_screen.dart';
-import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
+
+import '../klt/welcome/welcome_screen.dart';
 import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
-import '../ui/test/test_chapter_list_screen.dart';
 import '../ui/subject_details/video_play_screen.dart';
 import '../ui/welcome_screen.dart';
 
@@ -74,9 +73,12 @@ class Routes {
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const DynamicTestListScreen()),
+    // test module by klt
     testChapterListScreen: (BuildContext context) =>
-    const KChaptersListScreen(),
-        // const TestChapterListScreen(),
-    testWelcomeScreen: (BuildContext context) => const TestWelcomeScreen()
+        const KChaptersListScreen(),
+    // const TestChapterListScreen(),
+    testWelcomeScreen: (BuildContext context) => const KWelcomeScreen()
+    // const TestWelcomeScreen()
+
   };
 }

@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:bloc/bloc.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/chapters/model/test_type.dart';
+import 'package:robomate/klt/welcome/model/welcome_test.dart';
 import 'package:robomate/models/app_config_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:sprintf/sprintf.dart';
@@ -14,9 +14,12 @@ import 'package:sqflite/sqflite.dart';
 import '../../../helpers/db_helper/course_db_helper.dart';
 import '../../../models/product_content_details_model.dart';
 import '../../../models/product_model.dart';
+import '../../../models/subject_test_summary_model.dart';
 import '../../../models/subjective_answer_sheet_model.dart';
+import '../../../models/test_model.dart';
 import '../../../routes/routes.dart';
 import '../../../utils/enums/sub_scription_type.dart';
+import '../../../utils/enums/switch_test.dart';
 import '../../../utils/session_manager.dart';
 import '../event/chapters_one_time_bloc.dart';
 
@@ -52,12 +55,175 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
     required ChaptersOneTimeBloc oneTimeBloc,
     required ProductContentDetailModel data,
   }) async {
-    // todo : logic
+    // In Android,
+    // if(isAssessment) ->
+    //    if(testCategoryName = Objective)
+    //        if(isTest) ->
+    //            - navigate to TestWelcomeScreen
+    //        else ->
+    //            - get TestVo from DB
+    //            - navigate to TestDisplayActivity
+    //    else ->
+    //      - get isSubjectiveTestUploaded from DB
+    //      - if(isTest) ->
+    //            - navigate to AnswerUploadActivity
+    //      - else ->
+    //            - get summaryData from DB
+    //            - get AnswerQuestion
+    //            - if(correction needs) ->
+    //                - if internet access - RESTFUL API
+    //                - if not - navigate to SubjectiveAnswerViewActivity
+    //            - else -> RESTFUL API
+    // else -> navigate to CourseStructureTabMobileActivity
 
-    // emitter(state.updateChapters(chapters: []));
-    // oneTimeBloc.add(ChaptersOneTimeDialogEvent(true));
-    oneTimeBloc.add(ChaptersOneTimeSnackBarEvent(message: "$data"));
+    // Here we don't need to check 'isTest' like in Android, we just separate Test and Course with different Screen
+
+    final session = SessionManager.instance;
+    final sharedPref = AppSharedPref.instance;
+
+    String assessment = data.isAssessment??'';
+    bool isAssessment = assessment.equalsIgnoreCase("1") || assessment.equalsIgnoreCase("True");
+    bool isObjective = data.testCategoryName.toString().equalsIgnoreCase("Objective");
+
+    if(isAssessment){
+      if(isObjective){
+        // change ProductContentDetailModel to WelcomeTestModel
+        // navigate to TestWelcomeScreen
+        WelcomeTestModel model = WelcomeTestModel.wrap(data: data,color: state.color);
+        oneTimeBloc.add(ChaptersOneTimePassWelcomeEvent(model: model));
+        oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+            route: Routes.testWelcomeScreen, arguments: null));
+
+      }else {
+        // get isSubjectiveTestUploaded from DB
+        // navigate to AnswerUploadActivity
+      }
+    }else{
+      // save moduleCode to pref
+      // navigate to CourseStructureTabActivity
+    }
+
+
+
+    // sharedPref.testType = SwitchTest.NORMAL.getString;
+    //
+    //
+    // if (data.isAssessment?.isNotEmpty ?? false) {
+    //   if ((data.isAssessment.toString().equalsIgnoreCase("1") ||
+    //       data.isAssessment.toString().equalsIgnoreCase("True"))) {
+    //     if (data.testCategoryName.toString().equalsIgnoreCase("Objective")) {
+    //       // goToTestWelcomeScreen(model, isTest);
+    //
+    //     } else {
+    //       bool isSubjectiveTestUploaded =
+    //           await bloc.isSubjectiveTestUploaded(model.testCode) ?? false;
+    //
+    //       if (isSubjectiveTestUploaded) {
+    //         if (!isTest) {
+    //           SubjectiveTestSummaryModel? summeryData =
+    //           await bloc.getSubjectiveAnswerSummeryVo(model.testCode);
+    //           summeryData
+    //               ?.setProductContentName(model.productContentDisplayName);
+    //           List<SubjectiveAnswerSheetModel>? subAnswer =
+    //           await bloc.getSubjectiveAnswersheetList(
+    //               model.testCode ?? '', model.contentTypeCode ?? '');
+    //
+    //           bool isCorrectionDataAvailable = false;
+    //           if (subAnswer != null) {
+    //             for (var subjective in subAnswer) {
+    //               if (subjective.correctionDetails?.isNotEmpty ?? false) {
+    //                 isCorrectionDataAvailable = true;
+    //                 break;
+    //               }
+    //             }
+    //           }
+    //
+    //           if (isCorrectionDataAvailable) {
+    //             final connectivityResult =
+    //             await (Connectivity().checkConnectivity());
+    //             if (connectivityResult != ConnectivityResult.none) {
+    //               bloc
+    //                   .getCorrectedAnswerDetails(testSummary: summeryData)
+    //                   .then((value) {
+    //                 if (value == true) {
+    //                   goToSubjectAnswerView(summeryData);
+    //                 } else {
+    //                   AppMessage.errorMessage(
+    //                       "Paper correction data not available.");
+    //                 }
+    //               });
+    //             } else {
+    //               goToSubjectAnswerView(summeryData);
+    //             }
+    //           } else {
+    //             bloc
+    //                 .getCorrectedAnswerDetails(testSummary: summeryData)
+    //                 .then((value) {
+    //               if (value == true) {
+    //                 goToSubjectAnswerView(summeryData);
+    //               } else {
+    //                 AppMessage.errorMessage(
+    //                     "Paper correction data not available.");
+    //               }
+    //             });
+    //           }
+    //         } else {
+    //           goToAnswerUploadScreen(model);
+    //         }
+    //       } else {
+    //         goToAnswerUploadScreen(model);
+    //       }
+    //     }
+    //   } else {
+    //     // AV Lecture
+    //     goToVideoScreen();
+    //   }
+    // } else {}
   }
+
+
+  // goToTestWelcomeScreen(ProductContentDetailModel model, bool isTest) {
+  //   Navigator.pushNamed(context, Routes.testWelcomeScreen, arguments: {
+  //     "noOfQuestion": model.dimension2Value,
+  //     "testCategory": model.testCategoryName,
+  //     "chapterCode": model.chapterCode,
+  //     "testDisplayName": model.productContentDisplayName,
+  //     "contentTypeCode": model.contentTypeCode,
+  //     "testCode": model.contentTypeCode,
+  //     "productContentCode": model.productContentCode,
+  //     "duration": int.parse(model.dimension3Value ?? "0"),
+  //     "isTest": isTest,
+  //     "testTypeCode": model.contentTypeCode,
+  //     "solutionStatus": model.solutionStatus,
+  //     "isquestionChanged": model.isQuestionUpdated
+  //   });
+  // }
+  //
+  // gotToTestDisplayScreen(
+  //     ProductContentDetailModel model, TestModel test, bool isTest) {
+  //   AppLogger.log("gotToTestDisplayScreen");
+  // }
+  //
+  // goToSubjectAnswerView(SubjectiveTestSummaryModel? summeryData) {
+  //   AppLogger.log("goToSubjectAnswerView");
+  // }
+  //
+  // goToAnswerUploadScreen(ProductContentDetailModel model) {
+  //   AppLogger.log("goToAnswerUploadScreen");
+  // }
+  //
+  // goToVideoScreen() {
+  //   AppLogger.log("goToVideoScreen");
+  // }
+
+
+
+
+
+
+
+
+
 
   Future<void> _onClickFab({required ChaptersOneTimeBloc oneTimeBloc}) async {
     // In Android,

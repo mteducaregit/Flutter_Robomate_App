@@ -1,26 +1,28 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/klt/answer/bloc/answer_upload_bloc.dart';
+import 'package:robomate/klt/answer/model/answer_upload_model.dart';
 import 'package:robomate/klt/chapters/bloc/chapters_test_bloc.dart';
 import 'package:robomate/klt/chapters/widgets/chapters_empty.dart';
 import 'package:robomate/klt/chapters/widgets/chapters_has_data.dart';
 import 'package:robomate/klt/welcome/bloc/welcome_bloc.dart';
-import 'package:robomate/klt/welcome/model/welcome_test.dart';
+import 'package:robomate/klt/welcome/model/welcome_model.dart';
 
 import '../../models/product_content_details_model.dart';
 import 'event/chapters_one_time_bloc.dart';
 
-class KChaptersListScreen extends StatefulWidget {
-  const KChaptersListScreen({super.key});
+class KTChaptersListScreen extends StatefulWidget {
+  const KTChaptersListScreen({super.key});
 
   @override
   State<StatefulWidget> createState() => KChapterListScreenState();
 }
 
-class KChapterListScreenState extends State<KChaptersListScreen> {
+class KChapterListScreenState extends State<KTChaptersListScreen> {
   @override
   void initState() {
-    BlocProvider.of<ChaptersTestBloc>(context).add(
-      ChaptersTestInitEvent(),
+    BlocProvider.of<KTChaptersBloc>(context).add(
+      KTChaptersInitEvent(),
     );
 
     super.initState();
@@ -41,9 +43,15 @@ class KChapterListScreenState extends State<KChaptersListScreen> {
     Navigator.of(context).pushNamed(route, arguments: arguments);
   }
 
-  void _passWelcome({required WelcomeTestModel data}) {
-    BlocProvider.of<KWelcomeBloc>(context).add(
-      KWelcomePassDataEvent(data: data),
+  void _passWelcome({required KTWelcomeModel data}) {
+    BlocProvider.of<KTWelcomeBloc>(context).add(
+      KTWelcomePassDataEvent(data: data),
+    );
+  }
+
+  void _passAnswer({required KTAnswerUploadModel data}) {
+    BlocProvider.of<KTAnswerUploadBloc>(context).add(
+      KTAnswerUploadPassDataEvent(data: data),
     );
   }
 
@@ -66,43 +74,47 @@ class KChapterListScreenState extends State<KChaptersListScreen> {
           case ChapterOneTimePassWelcome():
             _passWelcome(data: state.model);
             break;
+          case ChapterOneTimePassAnswer():
+            _passAnswer(data: state.model);
+            break;
         }
       },
-      child: BlocBuilder<ChaptersTestBloc, ChaptersTestState>(
-          builder: (BuildContext context, ChaptersTestState state) {
-        return state.tabs.isNotEmpty
-            ? KChaptersHasData(
-                tabs: state.tabs,
-                title: state.title,
-                subTitle: state.subTitle,
-                color: state.color,
-                modules: state.modules ?? [],
-                lectures: state.lectures ?? [],
-                chapters: state.chapters ?? [],
-                hasUnlocked: state.hasEnabled,
-                isValidCourse: state.isValidCourse,
-                limit: state.limit,
-                isSubjectivePaperUploadEnabled:
-                    state.isSubjectivePaperUploadEnabled,
-                onClickFab: () {
-                  BlocProvider.of<ChaptersTestBloc>(context).add(
-                    ChaptersClickFabEvent(
-                        BlocProvider.of<ChaptersOneTimeBloc>(context)),
-                  );
-                },
-                onClickAttempt: (ProductContentDetailModel data) {
-                  BlocProvider.of<ChaptersTestBloc>(context).add(
-                    ChaptersClickAttemptEvent(
-                        oneTimeBloc:
-                            BlocProvider.of<ChaptersOneTimeBloc>(context),
-                        data: data),
-                  );
-                },
-              )
-            : KChaptersEmptyScreen(
-                title: state.title,
-                subTitle: state.subTitle,
-                color: state.color);
+      child: BlocBuilder<KTChaptersBloc, KTChaptersState>(
+          builder: (BuildContext context, KTChaptersState state) {
+        return switch (state.uiState) {
+          ChaptersUiLoading() =>
+            const Center(child: CircularProgressIndicator()),
+          ChaptersUiEmpty() => KChaptersEmptyScreen(
+              title: state.title, subTitle: state.subTitle, color: state.color),
+          ChaptersUiHasData() => KChaptersHasData(
+              tabs: state.tabs,
+              title: state.title,
+              subTitle: state.subTitle,
+              color: state.color,
+              modules: state.modules ?? [],
+              lectures: state.lectures ?? [],
+              chapters: state.chapters ?? [],
+              hasUnlocked: state.hasEnabled,
+              isValidCourse: state.isValidCourse,
+              limit: state.limit,
+              isSubjectivePaperUploadEnabled:
+                  state.isSubjectivePaperUploadEnabled,
+              onClickFab: () {
+                BlocProvider.of<KTChaptersBloc>(context).add(
+                  KTChaptersClickFabEvent(
+                      BlocProvider.of<ChaptersOneTimeBloc>(context)),
+                );
+              },
+              onClickAttempt: (ProductContentDetailModel data) {
+                BlocProvider.of<KTChaptersBloc>(context).add(
+                  KTChaptersClickAttemptEvent(
+                      oneTimeBloc:
+                          BlocProvider.of<ChaptersOneTimeBloc>(context),
+                      data: data),
+                );
+              },
+            ),
+        };
       }),
     );
   }

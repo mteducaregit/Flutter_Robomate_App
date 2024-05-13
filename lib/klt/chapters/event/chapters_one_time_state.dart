@@ -24,7 +24,13 @@ final class ChapterOneTimeSnackBar extends ChaptersOneTimeState {
 }
 
 final class ChapterOneTimePassWelcome extends ChaptersOneTimeState {
-  final WelcomeTestModel model;
+  final KTWelcomeModel model;
 
   ChapterOneTimePassWelcome({required this.model});
+}
+
+final class ChapterOneTimePassAnswer extends ChaptersOneTimeState {
+  final KTAnswerUploadModel model;
+
+  ChapterOneTimePassAnswer({required this.model});
 }

@@ -1,6 +1,7 @@
 part of 'chapters_test_bloc.dart';
 
-class ChaptersTestState {
+class KTChaptersState {
+  final ChaptersUiState uiState;
   final String title;
   final String subTitle;
   final String color;
@@ -13,8 +14,8 @@ class ChaptersTestState {
   final bool isValidCourse;
   final String limit;
 
-
-  const ChaptersTestState({
+  const KTChaptersState({
+    required this.uiState,
     required this.title,
     required this.subTitle,
     required this.color,
@@ -28,21 +29,23 @@ class ChaptersTestState {
     required this.limit,
   });
 
-  factory ChaptersTestState.initial() => const ChaptersTestState(
-      title: "",
-      subTitle: '',
-      color: '',
-      tabs: [],
-      modules: null,
-      lectures: null,
-      chapters: null,
-      hasEnabled: false,
-      isSubjectivePaperUploadEnabled: true,
-      isValidCourse: false,
-      limit: '',
-  );
+  factory KTChaptersState.initial() =>  KTChaptersState(
+    uiState: ChaptersUiLoading(),
+        title: "",
+        subTitle: '',
+        color: '',
+        tabs: [],
+        modules: null,
+        lectures: null,
+        chapters: null,
+        hasEnabled: false,
+        isSubjectivePaperUploadEnabled: true,
+        isValidCourse: false,
+        limit: '',
+      );
 
-  ChaptersTestState copyWith({
+  KTChaptersState copyWith({
+    ChaptersUiState? uiState,
     String? title,
     String? subTitle,
     String? color,
@@ -55,22 +58,24 @@ class ChaptersTestState {
     bool? isValidCourse,
     String? limit,
   }) =>
-      ChaptersTestState(
-          title: title ?? this.title,
-          subTitle: subTitle ?? this.subTitle,
-          color: color ?? this.color,
-          tabs: tabs ?? this.tabs,
-          modules: modules ?? this.modules,
-          lectures: lectures ?? this.lectures,
-          chapters: chapters ?? this.chapters,
-          hasEnabled: hasEnabled ?? this.hasEnabled,
-        isSubjectivePaperUploadEnabled: isSubjectivePaperUploadEnabled ?? this.isSubjectivePaperUploadEnabled,
-          isValidCourse: isValidCourse ?? this.isValidCourse,
-          limit: limit ?? '',
-
+      KTChaptersState(
+        uiState: uiState ?? this.uiState,
+        title: title ?? this.title,
+        subTitle: subTitle ?? this.subTitle,
+        color: color ?? this.color,
+        tabs: tabs ?? this.tabs,
+        modules: modules ?? this.modules,
+        lectures: lectures ?? this.lectures,
+        chapters: chapters ?? this.chapters,
+        hasEnabled: hasEnabled ?? this.hasEnabled,
+        isSubjectivePaperUploadEnabled: isSubjectivePaperUploadEnabled ??
+            this.isSubjectivePaperUploadEnabled,
+        isValidCourse: isValidCourse ?? this.isValidCourse,
+        limit: limit ?? '',
       );
 
-  ChaptersTestState updateInitialLoadedData({
+  KTChaptersState updateInitialLoadedData({
+    required ChaptersUiState uiState,
     required String title,
     required String subTitle,
     required String color,
@@ -81,6 +86,7 @@ class ChaptersTestState {
     required String limit,
   }) =>
       copyWith(
+        uiState: uiState,
         title: title,
         subTitle: subTitle,
         color: color,
@@ -91,15 +97,23 @@ class ChaptersTestState {
         limit: limit,
       );
 
-  ChaptersTestState updateModules(
+  KTChaptersState updateModules(
           {required List<ProductContentDetailModel> modules}) =>
       copyWith(modules: modules);
 
-  ChaptersTestState updateLectures(
+  KTChaptersState updateLectures(
           {required List<ProductContentDetailModel> lectures}) =>
       copyWith(lectures: lectures);
 
-  ChaptersTestState updateChapters(
+  KTChaptersState updateChapters(
           {required List<ProductContentDetailModel> chapters}) =>
       copyWith(chapters: chapters);
 }
+
+sealed class ChaptersUiState {}
+
+ class ChaptersUiLoading extends ChaptersUiState {}
+
+ class ChaptersUiEmpty extends ChaptersUiState {}
+
+ class ChaptersUiHasData extends ChaptersUiState {}

@@ -4,8 +4,9 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/klt/answer/model/answer_upload_model.dart';
 import 'package:robomate/klt/chapters/model/test_type.dart';
-import 'package:robomate/klt/welcome/model/welcome_test.dart';
+import 'package:robomate/klt/welcome/model/welcome_model.dart';
 import 'package:robomate/models/app_config_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:sprintf/sprintf.dart';
@@ -14,272 +15,52 @@ import 'package:sqflite/sqflite.dart';
 import '../../../helpers/db_helper/course_db_helper.dart';
 import '../../../models/product_content_details_model.dart';
 import '../../../models/product_model.dart';
-import '../../../models/subject_test_summary_model.dart';
 import '../../../models/subjective_answer_sheet_model.dart';
-import '../../../models/test_model.dart';
 import '../../../routes/routes.dart';
 import '../../../utils/enums/sub_scription_type.dart';
-import '../../../utils/enums/switch_test.dart';
 import '../../../utils/session_manager.dart';
 import '../event/chapters_one_time_bloc.dart';
 
 part 'chapters_test_event.dart';
 part 'chapters_test_state.dart';
 
-class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
-  ChaptersTestBloc() : super(ChaptersTestState.initial()) {
-    on<ChaptersTestEvent>((event, emit) async {
+class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
+  KTChaptersBloc() : super(KTChaptersState.initial()) {
+    on<KTChaptersEvent>((event, emit) async {
       switch (event) {
-        case ChaptersTestInitEvent():
+        case KTChaptersInitEvent():
           await _initData(emitter: emit);
           break;
-        case ChaptersTestDataEvent():
+        case KTChaptersDataEvent():
           await _loadData(
               availableTests: event.availableTest,
               chapterCode: event.chapterCode,
               emitter: emit);
           break;
-        case ChaptersClickFabEvent():
+        case KTChaptersClickFabEvent():
           await _onClickFab(oneTimeBloc: event.oneTimeBloc);
           break;
-        case ChaptersClickAttemptEvent():
-          await _onClickAttempt(
-              emitter: emit, oneTimeBloc: event.oneTimeBloc, data: event.data);
+        case KTChaptersClickAttemptEvent():
+          await _test(oneTimeBloc: event.oneTimeBloc, data: event.data);
+          // await _onClickAttempt(emitter: emit, oneTimeBloc: event.oneTimeBloc, data: event.data);
           break;
       }
     });
   }
 
-  Future<void> _onClickAttempt({
-    required Emitter<ChaptersTestState> emitter,
+  // todo : debug : delete later.
+  Future<void> _test({
     required ChaptersOneTimeBloc oneTimeBloc,
     required ProductContentDetailModel data,
   }) async {
-    // In Android,
-    // if(isAssessment) ->
-    //    if(testCategoryName = Objective)
-    //        if(isTest) ->
-    //            - navigate to TestWelcomeScreen
-    //        else ->
-    //            - get TestVo from DB
-    //            - navigate to TestDisplayActivity
-    //    else ->
-    //      - get isSubjectiveTestUploaded from DB
-    //      - if(isTest) ->
-    //            - navigate to AnswerUploadActivity
-    //      - else ->
-    //            - get summaryData from DB
-    //            - get AnswerQuestion
-    //            - if(correction needs) ->
-    //                - if internet access - RESTFUL API
-    //                - if not - navigate to SubjectiveAnswerViewActivity
-    //            - else -> RESTFUL API
-    // else -> navigate to CourseStructureTabMobileActivity
-
-    // Here we don't need to check 'isTest' like in Android, we just separate Test and Course with different Screen
-
-    final session = SessionManager.instance;
-    final sharedPref = AppSharedPref.instance;
-
-    String assessment = data.isAssessment??'';
-    bool isAssessment = assessment.equalsIgnoreCase("1") || assessment.equalsIgnoreCase("True");
-    bool isObjective = data.testCategoryName.toString().equalsIgnoreCase("Objective");
-
-    if(isAssessment){
-      if(isObjective){
-        // change ProductContentDetailModel to WelcomeTestModel
-        // navigate to TestWelcomeScreen
-        WelcomeTestModel model = WelcomeTestModel.wrap(data: data,color: state.color);
-        oneTimeBloc.add(ChaptersOneTimePassWelcomeEvent(model: model));
-        oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
-            route: Routes.testWelcomeScreen, arguments: null));
-
-      }else {
-        // get isSubjectiveTestUploaded from DB
-        // navigate to AnswerUploadActivity
-      }
-    }else{
-      // save moduleCode to pref
-      // navigate to CourseStructureTabActivity
-    }
-
-
-
-    // sharedPref.testType = SwitchTest.NORMAL.getString;
-    //
-    //
-    // if (data.isAssessment?.isNotEmpty ?? false) {
-    //   if ((data.isAssessment.toString().equalsIgnoreCase("1") ||
-    //       data.isAssessment.toString().equalsIgnoreCase("True"))) {
-    //     if (data.testCategoryName.toString().equalsIgnoreCase("Objective")) {
-    //       // goToTestWelcomeScreen(model, isTest);
-    //
-    //     } else {
-    //       bool isSubjectiveTestUploaded =
-    //           await bloc.isSubjectiveTestUploaded(model.testCode) ?? false;
-    //
-    //       if (isSubjectiveTestUploaded) {
-    //         if (!isTest) {
-    //           SubjectiveTestSummaryModel? summeryData =
-    //           await bloc.getSubjectiveAnswerSummeryVo(model.testCode);
-    //           summeryData
-    //               ?.setProductContentName(model.productContentDisplayName);
-    //           List<SubjectiveAnswerSheetModel>? subAnswer =
-    //           await bloc.getSubjectiveAnswersheetList(
-    //               model.testCode ?? '', model.contentTypeCode ?? '');
-    //
-    //           bool isCorrectionDataAvailable = false;
-    //           if (subAnswer != null) {
-    //             for (var subjective in subAnswer) {
-    //               if (subjective.correctionDetails?.isNotEmpty ?? false) {
-    //                 isCorrectionDataAvailable = true;
-    //                 break;
-    //               }
-    //             }
-    //           }
-    //
-    //           if (isCorrectionDataAvailable) {
-    //             final connectivityResult =
-    //             await (Connectivity().checkConnectivity());
-    //             if (connectivityResult != ConnectivityResult.none) {
-    //               bloc
-    //                   .getCorrectedAnswerDetails(testSummary: summeryData)
-    //                   .then((value) {
-    //                 if (value == true) {
-    //                   goToSubjectAnswerView(summeryData);
-    //                 } else {
-    //                   AppMessage.errorMessage(
-    //                       "Paper correction data not available.");
-    //                 }
-    //               });
-    //             } else {
-    //               goToSubjectAnswerView(summeryData);
-    //             }
-    //           } else {
-    //             bloc
-    //                 .getCorrectedAnswerDetails(testSummary: summeryData)
-    //                 .then((value) {
-    //               if (value == true) {
-    //                 goToSubjectAnswerView(summeryData);
-    //               } else {
-    //                 AppMessage.errorMessage(
-    //                     "Paper correction data not available.");
-    //               }
-    //             });
-    //           }
-    //         } else {
-    //           goToAnswerUploadScreen(model);
-    //         }
-    //       } else {
-    //         goToAnswerUploadScreen(model);
-    //       }
-    //     }
-    //   } else {
-    //     // AV Lecture
-    //     goToVideoScreen();
-    //   }
-    // } else {}
+    KTAnswerUploadModel model =
+        KTAnswerUploadModel.wrap(data: data, color: state.color);
+    oneTimeBloc.add(ChaptersOneTimePassAnswerUploadEvent(model: model));
+    oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+        route: Routes.testAnswerUploadScreen, arguments: null));
   }
 
-
-  // goToTestWelcomeScreen(ProductContentDetailModel model, bool isTest) {
-  //   Navigator.pushNamed(context, Routes.testWelcomeScreen, arguments: {
-  //     "noOfQuestion": model.dimension2Value,
-  //     "testCategory": model.testCategoryName,
-  //     "chapterCode": model.chapterCode,
-  //     "testDisplayName": model.productContentDisplayName,
-  //     "contentTypeCode": model.contentTypeCode,
-  //     "testCode": model.contentTypeCode,
-  //     "productContentCode": model.productContentCode,
-  //     "duration": int.parse(model.dimension3Value ?? "0"),
-  //     "isTest": isTest,
-  //     "testTypeCode": model.contentTypeCode,
-  //     "solutionStatus": model.solutionStatus,
-  //     "isquestionChanged": model.isQuestionUpdated
-  //   });
-  // }
-  //
-  // gotToTestDisplayScreen(
-  //     ProductContentDetailModel model, TestModel test, bool isTest) {
-  //   AppLogger.log("gotToTestDisplayScreen");
-  // }
-  //
-  // goToSubjectAnswerView(SubjectiveTestSummaryModel? summeryData) {
-  //   AppLogger.log("goToSubjectAnswerView");
-  // }
-  //
-  // goToAnswerUploadScreen(ProductContentDetailModel model) {
-  //   AppLogger.log("goToAnswerUploadScreen");
-  // }
-  //
-  // goToVideoScreen() {
-  //   AppLogger.log("goToVideoScreen");
-  // }
-
-
-
-
-
-
-
-
-
-
-  Future<void> _onClickFab({required ChaptersOneTimeBloc oneTimeBloc}) async {
-    // In Android,
-    // 1. check internet, if no internet -> prompt 'No Internet Access' snack bar.
-    // 2. deserialize JSON like { courses : [] }
-    // get 'courseCode' and save to pref with this key 'KEY_IS_QR_SCANNER_SHOW'
-
-    final connection = await (Connectivity().checkConnectivity());
-    if (connection == ConnectivityResult.none) {
-      oneTimeBloc.add(ChaptersOneTimeSnackBarEvent(
-          message: "Internet Connection Unavailable!"));
-      return;
-    }
-
-    final session = SessionManager.instance;
-    final sharedPref = AppSharedPref.instance;
-
-    bool subscribe =
-        sharedPref.subscribeButtonText?.trim().equalsIgnoreCase("BUY") ?? true;
-    ProductModel productModel = session.selectedProduct;
-    AppConfigurationModel? appConfig = sharedPref.appConfiguration?.config;
-    String token = sharedPref.token ?? '';
-
-    String url = "";
-
-    if (subscribe) {
-      // check and open store page
-      if (appConfig?.storeUrl?.isNotEmpty == true) {
-        url = sprintf(
-            appConfig!.storeUrl.toString(), [token, productModel.courseCode]);
-      } else {
-        url = sprintf(
-            "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
-            [token, productModel.courseCode]);
-      }
-      AppLogger.d(tag: "Fab click in chapters: empty storeUrl", data: url);
-      oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
-          route: Routes.appStoreScreen, arguments: {'url': url}));
-    } else {
-      // renew
-      if (appConfig?.storeUrlRenew?.isNotEmpty == true) {
-        url = sprintf(appConfig!.storeUrlRenew.toString(),
-            [token, productModel.courseCode, productModel.productCode]);
-      } else {
-        url = sprintf(
-            "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$sPC=%3\$s",
-            [token, productModel.courseCode, productModel.productCode]);
-      }
-      AppLogger.d(tag: "Fab click in chapters: not empty storeUrl", data: url);
-      // navigate to store page
-      oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
-          route: Routes.appStoreScreen, arguments: {'url': url}));
-    }
-  }
-
-  Future<void> _initData({required Emitter<ChaptersTestState> emitter}) async {
+  Future<void> _initData({required Emitter<KTChaptersState> emitter}) async {
     final session = SessionManager.instance;
     final sharedPref = AppSharedPref.instance;
     // title, subTitle, color
@@ -315,6 +96,11 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
         tabTitles.add(TestType.chapter);
       }
     }
+
+    // ui state
+    ChaptersUiState uiState =
+        tabTitles.isNotEmpty ? ChaptersUiHasData() : ChaptersUiEmpty();
+
     // unlock
     bool unlocked = sharedPref.keyUnlockContentUserProduct ?? false;
     final productSubscriptionType = sharedPref.productSubscriptionType;
@@ -349,17 +135,18 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
       isValidCourse: isValidCourse,
       limit: limit,
       isSubjectivePaperUploadEnabled: isSubjectivePaperUploadEnabled,
+      uiState: uiState,
     ));
 
     if (tabs.isNotEmpty) {
-      add(ChaptersTestDataEvent(chapterCode: code, availableTest: tabs));
+      add(KTChaptersDataEvent(chapterCode: code, availableTest: tabs));
     }
   }
 
   Future<void> _loadData(
       {required List<bool> availableTests,
       required String chapterCode,
-      required Emitter<ChaptersTestState> emitter}) async {
+      required Emitter<KTChaptersState> emitter}) async {
     String? batchCode = '0';
     String? centerCode = '0';
 
@@ -470,6 +257,121 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
     }
   }
 
+  Future<void> _onClickFab({required ChaptersOneTimeBloc oneTimeBloc}) async {
+    // In Android,
+    // 1. check internet, if no internet -> prompt 'No Internet Access' snack bar.
+    // 2. deserialize JSON like { courses : [] }
+    // get 'courseCode' and save to pref with this key 'KEY_IS_QR_SCANNER_SHOW'
+
+    final connection = await (Connectivity().checkConnectivity());
+    if (connection == ConnectivityResult.none) {
+      oneTimeBloc.add(ChaptersOneTimeSnackBarEvent(
+          message: "Internet Connection Unavailable!"));
+      return;
+    }
+
+    final session = SessionManager.instance;
+    final sharedPref = AppSharedPref.instance;
+
+    bool subscribe =
+        sharedPref.subscribeButtonText?.trim().equalsIgnoreCase("BUY") ?? true;
+    ProductModel productModel = session.selectedProduct;
+    AppConfigurationModel? appConfig = sharedPref.appConfiguration?.config;
+    String token = sharedPref.token ?? '';
+
+    String url = "";
+
+    if (subscribe) {
+      // check and open store page
+      if (appConfig?.storeUrl?.isNotEmpty == true) {
+        url = sprintf(
+            appConfig!.storeUrl.toString(), [token, productModel.courseCode]);
+      } else {
+        url = sprintf(
+            "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
+            [token, productModel.courseCode]);
+      }
+      oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+          route: Routes.appStoreScreen, arguments: {'url': url}));
+    } else {
+      // renew
+      if (appConfig?.storeUrlRenew?.isNotEmpty == true) {
+        url = sprintf(appConfig!.storeUrlRenew.toString(),
+            [token, productModel.courseCode, productModel.productCode]);
+      } else {
+        url = sprintf(
+            "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$sPC=%3\$s",
+            [token, productModel.courseCode, productModel.productCode]);
+      }
+      // navigate to store page
+      oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+          route: Routes.appStoreScreen, arguments: {'url': url}));
+    }
+  }
+
+  /*
+  In Android,
+  if(isAssessment) ->
+     if(testCategoryName = Objective)
+         if(isTest) ->
+             - navigate to TestWelcomeScreen
+         else ->
+             - get TestVo from DB
+             - navigate to TestDisplayActivity
+     else ->
+       - get isSubjectiveTestUploaded from DB
+       - if(isTest) ->
+             - navigate to AnswerUploadActivity
+       - else ->
+             - get summaryData from DB
+             - get AnswerQuestion
+             - if(correction needs) ->
+                 - if internet access - RESTFUL API
+                 - if not - navigate to SubjectiveAnswerViewActivity
+             - else -> RESTFUL API
+  else -> navigate to CourseStructureTabMobileActivity
+  */
+  Future<void> _onClickAttempt({
+    required Emitter<KTChaptersState> emitter,
+    required ChaptersOneTimeBloc oneTimeBloc,
+    required ProductContentDetailModel data,
+  }) async {
+    // Here we don't need to check 'isTest' like in Android, we just separate Test and Course with different Screen
+    String assessment = data.isAssessment ?? '';
+    bool isAssessment =
+        assessment.equalsIgnoreCase("1") || assessment.equalsIgnoreCase("True");
+    bool isObjective =
+        data.testCategoryName.toString().equalsIgnoreCase("Objective");
+
+    // FOR THIS FLUTTER PROJECT, TEST SCREEN IN VIEW PAGER IS SEPARATED. SO THIS IS THE LOGIC
+    // if (isAssessment)
+    //      - if ( Objective ) -> navigate to WelcomeScreen
+    //      - else -> navigate to AnswerUploadScreen
+    // else -> navigate to StructureScreen
+
+    if (isAssessment) {
+      if (isObjective) {
+        // navigate to WelcomeScreen
+        KTWelcomeModel model =
+            KTWelcomeModel.wrap(data: data, color: state.color);
+        oneTimeBloc.add(ChaptersOneTimePassWelcomeEvent(model: model));
+        oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+            route: Routes.testWelcomeScreen, arguments: null));
+      } else {
+        // navigate to AnswerUploadScreen
+        KTAnswerUploadModel model =
+            KTAnswerUploadModel.wrap(data: data, color: state.color);
+        oneTimeBloc.add(ChaptersOneTimePassAnswerUploadEvent(model: model));
+        oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+            route: Routes.testAnswerUploadScreen, arguments: null));
+      }
+    } else {
+      // navigate to StructureScreen
+      String moduleCode = data.moduleCode ?? "";
+    }
+  }
+
+  // required functions
   Future<List<bool>> _getTabs({required String chapterCode}) async {
     try {
       final path = await _getProductDbPath() ?? '';
@@ -486,6 +388,8 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
       return [];
     }
   }
+
+  // database queries
 
   Future<String?> _getProductDbPath() async {
     try {
@@ -519,3 +423,25 @@ class ChaptersTestBloc extends Bloc<ChaptersTestEvent, ChaptersTestState> {
         batchCode: batchCode);
   }
 }
+
+// todo : this is for CourseScreen
+/*bool isSubjectiveTestUploaded =
+    await _getIsSubjectiveTestUploaded(testCode: data.testCode ?? '');
+if (isSubjectiveTestUploaded) {
+
+}
+
+Future<bool> _getIsSubjectiveTestUploaded({required String testCode}) async {
+try {
+CourseDBHelper.dbPath = await _getProductDbPath() ?? '';
+CourseDBHelper.dbName =
+'${SessionManager.instance.selectedProduct.productCode}.db';
+var userCode = SessionManager.instance.userModel.userCode;
+
+return await CourseDBHelper.isSubjectiveTestUploaded(
+testCode: testCode, userCode: userCode) ??
+false;
+} catch (e) {
+return false;
+}
+}*/

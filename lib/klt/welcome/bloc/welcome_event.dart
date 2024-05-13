@@ -1,9 +1,9 @@
 part of 'welcome_bloc.dart';
 
-sealed class KWelcomeEvent {}
+sealed class KTWelcomeEvent {}
 
-final class KWelcomePassDataEvent extends KWelcomeEvent {
-  WelcomeTestModel data;
+final class KTWelcomePassDataEvent extends KTWelcomeEvent {
+  KTWelcomeModel data;
 
-  KWelcomePassDataEvent({required this.data});
+  KTWelcomePassDataEvent({required this.data});
 }

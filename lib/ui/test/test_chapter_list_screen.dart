@@ -276,6 +276,7 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
     }
   }
 
+  // FAB
   checkAndOpenStorePage(BuildContext context, ProductModel? selectedProduct) {
     final appConfi = pref.appConfiguration;
     String? token = pref.token;
@@ -314,6 +315,8 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
 
   void handleTabSelection() {}
 
+
+  // TEST ITEM CLICK
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) async {
     AppLogger.log("onClick    testChapterListScreen");
@@ -322,23 +325,33 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
 
     var userCode = SessionManager.instance.userModel.userCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
+
     if (model?.isAssessment?.isNotEmpty ?? false) {
       if ((model!.isAssessment.toString().equalsIgnoreCase("1") ||
           model.isAssessment.toString().equalsIgnoreCase("True"))) {
+
         if (model.testCategoryName.toString().equalsIgnoreCase("Objective")) {
+
           if (isTest) {
             goToTestWelcomeScreen(model, isTest);
-          } else {
+          }
+          // todo : Test is always true for this screen
+          else {
             TestModel? test = await bloc.getTestCodeWiseTestList(model, isTest);
             if (test != null) {
               gotToTestDisplayScreen(model, test, isTest);
             }
           }
-        } else {
+        }
+        // if not Objective
+
+        else {
+          // get isSubjectiveTestUploaded from DB
           bool isSubjectiveTestUploaded =
               await bloc.isSubjectiveTestUploaded(model.testCode) ?? false;
 
           if (isSubjectiveTestUploaded) {
+            // todo : We don't need to check !isTest, this is for separate screen
             if (!isTest) {
               SubjectiveTestSummaryModel? summeryData =
                   await bloc.getSubjectiveAnswerSummeryVo(model.testCode);
@@ -387,7 +400,9 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
                   }
                 });
               }
-            } else {
+            }
+            // do this
+            else {
               goToAnswerUploadScreen(model);
             }
           } else {

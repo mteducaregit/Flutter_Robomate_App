@@ -10,7 +10,7 @@ final class ChaptersOneTimeDialogEvent extends ChaptersOneTimeEvent {
 
 final class ChaptersOneTimeNavigateEvent extends ChaptersOneTimeEvent {
   final String route;
-  Map<String,String>? arguments;
+  Map<String, String>? arguments;
 
   ChaptersOneTimeNavigateEvent({required this.route, required this.arguments});
 }
@@ -20,8 +20,15 @@ final class ChaptersOneTimeSnackBarEvent extends ChaptersOneTimeEvent {
 
   ChaptersOneTimeSnackBarEvent({required this.message});
 }
+
 final class ChaptersOneTimePassWelcomeEvent extends ChaptersOneTimeEvent {
-  final WelcomeTestModel model;
+  final KTWelcomeModel model;
 
   ChaptersOneTimePassWelcomeEvent({required this.model});
+}
+
+final class ChaptersOneTimePassAnswerUploadEvent extends ChaptersOneTimeEvent {
+  final KTAnswerUploadModel model;
+
+  ChaptersOneTimePassAnswerUploadEvent({required this.model});
 }

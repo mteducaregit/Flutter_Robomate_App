@@ -1,6 +1,6 @@
 import '../../../models/product_content_details_model.dart';
 
-class WelcomeTestModel {
+class KTWelcomeModel {
   final String noOfQuestion;
   final String testCategory;
   final String chapterCode;
@@ -14,7 +14,7 @@ class WelcomeTestModel {
   final bool isQuestionChanged;
   final String color;
 
-  WelcomeTestModel(
+  KTWelcomeModel(
       {required this.noOfQuestion,
       required this.testCategory,
       required this.chapterCode,
@@ -28,7 +28,7 @@ class WelcomeTestModel {
       required this.isQuestionChanged,
       required this.color});
 
-  factory WelcomeTestModel.initial() => WelcomeTestModel(
+  factory KTWelcomeModel.initial() => KTWelcomeModel(
       noOfQuestion: '',
       testCategory: '',
       chapterCode: '',
@@ -42,9 +42,9 @@ class WelcomeTestModel {
       isQuestionChanged: false,
       color: '');
 
-  factory WelcomeTestModel.wrap(
+  factory KTWelcomeModel.wrap(
           {required ProductContentDetailModel data, required String color}) =>
-      WelcomeTestModel(
+      KTWelcomeModel(
           noOfQuestion: data.dimension2Value ?? '',
           testCategory: data.testCategoryName ?? '',
           chapterCode: data.chapterCode ?? '',

@@ -1,16 +1,16 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:robomate/klt/welcome/model/welcome_test.dart';
+import 'package:robomate/klt/welcome/model/welcome_model.dart';
 
 part 'welcome_event.dart';
 part 'welcome_state.dart';
 
-class KWelcomeBloc extends Bloc<KWelcomeEvent, KWelcomeState> {
-  KWelcomeBloc() : super(KWelcomeState.initial()) {
-    on<KWelcomeEvent>((event, emit) async {
+class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
+  KTWelcomeBloc() : super(KTWelcomeState.initial()) {
+    on<KTWelcomeEvent>((event, emit) async {
       switch (event) {
-        case KWelcomePassDataEvent():
+        case KTWelcomePassDataEvent():
           await _setupData(emitter: emit, data: event.data);
           break;
       }
@@ -18,8 +18,8 @@ class KWelcomeBloc extends Bloc<KWelcomeEvent, KWelcomeState> {
   }
 
   Future<void> _setupData(
-      {required Emitter<KWelcomeState> emitter,
-      required WelcomeTestModel data}) async {
+      {required Emitter<KTWelcomeState> emitter,
+      required KTWelcomeModel data}) async {
     final info = await PackageInfo.fromPlatform();
     emitter(state.setData(data: data, appName: info.appName));
   }

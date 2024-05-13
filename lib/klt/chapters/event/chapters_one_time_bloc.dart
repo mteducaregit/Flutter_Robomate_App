@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/klt/welcome/model/welcome_test.dart';
+import 'package:robomate/klt/answer/model/answer_upload_model.dart';
+import 'package:robomate/klt/welcome/model/welcome_model.dart';
 
 part 'chapters_one_time_event.dart';
 part 'chapters_one_time_state.dart';
@@ -21,6 +22,9 @@ class ChaptersOneTimeBloc
           break;
         case ChaptersOneTimePassWelcomeEvent():
           emit(ChapterOneTimePassWelcome(model: event.model));
+          break;
+        case ChaptersOneTimePassAnswerUploadEvent():
+          emit(ChapterOneTimePassAnswer(model: event.model));
           break;
       }
     });

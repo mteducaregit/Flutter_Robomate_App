@@ -1,27 +1,26 @@
 part of 'chapters_test_bloc.dart';
 
-@immutable
-sealed class ChaptersTestEvent {}
+sealed class KTChaptersEvent {}
 
-final class ChaptersTestInitEvent extends ChaptersTestEvent {}
+final class KTChaptersInitEvent extends KTChaptersEvent {}
 
-final class ChaptersTestDataEvent extends ChaptersTestEvent {
+final class KTChaptersDataEvent extends KTChaptersEvent {
   final String chapterCode;
   final List<bool> availableTest;
 
-  ChaptersTestDataEvent(
+  KTChaptersDataEvent(
       {required this.chapterCode, required this.availableTest});
 }
 
-final class ChaptersClickFabEvent extends ChaptersTestEvent {
+final class KTChaptersClickFabEvent extends KTChaptersEvent {
   final ChaptersOneTimeBloc oneTimeBloc;
 
-  ChaptersClickFabEvent(this.oneTimeBloc);
+  KTChaptersClickFabEvent(this.oneTimeBloc);
 }
 
-final class ChaptersClickAttemptEvent extends ChaptersTestEvent {
+final class KTChaptersClickAttemptEvent extends KTChaptersEvent {
   final ChaptersOneTimeBloc oneTimeBloc;
   final ProductContentDetailModel data;
 
-  ChaptersClickAttemptEvent({required this.oneTimeBloc, required this.data});
+  KTChaptersClickAttemptEvent({required this.oneTimeBloc, required this.data});
 }

@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:robomate/klt/answer/bloc/answer_upload_bloc.dart';
 import 'package:robomate/klt/chapters/bloc/chapters_test_bloc.dart';
 import 'package:robomate/klt/chapters/event/chapters_one_time_bloc.dart';
 import 'package:robomate/klt/welcome/bloc/welcome_bloc.dart';
@@ -12,7 +13,8 @@ Future<void> setUpServiceLocators() async {
 Future<void> provideTest() async {
   //todo : there should be repository and data like DB, Network Service, Pref with Singleton
   //bloc
-  sl.registerFactory<ChaptersTestBloc>(() => ChaptersTestBloc());
-  sl.registerFactory<KWelcomeBloc>(() => KWelcomeBloc());
+  sl.registerFactory<KTChaptersBloc>(() => KTChaptersBloc());
+  sl.registerFactory<KTWelcomeBloc>(() => KTWelcomeBloc());
   sl.registerFactory<ChaptersOneTimeBloc>(() => ChaptersOneTimeBloc());
+  sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc());
 }

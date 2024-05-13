@@ -6,14 +6,14 @@ import 'package:robomate/klt/welcome/widgets/welcome_top_app_bar.dart';
 
 import 'bloc/welcome_bloc.dart';
 
-class KWelcomeScreen extends StatefulWidget {
-  const KWelcomeScreen({super.key});
+class KTWelcomeScreen extends StatefulWidget {
+  const KTWelcomeScreen({super.key});
 
   @override
-  State<StatefulWidget> createState() => KWelcomeScreenState();
+  State<StatefulWidget> createState() => KTWelcomeScreenState();
 }
 
-class KWelcomeScreenState extends State<KWelcomeScreen> {
+class KTWelcomeScreenState extends State<KTWelcomeScreen> {
   @override
   void initState() {
     super.initState();
@@ -21,7 +21,7 @@ class KWelcomeScreenState extends State<KWelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<KWelcomeBloc, KWelcomeState>(
+    return BlocBuilder<KTWelcomeBloc, KTWelcomeState>(
       builder: (context, state) {
         return Scaffold(
             appBar: WelcomeTopAppBar(color: state.data.color),

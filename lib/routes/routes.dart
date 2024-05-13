@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
+import 'package:robomate/klt/answer/answer_upload_screen.dart';
 import 'package:robomate/klt/chapters/chapters_list_screen.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
@@ -13,6 +14,7 @@ import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
+import '../klt/structure/structure_screen.dart';
 import '../klt/welcome/welcome_screen.dart';
 import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
@@ -47,8 +49,11 @@ class Routes {
   static const String videoPlayScreen = '/videoPlayScreen';
   static const String dynamicTestListScreen = '/dynamicTestListScreen';
 
+  // klt test module
   static const String testChapterListScreen = '/testChapterListScreen';
   static const String testWelcomeScreen = '/TestWelcomeScreen';
+  static const String testStructureScreen = '/testStructureScreen';
+  static const String testAnswerUploadScreen = '/testAnswerUploadScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -75,10 +80,13 @@ class Routes {
         Intro(maskClosable: true, child: const DynamicTestListScreen()),
     // test module by klt
     testChapterListScreen: (BuildContext context) =>
-        const KChaptersListScreen(),
+        const KTChaptersListScreen(),
     // const TestChapterListScreen(),
-    testWelcomeScreen: (BuildContext context) => const KWelcomeScreen()
+    testWelcomeScreen: (BuildContext context) => const KTWelcomeScreen(),
     // const TestWelcomeScreen()
-
+    testStructureScreen: (BuildContext context) =>
+        const KTStructureScreen(),
+    testAnswerUploadScreen: (BuildContext context) =>
+    const KTAnswerUploadScreen(),
   };
 }

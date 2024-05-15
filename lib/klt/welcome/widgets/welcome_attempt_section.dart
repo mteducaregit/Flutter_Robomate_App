@@ -1,17 +1,22 @@
 import '../../../helpers/app_common.dart';
 
 class WelcomeAttemptSection extends StatelessWidget {
-  const WelcomeAttemptSection({super.key});
+  final String bestAttempt, firstAttempt, lastAttempt;
+
+  const WelcomeAttemptSection(
+      {super.key,
+      required this.bestAttempt,
+      required this.firstAttempt,
+      required this.lastAttempt});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        buildAttemptsContainerItems(title: "Best", value: "N/A"),
-        // check state.testDataList?.elementAt(1) == "null"? firstAttempt ?? "N/A"
-        buildAttemptsContainerItems(title: "First", value: "N/A"),
-        buildAttemptsContainerItems(title: "Last", value: "N/A")
+        buildAttemptsContainerItems(title: "Best", value: bestAttempt),
+        buildAttemptsContainerItems(title: "First", value: firstAttempt),
+        buildAttemptsContainerItems(title: "Last", value: lastAttempt)
       ],
     );
   }

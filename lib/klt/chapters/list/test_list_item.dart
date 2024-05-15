@@ -14,26 +14,26 @@ class KTestListItem extends StatelessWidget {
   final bool isValidCourse;
   final String limit;
   final VoidCallback onClickAttempt;
+  final VoidCallback onClickSolution;
 
-  const KTestListItem(
-      {super.key,
-      required this.data,
-      required this.enabled,
-      required this.hasUnlocked,
-      required this.isSubjectivePaperUploadEnabled,
-      required this.isValidCourse,
-      required this.limit,
-      required this.onClickAttempt,
-      });
+  const KTestListItem({
+    super.key,
+    required this.data,
+    required this.enabled,
+    required this.hasUnlocked,
+    required this.isSubjectivePaperUploadEnabled,
+    required this.isValidCourse,
+    required this.limit,
+    required this.onClickAttempt,
+    required this.onClickSolution,
+  });
 
   @override
   Widget build(BuildContext context) {
     String attemptCount = data.testAttemptCount ?? '0';
-    Color color = enabled ? Colors.black : Colors.grey.withOpacity(0.6);
-    String playIcon =
-        data.testAttemptCount == null || data.testAttemptCount == '0'
-            ? '>'
-            : '8';
+
+    Color enabledColor = enabled ? Colors.black : Colors.grey.withOpacity(0.5);
+    String playIcon = attemptCount == '0' ? '>' : '8';
 
     bool isSubjective =
         data.testCategoryName.toString().equalsIgnoreCase("subjective");
@@ -59,11 +59,14 @@ class KTestListItem extends StatelessWidget {
     // 2. if '!R' && 'attemptCount is empty' -> disabled
     // 3. if 'L'  -> enabled
 
-    bool enabledSolution = hasUnlocked || isSolutionL
-        ? true
-        : (!isSubjective && notYetAttempt) || (!isSolutionR && notYetAttempt)
-            ? false
-            : true;
+    bool enabledSolution = attemptCount == '0'
+        ? hasUnlocked || isSolutionL
+            ? true
+            : (!isSubjective && notYetAttempt) ||
+                    (!isSolutionR && notYetAttempt)
+                ? false
+                : true
+        : false;
 
     return Container(
       margin: const EdgeInsets.all(15),
@@ -76,14 +79,15 @@ class KTestListItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _titleSection(playIcon: playIcon, onPlayClick: () {}, color: color),
-          _horizontalDivider(color: color),
+          _titleSection(
+              playIcon: playIcon, onPlayClick: () {}, color: enabledColor),
+          _horizontalDivider(color: enabledColor),
           _mainSection(
-              onMainSectionClick: () {},
-              onAttemptClick: onClickAttempt,
-              color: color,
+              color: enabledColor,
               shouldShowSolution: shouldShowSolution,
-              enabledSolution: enabledSolution)
+              enabledSolution: enabledSolution,
+              onAttemptClick: onClickAttempt,
+              onSolutionClick: onClickSolution)
         ],
       ),
     );
@@ -144,63 +148,77 @@ class KTestListItem extends StatelessWidget {
   }
 
   Widget _mainSection({
-    required VoidCallback onMainSectionClick,
     required VoidCallback onAttemptClick,
+    required VoidCallback onSolutionClick,
     required Color color,
     required bool shouldShowSolution,
     required bool enabledSolution,
   }) {
-    return InkWell(
-      onTap: enabled ? onMainSectionClick : null,
-      child: Column(
-        children: [
-          IntrinsicHeight(
-            child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  // duration
-                  _specificTestSection(
-                      title: data.dimension3 ?? "Duration",
-                      value: "${data.dimension3Value} ${data.dimension3Unit}",
-                      color: color),
-                  _verticalDivider(color: color),
-                  // type
-                  _specificTestSection(
-                      title: data.testCategoryCode ?? "Type",
-                      value: "${data.testCategoryName}",
-                      color: color),
-                  _verticalDivider(color: color),
-                  // question
-                  _specificTestSection(
-                      title: data.dimension2 ?? "Questions",
-                      value: "${data.dimension2Value}",
-                      color: color),
-                  _attemptButton(onClick: onAttemptClick)
-                ]),
-          ),
-          shouldShowSolution
-              ? _solutionSection(color: color, enabledSolution: enabledSolution)
-              : const SizedBox(
-                  height: 0,
-                )
-        ],
-      ),
+    return Column(
+      children: [
+        IntrinsicHeight(
+          child:
+              Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+            // duration
+            _specificTestSection(
+                title: data.dimension3 ?? "Duration",
+                value: "${data.dimension3Value} ${data.dimension3Unit}",
+                color: color),
+            _verticalDivider(color: color),
+            // type
+            _specificTestSection(
+                title: data.testCategoryCode ?? "Type",
+                value: "${data.testCategoryName}",
+                color: color),
+            _verticalDivider(color: color),
+            // question
+            _specificTestSection(
+                title: data.dimension2 ?? "Questions",
+                value: "${data.dimension2Value}",
+                color: color),
+            _attemptButton(onClick: onAttemptClick)
+          ]),
+        ),
+        shouldShowSolution
+            ? _solutionSection(
+                color: color,
+                enabledSolution: enabledSolution,
+                onSolutionClick: onSolutionClick)
+            : const SizedBox(
+                height: 0,
+              )
+      ],
     );
   }
 
-  Widget _solutionSection(
-      {required Color color, required bool enabledSolution}) {
+  Widget _solutionSection({
+    required Color color,
+    required bool enabledSolution,
+    required VoidCallback onSolutionClick,
+  }) {
     String mark = formatNumberString(data.paperTotalMarks ?? '0');
-    Color containerColor =
-        enabledSolution ? HexColor.fromHex("#DEF3FF") : HexColor.fromHex("#DEF3FF").withOpacity(0.4);
-    return Container(
-      color: containerColor,
-      child: Column(
-        children: [
-          _horizontalDivider(color: color),
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Row(
+
+    // #DEF3FF
+    // #F4F6F7
+
+    Color containerColor = enabledSolution
+        ? HexColor.fromHex("#F4F6F7")
+        : Colors.grey.withOpacity(0.2);
+
+    Color contentColor =
+        !enabledSolution ? Colors.grey.withOpacity(0.6) : color;
+
+    return InkWell(
+      onTap: enabledSolution ? onSolutionClick : null,
+      child: Container(
+        color: containerColor,
+        child: Column(
+          children: [
+            _horizontalDivider(color: contentColor),
+            const SizedBox(
+              height: 2,
+            ),
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 Container(
@@ -214,21 +232,23 @@ class KTestListItem extends StatelessWidget {
                         children: <InlineSpan>[
                           TextSpan(
                             text: 'View Solution',
-                            style: PoppinsTextStyle.semiBold(color: color)
-                                .size16(),
+                            style:
+                                PoppinsTextStyle.semiBold(color: contentColor)
+                                    .size16(),
                           )
                         ]),
                   ),
                 ),
-                _specificTestSection(title: "Mark", value: mark, color: color),
+                _specificTestSection(
+                    title: "Mark", value: mark, color: contentColor),
                 _specificTestSection(
                     title: "Attempt",
                     value: data.testAttemptCount ?? '0',
-                    color: color),
+                    color: contentColor),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

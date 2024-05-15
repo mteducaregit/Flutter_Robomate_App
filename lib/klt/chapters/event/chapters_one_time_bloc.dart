@@ -21,7 +21,7 @@ class ChaptersOneTimeBloc
           emit(ChapterOneTimeSnackBar(message: event.message));
           break;
         case ChaptersOneTimePassWelcomeEvent():
-          emit(ChapterOneTimePassWelcome(model: event.model));
+          emit(ChapterOneTimePassWelcome(model: event.model, color: event.color));
           break;
         case ChaptersOneTimePassAnswerUploadEvent():
           emit(ChapterOneTimePassAnswer(model: event.model));

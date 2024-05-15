@@ -23,8 +23,9 @@ final class ChaptersOneTimeSnackBarEvent extends ChaptersOneTimeEvent {
 
 final class ChaptersOneTimePassWelcomeEvent extends ChaptersOneTimeEvent {
   final KTWelcomeModel model;
+  final String color;
 
-  ChaptersOneTimePassWelcomeEvent({required this.model});
+  ChaptersOneTimePassWelcomeEvent({required this.model,required this.color});
 }
 
 final class ChaptersOneTimePassAnswerUploadEvent extends ChaptersOneTimeEvent {

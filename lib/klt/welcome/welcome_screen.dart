@@ -24,12 +24,12 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
     return BlocBuilder<KTWelcomeBloc, KTWelcomeState>(
       builder: (context, state) {
         return Scaffold(
-            appBar: WelcomeTopAppBar(color: state.data.color),
+            appBar: WelcomeTopAppBar(color: state.color),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 WelcomeHeader(
-                    name: state.data.testDisplayName, color: state.data.color),
+                    name: state.data.testDisplayName, color: state.color),
                 WelcomeBody(
                   category: state.data.testCategory,
                   noOfQuestion: state.data.noOfQuestion,
@@ -37,7 +37,10 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
                   appName: state.appName,
                   onCancel: () {},
                   onStart: () {},
-                  color: state.data.color,
+                  color: state.color,
+                  bestAttempt: state.uiBestAttempt,
+                  firstAttempt: state.uiFirstAttempt,
+                  lastAttempt: state.uiLastAttempt,
                 )
               ],
             ));

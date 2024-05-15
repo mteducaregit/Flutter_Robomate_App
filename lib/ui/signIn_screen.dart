@@ -29,6 +29,9 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     setupWebController();
     //
     if (pref.deviceCode == null) {
+      //todo : delete later
+      //  registerDevice();
+      //  getAndSaveConfiguration();
       showTermsDialog();
     }
     //getAndSaveConfiguration();

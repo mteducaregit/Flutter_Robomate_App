@@ -5,12 +5,16 @@ class KChaptersEmptyScreen extends StatelessWidget {
   final String title;
   final String subTitle;
   final String color;
+  final VoidCallback onSyncClick;
+  final VoidCallback onBackClick;
 
   const KChaptersEmptyScreen({
     super.key,
     required this.title,
     required this.subTitle,
     required this.color,
+    required this.onSyncClick,
+    required this.onBackClick,
   });
 
   @override
@@ -20,6 +24,8 @@ class KChaptersEmptyScreen extends StatelessWidget {
           title: title,
           subTitle: subTitle,
           color: color,
+          onSyncClick: onSyncClick,
+          onBackClick: onBackClick,
         ),
         body: const SizedBox(
           width: double.maxFinite,

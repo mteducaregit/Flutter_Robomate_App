@@ -8,13 +8,17 @@ class KChaptersHasDataTopAppBar extends StatelessWidget
   final String subTitle;
   final String color;
   final List<TestType> tabs;
+  final VoidCallback onBackClick;
+  final VoidCallback onSyncClick;
 
   const KChaptersHasDataTopAppBar(
       {super.key,
       required this.title,
       required this.subTitle,
       required this.color,
-      required this.tabs});
+      required this.tabs,
+      required this.onBackClick,
+      required this.onSyncClick});
 
   @override
   Widget build(BuildContext context) {
@@ -47,18 +51,20 @@ class KChaptersHasDataTopAppBar extends StatelessWidget
       ),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-        onPressed: () {
-          Navigator.pop(context);
-        },
+        onPressed: onBackClick,
       ),
       actions: [
         Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.only(right: 16),
           child: InkWell(
-            onTap: () {},
-            child: const Text("S",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
+            customBorder: const CircleBorder(),
+            onTap: onSyncClick,
+            child: const Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Text("S",
+                  style: TextStyle(
+                      fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
+            ),
           ),
         )
       ],

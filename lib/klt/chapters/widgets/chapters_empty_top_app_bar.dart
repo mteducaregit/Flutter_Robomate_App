@@ -5,12 +5,14 @@ class KChaptersEmptyTopAppBar extends StatelessWidget
   final String title;
   final String subTitle;
   final String color;
+  final VoidCallback onSyncClick;
+  final VoidCallback onBackClick;
 
   const KChaptersEmptyTopAppBar({
     super.key,
     required this.title,
     required this.subTitle,
-    required this.color,
+    required this.color, required this.onSyncClick, required this.onBackClick,
   });
 
   @override
@@ -37,18 +39,20 @@ class KChaptersEmptyTopAppBar extends StatelessWidget
       ),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-        onPressed: () {
-          Navigator.pop(context);
-        },
+        onPressed: onBackClick,
       ),
       actions: [
         Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.only(right: 16),
           child: InkWell(
-            onTap: () {},
-            child: const Text("S",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
+            customBorder: const CircleBorder(),
+            onTap: onSyncClick,
+            child: const Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Text("S",
+                  style: TextStyle(
+                      fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
+            ),
           ),
         )
       ],

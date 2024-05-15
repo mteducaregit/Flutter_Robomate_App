@@ -18,8 +18,11 @@ class KChaptersHasData extends StatelessWidget {
   final bool isValidCourse;
   final String limit;
   final bool isSubjectivePaperUploadEnabled;
+  final VoidCallback onSyncClick;
+  final VoidCallback onBackClick;
   final VoidCallback onClickFab;
   final Function(ProductContentDetailModel data) onClickAttempt;
+  final Function(ProductContentDetailModel data) onClickSolution;
 
   const KChaptersHasData({
     super.key,
@@ -34,8 +37,11 @@ class KChaptersHasData extends StatelessWidget {
     required this.isValidCourse,
     required this.limit,
     required this.isSubjectivePaperUploadEnabled,
-    required this.onClickFab,
+    required this.onSyncClick,
     required this.onClickAttempt,
+    required this.onClickSolution,
+    required this.onBackClick,
+    required this.onClickFab,
   });
 
   @override
@@ -48,6 +54,8 @@ class KChaptersHasData extends StatelessWidget {
             subTitle: subTitle,
             color: color,
             tabs: tabs,
+            onBackClick: onBackClick,
+            onSyncClick: onSyncClick,
           ),
           body: _tabBarView(
               tabs: tabs,
@@ -83,6 +91,7 @@ class KChaptersHasData extends StatelessWidget {
                   isSubjectivePaperUploadEnabled:
                       isSubjectivePaperUploadEnabled,
                   onClickAttempt: onClickAttempt,
+                  onClickSolution: onClickSolution,
                 ),
               TestType.lecture => KTestListInChaptersScreen(
                   data: lectures,
@@ -93,6 +102,7 @@ class KChaptersHasData extends StatelessWidget {
                   isSubjectivePaperUploadEnabled:
                       isSubjectivePaperUploadEnabled,
                   onClickAttempt: onClickAttempt,
+                  onClickSolution: onClickSolution,
                 ),
               TestType.chapter => KTestListInChaptersScreen(
                   data: chapters,
@@ -103,6 +113,7 @@ class KChaptersHasData extends StatelessWidget {
                   isSubjectivePaperUploadEnabled:
                       isSubjectivePaperUploadEnabled,
                   onClickAttempt: onClickAttempt,
+                  onClickSolution: onClickSolution,
                 ),
             })
         .toList();

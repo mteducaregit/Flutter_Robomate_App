@@ -14,6 +14,7 @@ class WelcomeBody extends StatelessWidget {
   final String color;
   final VoidCallback onCancel;
   final VoidCallback onStart;
+  final String bestAttempt, firstAttempt, lastAttempt;
 
   const WelcomeBody(
       {super.key,
@@ -23,7 +24,10 @@ class WelcomeBody extends StatelessWidget {
       required this.appName,
       required this.onCancel,
       required this.onStart,
-      required this.color});
+      required this.color,
+      required this.bestAttempt,
+      required this.firstAttempt,
+      required this.lastAttempt});
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +66,10 @@ class WelcomeBody extends StatelessWidget {
               style: const PoppinsTextStyle.bold().size18(),
             ),
           ),
-          const WelcomeAttemptSection(),
+          WelcomeAttemptSection(
+              bestAttempt: bestAttempt,
+              firstAttempt: firstAttempt,
+              lastAttempt: lastAttempt),
           WelcomeInfoSection(appName: appName),
           const SizedBox(
             height: 24,

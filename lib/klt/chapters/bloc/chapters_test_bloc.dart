@@ -41,23 +41,31 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
           await _onClickFab(oneTimeBloc: event.oneTimeBloc);
           break;
         case KTChaptersClickAttemptEvent():
-          await _test(oneTimeBloc: event.oneTimeBloc, data: event.data);
-          // await _onClickAttempt(emitter: emit, oneTimeBloc: event.oneTimeBloc, data: event.data);
+          await _onClickAttempt(
+              emitter: emit, oneTimeBloc: event.oneTimeBloc, data: event.data);
+          break;
+        case KTChaptersClickSyncEvent():
+          await _onClickSync(oneTimeBloc: event.oneTimeBloc);
+          break;
+        case KTChaptersRefreshDataEvent():
+          await _refreshList(emitter: emit);
+          break;
+        case KTChaptersClickSolutionEvent():
+          await _onClickSolution(
+              oneTimeBloc: event.oneTimeBloc, data: event.data);
           break;
       }
     });
   }
 
-  // todo : debug : delete later.
-  Future<void> _test({
-    required ChaptersOneTimeBloc oneTimeBloc,
-    required ProductContentDetailModel data,
-  }) async {
-    KTAnswerUploadModel model =
-        KTAnswerUploadModel.wrap(data: data, color: state.color);
-    oneTimeBloc.add(ChaptersOneTimePassAnswerUploadEvent(model: model));
-    oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
-        route: Routes.testAnswerUploadScreen, arguments: null));
+  Future<void> _refreshList({required Emitter<KTChaptersState> emitter}) async {
+    final session = SessionManager.instance;
+    final code = session.chapterCode;
+    // tabs
+    List<bool> tabs = await _getTabs(chapterCode: code);
+    if (tabs.isNotEmpty) {
+      add(KTChaptersDataEvent(chapterCode: code, availableTest: tabs));
+    }
   }
 
   Future<void> _initData({required Emitter<KTChaptersState> emitter}) async {
@@ -98,8 +106,11 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     }
 
     // ui state
-    ChaptersUiState uiState =
-        tabTitles.isNotEmpty ? ChaptersUiHasData() : ChaptersUiEmpty();
+    ChaptersUiState uiState = tabs.length > 2
+        ? tabTitles.isNotEmpty
+            ? ChaptersUiHasData()
+            : ChaptersUiEmpty()
+        : ChaptersUiEmpty();
 
     // unlock
     bool unlocked = sharedPref.keyUnlockContentUserProduct ?? false;
@@ -336,6 +347,10 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     required ChaptersOneTimeBloc oneTimeBloc,
     required ProductContentDetailModel data,
   }) async {
+    // In Android, save 'SwitchToTest.NORMAL' to 'KEY_TEST_TYPE'
+    final sharedPref = AppSharedPref.instance;
+    sharedPref.testType = "normal";
+
     // Here we don't need to check 'isTest' like in Android, we just separate Test and Course with different Screen
     String assessment = data.isAssessment ?? '';
     bool isAssessment =
@@ -354,7 +369,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
         // navigate to WelcomeScreen
         KTWelcomeModel model =
             KTWelcomeModel.wrap(data: data, color: state.color);
-        oneTimeBloc.add(ChaptersOneTimePassWelcomeEvent(model: model));
+        oneTimeBloc.add(ChaptersOneTimePassWelcomeEvent(model: model, color: state.color));
         oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
             route: Routes.testWelcomeScreen, arguments: null));
       } else {
@@ -366,9 +381,40 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
             route: Routes.testAnswerUploadScreen, arguments: null));
       }
     } else {
-      // navigate to StructureScreen
+      // In Android, save 'data.moduleCode' to 'KEY_SELECTED_MODULE_CODE'
+      // MTPreferenceUtils.putString(MTConstants.KEY_SELECTED_MODULE_CODE, vo.getModuleCode(), getActivity());
+      // todo : I don't know what the equivalent name of KEY_SELECTED_MODULE_CODE in flutter. the one doing SharedPreferences will know
       String moduleCode = data.moduleCode ?? "";
+      // sharedPref.selectedCourseCode = moduleCode;
+      // navigate to CourseStructureTabMobileActivity
+
     }
+  }
+
+  Future<void> _onClickSolution({
+    required ChaptersOneTimeBloc oneTimeBloc,
+    required ProductContentDetailModel data,
+  }) async {
+    // navigate to SolutionsScreen
+    oneTimeBloc.add(
+        ChaptersOneTimeSnackBarEvent(message: "Navigate to Solution Screen"));
+  }
+
+  Future<void> _onClickSync({required ChaptersOneTimeBloc oneTimeBloc}) async {
+    final connection = await (Connectivity().checkConnectivity());
+    if (connection == ConnectivityResult.none) {
+      oneTimeBloc.add(ChaptersOneTimeSnackBarEvent(
+          message: "Internet Connection Unavailable!"));
+      return;
+    }
+
+    oneTimeBloc
+        .add(ChaptersOneTimeDialogEvent(shouldShow: true)); // show dialog
+    // todo : API call and save in PREF
+    Future.delayed(const Duration(seconds: 1), () {
+      oneTimeBloc
+          .add(ChaptersOneTimeDialogEvent(shouldShow: false)); // hide dialog
+    });
   }
 
   // required functions
@@ -424,24 +470,155 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
   }
 }
 
-// todo : this is for CourseScreen
-/*bool isSubjectiveTestUploaded =
-    await _getIsSubjectiveTestUploaded(testCode: data.testCode ?? '');
-if (isSubjectiveTestUploaded) {
+// todo : click async icon
+/*
 
+String url = MTPreferenceUtils.getString(MTConstants.KEY_API_ROOT_URL,
+    getResources().getString(R.string.service_url_root), ChapterTestMobileActivity.this)
+    + String.format(getResources().getString(R.string.service_url_user_sync_config),
+        Utility.getUserCode(ChapterTestMobileActivity.this), Utility.getProductCode(ChapterTestMobileActivity.this));
+ServiceContoller.getInstance(ChapterTestMobileActivity.this).getServiceAdapter()
+    .getServiceData(url, USER_GET_SYNC_SETTING_ACTIONBAR, ChapterTestMobileActivity.this);
+
+//if success
+public void setSyncSetting(String data, Context context) {
+  try {
+    JSONObject obj = new JSONObject(data);
+    if (obj != null) {
+
+      String contentMasterOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_CONTENT_STRUCTURE_LAST_DOWNLOAD_DATE,
+          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
+      String testMasterOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_TEST_LAST_DOWNLOAD_DATE,
+          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
+      String lectureDetailsOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_LECTURE_SCHEDULE_LAST_DOWNLOAD_DATE,
+          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
+      String testActivationOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_TEST_ACTIVATION_LAST_DOWNLOAD_DATE,
+          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
+      String chapterActivationOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_LAST_CHAPTER_ACTIVATION_DATE,
+          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
+
+      if (Utility.checkKeyExists(obj, "ContentMaster") && !TextUtils.isEmpty(contentMasterOldDate)) {
+        if (Utility.getDateTimeDiff(contentMasterOldDate, obj.getString("ContentMaster"),
+            "yyyy-MM-dd HH:mm:ss") > 0) {
+          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
+              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
+        }
+      } else {
+        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
+            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
+      }
+
+      if (Utility.checkKeyExists(obj, "TestMaster") && !TextUtils.isEmpty(testMasterOldDate)) {
+        if (Utility.getDateTimeDiff(testMasterOldDate, obj.getString("TestMaster"),
+            "yyyy-MM-dd HH:mm:ss") > 0) {
+          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_DOWNLOAD_DIFF,
+              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
+        }
+      } else {
+        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_DOWNLOAD_DIFF,
+            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
+      }
+
+      if (Utility.checkKeyExists(obj, "LectureDetails") && !TextUtils.isEmpty(lectureDetailsOldDate)) {
+        if (Utility.getDateTimeDiff(lectureDetailsOldDate, obj.getString("LectureDetails"),
+            "yyyy-MM-dd HH:mm:ss") > 0) {
+          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
+              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
+        }
+      } else {
+        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
+            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
+      }
+
+      if (Utility.checkKeyExists(obj, "TestActivation") && !TextUtils.isEmpty(testActivationOldDate)) {
+        if (Utility.getDateTimeDiff(testActivationOldDate, obj.getString("TestActivation"),
+            "yyyy-MM-dd HH:mm:ss") > 0) {
+          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
+              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
+        }
+      } else {
+        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
+            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
+      }
+
+      if (Utility.checkKeyExists(obj, "ChapterActivation") && !TextUtils.isEmpty(chapterActivationOldDate)) {
+        if (Utility.getDateTimeDiff(chapterActivationOldDate, obj.getString("ChapterActivation"),
+            "yyyy-MM-dd HH:mm:ss") > 0) {
+          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
+              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
+        }
+      } else {
+        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
+            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
+      }
+
+      if (Utility.getProductSubscriptionType(context).equalsIgnoreCase(MTConstants.SubScriptionType.PRIMIUMPLUS.toString())
+          || Utility.getProductSubscriptionType(context).equalsIgnoreCase(MTConstants.SubScriptionType.PRIMIUM.toString())) {
+        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
+            Utility.getUserCode(context), Utility.getProductCode(context)), 0, context);
+
+if (Utility.isProductOnline(context)) {
+                        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
+                                Utility.getUserCode(context), Utility.getProductCode(context)), 0, context);
+                        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_DOWNLOAD_DIFF,
+                                Utility.getUserCode(context), Utility.getProductCode(context)), 0, context);
+                    }
+
+      }
+
+      // key for messages
+      Calendar c = Calendar.getInstance();
+      int currentYear = c.get(Calendar.YEAR);
+      int currentMonth = c.get(Calendar.MONTH) + 1;
+      String messageOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE,
+          String.valueOf(currentYear), String.valueOf(currentMonth), Utility.getUserCode(context)),
+          "", context);
+      if (Utility.checkKeyExists(obj, "Message")) {
+        if (!TextUtils.isEmpty(messageOldDate)) {
+          if (Utility.getDateTimeDiff(messageOldDate, obj.getString("Message"),
+              "yyyy-MM-dd HH:mm:ss") > 0) {
+            MTPreferenceUtils.putInt(String.format(MTConstants.KEY_MESSAGE_DOWNLOAD_DIFF,
+                Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
+          }
+        } else {
+          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_MESSAGE_DOWNLOAD_DIFF,
+              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
+        }
+      }
+
+      //for banner update
+      String bannerLastDownloadDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_BANNER_LAST_DOWNLOAD_DATE,
+          Utility.getProductCode(context)), "", context);
+      if (TextUtils.isEmpty(bannerLastDownloadDate)) {
+        if (Utility.checkKeyExists(obj, "Banner")) {
+          bannerLastDownloadDate = obj.getString("Banner");
+          MTPreferenceUtils.putString(String.format(MTConstants.KEY_BANNER_LAST_DOWNLOAD_DATE,
+              Utility.getProductCode(context)),
+              bannerLastDownloadDate,
+              context);
+        }
+        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_BANNER_DOWNLOAD_DIFF,
+            Utility.getProductCode(context)), 1, context);
+      } else {
+        if (Utility.checkKeyExists(obj, "Banner")) {
+          if (Utility.getDateTimeDiff(bannerLastDownloadDate, obj.getString("Banner"),
+              "yyyy-MM-dd HH:mm:ss") > 0) {
+            MTPreferenceUtils.putInt(String.format(MTConstants.KEY_BANNER_DOWNLOAD_DIFF,
+                Utility.getProductCode(context)), 1, context);
+            MTPreferenceUtils.putString(String.format(MTConstants.KEY_BANNER_LAST_DOWNLOAD_DATE,
+                Utility.getProductCode(context)),
+                obj.getString("Banner"),
+                context);
+          }
+        }
+      }
+    }
+
+  } catch (JSONException e) {
+  e.printStackTrace();
+  }
 }
+// if fail
+show snackbar
 
-Future<bool> _getIsSubjectiveTestUploaded({required String testCode}) async {
-try {
-CourseDBHelper.dbPath = await _getProductDbPath() ?? '';
-CourseDBHelper.dbName =
-'${SessionManager.instance.selectedProduct.productCode}.db';
-var userCode = SessionManager.instance.userModel.userCode;
-
-return await CourseDBHelper.isSubjectiveTestUploaded(
-testCode: testCode, userCode: userCode) ??
-false;
-} catch (e) {
-return false;
-}
-}*/
+*/

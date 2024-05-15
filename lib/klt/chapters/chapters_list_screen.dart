@@ -5,6 +5,7 @@ import 'package:robomate/klt/answer/model/answer_upload_model.dart';
 import 'package:robomate/klt/chapters/bloc/chapters_test_bloc.dart';
 import 'package:robomate/klt/chapters/widgets/chapters_empty.dart';
 import 'package:robomate/klt/chapters/widgets/chapters_has_data.dart';
+import 'package:robomate/klt/util/loading_dialog.dart';
 import 'package:robomate/klt/welcome/bloc/welcome_bloc.dart';
 import 'package:robomate/klt/welcome/model/welcome_model.dart';
 
@@ -43,9 +44,9 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
     Navigator.of(context).pushNamed(route, arguments: arguments);
   }
 
-  void _passWelcome({required KTWelcomeModel data}) {
+  void _passWelcome({required KTWelcomeModel data, required String color}) {
     BlocProvider.of<KTWelcomeBloc>(context).add(
-      KTWelcomePassDataEvent(data: data),
+      KTWelcomePassDataEvent(data: data, color: color),
     );
   }
 
@@ -53,6 +54,20 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
     BlocProvider.of<KTAnswerUploadBloc>(context).add(
       KTAnswerUploadPassDataEvent(data: data),
     );
+  }
+
+  void _showLoadingDialog({required bool shouldShow}) {
+    shouldShow
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => const PopScope(
+                  canPop: false,
+                  child: KTLoadingDialog(title: "Please wait..."),
+                ))
+        : Navigator.of(context).pop();
+
+    // I want to hide
   }
 
   @override
@@ -66,13 +81,13 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
             _navigate(route: state.route, arguments: state.arguments);
             break;
           case ChapterOneTimeDialog():
-            _showSnackBar(message: "${state.shouldShow}");
+            _showLoadingDialog(shouldShow: state.shouldShow);
             break;
           case ChapterOneTimeSnackBar():
             _showSnackBar(message: state.message);
             break;
           case ChapterOneTimePassWelcome():
-            _passWelcome(data: state.model);
+            _passWelcome(data: state.model, color: state.color);
             break;
           case ChapterOneTimePassAnswer():
             _passAnswer(data: state.model);
@@ -85,7 +100,20 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
           ChaptersUiLoading() =>
             const Center(child: CircularProgressIndicator()),
           ChaptersUiEmpty() => KChaptersEmptyScreen(
-              title: state.title, subTitle: state.subTitle, color: state.color),
+              title: state.title,
+              subTitle: state.subTitle,
+              color: state.color,
+              onSyncClick: () {
+                BlocProvider.of<KTChaptersBloc>(context).add(
+                  KTChaptersClickSyncEvent(
+                      oneTimeBloc:
+                          BlocProvider.of<ChaptersOneTimeBloc>(context)),
+                );
+              },
+              onBackClick: () {
+                Navigator.pop(context);
+              },
+            ),
           ChaptersUiHasData() => KChaptersHasData(
               tabs: state.tabs,
               title: state.title,
@@ -99,10 +127,21 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
               limit: state.limit,
               isSubjectivePaperUploadEnabled:
                   state.isSubjectivePaperUploadEnabled,
+              onBackClick: () {
+                Navigator.pop(context);
+              },
+              onSyncClick: () {
+                BlocProvider.of<KTChaptersBloc>(context).add(
+                  KTChaptersClickSyncEvent(
+                      oneTimeBloc:
+                          BlocProvider.of<ChaptersOneTimeBloc>(context)),
+                );
+              },
               onClickFab: () {
                 BlocProvider.of<KTChaptersBloc>(context).add(
                   KTChaptersClickFabEvent(
-                      BlocProvider.of<ChaptersOneTimeBloc>(context)),
+                      oneTimeBloc:
+                          BlocProvider.of<ChaptersOneTimeBloc>(context)),
                 );
               },
               onClickAttempt: (ProductContentDetailModel data) {
@@ -113,6 +152,7 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
                       data: data),
                 );
               },
+              onClickSolution: (ProductContentDetailModel data) {},
             ),
         };
       }),

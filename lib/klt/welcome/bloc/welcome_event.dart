@@ -12,7 +12,7 @@ final class KTWelcomePassDataEvent extends KTWelcomeEvent {
 final class KTWelcomeLoadDataEvent extends KTWelcomeEvent {}
 
 final class KTWelcomeClickStartEvent extends KTWelcomeEvent {
-  final WelcomeOneTimeEvent oneTimeBloc;
+  final WelcomeOneTimeBloc oneTimeBloc;
 
   KTWelcomeClickStartEvent({required this.oneTimeBloc});
 }

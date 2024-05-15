@@ -88,17 +88,3 @@ class KTQuestionsModel {
           solutionStatus: data.solutionStatus);
 }
 
-// i.putExtra("QuestionCode", QuestionPaperCode);
-// i.putExtra("Duration", duration);
-// i.putExtra("isTest", isTest);
-// i.putExtra("TestCode", mTestCode);
-// i.putExtra("ProductContentCode", mProductContentCode);
-// i.putExtra("NoofQuestion", NoofQuestion);
-// i.putExtra("TotalMarks", TotalMarks);
-// i.putExtra("testTypeCode", mTestTypeCode);
-// i.putExtra("isAvSolution", mIsAvSol);
-// i.putExtra("isTextSolution", mIsTestSol);
-// i.putExtra("testDisplayName", mTestDisplayName);
-// i.putExtra("solutionStatus", mSolutionStatus);
-// i.putExtra("noofattempts", Utility.Donullcheck(mAttempt.getText().toString().trim()));
-// i.putExtra("isRandom", mIsRandom);

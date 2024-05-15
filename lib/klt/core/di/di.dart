@@ -1,9 +1,10 @@
 import 'package:get_it/get_it.dart';
-import 'package:robomate/klt/answer/bloc/answer_upload_bloc.dart';
-import 'package:robomate/klt/chapters/bloc/chapters_test_bloc.dart';
-import 'package:robomate/klt/chapters/event/chapters_one_time_bloc.dart';
-import 'package:robomate/klt/welcome/bloc/welcome_bloc.dart';
-import 'package:robomate/klt/welcome/event/welcome_one_time_bloc.dart';
+
+import '../../features/answer/bloc/answer_upload_bloc.dart';
+import '../../features/chapters/bloc/chapters_test_bloc.dart';
+import '../../features/chapters/event/chapters_one_time_bloc.dart';
+import '../../features/welcome/bloc/welcome_bloc.dart';
+import '../../features/welcome/event/welcome_one_time_bloc.dart';
 
 final sl = GetIt.instance;
 

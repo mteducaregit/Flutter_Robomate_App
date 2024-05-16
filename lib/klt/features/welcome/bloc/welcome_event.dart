@@ -9,7 +9,14 @@ final class KTWelcomePassDataEvent extends KTWelcomeEvent {
   KTWelcomePassDataEvent({required this.data, required this.color});
 }
 
-final class KTWelcomeLoadDataEvent extends KTWelcomeEvent {}
+final class KTWelcomeLoadAttemptEvent extends KTWelcomeEvent {}
+final class KTWelcomeLoadTestModelEvent extends KTWelcomeEvent {}
+
+
+final class KTWelcomeFetchQuestionsEvent extends KTWelcomeEvent {
+  final WelcomeOneTimeBloc oneTimeBloc;
+  KTWelcomeFetchQuestionsEvent({required this.oneTimeBloc});
+}
 
 final class KTWelcomeClickStartEvent extends KTWelcomeEvent {
   final WelcomeOneTimeBloc oneTimeBloc;

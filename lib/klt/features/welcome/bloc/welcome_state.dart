@@ -6,6 +6,8 @@ class KTWelcomeState {
   final String color;
 
   final String uiBestAttempt, uiFirstAttempt, uiLastAttempt, attemptCount;
+  final String questionCode, totalMark;
+      final bool avSolution, textSolution;
 
   KTWelcomeState({
     required this.attemptCount,
@@ -15,16 +17,25 @@ class KTWelcomeState {
     required this.data,
     required this.appName,
     required this.color,
+    required this.questionCode,
+    required this.totalMark,
+    required this.avSolution,
+    required this.textSolution,
   });
 
   factory KTWelcomeState.initial() => KTWelcomeState(
-      data: KTWelcomeModel.initial(),
-      appName: '',
-      color: '',
-      uiBestAttempt: 'NA',
-      uiFirstAttempt: 'NA',
-      uiLastAttempt: 'NA',
-      attemptCount: '0');
+        data: KTWelcomeModel.initial(),
+        appName: '',
+        color: '',
+        uiBestAttempt: 'NA',
+        uiFirstAttempt: 'NA',
+        uiLastAttempt: 'NA',
+        attemptCount: '0',
+        questionCode: '',
+        totalMark: '',
+        avSolution: false,
+        textSolution: false,
+      );
 
   KTWelcomeState copyWith({
     KTWelcomeModel? data,
@@ -34,6 +45,10 @@ class KTWelcomeState {
     String? uiFirstAttempt,
     String? uiLastAttempt,
     String? attemptCount,
+    String? questionCode,
+    String? totalMark,
+    bool? avSolution,
+    bool? textSolution,
   }) =>
       KTWelcomeState(
         data: data ?? this.data,
@@ -43,6 +58,10 @@ class KTWelcomeState {
         uiFirstAttempt: uiFirstAttempt ?? this.uiFirstAttempt,
         uiLastAttempt: uiLastAttempt ?? this.uiLastAttempt,
         attemptCount: attemptCount ?? this.attemptCount,
+        questionCode: questionCode ?? this.questionCode,
+        totalMark: totalMark ?? this.totalMark,
+        avSolution: avSolution ?? this.avSolution,
+        textSolution: textSolution ?? this.textSolution,
       );
 
   KTWelcomeState setData(
@@ -62,4 +81,16 @@ class KTWelcomeState {
           uiFirstAttempt: first,
           uiLastAttempt: last,
           attemptCount: attemptCount);
+
+  KTWelcomeState setTestModelData({
+    required String questionCode,
+    required String totalMark,
+    required bool avSolution,
+    required bool textSolution,
+  }) =>
+      copyWith(
+          questionCode: questionCode,
+          totalMark: totalMark,
+          avSolution: avSolution,
+          textSolution: textSolution);
 }

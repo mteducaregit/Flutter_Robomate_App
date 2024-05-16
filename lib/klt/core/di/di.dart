@@ -1,5 +1,15 @@
-import 'package:get_it/get_it.dart';
+import 'dart:developer';
 
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
+import 'package:robomate/klt/repository/test_module_repo.dart';
+import 'package:robomate/klt/repository/test_module_repo_impl.dart';
+import 'package:robomate/storage/app_shared_pref.dart';
+
+import '../../../helpers/app_logger.dart';
+import '../../../network/endpoints.dart';
+import '../../../network/interceptor.dart';
 import '../../features/answer/bloc/answer_upload_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
@@ -8,17 +18,54 @@ import '../../features/welcome/event/welcome_one_time_bloc.dart';
 
 final sl = GetIt.instance;
 
-Future<void> setUpServiceLocators() async {
-  await provideTest();
+Future<bool> setUpServiceLocators() async {
+  try {
+    await _initCore();
+    await _provideTestRepository();
+    await _provideTestBloc();
+    return true;
+  }catch(e){
+    return false;
+  }
+
 }
 
-Future<void> provideTest() async {
-  //todo : there should be repository and data like DB, Network Service, Pref with Singleton
+Future<void> _initCore() async {
+
+  final AppSharedPref pref = AppSharedPref.instance;
+
+  final dio = Dio()
+    ..options.baseUrl = Endpoints.baseUrl ?? ""
+    ..options.headers = {'Content-Type': 'application/json; charset=utf-8'}
+    ..options.connectTimeout =
+        const Duration(seconds: Endpoints.connectionTimeout)
+    ..options.receiveTimeout = const Duration(seconds: Endpoints.receiveTimeout)
+    ..interceptors.addAll([
+      AppInterceptors(),
+      LogInterceptor(
+          responseBody: kDebugMode,
+          responseHeader: false,
+          requestBody: kDebugMode,
+          logPrint: (s) => log(s.toString(), name: "DIO")),
+    ]);
+
+  sl.registerSingleton<Dio>(dio);
+  sl.registerSingleton<AppSharedPref>(pref);
+
+}
+
+Future<void> _provideTestRepository() async {
+  // repo
+  sl.registerSingleton<TestModuleRepository>(
+      TestModuleRepositoryImpl(dio: sl(), pref: sl()));
+}
+
+Future<void> _provideTestBloc() async {
   // chapter
-  sl.registerFactory<KTChaptersBloc>(() => KTChaptersBloc());
+  sl.registerFactory<KTChaptersBloc>(() => KTChaptersBloc(repository: sl<TestModuleRepository>()));
   sl.registerFactory<ChaptersOneTimeBloc>(() => ChaptersOneTimeBloc());
   // welcome
-  sl.registerFactory<KTWelcomeBloc>(() => KTWelcomeBloc());
+  sl.registerFactory<KTWelcomeBloc>(() => KTWelcomeBloc(repository: sl<TestModuleRepository>()));
   sl.registerFactory<WelcomeOneTimeBloc>(() => WelcomeOneTimeBloc());
 
   sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc());

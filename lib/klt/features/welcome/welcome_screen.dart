@@ -3,7 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_body.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_header.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_top_app_bar.dart';
+import 'package:robomate/klt/util/confirm_dialog.dart';
+import 'package:robomate/klt/util/prompt_dialog.dart';
 
+import '../../util/loading_dialog.dart';
 import 'bloc/welcome_bloc.dart';
 import 'event/welcome_one_time_bloc.dart';
 
@@ -17,6 +20,12 @@ class KTWelcomeScreen extends StatefulWidget {
 class KTWelcomeScreenState extends State<KTWelcomeScreen> {
   @override
   void initState() {
+    BlocProvider.of<KTWelcomeBloc>(context).add(
+      KTWelcomeLoadAttemptEvent(),
+    );
+    BlocProvider.of<KTWelcomeBloc>(context).add(
+      KTWelcomeLoadTestModelEvent(),
+    );
     super.initState();
   }
 
@@ -28,6 +37,72 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
         duration: const Duration(seconds: 2),
       ),
     );
+  }
+
+  void _showLoading({required bool shouldShow}) {
+    shouldShow
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => const PopScope(
+                  canPop: false,
+                  child: KTLoadingDialog(
+                      title:
+                          "The questions of this test are getting downloaded. Please wait..."),
+                ))
+        : Navigator.of(context).pop();
+  }
+
+  void _showWillUpdate({required bool shouldShow}) {
+    shouldShow
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => PopScope(
+                  canPop: false,
+                  child: KTConfirmDialog(
+                    title: "Update Questions",
+                    description:
+                        'The questions of this test have been updated. Do you want to update the questions?',
+                    onCancel: () {
+                      BlocProvider.of<WelcomeOneTimeBloc>(context).add(
+                        WelcomeOneTimeWillUpdateEvent(shouldShow: false),
+                      );
+                    },
+                    onConfirm: () {
+                      BlocProvider.of<WelcomeOneTimeBloc>(context).add(
+                        WelcomeOneTimeWillUpdateEvent(shouldShow: false),
+                      );
+                      BlocProvider.of<KTWelcomeBloc>(context).add(
+                        KTWelcomeFetchQuestionsEvent(
+                            oneTimeBloc:
+                                BlocProvider.of<WelcomeOneTimeBloc>(context)),
+                      );
+                    },
+                  ),
+                ))
+        : Navigator.of(context).pop();
+  }
+
+  void _showNotAvailable({required bool shouldShow}) {
+    shouldShow
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => PopScope(
+                  canPop: false,
+                  child: KTPromptDialog(
+                    title:
+                        "Questions of this test are not available. Please connect to the Internet and try again.",
+                    onClick: () {
+                      BlocProvider.of<WelcomeOneTimeBloc>(context).add(
+                        WelcomeOneTimeNotAvailableEvent(shouldShow: false),
+                      );
+                    },
+                    btnText: 'OK',
+                  ),
+                ))
+        : Navigator.of(context).pop();
   }
 
   @override
@@ -45,10 +120,13 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
             _showSnackBar(message: state.message);
             break;
           case WelcomeOneTimeLoadingDialog():
+            _showLoading(shouldShow: state.shouldShow);
             break;
           case WelcomeOneTimeWillUpdateDialog():
+            _showWillUpdate(shouldShow: state.shouldShow);
             break;
           case WelcomeOneTimeNotAvailableDialog():
+            _showNotAvailable(shouldShow: state.shouldShow);
             break;
         }
       },

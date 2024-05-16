@@ -1,0 +1,112 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:robomate/klt/repository/test_module_repo.dart';
+import 'package:robomate/models/product_content_details_model.dart';
+import 'package:robomate/models/question_model.dart';
+import 'package:robomate/models/test_model.dart';
+import 'package:sqflite/sqflite.dart';
+
+import '../../helpers/app_logger.dart';
+import '../../helpers/db_helper/course_db_helper.dart';
+import '../../models/course_model.dart';
+import '../../network/app_exceptions.dart';
+import '../../network/endpoints.dart';
+import '../../storage/app_shared_pref.dart';
+import '../../utils/session_manager.dart';
+
+class TestModuleRepositoryImpl extends TestModuleRepository {
+  Dio dio;
+  AppSharedPref pref;
+
+  TestModuleRepositoryImpl({required this.dio, required this.pref});
+
+  @override
+  Future<List<QuestionModel>> loadQuestionsFromDb(
+      {required String questionCode}) async {
+    final questions =
+        await CourseDBHelper.getQuestions(questionCode: questionCode);
+    return questions ?? [];
+  }
+
+  @override
+  Future<String?> loadTestCompletedDataFromDb(
+      {required String userCode, required String productContentCode}) {
+    return CourseDBHelper.getTestSummaryDetails(
+        productContentCode: productContentCode, userCode: userCode);
+  }
+
+  @override
+  Future<TestModel?> loadTestModelFromDb({required String testCode}) {
+    return CourseDBHelper.getTestCodeWiseTestList(testCode);
+  }
+
+  @override
+  Future<String?> getProductDbPath() async {
+    try {
+      String? externalDir = await getDatabasesPath();
+      if (Platform.isIOS) {
+        externalDir = (await getApplicationSupportDirectory()).path;
+      }
+      String directory =
+          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
+      return directory;
+    } catch (e) {
+      AppLogger.log(e.toString());
+      return null;
+    }
+  }
+
+  @override
+  Future<List<ProductContentDetailModel>> getTestListFromDb(
+      {required String userCode,
+      required String productCode,
+      required String chapterCode,
+      required String contentTypeCode,
+      required String centerCode,
+      required String batchCode}) async {
+    final tests = await CourseDBHelper.getContentChapterWiseTestList(
+        userCode: userCode,
+        productCode: productCode,
+        chapterCode: chapterCode,
+        contentTypeCode: contentTypeCode,
+        centerCode: centerCode,
+        batchCode: batchCode);
+    return tests ?? [];
+  }
+
+  @override
+  Future<bool> fetchQuestions(
+      {required String date, required String testCode}) async {
+    try {
+      final response =
+          await dio.get(Endpoints.questionsUrl + testCode).then((response) {
+        Map<String, List<String>> headers = response.headers.map;
+
+        AppLogger.d(tag: "home.course.res", data: response.data);
+        final categoryResponse = CourseCategoryResponse.fromJson(response.data);
+        AppLogger.d(tag: "home.course.obj", data: categoryResponse.toJson());
+        final add = categoryResponse.add ?? [];
+        AppLogger.d(tag: "home.course.add", data: add.length);
+        AppLogger.d(
+            tag: "home.course.session.before",
+            data: SessionManager.instance.listCourseCategory.length);
+        SessionManager.instance.listCourseCategory = add;
+        AppLogger.d(
+            tag: "home.course.session.after",
+            data: SessionManager.instance.listCourseCategory.length);
+        // save db
+        // save pref =  MTPreferenceUtils.putString(MTConstants.KEY_DYNAMIC_USER_COURSE_UPDATE_TIME, obj.getString("ludt"), context);
+        return true;
+      });
+      return true;
+    } on DioException catch (error) {
+      return false;
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (error) {
+      return false;
+      rethrow;
+    }
+  }
+}

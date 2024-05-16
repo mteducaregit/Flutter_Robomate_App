@@ -3,6 +3,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
+import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/revision_model.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:robomate/models/test_model.dart';
@@ -607,5 +608,23 @@ class CourseDBHelper {
     } catch (e) {
       return false;
     }
+  }
+
+  static Future<List<QuestionModel>?> getQuestions(
+      {required String questionCode}) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      String query =
+          "${"select * from ${CourseDBTableColumn.tableQuestion} where QuestionCode = '$questionCode"}'";
+
+      final content = await db.rawQueryAllRows(query);
+      if (content != null) {
+        return List<QuestionModel>.from(
+            content.map((x) => QuestionModel.fromJson(x)));
+      }
+    } catch (e) {
+      return null;
+    }
+    return null;
   }
 }

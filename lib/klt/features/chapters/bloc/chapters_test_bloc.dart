@@ -1,13 +1,9 @@
-import 'dart:io';
-
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/app_config_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:sqflite/sqflite.dart';
 
 import '../../../../helpers/db_helper/course_db_helper.dart';
 import '../../../../models/product_content_details_model.dart';
@@ -16,6 +12,7 @@ import '../../../../models/subjective_answer_sheet_model.dart';
 import '../../../../routes/routes.dart';
 import '../../../../utils/enums/sub_scription_type.dart';
 import '../../../../utils/session_manager.dart';
+import '../../../repository/test_module_repo.dart';
 import '../../answer/model/answer_upload_model.dart';
 import '../../welcome/model/welcome_model.dart';
 import '../event/chapters_one_time_bloc.dart';
@@ -25,7 +22,10 @@ part 'chapters_test_event.dart';
 part 'chapters_test_state.dart';
 
 class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
-  KTChaptersBloc() : super(KTChaptersState.initial()) {
+  TestModuleRepository repository;
+
+  KTChaptersBloc({required this.repository})
+      : super(KTChaptersState.initial()) {
     on<KTChaptersEvent>((event, emit) async {
       switch (event) {
         case KTChaptersInitEvent():
@@ -165,7 +165,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     final productCode = SessionManager.instance.selectedProduct.productCode;
 
     try {
-      CourseDBHelper.dbPath = await _getProductDbPath() ?? '';
+      CourseDBHelper.dbPath = await repository.getProductDbPath() ?? '';
       CourseDBHelper.dbName =
           '${SessionManager.instance.selectedProduct.productCode}.db';
       for (var batch in SessionManager.instance.listBatchModel) {
@@ -184,13 +184,14 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
         // MODULE
         // ContentTypeCode = 02
 
-        List<ProductContentDetailModel>? modules = await _getTestListFromDb(
-            userCode: userCode ?? '',
-            productCode: productCode ?? '',
-            chapterCode: chapterCode,
-            contentTypeCode: TestType.module.contentType,
-            centerCode: centerCode ?? '',
-            batchCode: batchCode ?? '');
+        List<ProductContentDetailModel>? modules =
+            await repository.getTestListFromDb(
+                userCode: userCode ?? '',
+                productCode: productCode ?? '',
+                chapterCode: chapterCode,
+                contentTypeCode: TestType.module.contentType,
+                centerCode: centerCode ?? '',
+                batchCode: batchCode ?? '');
 
         emitter(state.updateModules(modules: modules ?? []));
       }
@@ -198,16 +199,17 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
         // LECTURE
         // ContentTypeCode = 04
 
-        List<ProductContentDetailModel>? lectures = await _getTestListFromDb(
-            userCode: userCode ?? '',
-            productCode: productCode ?? '',
-            chapterCode: chapterCode,
-            contentTypeCode: TestType.lecture.contentType,
-            centerCode: centerCode ?? '',
-            batchCode: batchCode ?? '');
+        List<ProductContentDetailModel>? lectures =
+            await repository.getTestListFromDb(
+                userCode: userCode ?? '',
+                productCode: productCode ?? '',
+                chapterCode: chapterCode,
+                contentTypeCode: TestType.lecture.contentType,
+                centerCode: centerCode ?? '',
+                batchCode: batchCode ?? '');
 
-        if (lectures?.isNotEmpty == true) {
-          for (var productContent in lectures!) {
+        if (lectures.isNotEmpty) {
+          for (var productContent in lectures) {
             if (productContent.testCategoryName != null &&
                 productContent.testCategoryName
                     .toString()
@@ -226,7 +228,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
           }
         }
 
-        emitter(state.updateLectures(lectures: lectures ?? []));
+        emitter(state.updateLectures(lectures: lectures));
       }
       if (availableTests.elementAtOrNull(2) == true) {
         // CHAPTER
@@ -369,7 +371,8 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
         // navigate to WelcomeScreen
         KTWelcomeModel model =
             KTWelcomeModel.wrap(data: data, color: state.color);
-        oneTimeBloc.add(ChaptersOneTimePassWelcomeEvent(model: model, color: state.color));
+        oneTimeBloc.add(
+            ChaptersOneTimePassWelcomeEvent(model: model, color: state.color));
         oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
             route: Routes.testWelcomeScreen, arguments: null));
       } else {
@@ -387,7 +390,6 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       String moduleCode = data.moduleCode ?? "";
       // sharedPref.selectedCourseCode = moduleCode;
       // navigate to CourseStructureTabMobileActivity
-
     }
   }
 
@@ -420,7 +422,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
   // required functions
   Future<List<bool>> _getTabs({required String chapterCode}) async {
     try {
-      final path = await _getProductDbPath() ?? '';
+      final path = await repository.getProductDbPath() ?? '';
       final name = '${SessionManager.instance.selectedProduct.productCode}.db';
 
       CourseDBHelper.dbPath = path;
@@ -433,40 +435,6 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     } catch (e) {
       return [];
     }
-  }
-
-  // database queries
-
-  Future<String?> _getProductDbPath() async {
-    try {
-      String? externalDir = await getDatabasesPath();
-      if (Platform.isIOS) {
-        externalDir = (await getApplicationSupportDirectory()).path;
-      }
-      String directory =
-          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
-      return directory;
-    } catch (e) {
-      AppLogger.log(e.toString());
-      return null;
-    }
-  }
-
-  Future<List<ProductContentDetailModel>?> _getTestListFromDb({
-    required String userCode,
-    required String productCode,
-    required String chapterCode,
-    required String contentTypeCode,
-    required String centerCode,
-    required String batchCode,
-  }) async {
-    return CourseDBHelper.getContentChapterWiseTestList(
-        userCode: userCode,
-        productCode: productCode,
-        chapterCode: chapterCode,
-        contentTypeCode: contentTypeCode,
-        centerCode: centerCode,
-        batchCode: batchCode);
   }
 }
 

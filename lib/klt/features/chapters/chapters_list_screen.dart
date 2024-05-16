@@ -67,7 +67,6 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
                 ))
         : Navigator.of(context).pop();
 
-    // I want to hide
   }
 
   @override

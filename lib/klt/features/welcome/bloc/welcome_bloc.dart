@@ -1,27 +1,37 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
 
-import '../../../../helpers/db_helper/course_db_helper.dart';
 import '../../../../storage/app_shared_pref.dart';
+import '../../../repository/test_module_repo.dart';
 import '../event/welcome_one_time_bloc.dart';
 import '../model/welcome_model.dart';
 
-part 'welcome_event.dart';part 'welcome_state.dart';
+part 'welcome_event.dart';
+part 'welcome_state.dart';
 
 class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
-  KTWelcomeBloc() : super(KTWelcomeState.initial()) {
+  TestModuleRepository repository;
+
+  KTWelcomeBloc({required this.repository}) : super(KTWelcomeState.initial()) {
     on<KTWelcomeEvent>((event, emit) async {
       switch (event) {
         case KTWelcomePassDataEvent():
           await _setupData(emitter: emit, data: event.data, color: event.color);
           break;
-        case KTWelcomeLoadDataEvent():
-          await _loadTestData(emitter: emit);
+        case KTWelcomeLoadAttemptEvent():
+          await _loadForAttempt(emitter: emit);
           break;
         case KTWelcomeClickStartEvent():
-          _onClickStart(oneTimeBloc: event.oneTimeBloc);
+          await _onClickStart(oneTimeBloc: event.oneTimeBloc);
+          break;
+        case KTWelcomeLoadTestModelEvent():
+          await _loadTestModel(emitter: emit);
+          break;
+        case KTWelcomeFetchQuestionsEvent():
+          await _onFetchQuestions(oneTimeBloc: event.oneTimeBloc);
           break;
       }
     });
@@ -35,13 +45,33 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     emitter(state.setData(data: data, appName: info.appName, color: color));
   }
 
-  Future<void> _loadTestData({required Emitter<KTWelcomeState> emitter}) async {
+  Future<void> _loadTestModel(
+      {required Emitter<KTWelcomeState> emitter}) async {
+    String testCode = state.data.testCode;
+    TestModel? testModel =
+        await repository.loadTestModelFromDb(testCode: testCode);
+
+    if (testModel != null) {
+      String questionCode = testModel.paperQuestionCode ?? '';
+      String totalMarks = testModel.paperTotalMarks ?? '';
+      bool avSolution = testModel.isAVSolution ?? false;
+      bool testSolution = testModel.isTextSolution ?? false;
+
+      emitter(state.setTestModelData(
+          questionCode: questionCode,
+          totalMark: totalMarks,
+          avSolution: avSolution,
+          textSolution: testSolution));
+    }
+  }
+
+  Future<void> _loadForAttempt(
+      {required Emitter<KTWelcomeState> emitter}) async {
     final sharedPref = AppSharedPref.instance;
     String userCode = sharedPref.userModel?.userCode ?? '';
     String productContentCode = state.data.productContentCode;
-    String testCode = state.data.testCode;
 
-    String? completedTest = await _loadTestCompletedDataFromDb(
+    String? completedTest = await repository.loadTestCompletedDataFromDb(
         userCode: userCode, productContentCode: productContentCode);
 
     if (completedTest != null && completedTest.isNotEmpty) {
@@ -50,24 +80,20 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
       String first = data[1];
       String last = data[2];
       String attempt = data[3];
+      String bestAttempt = best == "null" ? "NA" : best;
+      String firstAttempt = first == "null" ? "NA" : first;
+      String lastAttempt = last == "null" ? "NA" : last;
+      String attemptCount = attempt == "null" ? "NA" : attempt;
       emitter(state.setCompletedData(
-          best: best, first: first, last: last, attemptCount: attempt));
+          best: bestAttempt,
+          first: firstAttempt,
+          last: lastAttempt,
+          attemptCount: attemptCount));
     }
-
-    TestModel? testModel = await _loadTestModelFromDb(testCode: testCode);
-
-    // if (testVo != null) {
-    //   QuestionPaperCode = testVo.getPaperQuestionCode();
-    //   TotalMarks = testVo.getPaperTotalMarks();
-    //   mIsAvSol = testVo.IsAVSolution();
-    //   mIsTestSol = testVo.IsTextSolution();
-    // }
-    // todo  : this need to get question data
-
-    // emitter(state.setData(data: data, appName: info.appName, color:color ));
   }
 
-// todo : on click start test ( Android Logic )
+/*
+// ANDROID LOGIC WHEN CLICKING START TEST BUTTON
 // DO THIS IF NETWORK AVAILABLE
 // get questions from DB
 // if ( questions is not Empty )
@@ -89,27 +115,294 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
 //              - startTestScreen( with duration )
 // else ( questions is empty )
 //      - show snack bar ( Questions of this test are not available. Please connect to the Internet and try again. )
+*/
 
   Future<void> _onClickStart({required WelcomeOneTimeBloc oneTimeBloc}) async {
     final connection = await (Connectivity().checkConnectivity());
     bool hasConnection = connection != ConnectivityResult.none;
-    // todo : add logic
+    final code = state.questionCode;
+    List<QuestionModel> questions =
+        await repository.loadQuestionsFromDb(questionCode: code);
 
-    oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(message: "Start"));
+    if (questions.isNotEmpty) {
+      if (state.data.isQuestionChanged) {
+        if (hasConnection) {
+          // show will update
+          oneTimeBloc.add(WelcomeOneTimeWillUpdateEvent(shouldShow: true));
+        } else {
+          // not available
+          oneTimeBloc.add(WelcomeOneTimeNotAvailableEvent(shouldShow: true));
+        }
+      } else {
+        // navigate
+        oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(message: "navigate"));
+      }
+    } else {
+      if (hasConnection) {
+        // download
+        // show loading
+        add(KTWelcomeFetchQuestionsEvent(oneTimeBloc: oneTimeBloc));
+      } else {
+        // show snack bar
+        oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(
+            message:
+                " Questions of this test are not available. Please connect to the Internet and try again."));
+      }
+    }
   }
 
-  // db
-  Future<TestModel?> _loadTestModelFromDb({
-    required String testCode,
-  }) async {
-    return CourseDBHelper.getTestCodeWiseTestList(testCode);
-  }
-
-  Future<String?> _loadTestCompletedDataFromDb({
-    required String userCode,
-    required String productContentCode,
-  }) async {
-    return CourseDBHelper.getTestSummaryDetails(
-        productContentCode: productContentCode, userCode: userCode);
+  Future<void> _onFetchQuestions(
+      {required WelcomeOneTimeBloc oneTimeBloc}) async {
+    // todo : fetch - save
+    oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: true));
+    // fetch from server questions
+    // save in db
+    // get testVo from db, set questionCode, totalMark...
+    // if ( questionCode == empty )  show snack bar "Questions not available"
+    // if not => navigate
+    // Intent i = new Intent(TestWelcomeScreen.this, TestDisplayActivity.class);
+    // i.putExtra("QuestionCode", parseQuestionCode);
+    // i.putExtra("Duration", kkkDuration);
+    // i.putExtra("isTest", isTest);
+    // i.putExtra("TestCode", mTestCode);
+    // i.putExtra("ProductContentCode", mProductContentCode);
+    // i.putExtra("NoofQuestion", NoofQuestion);
+    // i.putExtra("TotalMarks", parseTotalMark);
+    // i.putExtra("testTypeCode", mTestTypeCode);
+    // i.putExtra("isAvSolution", parseAvSolution);
+    // i.putExtra("isTextSolution", parseIsTextSolution);
+    // i.putExtra("testDisplayName", mTestDisplayName);
+    // i.putExtra("solutionStatus", mSolutionStatus);
+    // i.putExtra("noofattempts", Utility.Donullcheck(mAttempt.getText().toString().trim()));
+    // i.putExtra("isRandom", mIsRandom);
+    // startActivity(i);
   }
 }
+
+/*
+
+{
+   "qadd":[
+      {
+         "QuestionCode":"QS0184763",
+         "QuestionID":0,
+         "PaperQuestionID":0,
+         "Direction":"",
+         "QuestionText":"If y = $#\\frac{1}{\\sqrt{x}}$#, what will be $#\\frac{dy}{dx}$#",
+         "QuestionTypeCode":"QTY001",
+         "Options":{
+            "OptionItems":[
+               {
+                  "Id":"1",
+                  "Value":"$#\\sqrt{x}$#"
+               },
+               {
+                  "Id":"2",
+                  "Value":"$#{{x}^{\\frac{\\mathbf{3}}{\\mathbf{2}}}}$#"
+               },
+               {
+                  "Id":"3",
+                  "Value":"$#{{x}^{\\frac{-\\mathbf{3}}{\\mathbf{2}}}}$#"
+               },
+               {
+                  "Id":"4",
+                  "Value":"$#\\frac{-1}{2}{x^{\\frac{-\\mathbf{3}}{\\mathbf{2}}}}$#"
+               }
+            ]
+         },
+         "ColumnA":"",
+         "ColumnB":"",
+         "ColumnC":"",
+         "Answer":"4",
+         "Explanation":"<span style=\"line-height:20.8px\">&nbsp;y =&nbsp;<\/span>$#\\frac{1}{\\sqrt{x}}$#&nbsp;;&nbsp;$#\\frac{dy}{dx}$#=&nbsp;$#\\frac{-1}{2}{x^{\\frac{-\\mathbf{3}}{\\mathbf{2}}}}$#",
+         "CorrectMark":1,
+         "IncorrectMark":0,
+         "IsTextSolution":false,
+         "IsAVSolution":false,
+         "IsPPTSolution":false,
+         "PaperSectionID":0,
+         "SectionSequence":0,
+         "QuestionNo":0,
+         "PaperID":0,
+         "IsIntegerType":false
+      },
+      {
+         "QuestionCode":"QS0220125",
+         "QuestionID":0,
+         "PaperQuestionID":0,
+         "Direction":"",
+         "QuestionText":"If y = x<sup><strong>3<\/strong><\/sup>, what will be $#\\frac{dy}{dx}$#",
+         "QuestionTypeCode":"QTY001",
+         "Options":{
+            "OptionItems":[
+               {
+                  "Id":"1",
+                  "Value":"x<sup><strong>2<\/strong><\/sup>"
+               },
+               {
+                  "Id":"2",
+                  "Value":"3x<sup><strong>2<\/strong><\/sup>"
+               },
+               {
+                  "Id":"3",
+                  "Value":"4x<sup><strong>2<\/strong><\/sup>"
+               },
+               {
+                  "Id":"4",
+                  "Value":"x<sup><strong>3<\/strong><\/sup>"
+               }
+            ]
+         },
+         "ColumnA":"",
+         "ColumnB":"",
+         "ColumnC":"",
+         "Answer":"2",
+         "Explanation":"y = $#x^{n}$# ; $#\\frac{dy}{dx}$# = $#nx^{n-1}$#",
+         "CorrectMark":1,
+         "IncorrectMark":0,
+         "IsTextSolution":false,
+         "IsAVSolution":false,
+         "IsPPTSolution":false,
+         "PaperSectionID":0,
+         "SectionSequence":0,
+         "QuestionNo":0,
+         "PaperID":0,
+         "IsIntegerType":false
+      },
+      {
+         "QuestionCode":"QS0220126",
+         "QuestionID":0,
+         "PaperQuestionID":0,
+         "Direction":"",
+         "QuestionText":"If $#y = x^{-3}$#, what will be $#\\frac{dy}{dx}$#?",
+         "QuestionTypeCode":"QTY001",
+         "Options":{
+            "OptionItems":[
+               {
+                  "Id":"1",
+                  "Value":"$#x^{-2}$#"
+               },
+               {
+                  "Id":"2",
+                  "Value":"$#-3x^{-2}$#"
+               },
+               {
+                  "Id":"3",
+                  "Value":"$#3x^{-2}$#"
+               },
+               {
+                  "Id":"4",
+                  "Value":"none of these"
+               }
+            ]
+         },
+         "ColumnA":"",
+         "ColumnB":"",
+         "ColumnC":"",
+         "Answer":"4",
+         "Explanation":"$#\\frac{dy}{dx}=-3x^{-4}$#",
+         "CorrectMark":1,
+         "IncorrectMark":0,
+         "IsTextSolution":false,
+         "IsAVSolution":false,
+         "IsPPTSolution":false,
+         "PaperSectionID":0,
+         "SectionSequence":0,
+         "QuestionNo":0,
+         "PaperID":0,
+         "IsIntegerType":false
+      },
+      {
+         "QuestionCode":"QS0220127",
+         "QuestionID":0,
+         "PaperQuestionID":0,
+         "Direction":"",
+         "QuestionText":"If $#y = x^{1\/2}$#, What&nbsp;will be $#\\frac{dy}{dx}$#?",
+         "QuestionTypeCode":"QTY001",
+         "Options":{
+            "OptionItems":[
+               {
+                  "Id":"1",
+                  "Value":"$#\\frac{1}{2}\\sqrt{x}$#"
+               },
+               {
+                  "Id":"2",
+                  "Value":"$#\\frac{1}{2\\sqrt{x}}$#"
+               },
+               {
+                  "Id":"3",
+                  "Value":"$#{{x}^{\\frac{\\mathbf{3}}{\\mathbf{2}}}}$#"
+               },
+               {
+                  "Id":"4",
+                  "Value":"none of these"
+               }
+            ]
+         },
+         "ColumnA":"",
+         "ColumnB":"",
+         "ColumnC":"",
+         "Answer":"2",
+         "Explanation":"$#\\frac{dy}{dx}=\\frac{1}{2}x^{-\\frac{1}{2}}$#",
+         "CorrectMark":1,
+         "IncorrectMark":0,
+         "IsTextSolution":false,
+         "IsAVSolution":false,
+         "IsPPTSolution":false,
+         "PaperSectionID":0,
+         "SectionSequence":0,
+         "QuestionNo":0,
+         "PaperID":0,
+         "IsIntegerType":false
+      },
+      {
+         "QuestionCode":"QS0220128",
+         "QuestionID":0,
+         "PaperQuestionID":0,
+         "Direction":"",
+         "QuestionText":"$#\\text {If} \\; y = x, \\text {what will be}\\; \\frac{dy}{dx}?$#",
+         "QuestionTypeCode":"QTY001",
+         "Options":{
+            "OptionItems":[
+               {
+                  "Id":"1",
+                  "Value":"$#x^2$#"
+               },
+               {
+                  "Id":"2",
+                  "Value":"0"
+               },
+               {
+                  "Id":"3",
+                  "Value":"1"
+               },
+               {
+                  "Id":"4",
+                  "Value":"2"
+               }
+            ]
+         },
+         "ColumnA":"",
+         "ColumnB":"",
+         "ColumnC":"",
+         "Answer":"3",
+         "Explanation":"$#y = x ; \\frac{dy}{dx} = 1$#",
+         "CorrectMark":1,
+         "IncorrectMark":0,
+         "IsTextSolution":false,
+         "IsAVSolution":false,
+         "IsPPTSolution":false,
+         "PaperSectionID":0,
+         "SectionSequence":0,
+         "QuestionNo":0,
+         "PaperID":0,
+         "IsIntegerType":false
+      }
+   ],
+   "qimgadd":[
+
+   ],
+   "ludt":"2024-05-16 20:42:33"
+}
+
+*/

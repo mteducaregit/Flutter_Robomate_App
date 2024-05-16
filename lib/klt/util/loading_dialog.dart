@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/themes.dart';
+
 class KTLoadingDialog extends StatelessWidget {
   final String title;
 
@@ -8,7 +10,10 @@ class KTLoadingDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(title),
+      title: Text(title,
+          style: const PoppinsTextStyle.medium().size14().copyWith(
+                color: Colors.black,
+              )),
       content: const Wrap(
         children: [Center(child: CircularProgressIndicator())],
       ),

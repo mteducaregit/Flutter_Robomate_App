@@ -161,9 +161,12 @@ class HomeRepository extends BaseRepository {
     }
   }
 
-  Future<Response> getChapterActivation({userCode, productCode, date}) async {
+  Future<Response> getChapterActivation(
+      {required String? userCode,
+      required String? productCode,
+      required String? date}) async {
     try {
-      if (date.trim().isNotEmpty) {
+      if (date?.isNotEmpty == true) {
         return await dio.get(sprintf(Endpoints.chapterActivationWithDate,
             [userCode, productCode, date]));
       } else {
@@ -196,6 +199,52 @@ class HomeRepository extends BaseRepository {
   Future<Response> sendFeedBack(String? featureRequest) async {
     try {
       return await dio.get(sprintf(Endpoints.feedback, [featureRequest]));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getUpdateVersion(String url) async {
+    try {
+      return await dio.get(url);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getServiceData(String url) async {
+    try {
+      return await dio.get(url);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getContentStructure(
+      {String? date, String? courseId, String? productId}) async {
+    try {
+      return date != null
+          ? await dio.get(
+              sprintf(Endpoints.contentStructureWithDate, [courseId, date]))
+          : await dio.get(sprintf(Endpoints.contentStructure, [courseId]));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getVersionUpdate(
+      {String? currentVersion, String? productCode}) async {
+    try {
+      return await dio
+          .get(sprintf(Endpoints.versionUpdate, [currentVersion, productCode]));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

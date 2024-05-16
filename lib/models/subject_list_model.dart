@@ -40,7 +40,7 @@ required this.subjectCode,
      json['SubjectSequenceNo']=subjectSequenceNo;
      json['SubjectIconText']=subjectIconText;
      json['SubjectbgColor']=subjectColor;
-     json['IsDeleted']=isDeleted;
+     json['IsDeleted']=isDeleted == "true" ? '1' : '0';
      json['IsNew']=isNew;
       return json;
    }

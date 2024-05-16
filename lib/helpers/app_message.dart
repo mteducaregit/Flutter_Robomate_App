@@ -9,10 +9,12 @@ import 'package:overlay_support/overlay_support.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
+import 'package:robomate/bloc/sync_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/widgets/app_textfield.dart';
 import 'package:robomate/helpers/widgets/checkBox.dart';
 import 'package:robomate/models/revision_model.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -38,7 +40,7 @@ class AppMessage {
   static successMessage(String message) {
     showSimpleNotification(Text(message),
         leading: const Icon(Icons.check),
-        background: Colors.black,
+        background: Colors.green,
         position: NotificationPosition.top);
   }
 
@@ -592,6 +594,165 @@ class AppMessage {
                     )
                   ],
                 )),
+          );
+        });
+  }
+
+  static void showDownloadPopup({
+    required BuildContext context,
+    required String content,
+    required SyncBloc bloc,
+  }) {
+    String subjectUpdateValue = "0";
+    String subjectDeleteValue = "0";
+
+    String chapterUpdateValue = "0";
+    String chapterDeleteValue = "0";
+
+    String topicUpdateValue = "0";
+    String topicDeleteValue = "0";
+
+    String subTopicUpdateValue = "0";
+    String subTopicDeleteValue = "0";
+
+    String moduleUpdateValue = "0";
+    String moduleDeleteValue = "0";
+
+    String lessonUpdateValue = "0";
+    String lessonDeleteValue = "0";
+
+    String updateDBVersion = "1.0";
+    try {
+      List<String> arrString = content.split("#");
+      if (arrString[1].length > 0) {
+        List<String> downloadDestils = arrString[1].split(",");
+        subjectUpdateValue = downloadDestils[0];
+        subjectDeleteValue = downloadDestils[1];
+
+        chapterUpdateValue = downloadDestils[2];
+        chapterDeleteValue = downloadDestils[3];
+
+        topicUpdateValue = downloadDestils[4];
+        topicDeleteValue = downloadDestils[5];
+
+        subTopicUpdateValue = downloadDestils[6];
+        subTopicDeleteValue = downloadDestils[7];
+
+        moduleUpdateValue = downloadDestils[8];
+        moduleDeleteValue = downloadDestils[9];
+
+        lessonUpdateValue = downloadDestils[10];
+        lessonDeleteValue = downloadDestils[11];
+        bloc.updatedDBVersion = downloadDestils[12];
+      }
+
+      List<String> noOfTest = arrString[0].split(",");
+      String testCode;
+      for (String _testCode in arrString) {
+        testCode = _testCode;
+
+        if (testCode.contains("[")) {
+          testCode = testCode.replaceAll("[", "");
+        }
+        if (testCode.contains("]")) {
+          testCode = testCode.replaceAll("]", "");
+        }
+        String baseUrl =
+            SessionManager.instance.appConfigurationModel?.apiRootUrl ??
+                "https://roboapi.robomateplus.in/";
+        String url = sprintf(
+            "${baseUrl}product/getLMSTestDetails?TestCode=%1\$s", [testCode]);
+        bloc.getServiceData(url);
+      }
+    } catch (e) {}
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Dialog(
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                      "Your app is updating course content. Please don't interrupt the process for its successful completion."),
+                  Container(
+                    margin: EdgeInsets.all(20),
+                    child: Table(
+                      defaultColumnWidth: FixedColumnWidth(90),
+                      border: TableBorder.all(
+                          color: Colors.black,
+                          style: BorderStyle.solid,
+                          width: 2),
+                      children: const [
+                        TableRow(children: [
+                          Column(children: [
+                            Text('', style: TextStyle(fontSize: 20.0))
+                          ]),
+                          Column(children: [
+                            Text('Added/Updated',
+                                style: TextStyle(fontSize: 20.0))
+                          ]),
+                          Column(children: [
+                            Text('Deleted', style: TextStyle(fontSize: 20.0))
+                          ]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('Subjects')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('Chapters')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('Topics')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('SubTopics')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('modules')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('LessonPlans')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('Tests')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: MaterialButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      textColor: Colors.blue,
+                      child: Text(
+                        "OK",
+                      ),
+                    ),
+                  )
+                ],
+              ),
+            ),
           );
         });
   }

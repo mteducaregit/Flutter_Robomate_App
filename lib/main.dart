@@ -10,13 +10,17 @@ import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/class_schedule_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:robomate/theme/themes.dart';
 import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
+import 'package:robomate/ui/workmanager/work_manager_service.dart';
+import 'package:robomate/utils/service_action.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:workmanager/workmanager.dart';
 import 'bloc/schedule_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
@@ -34,6 +38,8 @@ void main() async {
     await SessionManager.instance.init();
     await AppHelper.instance.initSetup();
     await AppSharedPref.instance.initSetup();
+    WorkManagerService.setupWorkManager();
+
     //
     //
     runApp(const MyApp());
@@ -42,7 +48,9 @@ void main() async {
         .then((_) {
       runApp(const MyApp());
     });*/
-  }, (Object error, StackTrace stack) {});
+  }, (Object error, StackTrace stack) {
+    AppLogger.log("error in runzone : ${error}");
+  });
 }
 
 class MyApp extends StatelessWidget {

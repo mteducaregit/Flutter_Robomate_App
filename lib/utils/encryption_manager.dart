@@ -62,4 +62,14 @@ class EncryptionManager {
       return key.substring(0, 16);
     }
   }
+
+  String encodeString(String strplain) {
+    String escapedString = "";
+    try {
+      escapedString = Uri.encodeFull(strplain);
+    } catch (e) {
+      // Handle exception if needed
+    }
+    return escapedString;
+  }
 }

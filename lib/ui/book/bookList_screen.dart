@@ -89,22 +89,20 @@ class _BookListScreenState extends BaseState<BookListScreen>
     return Scaffold(
       appBar:
           state.enableSearch ? searchEnableAppBar(state) : disableAppBar(state),
-      body: Expanded(
-        child: (state.bookItems?.length != null && state.bookItems!.isNotEmpty)
-            ? ListView.separated(
-                itemCount: state.bookItems?.length ?? 0,
-                itemBuilder: (context, index) {
-                  final book = state.bookItems?[index];
-                  return bookContainerItems(book!);
-                },
-                separatorBuilder: (BuildContext context, int index) {
-                  return const Divider(
-                    thickness: 1.5,
-                    color: Colors.black54,
-                  );
-                })
-            : const Center(child: Text("No eBooks  available")),
-      ),
+      body: (state.bookItems?.length != null && state.bookItems!.isNotEmpty)
+          ? ListView.separated(
+              itemCount: state.bookItems?.length ?? 0,
+              itemBuilder: (context, index) {
+                final book = state.bookItems?[index];
+                return bookContainerItems(book!);
+              },
+              separatorBuilder: (BuildContext context, int index) {
+                return const Divider(
+                  thickness: 1.5,
+                  color: Colors.black54,
+                );
+              })
+          : const Center(child: Text("No eBooks  available")),
       floatingActionButton: buildBuyNow(),
     );
     //  );
@@ -520,7 +518,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
     _bloc.saveBookToc(books.bookid!, books.id!).then((value) async {
       hideLoader(context);
       if (value) {
-        await _bloc.getBookToc(books.id!).then((value) async {
+        await _bloc.getBookToc(books).then((value) async {
           goToBookOverViewPage(value, books);
         });
       }

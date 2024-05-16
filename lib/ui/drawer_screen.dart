@@ -94,11 +94,16 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               title: Text('Books'),
             ),
           ),
-          const ListTile(
-            leading: Icon(
-              Icons.cloud_sync,
+          InkWell(
+            onTap: () {
+              goToSynchronizePage();
+            },
+            child: const ListTile(
+              leading: Icon(
+                Icons.cloud_sync,
+              ),
+              title: Text('Sync Course Data'),
             ),
-            title: Text('Sync Course Data'),
           ),
           ListTile(
             leading: const Icon(
@@ -234,6 +239,10 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     bookBloc.init().then((value) {
       Navigator.of(context).pushNamed(Routes.bookListScreen);
     });
+  }
+
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
 
   void goToTermsAndConditions() {

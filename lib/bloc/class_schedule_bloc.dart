@@ -518,18 +518,18 @@ class ClassScheduleBloc extends BaseCubit<ClassScheduleState> {
         '${SessionManager.instance.selectedProduct.productCode}.db';
 
     await CourseDBHelper.insertStudentLectureAttendanceDetails(
-        lectureID,
-        userCode,
-        lectureDetailsCode,
-        status,
-        inTime,
-        outTime,
-        reasonCode,
-        reason,
-        createdOn,
-        centerCode,
-        batchCode,
-        sync);
+        lectureID: lectureID,
+        userCode: userCode,
+        lectureDetailsCode: lectureDetailsCode,
+        status: status,
+        inTime: inTime,
+        outTime: outTime,
+        reasonCode: reasonCode,
+        reason: reason,
+        createdOn: createdOn,
+        centerCode: centerCode,
+        batchCode: batchCode,
+        sync: sync);
   }
 
   Future<SubjectiveTestSummaryModel?> getSubjectiveAnswerSummeryVo(

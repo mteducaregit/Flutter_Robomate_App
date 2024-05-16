@@ -16,10 +16,14 @@ import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/live_stats_model.dart';
 import 'package:robomate/repository/home_repo.dart';
+import 'package:robomate/ui/workmanager/work_manager_service.dart';
 import 'package:robomate/utils/enums/sub_scription_type.dart';
+import 'package:robomate/utils/service_action.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:workmanager/workmanager.dart';
 
 import '../helpers/app_message.dart';
 import '../helpers/db_helper/db_helper.dart';
@@ -222,11 +226,14 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   Future<void> initialiseData() async {
     pref.calenderSelectedDate = formatter.format(now);
-
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
     SessionManager.instance.userModel = pref.userModel!;
     if (SessionManager.instance.userModel.userCode != null) {
       await loadDataFromDB(SessionManager.instance.userModel.userCode!);
     }
+    pref.dbVersion = await CourseDBHelper.getDBVersion();
     commit(state.copyWith(
         status: HomeStatus.valid,
         isReferal: pref.isReferalShow ?? false,
@@ -347,6 +354,81 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
+  Future<void> getServiceData() async {
+    try {
+      var url = sprintf(
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getUserProductSyncConfigDetails?userCode=%1\$s&productCode=%2\$s",
+          [
+            SessionManager.instance.userModel.userCode,
+            SessionManager.instance.selectedProduct.productCode
+          ]);
+      await _homeRepository.getServiceData(url).then((response) {
+        String? contentMasterOldDate = pref.contentStructureLastDownloadDate;
+        String? testMasterOldDate = pref.testLastDownloadDate;
+        String? lectureDetailsOldDate = pref.lectureLastDownloadDate;
+        String? testActivationOldDate = pref.testActivationLastDownloadDate;
+        String? chapterActivationOldDate =
+            pref.chapterActivationLastDownloadDate;
+
+        if (response.data["ContentMaster"] != null &&
+            contentMasterOldDate != null) {
+          if (Utils.getDateTimeDiff(contentMasterOldDate,
+                  response.data["ContentMaster"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.contentStructureDownloadDiff = 1;
+          }
+        } else {
+          pref.contentStructureDownloadDiff = -1;
+        }
+
+        if (response.data["TestMaster"] != null && testMasterOldDate != null) {
+          if (Utils.getDateTimeDiff(testMasterOldDate,
+                  response.data["TestMaster"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.testDownloadDiff = 1;
+          }
+        } else {
+          pref.testDownloadDiff = -1;
+        }
+
+        if (response.data["LectureDetails"] != null &&
+            lectureDetailsOldDate != null) {
+          if (Utils.getDateTimeDiff(lectureDetailsOldDate,
+                  response.data["LectureDetails"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.lectureDownloadDiff = 1;
+          }
+        } else {
+          pref.lectureDownloadDiff = -1;
+        }
+
+        if (response.data["TestActivation"] != null &&
+            testActivationOldDate != null) {
+          if (Utils.getDateTimeDiff(testActivationOldDate,
+                  response.data["TestActivation"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.testActivationDownloadDiff = 1;
+          }
+        } else {
+          pref.testActivationDownloadDiff = -1;
+        }
+
+        if (response.data["ChapterActivation"] != null &&
+            chapterActivationOldDate != null) {
+          if (Utils.getDateTimeDiff(chapterActivationOldDate,
+                  response.data["TestActivation"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.chapterActivationDownloadDiff = 1;
+          }
+        } else {
+          pref.chapterActivationDownloadDiff = -1;
+        }
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<bool> getCoursePath() async {
     try {
       final String? externalDir = await getUnZipTempDirectory();
@@ -356,6 +438,10 @@ class HomeBloc extends BaseCubit<HomeState> {
       return await _homeRepository.getCoursePath().then((value) async {
         AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
         AppLogger.log("getCoursePath externalDir  path :$directory");
+
+        pref.contentStructureLastDownloadDate = value.data["ludt"];
+        pref.testLastDownloadDate = value.data["ludt"];
+
         return await downloadCourse(
           url: value.data['coursedbpath'],
           destinationFileName: directory,
@@ -941,7 +1027,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
     try {
-      var date = pref.lastChapterActivationDate;
+      var date = pref.chapterActivationLastDownloadDate;
       return await _homeRepository
           .getChapterActivation(
               userCode: SessionManager.instance.userModel.userCode,
@@ -967,7 +1053,7 @@ class HomeBloc extends BaseCubit<HomeState> {
             chapterList.add(activationDetail);
           }
         }
-        pref.lastChapterActivationDate = chapterActivation.ludt;
+        pref.chapterActivationLastDownloadDate = chapterActivation.ludt;
 
         if (chapterList.isNotEmpty) {
           CourseDBHelper.manipulateChapterActivation(
@@ -1034,7 +1120,128 @@ class HomeBloc extends BaseCubit<HomeState> {
         "INTEGER DEFAULT 0");
   }
 
-  void uploadUserActivityData() {}
+  void uploadUserActivityData() {
+    fetchActivityData();
+  }
+
+  Future<void> fetchActivityData() async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+
+    await CourseDBHelper.checkAndClearUnwantedActivityData();
+    AppLogger.log("fetchActivityData");
+
+    getStudentActivityDataUploadStatus();
+  }
+
+  getStudentActivityDataUploadStatus() async {
+    List<bool> activityStatus =
+        await CourseDBHelper.getStudentActivityDataUploadStatus(
+            SessionManager.instance.userModel.userCode ?? "");
+    bool isUploadActivityStatus = activityStatus.elementAtOrNull(0) ?? false;
+    bool testUploadStatus = activityStatus.elementAtOrNull(1) ?? false;
+    bool lectureUploadStatus = activityStatus.elementAtOrNull(2) ?? false;
+    bool vNoteUploadStatus = activityStatus.elementAtOrNull(3) ?? false;
+
+    AppLogger.log("getStudentActivityDataUploadStatus");
+    if (isUploadActivityStatus) {
+      Map<String, dynamic>? insertData = {
+        "productContentCode": "",
+        "productCode": SessionManager.instance.selectedProduct.productCode,
+        "userCode": SessionManager.instance.userModel.userCode
+      };
+      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
+          ServiceAction.actionUserUploadActivity,
+          inputData: insertData);
+    }
+
+    if (testUploadStatus) {
+      Map<String, dynamic>? insertData = {
+        "testCode": "",
+        "productCode": SessionManager.instance.selectedProduct.productCode,
+        "userCode": SessionManager.instance.userModel.userCode
+      };
+      Workmanager().registerOneOffTask(
+          ServiceAction.uniqueServiceName, ServiceAction.actionUserUploadTest,
+          inputData: insertData);
+    }
+    if (lectureUploadStatus) {
+      Map<String, dynamic>? insertData = {
+        "lectureCode": "",
+        "userCode": SessionManager.instance.userModel.userCode
+      };
+
+      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
+          ServiceAction.actionUserUploadLecture,
+          inputData: insertData);
+    }
+    if (vNoteUploadStatus) {
+      Map<String, dynamic>? insertData = {
+        "courseCode": SessionManager.instance.selectedProduct.courseCode,
+        "productCode": "",
+        "userCode": SessionManager.instance.userModel.userCode
+      };
+      Workmanager().registerOneOffTask(
+          ServiceAction.uniqueServiceName, ServiceAction.actionUserUploadVNote,
+          inputData: insertData);
+    }
+
+    bool isUserContentStructureDownload =
+        SessionManager.instance.selectedProduct.isDownloadContentstructure ??
+            false;
+    bool isUserTestDownload =
+        SessionManager.instance.selectedProduct.isDownloadTest ?? false;
+    bool isUserTestActivationDownload =
+        SessionManager.instance.selectedProduct.isDownloadTestActivation ??
+            false;
+    bool isUserLectureScheduleDownload =
+        SessionManager.instance.selectedProduct.isDownloadLecture ?? false;
+
+    if (isUserContentStructureDownload) {
+      Map<String, dynamic>? insertData = {
+        "courseCode": SessionManager.instance.selectedProduct.courseCode,
+        "productCode": "",
+        "userCode": SessionManager.instance.userModel.userCode
+      };
+      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
+          ServiceAction.actionDownloadUserContentStructure,
+          inputData: insertData);
+    }
+
+    if (isUserTestDownload) {
+      Map<String, dynamic>? insertData = {
+        "courseCode": SessionManager.instance.selectedProduct.courseCode,
+        "productCode": SessionManager.instance.selectedProduct.productCode,
+        "userCode": SessionManager.instance.userModel.userCode
+      };
+      Workmanager().registerOneOffTask(
+          ServiceAction.uniqueServiceName, ServiceAction.actionDownloadUserTest,
+          inputData: insertData);
+    }
+
+    if (isUserTestActivationDownload) {
+      Map<String, dynamic>? insertData = {
+        "courseCode": SessionManager.instance.selectedProduct.courseCode,
+        "productCode": SessionManager.instance.selectedProduct.productCode,
+        "userCode": SessionManager.instance.userModel.userCode
+      };
+      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
+          ServiceAction.actionDownloadUserLecture,
+          inputData: insertData);
+    }
+
+    if (isUserLectureScheduleDownload) {
+      Map<String, dynamic>? insertData = {
+        "courseCode": SessionManager.instance.selectedProduct.courseCode,
+        "productCode": SessionManager.instance.selectedProduct.productCode,
+        "userCode": SessionManager.instance.userModel.userCode
+      };
+      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
+          ServiceAction.actionDownloadUserTestActivation,
+          inputData: insertData);
+    }
+  }
 
   void takeActionAccordingToNotificationData() {}
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi';
 
 import 'package:path/path.dart';
 import 'package:robomate/helpers/app_common.dart';
@@ -6,15 +7,23 @@ import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/lecture_model.dart';
+import 'package:robomate/models/lms_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/revision_model.dart';
+import 'package:robomate/models/sub_topic_model.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:robomate/models/test_model.dart';
+import 'package:robomate/models/user_activity_test_details_model.dart';
 import 'package:sqflite/sqflite.dart';
+import '../../models/VNoteModel.dart';
 import '../../models/chapter_model.dart';
+import '../../models/lesson_plan_model.dart';
+import '../../models/question_model.dart';
 import '../../models/subject_list_model.dart';
 import '../../models/subjective_answer_sheet_model.dart';
 import '../../models/topic_model.dart';
+import '../../models/user_activity_content_details_model.dart';
+import '../../models/user_activity_lecture_details_model.dart';
 import '../../storage/course_db_manager.dart';
 import '../../utils/course_db_table_column.dart';
 import '../../utils/enums/content_location.dart';
@@ -362,7 +371,7 @@ class CourseDBHelper {
           "${"select * from ${CourseDBTableColumn.tableTest} where TestCode = '" + testCode}' and IsDeleted = '0'";
       final content = await db.rawQueryAllRows(query);
       if (content != null) {
-        return List<TestModel>.from(content.map((x) => TestModel.fromJson(x)))
+        return List<TestModel>.from(content.map((x) => TestModel.fromMap(x)))
             .first;
       }
     } catch (e) {
@@ -655,124 +664,10 @@ class CourseDBHelper {
       CourseDBManager db = await CourseDBManager.getInstance();
       var content = await db.rawQueryAllRows(query);
 
-      String jsonSampleData = '''
-  [
-    {
-      "TimeTableId": "1",
-      "AcademicYear": "2023",
-      "LectureCode": "LEC001",
-      "ClassRoomNo": "101",
-      "SlotNo": "1",
-      "StartTime": "2024-04-10 08:30",
-      "StopTime": "2024-04-11 13:45",
-      "SubjectCode": "MATH101",
-      "SubjectName": "Mathematics",
-      "SubjectDisplayName": "Math",
-      "ChapterCode": "CH01",
-      "ChapterName": "Algebra",
-      "TopicCode": "TP01",
-      "SubTopicCode": "ST01",
-      "ModuleCode": "MOD001",
-      "TeacherCode": "TCH001",
-      "TeacherName": "John Doe",
-      "LessonPlanVo": {
-        "Title": "Lesson Plan Title",
-        "Description": "Lesson Plan Description"
-      },
-      "IsReschedule": false,
-      "RescheduleDate": null,
-      "IsCancelled": false,
-      "IsTest": false,
-      "CancelledDate": null,
-      "IsDeleted": false,
-      "InTime": "08:50 AM",
-      "OutTime": "10:40 AM",
-      "Feedback": null,
-      "CreatedOn": "2023-04-08",
-      "selected": false,
-      "arrChildList": null,
-      "TotalActivity": 10,
-      "ActivityCount": 5,
-      "TestCategory": "Midterm",
-      "AttendanceStatus": "Present",
-      "Reason": null,
-      "ScheduleId": "SCH001",
-      "ScheduleDate": "2023-04-08",
-      "ScheduleStatus": "Completed",
-      "StatusCode": "SC001",
-      "CenterCode": "CEN001",
-      "BatchCode": "BAT001",
-      "TestID": null,
-      "OnlineAssignTestId": null,
-      "OnlineStudentAssignmentId": null,
-      "TestName": null,
-      "Duration": null,
-      "MaxMarks": null
-    },
-    {
-      "TimeTableId": "2",
-      "AcademicYear": "2023",
-      "LectureCode": "LEC002",
-      "ClassRoomNo": "102",
-      "SlotNo": "2",
-      "StartTime": "2024-04-10 08:30",
-      "StopTime": "2024-04-11 13:45",
-      "SubjectCode": "ENG101",
-      "SubjectName": "English",
-      "SubjectDisplayName": "Eng",
-      "ChapterCode": "CH02",
-      "ChapterName": "Grammar",
-      "TopicCode": "TP02",
-      "SubTopicCode": "ST02",
-      "ModuleCode": "MOD002",
-      "TeacherCode": "TCH002",
-      "TeacherName": "Jane Smith",
-      "LessonPlanVo": {
-        "Title": "Lesson Plan Title 2",
-        "Description": "Lesson Plan Description 2"
-      },
-      "IsReschedule": false,
-      "RescheduleDate": null,
-      "IsCancelled": false,
-      "IsTest": false,
-      "CancelledDate": null,
-      "IsDeleted": false,
-      "InTime": "10:35 AM",
-      "OutTime": "12:25 PM",
-      "Feedback": null,
-      "CreatedOn": "2023-04-08",
-      "selected": false,
-      "arrChildList": null,
-      "TotalActivity": 8,
-      "ActivityCount": 4,
-      "TestCategory": "Final",
-      "AttendanceStatus": "Present",
-      "Reason": null,
-      "ScheduleId": "SCH002",
-      "ScheduleDate": "2023-04-08",
-      "ScheduleStatus": "Completed",
-      "StatusCode": "SC002",
-      "CenterCode": "CEN002",
-      "BatchCode": "BAT002",
-      "TestID": null,
-      "OnlineAssignTestId": null,
-      "OnlineStudentAssignmentId": null,
-      "TestName": null,
-      "Duration": null,
-      "MaxMarks": null
-    }
-  ]
-  ''';
-
-      List<LectureModel> lectures = (jsonDecode(jsonSampleData) as List)
-          .map((item) => LectureModel.fromJson(item))
-          .toList();
-      return lectures;
-
-      /*   if (content != null) {
+      if (content != null) {
         return List<LectureModel>.from(
             content.map((x) => LectureModel.fromJson(x)));
-      }*/
+      }
 
       return [];
     } catch (e) {
@@ -790,121 +685,9 @@ class CourseDBHelper {
 
       CourseDBManager db = await CourseDBManager.getInstance();
       var content = await db.rawQueryAllRows(query);
-      String jsonSampleData = '''
-  [
-    {
-      "TimeTableId": "1",
-      "AcademicYear": "2023",
-      "LectureCode": "LEC001",
-      "ClassRoomNo": "101",
-      "SlotNo": "1",
-      "StartTime": "2024-04-10 08:30",
-      "StopTime": "2024-04-11 13:45",
-      "SubjectCode": "MATH101",
-      "SubjectName": "Mathematics",
-      "SubjectDisplayName": "Math",
-      "ChapterCode": "CH01",
-      "ChapterName": "Algebra",
-      "TopicCode": "TP01",
-      "SubTopicCode": "ST01",
-      "ModuleCode": "MOD001",
-      "TeacherCode": "TCH001",
-      "TeacherName": "John Doe",
-      "LessonPlanVo": {
-        "Title": "Lesson Plan Title",
-        "Description": "Lesson Plan Description"
-      },
-      "IsReschedule": false,
-      "RescheduleDate": null,
-      "IsCancelled": false,
-      "IsTest": false,
-      "CancelledDate": null,
-      "IsDeleted": false,
-      "InTime": "08:50 AM",
-      "OutTime": "10:40 AM",
-      "Feedback": null,
-      "CreatedOn": "2023-04-08",
-      "selected": false,
-      "arrChildList": null,
-      "TotalActivity": 10,
-      "ActivityCount": 5,
-      "TestCategory": "Midterm",
-      "AttendanceStatus": "Present",
-      "Reason": null,
-      "ScheduleId": "SCH001",
-      "ScheduleDate": "2023-04-08",
-      "ScheduleStatus": "Completed",
-      "StatusCode": "SC001",
-      "CenterCode": "CEN001",
-      "BatchCode": "BAT001",
-      "TestID": null,
-      "OnlineAssignTestId": null,
-      "OnlineStudentAssignmentId": null,
-      "TestName": null,
-      "Duration": null,
-      "MaxMarks": null
-    },
-    {
-      "TimeTableId": "2",
-      "AcademicYear": "2023",
-      "LectureCode": "LEC002",
-      "ClassRoomNo": "102",
-      "SlotNo": "2",
-      "StartTime": "2024-04-10 08:30",
-      "StopTime": "2024-04-11 13:45",
-      "SubjectCode": "ENG101",
-      "SubjectName": "English",
-      "SubjectDisplayName": "Eng",
-      "ChapterCode": "CH02",
-      "ChapterName": "Grammar",
-      "TopicCode": "TP02",
-      "SubTopicCode": "ST02",
-      "ModuleCode": "MOD002",
-      "TeacherCode": "TCH002",
-      "TeacherName": "Jane Smith",
-      "LessonPlanVo": {
-        "Title": "Lesson Plan Title 2",
-        "Description": "Lesson Plan Description 2"
-      },
-      "IsReschedule": false,
-      "RescheduleDate": null,
-      "IsCancelled": false,
-      "IsTest": false,
-      "CancelledDate": null,
-      "IsDeleted": false,
-      "InTime": "10:35 AM",
-      "OutTime": "12:25 PM",
-      "Feedback": null,
-      "CreatedOn": "2023-04-08",
-      "selected": false,
-      "arrChildList": null,
-      "TotalActivity": 8,
-      "ActivityCount": 4,
-      "TestCategory": "Final",
-      "AttendanceStatus": "Present",
-      "Reason": null,
-      "ScheduleId": "SCH002",
-      "ScheduleDate": "2023-04-08",
-      "ScheduleStatus": "Completed",
-      "StatusCode": "SC002",
-      "CenterCode": "CEN002",
-      "BatchCode": "BAT002",
-      "TestID": null,
-      "OnlineAssignTestId": null,
-      "OnlineStudentAssignmentId": null,
-      "TestName": null,
-      "Duration": null,
-      "MaxMarks": null
-    }
-  ]
-  ''';
 
       if (content != null) {
-        List<LectureModel> lectures = (jsonDecode(jsonSampleData) as List)
-            .map((item) => LectureModel.fromJson(item))
-            .toList();
-        return lectures.elementAtOrNull(0);
-        //   return LectureModel.fromJson(content[0]);
+        return LectureModel.fromJson(content[0]);
       } else {
         return null;
       }
@@ -912,20 +695,19 @@ class CourseDBHelper {
   }
 
   static Future<void> insertStudentLectureAttendanceDetails(
-      String lectureID,
-      String userCode,
-      String lectureDetailsCode,
-      String status,
-      String inTime,
-      String outTime,
-      String reasonCode,
-      String reason,
-      String createdOn,
-      String centerCode,
-      String batchCode,
-      int sync) async {
+      {required String lectureID,
+      required String userCode,
+      required String lectureDetailsCode,
+      required String status,
+      required String inTime,
+      required String outTime,
+      required String reasonCode,
+      required String reason,
+      required String createdOn,
+      required String centerCode,
+      required String batchCode,
+      required int sync}) async {
     CourseDBManager db = await CourseDBManager.getInstance();
-
     Map<String, dynamic> cv = {
       CourseDBTableColumn.columnLectureAttendanceDetailsId: lectureID,
       CourseDBTableColumn.columnLectureAttendanceDetailsUserCode: userCode,
@@ -1071,5 +853,1311 @@ class CourseDBHelper {
     }
 
     return [];
+  }
+
+  static Future<List<UserActivityLectureDetailModel>?> getLectureDetails(
+      {required String lectureCode, required String userCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    String query =
+        "select * from StudentLectureAttendanceDetails where StudentUserCode = '$userCode' and IsSync = 0";
+    if (lectureCode.isNotEmpty) {
+      query =
+          "select * from StudentLectureAttendanceDetails where StudentUserCode = '$userCode' and IsSync = 0 and LectureDetailsCode = '$lectureCode';";
+    }
+    final content = await db.rawQueryAllRows(query);
+    if (content != null) {
+      return List<UserActivityLectureDetailModel>.from(
+          content.map((x) => UserActivityContentDetailModel.fromJson(x)));
+    }
+    return [];
+  }
+
+  static Future<List<UserActivityTestDetailModel>?> getStudentTestDetails(
+      {required String testCode, required String userCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    String query =
+        "${"select i.*, s.TestScoreSummaryDetailsId from TestScoreIndividualDetails i left outer join TestScoreSummaryDetails s  on i.TestCode = s.TestCode where i.IsSync = 0 and i.StudentUserCode = '$userCode"}'";
+    if (testCode.isNotEmpty) {
+      query =
+          "select i.*, s.TestScoreSummaryDetailsId from TestScoreIndividualDetails i left outer join TestScoreSummaryDetails s  on i.TestCode = s.TestCode where i.IsSync = 0 and i.StudentUserCode = '$userCode' and i.TestCode = '$testCode';";
+    }
+    final content = await db.rawQueryAllRows(query);
+
+    if (content != null) {
+      return List<UserActivityTestDetailModel>.from(
+          content.map((x) => UserActivityTestDetailModel.fromJson(x)));
+    }
+
+    return [];
+  }
+
+  static Future<List<VNotesModel>?> getVNoteData(
+      {required String courseCode,
+      required String productCode,
+      required String userCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    String query;
+    if (productCode.isNotEmpty) {
+      query =
+          "SELECT * FROM ${CourseDBTableColumn.tableVNote} WHERE ${CourseDBTableColumn.columnVNoteProductContentCode} = '$productCode' AND ${CourseDBTableColumn.columnVNoteUserCode} ='$userCode' AND ${CourseDBTableColumn.columnVNoteIsSynced} = 0 ;";
+    } else {
+      query =
+          "SELECT * FROM ${CourseDBTableColumn.tableVNote} WHERE ${CourseDBTableColumn.columnVNoteUserCode} ='$userCode' AND ${CourseDBTableColumn.columnVNoteIsSynced} = 0 ;";
+    }
+
+    final content = await db.rawQueryAllRows(query);
+
+    if (content != null) {
+      return List<VNotesModel>.from(
+          content.map((x) => VNotesModel.fromJson(x)));
+    }
+
+    return [];
+  }
+
+  static updateVNoteSyncStatus({required String vNoteId}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    try {
+      String query =
+          "Update ${CourseDBTableColumn.tableVNote} set ${CourseDBTableColumn.columnVNoteIsSynced} = 1 WHERE ${CourseDBTableColumn.columnVNoteId} = '$vNoteId'";
+
+      db.rawQueryRow(query);
+    } catch (e) {}
+  }
+
+  static Future<void> checkAndClearUnwantedActivityData() async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    String queryDeleteStudentContentActivityIndividualData =
+        " Delete from ${CourseDBTableColumn.tableStudentConActIndDetails} where cast(Accessduration  as number)>10000;";
+    String queryDeleteStudentContentActivitySummeryData =
+        " Delete from ${CourseDBTableColumn.tableStudentConActSumDetails}  where ContentAccessCount ='0'";
+    await db.rawQueryAllRows(queryDeleteStudentContentActivityIndividualData);
+    await db.rawQueryAllRows(queryDeleteStudentContentActivitySummeryData);
+  }
+
+  static Future<List<bool>> getStudentActivityDataUploadStatus(
+      String userCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    List<bool> activityStatusList = [];
+    String activityQuery =
+        "select count(1) from StudentContentActivityIndividualDetails where IsSync = 0 and StudentUserCode = '$userCode';";
+    String testQuery =
+        "select count(1) from TestScoreIndividualDetails where IsSync = 0 and StudentUserCode = '$userCode';";
+    String lectureQuery =
+        "select count(1) from StudentLectureAttendanceDetails where StudentUserCode = '$userCode' and IsSync = 0;";
+    String vNoteQuery =
+        "select count(1) from VNote where VNoteUserCode = '$userCode' and VNoteIsSynced = 0;";
+
+    final activityContent = await db.rawQueryRow(activityQuery);
+    final testContent = await db.rawQueryRow(testQuery);
+    final lectureContent = await db.rawQueryRow(lectureQuery);
+    final vNoteContent = await db.rawQueryRow(vNoteQuery);
+
+    activityStatusList
+        .add((int.tryParse(activityContent?[0].toString() ?? "0") ?? 0) > 0);
+    activityStatusList
+        .add((int.tryParse(testContent?[0].toString() ?? "0") ?? 0) > 0);
+    activityStatusList
+        .add((int.tryParse(lectureContent?[0].toString() ?? "0") ?? 0) > 0);
+    activityStatusList
+        .add((int.tryParse(vNoteContent?[0].toString() ?? "0") ?? 0) > 0);
+
+    return activityStatusList;
+  }
+
+  static Future<List<UserActivityContentDetailModel>?>
+      getStudentActivityDetails(
+          String userCode, String productContentCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query =
+        "select i.*, s.StudentContentActivitySummaryId from StudentContentActivityIndividualDetails i left outer join StudentContentActivitySummaryDetails s  on i.ProductContentCode = s.ProductContentCode where i.IsSync = 0 and i.StudentUserCode = '$userCode' and i.ProductContentCode = '$productContentCode' and cast(i.Accessduration  as number)<10000;";
+    if (productContentCode.isEmpty) {
+      query =
+          "select i.*,(select StudentContentActivitySummaryId FROM StudentContentActivitySummaryDetails where StudentContentActivitySummaryDetails.productContentCode = i.productContentCode) from StudentContentActivityIndividualDetails i where i.IsSync = 0 and i.StudentUserCode = '$userCode' and cast(i.Accessduration  as number)<10000;";
+    }
+    var content = await db.rawQueryAllRows(query);
+
+    if (content != null) {
+      return List<UserActivityContentDetailModel>.from(
+          content.map((x) => LectureModel.fromJson(x)));
+    }
+    return null;
+  }
+
+  static Future<bool> updateSyncStatus(String tableName, String ColumnName,
+      String ColumnValue, String ColumnIsSync) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      Map<String, dynamic> cv = {
+        ColumnIsSync: 1,
+      };
+      String whereClause = "$ColumnName = '$ColumnValue'";
+
+      await db.updateWithConfig(
+        tableName,
+        cv,
+        whereClause,
+      );
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<bool> updateSummeryID(
+      String tableName,
+      String WhereClauseColumnName,
+      String WhereClauseColumnValue,
+      String SummeryColumnName,
+      String SummeryColumnValue) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      Map<String, dynamic> cv = {
+        SummeryColumnName: SummeryColumnValue,
+      };
+      String whereClause = "$WhereClauseColumnName = '$WhereClauseColumnValue'";
+
+      await db.updateWithConfig(
+        tableName,
+        cv,
+        whereClause,
+      );
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  static Future<bool> updateSyncStatusOfObjectiveTest(
+      UserActivityTestDetailModel testData, String oldSummeryID) async {
+    try {
+      String? tableName;
+      String? columnNameLocalId;
+      int? id = -1;
+      CourseDBManager db = await CourseDBManager.getInstance();
+
+      if (testData.testType.toString().equalsIgnoreCase("02")) {
+        tableName = CourseDBTableColumn.tableEOMTestResultDetails;
+        columnNameLocalId = CourseDBTableColumn.columnEOMTestResultDetailsId;
+      } else if (testData.testType.toString().equalsIgnoreCase("04")) {
+        tableName = CourseDBTableColumn.tableEOLObjTestResultDetails;
+        columnNameLocalId = CourseDBTableColumn.columnEOLObjTestResultDetailsId;
+      } else if (testData.testType.toString().equalsIgnoreCase("05") ||
+          testData.testType.toString().equalsIgnoreCase("06")) {
+        tableName = CourseDBTableColumn.tableEOCObjTestResultDetails;
+        columnNameLocalId = CourseDBTableColumn.columnEOCObjTestResultDetailsId;
+      }
+
+      Map<String, dynamic> cv = {
+        CourseDBTableColumn.columnTestResultDetailsIsSync: 1,
+      };
+      String whereClause =
+          "${CourseDBTableColumn.columnTestIndividualID} = '${testData.testScoreIndividualID ?? ""}'";
+
+      for (QuestionModel question in testData.questionList ?? []) {
+        String _whereClause =
+            columnNameLocalId ?? " = '${question.questionActivityID ?? ""}'";
+
+        id = await db.updateWithConfig(
+          tableName ?? "",
+          cv,
+          _whereClause,
+        );
+      }
+
+      id = await db.updateWithConfig(
+        CourseDBTableColumn.tableTestScoreIndividualDetails,
+        cv,
+        whereClause,
+      );
+
+      if (oldSummeryID.isNotEmpty) {
+        Map<String, dynamic> _cv = {
+          CourseDBTableColumn.columnTestResultDetailsIsSync: 1,
+          CourseDBTableColumn.columnTestSummaryTestId: oldSummeryID
+        };
+
+        id = await db.updateWithConfig(
+          CourseDBTableColumn.tableTestScoreIndividualDetails,
+          _cv,
+          whereClause,
+        );
+      }
+      return true;
+    } catch (e) {
+      print(e);
+      return false;
+    }
+  }
+
+  static manipulateTestData(List<TestModel> testList) async {
+    for (TestModel test in testList) {
+      manipulateTestDetails(test);
+    }
+  }
+
+  static insertContentStructure(LMSModel model) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    try {
+      handleContentStructure(model, db);
+      handleSubjectTable(model, db);
+      handelChapter(model, db);
+      handleTopic(model, db);
+      handleSubTopic(model, db);
+      handleModule(model, db);
+      handleLessonPlan(model, db);
+    } catch (e) {}
+  }
+
+  static handleContentStructure(LMSModel model, CourseDBManager db) async {
+    for (ProductContentDetailModel addContentStructure
+        in model.addContentStructure?.productContentDetail ?? []) {
+      Map<String, dynamic> cv = addContentStructure.toMap();
+
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableContentStructure,
+          columnName: CourseDBTableColumn.columnProductContentCode,
+          where:
+              "${CourseDBTableColumn.columnProductContentCode} = '${addContentStructure.productContentCode ?? ""}'");
+      if (!contentTableAvailable) {
+        cv["IsNew"] = "1";
+        db.insertWithConfig(CourseDBTableColumn.tableContentStructure, cv);
+      } else {
+        cv["IsNew"] = "0";
+        db.updateWithConfig(CourseDBTableColumn.tableContentStructure, cv,
+            "${CourseDBTableColumn.columnProductContentCode} = '${addContentStructure.productContentCode ?? ""}'");
+      }
+    }
+
+    if (model.updateContentStructure != null) {
+      for (ProductContentDetailModel updateContentStructure
+          in model.updateContentStructure?.productContentDetail ?? []) {
+        Map<String, dynamic> cv = updateContentStructure.toMap();
+        bool contentTableAvailable = await _isRecordExists(
+            CourseDBTableColumn.tableContentStructure,
+            columnName: CourseDBTableColumn.columnProductContentCode,
+            where:
+                "${CourseDBTableColumn.columnProductContentCode} = '${updateContentStructure.productContentCode ?? ""}'");
+
+        if (!contentTableAvailable) {
+          cv["IsNew"] = "1";
+          db.insertWithConfig(CourseDBTableColumn.tableContentStructure, cv);
+        } else {
+          cv["IsNew"] = "0";
+          db.updateWithConfig(CourseDBTableColumn.tableContentStructure, cv,
+              "${CourseDBTableColumn.columnProductContentCode} = '${updateContentStructure.productContentCode ?? ""}'");
+        }
+      }
+    }
+
+    for (ProductContentDetailModel deleteContentStructure
+        in model.deleteContentStructure?.productContentDetail ?? []) {
+      bool isDeleted = await _isRecordExists(
+          CourseDBTableColumn.tableContentStructure,
+          columnName: CourseDBTableColumn.columnProductContentCode,
+          where:
+              "${CourseDBTableColumn.columnProductContentCode} = '${deleteContentStructure.productContentCode ?? ""}'");
+      if (isDeleted) {
+        db.delete(CourseDBTableColumn.tableContentStructure,
+            "${CourseDBTableColumn.columnProductContentCode} = '${deleteContentStructure.productContentCode ?? ""}'");
+      }
+    }
+  }
+
+  static handleSubjectTable(LMSModel model, CourseDBManager db) async {
+    for (SubjectListModel addSubject
+        in model.addContentStructure?.subject ?? []) {
+      Map<String, dynamic> cv = addSubject.toJson();
+
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableSubject,
+          columnName: CourseDBTableColumn.columnSubjectCode,
+          where:
+              "${CourseDBTableColumn.columnSubjectCode} = '${addSubject.subjectCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv.update("IsNew", (value) => "1");
+        db.insertWithConfig(CourseDBTableColumn.tableSubject, cv);
+      } else {
+        cv.update("IsNew", (value) => "0");
+        db.updateWithConfig(CourseDBTableColumn.tableSubject, cv,
+            "${CourseDBTableColumn.columnSubjectCode} = '${addSubject.subjectCode ?? ""}'");
+      }
+    }
+
+    for (SubjectListModel updateSubject
+        in model.updateContentStructure?.subject ?? []) {
+      Map<String, dynamic> cv = updateSubject.toJson();
+
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableSubject,
+          columnName: CourseDBTableColumn.columnSubjectCode,
+          where:
+              "${CourseDBTableColumn.columnSubjectCode} = '${updateSubject.subjectCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv.update("IsNew", (value) => "1");
+        db.insertWithConfig(CourseDBTableColumn.tableSubject, cv);
+      } else {
+        cv.update("IsNew", (value) => "0");
+        db.updateWithConfig(CourseDBTableColumn.tableSubject, cv,
+            "${CourseDBTableColumn.columnSubjectCode} = '${updateSubject.subjectCode ?? ""}'");
+      }
+    }
+
+    for (SubjectListModel deleteSubject
+        in model.deleteContentStructure?.subject ?? []) {
+      bool isDeleted = await _isRecordExists(CourseDBTableColumn.tableSubject,
+          columnName: CourseDBTableColumn.columnSubjectCode,
+          where:
+              "${CourseDBTableColumn.columnSubjectCode} = '${deleteSubject.subjectCode ?? ""}'");
+      if (isDeleted) {
+        db.delete(CourseDBTableColumn.tableChapter,
+            "${CourseDBTableColumn.columnSubjectCode} = '${deleteSubject.subjectCode ?? ""}'");
+      }
+    }
+  }
+
+  static handelChapter(LMSModel model, CourseDBManager db) async {
+    for (ChapterModel addchapter in model.addContentStructure?.chapter ?? []) {
+      Map<String, dynamic> cv = addchapter.toJson();
+      cv["IsDeleted"] = "0";
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableChapter,
+          columnName: CourseDBTableColumn.columnChapterCode,
+          where:
+              "${CourseDBTableColumn.columnChapterCode} = '${addchapter.chapterCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv["IsNew"] = "1";
+        db.insertWithConfig(CourseDBTableColumn.tableChapter, cv);
+      } else {
+        cv["IsNew"] = "0";
+        db.updateWithConfig(CourseDBTableColumn.tableChapter, cv,
+            "${CourseDBTableColumn.columnChapterCode} = '${addchapter.chapterCode ?? ""}'");
+      }
+    }
+
+    for (ChapterModel updateChapter
+        in model.updateContentStructure?.chapter ?? []) {
+      Map<String, dynamic> cv = updateChapter.toJson();
+
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableChapter,
+          columnName: CourseDBTableColumn.columnChapterCode,
+          where:
+              "${CourseDBTableColumn.columnChapterCode} = '${updateChapter.chapterCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv.update("IsNew", (value) => "1");
+        db.insertWithConfig(CourseDBTableColumn.tableChapter, cv);
+      } else {
+        cv.update("IsNew", (value) => "0");
+        db.updateWithConfig(CourseDBTableColumn.tableChapter, cv,
+            "${CourseDBTableColumn.columnChapterCode} = '${updateChapter.chapterCode ?? ""}'");
+      }
+    }
+
+    for (ChapterModel deleteSubject
+        in model.deleteContentStructure?.chapter ?? []) {
+      bool isDeleted = await _isRecordExists(CourseDBTableColumn.tableChapter,
+          columnName: CourseDBTableColumn.columnChapterCode,
+          where:
+              "${CourseDBTableColumn.columnChapterCode} = '${deleteSubject.chapterCode ?? ""}'");
+      if (isDeleted) {
+        db.delete(CourseDBTableColumn.tableChapter,
+            "${CourseDBTableColumn.columnChapterCode} = '${deleteSubject.chapterCode ?? ""}'");
+      }
+    }
+  }
+
+  static handleTopic(LMSModel model, CourseDBManager db) async {
+    for (TopicModel addTopic in model.addContentStructure?.topic ?? []) {
+      Map<String, dynamic> cv = addTopic.toJson();
+      cv["IsDeleted"] = "0";
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableTopic,
+          columnName: CourseDBTableColumn.columnTopicCode,
+          where:
+              "${CourseDBTableColumn.columnTopicCode} = '${addTopic.topicCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv["IsNew"] = "1";
+        db.insertWithConfig(CourseDBTableColumn.tableTopic, cv);
+      } else {
+        cv["IsNew"] = "0";
+        db.updateWithConfig(CourseDBTableColumn.tableTopic, cv,
+            "${CourseDBTableColumn.columnTopicCode} = '${addTopic.topicCode ?? ""}'");
+      }
+    }
+
+    for (TopicModel updateTopic in model.addContentStructure?.topic ?? []) {
+      Map<String, dynamic> cv = updateTopic.toJson();
+      cv["IsDeleted"] = "0";
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableTopic,
+          columnName: CourseDBTableColumn.columnTopicCode,
+          where:
+              "${CourseDBTableColumn.columnTopicCode} = '${updateTopic.topicCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv.update("IsNew", (value) => "1");
+        db.insertWithConfig(CourseDBTableColumn.tableTopic, cv);
+      } else {
+        cv.update("IsNew", (value) => "0");
+        db.updateWithConfig(CourseDBTableColumn.tableTopic, cv,
+            "${CourseDBTableColumn.columnTopicCode} = '${updateTopic.topicCode ?? ""}'");
+      }
+    }
+
+    for (TopicModel deleteTopic in model.addContentStructure?.topic ?? []) {
+      bool isDeleted = await _isRecordExists(CourseDBTableColumn.tableTopic,
+          columnName: CourseDBTableColumn.columnTopicCode,
+          where:
+              "${CourseDBTableColumn.columnTopicCode} = '${deleteTopic.topicCode ?? ""}'");
+      if (isDeleted) {
+        db.delete(CourseDBTableColumn.tableTopic,
+            "${CourseDBTableColumn.columnTopicCode} = '${deleteTopic.topicCode ?? ""}'");
+      }
+    }
+  }
+
+  static handleSubTopic(LMSModel model, CourseDBManager db) async {
+    for (SubTopicModel addSubTopic
+        in model.addContentStructure?.subTopic ?? []) {
+      Map<String, dynamic> cv = addSubTopic.toJson();
+      cv["IsDeleted"] = "0";
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableSubTopic,
+          columnName: CourseDBTableColumn.columnSubTopicCode,
+          where:
+              "${CourseDBTableColumn.columnSubTopicCode} = '${addSubTopic.subTopicCode}'");
+
+      if (!contentTableAvailable) {
+        cv["IsNew"] = "1";
+        db.insertWithConfig(CourseDBTableColumn.tableSubTopic, cv);
+      } else {
+        cv["IsNew"] = "0";
+        db.updateWithConfig(CourseDBTableColumn.tableSubTopic, cv,
+            "${CourseDBTableColumn.columnSubTopicCode} = '${addSubTopic.subTopicCode}'");
+      }
+    }
+
+    for (SubTopicModel updateSubTopic
+        in model.addContentStructure?.subTopic ?? []) {
+      Map<String, dynamic> cv = updateSubTopic.toJson();
+      cv["IsDeleted"] = "0";
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableSubTopic,
+          columnName: CourseDBTableColumn.columnSubTopicCode,
+          where:
+              "${CourseDBTableColumn.columnSubTopicCode} = '${updateSubTopic.subTopicCode}'");
+
+      if (!contentTableAvailable) {
+        cv.update("IsNew", (value) => "1");
+        db.insertWithConfig(CourseDBTableColumn.tableSubTopic, cv);
+      } else {
+        cv.update("IsNew", (value) => "0");
+        db.updateWithConfig(CourseDBTableColumn.tableSubTopic, cv,
+            "${CourseDBTableColumn.columnSubTopicCode} = '${updateSubTopic.subTopicCode}'");
+      }
+    }
+
+    for (SubTopicModel deleteSubTopic
+        in model.addContentStructure?.subTopic ?? []) {
+      bool isDeleted = await _isRecordExists(CourseDBTableColumn.tableSubTopic,
+          columnName: CourseDBTableColumn.tableSubTopic,
+          where:
+              "${CourseDBTableColumn.columnSubTopicCode} = '${deleteSubTopic.subTopicCode}'");
+      if (isDeleted) {
+        db.delete(CourseDBTableColumn.tableSubTopic,
+            "${CourseDBTableColumn.columnSubTopicCode} = '${deleteSubTopic.subTopicCode}'");
+      }
+    }
+  }
+
+  static handleModule(LMSModel model, CourseDBManager db) async {
+    for (ChapterModuleModel addModule
+        in model.addContentStructure?.module ?? []) {
+      Map<String, dynamic> cv = addModule.toJson();
+      cv["IsDeleted"] = "0";
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableModule,
+          columnName: CourseDBTableColumn.columnModuleCode,
+          where:
+              "${CourseDBTableColumn.columnModuleCode} = '${addModule.moduleCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv["IsNew"] = "1";
+        db.insertWithConfig(CourseDBTableColumn.tableModule, cv);
+      } else {
+        cv["IsNew"] = "0";
+        db.updateWithConfig(CourseDBTableColumn.tableModule, cv,
+            "${CourseDBTableColumn.columnModuleCode} = '${addModule.moduleCode ?? ""}'");
+      }
+    }
+
+    for (ChapterModuleModel updateModule
+        in model.addContentStructure?.module ?? []) {
+      Map<String, dynamic> cv = updateModule.toJson();
+      cv["IsDeleted"] = "0";
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableModule,
+          columnName: CourseDBTableColumn.columnTopicCode,
+          where:
+              "${CourseDBTableColumn.columnModuleCode} = '${updateModule.moduleCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv.update("IsNew", (value) => "1");
+        db.insertWithConfig(CourseDBTableColumn.tableModule, cv);
+      } else {
+        cv.update("IsNew", (value) => "0");
+        db.updateWithConfig(CourseDBTableColumn.tableModule, cv,
+            "${CourseDBTableColumn.columnModuleCode} = '${updateModule.moduleCode ?? ""}'");
+      }
+    }
+
+    for (ChapterModuleModel deleteModule
+        in model.addContentStructure?.module ?? []) {
+      bool isDeleted = await _isRecordExists(CourseDBTableColumn.tableModule,
+          columnName: CourseDBTableColumn.columnModuleCode,
+          where:
+              "${CourseDBTableColumn.columnModuleCode} = '${deleteModule.moduleCode ?? ""}'");
+      if (isDeleted) {
+        db.delete(CourseDBTableColumn.tableModule,
+            "${CourseDBTableColumn.columnModuleCode} = '${deleteModule.moduleCode ?? ""}'");
+      }
+    }
+  }
+
+  static handleLessonPlan(LMSModel model, CourseDBManager db) async {
+    for (LessonPlanModel addLessonPlan
+        in model.addContentStructure?.lessonPlan ?? []) {
+      Map<String, dynamic> cv = addLessonPlan.toJson();
+      cv["IsDeleted"] = "0";
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableLessonPlan,
+          columnName: CourseDBTableColumn.columnLessonPlanCode,
+          where:
+              "${CourseDBTableColumn.columnLessonPlanCode} = '${addLessonPlan.lessonPlanCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv["IsNew"] = "1";
+        db.insertWithConfig(CourseDBTableColumn.tableLessonPlan, cv);
+      } else {
+        cv["IsNew"] = "0";
+        db.updateWithConfig(CourseDBTableColumn.tableLessonPlan, cv,
+            "${CourseDBTableColumn.columnLessonPlanCode} = '${addLessonPlan.lessonPlanCode ?? ""}'");
+      }
+    }
+
+    for (LessonPlanModel updateLessonPlan
+        in model.addContentStructure?.lessonPlan ?? []) {
+      Map<String, dynamic> cv = updateLessonPlan.toJson();
+      cv["IsDeleted"] = "0";
+      bool contentTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableLessonPlan,
+          columnName: CourseDBTableColumn.columnLessonPlanCode,
+          where:
+              "${CourseDBTableColumn.columnLessonPlanCode} = '${updateLessonPlan.lessonPlanCode ?? ""}'");
+
+      if (!contentTableAvailable) {
+        cv.update("IsNew", (value) => "1");
+        db.insertWithConfig(CourseDBTableColumn.tableLessonPlan, cv);
+      } else {
+        cv.update("IsNew", (value) => "0");
+        db.updateWithConfig(CourseDBTableColumn.tableLessonPlan, cv,
+            "${CourseDBTableColumn.columnLessonPlanCode} = '${updateLessonPlan.lessonPlanCode ?? ""}'");
+      }
+    }
+
+    for (LessonPlanModel deleteLessonPlan
+        in model.addContentStructure?.lessonPlan ?? []) {
+      bool isDeleted = await _isRecordExists(
+          CourseDBTableColumn.tableLessonPlan,
+          columnName: CourseDBTableColumn.columnLessonPlanCode,
+          where:
+              "${CourseDBTableColumn.columnLessonPlanCode} = '${deleteLessonPlan.lessonPlanCode ?? ""}'");
+      if (isDeleted) {
+        db.delete(CourseDBTableColumn.tableLessonPlan,
+            "${CourseDBTableColumn.columnLessonPlanCode} = '${deleteLessonPlan.lessonPlanCode ?? ""}'");
+      }
+    }
+  }
+
+  static insertUserLectureDetails(
+      List<LectureModel> list, List<LessonPlanModel> customLectureList) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    for (LectureModel lecture in list) {
+      Map<String, dynamic> cv = {
+        CourseDBTableColumn.columnUserTimeTableId: lecture.timeTableId,
+        CourseDBTableColumn.columnUserTimeTableChapterCode: lecture.chapterCode,
+        CourseDBTableColumn.columnUserTimeTableStartTime: lecture.startTime,
+        CourseDBTableColumn.columnUserTimeTableStopTime: lecture.stopTime,
+        CourseDBTableColumn.columnUserTimeTableSubjectCode: lecture.subjectCode,
+        CourseDBTableColumn.columnUserTimeTableTopicCode: lecture.topicCode,
+        CourseDBTableColumn.columnUserTimeTableTeacherCode: lecture.teacherCode,
+        CourseDBTableColumn.columnUserTimeTableLessonPlanCode:
+            lecture.lessonPlan?.lessonPlanCode,
+        CourseDBTableColumn.columnUserTimeTableSubTopicCode:
+            lecture.subTopicCode,
+        CourseDBTableColumn.columnTimeTableIsCancelled:
+            lecture.isCancelled == true ? "1" : "0",
+        CourseDBTableColumn.columnTimeTableIsDeleted: "0",
+      };
+
+      bool timeTableAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableUserTimeTable,
+          columnName: CourseDBTableColumn.columnUserTimeTableId,
+          where:
+              "${CourseDBTableColumn.columnUserTimeTableId} = '${lecture.lectureCode ?? ""}'");
+
+      if (!timeTableAvailable) {
+        db.insertWithConfig(CourseDBTableColumn.tableUserTimeTable, cv);
+      } else {
+        db.updateWithConfig(CourseDBTableColumn.tableUserTimeTable, cv,
+            "${CourseDBTableColumn.columnUserTimeTableId} = '${lecture.lectureCode ?? ""}'");
+      }
+    }
+
+    for (LessonPlanModel customLecture in customLectureList) {
+      Map<String, dynamic> cv = {
+        CourseDBTableColumn.columnLPCode: customLecture.lessonPlanCode,
+        CourseDBTableColumn.columnLPName: customLecture.lessonPlanName,
+        CourseDBTableColumn.columnLPDisplayName:
+            customLecture.lessonPlanDisplayName,
+        CourseDBTableColumn.columnLPDescription: customLecture.lessonPlanDesc,
+        CourseDBTableColumn.columnLPModuleJSON: customLecture.moduleJson,
+      };
+
+      bool testAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableCustomLessonPlan,
+          columnName: CourseDBTableColumn.columnLPCode,
+          where:
+              "${CourseDBTableColumn.columnLPCode} = '${customLecture.lessonPlanCode ?? ""}'");
+
+      if (!testAvailable) {
+        db.insertWithConfig(CourseDBTableColumn.tableCustomLessonPlan, cv);
+      } else {
+        db.updateWithConfig(CourseDBTableColumn.tableCustomLessonPlan, cv,
+            "${CourseDBTableColumn.columnLPCode} = '${customLecture.lessonPlanCode ?? ""}'");
+      }
+    }
+  }
+
+  static Future<List<String?>?> getSubjectNameOfTest(
+      String productContentCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    List<String?>? testName = List.filled(2, '');
+
+    try {
+      String query =
+          "select distinct m.ModuleDisplayName,cs.ProductContentDisplayName,s.SubjectDisplayName from ContentStructure cs left join Module m on cs.ModuleCode = m.ModuleCode inner join Subject s on cs.SubjectCode = s.SubjectCode where cs.ProductContentCode = '$productContentCode'";
+
+      var contentList = await db.rawQueryRow(query);
+
+      if (contentList != null && contentList.isNotEmpty) {
+        var content = contentList[0];
+        String moduleName = content["ModuleDisplayName"] ??
+            content["ProductContentDisplayName"];
+
+        testName[0] = moduleName;
+        testName[1] = content["SubjectDisplayName"];
+      } else {
+        testName[0] = "";
+        testName[1] = "";
+      }
+    } catch (e) {
+      testName[0] = "";
+      testName[1] = "";
+    }
+    return testName;
+  }
+
+  static deleteTestDetails(String testCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query = "Delete from Test where TestCode = '$testCode'";
+    await db.rawQueryRow(query);
+  }
+
+  static deleteCustomLectureDetails(String timetableCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query =
+        "Delete from CustomLessonPlan where  LPCode = (select LessonPlanCode from TimeTable where TimeTableId = '$timetableCode')";
+    await db.rawQueryRow(query);
+  }
+
+  static deleteLectureDetails(String timetableCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query = "Delete from TimeTable where TimeTableId = '$timetableCode'";
+    await db.rawQueryRow(query);
+  }
+
+  static Future<String> getDBVersion() async {
+    String version = "1.0";
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query = "select * From ${CourseDBTableColumn.tableDBVersion};";
+
+    var content = await db.rawQueryRow(query);
+    version = content?[0][CourseDBTableColumn.columnDBVersion];
+    return version;
+  }
+
+  static updateTestDetails(TestModel test) {
+    manipulateTestDetails(test);
+  }
+
+  static manipulateTestDetails(TestModel test) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    Map<String, dynamic> cv = {
+      CourseDBTableColumn.columnTestTestCode: test.testCode,
+      CourseDBTableColumn.columnTestTestName: test.testName,
+      CourseDBTableColumn.columnTestTestTypeCode: test.testTypeCode,
+      CourseDBTableColumn.columnTestTestTypeName: test.testTypeName,
+      CourseDBTableColumn.columnTestTestCategoryCode: test.testCategoryCode,
+      CourseDBTableColumn.columnTestDifficultyLevel: test.difficultyLevel,
+      CourseDBTableColumn.columnTestTestDirections: test.testDirections,
+      CourseDBTableColumn.columnTestPaperCode: test.paperCode,
+      CourseDBTableColumn.columnTestPaperName: test.paperName,
+      CourseDBTableColumn.columnTestPaperTotalDuration: test.paperTotalDuration,
+      CourseDBTableColumn.columnTestPaperTotalQuestion: test.paperTotalQuestion,
+      CourseDBTableColumn.columnTestPaperTotalMarks: test.paperTotalMarks,
+      CourseDBTableColumn.columnTestInstructions: test.instructions,
+      CourseDBTableColumn.columnTestPaperQuestionCode: test.paperQuestionCode,
+      CourseDBTableColumn.columnTestPQMarks: test.pQMarks,
+      CourseDBTableColumn.columnTestSubjectiveTestHtml: test.subjectiveTestHtml,
+      CourseDBTableColumn.columnTestIsTextSolution: test.isTextSolution,
+      CourseDBTableColumn.columnTestIsAVSolution: test.isAVSolution,
+      CourseDBTableColumn.columnTestIsDeleted: "0",
+      CourseDBTableColumn.columnTestUpdateStatus:
+          test.isQuestionUpdate == true ? 1 : 0,
+    };
+
+    bool testAvailable = await _isRecordExists(CourseDBTableColumn.tableTest,
+        columnName: CourseDBTableColumn.columnTestResultDetailsTestCode,
+        where:
+            "${CourseDBTableColumn.columnTestResultDetailsTestCode} = '${test.testCode ?? ""}'");
+
+    if (!testAvailable) {
+      db.insertWithConfig(CourseDBTableColumn.tableTest, cv);
+    } else {
+      db.updateWithConfig(CourseDBTableColumn.tableTest, cv,
+          "${CourseDBTableColumn.columnTestResultDetailsTestCode} = '${test.testCode ?? ""}'");
+    }
+  }
+
+  static updateDatabaseVersion(
+      {String? versionCode, String? userCode, String? productCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    Map<String, dynamic> cv = {
+      CourseDBTableColumn.columnDBVersion: versionCode
+    };
+
+    bool dbAvailable = await _isRecordExists(CourseDBTableColumn.tableDBVersion,
+        columnName: CourseDBTableColumn.columnTestResultDetailsTestCode,
+        where: CourseDBTableColumn.columnDBVersion + " != '';");
+
+    if (!dbAvailable) {
+      db.insertWithConfig(CourseDBTableColumn.tableDBVersion, cv);
+    } else {
+      db.updateWithConfig(CourseDBTableColumn.tableDBVersion, cv, null);
+    }
+  }
+
+  static insertStudentContentActivityIndividualDetails(
+      UserActivityContentDetailModel contentDetails) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    bool isUpdated = true;
+
+    if ((contentDetails.userCode?.isNotEmpty == true) &&
+        (contentDetails.productContentCode?.isNotEmpty == true)) {
+      bool dbAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableStudentConActIndDetails,
+          columnName:
+              CourseDBTableColumn.columnStudentConActIndDetailsIndividualId,
+          where:
+              "${CourseDBTableColumn.columnStudentConActIndDetailsIndividualId} = '${contentDetails.userActivityIndividualID}';");
+
+      if (!dbAvailable) {
+        db.insertWithConfig(CourseDBTableColumn.tableStudentConActIndDetails,
+            contentDetails.toJson());
+        isUpdated = false;
+      }
+    } else {
+      isUpdated = false;
+    }
+
+    return isUpdated;
+  }
+
+  static Future<int> getStudentActivityAccessCount(
+      {required String productContentCode,
+      required String userCode,
+      required String batchCode,
+      required String centerCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String query = "";
+    int accountCount = 0;
+
+    try {
+      query =
+          "select ContentAccessCount from ${CourseDBTableColumn.tableStudentConActSumDetails} where ProductContentCode = '$productContentCode' and StudentUserCode = '$userCode'  and ${CourseDBTableColumn.columnTestSummaryTestBatchCode} = '$batchCode'  and ${CourseDBTableColumn.columnTestSummaryTestCenterCode} = '$centerCode' ;";
+      var content = await db.rawQueryRow(query);
+      for (Map<String, dynamic> c in content ?? []) {
+        accountCount = c["ContentAccessCount"];
+      }
+    } catch (e) {}
+
+    return accountCount;
+  }
+
+  static Future<bool> manipulateStudentContentActivitySummaryDetails(
+      UserActivityContentDetailModel contentDetails,
+      String accessCount,
+      String notesData) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    bool isSuccess = true;
+    try {
+      if ((contentDetails.userCode?.isNotEmpty == true) &&
+          (contentDetails.productContentCode?.isNotEmpty == true)) {
+        Map<String, dynamic> cv = {
+          CourseDBTableColumn.columnStudContActSummaryDetailsStudentUserCode:
+              contentDetails.userCode,
+          CourseDBTableColumn.columnStudContActSummaryDetailsCenterCode:
+              contentDetails.centerCode,
+          CourseDBTableColumn.columnStudContActSummaryDetailsBatchCode:
+              contentDetails.batchCode,
+          CourseDBTableColumn.columnStudContActSummaryDetailsProductCode:
+              contentDetails.productCode,
+          if (contentDetails.accessDuration?.isNotEmpty == true)
+            CourseDBTableColumn
+                    .columnStudContActSummaryDetailsLastAccessDuration:
+                contentDetails.accessDuration,
+          if (accessCount.isNotEmpty)
+            CourseDBTableColumn
+                .columnStudContActSummaryDetailsContentAccessCount: accessCount,
+          CourseDBTableColumn.columnStudContActSummaryDetailsContentStatus: "R",
+          CourseDBTableColumn.columnStudContActSummaryDetailsIsSync: 0,
+          if (notesData.isNotEmpty)
+            CourseDBTableColumn.columnStudContActSummaryDetailsVNotesData:
+                notesData,
+        };
+
+        bool dbAvailable = await _isRecordExists(
+            CourseDBTableColumn.tableStudentConActSumDetails,
+            columnName:
+                CourseDBTableColumn.columnStudContActSummaryDetailsProductCode,
+            where:
+                "${CourseDBTableColumn.columnStudContActSummaryDetailsProductCode} = '${contentDetails.productContentCode ?? ""}' and ${CourseDBTableColumn.columnStudContActSummaryDetailsStudentUserCode} = '${contentDetails.userCode ?? ""}' and ${CourseDBTableColumn.columnStudContActSummaryDetailsBatchCode} = '${contentDetails.batchCode ?? ""}' and ${CourseDBTableColumn.columnStudContActSummaryDetailsCenterCode} = '${contentDetails.centerCode ?? ""}' ");
+
+        if (!dbAvailable) {
+          db.insertWithConfig(
+              CourseDBTableColumn.tableStudentConActSumDetails, cv);
+        } else {
+          db.updateWithConfig(
+              CourseDBTableColumn.tableStudentConActSumDetails, cv, null);
+        }
+      } else {
+        isSuccess = false;
+      }
+    } catch (e) {
+      isSuccess = false;
+    }
+    return isSuccess;
+  }
+
+  static insertStudentTestActivityDetails(
+      UserActivityTestDetailModel userTest) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    bool isRecordAdded = await insertTestIndividualFromServer(userTest);
+
+    if (isRecordAdded) {
+      insertTestQuestionFromServer(userTest);
+      List<String>? strData = await isExistTestSummaryResults(
+          productContentCode: userTest.productContentCode ?? "",
+          userCode: userTest.userCode ?? "",
+          batchCode: userTest.batchCode ?? "",
+          centerCode: userTest.centerCode ?? "");
+
+      if (strData?.isNotEmpty == true) {
+        int attemptCount =
+            (int.tryParse(strData?[0].toString() ?? "0") ?? 0) + 1;
+
+        double? bestScore = double.tryParse(strData?[1].toString() ?? "0.0");
+        if ((double.tryParse(userTest.marksObtained ?? "0.0"))! > bestScore!) {
+          bestScore = double.tryParse(userTest.marksObtained ?? "0.0");
+        } else {
+          bestScore = double.tryParse(strData?[1].toString() ?? "0.0");
+        }
+
+        if (strData?[2].isNotEmpty ?? false) {
+          userTest.marksObtained = strData?[2] ?? "0.0";
+        }
+        updateTestSummaryFromServer(
+            userTest: userTest,
+            attemptCount: attemptCount.toString(),
+            bestScoreValue: bestScore.toString());
+      } else {
+        updateTestSummaryFromServer(
+            userTest: userTest,
+            attemptCount: "1".toString(),
+            bestScoreValue: userTest.marksObtained ?? "");
+      }
+    }
+  }
+
+  static Future<bool> insertTestIndividualFromServer(
+      UserActivityTestDetailModel userTest) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    bool isRecordAdded = false;
+    try {
+      Map<String, dynamic> cv = userTest.toMap();
+      cv[CourseDBTableColumn.columnTestIndividualIsSync] = 1;
+
+      bool dbIsAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableTestScoreIndividualDetails,
+          columnName: CourseDBTableColumn.columnTestIndividualID,
+          where:
+              "${CourseDBTableColumn.columnTestIndividualID} = '${userTest.testScoreIndividualID ?? ""}'");
+
+      if (!dbIsAvailable) {
+        db.insertWithConfig(
+            CourseDBTableColumn.tableTestScoreIndividualDetails, cv);
+        isRecordAdded = true;
+      }
+    } catch (e) {}
+
+    return isRecordAdded;
+  }
+
+  static insertTestQuestionFromServer(
+      UserActivityTestDetailModel userTest) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    try {
+      for (QuestionModel question in userTest.questionList ?? []) {
+        Map<String, dynamic> cv = {
+          CourseDBTableColumn.columnTestResultDetailsStudentUserCode:
+              userTest.userCode,
+          CourseDBTableColumn.columnTestResultDetailsCenterCode:
+              userTest.centerCode,
+          CourseDBTableColumn.columnTestResultDetailsBatchCode:
+              userTest.batchCode,
+          CourseDBTableColumn.columnTestResultDetailsProductCode:
+              userTest.productCode,
+          CourseDBTableColumn.columnTestResultDetailsProductContentCode:
+              userTest.productContentCode,
+          CourseDBTableColumn.columnTestResultDetailsTestCode:
+              userTest.testCode,
+          CourseDBTableColumn.columnTestResultDetailsQuestionCode:
+              question.questionCode,
+          CourseDBTableColumn.columnTestResultDetailsIsQuestionSkipped:
+              question.isSkip == true ? 1 : 0,
+          CourseDBTableColumn.columnTestResultDetailsIsAnsweredCorrect:
+              question.isAnswerCorrect == true ? 1 : 0,
+          CourseDBTableColumn.columnTestResultDetailsAttemptedAnswer:
+              question.attemptedAns,
+          CourseDBTableColumn.columnTestResultDetailsQuestionMarks:
+              question.rightAns,
+          CourseDBTableColumn.columnTestResultDetailsQuestionMarksObtained:
+              userTest.marksObtained,
+          CourseDBTableColumn.columnTestResultDetailsQuestionDuration:
+              question.questionDuration,
+          CourseDBTableColumn.columnTestResultDetailsAnswerOrderSeq:
+              question.userAnswerOptionOrder,
+          CourseDBTableColumn.columnTestResultDetailsAttemptedTestDate:
+              userTest.attemptedTestDate,
+          CourseDBTableColumn.columnTestResultDetailsIsSync: 1,
+        };
+
+        if (question.questionType.toString().equalsIgnoreCase("02")) {
+          cv[CourseDBTableColumn.columnEOMTestResultDetailsId] =
+              question.questionActivityID;
+          cv[CourseDBTableColumn.columnEOMTestScoreIndividualDetailsId] =
+              userTest.testScoreIndividualID;
+        } else if (question.questionType.toString().equalsIgnoreCase("04")) {
+          cv[CourseDBTableColumn.columnEOLObjTestResultDetailsId] =
+              question.questionActivityID;
+          cv[CourseDBTableColumn.columnEOLObjTestScoreIndividualDetailsId] =
+              userTest.testScoreIndividualID;
+        } else if (question.questionType.toString().equalsIgnoreCase("05")) {
+          cv[CourseDBTableColumn.columnEOCObjTestResultDetailsId] =
+              question.questionActivityID;
+          cv[CourseDBTableColumn.columnEOCObjTestScoreIndividualDetailsId] =
+              userTest.testScoreIndividualID;
+        }
+
+        if (question.questionType.toString().equalsIgnoreCase("02")) {
+          bool dbIsAvailable = await _isRecordExists(
+              CourseDBTableColumn.tableEOMTestResultDetails,
+              columnName: CourseDBTableColumn.columnEOMTestResultDetailsId,
+              where:
+                  "${CourseDBTableColumn.columnEOMTestResultDetailsId} = '${question.questionActivityID ?? ""}'");
+          if (!dbIsAvailable) {
+            db.insertWithConfig(
+                CourseDBTableColumn.tableEOMTestResultDetails, cv);
+          }
+        } else if (question.questionType.toString().equalsIgnoreCase("04")) {
+          bool dbIsAvailable = await _isRecordExists(
+              CourseDBTableColumn.tableEOLObjTestResultDetails,
+              columnName: CourseDBTableColumn.columnEOLObjTestResultDetailsId,
+              where:
+                  "${CourseDBTableColumn.columnEOLObjTestResultDetailsId} = '${question.questionActivityID ?? ""}'");
+          if (!dbIsAvailable) {
+            db.insertWithConfig(
+                CourseDBTableColumn.tableEOLObjTestResultDetails, cv);
+          }
+        } else if (question.questionType.toString().equalsIgnoreCase("05")) {
+          bool dbIsAvailable = await _isRecordExists(
+              CourseDBTableColumn.tableEOCObjTestResultDetails,
+              columnName: CourseDBTableColumn.columnEOCObjTestResultDetailsId,
+              where:
+                  "${CourseDBTableColumn.columnEOCObjTestResultDetailsId} = '${question.questionActivityID ?? ""}'");
+          if (!dbIsAvailable) {
+            db.insertWithConfig(
+                CourseDBTableColumn.tableEOLObjTestResultDetails, cv);
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  static Future<List<String>?> isExistTestSummaryResults(
+      {required String productContentCode,
+      required String userCode,
+      required String batchCode,
+      required String centerCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    String query =
+        "select TestAttemptedCount,TestBestScoreObtained,TotalMarksObtained from TestScoreSummaryDetails  where ProductContentCode = '$productContentCode'  and StudentUserCode = '$userCode'  and CenterCode = '$centerCode'  and BatchCode = '$batchCode';";
+    List<String?>? data = List.filled(3, '');
+    try {
+      var contentList = await db.rawQueryRow(query);
+
+      if (contentList != null && contentList.isNotEmpty) {
+        var content = contentList[0];
+        List<String> strData = [
+          content[0] != null ? content[0].toString() : "",
+          content[1] != null ? content[1].toString() : "",
+          content[2] != null ? content[2].toString() : "",
+        ];
+        return strData;
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
+  static updateTestSummaryFromServer(
+      {required UserActivityTestDetailModel userTest,
+      required String attemptCount,
+      required String bestScoreValue}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    try {
+      String whereClause =
+          "ProductContentCode ='${userTest.productContentCode ?? ""}' and StudentUserCode = '${userTest.userCode ?? ""}'and BatchCode =  '${userTest.batchCode ?? ""}' and CenterCode = '${userTest.centerCode ?? ""}';";
+
+      bool dbIsAvailable = await _isRecordExists(
+          CourseDBTableColumn.tableTestSummaryDetails,
+          columnName: CourseDBTableColumn.columnTestSummaryTestId,
+          where: whereClause);
+      if (!dbIsAvailable) {
+        userTest.attemptedTestDate = attemptCount;
+        Map<String, dynamic> cv = userTest.toMap();
+        cv[CourseDBTableColumn.columnTestSummaryBestScoreObtained] =
+            userTest.marksObtained;
+
+        db.insertWithConfig(CourseDBTableColumn.tableTestSummaryDetails, cv);
+      } else {
+        Map<String, dynamic> cv = {
+          CourseDBTableColumn.columnTestSummaryAttemptedDuration:
+              userTest.testAttemptedDuration,
+          CourseDBTableColumn.columnTestSummaryMarksObtained:
+              userTest.marksObtained,
+          CourseDBTableColumn.columnTestSummaryAttemptedCount: attemptCount,
+          CourseDBTableColumn.columnTestSummarySkipCount:
+              userTest.skipQuestionCount,
+          CourseDBTableColumn.columnTestSummaryRightANSCount:
+              userTest.rightAnswerCount,
+          CourseDBTableColumn.columnTestSummaryWrongANSCount:
+              userTest.wrongAnswerCount,
+          CourseDBTableColumn.columnTestSummaryLastIndividualId:
+              userTest.testScoreIndividualID,
+          CourseDBTableColumn.columnTestSummaryBestScoreObtained: bestScoreValue
+        };
+
+        db.updateWithConfig(
+            CourseDBTableColumn.tableTestSummaryDetails, cv, whereClause);
+      }
+    } catch (e) {}
+  }
+
+  static Future<bool> manipulateStudentVNoteActivityData(
+      {required VNotesModel vNote,
+      required String userCode,
+      required String mode}) async {
+    bool isReturn = false;
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      int id = -1;
+
+      Map<String, dynamic> cv = {
+        CourseDBTableColumn.columnVNoteMode: vNote.mode,
+        CourseDBTableColumn.columnVNoteId: vNote.id,
+        CourseDBTableColumn.columnVNoteUserCode: userCode,
+        CourseDBTableColumn.columnVNoteText: vNote.noteText,
+        CourseDBTableColumn.columnVNoteDatetime: vNote.createdDate,
+        CourseDBTableColumn.columnVNoteImportant: vNote.isImportant,
+        CourseDBTableColumn.columnVNoteProductContentCode:
+            vNote.productContentCode,
+        CourseDBTableColumn.columnVNoteTotalDuration:
+            vNote.totalDuration.toString(),
+        CourseDBTableColumn.columnVNotePosition: vNote.position.toString(),
+        CourseDBTableColumn.columnVNoteSeekBarProgress:
+            vNote.seekBarProgress.toString(),
+      };
+      String whereClause =
+          "${CourseDBTableColumn.columnVNoteId} = '${vNote.id}' ";
+
+      if (vNote.mode.toString().equalsIgnoreCase("del")) {
+        VNotesModel dbVNote = await getVNote(vNote.id);
+
+        if (dbVNote.isSynced == true) {
+          cv[CourseDBTableColumn.columnVNoteIsSynced] = 0;
+          id = await db.updateWithConfig(
+                CourseDBTableColumn.tableVNote,
+                cv,
+                whereClause,
+              ) ??
+              -1;
+
+          if (id > 0) {
+            isReturn = true;
+          }
+        } else {
+          id = await db.delete(CourseDBTableColumn.tableVNote, whereClause) ??
+              -1;
+          if (id > 0) {
+            isReturn = true;
+          }
+        }
+      } else if (vNote.mode.toString().equalsIgnoreCase("upd")) {
+        cv[CourseDBTableColumn.columnVNoteIsSynced] = 0;
+        VNotesModel dbVNote = await getVNote(vNote.id);
+        if (!(dbVNote.isSynced == true)) {
+          cv.update(CourseDBTableColumn.columnVNoteMode, (value) => "add");
+        }
+        id = await db.updateWithConfig(
+              CourseDBTableColumn.tableVNote,
+              cv,
+              whereClause,
+            ) ??
+            -1;
+
+        if (id > 0) {
+          isReturn = true;
+        }
+      } else {
+        bool? isRecordExists = await _isRecordExists(
+          CourseDBTableColumn.tableVNote,
+          columnName: CourseDBTableColumn.columnVNoteId,
+          where: whereClause,
+        );
+
+        if (!isRecordExists) {
+          id = await db.insertWithConfig(
+                CourseDBTableColumn.tableVNote,
+                cv,
+              ) ??
+              -1;
+        } else {
+          id = await db.updateWithConfig(
+                CourseDBTableColumn.tableVNote,
+                cv,
+                whereClause,
+              ) ??
+              -1;
+        }
+
+        if (id > 0) {
+          isReturn = true;
+        }
+      }
+    } catch (e) {}
+
+    return isReturn;
+  }
+
+  static Future<VNotesModel> getVNote(String? vNoteId) async {
+    VNotesModel vNote = VNotesModel();
+    CourseDBManager db = await CourseDBManager.getInstance();
+    try {
+      String query =
+          "SELECT * FROM ${CourseDBTableColumn.tableVNote} WHERE ${CourseDBTableColumn.columnVNoteId} ='$vNoteId' ;";
+
+      var contentList = await db.rawQueryRow(query);
+
+      var content = contentList?[0];
+
+      vNote.id = content?[CourseDBTableColumn.columnVNoteId];
+      vNote.noteText = content?[CourseDBTableColumn.columnVNoteText];
+      vNote.createdDate = content?[CourseDBTableColumn.columnVNoteDatetime];
+      vNote.seekBarProgress = double.tryParse(
+          content?[CourseDBTableColumn.columnVNoteSeekBarProgress]);
+      vNote.productContentCode =
+          content?[CourseDBTableColumn.columnVNoteProductContentCode];
+      vNote.isImportant = content?[CourseDBTableColumn.columnVNoteImportant];
+      vNote.position =
+          double.tryParse(content?[CourseDBTableColumn.columnVNotePosition]);
+      vNote.totalDuration = double.tryParse(
+          content?[CourseDBTableColumn.columnVNoteTotalDuration]);
+      vNote.mode = content?[CourseDBTableColumn.columnVNoteMode];
+      vNote.isSynced =
+          int.tryParse(content?[CourseDBTableColumn.columnVNoteIsSynced]) == 1
+              ? true
+              : false;
+    } catch (e) {}
+
+    return vNote;
+  }
+
+  static manipulateTestQuestionData(List<QuestionModel> questionList) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    try {
+      for (QuestionModel question in questionList) {
+        String whereClause =
+            "${CourseDBTableColumn.columnQuestionCode} ='${question.questionCode}';";
+
+        bool dbIsAvailable = await _isRecordExists(
+            CourseDBTableColumn.tableQuestion,
+            columnName: CourseDBTableColumn.columnTestPaperQuestionCode,
+            where: whereClause);
+
+        if (!dbIsAvailable) {
+          await db.insertWithConfig(
+            CourseDBTableColumn.tableVNote,
+            question.toMap(),
+          );
+        } else {
+          await db.updateWithConfig(
+            CourseDBTableColumn.tableVNote,
+            question.toMap(),
+            whereClause,
+          );
+        }
+      }
+    } catch (e) {}
   }
 }

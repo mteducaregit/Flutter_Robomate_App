@@ -6,6 +6,7 @@ import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/pdf_reader/pdf_reader_screen.dart';
 import 'package:robomate/ui/show_premium_feature_screen.dart';
 import 'package:robomate/ui/subject_details/subject_detail.dart';
+import 'package:robomate/ui/synchronize_screen.dart';
 import 'package:robomate/ui/test/dynamic_test_list_screen.dart';
 import 'package:robomate/ui/test/test_welcome_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
@@ -58,7 +59,7 @@ class Routes {
   static const String showPremiumFeatureScreen = "/ShowPremiumFeatureScreen";
 
   static const String classScheduleScreen = "/ClassScheduleScreen";
-
+  static const String synchronizeScreen = "/SynchronizeScreen";
   //tablet View
 
   static const String subjectDetailTabletScreen = "/SubjectDetailTabletScreen";
@@ -93,6 +94,7 @@ class Routes {
     showPremiumFeatureScreen: (BuildContext context) =>
         const ShowPremiumFeatureScreen(),
     classScheduleScreen: (BuildContext context) => const ClassScheduleScreen(),
+    synchronizeScreen: (BuildContext context) => const SynchronizeScreen(),
 
     //tablet view
     subjectDetailTabletScreen: (BuildContext context) =>

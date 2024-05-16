@@ -84,4 +84,33 @@ class Utils {
     int timestamp = now.millisecondsSinceEpoch;
     return '$option-$userCode-$timestamp';
   }
+
+  static int getDateTimeDiff(
+      String? strOneDate, String? strTwoDate, String format) {
+    DateFormat dateFormat = DateFormat(format, 'en');
+    DateTime dtOne, dtTwo;
+    try {
+      dtOne = dateFormat.parse(strOneDate ?? "");
+      dtTwo = dateFormat.parse(strTwoDate ?? "");
+    } catch (e) {
+      print(e.toString());
+      return 0;
+    }
+    Duration difference = dtTwo.difference(dtOne);
+    return difference.inMilliseconds;
+  }
+  static  String generateSortedAnswer(String answer) {
+    List<String> digits = answer.split(',');
+
+    for (int i = 0; i < digits.length; i++) {
+      List<String> list = digits[i].split(':');
+      list.sort((a, b) => int.parse(a).compareTo(int.parse(b)));
+      digits[i] = list.join(':').trim();
+    }
+
+    String strSorted = digits.join(',');
+
+    return strSorted;
+  }
+
 }

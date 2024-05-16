@@ -43,21 +43,20 @@ class LessonPlanModel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['LessonPlanCode'] = this.lessonPlanCode;
-    data['LessonPlanName'] = this.lessonPlanName;
-    data['LessonPlanDisplayName'] = this.lessonPlanDisplayName;
-    data['LessonPlanDescription'] = this.lessonPlanDesc;
-    data['EOC'] = this.isEoc;
-    if (this.homeModuleList != null) {
-      data['mHomeModuleList'] =
-          this.homeModuleList!.map((e) => e.toJson()).toList();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['LessonPlanCode'] = lessonPlanCode;
+    data['LessonPlanName'] = lessonPlanName;
+    data['LessonPlanDisplayName'] = lessonPlanDisplayName;
+    data['LessonPlanDescription'] = lessonPlanDesc;
+    data['EOC'] = isEoc;
+    if (homeModuleList != null) {
+      data['HomeModuleList'] = homeModuleList!.map((e) => e.toJson()).toList();
     }
-    if (this.classModuleList != null) {
-      data['mClassModuleList'] =
-          this.classModuleList!.map((e) => e.toJson()).toList();
+    if (classModuleList != null) {
+      data['ClassModuleList'] =
+          classModuleList!.map((e) => e.toJson()).toList();
     }
-    data['mModuleJson'] = this.moduleJson;
+    data['ModuleJson'] = moduleJson;
     return data;
   }
 }

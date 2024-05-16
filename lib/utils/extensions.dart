@@ -6,6 +6,7 @@ import 'package:robomate/utils/enums/notification_type.dart';
 
 import 'enums/content_location.dart';
 import 'enums/dynamic_test_filter.dart';
+import 'enums/question_type.dart';
 import 'enums/sub_scription_type.dart';
 import 'enums/switch_test.dart';
 
@@ -225,6 +226,29 @@ extension NotificationTypeExtension on NotificationType {
 
       case NotificationType.ROBOCONNECT:
         return "RoboConnect";
+    }
+  }
+}
+
+extension QuestionTypeExtension on QuestionType {
+  String? get getName {
+    switch (this) {
+      case QuestionType.SINGLECHOICE:
+        return "QTY001";
+
+      case QuestionType.MULTICHOICE:
+        return "QTY002";
+      case QuestionType.MATCHCOLUMN:
+        return "QTY003";
+
+      case QuestionType.BOOLEANCHOICE:
+        return "QTY004";
+
+      case QuestionType.FIB:
+        return "QTY005";
+
+      case QuestionType.ORDER:
+        return "QTY006";
     }
   }
 }

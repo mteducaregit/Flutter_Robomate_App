@@ -50,6 +50,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     fetchData();
     productDownload();
     checkDatabaseVersion();
+    _bloc.getServiceData();
     _bloc.getContentRatingAndTestRanking(context);
 /*    SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);*/

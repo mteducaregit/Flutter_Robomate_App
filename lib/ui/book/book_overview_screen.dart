@@ -251,7 +251,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
       elevation: 2,
       child: InkWell(
           onTap: () {
-            goToPdfReaderScreen(bookItem, context, "0");
+            goToPdfReaderScreen(bookItem, context, bookTocList.elementAt(0));
           },
           child: FadeInImage(
             width: 25.w,
@@ -293,7 +293,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   Widget buildTocItem(Tocitem tocItem, int index) {
     return InkWell(
       onTap: () {
-        goToPdfReaderScreen(bookItem, context, tocItem.startPageNo);
+        goToPdfReaderScreen(bookItem, context, tocItem);
       },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
@@ -352,7 +352,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
               ),
               hSpace(2.w),
               Text(
-                "0.0%",
+                "${bookItem?.bookCompleteStatus ?? 0}%",
                 style:
                     const PoppinsTextStyle.medium(color: Colors.grey).size14(),
               )
@@ -361,7 +361,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
         ),
         vSpace(1.h),
         Text(
-          "00:00:00  (hh:mm:ss)",
+          "${formattedTime(timeInSecond: bookItem?.totalTimeSpent ?? 0)}  (hh:mm:ss)",
           style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
         ),
         vSpace(1.h),
@@ -399,7 +399,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   }
 
   goToPdfReaderScreen(
-      Books? bookItem, BuildContext context1, String? position) async {
+      Books? bookItem, BuildContext context1, Tocitem? tocItem) async {
     String? pdfPath =
         await _bloc.getPdfFileFromBook(bookItem?.bookid, bookItem?.name);
     String? strPasswordFirstPart = bookItem?.name?.replaceAll(" ", "");
@@ -415,16 +415,17 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     String? pdfPassword =
         passwordFirstPartFinal + passwordSecondPartFinal.trim();
 
-    goToPdfScreen(pdfPath, pdfPassword, bookItem, position);
+    goToPdfScreen(pdfPath, pdfPassword, bookItem, tocItem);
   }
 
   goToPdfScreen(
-      String? pdfPath, String pdfPassword, Books? bookItem, String? position) {
+      String? pdfPath, String pdfPassword, Books? bookItem, Tocitem? tocItem) {
     Navigator.pushNamed(context, Routes.pdfReaderScreen, arguments: {
       "pdfPath": pdfPath,
       "pdfPassword": pdfPassword,
       "bookItem": bookItem,
-      "currentPosition": position
+      "tocId": tocItem?.tocId,
+      "currentPosition": tocItem?.startPageNo ?? "0"
     });
   }
 }

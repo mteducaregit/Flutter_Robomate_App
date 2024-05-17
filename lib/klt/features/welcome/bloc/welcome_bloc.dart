@@ -1,10 +1,11 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
-import 'package:robomate/routes/routes.dart';
 
+import '../../../../routes/routes.dart';
 import '../../../../storage/app_shared_pref.dart';
 import '../../../repository/test_module_repo.dart';
 import '../event/welcome_one_time_bloc.dart';
@@ -84,7 +85,8 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
       String bestAttempt = best == "null" ? "NA" : best;
       String firstAttempt = first == "null" ? "NA" : first;
       String lastAttempt = last == "null" ? "NA" : last;
-      String attemptCount = attempt == "null" ? "NA" : attempt;
+      int? count = int.tryParse(attempt);
+      int attemptCount = attempt == "null" ? 0 : count ?? 0;
       emitter(state.setCompletedData(
           best: bestAttempt,
           first: firstAttempt,
@@ -122,6 +124,7 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     final connection = await (Connectivity().checkConnectivity());
     bool hasConnection = connection != ConnectivityResult.none;
     final code = state.questionCode;
+
     List<QuestionModel> questions =
         await repository.loadQuestionsFromDb(questionCode: code);
 
@@ -142,9 +145,7 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
       if (hasConnection) {
         // download
         // show loading
-        // todo : DEBUG
-        oneTimeBloc.add(WelcomeOneTimeNavigateEvent(route: Routes.testSummaryScreen, arguments: null));
-        // add(KTWelcomeFetchQuestionsEvent(oneTimeBloc: oneTimeBloc));
+        add(KTWelcomeFetchQuestionsEvent(oneTimeBloc: oneTimeBloc));
       } else {
         // show snack bar
         oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(
@@ -156,29 +157,46 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
 
   Future<void> _onFetchQuestions(
       {required WelcomeOneTimeBloc oneTimeBloc}) async {
-    oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: true));
-    // fetch from server questions
-    // if fail -> show snack bar
-    // if success -> save in db
-    // get testVo from db, set questionCode, totalMark...
-    // if ( questionCode == empty )  show snack bar "Questions not available"
-    // if not => navigate
-    // Intent i = new Intent(TestWelcomeScreen.this, TestDisplayActivity.class);
-    // i.putExtra("QuestionCode", parseQuestionCode);
-    // i.putExtra("Duration", kkkDuration);
-    // i.putExtra("isTest", isTest);
-    // i.putExtra("TestCode", mTestCode);
-    // i.putExtra("ProductContentCode", mProductContentCode);
-    // i.putExtra("NoofQuestion", NoofQuestion);
-    // i.putExtra("TotalMarks", parseTotalMark);
-    // i.putExtra("testTypeCode", mTestTypeCode);
-    // i.putExtra("isAvSolution", parseAvSolution);
-    // i.putExtra("isTextSolution", parseIsTextSolution);
-    // i.putExtra("testDisplayName", mTestDisplayName);
-    // i.putExtra("solutionStatus", mSolutionStatus);
-    // i.putExtra("noofattempts", Utility.Donullcheck(mAttempt.getText().toString().trim()));
-    // i.putExtra("isRandom", mIsRandom);
-    // startActivity(i);
+    final sharedPref = AppSharedPref.instance;
+
+    // to debug : delete when implement
+    oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
+        model: KTQuestionsModel.wrap(
+            data: state.data,
+            color: state.color,
+            questionCode: state.questionCode,
+            totalMarks: state.totalMark,
+            isAvSolution: state.avSolution,
+            isTestSolution: state.textSolution,
+            attempt: state.attemptCount)));
+    oneTimeBloc.add(WelcomeOneTimeNavigateEvent(
+        route: Routes.testQuestionsScreen, arguments: null));
+
+    // todo : do step by step
+    // oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: true));
+    // request questions from repo - server
+    // if success
+    //  - String message = response.getMessage();
+    //  - String testCode = response.getResponseMessageTypeOne();
+    //  - int onlineStudentAssignmentId = Integer.parseInt(TextUtils.isEmpty(response.geResponseMessageTypeTwo()) ? "0" : response.geResponseMessageTypeTwo());
+    //  save response question list to DB
+    //  save ludt to pref  MTPreferenceUtils.putString(MTConstants.KEY_DYNAMIC_USER_COURSE_UPDATE_TIME, obj.getString("ludt"), context); // this data is not defined in pref ( todo later )
+    // add(KTWelcomeLoadTestModelEvent());
+    // oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
+    //     model: KTQuestionsModel.wrap(
+    //         data: state.data,
+    //         color: state.color,
+    //         questionCode: state.questionCode,
+    //         totalMarks: state.totalMark,
+    //         isAvSolution: state.avSolution,
+    //         isTestSolution: state.textSolution,
+    //         attempt: state.attemptCount)));
+    // oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: false));
+    // oneTimeBloc.add(WelcomeOneTimeNavigateEvent(route: Routes.testQuestionsScreen, arguments: null));
+    //
+    // // if failed ( message = response.errorMessage() ?? 'Unknown Error' )
+    // oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: false));
+    // oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(message: 'Unknown Error'));
   }
 }
 

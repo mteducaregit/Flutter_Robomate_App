@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/klt/features/questions/bloc/questions_bloc.dart';
+import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_body.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_header.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_top_app_bar.dart';
@@ -110,6 +112,12 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
     Navigator.of(context).pushNamed(route, arguments: arguments);
   }
 
+  void _passQuestions({required KTQuestionsModel data}) {
+    BlocProvider.of<KTQuestionsBloc>(context).add(
+      KTQuestionsSetDataEvent(data: data),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<WelcomeOneTimeBloc, WelcomeOneTimeState>(
@@ -118,6 +126,7 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
           case WelcomeOneTimeInitial():
             break;
           case WelcomeOneTimePassQuestions():
+            _passQuestions(data: state.data);
             break;
           case WelcomeOneTimeNavigate():
             _navigate(route: state.route, arguments: state.arguments);
@@ -147,8 +156,8 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
                       name: state.data.testDisplayName, color: state.color),
                   WelcomeBody(
                     category: state.data.testCategory,
-                    noOfQuestion: state.data.noOfQuestion,
-                    duration: state.data.duration,
+                    noOfQuestion: '${state.data.noOfQuestion}',
+                    duration: '${state.data.duration}',
                     appName: state.appName,
                     onCancel: () {
                       Navigator.pop(context);

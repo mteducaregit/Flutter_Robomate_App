@@ -14,14 +14,14 @@
 import '../../../../models/product_content_details_model.dart';
 
 class KTWelcomeModel {
-  final String noOfQuestion;
+  final int noOfQuestion;
   final String testCategory;
   final String chapterCode;
   final String testDisplayName;
   final String contentTypeCode;
   final String testCode;
   final String productContentCode;
-  final String duration;
+  final int duration;
   final String testTypeCode;
   final String solutionStatus;
   final bool isQuestionChanged;
@@ -41,32 +41,35 @@ class KTWelcomeModel {
   });
 
   factory KTWelcomeModel.initial() => KTWelcomeModel(
-        noOfQuestion: '',
+        noOfQuestion: 0,
         testCategory: '',
         chapterCode: '',
         testDisplayName: '',
         contentTypeCode: '',
         testCode: '',
         productContentCode: '',
-        duration: '',
+        duration: 0,
         testTypeCode: '',
         solutionStatus: '',
         isQuestionChanged: false,
       );
 
   factory KTWelcomeModel.wrap(
-          {required ProductContentDetailModel data, required String color}) =>
-      KTWelcomeModel(
-        noOfQuestion: data.dimension2Value ?? '',
-        testCategory: data.testCategoryName ?? '',
-        chapterCode: data.chapterCode ?? '',
-        testDisplayName: data.productContentDisplayName ?? '',
-        contentTypeCode: data.contentTypeCode ?? '',
-        testCode: data.testCode ?? '',
-        productContentCode: data.productContentCode ?? '',
-        duration: data.dimension3Value ?? '',
-        testTypeCode: data.contentTypeCode ?? '',
-        solutionStatus: data.solutionStatus ?? '',
-        isQuestionChanged: data.isQuestionUpdated ?? false,
-      );
+      {required ProductContentDetailModel data, required String color}) {
+    int durationInt = int.parse(data.dimension3Value ?? '0');
+    int noOfQuestionInt = int.parse(data.dimension2Value ?? '0');
+    return KTWelcomeModel(
+      noOfQuestion: noOfQuestionInt,
+      testCategory: data.testCategoryName ?? '',
+      chapterCode: data.chapterCode ?? '',
+      testDisplayName: data.productContentDisplayName ?? '',
+      contentTypeCode: data.contentTypeCode ?? '',
+      testCode: data.testCode ?? '',
+      productContentCode: data.productContentCode ?? '',
+      duration: durationInt,
+      testTypeCode: data.contentTypeCode ?? '',
+      solutionStatus: data.solutionStatus ?? '',
+      isQuestionChanged: data.isQuestionUpdated ?? false,
+    );
+  }
 }

@@ -13,21 +13,35 @@
 // i.putExtra("noofattempts", Utility.Donullcheck(mAttempt.getText().toString().trim()));
 // i.putExtra("isRandom", mIsRandom);
 
+// Duration = extras.getInt("Duration");
+// testDisplayName = extras.getString("testDisplayName");
+// mTotalMarks = extras.getString("TotalMarks");
+// mQuestionPaperCode = extras.getString("QuestionCode");
+// isTest = extras.getBoolean("isTest");
+// mProductContentCode = extras.getString("ProductContentCode");
+// mTestCode = extras.getString("TestCode");
+// mNoofQuestion = extras.getString("NoofQuestion");
+// mTestTypeCode = extras.getString("testTypeCode");
+// mSolutionStatus = extras.getString("solutionStatus");
+// isAvSol = extras.getBoolean("isAvSolution");
+// isTexttSol = extras.getBoolean("isTextSolution");
+// mNoOfAttempts = extras.getInt("noofattempts");
+
 import '../../welcome/model/welcome_model.dart';
 
 class KTQuestionsModel {
   final String questionCode;
-  final String duration;
+  final int duration;
   final String testCode;
-  final String noOfQuestion;
+  final int noOfQuestion;
   final String productContentCode;
   final String totalMarks;
   final String testTypeCode;
-  final String isAvSolution;
-  final String isTestSolution;
+  final bool isAvSolution;
+  final bool isTestSolution;
   final String testDisplayName;
   final String solutionStatus;
-  final String noOfAttempts;
+  final int noOfAttempts;
   final bool isRandom;
 
   KTQuestionsModel({
@@ -48,17 +62,17 @@ class KTQuestionsModel {
 
   factory KTQuestionsModel.initial() => KTQuestionsModel(
       questionCode: '',
-      duration: '',
+      duration: 0,
       testCode: '',
-      noOfQuestion: '',
+      noOfQuestion: 0,
       productContentCode: '',
       totalMarks: '',
       testTypeCode: '',
-      isAvSolution: '',
-      isTestSolution: '',
+      isAvSolution: false,
+      isTestSolution: false,
       testDisplayName: '',
       solutionStatus: '',
-      noOfAttempts: '',
+      noOfAttempts: 0,
       isRandom: false);
 
   factory KTQuestionsModel.wrap({
@@ -66,9 +80,9 @@ class KTQuestionsModel {
     required String color,
     required String questionCode,
     required String totalMarks,
-    required String isAvSolution,
-    required String isTestSolution,
-    required String attempt,
+    required bool isAvSolution,
+    required bool isTestSolution,
+    required int attempt,
   }) =>
       KTQuestionsModel(
           questionCode: questionCode,

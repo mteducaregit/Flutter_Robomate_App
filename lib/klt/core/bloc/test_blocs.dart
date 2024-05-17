@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/klt/features/questions/bloc/questions_bloc.dart';
 import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
@@ -15,9 +16,14 @@ List<BlocProvider> testBlocs = [
   // welcome
   BlocProvider<KTWelcomeBloc>(create: (context) => sl()),
   BlocProvider<WelcomeOneTimeBloc>(create: (context) => sl()),
-  // question
+  // questions
+  BlocProvider<KTQuestionsBloc>(create: (context) => sl()),
+  // summary
+  BlocProvider<KTSummaryBloc>(create: (context) => sl()),
+
+
+  // upload
   BlocProvider<KTAnswerUploadBloc>(create: (context) => sl()),
 
-  //summary
-  BlocProvider<KTSummaryBloc>(create: (context) => sl()),
+
 ];

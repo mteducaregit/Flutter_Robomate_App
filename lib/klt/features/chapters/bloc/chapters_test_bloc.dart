@@ -391,6 +391,9 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       String moduleCode = data.moduleCode ?? "";
       // sharedPref.selectedCourseCode = moduleCode;
       // navigate to CourseStructureTabMobileActivity
+      // todo : Debug
+      oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+          route: Routes.testStructureScreen, arguments: null));
     }
   }
 

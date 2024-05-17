@@ -31,7 +31,7 @@ class PieChartSection extends StatelessWidget {
           start: 180,
           // gap: 1,
           // borderWidth: 25,
-          // borderEdge: StrokeCap.butt,
+          borderEdge: StrokeCap.square,
           // shouldAnimate: true,
           // animateDuration: const Duration(seconds: 1),
           // displayIndex: 1,

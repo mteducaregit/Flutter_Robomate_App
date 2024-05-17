@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:robomate/helpers/app_common.dart';
 
 class StructureTitleSection extends StatelessWidget {
@@ -6,13 +5,17 @@ class StructureTitleSection extends StatelessWidget {
   final String size;
   final String duration;
   final String view;
+  final VoidCallback onSave, onRate;
 
-  const StructureTitleSection(
-      {super.key,
-      required this.chapterName,
-      required this.size,
-      required this.duration,
-      required this.view});
+  const StructureTitleSection({
+    super.key,
+    required this.chapterName,
+    required this.size,
+    required this.duration,
+    required this.view,
+    required this.onSave,
+    required this.onRate,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +31,7 @@ class StructureTitleSection extends StatelessWidget {
   }
 
   Widget _info() {
+    final Color offlineColor = HexColor.fromHex("#788f9b");
     return Padding(
       padding: const EdgeInsets.all(12.0),
       child: Column(
@@ -35,7 +39,7 @@ class StructureTitleSection extends StatelessWidget {
         children: [
           Text(
             chapterName,
-            style: const PoppinsTextStyle.bold().size16(),
+            style: const PoppinsTextStyle.medium().size16(),
           ),
           Row(
             children: [
@@ -46,53 +50,76 @@ class StructureTitleSection extends StatelessWidget {
                 children: [
                   Text(
                     "Size:$size",
-                    style: const PoppinsTextStyle.regular().size16(),
+                    style: const PoppinsTextStyle.regular()
+                        .size16()
+                        .copyWith(color: offlineColor),
                   ),
                   Text(
                     "Duration:$duration",
-                    style: const PoppinsTextStyle.regular().size16(),
+                    style: const PoppinsTextStyle.regular()
+                        .size16()
+                        .copyWith(color: offlineColor),
                   ),
                   Text(
                     "View:$view",
-                    style: const PoppinsTextStyle.regular().size16(),
+                    style: const PoppinsTextStyle.regular()
+                        .size16()
+                        .copyWith(color: offlineColor),
                   ),
                 ],
               )),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    IconButton(
-                        onPressed: () {},
-                        icon: const Icon(CupertinoIcons.arrow_down_circle)),
-                    Text(
-                      "Save\nOffline",
-                      style: const PoppinsTextStyle.medium().size16(),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Icons.content_paste_sharp)),
-                    Text(
-                      "Rate\nVideo",
-                      style: const PoppinsTextStyle.medium().size16(),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
+              _button(
+                  icon: "Ơ",
+                  text: "Save\nOffline",
+                  onClick: onSave,
+                  iconColor: offlineColor),
+              _button(
+                  icon: "ĩ",
+                  text: "Rate\nVideo",
+                  onClick: onRate,
+                  iconColor: offlineColor)
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _button(
+      {required String icon,
+      required String text,
+      required VoidCallback onClick,
+      required Color iconColor}) {
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: Column(
+        // mainAxisAlignment: MainAxisAlignment.center,
+        // crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onClick,
+            child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: iconColor, // Change border color
+                      width: 1.0, // Adjust border width
+                    ),
+                  ),
+                  padding: const EdgeInsets.all(8.0),
+                  // Adjust padding
+                  child: Text(icon,
+                      style: TextStyle(
+                          fontFamily: 'Robo', fontSize: 25, color: iconColor)),
+                )),
+          ),
+          Text(
+            text,
+            style: const PoppinsTextStyle.regular().size14(),
+            textAlign: TextAlign.center,
           ),
         ],
       ),

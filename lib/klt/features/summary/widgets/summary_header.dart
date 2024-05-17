@@ -15,7 +15,7 @@ class SummaryHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(username,
+          Text("Hi $username",
               style: const PoppinsTextStyle.medium().size20().colorBlack()),
           Text("Here is your result for this test",
               style: const PoppinsTextStyle.regular().size14().colorBlack()),

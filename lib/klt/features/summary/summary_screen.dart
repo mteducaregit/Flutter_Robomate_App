@@ -30,7 +30,10 @@ class KTSummaryScreenState extends State<KTSummaryScreen> {
             const SummaryHeader(username: 'Kyaw Linn Thant'),
             const PieChartSection(answers: 2, questions: 5),
             const SummaryResultSection(),
-            SummaryButtonSection(onCancel: () {}, onView: () {})
+            SummaryButtonSection(
+                onCancel: () {},
+                onView: () {}
+            )
           ]),
         );
       },

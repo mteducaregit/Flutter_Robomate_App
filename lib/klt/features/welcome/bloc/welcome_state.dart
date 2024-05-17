@@ -4,8 +4,8 @@ class KTWelcomeState {
   KTWelcomeModel data;
   String appName;
   final String color;
-
-  final String uiBestAttempt, uiFirstAttempt, uiLastAttempt, attemptCount;
+  final int attemptCount;
+  final String uiBestAttempt, uiFirstAttempt, uiLastAttempt ;
   final String questionCode, totalMark;
       final bool avSolution, textSolution;
 
@@ -30,7 +30,7 @@ class KTWelcomeState {
         uiBestAttempt: 'NA',
         uiFirstAttempt: 'NA',
         uiLastAttempt: 'NA',
-        attemptCount: '0',
+        attemptCount: 0,
         questionCode: '',
         totalMark: '',
         avSolution: false,
@@ -44,7 +44,7 @@ class KTWelcomeState {
     String? uiBestAttempt,
     String? uiFirstAttempt,
     String? uiLastAttempt,
-    String? attemptCount,
+    int? attemptCount,
     String? questionCode,
     String? totalMark,
     bool? avSolution,
@@ -74,7 +74,7 @@ class KTWelcomeState {
     required String best,
     required String first,
     required String last,
-    required String attemptCount,
+    required int attemptCount,
   }) =>
       copyWith(
           uiBestAttempt: best,

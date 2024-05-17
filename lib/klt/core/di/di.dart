@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:robomate/klt/features/questions/bloc/questions_bloc.dart';
 import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 import 'package:robomate/klt/repository/test_module_repo.dart';
 import 'package:robomate/klt/repository/test_module_repo_impl.dart';
@@ -66,7 +67,12 @@ Future<void> _provideTestBloc() async {
   sl.registerFactory<KTWelcomeBloc>(
       () => KTWelcomeBloc(repository: sl<TestModuleRepository>()));
   sl.registerFactory<WelcomeOneTimeBloc>(() => WelcomeOneTimeBloc());
-
-  sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc());
+  // questions
+  sl.registerFactory<KTQuestionsBloc>(() => KTQuestionsBloc());
+  // summary
   sl.registerFactory<KTSummaryBloc>(() => KTSummaryBloc());
+  // answers
+
+  // upload
+  sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc());
 }

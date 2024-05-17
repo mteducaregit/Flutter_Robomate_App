@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../answer/model/answer_upload_model.dart';
+import '../../upload/model/upload_model.dart';
 import '../../welcome/model/welcome_model.dart';
 
 part 'chapters_one_time_event.dart';

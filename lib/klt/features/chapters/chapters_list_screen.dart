@@ -5,8 +5,8 @@ import 'package:robomate/klt/features/chapters/widgets/chapters_has_data.dart';
 import 'package:robomate/klt/util/loading_dialog.dart';
 
 import '../../../models/product_content_details_model.dart';
-import '../answer/bloc/answer_upload_bloc.dart';
-import '../answer/model/answer_upload_model.dart';
+import '../upload/bloc/upload_bloc.dart';
+import '../upload/model/upload_model.dart';
 import '../welcome/bloc/welcome_bloc.dart';
 import '../welcome/model/welcome_model.dart';
 import 'bloc/chapters_test_bloc.dart';

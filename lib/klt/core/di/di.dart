@@ -3,16 +3,16 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 import 'package:robomate/klt/repository/test_module_repo.dart';
 import 'package:robomate/klt/repository/test_module_repo_impl.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
-import '../../../helpers/app_logger.dart';
 import '../../../network/endpoints.dart';
 import '../../../network/interceptor.dart';
-import '../../features/answer/bloc/answer_upload_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
+import '../../features/upload/bloc/upload_bloc.dart';
 import '../../features/welcome/bloc/welcome_bloc.dart';
 import '../../features/welcome/event/welcome_one_time_bloc.dart';
 
@@ -24,14 +24,12 @@ Future<bool> setUpServiceLocators() async {
     await _provideTestRepository();
     await _provideTestBloc();
     return true;
-  }catch(e){
+  } catch (e) {
     return false;
   }
-
 }
 
 Future<void> _initCore() async {
-
   final AppSharedPref pref = AppSharedPref.instance;
 
   final dio = Dio()
@@ -51,7 +49,6 @@ Future<void> _initCore() async {
 
   sl.registerSingleton<Dio>(dio);
   sl.registerSingleton<AppSharedPref>(pref);
-
 }
 
 Future<void> _provideTestRepository() async {
@@ -62,11 +59,14 @@ Future<void> _provideTestRepository() async {
 
 Future<void> _provideTestBloc() async {
   // chapter
-  sl.registerFactory<KTChaptersBloc>(() => KTChaptersBloc(repository: sl<TestModuleRepository>()));
+  sl.registerFactory<KTChaptersBloc>(
+      () => KTChaptersBloc(repository: sl<TestModuleRepository>()));
   sl.registerFactory<ChaptersOneTimeBloc>(() => ChaptersOneTimeBloc());
   // welcome
-  sl.registerFactory<KTWelcomeBloc>(() => KTWelcomeBloc(repository: sl<TestModuleRepository>()));
+  sl.registerFactory<KTWelcomeBloc>(
+      () => KTWelcomeBloc(repository: sl<TestModuleRepository>()));
   sl.registerFactory<WelcomeOneTimeBloc>(() => WelcomeOneTimeBloc());
 
   sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc());
+  sl.registerFactory<KTSummaryBloc>(() => KTSummaryBloc());
 }

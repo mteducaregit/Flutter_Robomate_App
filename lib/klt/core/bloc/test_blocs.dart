@@ -1,8 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 
-import '../../features/answer/bloc/answer_upload_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
+import '../../features/upload/bloc/upload_bloc.dart';
 import '../../features/welcome/bloc/welcome_bloc.dart';
 import '../../features/welcome/event/welcome_one_time_bloc.dart';
 import '../di/di.dart';
@@ -16,4 +17,7 @@ List<BlocProvider> testBlocs = [
   BlocProvider<WelcomeOneTimeBloc>(create: (context) => sl()),
   // question
   BlocProvider<KTAnswerUploadBloc>(create: (context) => sl()),
+
+  //summary
+  BlocProvider<KTSummaryBloc>(create: (context) => sl()),
 ];

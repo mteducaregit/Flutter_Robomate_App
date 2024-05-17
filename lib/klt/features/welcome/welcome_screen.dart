@@ -105,6 +105,11 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
         : Navigator.of(context).pop();
   }
 
+  void _navigate(
+      {required String route, required Map<String, String>? arguments}) {
+    Navigator.of(context).pushNamed(route, arguments: arguments);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<WelcomeOneTimeBloc, WelcomeOneTimeState>(
@@ -115,6 +120,7 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
           case WelcomeOneTimePassQuestions():
             break;
           case WelcomeOneTimeNavigate():
+            _navigate(route: state.route, arguments: state.arguments);
             break;
           case WelcomeOneTimeSnackBar():
             _showSnackBar(message: state.message);

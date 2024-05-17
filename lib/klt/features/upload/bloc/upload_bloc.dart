@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../model/answer_upload_model.dart';
+import '../model/upload_model.dart';
 
-part 'answer_upload_event.dart';
-part 'answer_upload_state.dart';
+part 'upload_event.dart';
+part 'upload_state.dart';
 
 class KTAnswerUploadBloc
     extends Bloc<KTAnswerUploadEvent, KTAnswerUploadState> {

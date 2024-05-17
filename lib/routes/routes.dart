@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
+import 'package:robomate/klt/features/answers/answers_screen.dart';
+import 'package:robomate/klt/features/summary/summary_screen.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/lmsCategory_screen.dart';
@@ -12,9 +14,10 @@ import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
-import '../klt/features/answer/answer_upload_screen.dart';
 import '../klt/features/chapters/chapters_list_screen.dart';
+import '../klt/features/questions/questions_screen.dart';
 import '../klt/features/structure/structure_screen.dart';
+import '../klt/features/upload/upload_screen.dart';
 import '../klt/features/welcome/welcome_screen.dart';
 import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
@@ -54,6 +57,9 @@ class Routes {
   static const String testWelcomeScreen = '/TestWelcomeScreen';
   static const String testStructureScreen = '/testStructureScreen';
   static const String testAnswerUploadScreen = '/testAnswerUploadScreen';
+  static const String testQuestionsScreen = '/testQuestionsScreen';
+  static const String testAnswersScreen = '/testAnswersScreen';
+  static const String testSummaryScreen = '/testSummaryScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -78,14 +84,17 @@ class Routes {
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const DynamicTestListScreen()),
-    // test module by klt
+
+    // klt test module
     testChapterListScreen: (BuildContext context) =>
         const KTChaptersListScreen(),
-    // const TestChapterListScreen(),
     testWelcomeScreen: (BuildContext context) => const KTWelcomeScreen(),
-    // const TestWelcomeScreen()
     testStructureScreen: (BuildContext context) => const KTStructureScreen(),
     testAnswerUploadScreen: (BuildContext context) =>
         const KTAnswerUploadScreen(),
+    testQuestionsScreen: (BuildContext context) =>
+        const KTQuestionsInputScreen(),
+    testAnswersScreen: (BuildContext context) => const KTAnswersOutputScreen(),
+    testSummaryScreen: (BuildContext context) => const KTSummaryScreen(),
   };
 }

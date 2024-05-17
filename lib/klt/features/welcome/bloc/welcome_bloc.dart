@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
+import 'package:robomate/routes/routes.dart';
 
 import '../../../../storage/app_shared_pref.dart';
 import '../../../repository/test_module_repo.dart';
@@ -141,7 +142,9 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
       if (hasConnection) {
         // download
         // show loading
-        add(KTWelcomeFetchQuestionsEvent(oneTimeBloc: oneTimeBloc));
+        // todo : DEBUG
+        oneTimeBloc.add(WelcomeOneTimeNavigateEvent(route: Routes.testSummaryScreen, arguments: null));
+        // add(KTWelcomeFetchQuestionsEvent(oneTimeBloc: oneTimeBloc));
       } else {
         // show snack bar
         oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(
@@ -153,10 +156,10 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
 
   Future<void> _onFetchQuestions(
       {required WelcomeOneTimeBloc oneTimeBloc}) async {
-    // todo : fetch - save
     oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: true));
     // fetch from server questions
-    // save in db
+    // if fail -> show snack bar
+    // if success -> save in db
     // get testVo from db, set questionCode, totalMark...
     // if ( questionCode == empty )  show snack bar "Questions not available"
     // if not => navigate
@@ -180,6 +183,8 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
 }
 
 /*
+
+ // this is the response of questions API
 
 {
    "qadd":[

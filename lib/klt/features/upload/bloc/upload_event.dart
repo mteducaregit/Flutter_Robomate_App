@@ -1,4 +1,4 @@
-part of 'answer_upload_bloc.dart';
+part of 'upload_bloc.dart';
 
 sealed class KTAnswerUploadEvent {}
 

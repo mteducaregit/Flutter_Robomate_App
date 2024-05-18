@@ -8,6 +8,7 @@ import 'package:robomate/models/test_model.dart';
 import '../../../../routes/routes.dart';
 import '../../../../storage/app_shared_pref.dart';
 import '../../../repository/test_module_repo.dart';
+import '../../questions/timer/timer_bloc.dart';
 import '../event/welcome_one_time_bloc.dart';
 import '../model/welcome_model.dart';
 
@@ -139,7 +140,17 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
         }
       } else {
         // navigate
-        oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(message: "navigate"));
+        oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
+            model: KTQuestionsModel.wrap(
+                data: state.data,
+                color: state.color,
+                questionCode: state.questionCode,
+                totalMarks: state.totalMark,
+                isAvSolution: state.avSolution,
+                isTestSolution: state.textSolution,
+                attempt: state.attemptCount)));
+        oneTimeBloc.add(WelcomeOneTimeNavigateEvent(
+            route: Routes.testQuestionsScreen, arguments: null));
       }
     } else {
       if (hasConnection) {
@@ -159,7 +170,6 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
       {required WelcomeOneTimeBloc oneTimeBloc}) async {
     final sharedPref = AppSharedPref.instance;
 
-    // to debug : delete when implement
     oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
         model: KTQuestionsModel.wrap(
             data: state.data,

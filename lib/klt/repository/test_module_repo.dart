@@ -23,8 +23,12 @@ abstract class TestModuleRepository {
     required String batchCode,
   });
 
+  // todo;
   Future<bool> fetchQuestions({
     required String date,
     required String testCode,
   });
+
+  // save List<Question> to DB
+  // save ludt to pref // not know pref key name.
 }

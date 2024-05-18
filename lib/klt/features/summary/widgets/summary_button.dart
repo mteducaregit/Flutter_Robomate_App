@@ -56,6 +56,7 @@ class SummaryButtonSection extends StatelessWidget {
                         .size14()
                         .colorWhite())),
           ),
-        ]));
+        ])
+    );
   }
 }

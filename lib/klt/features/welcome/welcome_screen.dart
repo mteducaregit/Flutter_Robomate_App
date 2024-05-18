@@ -9,6 +9,7 @@ import 'package:robomate/klt/util/confirm_dialog.dart';
 import 'package:robomate/klt/util/prompt_dialog.dart';
 
 import '../../util/loading_dialog.dart';
+import '../questions/timer/timer_bloc.dart';
 import 'bloc/welcome_bloc.dart';
 import 'event/welcome_one_time_bloc.dart';
 
@@ -165,8 +166,9 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
                     onStart: () {
                       BlocProvider.of<KTWelcomeBloc>(context).add(
                         KTWelcomeClickStartEvent(
-                            oneTimeBloc:
-                                BlocProvider.of<WelcomeOneTimeBloc>(context)),
+                          oneTimeBloc:
+                              BlocProvider.of<WelcomeOneTimeBloc>(context),
+                        ),
                       );
                     },
                     color: state.color,

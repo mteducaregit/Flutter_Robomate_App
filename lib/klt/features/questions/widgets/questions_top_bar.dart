@@ -1,18 +1,23 @@
 import 'package:robomate/helpers/app_common.dart';
 
-class QuestionsTopBar extends StatelessWidget
-    implements PreferredSizeWidget {
+import '../timer/timer_screen.dart';
+
+class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String testName;
   final String subjectName;
   final String color;
+  final int duration;
   final VoidCallback onHelpClick;
+  final VoidCallback onTimeUp;
 
   const QuestionsTopBar({
     super.key,
     required this.testName,
     required this.subjectName,
+    required this.duration,
     required this.color,
     required this.onHelpClick,
+    required this.onTimeUp,
   });
 
   @override
@@ -40,7 +45,6 @@ class QuestionsTopBar extends StatelessWidget
             testName,
             style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
           ),
-
         ],
       ),
       actions: [
@@ -56,6 +60,13 @@ class QuestionsTopBar extends StatelessWidget
                       fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
             ),
           ),
+        ),
+        TimerScreen(
+          onEnd: onTimeUp,
+          duration: duration,
+        ),
+        const SizedBox(
+          width: 24,
         )
       ],
     );

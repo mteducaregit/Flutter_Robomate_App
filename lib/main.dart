@@ -10,6 +10,7 @@ import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
+import 'package:robomate/klt/features/questions/timer/timer_screen.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:robomate/ui/home_screen.dart';
@@ -21,7 +22,6 @@ import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
 import 'klt/core/bloc/test_blocs.dart';
 import 'klt/core/di/di.dart';
-import 'klt/features/summary/summary_screen.dart';
 
 void main() async {
   runZonedGuarded(() async {
@@ -88,20 +88,21 @@ class MyApp extends StatelessWidget {
             ...testBlocs,
           ],
           child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            title: 'Robomate+',
-            routes: Routes.routes,
-            theme: createTheme(context),
-            builder: (context, child) {
-              return LoaderView(
-                child: child!,
-              );
-            },
-            home:
-                // KTStructureScreen()
-                KTSummaryScreen()
-                // _pref.isLoggedIn ? const HomeScreen() : const SignInScreen(),
-          ),
+              debugShowCheckedModeBanner: false,
+              title: 'Robomate+',
+              routes: Routes.routes,
+              theme: createTheme(context),
+              builder: (context, child) {
+                return LoaderView(
+                  child: child!,
+                );
+              },
+              home:
+              // TimerScreen(onEnd: () {},duration: 1,)
+              // KTStructureScreen()
+              // KTSummaryScreen()
+              _pref.isLoggedIn ? const HomeScreen() : const SignInScreen(),
+              ),
         ),
       );
     });

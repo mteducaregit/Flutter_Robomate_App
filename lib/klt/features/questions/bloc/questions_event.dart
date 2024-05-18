@@ -7,6 +7,11 @@ final class KTQuestionsSetDataEvent extends KTQuestionsEvent {
 
   KTQuestionsSetDataEvent({required this.data});
 }
+
+final class KTQuestionsNavigateEvent extends KTQuestionsEvent{
+  final QuestionsOneTimeBloc oneTimeBloc;
+  KTQuestionsNavigateEvent({required this.oneTimeBloc});
+}
 final class KTQuestionsTabIndexEvent extends KTQuestionsEvent{
   final int index;
   KTQuestionsTabIndexEvent({required this.index});

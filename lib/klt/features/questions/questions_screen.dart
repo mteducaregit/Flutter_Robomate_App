@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/klt/features/questions/widgets/questions_body.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_top_bar.dart';
 
 import 'bloc/questions_bloc.dart';
+import 'event/questions_one_time_bloc.dart';
 
 class KTQuestionsInputScreen extends StatefulWidget {
   const KTQuestionsInputScreen({super.key});
@@ -20,27 +23,54 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
     super.initState();
   }
 
+  void _navigate(
+      {required String route, required Map<String, String>? arguments}) {
+    Navigator.of(context).pushNamed(route, arguments: arguments);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<KTQuestionsBloc, KTQuestionsState>(
-      builder: (context, state) {
-        return Scaffold(
-          appBar: QuestionsTopBar(
-            testName: state.data.testDisplayName,
-            subjectName: state.subjectDisplayName,
-            color: state.subjectColor,
-            onHelpClick: () {},
-          ),
-          body: SizedBox(
-            width: double.maxFinite,
-            height: double.maxFinite,
-            child: Center(
-              child: Text(
-                  state.data.testDisplayName),
-            ),
-          ),
-        );
+    return BlocListener<QuestionsOneTimeBloc, QuestionsOneTimeState>(
+      listener: (context, state) {
+        switch (state) {
+          case QuestionsOneTimeInitial():
+            break;
+          case QuestionsOneTimeNavigate():
+            _navigate(route: state.route, arguments: state.arguments);
+            break;
+        }
       },
+      child: BlocBuilder<KTQuestionsBloc, KTQuestionsState>(
+        builder: (context, state) {
+          return PopScope(
+              canPop: false,
+              //When false, blocks the current route from being popped.
+              onPopInvoked: (didPop) {},
+              child: Scaffold(
+                  appBar: QuestionsTopBar(
+                    testName: state.data.testDisplayName,
+                    subjectName: state.subjectDisplayName,
+                    color: state.subjectColor,
+                    onHelpClick: () {},
+                    duration: 1,
+                    // todo : actual code below
+                    // state.data.duration == 0 ? 1 : state.data.duration,
+                    onTimeUp: () {
+                      BlocProvider.of<KTQuestionsBloc>(context).add(
+                        KTQuestionsNavigateEvent(
+                            oneTimeBloc:
+                                BlocProvider.of<QuestionsOneTimeBloc>(context)),
+                      );
+                    },
+                  ),
+                  body: QuestionsBody(
+                    onSkip: () {},
+                    onNext: () {},
+                    onEnd: () {},
+                    enabled: true,
+                  )));
+        },
+      ),
     );
   }
 }

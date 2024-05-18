@@ -6,7 +6,7 @@ class SummaryResultSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.only(bottom: 8.0, left: 8, right: 8),
       child: Column(
         children: [
           Row(
@@ -73,7 +73,9 @@ class SummaryResultSection extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(icon, style: TextStyle(fontFamily: 'Robo', fontSize: 28, color: iconColor)),
+          Text(icon,
+              style: TextStyle(
+                  fontFamily: 'Robo', fontSize: 28, color: iconColor)),
           const SizedBox(width: 20),
           Column(
             mainAxisAlignment: MainAxisAlignment.center,

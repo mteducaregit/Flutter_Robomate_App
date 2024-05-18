@@ -21,6 +21,7 @@ import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
 import 'klt/core/bloc/test_blocs.dart';
 import 'klt/core/di/di.dart';
+import 'klt/features/summary/summary_screen.dart';
 
 void main() async {
   runZonedGuarded(() async {
@@ -98,8 +99,8 @@ class MyApp extends StatelessWidget {
             },
             home:
                 // KTStructureScreen()
-                // KTSummaryScreen()
-                _pref.isLoggedIn ? const HomeScreen() : const SignInScreen(),
+                KTSummaryScreen()
+                // _pref.isLoggedIn ? const HomeScreen() : const SignInScreen(),
           ),
         ),
       );

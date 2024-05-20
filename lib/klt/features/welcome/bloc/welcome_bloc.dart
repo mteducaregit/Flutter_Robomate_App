@@ -1,6 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
@@ -13,6 +14,7 @@ import '../event/welcome_one_time_bloc.dart';
 import '../model/welcome_model.dart';
 
 part 'welcome_event.dart';
+
 part 'welcome_state.dart';
 
 class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
@@ -48,9 +50,11 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     emitter(state.setData(data: data, appName: info.appName, color: color));
   }
 
+  // TM0030070 PQC - QS0220119
   Future<void> _loadTestModel(
       {required Emitter<KTWelcomeState> emitter}) async {
     String testCode = state.data.testCode;
+    AppLogger.d(tag: "loadTestMedel", data: "${testCode}");
     TestModel? testModel =
         await repository.loadTestModelFromDb(testCode: testCode);
 
@@ -59,12 +63,14 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
       String totalMarks = testModel.paperTotalMarks ?? '';
       bool avSolution = testModel.isAVSolution ?? false;
       bool testSolution = testModel.isTextSolution ?? false;
-
+      AppLogger.d(tag: "loadTestMedel", data: "${testModel.toString()}");
       emitter(state.setTestModelData(
           questionCode: questionCode,
           totalMark: totalMarks,
           avSolution: avSolution,
           textSolution: testSolution));
+    } else {
+      AppLogger.d(tag: "loadTestMedel", data: "Nulll Lee3eeee");
     }
   }
 
@@ -170,7 +176,7 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
       {required WelcomeOneTimeBloc oneTimeBloc}) async {
     final sharedPref = AppSharedPref.instance;
 
-    oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
+/*    oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
         model: KTQuestionsModel.wrap(
             data: state.data,
             color: state.color,
@@ -180,10 +186,30 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
             isTestSolution: state.textSolution,
             attempt: state.attemptCount)));
     oneTimeBloc.add(WelcomeOneTimeNavigateEvent(
-        route: Routes.testQuestionsScreen, arguments: null));
+        route: Routes.testQuestionsScreen, arguments: null));*/
 
     // todo : do step by step
-    // oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: true));
+    oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: true));
+    final isSuccess =await  repository.fetchQuestions(
+      date: '',
+      testCode: state.data.testCode,
+    );
+    oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: false));
+    if(isSuccess){
+      add(KTWelcomeLoadTestModelEvent());
+      oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
+          model: KTQuestionsModel.wrap(
+              data: state.data,
+              color: state.color,
+              questionCode: state.questionCode,
+              totalMarks: state.totalMark,
+              isAvSolution: state.avSolution,
+              isTestSolution: state.textSolution,
+              attempt: state.attemptCount)));
+      oneTimeBloc.add(WelcomeOneTimeNavigateEvent(route: Routes.testQuestionsScreen, arguments: null));
+    }else{
+      oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(message: 'Unknown Error'));
+    }
     // request questions from repo - server
     // if success
     //  - String message = response.getMessage();

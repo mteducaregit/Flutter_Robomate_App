@@ -47,7 +47,7 @@ class CourseDBManager {
     return null;
   }
 
-  Future<List<Map<String, dynamic>>?> rawQueryAllRows(String query) async {
+  Future<List<Map<String, dynamic>>?>  rawQueryAllRows(String query) async {
     try {
       Database db = await database;
       return await db.rawQuery(query);

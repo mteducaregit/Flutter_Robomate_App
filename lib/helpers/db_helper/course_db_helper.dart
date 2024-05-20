@@ -627,4 +627,14 @@ class CourseDBHelper {
     }
     return null;
   }
+
+  static Future<void> saveQuestions({
+    required List<QuestionModel> questions,
+  }) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    for (var question in questions) {
+      await db.insertWithConfig(
+          CourseDBTableColumn.tableQuestion, question.toDBJson());
+    }
+  }
 }

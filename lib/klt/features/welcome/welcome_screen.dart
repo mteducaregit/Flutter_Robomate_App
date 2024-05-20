@@ -9,7 +9,6 @@ import 'package:robomate/klt/util/confirm_dialog.dart';
 import 'package:robomate/klt/util/prompt_dialog.dart';
 
 import '../../util/loading_dialog.dart';
-import '../questions/timer/timer_bloc.dart';
 import 'bloc/welcome_bloc.dart';
 import 'event/welcome_one_time_bloc.dart';
 
@@ -110,7 +109,7 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
 
   void _navigate(
       {required String route, required Map<String, String>? arguments}) {
-    Navigator.of(context).pushNamed(route, arguments: arguments);
+    Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
   }
 
   void _passQuestions({required KTQuestionsModel data}) {

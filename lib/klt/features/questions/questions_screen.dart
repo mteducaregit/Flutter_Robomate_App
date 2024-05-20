@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_body.dart';
@@ -25,7 +24,7 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
 
   void _navigate(
       {required String route, required Map<String, String>? arguments}) {
-    Navigator.of(context).pushNamed(route, arguments: arguments);
+    Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
   }
 
   @override
@@ -53,7 +52,6 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                     color: state.subjectColor,
                     onHelpClick: () {},
                     duration: 1,
-                    // todo : actual code below
                     // state.data.duration == 0 ? 1 : state.data.duration,
                     onTimeUp: () {
                       BlocProvider.of<KTQuestionsBloc>(context).add(
@@ -67,7 +65,9 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                     onSkip: () {},
                     onNext: () {},
                     onEnd: () {},
-                    enabled: true,
+                    questions: state.questions,
+                    enabledSkip: state.enabledSkip,
+                    enabledNext: state.enabledNext,
                   )));
         },
       ),

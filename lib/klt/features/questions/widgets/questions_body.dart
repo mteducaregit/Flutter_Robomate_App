@@ -1,21 +1,22 @@
 import 'package:flutter/cupertino.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/klt/features/questions/custom/custom_body.dart';
-import 'package:robomate/klt/features/questions/custom/custom_view_pager.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_bottom.dart';
 
-import '../tabs/questions_tab_view.dart';
+import '../../../../models/question_model.dart';
 
 class QuestionsBody extends StatelessWidget {
+  final List<QuestionModel> questions;
   final VoidCallback onSkip, onNext, onEnd;
-  final bool enabled;
+  final bool enabledSkip,enabledNext;
 
   const QuestionsBody({
     super.key,
     required this.onSkip,
     required this.onNext,
     required this.onEnd,
-    required this.enabled,
+    required this.questions,
+    required this.enabledSkip,
+    required this.enabledNext,
   });
 
   @override
@@ -23,9 +24,9 @@ class QuestionsBody extends StatelessWidget {
     return Column(
       children: [
         // const Expanded(child: QuestionsTabAndPagerView(dummy: ["A", 'B', 'C', 'D'])),
-        const Expanded(child: CustomBody()),
+        Expanded(child: Text('${questions.length}')),
         QuestionsBottomSection(
-            onSkip: onSkip, onNext: onNext, onEnd: onEnd, enabled: enabled)
+            onSkip: onSkip, onNext: onNext, onEnd: onEnd, enabledSkip: enabledSkip, enabledNext: enabledNext,)
       ],
     );
   }

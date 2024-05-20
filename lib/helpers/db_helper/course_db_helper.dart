@@ -614,18 +614,27 @@ class CourseDBHelper {
       {required String questionCode}) async {
     try {
       CourseDBManager db = await CourseDBManager.getInstance();
-      String query =
-          "${"select * from ${CourseDBTableColumn.tableQuestion} where QuestionCode = '$questionCode"}'";
+
+      String query = "select * from ${CourseDBTableColumn.tableQuestion} where QuestionCode in ( $questionCode )";
 
       final content = await db.rawQueryAllRows(query);
+      AppLogger.d(tag: "xyz.content", data: content);
+
       if (content != null) {
-        return List<QuestionModel>.from(
-            content.map((x) => QuestionModel.fromJson(x)));
+        final questions =  List<QuestionModel>.from(
+            content.map((x) => QuestionModel.fromDbJson(x)));
+        AppLogger.d(tag: "xyz.json", data: questions);
+        return questions;
+
+      }else{
+        AppLogger.d(tag: "xyz.else", data: "empty");
+        return null;
       }
     } catch (e) {
+      AppLogger.d(tag: "xyz.catch", data: e);
       return null;
     }
-    return null;
+    // return null;
   }
 
   static Future<void> saveQuestions({

@@ -1,15 +1,21 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/klt/features/questions/event/questions_one_time_bloc.dart';
+import 'package:robomate/models/question_model.dart';
 
+import '../../../../helpers/app_logger.dart';
 import '../../../../routes/routes.dart';
 import '../../../../utils/session_manager.dart';
+import '../../../repository/test_module_repo.dart';
 import '../model/questions_model.dart';
 
 part 'questions_event.dart';
 part 'questions_state.dart';
 
 class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
-  KTQuestionsBloc() : super(KTQuestionsState.initial()) {
+  final TestModuleRepository repository;
+
+  KTQuestionsBloc({required this.repository})
+      : super(KTQuestionsState.initial()) {
     on<KTQuestionsEvent>((event, emit) async {
       switch (event) {
         case KTQuestionsSetDataEvent():
@@ -19,6 +25,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
           emit(state.updateCurrentPage(index: event.index));
           break;
         case KTQuestionsClickSkipEvent():
+          await _onSkip(emitter: emit);
           break;
         case KTQuestionsClickNextEvent():
           break;
@@ -30,8 +37,26 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         case KTQuestionsNavigateEvent():
           await _navigate(oneTimeBloc: event.oneTimeBloc);
           break;
+        case KTQuestionsLoadQuestionsFromDbEvent():
+          await _loadQuestionsFromDb(emitter: emit);
+          break;
       }
     });
+  }
+  Future<void> _onSkip( {required Emitter<KTQuestionsState> emitter}) async {
+    final newPage = state.currentPage + 1;
+    emitter(state.updateCurrentPage(index: newPage));
+  }
+
+  Future<void> _loadQuestionsFromDb(
+      {required Emitter<KTQuestionsState> emitter}) async {
+    AppLogger.d(tag: "lee.bal.question.bloc", data: state.data.questionCode);
+
+    List<QuestionModel> questions = await repository.loadQuestionsFromDb(
+        questionCode: state.data.questionCode);
+
+    AppLogger.d(tag: "lee.bal.question.shala", data: questions.length);
+    emitter(state.setQuestions(questions: questions));
   }
 
   Future<void> _navigate({required QuestionsOneTimeBloc oneTimeBloc}) async {
@@ -44,5 +69,6 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     final color = session.selectedSubject?.subjectColor ?? "";
     final name = session.selectedSubject?.subjectDisplayName ?? "";
     emitter(state.setSubject(name: name, color: color));
+    add(KTQuestionsLoadQuestionsFromDbEvent());
   }
 }

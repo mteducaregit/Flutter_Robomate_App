@@ -82,7 +82,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
       {required String date, required String testCode}) async {
     try {
       final sharedPref = AppSharedPref.instance;
-      final response = await dio
+      await dio
           .get(Endpoints.questionsUrl + testCode,
               options: Options(headers: {
                 "appversion": AppHelper.instance.getVersionNumber(),

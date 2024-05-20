@@ -70,7 +70,7 @@ Future<void> _provideTestBloc() async {
       () => KTWelcomeBloc(repository: sl<TestModuleRepository>()));
   sl.registerFactory<WelcomeOneTimeBloc>(() => WelcomeOneTimeBloc());
   // questions
-  sl.registerFactory<KTQuestionsBloc>(() => KTQuestionsBloc());
+  sl.registerFactory<KTQuestionsBloc>(() => KTQuestionsBloc(repository: sl()));
   sl.registerFactory<QuestionsOneTimeBloc>(() => QuestionsOneTimeBloc());
   // summary
   sl.registerFactory<KTSummaryBloc>(() => KTSummaryBloc());

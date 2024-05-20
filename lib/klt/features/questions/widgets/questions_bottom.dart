@@ -4,14 +4,15 @@ import '../../../../theme/themes.dart';
 
 class QuestionsBottomSection extends StatelessWidget {
   final VoidCallback onSkip, onNext, onEnd;
-  final bool enabled;
+  final bool enabledSkip, enabledNext;
 
   const QuestionsBottomSection({
     super.key,
     required this.onSkip,
     required this.onNext,
     required this.onEnd,
-    required this.enabled,
+    required this.enabledSkip,
+    required this.enabledNext,
   });
 
   @override
@@ -20,10 +21,7 @@ class QuestionsBottomSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
-        children: [
-          _top(color: color),
-          _end()
-        ],
+        children: [_top(color: color), _end()],
       ),
     );
   }
@@ -37,7 +35,7 @@ class QuestionsBottomSection extends StatelessWidget {
                 const RoundedRectangleBorder(
           borderRadius: BorderRadius.zero,
         ))),
-        onPressed: enabled ? onSkip : null,
+        onPressed: enabledSkip ? onSkip : null,
         child: Text(
           'Skip',
           style: const PoppinsTextStyle.light().size14().copyWith(color: color),
@@ -59,7 +57,7 @@ class QuestionsBottomSection extends StatelessWidget {
                     const RoundedRectangleBorder(
                   borderRadius: BorderRadius.zero,
                 ))),
-            onPressed: enabled ? onNext : null,
+            onPressed: enabledNext ? onNext : null,
             child: Text('Next',
                 style: const PoppinsTextStyle.light().size14().colorWhite())),
       ),

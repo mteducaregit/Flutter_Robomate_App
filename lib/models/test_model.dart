@@ -118,7 +118,7 @@ class TestModel {
       paperTotalQuestion: json['paperTotalQuestion'],
       paperTotalMarks: json['paperTotalMarks'],
       instructions: json['instructions'],
-      paperQuestionCode: json['paperQuestionCode'],
+      paperQuestionCode: json['PaperQuestionCode'],
       pQMarks: json['pQMarks'],
       atEndOfTestS: json['atEndOfTestS'],
       subjectiveTestHtml: json['subjectiveTestHtml'],

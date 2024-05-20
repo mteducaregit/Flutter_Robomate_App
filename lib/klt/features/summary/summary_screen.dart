@@ -4,8 +4,8 @@ import 'package:robomate/klt/features/summary/widgets/radical_progress.dart';
 import 'package:robomate/klt/features/summary/widgets/summary_button.dart';
 import 'package:robomate/klt/features/summary/widgets/summary_header.dart';
 import 'package:robomate/klt/features/summary/widgets/summary_result.dart';
-import 'package:robomate/routes/routes.dart';
 
+import '../chapters/bloc/chapters_test_bloc.dart';
 import 'bloc/summary_bloc.dart';
 
 class KTSummaryScreen extends StatefulWidget {
@@ -43,10 +43,10 @@ class KTSummaryScreenState extends State<KTSummaryScreen> {
                 const SummaryResultSection(),
                 SummaryButtonSection(
                   onCancel: () {
-                    // todo : call chapters' refresh event and not just pop
-                    Navigator.of(context).pushNamed(
-                        Routes.testChapterListScreen,
-                        arguments: null);
+                    BlocProvider.of<KTChaptersBloc>(context).add(
+                      KTChaptersRefreshDataEvent(),
+                    );
+                    Navigator.of(context).pop();
                   },
                   onView: () {},
                   color: color,

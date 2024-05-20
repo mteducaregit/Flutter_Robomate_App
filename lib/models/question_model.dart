@@ -1,6 +1,20 @@
 import 'dart:collection';
 
 class QuestionModel {
+  bool? isTextualExpl;
+  bool? isAVExpl;
+  bool? isTATExpl;
+  bool? isSync;
+  bool? isSkip;
+  bool? isSubmit;
+  bool? isAnswerCorrect;
+  bool? isAVSolnViewed;
+  bool? isTextualSolnViewed;
+  bool? isTATSolnViewed;
+  bool? isFIBInteger;
+  bool? isMarkForReview;
+  bool? isEncrypted;
+
   String? questionCode;
   String? questionText;
   String? questionType;
@@ -16,29 +30,19 @@ class QuestionModel {
   String? skipMarks;
   String? paragraphCode;
   String? paragraphText;
-  bool? isTextualExpl;
-  bool? isAVExpl;
-  bool? isTATExpl;
   String? answerText;
   String? explanation;
   String? productContentCodeAV;
   String? productContentCodeTAT;
   String? startTime;
   String? endTime;
-  bool? isSync;
-  bool? isSkip;
-  bool? isSubmit;
   String? userSelectedOption;
   String? userAnswerOptionOrder;
   String? questionActivityID;
-  bool? isAnswerCorrect;
   String? attemptedAns;
   int? questionDuration;
   String? questionmarks;
   String? questionMarksObtained;
-  bool? isAVSolnViewed;
-  bool? isTextualSolnViewed;
-  bool? isTATSolnViewed;
   List<String>? questionImageList;
   List<String>? multipleSelectedOption;
   String? instructions;
@@ -50,8 +54,6 @@ class QuestionModel {
       paperId,
       questionId,
       paperQuestionId;
-  bool? isFIBInteger;
-  bool? isMarkForReview;
   int? optionCount = 4;
   int? columnACount = 5;
   int? columnBCount = 5;
@@ -63,7 +65,6 @@ class QuestionModel {
   String? questionTagId;
   int? maxAnswers;
   int? hasOptionalQuestion = 0;
-  bool? isEncrypted;
 
   QuestionModel({
     this.questionCode,
@@ -132,6 +133,72 @@ class QuestionModel {
     this.hasOptionalQuestion,
     this.isEncrypted,
   });
+
+  factory QuestionModel.fromDbJson(Map<String, dynamic> json) {
+    return QuestionModel(
+      questionCode: json['QuestionCode'],
+      questionText: json['QuestionText'],
+      questionType: json['QuestionTypeCode'] ?? json['QuestionType'],
+      questionLevel: json['QuestionLevel'],
+      option1: json['Option1'],
+      option2: json['Option2'],
+      option3: json['Option3'],
+      option4: json['Option4'],
+      option5: json['Option5'],
+      option6: json['Option6'],
+      rightAns: json['mRightAns'] ?? json['RightAns'],
+      wrongAns: json['IncorrectMark'] ?? json['WrongAns'],
+      skipMarks: json['SkipMark'] ?? json['SkipMarks'],
+      paragraphCode: json['ParagraphCode'],
+      paragraphText: json['ParagraphText'],
+      isTextualExpl: json['IsTextSolution'] == 1,
+      isAVExpl: json['IsAVSolution'] ?? json['IsAVSolnViewed'] == 1,
+      isTATExpl: json['IsTATSolnViewed'] == 1,
+      answerText: json['AnswerText'],
+      explanation: json['Explanation'],
+      productContentCodeAV: json['ProductContentCodeAV'],
+      productContentCodeTAT: json['ProductContentCodeTAT'],
+      startTime: json['StartTime'],
+      endTime: json['EndTime'],
+      isSync: json['IsSync'] == 1,
+      isSkip: json['mIsSkip'] == 1,
+      isSubmit: json['mIsSubmit'] == 1,
+      userAnswerOptionOrder: json['AnswerOrderSeq'] ?? "",
+      questionActivityID:
+          json['ObjTestResultDetailsId'] ?? json["EOMTestResultDetailsId"],
+      isAnswerCorrect: json['IsAnsweredCorrect'] == 1,
+      attemptedAns: json['AttemptedAnswer'],
+      questionDuration: json['QuestionDuration'],
+      questionmarks: json['QuestionMarks'],
+      questionMarksObtained: json['QuestionMarksObtained'],
+      isAVSolnViewed: json['IsAVSolnViewed'] == 1,
+      isTextualSolnViewed: json['IsTextualSolnViewed'] == 1,
+      isTATSolnViewed: json['IsTATSolnViewed'] == 1,
+      instructions: json["Instructions"] ?? json['Direction'],
+      matchA: json["MatchA"] ?? json['ColumnA'],
+      matchB: json["MatchB"] ?? json['ColumnB'],
+      matchC: json["MatchC"] ?? json['ColumnC'],
+      sectionName: json['SectionName'] ?? json["DynamicQueSectionName"],
+      sectionId: json['PaperSectionID'] ?? json["DynamicQueSectionID"],
+      sectionSequence: json['SectionSequence'] ?? json["DynamicQueSectionSeq"],
+      questionNo: json['QuestionNo'] ?? json["DynamicQuestionNum"],
+      paperId: json['PaperID'],
+      questionId: json['QuestionId'] ?? json["QuestionID"],
+      paperQuestionId: json['PaperQuestionID'],
+      isFIBInteger: json["IsIntegerType"] ?? json['IsTextualExpl'] == 1,
+      isMarkForReview: json['MarkforReview'] == 1,
+      optionCount: json['OptionCount'] ?? json["OmrOptionCount"],
+      columnACount: json['ColumnACount'] ?? json["OmrColumnACount"],
+      columnBCount: json['ColumnBCount'] ?? json["OmrColumnBCount"],
+      columnCCount: json['ColumnCCount'] ?? json["OmrColumnCCount"],
+      testomaniaQuestionDetailsId: json['TestomaniaQuestionDetailsId'],
+      studentTestomaniaPropertyId: json['StudentTestomaniaPropertyId'],
+      questionTagId: json['QuestionTagId'],
+      maxAnswers: json['maxanswerallowed'],
+      hasOptionalQuestion: json['hasoptionalquestions'],
+      isEncrypted: json['isEncrypted'] == 1,
+    );
+  }
 
   factory QuestionModel.fromJson(Map<String, dynamic> json) {
     return QuestionModel(

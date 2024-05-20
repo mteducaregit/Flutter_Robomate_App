@@ -54,11 +54,12 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
   Future<void> _loadTestModel(
       {required Emitter<KTWelcomeState> emitter}) async {
     String testCode = state.data.testCode;
-    AppLogger.d(tag: "loadTestMedel", data: "${testCode}");
+    AppLogger.d(tag: "kyaw.test.code", data: "${testCode}");
     TestModel? testModel =
         await repository.loadTestModelFromDb(testCode: testCode);
 
     if (testModel != null) {
+      AppLogger.d(tag: "taggg", data: testModel.paperQuestionCode);
       String questionCode = testModel.paperQuestionCode ?? '';
       String totalMarks = testModel.paperTotalMarks ?? '';
       bool avSolution = testModel.isAVSolution ?? false;
@@ -74,6 +75,7 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     }
   }
 
+  // test model for UI
   Future<void> _loadForAttempt(
       {required Emitter<KTWelcomeState> emitter}) async {
     final sharedPref = AppSharedPref.instance;

@@ -119,6 +119,7 @@ class KChaptersHasData extends StatelessWidget {
         .toList();
 
     return TabBarView(
+      
       children: views,
     );
   }

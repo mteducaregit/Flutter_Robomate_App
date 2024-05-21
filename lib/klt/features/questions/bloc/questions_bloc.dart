@@ -44,7 +44,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     });
   }
   Future<void> _onSkip( {required Emitter<KTQuestionsState> emitter}) async {
-    final newPage = state.currentPage + 1;
+    final newPage = state.currentIndex + 1;
     emitter(state.updateCurrentPage(index: newPage));
   }
 

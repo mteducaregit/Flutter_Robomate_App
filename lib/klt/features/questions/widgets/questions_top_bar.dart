@@ -48,22 +48,19 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onHelpClick,
-            child: const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Text("ũ",
-                  style: TextStyle(
-                      fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
-            ),
+        InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onHelpClick,
+          child: const Padding(
+            padding: EdgeInsets.all(8.0),
+            child: Text("ũ",
+                style: TextStyle(
+                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),
         ),
         TimerScreen(
           onEnd: onTimeUp,
-          duration: duration,
+          minute: duration,
         ),
         const SizedBox(
           width: 24,

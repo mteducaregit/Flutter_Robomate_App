@@ -2,7 +2,7 @@ part of 'questions_bloc.dart';
 
 class KTQuestionsState {
   final KTQuestionsModel data;
-  final int currentPage;
+  final int currentIndex;
   final String subjectDisplayName;
   final String subjectColor;
   final List<QuestionModel> questions;
@@ -10,7 +10,7 @@ class KTQuestionsState {
 
   KTQuestionsState({
     required this.data,
-    required this.currentPage,
+    required this.currentIndex,
     required this.subjectDisplayName,
     required this.subjectColor,
     required this.questions,
@@ -20,7 +20,7 @@ class KTQuestionsState {
 
   factory KTQuestionsState.initial() => KTQuestionsState(
         data: KTQuestionsModel.initial(),
-        currentPage: 0,
+        currentIndex: 0,
         subjectDisplayName: '',
         subjectColor: '',
         questions: [],
@@ -39,7 +39,7 @@ class KTQuestionsState {
   }) =>
       KTQuestionsState(
         data: data ?? this.data,
-        currentPage: currentPage ?? this.currentPage,
+        currentIndex: currentPage ?? this.currentIndex,
         subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
         subjectColor: subjectColor ?? this.subjectColor,
         questions: questions ?? this.questions,

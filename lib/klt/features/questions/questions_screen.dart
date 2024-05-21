@@ -51,8 +51,8 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                     subjectName: state.subjectDisplayName,
                     color: state.subjectColor,
                     onHelpClick: () {},
-                    duration: 1,
-                    // state.data.duration == 0 ? 1 : state.data.duration,
+                    duration:
+                        state.data.duration == 0 ? 1 : state.data.duration,
                     onTimeUp: () {
                       BlocProvider.of<KTQuestionsBloc>(context).add(
                         KTQuestionsNavigateEvent(
@@ -68,6 +68,7 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                     questions: state.questions,
                     enabledSkip: state.enabledSkip,
                     enabledNext: state.enabledNext,
+                    currentIndex: state.currentIndex,
                   )));
         },
       ),

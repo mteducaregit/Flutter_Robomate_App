@@ -5,10 +5,10 @@ import 'package:robomate/klt/features/questions/timer/timer_bloc.dart';
 import '../../../util/time_display_converter.dart';
 
 class TimerScreen extends StatefulWidget {
-  final int duration;
+  final int minute;
   final VoidCallback onEnd;
 
-  const TimerScreen({super.key, required this.onEnd, required this.duration});
+  const TimerScreen({super.key, required this.onEnd, required this.minute});
 
   @override
   State<StatefulWidget> createState() => TimerScreenState();
@@ -18,7 +18,7 @@ class TimerScreenState extends State<TimerScreen> {
   @override
   void initState() {
     BlocProvider.of<TimerBloc>(context).add(
-      StartTimerEvent(minute: widget.duration),
+      StartTimerEvent(minute: widget.minute),
     );
     super.initState();
   }
@@ -39,11 +39,12 @@ class TimerScreenState extends State<TimerScreen> {
   Widget _body({required TimerState state}) {
     switch (state) {
       case TimerInitial():
-        final displayTime = formatTime(seconds: 60);
+        final durationSecond = widget.minute * 60;
+        final displayTime = formatTime(seconds: durationSecond);
         return _item(filled: 100, all: 100, text: displayTime);
       case TimerRunning():
         final displayTime = formatTime(seconds: state.remainingSeconds);
-        final durationSecond = widget.duration * 60;
+        final durationSecond = widget.minute * 60;
         return _item(
             filled: state.remainingSeconds.toDouble(),
             all: durationSecond.toDouble(),

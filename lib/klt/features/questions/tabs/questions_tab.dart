@@ -1,44 +1,74 @@
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/klt/features/questions/model/question_tab_type.dart';
 
-class QuestionsTab extends StatefulWidget {
-  final String title;
-  final int currentIndex;
-  final bool isSelected;
-  final Color selectedColor, unSelectedColor;
+class QuestionsTab extends StatelessWidget {
+  final String text;
+  final QuestionTabType type;
+  final VoidCallback onItemTab;
 
   const QuestionsTab(
-      {Key? key,
-      required this.title,
-      required this.currentIndex,
-      required this.isSelected,
-      required this.selectedColor,
-      required this.unSelectedColor})
-      : super(key: key);
+      {super.key,
+      required this.text,
+      required this.type,
+      required this.onItemTab});
 
-  @override
-  State<QuestionsTab> createState() => _QuestionsTabState();
-}
-
-class _QuestionsTabState extends State<QuestionsTab> {
   @override
   Widget build(BuildContext context) {
-    String indicator = "${widget.currentIndex+1}";
-    return Stack(
-      children: [
-        Container(
-          decoration: BoxDecoration(
+    return switch (type) {
+      QuestionTabType.answered => _item(
+          onTab: onItemTab,
+          background: Colors.green,
+          textColor: Colors.white,
+          borderColor: Colors.green),
+      QuestionTabType.skipped => _item(
+          onTab: onItemTab,
+          background: Colors.grey,
+          textColor: Colors.white,
+          borderColor: Colors.grey),
+      QuestionTabType.normal => _item(
+          onTab: onItemTab,
+          background: Colors.transparent,
+          textColor: Colors.green,
+          borderColor: Colors.transparent),
+      QuestionTabType.normalSelected => _item(
+          onTab: onItemTab,
+          background: Colors.transparent,
+          textColor: Colors.green,
+          borderColor: Colors.green),
+      QuestionTabType.answeredSelected => _item(
+          onTab: onItemTab,
+          background: Colors.green,
+          textColor: Colors.white,
+          borderColor: Colors.black.withOpacity(0.5)),
+      QuestionTabType.skippedSelected => _item(
+          onTab: onItemTab,
+          background: Colors.grey,
+          textColor: Colors.white,
+          borderColor: Colors.black.withOpacity(0.5)),
+    };
+  }
+
+  Widget _item(
+      {required VoidCallback onTab,
+      required Color background,
+      required Color textColor,
+      required Color borderColor}) {
+    return InkWell(
+      onTap: onTab,
+      customBorder: const CircleBorder(),
+      child: Container(
+        decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: widget.isSelected ? widget.selectedColor : widget.unSelectedColor,
-          ),
-          padding: const EdgeInsets.all(12.0),
-          child: Center(
-            child:  Text(
-              indicator,
-              style: PoppinsTextStyle.medium(color: widget.selectedColor).size16(),
-            ),
+            color: background,
+            border: Border.all(color: borderColor)),
+        padding: const EdgeInsets.all(12.0),
+        child: Center(
+          child: Text(
+            text,
+            style: PoppinsTextStyle.medium(color: textColor).size16(),
           ),
         ),
-      ],
+      ),
     );
   }
 }

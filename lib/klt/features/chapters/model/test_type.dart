@@ -17,7 +17,7 @@ enum TestType {
       case _chapter:
         return TestType.chapter;
       default:
-        throw ArgumentError('Invalid value for MemberRoleType');
+        throw ArgumentError('Invalid value for TestType');
     }
   }
 }

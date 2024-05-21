@@ -32,9 +32,11 @@ class QuestionsBottomSection extends StatelessWidget {
           child: OutlinedButton(
         onPressed: enabledSkip ? onSkip : null,
         style: OutlinedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            foregroundColor: color,
-            disabledForegroundColor: color.withOpacity(0.5)),
+          backgroundColor: Colors.transparent,
+          foregroundColor: color,
+          disabledForegroundColor: color.withOpacity(0.5),
+          shape: const RoundedRectangleBorder(),
+        ),
         child: Text(
           'Skip',
           style: const PoppinsTextStyle.light().size14(),

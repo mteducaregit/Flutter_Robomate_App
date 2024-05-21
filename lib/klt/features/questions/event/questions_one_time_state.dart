@@ -10,3 +10,23 @@ final class QuestionsOneTimeNavigate extends QuestionsOneTimeState {
 
   QuestionsOneTimeNavigate({required this.route, required this.arguments});
 }
+
+final class QuestionsOneTimeEndDialog extends QuestionsOneTimeState {
+  final int totalSkippedCount;
+  final bool shouldShow;
+
+  QuestionsOneTimeEndDialog(
+      {required this.shouldShow, required this.totalSkippedCount});
+}
+
+final class QuestionsOneTimeLoadingDialog extends QuestionsOneTimeState {
+  final bool shouldShow;
+
+  QuestionsOneTimeLoadingDialog({required this.shouldShow});
+}
+
+final class QuestionsOneTimeSnack extends QuestionsOneTimeState {
+  final String message;
+
+  QuestionsOneTimeSnack({required this.message});
+}

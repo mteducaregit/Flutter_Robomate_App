@@ -3,6 +3,8 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_body.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_top_bar.dart';
 
+import '../../util/confirm_dialog.dart';
+import '../../util/loading_dialog.dart';
 import 'bloc/questions_bloc.dart';
 import 'event/questions_one_time_bloc.dart';
 
@@ -27,6 +29,54 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
     Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
   }
 
+  void _showEndDialog(
+      {required int totalSkippedCount, required bool shouldShow}) {
+    String title = 'Do you really want to End Test?';
+    String subTitle = totalSkippedCount != 0
+        ? "You haven't answer $totalSkippedCount questions"
+        : '';
+    shouldShow
+        ? KTConfirmDialog(
+            title: title,
+            description: subTitle,
+            onCancel: () {
+              Navigator.of(context).pop();
+            },
+            onConfirm: () {
+              BlocProvider.of<KTQuestionsBloc>(context).add(
+                KTQuestionsSaveResultsEvent(
+                    oneTimeBloc:
+                        BlocProvider.of<QuestionsOneTimeBloc>(context)),
+              );
+            },
+            cancelText: "No",
+            confirmText: "Yes",
+          )
+        : Navigator.of(context).pop();
+  }
+
+  void _showLoading({required bool shouldShow}) {
+    shouldShow
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => const PopScope(
+                  canPop: false,
+                  child: KTLoadingDialog(title: "Saving results..."),
+                ))
+        : Navigator.of(context).pop();
+  }
+
+  void _showSnackBar({required String message}) {
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    scaffoldMessenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<QuestionsOneTimeBloc, QuestionsOneTimeState>(
@@ -37,13 +87,25 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
           case QuestionsOneTimeNavigate():
             _navigate(route: state.route, arguments: state.arguments);
             break;
+          case QuestionsOneTimeEndDialog():
+            _showEndDialog(
+                totalSkippedCount: state.totalSkippedCount,
+                shouldShow: state.shouldShow);
+            break;
+          case QuestionsOneTimeLoadingDialog():
+            _showLoading(shouldShow: state.shouldShow);
+            break;
+          case QuestionsOneTimeSnack():
+            _showSnackBar(message: state.message);
+            break;
         }
       },
       child: BlocBuilder<KTQuestionsBloc, KTQuestionsState>(
         builder: (context, state) {
-          state.questions.map(
-              (e) => AppLogger.d(tag: "nyee.state", data: e.userSelectedOption)
-          ).toList();
+          state.questions
+              .map((e) =>
+                  AppLogger.d(tag: "nyee.state", data: e.userSelectedOption))
+              .toList();
 
           return PopScope(
               canPop: false,
@@ -66,21 +128,28 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                     },
                   ),
                   body: QuestionsBody(
-                    onSkip: () {},
-                    onNext: () {},
-                    onEnd: () {},
+                    onSkip: (int index) {
+                      BlocProvider.of<KTQuestionsBloc>(context)
+                          .add(KTQuestionsSetSkipAnswerEvent(index: index));
+                    },
+                    onNext: (int index) {
+                      BlocProvider.of<KTQuestionsBloc>(context)
+                          .add(KTQuestionsClickNextEvent());
+                    },
+                    onEnd: () {
+                      BlocProvider.of<KTQuestionsBloc>(context).add(
+                          KTQuestionsClickEndEvent(
+                              oneTimeBloc:
+                                  BlocProvider.of<QuestionsOneTimeBloc>(
+                                      context)));
+                    },
                     questions: state.questions,
-                    enabledSkip: state.enabledSkip,
-                    enabledNext: state.enabledNext,
                     currentIndex: state.currentIndex,
                     onTabItem: (int tabbedIndex) {
                       BlocProvider.of<KTQuestionsBloc>(context)
                           .add(KTQuestionsTabIndexEvent(index: tabbedIndex));
                     },
                     onSelectedAnswer: (String selectedAnswer, int index) {
-                      AppLogger.d(
-                          tag: "nyee.event", data: "$selectedAnswer : $index");
-
                       BlocProvider.of<KTQuestionsBloc>(context).add(
                           KTQuestionsSetUserSelectedAnswerEvent(
                               index: index,

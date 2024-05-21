@@ -15,7 +15,7 @@ class SummaryModel {
   final String questionPaperCode;
   final String productContentCode;
   final String testDisplayName;
-  final int duration;
+  final int totalSpentTime;
   final bool isAvSolution;
   final bool isTextSolution;
 
@@ -26,7 +26,7 @@ class SummaryModel {
       required this.questionPaperCode,
       required this.productContentCode,
       required this.testDisplayName,
-      required this.duration,
+      required this.totalSpentTime,
       required this.isAvSolution,
       required this.isTextSolution});
 
@@ -37,18 +37,29 @@ class SummaryModel {
       questionPaperCode: '',
       productContentCode: '',
       testDisplayName: '',
-      duration: 0,
+      totalSpentTime: 0,
       isAvSolution: false,
       isTextSolution: false);
 
-  factory SummaryModel.debug() => SummaryModel(
-      testTypeCode: 'TEST_TYPE_CODE',
-      testCode: 'TEST_CODE',
-      solutionStatus: 'SOLUTION_STATUS',
-      questionPaperCode: 'QUESTION_PAPER_CODE',
-      productContentCode: 'PRODUCT_CONTENT_CODE',
-      testDisplayName: 'TEST_DISPLAY_NAME',
-      duration: 0,
-      isAvSolution: false,
-      isTextSolution: false);
+  factory SummaryModel.setData({
+    required String testTypeCode,
+    required String testCode,
+    required String solutionStatus,
+    required String questionPaperCode,
+    required String productContentCode,
+    required String testDisplayName,
+    required int totalSpentTime,
+    required bool isAvSolution,
+    required bool isTextSolution,
+  }) =>
+      SummaryModel(
+          testTypeCode: testTypeCode,
+          testCode: testCode,
+          solutionStatus: solutionStatus,
+          questionPaperCode: questionPaperCode,
+          productContentCode: productContentCode,
+          testDisplayName: testDisplayName,
+          totalSpentTime: totalSpentTime,
+          isAvSolution: isAvSolution,
+          isTextSolution: isTextSolution);
 }

@@ -57,6 +57,7 @@ class QuestionsTab extends StatelessWidget {
       onTap: onTab,
       customBorder: const CircleBorder(),
       child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: background,

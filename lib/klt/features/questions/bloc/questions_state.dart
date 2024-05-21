@@ -6,7 +6,6 @@ class KTQuestionsState {
   final String subjectDisplayName;
   final String subjectColor;
   final List<QuestionModel> questions;
-  final bool enabledSkip, enabledNext;
 
   KTQuestionsState({
     required this.data,
@@ -14,8 +13,6 @@ class KTQuestionsState {
     required this.subjectDisplayName,
     required this.subjectColor,
     required this.questions,
-    required this.enabledSkip,
-    required this.enabledNext,
   });
 
   factory KTQuestionsState.initial() => KTQuestionsState(
@@ -24,8 +21,6 @@ class KTQuestionsState {
         subjectDisplayName: '',
         subjectColor: '',
         questions: [],
-        enabledNext: false,
-        enabledSkip: false,
       );
 
   KTQuestionsState copyWith({
@@ -34,8 +29,6 @@ class KTQuestionsState {
     String? subjectDisplayName,
     String? subjectColor,
     List<QuestionModel>? questions,
-    bool? enabledSkip,
-    bool? enabledNext,
   }) =>
       KTQuestionsState(
         data: data ?? this.data,
@@ -43,8 +36,6 @@ class KTQuestionsState {
         subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
         subjectColor: subjectColor ?? this.subjectColor,
         questions: questions ?? this.questions,
-        enabledNext: enabledNext ?? this.enabledNext,
-        enabledSkip: enabledSkip ?? this.enabledSkip,
       );
 
   KTQuestionsState setSubject({required String name, required String color}) =>
@@ -63,23 +54,17 @@ class KTQuestionsState {
         questions: questions,
       );
 
-  KTQuestionsState setEnabledSkip({required bool enabled}) => copyWith(
-        enabledSkip: enabled,
-      );
-
-  KTQuestionsState setEnabledNext({required bool enabled}) => copyWith(
-        enabledNext: enabled,
-      );
-
   KTQuestionsState setAnswer(
       {required int index, required String? userSelectedAnswer}) {
-    AppLogger.d(tag: "nyee.setanswer", data: userSelectedAnswer);
-
     List<QuestionModel> newUpdatedQuestions = questions;
     newUpdatedQuestions[index].userSelectedOption = userSelectedAnswer;
-    AppLogger.d(
-        tag: "nyee.setanswer.done",
-        data: newUpdatedQuestions[index].userSelectedOption);
+    newUpdatedQuestions[index].isSkip = false;
+    return copyWith(questions: newUpdatedQuestions);
+  }
+
+  KTQuestionsState setSkip({required int index, required bool? hasSkipped}) {
+    List<QuestionModel> newUpdatedQuestions = questions;
+    newUpdatedQuestions[index].isSkip = hasSkipped;
     return copyWith(questions: newUpdatedQuestions);
   }
 }

@@ -5,7 +5,7 @@ part 'summary_event.dart';
 part 'summary_state.dart';
 
 class KTSummaryBloc extends Bloc<KTSummaryEvent, KTSummaryState> {
-  KTSummaryBloc() : super(KTSummaryState(data: SummaryModel.debug())) {
+  KTSummaryBloc() : super(KTSummaryState(data: SummaryModel.initial(), username: '')) {
     on<KTSummaryEvent>((event, emit) {
       switch (event) {
         case KTSummarySetDataEvent():

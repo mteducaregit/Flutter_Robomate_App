@@ -7,11 +7,12 @@ import '../../../../models/question_model.dart';
 
 class QuestionsBody extends StatelessWidget {
   final List<QuestionModel> questions;
-  final VoidCallback onSkip, onNext, onEnd;
-  final bool enabledSkip, enabledNext;
+  final VoidCallback onEnd;
   final int currentIndex;
   final Function(int) onTabItem;
-  final Function(String,int) onSelectedAnswer;
+  final Function(int) onSkip;
+  final Function(int) onNext;
+  final Function(String, int) onSelectedAnswer;
 
   const QuestionsBody({
     super.key,
@@ -19,8 +20,6 @@ class QuestionsBody extends StatelessWidget {
     required this.onNext,
     required this.onEnd,
     required this.questions,
-    required this.enabledSkip,
-    required this.enabledNext,
     required this.currentIndex,
     required this.onTabItem,
     required this.onSelectedAnswer,
@@ -28,6 +27,15 @@ class QuestionsBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // last item - NEXT, SKIP = disable
+    // first item - NEXT : if(hasSelected) true else false
+
+    bool hasAnswered = questions[currentIndex].userSelectedOption?.isNotEmpty ?? false;
+    bool hasSkipped = questions[currentIndex].isSkip ?? false;
+    bool hasDone = hasSkipped || hasAnswered;
+    bool canNext = currentIndex == questions.length - 1 ? false : hasDone;
+    bool canSkip = currentIndex != questions.length - 1;
+
     return Column(
       children: [
         Expanded(
@@ -38,11 +46,15 @@ class QuestionsBody extends StatelessWidget {
           onSelectedAnswer: onSelectedAnswer,
         )),
         QuestionsBottomSection(
-          onSkip: onSkip,
-          onNext: onNext,
+          onSkip: () {
+            onSkip(currentIndex);
+          },
+          onNext: () {
+            onNext(currentIndex);
+          },
           onEnd: onEnd,
-          enabledSkip: enabledSkip,
-          enabledNext: enabledNext,
+          enabledSkip: canSkip,
+          enabledNext: canNext,
         )
       ],
     );

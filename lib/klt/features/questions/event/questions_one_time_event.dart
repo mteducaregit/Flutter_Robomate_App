@@ -8,3 +8,24 @@ final class QuestionsOneTimeNavigateEvent extends QuestionsOneTimeEvent {
 
   QuestionsOneTimeNavigateEvent({required this.route, required this.arguments});
 }
+
+final class QuestionsOneTimeEndDialogEvent extends QuestionsOneTimeEvent {
+  final int totalSkippedCount;
+  final bool shouldShow;
+
+  QuestionsOneTimeEndDialogEvent(
+      {required this.shouldShow, required this.totalSkippedCount});
+}
+
+final class QuestionsOneTimeLoadingDialogEvent extends QuestionsOneTimeEvent {
+  final bool shouldShow;
+
+  QuestionsOneTimeLoadingDialogEvent({required this.shouldShow});
+}
+
+final class QuestionsOneTimeSnackEvent extends QuestionsOneTimeEvent {
+  final String message;
+
+  QuestionsOneTimeSnackEvent({required this.message});
+}
+

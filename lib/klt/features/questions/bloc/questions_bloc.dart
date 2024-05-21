@@ -24,12 +24,11 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         case KTQuestionsTabIndexEvent():
           emit(state.updateCurrentPage(index: event.index));
           break;
-        case KTQuestionsClickSkipEvent():
-          await _onSkip(emitter: emit);
-          break;
         case KTQuestionsClickNextEvent():
+          await _onPageIncrease(emitter: emit);
           break;
         case KTQuestionsClickEndEvent():
+          await _onEnd(oneTimeBloc: event.oneTimeBloc);
           break;
         case KTQuestionsGetSubjectEvent():
           await _getSubject(emitter: emit);
@@ -46,11 +45,18 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
               index: event.index,
               userSelectedAnswer: event.userSelectedAnswer);
           break;
+        case KTQuestionsSetSkipAnswerEvent():
+          await _setHasSkipped(emitter: emit, index: event.index);
+          break;
+        case KTQuestionsSaveResultsEvent():
+          await _saveResults(oneTimeBloc: event.oneTimeBloc);
+          break;
       }
     });
   }
 
-  Future<void> _onSkip({required Emitter<KTQuestionsState> emitter}) async {
+  Future<void> _onPageIncrease(
+      {required Emitter<KTQuestionsState> emitter}) async {
     final newPage = state.currentIndex + 1;
     emitter(state.updateCurrentPage(index: newPage));
   }
@@ -85,5 +91,43 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
       required String? userSelectedAnswer}) async {
     emitter(
         state.setAnswer(index: index, userSelectedAnswer: userSelectedAnswer));
+  }
+
+  Future<void> _setHasSkipped({
+    required Emitter<KTQuestionsState> emitter,
+    required int index,
+  }) async {
+    QuestionModel current = state.questions[index];
+    bool hasAnswered = current.userSelectedOption?.isNotEmpty ?? false;
+
+    emitter(state.setSkip(
+      index: index,
+      hasSkipped: !hasAnswered,
+    ));
+    add(KTQuestionsClickNextEvent());
+  }
+
+  Future<void> _saveResults({required QuestionsOneTimeBloc oneTimeBloc}) async {
+    oneTimeBloc.add(QuestionsOneTimeEndDialogEvent(
+      shouldShow: false,
+      totalSkippedCount: 0,
+    ));
+    oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: true));
+
+    //todo : save TestModel
+    oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: false));
+
+    // if success => navigate to summary
+    // if fail
+    oneTimeBloc.add(
+        QuestionsOneTimeSnackEvent(message: 'Saving Result got an error!'));
+  }
+
+  Future<void> _onEnd({required QuestionsOneTimeBloc oneTimeBloc}) async {
+    final totalCount = state.questions
+        .where((element) => element.isSkip ?? false == true)
+        .toList();
+    oneTimeBloc.add(QuestionsOneTimeEndDialogEvent(
+        shouldShow: true, totalSkippedCount: totalCount.length));
   }
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:robomate/helpers/app_common.dart';
 
 class KTConfirmDialog extends StatelessWidget {
@@ -6,6 +5,7 @@ class KTConfirmDialog extends StatelessWidget {
   final String description;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
+  final String cancelText, confirmText;
 
   const KTConfirmDialog({
     super.key,
@@ -13,6 +13,8 @@ class KTConfirmDialog extends StatelessWidget {
     required this.description,
     required this.onCancel,
     required this.onConfirm,
+    this.cancelText = 'Cancel',
+    this.confirmText = 'Confirm',
   });
 
   @override
@@ -25,25 +27,30 @@ class KTConfirmDialog extends StatelessWidget {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(description,
-                style: const PoppinsTextStyle.medium().size15().copyWith(
-                  color: Colors.black,
-                )),
+            Visibility(
+              visible: description.isNotEmpty,
+              child: Text(description,
+                  style: const PoppinsTextStyle.medium().size15().copyWith(
+                        color: Colors.black,
+                      )),
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 TextButton(
                     onPressed: onCancel,
-                    child: Text("Cancel",
-                        style: const PoppinsTextStyle.medium().size16().copyWith(
-                              color: Colors.black,
-                            ))),
+                    child: Text(cancelText,
+                        style:
+                            const PoppinsTextStyle.medium().size16().copyWith(
+                                  color: Colors.black,
+                                ))),
                 ElevatedButton(
                     onPressed: onConfirm,
-                    child: Text("Confirm",
-                        style: const PoppinsTextStyle.medium().size16().copyWith(
-                              color: Colors.white,
-                            ))),
+                    child: Text(confirmText,
+                        style:
+                            const PoppinsTextStyle.medium().size16().copyWith(
+                                  color: Colors.white,
+                                ))),
               ],
             ),
           ],

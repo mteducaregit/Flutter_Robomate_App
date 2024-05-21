@@ -12,6 +12,17 @@ class QuestionsOneTimeBloc
           emit(QuestionsOneTimeNavigate(
               route: event.route, arguments: event.arguments));
           break;
+        case QuestionsOneTimeEndDialogEvent():
+          emit(QuestionsOneTimeEndDialog(
+              totalSkippedCount: event.totalSkippedCount,
+              shouldShow: event.shouldShow));
+          break;
+        case QuestionsOneTimeLoadingDialogEvent():
+          emit(QuestionsOneTimeLoadingDialog(shouldShow: event.shouldShow));
+          break;
+        case QuestionsOneTimeSnackEvent():
+          emit(QuestionsOneTimeSnack(message: event.message));
+          break;
       }
     });
   }

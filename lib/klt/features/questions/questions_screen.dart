@@ -41,6 +41,10 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
       },
       child: BlocBuilder<KTQuestionsBloc, KTQuestionsState>(
         builder: (context, state) {
+          state.questions.map(
+              (e) => AppLogger.d(tag: "nyee.state", data: e.userSelectedOption)
+          ).toList();
+
           return PopScope(
               canPop: false,
               //When false, blocks the current route from being popped.
@@ -69,6 +73,19 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                     enabledSkip: state.enabledSkip,
                     enabledNext: state.enabledNext,
                     currentIndex: state.currentIndex,
+                    onTabItem: (int tabbedIndex) {
+                      BlocProvider.of<KTQuestionsBloc>(context)
+                          .add(KTQuestionsTabIndexEvent(index: tabbedIndex));
+                    },
+                    onSelectedAnswer: (String selectedAnswer, int index) {
+                      AppLogger.d(
+                          tag: "nyee.event", data: "$selectedAnswer : $index");
+
+                      BlocProvider.of<KTQuestionsBloc>(context).add(
+                          KTQuestionsSetUserSelectedAnswerEvent(
+                              index: index,
+                              userSelectedAnswer: selectedAnswer));
+                    },
                   )));
         },
       ),

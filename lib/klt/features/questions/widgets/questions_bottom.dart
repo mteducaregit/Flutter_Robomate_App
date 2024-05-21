@@ -30,15 +30,14 @@ class QuestionsBottomSection extends StatelessWidget {
     return Row(children: [
       Expanded(
           child: OutlinedButton(
-        style: ButtonStyle(
-            shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                const RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
-        ))),
         onPressed: enabledSkip ? onSkip : null,
+        style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            foregroundColor: color,
+            disabledForegroundColor: color.withOpacity(0.5)),
         child: Text(
           'Skip',
-          style: const PoppinsTextStyle.light().size14().copyWith(color: color),
+          style: const PoppinsTextStyle.light().size14(),
         ),
       )),
       const SizedBox(
@@ -46,21 +45,14 @@ class QuestionsBottomSection extends StatelessWidget {
       ),
       Expanded(
         child: ElevatedButton(
-            style: ButtonStyle(
-                backgroundColor: MaterialStateProperty.resolveWith((states) {
-                  if (states.contains(MaterialState.pressed)) {
-                    return color.withOpacity(0.5);
-                  }
-                  return color;
-                }),
-                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                    const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.zero,
-                ))),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: color,
+                disabledBackgroundColor: color.withOpacity(0.5),
+                shape: const RoundedRectangleBorder()),
             onPressed: enabledNext ? onNext : null,
             child: Text('Next',
                 style: const PoppinsTextStyle.light().size14().colorWhite())),
-      ),
+      )
     ]);
   }
 

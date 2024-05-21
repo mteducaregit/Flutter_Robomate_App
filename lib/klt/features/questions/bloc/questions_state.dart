@@ -39,7 +39,7 @@ class KTQuestionsState {
   }) =>
       KTQuestionsState(
         data: data ?? this.data,
-        currentIndex: currentPage ?? this.currentIndex,
+        currentIndex: currentPage ?? currentIndex,
         subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
         subjectColor: subjectColor ?? this.subjectColor,
         questions: questions ?? this.questions,
@@ -70,4 +70,16 @@ class KTQuestionsState {
   KTQuestionsState setEnabledNext({required bool enabled}) => copyWith(
         enabledNext: enabled,
       );
+
+  KTQuestionsState setAnswer(
+      {required int index, required String? userSelectedAnswer}) {
+    AppLogger.d(tag: "nyee.setanswer", data: userSelectedAnswer);
+
+    List<QuestionModel> newUpdatedQuestions = questions;
+    newUpdatedQuestions[index].userSelectedOption = userSelectedAnswer;
+    AppLogger.d(
+        tag: "nyee.setanswer.done",
+        data: newUpdatedQuestions[index].userSelectedOption);
+    return copyWith(questions: newUpdatedQuestions);
+  }
 }

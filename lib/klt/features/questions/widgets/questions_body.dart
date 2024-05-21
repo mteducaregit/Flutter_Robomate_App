@@ -10,6 +10,8 @@ class QuestionsBody extends StatelessWidget {
   final VoidCallback onSkip, onNext, onEnd;
   final bool enabledSkip, enabledNext;
   final int currentIndex;
+  final Function(int) onTabItem;
+  final Function(String,int) onSelectedAnswer;
 
   const QuestionsBody({
     super.key,
@@ -20,6 +22,8 @@ class QuestionsBody extends StatelessWidget {
     required this.enabledSkip,
     required this.enabledNext,
     required this.currentIndex,
+    required this.onTabItem,
+    required this.onSelectedAnswer,
   });
 
   @override
@@ -30,6 +34,8 @@ class QuestionsBody extends StatelessWidget {
             child: QuestionsTabAndPagerView(
           questions: questions,
           currentIndex: currentIndex,
+          onTabItem: onTabItem,
+          onSelectedAnswer: onSelectedAnswer,
         )),
         QuestionsBottomSection(
           onSkip: onSkip,

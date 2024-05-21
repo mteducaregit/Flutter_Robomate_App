@@ -456,7 +456,19 @@ class CourseDBHelper {
     try {
       CourseDBManager db = await CourseDBManager.getInstance();
       String query =
-          "${"select s.TestBestScoreObtained,i2.MarksObtained, i.MarksObtained, s.TestAttemptedCount ,i2.TestScoreIndividualDetailsId,i.TestScoreIndividualDetailsId from (select max(Marksobtained) 'TestBestScoreObtained', min(AttemptedTestDate) 'Mi', Max(AttemptedTestDate) 'Mx', count(1) 'TestAttemptedCount' from TestScoreIndividualDetails where  StudentuserCode = '$userCode'  and ProductContentCode = '$productContentCode') s  inner join TestScoreIndividualDetails i on s.Mx = i.AttemptedTestDate and i.StudentuserCode = '$userCode'  and i.ProductContentCode = '$productContentCode'  inner join TestScoreIndividualDetails i2 on i2.AttemptedTestDate = s.Mi and i2.StudentuserCode = '$userCode'  and i2.ProductContentCode = '$productContentCode"}' ;";
+          "${"select "
+          "s.TestBestScoreObtained,"
+          "i2.MarksObtained,"
+          "i.MarksObtained,"
+          "s.TestAttemptedCount,"
+          "i2.TestScoreIndividualDetailsId,"
+          "i.TestScoreIndividualDetailsId "
+          "from (select max(Marksobtained) 'TestBestScoreObtained', min(AttemptedTestDate) 'Mi', Max(AttemptedTestDate) 'Mx', count(1) 'TestAttemptedCount' from TestScoreIndividualDetails "
+          "where  StudentuserCode = '$userCode'  "
+          "and ProductContentCode = '$productContentCode') s  "
+          "inner join TestScoreIndividualDetails i on s.Mx = i.AttemptedTestDate and i.StudentuserCode = '$userCode'  and i.ProductContentCode = '$productContentCode'  "
+          "inner join TestScoreIndividualDetails i2 on i2.AttemptedTestDate = s.Mi and i2.StudentuserCode = '$userCode'  and i2.ProductContentCode = '$productContentCode"}' ;";
+
       final content = await db.rawQueryAllRows(query);
 
       if (content != null) {

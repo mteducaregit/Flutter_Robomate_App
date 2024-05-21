@@ -40,10 +40,17 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         case KTQuestionsLoadQuestionsFromDbEvent():
           await _loadQuestionsFromDb(emitter: emit);
           break;
+        case KTQuestionsSetUserSelectedAnswerEvent():
+          await _selectAnswer(
+              emitter: emit,
+              index: event.index,
+              userSelectedAnswer: event.userSelectedAnswer);
+          break;
       }
     });
   }
-  Future<void> _onSkip( {required Emitter<KTQuestionsState> emitter}) async {
+
+  Future<void> _onSkip({required Emitter<KTQuestionsState> emitter}) async {
     final newPage = state.currentIndex + 1;
     emitter(state.updateCurrentPage(index: newPage));
   }
@@ -70,5 +77,13 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     final name = session.selectedSubject?.subjectDisplayName ?? "";
     emitter(state.setSubject(name: name, color: color));
     add(KTQuestionsLoadQuestionsFromDbEvent());
+  }
+
+  Future<void> _selectAnswer(
+      {required Emitter<KTQuestionsState> emitter,
+      required int index,
+      required String? userSelectedAnswer}) async {
+    emitter(
+        state.setAnswer(index: index, userSelectedAnswer: userSelectedAnswer));
   }
 }

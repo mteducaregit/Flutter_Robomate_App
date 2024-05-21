@@ -1,7 +1,17 @@
 import 'package:robomate/helpers/app_common.dart';
 
 class SummaryResultSection extends StatelessWidget {
-  const SummaryResultSection({super.key});
+  final int questions, attempts, rightAns, wrongAns, skippedCount;
+  final String spentTime;
+
+  const SummaryResultSection(
+      {super.key,
+      required this.questions,
+      required this.attempts,
+      required this.rightAns,
+      required this.wrongAns,
+      required this.skippedCount,
+      required this.spentTime});
 
   @override
   Widget build(BuildContext context) {
@@ -15,13 +25,13 @@ class SummaryResultSection extends StatelessWidget {
                   child: _item(
                       icon: "Ƃ",
                       name: 'Questions',
-                      value: '1',
+                      value: '$questions',
                       iconColor: HexColor.fromHex("#a9c7d8"))),
               Expanded(
                   child: _item(
                       icon: "Ɔ",
                       name: 'Attempts',
-                      value: '1',
+                      value: '$attempts',
                       iconColor: HexColor.fromHex("#aad297"))),
             ],
           ),
@@ -31,13 +41,13 @@ class SummaryResultSection extends StatelessWidget {
                   child: _item(
                       icon: "ķ",
                       name: 'Right Answer',
-                      value: '1',
+                      value: '$rightAns',
                       iconColor: HexColor.fromHex("#23c872"))),
               Expanded(
                   child: _item(
                       icon: "ĸ",
                       name: 'Wrong Answer',
-                      value: '1',
+                      value: '$wrongAns',
                       iconColor: HexColor.fromHex("#ed4a4a"))),
             ],
           ),
@@ -47,13 +57,13 @@ class SummaryResultSection extends StatelessWidget {
                   child: _item(
                       icon: "ƅ",
                       name: 'Skipped',
-                      value: '1',
+                      value: '$skippedCount',
                       iconColor: HexColor.fromHex("#afb0b0"))),
               Expanded(
                   child: _item(
                       icon: "Ɖ",
                       name: 'Time Spent',
-                      value: '1',
+                      value: '$spentTime',
                       iconColor: HexColor.fromHex("#f5cc6e"))),
             ],
           )

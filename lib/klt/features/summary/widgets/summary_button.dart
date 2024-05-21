@@ -5,12 +5,14 @@ import '../../../../theme/themes.dart';
 class SummaryButtonSection extends StatelessWidget {
   final VoidCallback onCancel, onView;
   final Color color;
+  final bool enabled;
 
   const SummaryButtonSection({
     super.key,
     required this.onCancel,
     required this.onView,
     required this.color,
+    required this.enabled,
   });
 
   @override
@@ -38,25 +40,16 @@ class SummaryButtonSection extends StatelessWidget {
           ),
           Expanded(
             child: ElevatedButton(
-                style: ButtonStyle(
-                    backgroundColor:
-                        MaterialStateProperty.resolveWith((states) {
-                      if (states.contains(MaterialState.pressed)) {
-                        return color.withOpacity(0.5);
-                      }
-                      return color;
-                    }),
-                    shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                        const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.zero,
-                    ))),
-                onPressed: onView,
+                style: ElevatedButton.styleFrom(
+                  shape: const RoundedRectangleBorder(),
+                  backgroundColor: color,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: color.withOpacity(0.5),
+                ),
+                onPressed: enabled ? onView : null,
                 child: Text('View Solution',
-                    style: const PoppinsTextStyle.regular()
-                        .size14()
-                        .colorWhite())),
+                    style: const PoppinsTextStyle.regular().size14())),
           ),
-        ])
-    );
+        ]));
   }
 }

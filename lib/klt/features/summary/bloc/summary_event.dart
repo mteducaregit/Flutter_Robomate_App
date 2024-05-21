@@ -7,3 +7,15 @@ final class KTSummarySetDataEvent extends KTSummaryEvent {
 
   KTSummarySetDataEvent({required this.data});
 }
+
+final class KTSummarySyncDataEvent extends KTSummaryEvent {
+  final SummaryOneTimeBloc oneTimeBloc;
+
+  KTSummarySyncDataEvent({required this.oneTimeBloc});
+}
+
+final class KTSummaryClickViewEvent extends KTSummaryEvent {
+  final SummaryOneTimeBloc oneTimeBloc;
+
+  KTSummaryClickViewEvent({required this.oneTimeBloc});
+}

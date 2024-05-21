@@ -3,16 +3,19 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/questions/bloc/questions_bloc.dart';
 import 'package:robomate/klt/features/questions/event/questions_one_time_bloc.dart';
 import 'package:robomate/klt/features/questions/timer/timer_bloc.dart';
 import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
+import 'package:robomate/klt/features/summary/event/summary_one_time_bloc.dart';
 import 'package:robomate/klt/repository/test_module_repo.dart';
 import 'package:robomate/klt/repository/test_module_repo_impl.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
 import '../../../network/endpoints.dart';
 import '../../../network/interceptor.dart';
+import '../../features/answers/bloc/answer_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
 import '../../features/upload/bloc/upload_bloc.dart';
@@ -73,9 +76,11 @@ Future<void> _provideTestBloc() async {
   sl.registerFactory<KTQuestionsBloc>(() => KTQuestionsBloc(repository: sl()));
   sl.registerFactory<QuestionsOneTimeBloc>(() => QuestionsOneTimeBloc());
   // summary
-  sl.registerFactory<KTSummaryBloc>(() => KTSummaryBloc());
+  sl.registerFactory<KTSummaryBloc>(() => KTSummaryBloc(repository: sl()));
+  sl.registerFactory<SummaryOneTimeBloc>(() => SummaryOneTimeBloc());
   // answers
-
+  sl.registerFactory<KTAnswerBloc>(() => KTAnswerBloc(repository: sl()));
+  sl.registerFactory<AnswerOneTimeBloc>(() => AnswerOneTimeBloc());
   // upload
   sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc());
   // timer

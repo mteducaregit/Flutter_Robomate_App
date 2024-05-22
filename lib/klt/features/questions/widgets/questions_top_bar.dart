@@ -6,7 +6,6 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String testName;
   final String subjectName;
   final String color;
-  final int duration;
   final VoidCallback onHelpClick;
   final VoidCallback onTimeUp;
 
@@ -14,7 +13,6 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     required this.testName,
     required this.subjectName,
-    required this.duration,
     required this.color,
     required this.onHelpClick,
     required this.onTimeUp,
@@ -59,8 +57,7 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
         TimerScreen(
-          onEnd: onTimeUp,
-          minute: duration,
+          onEnd: onTimeUp
         ),
         const SizedBox(
           width: 24,

@@ -91,7 +91,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
                 "Token": sharedPref.token,
                 "InstitutionId": '',
               }))
-          .then((response) {
+          .then((response) async {
         try {
           List<QuestionModel> questions = [];
           final data = QuestionDetailsResponse.fromJson(response.data);
@@ -138,7 +138,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
             questions.add(model);
           }
 
-          CourseDBHelper.saveQuestions(questions: questions);
+          await CourseDBHelper.saveQuestions(questions: questions);
           // Map<String, List<String>> headers = response.headers.map;
           // AppLogger.d(tag: "home.course.res", data: response.data);
           // final categoryResponse = CourseCategoryResponse.fromJson(response.data);

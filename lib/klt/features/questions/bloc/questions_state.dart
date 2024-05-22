@@ -41,9 +41,8 @@ class KTQuestionsState {
   KTQuestionsState setSubject({required String name, required String color}) =>
       copyWith(subjectDisplayName: name, subjectColor: color);
 
-  KTQuestionsState passData({required KTQuestionsModel data}) => copyWith(
-        data: data,
-      );
+  KTQuestionsState passData({required KTQuestionsModel data}) =>
+      copyWith(data: data, currentPage: 0);
 
   KTQuestionsState updateCurrentPage({required int index}) => copyWith(
         currentPage: index,

@@ -10,13 +10,20 @@ final class QuestionsOneTimeNavigate extends QuestionsOneTimeState {
 
   QuestionsOneTimeNavigate({required this.route, required this.arguments});
 }
+final class QuestionsOneTimePassSummary extends QuestionsOneTimeState {
+  final SummaryModel model;
+
+  QuestionsOneTimePassSummary({required this.model});
+}
 
 final class QuestionsOneTimeEndDialog extends QuestionsOneTimeState {
   final int totalSkippedCount;
   final bool shouldShow;
 
   QuestionsOneTimeEndDialog(
-      {required this.shouldShow, required this.totalSkippedCount});
+      {required this.shouldShow,
+        required this.totalSkippedCount,
+      });
 }
 
 final class QuestionsOneTimeLoadingDialog extends QuestionsOneTimeState {

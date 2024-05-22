@@ -1,63 +1,39 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/klt/features/questions/timer/timer_bloc.dart';
+import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
 
 import '../../../util/time_display_converter.dart';
 
-class TimerScreen extends StatefulWidget {
-  final int minute;
+class TimerScreen extends StatelessWidget {
   final VoidCallback onEnd;
 
-  const TimerScreen({super.key, required this.onEnd, required this.minute});
-
-  @override
-  State<StatefulWidget> createState() => TimerScreenState();
-}
-
-class TimerScreenState extends State<TimerScreen> {
-  @override
-  void initState() {
-    BlocProvider.of<TimerBloc>(context).add(
-      StartTimerEvent(minute: widget.minute),
-    );
-    super.initState();
-  }
+  const TimerScreen({super.key, required this.onEnd});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TimerBloc, TimerState>(
+    return BlocBuilder<TimerCubit, TimerCubicState>(
       builder: (context, state) {
         return SizedBox(
           width: 40,
           height: 40,
-            child: _body(state: state),
+          child: _body(
+              totalSecond: state.totalSecond,
+              countDownSecond: state.countDownSecond),
         );
       },
     );
   }
 
-  Widget _body({required TimerState state}) {
-    switch (state) {
-      case TimerInitial():
-        final durationSecond = widget.minute * 60;
-        final displayTime = formatTime(seconds: durationSecond);
-        return _item(filled: 100, all: 100, text: displayTime);
-      case TimerRunning():
-        final displayTime = formatTime(seconds: state.remainingSeconds);
-        final durationSecond = widget.minute * 60;
-        return _item(
-            filled: state.remainingSeconds.toDouble(),
-            all: durationSecond.toDouble(),
-            text: displayTime);
-      case TimerEnd():
-        widget.onEnd();
-        final displayTime = formatTime(seconds: 0);
-        return _item(filled: 0, all: 0, text: displayTime);
-    }
+  Widget _body({required int totalSecond, required int countDownSecond}) {
+    String displayTime = formatTime(seconds: countDownSecond);
+    return _item(
+        progress: countDownSecond.toDouble(),
+        all: totalSecond.toDouble(),
+        text: displayTime);
   }
 
   Widget _item(
-      {required double filled, required double all, required String text}) {
+      {required double progress, required double all, required String text}) {
     return Center(
         child: Stack(
       alignment: Alignment.center,
@@ -66,7 +42,7 @@ class TimerScreenState extends State<TimerScreen> {
           width: 40,
           height: 40,
           child: CircularProgressIndicator(
-            value: all == 0 ? 0 : filled / all,
+            value: all == 0 ? 0 : progress / all,
             strokeWidth: 4,
             color: Colors.green,
             backgroundColor: Colors.grey.withOpacity(0.7),

@@ -1,22 +1,20 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/db_helper/course_db_helper.dart';
 import 'package:robomate/klt/features/questions/event/questions_one_time_bloc.dart';
 import 'package:robomate/klt/features/welcome/bloc/welcome_bloc.dart';
 import 'package:robomate/klt/features/welcome/model/welcome_model.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
-import 'package:robomate/storage/app_shared_pref.dart';
 
-import '../../../../helpers/app_logger.dart';
 import '../../../../routes/routes.dart';
 import '../../../../utils/session_manager.dart';
 import '../../../repository/test_module_repo.dart';
+import '../../../util/time_display_converter.dart';
+import '../../summary/model/summary_model.dart';
 import '../model/questions_model.dart';
 
 part 'questions_event.dart';
-
 part 'questions_state.dart';
 
 class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
@@ -57,8 +55,11 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
           await _setHasSkipped(emitter: emit, index: event.index);
           break;
         case KTQuestionsSaveResultsEvent():
+          AppLogger.d(tag: "xxi.2", data: event.spentTimeSecond);
           await _saveResults(
-              oneTimeBloc: event.oneTimeBloc, welcomeBloc: event.welcomeBloc);
+              oneTimeBloc: event.questionOneTime,
+              welcomeBloc: event.welcomeBloc,
+              spentTimeSecond: event.spentTimeSecond);
           break;
       }
     });
@@ -116,14 +117,18 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     add(KTQuestionsClickNextEvent());
   }
 
-  Future<void> _saveResults(
-      {required QuestionsOneTimeBloc oneTimeBloc,
-      required KTWelcomeBloc welcomeBloc}) async {
+  Future<void> _saveResults({
+    required QuestionsOneTimeBloc oneTimeBloc,
+    required KTWelcomeBloc welcomeBloc,
+    required int spentTimeSecond,
+  }) async {
+    AppLogger.d(tag: "xxi.3", data: spentTimeSecond);
+    String totalTimeSpent = formatTime(seconds: spentTimeSecond);
+
     AppLogger.d(tag: "kth.save.start", data: "started");
-    oneTimeBloc.add(QuestionsOneTimeEndDialogEvent(
-      shouldShow: false,
-      totalSkippedCount: 0,
-    ));
+    // show loading before saving to DB
+    oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: true));
+    // convert to TestModel
     final skipQuestions = state.questions
         .where((element) => element.isSkip ?? false == true)
         .toList();
@@ -141,54 +146,20 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     int wrongAnswerCount = answerQuestions.length - rightAnswerCount;
     double percentage = rightAnswerCount / state.questions.length * 100;
 
-    /* vo.setTestCode(mTestCode);
-    vo.setTestTypeCode(mTestTypeCode);
-    vo.setStudentUserCode(Utility.getUserCode(TestDisplayActivity.this));
-    vo.setCenterCode(strCenterCode);
-    vo.setBatchCode(strBatchCode);
-    vo.setProductCode(Utility.getProductCode(TestDisplayActivity.this));
-    vo.setProductContentCode(mProductContentCode);
-    vo.setPaperTotalQuestion(mNoofQuestion);
-    vo.setPaperTotalMarks(mTotalMarks);
-    vo.setPaperTotalDuration(Duration);
-    vo.setTestAttemptDuration(attemptedTime);
-    vo.setTestAttemptDate(mFormatYYYYMMDD.format(new Date()));
-    vo.setSkipQuestionCount(finalSkipQuestionCount1);
-    vo.setRightAnswerCount(finalRightAnswerCount1);
-    vo.setObtainedMarks(finalObtainedMarks1);
-    vo.setQuestionList(MTGlobalDataManager.getInstance().getQuestionList());
-    vo.setTimeTableId(timeTableId);
-    vo.setWrongAnswerCount((Integer.parseInt(mNoofQuestion) - finalRightAnswerCount1) - finalSkipQuestionCount1);
-    vo.setPercentage(finalRightAnswerCount1 / (Float.parseFloat(mTotalMarks) * 100));*/
     KTWelcomeModel welcomeData = welcomeBloc.state.data;
-    final pref = AppSharedPref.instance;
+    final session = SessionManager.instance;
 
-/*    final int noOfQuestion;
-    final String testCategory;
-    final String chapterCode;
-    final String testDisplayName;
-    final String contentTypeCode;
-    final String testCode;
-    final String productContentCode;
-    final int duration;
-    final String testTypeCode;
-    final String solutionStatus;
-    final bool isQuestionChanged;*/
-    final userCode = SessionManager.instance.userModel.userCode;
-    final productCode = SessionManager.instance.selectedProduct.productCode;
+    final userCode = session.userModel.userCode;
+    final productCode = session.selectedProduct.productCode;
     String? batchCode = '0';
     String? centerCode = '0';
 
-    for (var batch in SessionManager.instance.listBatchModel) {
-      if (batch.productCode.toString().equalsIgnoreCase(
-          SessionManager.instance.selectedProduct.productCode)) {
+    for (var batch in session.listBatchModel) {
+      if (batch.productCode
+          .toString()
+          .equalsIgnoreCase(session.selectedProduct.productCode)) {
         batchCode = batch.batchCode;
         centerCode = batch.centerCode;
-
-        String? batchCodeFromDB;
-        if (batchCodeFromDB?.isNotEmpty == true) {
-          batchCode = batchCodeFromDB;
-        }
       }
     }
 
@@ -203,7 +174,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         centerCode: centerCode,
         batchCode: batchCode,
         productCode: productCode,
-        testAttemptDuration: '',
+        testAttemptDuration: totalTimeSpent,
         // todo : get from timer
         timeTableId: '',
         // todo : get time table id for test from db
@@ -258,6 +229,33 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     oneTimeBloc.add(QuestionsOneTimeSnackEvent(
       message: 'Saving Result got an error!',
     ));*/
+
+    int.tryParse(testModel.paperTotalQuestion ?? '0');
+    int newAttempt = state.data.noOfAttempts + 1;
+
+    SummaryModel model = SummaryModel.setData(
+        totalMarks: testModel.paperTotalMarks ?? '0',
+        obtainedMarks: testModel.obtainedMarks ?? 0,
+        numberOfQuestions: int.parse(testModel.paperTotalQuestion ?? '0'),
+        numberOfAttempts: newAttempt,
+        skippedCount: testModel.skipQuestionCount ?? 0,
+        timeSpent: totalTimeSpent,
+        rightAnswerCounts: testModel.rightAnswerCount ?? 0,
+        wrongAnswerCounts: testModel.wrongAnswerCount ?? 0,
+        testTypeCode: testModel.testTypeCode ?? "",
+        testCode: testModel.testCode ?? "",
+        solutionStatus: '',
+        questionPaperCode: testModel.paperQuestionCode ?? '',
+        duration: state.data.duration,
+        productContentCode: testModel.productContentCode ?? '',
+        testDisplayName: state.data.testDisplayName,
+        isAvSolution: testModel.isAVSolution ?? false,
+        isTextSolution: testModel.isTextSolution ?? false);
+
+    oneTimeBloc.add(QuestionsOneTimePassSummaryEvent(model: model));
+    oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: false));
+    oneTimeBloc.add(QuestionsOneTimeNavigateEvent(
+        route: Routes.testSummaryScreen, arguments: null));
   }
 
   Future<void> _onEnd({required QuestionsOneTimeBloc oneTimeBloc}) async {

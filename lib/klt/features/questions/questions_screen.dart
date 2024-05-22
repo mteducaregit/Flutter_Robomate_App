@@ -1,7 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_body.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_top_bar.dart';
+import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
+import 'package:robomate/klt/features/summary/model/summary_model.dart';
 import 'package:robomate/klt/features/welcome/bloc/welcome_bloc.dart';
 
 import '../../util/confirm_dialog.dart';
@@ -19,6 +22,25 @@ class KTQuestionsInputScreen extends StatefulWidget {
 class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
   @override
   void initState() {
+
+    final questionBloc = BlocProvider.of<KTQuestionsBloc>(context);
+    int stateTotalSecond  = questionBloc.state.data.duration * 60;
+
+    int totalSecond = 20; // todo : data.duration * 60;
+
+    BlocProvider.of<TimerCubit>(context).start(
+      totalSecond: totalSecond,
+      onTimeUp: () {
+        AppLogger.d(tag: "xxi.1", data: "here");
+        BlocProvider.of<KTQuestionsBloc>(context).add(
+            KTQuestionsSaveResultsEvent(
+                questionOneTime: BlocProvider.of<QuestionsOneTimeBloc>(context),
+                welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
+                spentTimeSecond: totalSecond));
+      },
+    );
+
+
     BlocProvider.of<KTQuestionsBloc>(context).add(
       KTQuestionsGetSubjectEvent(),
     );
@@ -47,11 +69,16 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                     Navigator.of(context).pop();
                   },
                   onConfirm: () {
+                    Navigator.of(context).pop();
+
+                    int spentTime = BlocProvider.of<TimerCubit>(context).end();
+
                     BlocProvider.of<KTQuestionsBloc>(context).add(
                       KTQuestionsSaveResultsEvent(
-                        oneTimeBloc:
+                        questionOneTime:
                             BlocProvider.of<QuestionsOneTimeBloc>(context),
                         welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
+                        spentTimeSecond: spentTime,
                       ),
                     );
                   },
@@ -83,6 +110,14 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
     );
   }
 
+  void _passSummary({required SummaryModel data}) {
+    AppLogger.d(tag: "xxi.6", data: data);
+    BlocProvider.of<KTSummaryBloc>(context).add(
+      KTSummarySetDataEvent(data: data),
+      // data.duration),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<QuestionsOneTimeBloc, QuestionsOneTimeState>(
@@ -104,6 +139,10 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
           case QuestionsOneTimeSnack():
             _showSnackBar(message: state.message);
             break;
+          case QuestionsOneTimePassSummary():
+            AppLogger.d(tag: "xxi.5", data: state.model);
+            _passSummary(data: state.model);
+            break;
         }
       },
       child: BlocBuilder<KTQuestionsBloc, KTQuestionsState>(
@@ -123,8 +162,6 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                     subjectName: state.subjectDisplayName,
                     color: state.subjectColor,
                     onHelpClick: () {},
-                    duration:
-                        state.data.duration == 0 ? 1 : state.data.duration,
                     onTimeUp: () {
                       BlocProvider.of<KTQuestionsBloc>(context).add(
                         KTQuestionsNavigateEvent(

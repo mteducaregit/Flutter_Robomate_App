@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/klt/features/answers/bloc/answer_bloc.dart';
 import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/questions/bloc/questions_bloc.dart';
-import 'package:robomate/klt/features/questions/timer/timer_bloc.dart';
+import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
 import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
@@ -33,5 +33,5 @@ List<BlocProvider> testBlocs = [
   // upload
   BlocProvider<KTAnswerUploadBloc>(create: (context) => sl()),
   // timer
-  BlocProvider<TimerBloc>(create: (context) => sl()),
+  BlocProvider<TimerCubit>(create: (context) => sl()),
 ];

@@ -6,13 +6,12 @@ class RadicalProgress extends StatelessWidget {
   final int answers, questions;
   final Color color;
 
-  const RadicalProgress(
-      {super.key,
-        required this.answers,
-        required this.questions,
-        required this.color,
-
-      });
+  const RadicalProgress({
+    super.key,
+    required this.answers,
+    required this.questions,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +19,7 @@ class RadicalProgress extends StatelessWidget {
       child: SizedBox(
         width: 180,
         height: 180,
-      /*  child: SfRadialGauge(
+        child: SfRadialGauge(
           enableLoadingAnimation: true,
           animationDuration: 1000,
           axes: <RadialAxis>[
@@ -53,7 +52,7 @@ class RadicalProgress extends StatelessWidget {
                       widget: _centerInfo(answer: answers, question: questions))
                 ])
           ],
-        ),*/
+        ),
       ),
     );
   }

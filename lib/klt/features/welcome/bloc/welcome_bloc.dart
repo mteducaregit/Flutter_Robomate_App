@@ -9,12 +9,10 @@ import 'package:robomate/models/test_model.dart';
 import '../../../../routes/routes.dart';
 import '../../../../storage/app_shared_pref.dart';
 import '../../../repository/test_module_repo.dart';
-import '../../questions/timer/timer_bloc.dart';
 import '../event/welcome_one_time_bloc.dart';
 import '../model/welcome_model.dart';
 
 part 'welcome_event.dart';
-
 part 'welcome_state.dart';
 
 class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
@@ -192,12 +190,12 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
 
     // todo : do step by step
     oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: true));
-    final isSuccess =await  repository.fetchQuestions(
+    final isSuccess = await repository.fetchQuestions(
       date: '',
       testCode: state.data.testCode,
     );
     oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: false));
-    if(isSuccess){
+    if (isSuccess) {
       add(KTWelcomeLoadTestModelEvent());
       oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
           model: KTQuestionsModel.wrap(
@@ -208,8 +206,9 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
               isAvSolution: state.avSolution,
               isTestSolution: state.textSolution,
               attempt: state.attemptCount)));
-      oneTimeBloc.add(WelcomeOneTimeNavigateEvent(route: Routes.testQuestionsScreen, arguments: null));
-    }else{
+      oneTimeBloc.add(WelcomeOneTimeNavigateEvent(
+          route: Routes.testQuestionsScreen, arguments: null));
+    } else {
       oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(message: 'Unknown Error'));
     }
     // request questions from repo - server

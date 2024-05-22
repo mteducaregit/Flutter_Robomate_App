@@ -22,7 +22,7 @@ class SummaryModel {
   final int numberOfQuestions;
   final int numberOfAttempts;
   final int skippedCount;
-  final double timeSpent;
+  final String timeSpent;
   final int rightAnswerCounts;
   final int wrongAnswerCounts;
   final String testTypeCode;
@@ -68,7 +68,7 @@ class SummaryModel {
         numberOfQuestions: 0,
         numberOfAttempts: 0,
         skippedCount: 0,
-        timeSpent: 0,
+        timeSpent: '',
         rightAnswerCounts: 0,
         wrongAnswerCounts: 0,
         duration: 0,
@@ -80,7 +80,7 @@ class SummaryModel {
           required int numberOfQuestions,
           required int numberOfAttempts,
           required int skippedCount,
-          required double timeSpent,
+          required String timeSpent,
           required int rightAnswerCounts,
           required int wrongAnswerCounts,
           required String testTypeCode,

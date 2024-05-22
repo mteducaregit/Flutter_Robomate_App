@@ -9,7 +9,6 @@ import 'package:robomate/klt/features/summary/widgets/summary_header.dart';
 import 'package:robomate/klt/features/summary/widgets/summary_result.dart';
 
 import '../../util/prompt_dialog.dart';
-import '../../util/time_display_converter.dart';
 import '../chapters/bloc/chapters_test_bloc.dart';
 import 'bloc/summary_bloc.dart';
 
@@ -101,8 +100,6 @@ class KTSummaryScreenState extends State<KTSummaryScreen> {
           int attempts = state.data.numberOfAttempts;
           int wrongAns = state.data.wrongAnswerCounts;
           int skippedCount = state.data.skippedCount;
-          int spentTimeSecond = state.data.timeSpent.toInt();
-          String timeSpent = formatTime(seconds: spentTimeSecond);
 
           return PopScope(
               canPop: false,
@@ -123,7 +120,7 @@ class KTSummaryScreenState extends State<KTSummaryScreen> {
                     rightAns: rightAns,
                     wrongAns: wrongAns,
                     skippedCount: skippedCount,
-                    spentTime: timeSpent,
+                    spentTime: state.data.timeSpent,
                   ),
                   SummaryButtonSection(
                     onCancel: () {

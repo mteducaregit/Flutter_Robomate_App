@@ -47,11 +47,14 @@ final class KTQuestionsSetSkipAnswerEvent extends KTQuestionsEvent {
 }
 
 final class KTQuestionsSaveResultsEvent extends KTQuestionsEvent {
-  final QuestionsOneTimeBloc oneTimeBloc;
+  final QuestionsOneTimeBloc questionOneTime;
   final KTWelcomeBloc welcomeBloc;
+  final int spentTimeSecond;
 
   KTQuestionsSaveResultsEvent({
-    required this.oneTimeBloc,
+    required this.questionOneTime,
     required this.welcomeBloc,
+    required this.spentTimeSecond,
   });
 }
+

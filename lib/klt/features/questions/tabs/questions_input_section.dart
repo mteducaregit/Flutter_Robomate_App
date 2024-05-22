@@ -41,10 +41,6 @@ class QuestionsInputSection extends StatelessWidget {
             "${model.questionText}\n",
             textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
           ),
-          Text(
-            "${model.questionType}\n",
-            style: const PoppinsTextStyle.medium().size14().colorBlack(),
-          ),
           if (model.option1?.isNotEmpty ?? false)
             QuestionItemRow(
                 isChecked: isCheckedOption1,

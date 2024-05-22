@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 
 import '../../../../theme/themes.dart';
 
@@ -28,14 +29,14 @@ class AnswersItemRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if(hasAnswered)
+          if (hasAnswered)
             Container(
-            color: Colors.yellow,
-            child: Text(
-              'You',
-              style: const PoppinsTextStyle.regular().size14().colorWhite(),
+              color: Colors.yellow,
+              child: Text(
+                'You',
+                style: const PoppinsTextStyle.regular().size14().colorWhite(),
+              ),
             ),
-          ),
           Checkbox(
             value: shouldChecked,
             // Your boolean value for checked state
@@ -44,15 +45,9 @@ class AnswersItemRow extends StatelessWidget {
             checkColor: Colors.white,
             activeColor: checkedColor,
           ),
-          RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                    text: question,
-                    style:
-                        const PoppinsTextStyle.regular().size14().colorBlack()),
-              ],
-            ),
+          HtmlWidget(
+            question,
+            textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
           ),
         ],
       ),

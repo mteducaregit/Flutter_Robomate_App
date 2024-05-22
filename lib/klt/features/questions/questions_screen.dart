@@ -22,24 +22,19 @@ class KTQuestionsInputScreen extends StatefulWidget {
 class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
   @override
   void initState() {
-
     final questionBloc = BlocProvider.of<KTQuestionsBloc>(context);
-    int stateTotalSecond  = questionBloc.state.data.duration * 60;
-
-    int totalSecond = 20; // todo : data.duration * 60;
-
+    int stateTotalSecond = questionBloc.state.data.duration * 60;
     BlocProvider.of<TimerCubit>(context).start(
-      totalSecond: totalSecond,
+      totalSecond: stateTotalSecond,
       onTimeUp: () {
         AppLogger.d(tag: "xxi.1", data: "here");
         BlocProvider.of<KTQuestionsBloc>(context).add(
             KTQuestionsSaveResultsEvent(
                 questionOneTime: BlocProvider.of<QuestionsOneTimeBloc>(context),
                 welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
-                spentTimeSecond: totalSecond));
+                spentTimeSecond: stateTotalSecond));
       },
     );
-
 
     BlocProvider.of<KTQuestionsBloc>(context).add(
       KTQuestionsGetSubjectEvent(),

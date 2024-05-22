@@ -1,3 +1,4 @@
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/answers/widgets/answers_item_row.dart';
 import 'package:robomate/models/question_model.dart';
@@ -23,21 +24,10 @@ class AnswersInputSection extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 24.0),
-            child: RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                      text: "${model.questionText}\n",
-                      style: const PoppinsTextStyle.medium()
-                          .size14()
-                          .colorBlack()),
-                  TextSpan(
-                      text: "${model.questionType}\n",
-                      style: const PoppinsTextStyle.medium()
-                          .size14()
-                          .colorBlack()),
-                ],
-              ),
+            child:
+            HtmlWidget(
+              "${model.questionText}\n",
+              textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
             ),
           ),
           if (model.option1?.isNotEmpty ?? false)

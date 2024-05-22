@@ -193,7 +193,9 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
     } catch (e) {
       return false;
     }
+  }
 
+  @override
   Future<String?> getTestSummaryDetails(
       {required String productContentCode, required String userCode}) async {
     final tests = await CourseDBHelper.getTestSummaryDetails(

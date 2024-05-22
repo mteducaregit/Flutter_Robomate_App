@@ -20,7 +20,7 @@ class RadicalProgress extends StatelessWidget {
       child: SizedBox(
         width: 180,
         height: 180,
-        child: SfRadialGauge(
+      /*  child: SfRadialGauge(
           enableLoadingAnimation: true,
           animationDuration: 1000,
           axes: <RadialAxis>[
@@ -53,7 +53,7 @@ class RadicalProgress extends StatelessWidget {
                       widget: _centerInfo(answer: answers, question: questions))
                 ])
           ],
-        ),
+        ),*/
       ),
     );
   }

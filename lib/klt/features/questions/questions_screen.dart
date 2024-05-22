@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_body.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_top_bar.dart';
+import 'package:robomate/klt/features/welcome/bloc/welcome_bloc.dart';
 
 import '../../util/confirm_dialog.dart';
 import '../../util/loading_dialog.dart';
@@ -36,22 +37,27 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
         ? "You haven't answer $totalSkippedCount questions"
         : '';
     shouldShow
-        ? KTConfirmDialog(
-            title: title,
-            description: subTitle,
-            onCancel: () {
-              Navigator.of(context).pop();
-            },
-            onConfirm: () {
-              BlocProvider.of<KTQuestionsBloc>(context).add(
-                KTQuestionsSaveResultsEvent(
-                    oneTimeBloc:
-                        BlocProvider.of<QuestionsOneTimeBloc>(context)),
-              );
-            },
-            cancelText: "No",
-            confirmText: "Yes",
-          )
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => KTConfirmDialog(
+                  title: title,
+                  description: subTitle,
+                  onCancel: () {
+                    Navigator.of(context).pop();
+                  },
+                  onConfirm: () {
+                    BlocProvider.of<KTQuestionsBloc>(context).add(
+                      KTQuestionsSaveResultsEvent(
+                        oneTimeBloc:
+                            BlocProvider.of<QuestionsOneTimeBloc>(context),
+                        welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
+                      ),
+                    );
+                  },
+                  cancelText: "No",
+                  confirmText: "Yes",
+                ))
         : Navigator.of(context).pop();
   }
 
@@ -137,6 +143,7 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                           .add(KTQuestionsClickNextEvent());
                     },
                     onEnd: () {
+                      AppLogger.d(tag: "kth.end", data: "click");
                       BlocProvider.of<KTQuestionsBloc>(context).add(
                           KTQuestionsClickEndEvent(
                               oneTimeBloc:

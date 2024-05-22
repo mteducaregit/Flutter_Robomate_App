@@ -71,7 +71,7 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
           avSolution: avSolution,
           textSolution: testSolution));
     } else {
-      AppLogger.d(tag: "loadTestMedel", data: "Nulll Lee3eeee");
+      AppLogger.d(tag: "loadTestMedel", data: "Nulll");
     }
   }
 

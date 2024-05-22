@@ -80,7 +80,6 @@ class DbManager {
   initDB() async {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
     String path = join(documentsDirectory.path, databaseName);
-    AppLogger.log("DBpath->$path");
     return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
         onCreate: (Database db, int version) async {
       await db.execute(createYoutubeTbcntListTableQuery);
@@ -91,7 +90,6 @@ class DbManager {
   initSchedulerDB() async {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
     String path = join(documentsDirectory.path, scheduleDatabaseName);
-    AppLogger.log("Scheduler  DBpath->$path");
     return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
         onCreate: (Database db, int version) async {
       await db.execute(createUserBatchTableQuery);
@@ -135,13 +133,11 @@ class DbManager {
         case scheduleDatabaseName:
           db = await schedulerDatabase;
       }
-      AppLogger.log('insert into $table');
       return await db.insert(table, row,
           conflictAlgorithm: isReplace == true
               ? ConflictAlgorithm.replace
               : ConflictAlgorithm.fail);
     } catch (e) {
-      AppLogger.log('fail insert into $e');
     }
     return null;
   }
@@ -159,7 +155,6 @@ class DbManager {
       }
       return await db.query(table);
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -177,7 +172,6 @@ class DbManager {
       }
       return await db.query(table, where: whereCondition, whereArgs: arguments);
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -195,10 +189,8 @@ class DbManager {
       }
       final result = await db.update(table, row,
           where: whereCondition, whereArgs: arguments);
-      AppLogger.log('update into $table $result');
       return result;
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -222,7 +214,6 @@ class DbManager {
           await db.delete(table, where: whereCondition, whereArgs: arguments);
       return result;
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -239,7 +230,6 @@ class DbManager {
       }
       return await db.delete(table);
     } catch (e) {
-      print(e);
     }
     return null;
   }

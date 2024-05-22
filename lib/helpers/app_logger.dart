@@ -1,13 +1,25 @@
-import 'package:flutter/foundation.dart';
+import 'package:logger/logger.dart';
 
-class AppLogger {
-  static void log(String val) {
-    if (kDebugMode) {
-      print('======> $val');
-    }
+class AppLogs {
+  static final _logger = Logger();
+
+  static void info(String message) {
+    _logger.i(message);
   }
 
-  static void d({required String tag, required dynamic data}) {
-    debugPrint("$tag : $data");
+  static void trace(String message) {
+    _logger.t(message);
+  }
+
+  static void debug({ String tag = "debug:", required dynamic message}) {
+    _logger.d("$tag$message");
+  }
+
+  static void warning(String message) {
+    _logger.w(message);
+  }
+
+  static void error(String message) {
+    _logger.e(message);
   }
 }

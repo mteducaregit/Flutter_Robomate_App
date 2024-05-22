@@ -52,25 +52,20 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
   Future<void> _loadTestModel(
       {required Emitter<KTWelcomeState> emitter}) async {
     String testCode = state.data.testCode;
-    AppLogger.d(tag: "kyaw.test.code", data: "${testCode}");
     TestModel? testModel =
         await repository.loadTestModelFromDb(testCode: testCode);
 
     if (testModel != null) {
-      AppLogger.d(tag: "taggg", data: testModel.paperQuestionCode);
       String questionCode = testModel.paperQuestionCode ?? '';
       String totalMarks = testModel.paperTotalMarks ?? '';
       bool avSolution = testModel.isAVSolution ?? false;
       bool testSolution = testModel.isTextSolution ?? false;
-      AppLogger.d(tag: "loadTestMedel", data: "${testModel.toString()}");
       emitter(state.setTestModelData(
           questionCode: questionCode,
           totalMark: totalMarks,
           avSolution: avSolution,
           textSolution: testSolution));
-    } else {
-      AppLogger.d(tag: "loadTestMedel", data: "Nulll");
-    }
+    } else {}
   }
 
   // test model for UI
@@ -80,25 +75,29 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     String userCode = sharedPref.userModel?.userCode ?? '';
     String productContentCode = state.data.productContentCode;
 
-    String? completedTest = await repository.loadTestCompletedDataFromDb(
+    List<String> completedTest = await repository.getTestSummaryDetails(
         userCode: userCode, productContentCode: productContentCode);
 
-    if (completedTest != null && completedTest.isNotEmpty) {
-      List<String> data = completedTest.split(',');
-      String best = data[0];
-      String first = data[1];
-      String last = data[2];
-      String attempt = data[3];
-      String bestAttempt = best == "null" ? "NA" : best;
-      String firstAttempt = first == "null" ? "NA" : first;
-      String lastAttempt = last == "null" ? "NA" : last;
+    if (completedTest.isNotEmpty) {
+      String best = completedTest[0].toString();
+      String first = completedTest[1].toString();
+      String last = completedTest[2].toString();
+      String attempt = completedTest[3].toString();
+
+      AppLogs.debug(tag: "attempt.best", message: best);
+      AppLogs.debug(tag: "attempt.first", message: first);
+      AppLogs.debug(tag: "attempt.last", message: last);
+      AppLogs.debug(tag: "attempt.count", message: attempt);
+
+      String bestAttempt = best.isEmpty ? "NA" : best;
+      String firstAttempt = first.isEmpty ? "NA" : first;
+      String lastAttempt = last.isEmpty ? "NA" : last;
       int? count = int.tryParse(attempt);
-      int attemptCount = attempt == "null" ? 0 : count ?? 0;
       emitter(state.setCompletedData(
           best: bestAttempt,
           first: firstAttempt,
           last: lastAttempt,
-          attemptCount: attemptCount));
+          attemptCount: count??0));
     }
   }
 

@@ -115,7 +115,6 @@ class TestBloc extends BaseCubit<TestState> {
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
       return directory;
     } catch (e) {
-      AppLogger.log(e.toString());
       return null;
     }
   }
@@ -139,7 +138,6 @@ class TestBloc extends BaseCubit<TestState> {
           isSearchEnable: true,
           chapterModuleList: chapterModuleList));
     } catch (e) {
-      AppLogger.log("$e");
     }
   }
 
@@ -185,7 +183,6 @@ class TestBloc extends BaseCubit<TestState> {
 
       return true;
     } catch (e) {
-      AppLogger.log("$e");
       return false;
     }
   }

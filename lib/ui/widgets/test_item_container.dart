@@ -16,6 +16,7 @@ import '../../utils/listener/test_display_click_listener.dart';
 class TestItemContainer extends BasePage {
   final ProductContentDetailModel? lectureTest;
   final TestDisplayClickListener listener;
+
   const TestItemContainer(
       {Key? key, required this.lectureTest, required this.listener})
       : super(key: key);
@@ -52,8 +53,6 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
             pref.productSubscriptionType
                 .toString()
                 .equalsIgnoreCase(SubScriptionType.PRIMIUMPLUS.getStringName)) {
-
-
       if (isUnLock ?? false) {
         //
 
@@ -61,7 +60,6 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
       } else {
         // unlocking solution only
         if (widget.lectureTest?.testCategoryName != null) {
-
           if (widget.lectureTest!.testCategoryName
               .toString()
               .equalsIgnoreCase("subjective")) {
@@ -161,7 +159,8 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
                 padding: const EdgeInsets.all(16.0),
                 child: Text(
                   playIcon,
-                  style: const TextStyle(fontFamily: "Robo", color: Colors.black54),
+                  style: const TextStyle(
+                      fontFamily: "Robo", color: Colors.black54),
                 ),
               ),
             )
@@ -243,11 +242,11 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
                     testLimitText ?? "",
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const PoppinsTextStyle.medium(color: Colors.red).size12(),
+                    style: const PoppinsTextStyle.medium(color: Colors.red)
+                        .size12(),
                   ),
                 )
-              : const SizedBox(
-                )
+              : const SizedBox()
         ],
       ),
     );
@@ -289,15 +288,11 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
         try {
           var startDate = formatter.parse(pref.productStartDate.toString());
           var endDate = formatter.parse(pref.productEndDate.toString());
-          AppLogger.log("startDate :$startDate");
-          AppLogger.log("endDate :$endDate");
 
           content1 =
               "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
           content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
-        } catch (e) {
-          AppLogger.log("");
-        }
+        } catch (e) {}
       } else {
         content1 = "Your current subscription has expired.";
       }
@@ -351,13 +346,15 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
             child: Text.rich(
               TextSpan(
                   text: '#',
-                  style: const PoppinsTextStyle.semiBold(color: Colors.blueAccent)
-                      .size16(),
+                  style:
+                      const PoppinsTextStyle.semiBold(color: Colors.blueAccent)
+                          .size16(),
                   children: <InlineSpan>[
                     TextSpan(
                       text: 'View Solution',
-                      style: const PoppinsTextStyle.semiBold(color: Colors.black54)
-                          .size16(),
+                      style:
+                          const PoppinsTextStyle.semiBold(color: Colors.black54)
+                              .size16(),
                     )
                   ]),
             ),

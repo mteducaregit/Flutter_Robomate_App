@@ -23,7 +23,6 @@ import '../model/test_type.dart';
 part 'chapters_test_event.dart';
 part 'chapters_test_state.dart';
 
-// todo: need to check other device loggedIn?
 class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
   TestModuleRepository repository;
 
@@ -171,6 +170,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       CourseDBHelper.dbPath = await repository.getProductDbPath() ?? '';
       CourseDBHelper.dbName =
           '${SessionManager.instance.selectedProduct.productCode}.db';
+
       for (var batch in SessionManager.instance.listBatchModel) {
         if (batch.productCode.toString().equalsIgnoreCase(
             SessionManager.instance.selectedProduct.productCode)) {

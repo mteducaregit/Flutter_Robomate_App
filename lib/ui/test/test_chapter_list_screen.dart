@@ -39,16 +39,10 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
 
     _listModule = bloc.state.testTabList;
 
-    AppLogger.d(tag: "plus.test.tab", data: _listModule?.length);
-    AppLogger.d(tag: "plus.test.tab.1", data: _listModule?[0]);
-    AppLogger.d(tag: "plus.test.tab.2", data: _listModule?[1]);
-    AppLogger.d(tag: "plus.test.tab.3", data: _listModule?[2]);
-
     if ((SessionManager.instance.selectedProduct.getSubscriptionType() ==
             SubScriptionType.PRIMIUM.getStringName) ||
         (SessionManager.instance.selectedProduct.getSubscriptionType() ==
             SubScriptionType.PRIMIUMPLUS.getStringName)) {
-      AppLogger.d(tag: "plus.test.premium", data: _listModule?.length);
 
       if (_listModule?.elementAt(0) == true) {
         _tabs.add(Tab(
@@ -61,7 +55,6 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
                 style: const PoppinsTextStyle.medium().size14())));
       }
     } else {
-      AppLogger.d(tag: "plus.test.not.premium", data: _listModule?.length);
       // 0 - module
       // 1 - lecture
       // 2 - chapter
@@ -289,7 +282,6 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
           "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
           [token, selectedProduct?.courseCode]);
     }
-    AppLogger.log("checkAndOpenStorePage url  : $url");
   }
 
   renew(BuildContext context, ProductModel? selectedProduct) {
@@ -305,7 +297,6 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
           [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
     }
     goToStorePage(context, url);
-    AppLogger.log("renew url  : $url");
   }
 
   void goToStorePage(BuildContext context, String? url) {
@@ -319,7 +310,6 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
   // TEST ITEM CLICK
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) async {
-    AppLogger.log("onClick    testChapterListScreen");
 
     pref.testType = SwitchTest.NORMAL.getString;
 
@@ -435,18 +425,14 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
 
   gotToTestDisplayScreen(
       ProductContentDetailModel model, TestModel test, bool isTest) {
-    AppLogger.log("gotToTestDisplayScreen");
   }
 
   goToSubjectAnswerView(SubjectiveTestSummaryModel? summeryData) {
-    AppLogger.log("goToSubjectAnswerView");
   }
 
   goToAnswerUploadScreen(ProductContentDetailModel model) {
-    AppLogger.log("goToAnswerUploadScreen");
   }
 
   goToVideoScreen() {
-    AppLogger.log("goToVideoScreen");
   }
 }

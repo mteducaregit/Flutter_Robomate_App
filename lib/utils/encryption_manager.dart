@@ -1,9 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:pointycastle/export.dart';
-import 'package:pointycastle/paddings/pkcs7.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:crypto/crypto.dart';
 
 class EncryptionManager {
   static final EncryptionManager instance = EncryptionManager();
@@ -19,7 +17,6 @@ class EncryptionManager {
     PaddedBlockCipherImpl paddedCipher =
         PaddedBlockCipherImpl(PKCS7Padding(), cipher);
     Uint8List encrypted = paddedCipher.process(data);
-    AppLogger.log("encrypted ${encrypted}");
     return encrypted;
   }
 

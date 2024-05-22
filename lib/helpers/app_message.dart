@@ -1,31 +1,18 @@
-import 'dart:io';
-
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:overlay_support/overlay_support.dart';
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/widgets/app_textfield.dart';
 import 'package:robomate/helpers/widgets/checkBox.dart';
-import 'package:robomate/models/revision_model.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../bloc/filter_bloc.dart';
 import '../ui/widgets/revision_add_layout_container.dart';
 import '../ui/widgets/test_option_radio.dart';
 import '../utils/enums/dynamic_test_filter.dart';
-import '../utils/extensions.dart';
-import '../utils/session_manager.dart';
-import '../utils/utils.dart';
-import 'db_helper/course_db_helper.dart';
 
 class AppMessage {
   static errorMessage(String message) {
-    AppLogger.log(message);
     showSimpleNotification(Text(message),
         leading: const Icon(Icons.warning_amber),
         background: Colors.red,
@@ -350,7 +337,6 @@ class AppMessage {
       return InkWell(
         onTap: () {
           if (onTimePickerPressed != null && state.isAllChecked == false) {
-            AppLogger.log("timePicker open");
             onTimePickerPressed(bloc);
           } else {
             null;

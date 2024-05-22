@@ -6,9 +6,6 @@ import '../../models/test_model.dart';
 abstract class TestModuleRepository {
   Future<TestModel?> loadTestModelFromDb({required String testCode});
 
-  Future<String?> loadTestCompletedDataFromDb(
-      {required String userCode, required String productContentCode});
-
   Future<List<QuestionModel>> loadQuestionsFromDb(
       {required String questionCode});
 
@@ -33,7 +30,7 @@ abstract class TestModuleRepository {
     required TestModel testModel,
   });
 
-  Future<String?> getTestSummaryDetails({
+  Future<List<String>> getTestSummaryDetails({
   required String productContentCode,
   required String userCode});
 

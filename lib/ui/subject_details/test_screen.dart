@@ -260,7 +260,6 @@ class _TestScreenState extends BaseState<TestScreen>
         .instance.listSubject
         .elementAtOrNull(_tabController?.index ?? 0);
     getChapterList();
-    AppLogger.log("Selected Tab Index: ${_tabController?.index}");
     setState(() {});
   }
 

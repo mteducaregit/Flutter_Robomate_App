@@ -14,7 +14,6 @@ class TestDBHelper {
       await db.insert(RoboAssessDBManager.databaseName,
           RoboAssessDBManager.dynamicTestTable, map, false);
     } catch (e) {
-      AppLogger.log("error in  insertDynamicTestTile ${e.toString()}");
     }
   }
 

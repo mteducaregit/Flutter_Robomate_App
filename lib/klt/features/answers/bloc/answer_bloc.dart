@@ -77,7 +77,6 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
   Future<void> _loadQuestionsFromDb(
       {required Emitter<KTAnswerState> emitter,
       required String questionCode}) async {
-    AppLogger.d(tag: "zzz.code.answer", data: questionCode);
 
     List<QuestionModel> questions =
         await repository.loadQuestionsFromDb(questionCode: questionCode);
@@ -89,32 +88,32 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
     String testCategory = "Objective";
     String userCode = pref.userModel?.userCode ?? '';
 
-    String? result = await repository.getTestSummaryDetails(
+    List<String> result = await repository.getTestSummaryDetails(
         productContentCode: state.data.productContentCode, userCode: userCode);
 
-    if (result != null) {
-      List<String> data = result.split(',');
-      String userCode = data[4];
-      String productContentCode = data[5];
-      String questionPaperCode = state.data.questionPaperCode;
-      String testTypeCode = state.data.testTypeCode;
-      TestModel? test = await repository.getQuestionListWithSolution(
-          productContentCode: productContentCode,
-          userCode: userCode,
-          questionPaperCode: questionPaperCode,
-          testTypeCode: testTypeCode);
-
-      if (test != null) {
-        List<QuestionModel>? firstAttempts =
-            test.questionFirstAttemptList ?? [];
-        if (firstAttempts.isNotEmpty) {
-          await repository.updateSolutionViewCount(
-              userCode: userCode,
-              productContentCode: productContentCode,
-              testCategory: testCategory);
-        }
-      }
-    }
+    // if (result.isNotEmpty) {
+    //   List<String> data = result.split(',');
+    //   String userCode = data[4];
+    //   String productContentCode = data[5];
+    //   String questionPaperCode = state.data.questionPaperCode;
+    //   String testTypeCode = state.data.testTypeCode;
+    //   TestModel? test = await repository.getQuestionListWithSolution(
+    //       productContentCode: productContentCode,
+    //       userCode: userCode,
+    //       questionPaperCode: questionPaperCode,
+    //       testTypeCode: testTypeCode);
+    //
+    //   if (test != null) {
+    //     List<QuestionModel>? firstAttempts =
+    //         test.questionFirstAttemptList ?? [];
+    //     if (firstAttempts.isNotEmpty) {
+    //       await repository.updateSolutionViewCount(
+    //           userCode: userCode,
+    //           productContentCode: productContentCode,
+    //           testCategory: testCategory);
+    //     }
+    //   }
+    // }
 
     TestModel? testModel =
         await repository.loadTestModelFromDb(testCode: state.data.testCode);

@@ -33,13 +33,6 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
   }
 
   @override
-  Future<String?> loadTestCompletedDataFromDb(
-      {required String userCode, required String productContentCode}) {
-    return CourseDBHelper.getTestSummaryDetails(
-        productContentCode: productContentCode, userCode: userCode);
-  }
-
-  @override
   Future<TestModel?> loadTestModelFromDb({required String testCode}) {
     return CourseDBHelper.getTestCodeWiseTestList(testCode);
   }
@@ -55,7 +48,6 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
       return directory;
     } catch (e) {
-      AppLogger.log(e.toString());
       return null;
     }
   }
@@ -185,10 +177,10 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
         testVo: testModel,
         individualId: individualId,
       );
-      await CourseDBHelper.updateBestScore(
-        testModel: testModel,
-        individualId: individualId,
-      );
+      // await CourseDBHelper.updateBestScore(
+      //   testModel: testModel,
+      //   individualId: individualId,
+      // );
       return true;
     } catch (e) {
       return false;
@@ -196,7 +188,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
   }
 
   @override
-  Future<String?> getTestSummaryDetails(
+  Future<List<String>> getTestSummaryDetails(
       {required String productContentCode, required String userCode}) async {
     final tests = await CourseDBHelper.getTestSummaryDetails(
       userCode: userCode,

@@ -1,10 +1,11 @@
 import 'dart:io';
 
+import 'package:collection/collection.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:collection/collection.dart';
+
 import '../../helpers/app_common.dart';
 import '../../helpers/app_logger.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
@@ -58,7 +59,6 @@ class SubjectDetailsBloc extends BaseCubit<SubjectDetailsState> {
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
       return directory;
     } catch (e) {
-      AppLogger.log(e.toString());
       return null;
     }
   }
@@ -83,7 +83,6 @@ class SubjectDetailsBloc extends BaseCubit<SubjectDetailsState> {
 
       return true;
     } catch (e) {
-      AppLogger.log("$e");
       return false;
     }
   }

@@ -279,7 +279,6 @@ class _CourseScreenState extends BaseState<CourseScreen>
         .instance.listSubject
         .elementAtOrNull(_tabController?.index ?? 0);
     getChapterList();
-    AppLogger.log("Selected Tab Index: ${_tabController?.index}");
     setState(() {});
   }
 

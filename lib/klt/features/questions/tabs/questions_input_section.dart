@@ -23,12 +23,6 @@ class QuestionsInputSection extends StatelessWidget {
     bool isCheckedOption5 = model.userSelectedOption == "5";
     bool isCheckedOption6 = model.userSelectedOption == "6";
 
-    AppLogger.d(tag: "holloo1", data: isCheckedOption1);
-    AppLogger.d(tag: "holloo2", data: isCheckedOption2);
-    AppLogger.d(tag: "holloo3", data: isCheckedOption3);
-    AppLogger.d(tag: "holloo4", data: isCheckedOption4);
-    AppLogger.d(tag: "holloo5", data: isCheckedOption5);
-    AppLogger.d(tag: "holloo6", data: isCheckedOption6);
 
     return Container(
       padding: const EdgeInsets.only(top: 20),

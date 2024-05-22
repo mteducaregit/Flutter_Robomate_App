@@ -22,7 +22,6 @@ class _LiveStatusScreenState extends BaseState<GamificationScreen> {
 
   @override
   void initState() {
-    AppLogger.log("initState :");
     setupWebController();
     super.initState();
   }
@@ -34,7 +33,6 @@ class _LiveStatusScreenState extends BaseState<GamificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    AppLogger.log("url: ===>  ${url}");
     return Container(
       height: 50.h,
       child: WebViewWidget(

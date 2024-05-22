@@ -1,10 +1,6 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../helpers/app_logger.dart';
 import '../network/app_exceptions.dart';
 import '../network/endpoints.dart';
 import '../utils/session_manager.dart';
@@ -130,7 +126,6 @@ class HomeRepository extends BaseRepository {
       return await dio.download(url, destinationFileName,
           cancelToken: cancelToken, onReceiveProgress: (received, total) {
         if (total != -1) {
-          AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
           progressCallback?.call(received, total);
         }
       });
@@ -150,7 +145,6 @@ class HomeRepository extends BaseRepository {
       return await dio.download(url, destinationFileName,
           onReceiveProgress: (received, total) {
         if (total != -1) {
-          AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
           progressCallback?.call(received, total);
         }
       });
@@ -162,30 +156,20 @@ class HomeRepository extends BaseRepository {
   }
 
   // todo : this api got 404
-  Future<Response> getChapterActivation({
-    userCode,
-    productCode,
-    date
-  }) async {
-    AppLogger.d(tag: "klt.test.getChapter.api", data: "$userCode : $productCode : $date");
+  Future<Response> getChapterActivation({userCode, productCode, date}) async {
     try {
       if (date != null && date?.trim().isNotEmpty) {
-        AppLogger.d(tag: "klt.test.date.if", data: date);
         return await dio.get(sprintf(Endpoints.chapterActivationWithDate,
             [userCode, productCode, date]));
       } else {
-        AppLogger.d(tag: "klt.test.date.else", data: date);
-        final response =  await dio
+        final response = await dio
             .get(sprintf(Endpoints.chapterActivation, [userCode, productCode]));
 
-        AppLogger.d(tag: "klt.test.getChapter.api", data: response.data);
         return response;
       }
     } on DioException catch (error) {
-      AppLogger.d(tag: "klt.test.getChapter.api.catch", data: error);
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
-      AppLogger.d(tag: "klt.test.getChapter.api.e", data: e);
       rethrow;
     }
   }

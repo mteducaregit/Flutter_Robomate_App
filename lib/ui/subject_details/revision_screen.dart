@@ -314,7 +314,6 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
     await getChapterList();
     bloc.refresh(isPlayMode, false, 0);
 
-    AppLogger.log("Selected Tab Index: ${_tabController?.index}");
     setState(() {});
   }
 

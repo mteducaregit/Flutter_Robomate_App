@@ -1,13 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_intro/flutter_intro.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:robomate/bloc/auth/category_bloc.dart';
 import 'package:robomate/models/course_model.dart';
 import 'package:robomate/ui/widgets/dot_line_view.dart';
 
-import '../bloc/auth/password_bloc.dart';
 import '../helpers/app_common.dart';
-import '../helpers/app_message.dart';
 import '../routes/routes.dart';
 import '../utils/session_manager.dart';
 
@@ -89,9 +85,6 @@ class _LMSCategoryScreenState extends BaseState<LMSCategoryScreen> {
                             itemCount: SessionManager
                                 .instance.listCourseCategory.length,
                             itemBuilder: (context, index) {
-                              AppLogger.log(
-                                  "courseCategory length : ${SessionManager.instance.listCourseCategory.length}");
-
                               return buildCourseItem(
                                   SessionManager.instance.listCourseCategory
                                       .elementAt(index),
@@ -106,7 +99,6 @@ class _LMSCategoryScreenState extends BaseState<LMSCategoryScreen> {
   }
 
   Widget buildCourseItem(CourseCategory courseCategory, int index) {
-    AppLogger.log("courseCategory name : ${courseCategory.name}");
     return InkWell(
       onTap: () {
         goToSubcribedCourse(index);

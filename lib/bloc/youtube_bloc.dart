@@ -43,13 +43,11 @@ class YoutubeBloc extends BaseCubit<YoutubeState> {
 
   selectYoutubeVideoItem(int index) {
     selectedVideoIndex = index;
-    AppLogger.log("selectYoutubeVideoItem : $index");
     commit(state.copyWith(status: YoutubeStatus.valid));
   }
 
   changeVideoScreenSize(bool value) {
     isFullScreen = value;
-    AppLogger.log("isFullScreen: $value");
     commit(state.copyWith(status: YoutubeStatus.valid));
   }
 }

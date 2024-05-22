@@ -42,7 +42,6 @@ class CourseDBManager {
       Database db = await database;
       return await db.query(table);
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -52,7 +51,6 @@ class CourseDBManager {
       Database db = await database;
       return await db.rawQuery(query);
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -63,7 +61,6 @@ class CourseDBManager {
       Database db = await database;
       return await db.rawQuery(query1);
     } catch (e) {
-      AppLogger.log("error in rawQueryRows :$e");
       execute(query2);
     }
   }
@@ -73,7 +70,6 @@ class CourseDBManager {
       Database db = await database;
       await db.execute(query);
     } catch (e) {
-      AppLogger.log("error in execute : $e");
     }
   }
 
@@ -83,7 +79,6 @@ class CourseDBManager {
       Database db = await database;
       return await db.query(table, where: whereCondition, whereArgs: arguments);
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -93,10 +88,8 @@ class CourseDBManager {
       Database db = await database;
       final result = await db.insert(table, row,
           conflictAlgorithm: ConflictAlgorithm.ignore);
-      AppLogger.log('update into $table $result');
       return result;
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -110,10 +103,8 @@ class CourseDBManager {
       Database db = await database;
       final result = await db.update(table, row,
           where: whereCondition, conflictAlgorithm: ConflictAlgorithm.ignore);
-      AppLogger.log('update into $table $result');
       return result;
     } catch (e) {
-      print(e);
     }
     return null;
   }

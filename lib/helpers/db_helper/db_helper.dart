@@ -146,7 +146,6 @@ class DBHelper {
         if (!existingBookToc
             .any((element) => element.bookId == newBookToc.bookId)) {
           Map<String, dynamic> map = newBookToc.toMap();
-          AppLogger.log("saveBookTocList map: ${map}");
           await db.insert(
             DbManager.scheduleDatabaseName,
             DbManager.bookTocTable,
@@ -196,7 +195,6 @@ class DBHelper {
         DbManager.bookTable,
         'categoryid = ? AND courseid = ?',
         [categoryid, courseid]);
-    AppLogger.log("categoryid:$categoryid courseid:$courseid");
     if (bookList != null) {
       return List<Books>.from(bookList.map((x) => Books.fromMap(x)));
     }
@@ -267,7 +265,6 @@ class DBHelper {
     DbManager db = await DbManager.getInstance();
     var receiveDate = await db.queryRows(DbManager.databaseName,
         DbManager.youtubeTbcntListTable, 'cccode = ?', [code]);
-    AppLogger.log("receive getYoutubeTbcntList from DB : ${receiveDate}");
     if (receiveDate != null) {
       return List<Tbcnt>.from(receiveDate.map((x) => Tbcnt.fromJson(x)));
     } else {
@@ -279,7 +276,6 @@ class DBHelper {
     DbManager db = await DbManager.getInstance();
     var receiveDate = await db.queryAllRows(
         DbManager.databaseName, DbManager.youtubeTblstListTable);
-    AppLogger.log("receive getYoutubeTblstList from DB : ${receiveDate}");
     if (receiveDate != null) {
       return List<Tblst>.from(receiveDate.map((x) => Tblst.fromJson(x)));
     }

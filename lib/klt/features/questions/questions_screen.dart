@@ -27,7 +27,6 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
     BlocProvider.of<TimerCubit>(context).start(
       totalSecond: stateTotalSecond,
       onTimeUp: () {
-        AppLogger.d(tag: "xxi.1", data: "here");
         BlocProvider.of<KTQuestionsBloc>(context).add(
             KTQuestionsSaveResultsEvent(
                 questionOneTime: BlocProvider.of<QuestionsOneTimeBloc>(context),
@@ -106,7 +105,6 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
   }
 
   void _passSummary({required SummaryModel data}) {
-    AppLogger.d(tag: "xxi.6", data: data);
     BlocProvider.of<KTSummaryBloc>(context).add(
       KTSummarySetDataEvent(data: data),
       // data.duration),
@@ -135,18 +133,12 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
             _showSnackBar(message: state.message);
             break;
           case QuestionsOneTimePassSummary():
-            AppLogger.d(tag: "xxi.5", data: state.model);
             _passSummary(data: state.model);
             break;
         }
       },
       child: BlocBuilder<KTQuestionsBloc, KTQuestionsState>(
         builder: (context, state) {
-          state.questions
-              .map((e) =>
-                  AppLogger.d(tag: "nyee.state", data: e.userSelectedOption))
-              .toList();
-
           return PopScope(
               canPop: false,
               //When false, blocks the current route from being popped.
@@ -175,7 +167,6 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                           .add(KTQuestionsClickNextEvent());
                     },
                     onEnd: () {
-                      AppLogger.d(tag: "kth.end", data: "click");
                       BlocProvider.of<KTQuestionsBloc>(context).add(
                           KTQuestionsClickEndEvent(
                               oneTimeBloc:

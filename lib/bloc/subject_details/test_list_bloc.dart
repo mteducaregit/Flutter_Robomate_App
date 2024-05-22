@@ -67,14 +67,11 @@ class TestListBloc extends BaseCubit<TestListState> {
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
       return directory;
     } catch (e) {
-      AppLogger.log(e.toString());
       return null;
     }
   }
 
   Future<bool> checkAvailableTestForTab({required String? chapterCode}) async {
-    AppLogger.d(tag: "klt.test.click.item", data: chapterCode);
-    AppLogger.d(tag: "klt.test.getTestTabStatus", data: chapterCode);
 
     try {
       final path = await getProductDatabasePath() ?? '';
@@ -83,16 +80,8 @@ class TestListBloc extends BaseCubit<TestListState> {
       CourseDBHelper.dbPath = path;
       CourseDBHelper.dbName = name;
 
-      AppLogger.d(tag: "klt.test.dbPath", data: path);
-      AppLogger.d(tag: "klt.test.dbName", data: name);
-
       List<bool> testTabList =
           await CourseDBHelper.getTestTabStatus(chapterCode ?? "");
-
-      AppLogger.d(tag: "klt.test.testTabList", data: testTabList.length);
-      AppLogger.d(tag: "klt.test.testTabList.1", data: testTabList[0]);
-      AppLogger.d(tag: "klt.test.testTabList.2", data: testTabList[1]);
-      AppLogger.d(tag: "klt.test.testTabList.3", data: testTabList[2]);
 
       commit(state.copyWith(
           status: TestListStatus.valid, testTabList: testTabList));
@@ -105,7 +94,6 @@ class TestListBloc extends BaseCubit<TestListState> {
 
       return false;
     } catch (e) {
-      AppLogger.log(" error in getTestTabStatus ${e}");
       return false;
     }
   }
@@ -152,7 +140,6 @@ class TestListBloc extends BaseCubit<TestListState> {
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
 
-        AppLogger.d(tag: "test.bloc.module", data: module?.length);
         dataList = module;
       } else if (availableTests.elementAtOrNull(1) == true) {
         // LECTURE
@@ -165,7 +152,6 @@ class TestListBloc extends BaseCubit<TestListState> {
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
 
-        AppLogger.d(tag: "test.bloc.lecture", data: lecture?.length);
         dataList = lecture;
 
 
@@ -205,7 +191,6 @@ class TestListBloc extends BaseCubit<TestListState> {
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
 
-        AppLogger.d(tag: "test.bloc.chapter", data: chapter?.length);
         dataList = chapter;
 
         // todo : check for subjective
@@ -316,11 +301,10 @@ class TestListBloc extends BaseCubit<TestListState> {
       var strTest = await CourseDBHelper.getTestSummaryDetails(
           productContentCode: productContentCode ?? "",
           userCode: userCode ?? '');
-      List<String>? testDataList = strTest?.split(",");
-      commit(state.copyWith(
-          status: TestListStatus.valid, testDataList: testDataList));
+      // List<String>? testDataList = strTest?.split(",");
+      // commit(state.copyWith(
+      //     status: TestListStatus.valid, testDataList: testDataList));
     } catch (e) {
-      AppLogger.log(e.toString());
     }
   }
 }

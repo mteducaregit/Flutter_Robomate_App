@@ -69,7 +69,6 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           filter,
           todayDate);
     } on FormatException catch (e) {
-      AppLogger.log("$e");
     }
   }
 
@@ -263,7 +262,6 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
         initValue: _rangeDatePickerWithActionButtonsWithValue,
         config: config, valueChanged: (dates) {
       _getValueText(dates, bloc);
-      AppLogger.log("handleFilterButton ${dates.first}");
     });
   }
 

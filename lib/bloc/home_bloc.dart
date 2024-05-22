@@ -135,7 +135,6 @@ class HomeBloc extends BaseCubit<HomeState> {
       return await _homeRepository
           .getProductBanner(productCode)
           .then((response) {
-        AppLogger.d(tag: "home.banner.api", data: response.data);
         return BannerModelResponse.fromJson(response.data);
       });
     } catch (e) {
@@ -146,18 +145,9 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future getAllLMSCourseList() async {
     try {
       return await _homeRepository.getAllLMSCourseList().then((response) {
-        AppLogger.d(tag: "home.course.res", data: response.data);
         final categoryResponse = CourseCategoryResponse.fromJson(response.data);
-        AppLogger.d(tag: "home.course.obj", data: categoryResponse.toJson());
         final add = categoryResponse.add ?? [];
-        AppLogger.d(tag: "home.course.add", data: add.length);
-        AppLogger.d(
-            tag: "home.course.session.before",
-            data: SessionManager.instance.listCourseCategory.length);
         SessionManager.instance.listCourseCategory = add;
-        AppLogger.d(
-            tag: "home.course.session.after",
-            data: SessionManager.instance.listCourseCategory.length);
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -179,7 +169,6 @@ class HomeBloc extends BaseCubit<HomeState> {
     try {
       return await _homeRepository.getLiveStats().then((response) {
         final datas = LiveStatsModel.fromJson(response.data);
-        AppLogger.log("LiveStatsModel data : ${datas.toJson()}");
         liveStatsData = datas;
         isLiveDataReceive = true;
         commit(state.copyWith(status: HomeStatus.valid));
@@ -208,24 +197,19 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   getYoutubeTbcntList(int index) async {
     var code = state.tblistList.elementAtOrNull(index)?.code;
-    AppLogger.log("getYoutubeTbcntList code:  $code");
     var tbcnt = await DBHelper.getYoutubeTbcntList(code!);
-    AppLogger.log("getYoutubeTbcntList:  $tbcnt");
     commit(state.copyWith(
         status: HomeStatus.valid,
         tbcntList: tbcnt,
         selectedTbListIndex: index));
-    AppLogger.log("getYoutubeTbcntList index :$index");
   }
 
   Future<void> getYoutubeTblstList() async {
     var tblst = await DBHelper.getYoutubeTblstList();
-    AppLogger.d(tag: "home.tblst", data: tblst.length);
     commit(state.copyWith(status: HomeStatus.valid, tblistList: tblst));
     if (tblst.isNotEmpty) {
       await getYoutubeTbcntList(0);
     }
-    AppLogger.log("getYoutubeTblstList:  ${state.tblistList}");
   }
 
   deleteDemoYoutubeVideo() async {
@@ -235,7 +219,6 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<BannerModelResponse> loadBannerFromLocal() async {
     String data = await rootBundle.loadString('assets/banner_message.json');
     final banners = BannerModelResponse.fromJson(jsonDecode(data));
-    AppLogger.d(tag: "home.banners.local", data: banners.banner?.length);
     return BannerModelResponse.fromJson(jsonDecode(data));
   }
 
@@ -253,10 +236,6 @@ class HomeBloc extends BaseCubit<HomeState> {
     final batch = SessionManager.instance.listBatchModel;
     final selectedProduct = SessionManager.instance.selectedProduct;
 
-    AppLogger.d(tag: "home.init.products", data: products.length);
-    AppLogger.d(tag: "home.init.batch", data: batch.length);
-    AppLogger.d(
-        tag: "home.init.selected.product", data: selectedProduct.toJson());
   }
 
   //load data from DB
@@ -296,9 +275,7 @@ class HomeBloc extends BaseCubit<HomeState> {
         return true;
       });
     } catch (e) {
-      if (kDebugMode) {
-        AppLogger.log(e.toString());
-      }
+      if (kDebugMode) {}
       rethrow;
     }
   }
@@ -348,12 +325,10 @@ class HomeBloc extends BaseCubit<HomeState> {
         });
         await DBHelper.saveBookCategoryList(bookcategory);
         await DBHelper.saveBookList(bookList);
-        AppLogger.log("getBookCategory : $bookcategory");
         return true;
       });
     } catch (e) {
       if (kDebugMode) {
-        AppLogger.log(e.toString());
       }
       rethrow;
     }
@@ -381,8 +356,6 @@ class HomeBloc extends BaseCubit<HomeState> {
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.zip";
 
       return await _homeRepository.getCoursePath().then((value) async {
-        AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
-        AppLogger.log("getCoursePath externalDir  path :$directory");
         return await downloadCourse(
           url: value.data['coursedbpath'],
           destinationFileName: directory,
@@ -412,7 +385,6 @@ class HomeBloc extends BaseCubit<HomeState> {
           (received, total) async {
         if (total != -1) {
           progress = (received / total) * 100;
-          AppLogger.log("${progress.toStringAsFixed(0)}%");
           if (progress == 100) {
             // Call the unzipAndDeleteFile method and complete the completer
             completer.complete(
@@ -423,7 +395,6 @@ class HomeBloc extends BaseCubit<HomeState> {
       // Wait for the completer to complete and return its result
       return await completer.future;
     } catch (e) {
-      AppLogger.log('Error downloading course: ${e}');
       // Rethrow the error to be handled elsewhere.
       rethrow;
     }
@@ -451,7 +422,6 @@ class HomeBloc extends BaseCubit<HomeState> {
       await zipFile.delete(); // Delete the zip file after extraction.
       return true;
     } catch (e) {
-      AppLogger.log('Error unzipping and deleting file: $e');
       return false;
     }
   }
@@ -464,10 +434,8 @@ class HomeBloc extends BaseCubit<HomeState> {
       }
       String directory =
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
-      AppLogger.log("getProductDatabasePath directory:$directory");
       return directory;
     } catch (e) {
-      AppLogger.log(e.toString());
       return null;
     }
   }
@@ -478,12 +446,9 @@ class HomeBloc extends BaseCubit<HomeState> {
     try {
       var directory = await getProductDatabasePath();
       if (directory != null) {
-        AppLogger.log("checkProductDBExist directory: $directory");
         isExistingPath = await Directory(directory).exists();
-        AppLogger.log("checkProductDBExist condition: $isExistingPath");
       }
     } catch (e) {
-      AppLogger.log("Error in checkProductDBExist: $e");
     }
 
     return isExistingPath;
@@ -498,10 +463,8 @@ class HomeBloc extends BaseCubit<HomeState> {
 
       String directory =
           "${externalDir?.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}";
-      AppLogger.log('getUnZipTempDirectory Path: $directory');
       return directory;
     } catch (e) {
-      AppLogger.log('Error creating getUnZipTempDirectory: $e');
       return null;
     }
   }
@@ -558,7 +521,6 @@ class HomeBloc extends BaseCubit<HomeState> {
                   isSubscriptionExpired: isSubscriptionExpired));
             } catch (e) {
               if (kDebugMode) {
-                AppLogger.log(e.toString());
               }
             }
           }
@@ -630,7 +592,6 @@ class HomeBloc extends BaseCubit<HomeState> {
                   isSubscriptionExpired: isSubscriptionExpired));
             } catch (e) {
               if (kDebugMode) {
-                AppLogger.log(e.toString());
               }
             }
           }
@@ -638,7 +599,6 @@ class HomeBloc extends BaseCubit<HomeState> {
       }
     } catch (e) {
       if (kDebugMode) {
-        AppLogger.log(e.toString());
       }
       rethrow;
     }
@@ -749,7 +709,6 @@ class HomeBloc extends BaseCubit<HomeState> {
             qrScannerEnabled: isQRScannerEnabled));
       }
     } catch (e) {
-      AppLogger.log("Error in checkAndChangeStartEndProductDate: $e");
     }
   }
 
@@ -804,7 +763,6 @@ class HomeBloc extends BaseCubit<HomeState> {
         }
       }
     } catch (e) {
-      AppLogger.log("Error in productAndCourseSame: $e");
     }
   }
 
@@ -864,7 +822,6 @@ class HomeBloc extends BaseCubit<HomeState> {
           }
         } catch (e) {
           if (kDebugMode) {
-            AppLogger.log(e.toString());
           }
         }
       } else {
@@ -879,7 +836,6 @@ class HomeBloc extends BaseCubit<HomeState> {
         }
       }
     } catch (e) {
-      AppLogger.log("Error in isNotFreemiumProduct: $e");
     }
   }
 
@@ -933,7 +889,6 @@ class HomeBloc extends BaseCubit<HomeState> {
           }
         } catch (e) {
           if (kDebugMode) {
-            AppLogger.log(e.toString());
           }
         }
       } else {
@@ -948,7 +903,6 @@ class HomeBloc extends BaseCubit<HomeState> {
         }
       }
     } catch (e) {
-      AppLogger.log("Error in isNotMtClassRoomProduct: $e");
     }
   }
 
@@ -962,14 +916,6 @@ class HomeBloc extends BaseCubit<HomeState> {
     });
     SessionManager.instance.listSubject = subjectList ?? [];
     commit(state.copyWith(status: HomeStatus.valid, subjectList: subjectList));
-    AppLogger.d(
-        tag: "klt.test.getSubjectList.session",
-        data: SessionManager.instance.listSubject.length);
-    AppLogger.d(
-        tag: "klt.test.getSubjectList.state", data: state.subjectList?.first.toJson());
-    AppLogger.d(
-        tag: "klt.test.getSubjectList.color",
-        data: state.subjectList?.first.subjectColor);
   }
 
   Future<void> getChapterActivation() async {
@@ -977,7 +923,6 @@ class HomeBloc extends BaseCubit<HomeState> {
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
 
-    AppLogger.d(tag: "klt.test.chapter", data:SessionManager.instance.selectedProduct.productCode );
 
     try {
       var date = pref.lastChapterActivationDate;
@@ -988,15 +933,10 @@ class HomeBloc extends BaseCubit<HomeState> {
               date: date)
           .then((response) async {
 
-        AppLogger.d(tag: "home.chapter.activate", data: response.data);
-
         List<ActivationDetails> chapterList = [];
 
         final chapterActivation =
             ChapterActivationModel.fromJson(response.data);
-
-        AppLogger.d(
-            tag: "home.chapter.activate.obj", data: chapterActivation.toJson());
 
         if (chapterActivation.activationDetails != null) {
           for (var activationDetail in chapterActivation.activationDetails!) {

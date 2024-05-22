@@ -28,7 +28,6 @@ class QuestionsOneTimeBloc
           emit(QuestionsOneTimeSnack(message: event.message));
           break;
         case QuestionsOneTimePassSummaryEvent():
-          AppLogger.d(tag: "xxi.4", data: event.model);
           emit(QuestionsOneTimePassSummary(model: event.model));
           break;
       }

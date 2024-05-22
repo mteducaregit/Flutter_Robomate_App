@@ -39,7 +39,6 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     final arg = context.arguments as Map;
     bookItem = arg['bookItem'];
     bookTocList = arg['bookTocList'];
-    AppLogger.log("bookTocList  : ${bookTocList.length}");
     getDownloadBookFromFile(bookItem?.bookid, bookItem?.dburl);
     return BlocBuilder<BookBloc, BookState>(
         bloc: _bloc,
@@ -361,8 +360,6 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   downloadStart(String? baseUrl, String? bookWebid, String? fileName) async {
     var url = "$baseUrl$bookWebid";
-    AppLogger.log("downloadStart url :$url");
-    AppLogger.log("downloadStart fileName :$fileName");
     var status = await Permission.mediaLibrary.request();
 
     if (status.isGranted) {

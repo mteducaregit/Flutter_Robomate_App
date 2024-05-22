@@ -55,7 +55,6 @@ class _BookListScreenState extends BaseState<BookListScreen>
             ?.elementAt(_tabController?.index ?? 0)
             .id,
         _tabController?.index ?? 0);
-    AppLogger.log("Selected Tab Index: ${_tabController?.index}");
     setState(() {});
   }
 
@@ -66,8 +65,6 @@ class _BookListScreenState extends BaseState<BookListScreen>
     return BlocBuilder<BookBloc, BookState>(
       bloc: _bloc,
       builder: (context, state) {
-        AppLogger.log(
-            "bookCategorySubjects : ${state.bookCategorySubject?.length}");
         return PopScope(
             canPop: !isOpen || canPop,
             onPopInvoked: (didPop) {
@@ -278,7 +275,6 @@ class _BookListScreenState extends BaseState<BookListScreen>
 
   Widget bookContainerItems(Books books) {
     var thumNailUrl = "${books.baseurl}${books.thumbnail}";
-    AppLogger.log("thumNailUrl : $thumNailUrl");
     return InkWell(
       onTap: () {
         saveBookToc(books);
@@ -492,7 +488,6 @@ class _BookListScreenState extends BaseState<BookListScreen>
           "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
           [token, selectedProduct?.courseCode]);
     }
-    AppLogger.log("checkAndOpenStorePage url  : $url");
   }
 
   renew(ProductModel? selectedProduct) {
@@ -508,7 +503,6 @@ class _BookListScreenState extends BaseState<BookListScreen>
           [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
     }
     goToStorePage(url);
-    AppLogger.log("renew url  : $url");
   }
 
   saveBookToc(Books books) async {

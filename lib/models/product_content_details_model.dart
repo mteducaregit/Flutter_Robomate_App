@@ -57,56 +57,112 @@ class ProductContentDetailModel {
 
   ProductContentDetailModel(
       {this.productContentCode,
-      this.productContentName,
-      this.productContentDisplayName,
-      this.productContentDescription,
-      this.productCode,
-      this.productName,
-      this.versionId,
-      this.productContentFileUrl,
-      this.contentLocationCode,
-      this.contentLocationName,
-      this.courseCode,
-      this.courseName,
-      this.subjectCode,
-      this.chapterCode,
-      this.topicCode,
-      this.subTopicCode,
-      this.moduleCode,
-      this.lpcc,
-      this.contentTypeCode,
-      this.contentTypeName,
-      this.isAssessment,
-      this.testCode,
-      this.testCategoryCode,
-      this.testCategoryName,
-      this.dimension1,
-      this.dimension1Unit,
-      this.dimension1Value,
-      this.dimension2,
-      this.dimension2Unit,
-      this.dimension2Value,
-      this.dimension3,
-      this.dimension3Unit,
-      this.dimension3Value,
-      this.dimension4,
-      this.dimension4Unit,
-      this.dimension4Value,
-      this.dimension5,
-      this.dimension5Unit,
-      this.dimension5Value,
-      this.contentStatus,
-      this.solutionStatus,
-      this.isStantdardTest,
-      this.testAttemptCount,
-      this.paperTotalMarks,
-      this.contentAccessCount,
-      this.isDeleted,
-      this.isQuestionUpdated,
-      this.isAvChanged,
-      this.videoDownloadStatus,
-      this.videoPlayedResumePosition,
-      this.isRevisionAdded});
+        this.productContentName,
+        this.productContentDisplayName,
+        this.productContentDescription,
+        this.productCode,
+        this.productName,
+        this.versionId,
+        this.productContentFileUrl,
+        this.contentLocationCode,
+        this.contentLocationName,
+        this.courseCode,
+        this.courseName,
+        this.subjectCode,
+        this.chapterCode,
+        this.topicCode,
+        this.subTopicCode,
+        this.moduleCode,
+        this.lpcc,
+        this.contentTypeCode,
+        this.contentTypeName,
+        this.isAssessment,
+        this.testCode,
+        this.testCategoryCode,
+        this.testCategoryName,
+        this.dimension1,
+        this.dimension1Unit,
+        this.dimension1Value,
+        this.dimension2,
+        this.dimension2Unit,
+        this.dimension2Value,
+        this.dimension3,
+        this.dimension3Unit,
+        this.dimension3Value,
+        this.dimension4,
+        this.dimension4Unit,
+        this.dimension4Value,
+        this.dimension5,
+        this.dimension5Unit,
+        this.dimension5Value,
+        this.contentStatus,
+        this.solutionStatus,
+        this.isStantdardTest,
+        this.testAttemptCount,
+        this.paperTotalMarks,
+        this.contentAccessCount,
+        this.isDeleted,
+        this.isQuestionUpdated,
+        this.isAvChanged,
+        this.videoDownloadStatus,
+        this.videoPlayedResumePosition,
+        this.isRevisionAdded});
+
+  ProductContentDetailModel.fromDb(Map<String, dynamic> json) {
+    productContentCode = json["ProductContentCode"];
+    productContentName = json["ProductContentName"];
+    productContentDisplayName = json["ProductContentDisplayName"];
+    productContentDescription = json["ProductContentDescription"];
+    productCode = json["ProductCode"];
+    productName = json["ProductName"];
+    versionId = json["VersionId"];
+    productContentFileUrl = json["productContentFileUrl"];
+    contentLocationCode = json["ContentLocationCode"];
+    contentLocationName = json["ContentLocationName"];
+    courseCode = json["CourseCode"];
+    courseName = json["CourseName"];
+    subjectCode = json["SubjectCode"];
+    chapterCode = json["ChapterCode"];
+    topicCode = json["TopicCode"];
+    subTopicCode = json["SubTopicCode"];
+    moduleCode = json["ModuleCode"];
+    lpcc = json["lpcc"];
+    contentTypeCode = json["ContentTypeCode"];
+    contentTypeName = json["ContentTypeName"];
+    isAssessment = json["IsAssessment"];
+    testCode = json["TestCode"];
+    testCategoryCode = json["TestCategoryCode"];
+    testCategoryName = json["TestCategoryName"];
+    dimension1 = json["Dimension1"];
+    dimension1Unit = json["Dimension1Unit"];
+    dimension1Value = json["Dimension1Value"];
+    dimension2 = json["Dimension2"];
+    dimension2Unit = json["Dimension2Unit"];
+    dimension2Value = json["Dimension2Value"];
+    dimension3 = json["Dimension3"];
+    dimension3Unit = json["Dimension3Unit"];
+    dimension3Value = json["Dimension3Value"];
+    dimension4 = json["Dimension4"];
+    dimension4Unit = json["Dimension4Unit"];
+    dimension4Value = json["Dimension4Value"];
+    dimension5 = json["Dimension5"];
+    dimension5Unit = json["Dimension5Unit"];
+    dimension5Value = json["Dimension5Value"];
+    contentStatus = json["ContentStatus"];
+    solutionStatus = json["SolutionStatus"];
+    isStantdardTest = json["IsStantdardTest"];
+    testAttemptCount = json["TestAttemptedCount"];
+    paperTotalMarks = json["PaperTotalMarks"];
+    contentAccessCount = json["ContentAccessCount"];
+    isDeleted = json["IsDeleted"];
+    isQuestionUpdated = json["TestUpdateStatus"]=='1';
+    isAvChanged = json["IsAvChanged"];
+    videoDownloadStatus = json["ProductContentDownloadState"];
+    videoPlayedResumePosition = json["ProductContentVidPlayResumePos"];
+    videoPlayedResumeWindow = json["ProductContentVidPlayResumeWindow"];
+    isRevisionAdded = json["isRevisionAdded"];
+  }
+
 
   ProductContentDetailModel.fromJson(Map<String, dynamic> json) {
     productContentCode = json["ProductContentCode"];
@@ -149,7 +205,7 @@ class ProductContentDetailModel {
     dimension5Unit = json["Dimension5Unit"];
     dimension5Value = json["Dimension5Value"];
     contentStatus = json["ContentStatus"];
-    solutionStatus = json["SolutionStatus"];
+    solutionStatus = json["SolutionStatus"]?.toString();
     isStantdardTest = json["IsStantdardTest"];
     testAttemptCount = json["TestAttemptedCount"];
     paperTotalMarks = json["PaperTotalMarks"];
@@ -264,9 +320,9 @@ class ProductContentDetailModel {
     paperTotalMarks = json["PaperTotalMarks"];
     contentAccessCount = json["ContentAccessCount"];
     isQuestionUpdated =
-        (json["TestUpdateStatus"] == true || json["TestUpdateStatus"] == 1)
-            ? true
-            : false;
+    (json["TestUpdateStatus"] == true || json["TestUpdateStatus"] == 1)
+        ? true
+        : false;
     isAvChanged = json["IsAvChanged"];
   }
 }

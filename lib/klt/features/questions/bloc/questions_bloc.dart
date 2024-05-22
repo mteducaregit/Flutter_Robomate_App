@@ -56,7 +56,6 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
           await _setHasSkipped(emitter: emit, index: event.index);
           break;
         case KTQuestionsSaveResultsEvent():
-          AppLogger.d(tag: "xxi.2", data: event.spentTimeSecond);
           await _saveResults(
               oneTimeBloc: event.questionOneTime,
               welcomeBloc: event.welcomeBloc,
@@ -75,7 +74,6 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
   Future<void> _loadQuestionsFromDb(
       {required Emitter<KTQuestionsState> emitter}) async {
     String questionCode = state.data.questionCode;
-    AppLogger.d(tag: "zzz.code.question", data: questionCode);
 
     List<QuestionModel> questions = await repository.loadQuestionsFromDb(
         questionCode: questionCode);
@@ -122,10 +120,8 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     required KTWelcomeBloc welcomeBloc,
     required int spentTimeSecond,
   }) async {
-    AppLogger.d(tag: "xxi.3", data: spentTimeSecond);
     String totalTimeSpent = formatTime(seconds: spentTimeSecond);
 
-    AppLogger.d(tag: "kth.save.start", data: "started");
     // show loading before saving to DB
     oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: true));
     // convert to TestModel
@@ -144,13 +140,10 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
 
     double obtainedMark = 0 ;
     for(QuestionModel questionModel in rightAnswerQuestions){
-      AppLogger.d(tag: "kth.test.obtained.mark.ans", data: questionModel.rightAns.toString());
       double mark = double.tryParse(questionModel.rightAns.toString()) ?? 0;
-      AppLogger.d(tag: "kth.test.obtained.mark.ans2", data: mark);
       obtainedMark += mark;
     }
 
-    AppLogger.d(tag: "kth.test.obtained.mark", data: obtainedMark);
     int skipQuestionCount = skipQuestions.length;
     int rightAnswerCount = rightAnswerQuestions.length;
     int wrongAnswerCount = answerQuestions.length - rightAnswerCount;
@@ -195,40 +188,6 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         wrongAnswerCount: wrongAnswerCount,
         percentage: percentage);
 
-    AppLogger.d(tag: "kth.save.testCode", data: testModel.testCode);
-    AppLogger.d(tag: "kth.save.testTypeCode", data: testModel.testTypeCode);
-    AppLogger.d(
-        tag: "kth.save.studentUserCode", data: testModel.studentUserCode);
-    AppLogger.d(tag: "kth.save.centerCode", data: testModel.centerCode);
-    AppLogger.d(tag: "kth.save.batchCode", data: testModel.batchCode);
-    AppLogger.d(tag: "kth.save.productCode", data: testModel.productCode);
-    AppLogger.d(
-        tag: "kth.save.productContentCode", data: testModel.productContentCode);
-    AppLogger.d(
-        tag: "kth.save.paperTotalQuestion", data: testModel.paperTotalQuestion);
-    AppLogger.d(
-        tag: "kth.save.paperTotalMarks", data: testModel.paperTotalMarks);
-    AppLogger.d(
-        tag: "kth.save.paperTotalDuration", data: testModel.paperTotalDuration);
-    AppLogger.d(
-        tag: "kth.save.testAttemptDuration",
-        data: testModel.testAttemptDuration);
-    AppLogger.d(
-        tag: "kth.save.testAttemptDate", data: testModel.testAttemptDate);
-    AppLogger.d(
-        tag: "kth.save.questionList", data: testModel.questionList.toString());
-    AppLogger.d(tag: "kth.save.timeTableId", data: testModel.timeTableId);
-    AppLogger.d(
-        tag: "kth.save.skipQuestionCount",
-        data: testModel.skipQuestionCount.toString());
-    AppLogger.d(
-        tag: "kth.save.rightAnswerCount",
-        data: testModel.rightAnswerCount.toString());
-    AppLogger.d(
-        tag: "kth.save.wrongAnswerCount",
-        data: testModel.wrongAnswerCount.toString());
-    AppLogger.d(
-        tag: "kth.save.percentage", data: testModel.percentage.toString());
     /*  oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: true));
     //todo : save TestModel
 

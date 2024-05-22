@@ -94,7 +94,6 @@ class SignInBloc extends BaseCubit<SignInState> {
         if (response != null) {
           //save device code to preference
           final code = response.data["DeviceCode"] ?? response.data["Error"];
-          AppLogger.d(tag: "kbz.$context", data: code);
           pref.deviceCode = code;
         }
       });
@@ -106,10 +105,8 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future getConfiguration() async {
     try {
       await _authRepository.getConfigurations().then((response) {
-        AppLogger.d(tag: "kbz.req.configuration" , data: response.data);
         AppConfigurationResponse appConfigurationResponse = AppConfigurationResponse.fromJson(response.data);
         final config = appConfigurationResponse.config;
-        AppLogger.d(tag: "kbz.req.configuration.model" , data: config?.toJson());
         SessionManager.instance.appConfigurationModel =
             appConfigurationResponse.config;
         //save configuration to preference
@@ -124,9 +121,7 @@ class SignInBloc extends BaseCubit<SignInState> {
     try {
       return await _authRepository.getAllLMSCourseList().then((response) {
 
-        AppLogger.d(tag: "kbz.req.course" , data: response.data);
         final categoryResponse = CourseCategoryResponse.fromJson(response.data);
-        AppLogger.d(tag: "kbz.req.course.obj" , data: categoryResponse.toJson());
         final add = categoryResponse.add ?? [];
         SessionManager.instance.listCourseCategory = add;
       });
@@ -141,10 +136,7 @@ class SignInBloc extends BaseCubit<SignInState> {
       return await _authRepository
           .onSignInRequest(email: _username, password: _password)
           .then((response) {
-        AppLogger.d(tag: "kbz.req.login" , data: response.data);
         Map<String, List<String>> headers = response.headers.map;
-        final token = headers["token"]?.first;
-        AppLogger.d(tag: "kbz.req.login.token" , data: token);
         pref.token = headers["token"]?.first;
         return true;
       });
@@ -157,12 +149,9 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future getUserDetails() async {
     try {
       await _authRepository.getUserDetail().then((response) {
-        AppLogger.d(tag: "kbz.req.user.detail" , data: response.data);
         UserModel userModel = UserModel.fromJson(response.data);
-        AppLogger.d(tag: "kbz.req.user.detail.obj" , data: userModel.toJson());
         SessionManager.instance.userModel = userModel;
         pref.userModel = userModel;
-        AppLogger.d(tag: "kbz.req.user.detail.code" , data: userModel.userCode);
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -174,7 +163,6 @@ class SignInBloc extends BaseCubit<SignInState> {
     try {
       return await _authRepository.getUserBatchDetails().then((response) async {
 
-        AppLogger.d(tag: "kbz.req.user.batch" , data: response.data);
         UserBatchModelResponse userBatchResponse = UserBatchModelResponse.fromJson(response.data);
         List<UserBatchModel> add = userBatchResponse.addList ?? [];
         List<UserBatchModel> update  = userBatchResponse.updateList ?? [];
@@ -200,9 +188,7 @@ class SignInBloc extends BaseCubit<SignInState> {
       return await _authRepository
           .getUserProductDetails()
           .then((response) async {
-        AppLogger.d(tag: "kbz.req.user.product" , data: response.data);
         ProductModelResponse productResponse = ProductModelResponse.fromJson(response.data);
-        AppLogger.d(tag: "kbz.req.user.product.obj" , data: productResponse.toJson());
         final isUatUser = productResponse.isUatUser;
         final add = productResponse.addList ?? [];
         final update = productResponse.updateList ?? [];
@@ -264,12 +250,8 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future<bool> demoYoutubeVideo() async {
     try {
       return await _homeRepository.demoYoutubeVideo().then((response) {
-        AppLogger.d(tag: "kbz.req.youtube" , data: response.data);
-
         final demoVideo = DemoYoutubeVideoModel.fromJson(response.data[0]);
-        AppLogger.d(tag: "kbz.req.youtube.obj" , data: demoVideo);
         saveYoutubeFreeVideos(demoVideo);
-        AppLogger.log("demo Video : ${demoVideo.data.tblst.toString()}");
         return true;
       });
     } catch (e) {
@@ -300,6 +282,5 @@ class SignInBloc extends BaseCubit<SignInState> {
     commit(state.copyWith(
         status:
             _isTermAndCondition ? SignInStatus.valid : SignInStatus.invalid));
-    AppLogger.log("isTermsAndCondition:  $_isTermAndCondition");
   }
 }

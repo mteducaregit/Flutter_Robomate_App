@@ -1,22 +1,22 @@
 import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/banner_model.dart';
-import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/ui/drawer_screen.dart';
-import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
+import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../bloc/bloc_observer.dart';
 import '../bloc/home_bloc.dart';
 import '../models/product_model.dart';
-import '../models/subject_list_model.dart';
 import 'widgets/menu_container.dart';
 
 class HomeScreen extends BasePage {
@@ -34,7 +34,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
   @override
   void initState() {
-    AppLogger.log("initState");
     initBlocObserver()
       ..context = context
       ..addHandlers();
@@ -80,7 +79,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         if (mounted) hideLoader(context);
       } catch (e) {
         if (mounted) hideLoader(context);
-        AppLogger.log(e.toString());
       }
     });
 
@@ -99,6 +97,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     // });
     // await _bloc.getAllLMSCourseList();
   }
+
   void _productDownload() {
     /*_bloc.checkProductDBExist().then((value) {
       if (value) {
@@ -109,15 +108,15 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     // }
     //  });
   }
+
   void _checkDatabaseVersion() {}
-  void _getContentRatingAndTestRanking(context){
+
+  void _getContentRatingAndTestRanking(context) {
     _bloc.getContentRatingAndTestRanking(context);
   }
 
-
   @override
   Widget build(BuildContext context) {
-    AppLogger.log("build change");
     return BlocBuilder<HomeBloc, HomeState>(
         bloc: _bloc,
         builder: (context, state) {
@@ -249,7 +248,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       onTap: () async {
         final result =
             await Navigator.pushNamed(context, Routes.subscribedCourseScreen);
-        AppLogger.log("back navigation :$result");
         if (result != null && result == true) {
           setState(() {
             _getContentRatingAndTestRanking(context);
@@ -323,7 +321,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     );
   }
 
-
   void _makeCall() async {
     final Uri launchUri = Uri(
       scheme: 'tel',
@@ -334,9 +331,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       if (await canLaunchUrl(launchUri)) {
         await launchUrl(launchUri);
       }
-    } catch (e) {
-      AppLogger.log(e.toString());
-    }
+    } catch (e) {}
   }
 
   void buyButtonHandled() {
@@ -360,7 +355,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           [token, selectedProduct?.courseCode]);
     }
     goToStorePage(url);
-    AppLogger.log("checkAndOpenStorePage url  : $url");
   }
 
   renew(ProductModel? selectedProduct) {
@@ -376,12 +370,10 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
     }
     goToStorePage(url);
-    AppLogger.log("renew url  : $url");
   }
 
   void goToStorePage(String? url) {
     Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
-
 }

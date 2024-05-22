@@ -19,6 +19,8 @@ dependencies:
   get_it: ^7.6.4
   # gauge
   syncfusion_flutter_gauges: ^25.2.4
+  # logger
+  logger: ^2.1.0
 
   cupertino_icons: ^1.0.2
   dio: ^5.4.0

@@ -371,7 +371,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
           [token, selectedProduct?.courseCode]);
     }
-    AppLogger.log("checkAndOpenStorePage url  : $url");
   }
 
   renew(BuildContext context, ProductModel? selectedProduct) {
@@ -387,7 +386,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
     }
     goToStorePage(context, url);
-    AppLogger.log("renew url  : $url");
   }
 
   void goToStorePage(BuildContext context, String? url) {
@@ -396,7 +394,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   handleGamification() {
-    AppLogger.log("handleGamification");
     showDialog(
         context: context,
         builder: (context) {
@@ -530,7 +527,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
-    AppLogger.log("onClick    testChapterListScreen");
     goToTestWelcomeScreen();
   }
 
@@ -543,7 +539,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void revisionRemoveClick(bool isRemoveInRevision) {
-    AppLogger.log("revisionRemoveClick");
     showRemoveAlert(isRemoveInRevision);
   }
 

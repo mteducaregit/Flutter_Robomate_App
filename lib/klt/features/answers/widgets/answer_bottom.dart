@@ -21,7 +21,8 @@ class AnswerBottomSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color offlineColor = HexColor.fromHex("#788f9b");
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         _horizontalLine(),
         Row(

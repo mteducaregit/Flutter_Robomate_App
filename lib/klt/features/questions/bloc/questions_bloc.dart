@@ -73,12 +73,11 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
 
   Future<void> _loadQuestionsFromDb(
       {required Emitter<KTQuestionsState> emitter}) async {
-    AppLogger.d(tag: "lee.bal.question.bloc", data: state.data.questionCode);
+    String questionCode = state.data.questionCode;
+    AppLogger.d(tag: "zzz.code.question", data: questionCode);
 
     List<QuestionModel> questions = await repository.loadQuestionsFromDb(
-        questionCode: state.data.questionCode);
-
-    AppLogger.d(tag: "lee.bal.question.shala", data: questions.length);
+        questionCode: questionCode);
     emitter(state.setQuestions(questions: questions));
   }
 

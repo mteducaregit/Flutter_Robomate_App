@@ -26,27 +26,38 @@ class KTAnswersOutputScreenState extends State<KTAnswersOutputScreen> {
         switch (state) {
           case AnswerOneTimeInitial():
             break;
-          case AnswerOneTimeShowAnswer():
+          case AnswerOneTimeShowAnswerDialog():
             break;
         }
       },
       child: BlocBuilder<KTAnswerBloc, KTAnswerState>(
         builder: (context, state) {
+          // String currentStartTime =
+          //     state.questions[state.currentIndex].startTime ?? '';
+          // String currentEndTime =
+          //     state.questions[state.currentIndex].startTime ?? '';
+
           return Scaffold(
             appBar: AnswerTopBar(
               testName: state.data.testDisplayName,
               subjectName: state.subjectDisplayName,
-              duration: state.data.duration,
+              spentTimeSecond: 0, // todo
               color: state.subjectColor,
             ),
-            body: AnswerBody(
-              correctAnswer: '',
-              firstAttempt: '',
+            body: state.questions.isNotEmpty?
+
+            AnswerBody(
               onClickPdf: () {},
               onClickVideo: () {},
               enabledPdf: false,
               enabledVideo: false,
-            ),
+              questions: state.questions,
+              currentIndex: state.currentIndex,
+              onTabItem: (int tabbedIndex) {
+                BlocProvider.of<KTAnswerBloc>(context)
+                    .add(KTAnswerUpdateIndexEvent(newIndex: tabbedIndex));
+              },
+            ): Container()
           );
         },
       ),

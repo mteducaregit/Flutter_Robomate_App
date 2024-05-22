@@ -33,3 +33,9 @@ final class ChaptersOneTimePassAnswerUploadEvent extends ChaptersOneTimeEvent {
 
   ChaptersOneTimePassAnswerUploadEvent({required this.model});
 }
+
+final class ChaptersOneTimePassAnswersEvent extends ChaptersOneTimeEvent {
+  final KTAnswerModel model;
+
+  ChaptersOneTimePassAnswersEvent({required this.model});
+}

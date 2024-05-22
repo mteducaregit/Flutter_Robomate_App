@@ -3,4 +3,4 @@ part of 'answer_one_time_bloc.dart';
 sealed class AnswerOneTimeState {}
 
 final class AnswerOneTimeInitial extends AnswerOneTimeState {}
-final class AnswerOneTimeShowAnswer extends AnswerOneTimeState {}
+final class AnswerOneTimeShowAnswerDialog extends AnswerOneTimeState {}

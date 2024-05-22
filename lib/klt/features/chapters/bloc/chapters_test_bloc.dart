@@ -1,6 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/klt/features/answers/model/answer_model.dart';
 import 'package:robomate/models/app_config_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:sprintf/sprintf.dart';
@@ -9,6 +10,7 @@ import '../../../../helpers/db_helper/course_db_helper.dart';
 import '../../../../models/product_content_details_model.dart';
 import '../../../../models/product_model.dart';
 import '../../../../models/subjective_answer_sheet_model.dart';
+import '../../../../models/test_model.dart';
 import '../../../../routes/routes.dart';
 import '../../../../utils/enums/sub_scription_type.dart';
 import '../../../../utils/session_manager.dart';
@@ -194,7 +196,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
 
-        emitter(state.updateModules(modules: modules ?? []));
+        emitter(state.updateModules(modules: modules));
       }
       if (availableTests.elementAtOrNull(1) == true) {
         // LECTURE
@@ -401,6 +403,20 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     required ChaptersOneTimeBloc oneTimeBloc,
     required ProductContentDetailModel data,
   }) async {
+    TestModel? testModel =
+        await repository.loadTestModelFromDb(testCode: data.testCode ?? "");
+
+    if (testModel != null) {
+      KTAnswerModel answerModel =
+          KTAnswerModel.wrapFromChapter(test: testModel, product: data);
+      oneTimeBloc.add(ChaptersOneTimePassAnswersEvent(model: answerModel));
+      oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+          route: Routes.testAnswersScreen, arguments: null));
+    } else {
+      oneTimeBloc.add(ChaptersOneTimeSnackBarEvent(
+          message: "Database has to be sync from SERVER!"));
+    }
+
     // navigate to SolutionsScreen
     oneTimeBloc.add(
         ChaptersOneTimeSnackBarEvent(message: "Navigate to Solution Screen"));

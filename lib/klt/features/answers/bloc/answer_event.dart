@@ -14,8 +14,15 @@ final class KTAnswerClickPdfEvent extends KTAnswerEvent {
   KTAnswerClickPdfEvent({required this.oneTimeBloc});
 }
 
+final class KTAnswerGetQuestionsEvent extends KTAnswerEvent {
+  final String questionCode;
+
+  KTAnswerGetQuestionsEvent({required this.questionCode});
+}
+
 final class KTAnswerUpdateIndexEvent extends KTAnswerEvent {
   final int newIndex;
 
   KTAnswerUpdateIndexEvent({required this.newIndex});
 }
+final class KTAnswerGetResultsFromDbEvent extends KTAnswerEvent{}

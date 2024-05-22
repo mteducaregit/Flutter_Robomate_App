@@ -6,20 +6,20 @@ class AnswerTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String testName;
   final String subjectName;
   final String color;
-  final int duration;
+  final int spentTimeSecond;
 
   const AnswerTopBar({
     super.key,
     required this.testName,
     required this.subjectName,
-    required this.duration,
+    required this.spentTimeSecond,
     required this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     Color background = HexColor.fromHex(color);
-    final durationSecond = duration * 60;
+    final durationSecond = spentTimeSecond;
     final displayTime = formatTime(seconds: durationSecond);
     return AppBar(
       automaticallyImplyLeading: false,
@@ -44,7 +44,13 @@ class AnswerTopBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      actions: [_item(text: displayTime)],
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+        onPressed: () {
+          Navigator.of(context).pop();
+        },
+      ),
+      actions: [_item(text: displayTime), const SizedBox(width: 24,)],
     );
   }
 

@@ -29,6 +29,22 @@ abstract class TestModuleRepository {
     required String testCode,
   });
 
-  // save List<Question> to DB
-  // save ludt to pref // not know pref key name.
+  Future<String?> getTestSummaryDetails({
+  required String productContentCode,
+  required String userCode});
+
+  Future<void> updateSolutionViewCount({
+    required String userCode,
+    required String productContentCode,
+    required String testCategory,
+});
+
+  Future<TestModel?> getQuestionListWithSolution({
+    required String productContentCode,
+    required String userCode,
+    required String questionPaperCode,
+    required String testTypeCode,
+
+  });
+
 }

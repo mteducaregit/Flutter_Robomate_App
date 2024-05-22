@@ -193,5 +193,32 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
     } catch (e) {
       return false;
     }
+
+  Future<String?> getTestSummaryDetails(
+      {required String productContentCode, required String userCode}) async {
+    final tests = await CourseDBHelper.getTestSummaryDetails(
+      userCode: userCode,
+      productContentCode: productContentCode,
+    );
+    return tests;
+  }
+
+  @override
+  Future<void> updateSolutionViewCount(
+      {required String userCode,
+      required String productContentCode,
+      required String testCategory}) async {
+    // todo : save to db
+  }
+
+  @override
+  Future<TestModel?> getQuestionListWithSolution({
+    required String productContentCode,
+    required String userCode,
+    required String questionPaperCode,
+    required String testTypeCode,
+  }) async {
+    // todo : db
+    return null;
   }
 }

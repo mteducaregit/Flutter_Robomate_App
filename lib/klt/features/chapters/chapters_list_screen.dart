@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/klt/features/answers/bloc/answer_bloc.dart';
+import 'package:robomate/klt/features/answers/model/answer_model.dart';
 import 'package:robomate/klt/features/chapters/widgets/chapters_empty.dart';
 import 'package:robomate/klt/features/chapters/widgets/chapters_has_data.dart';
 import 'package:robomate/klt/util/loading_dialog.dart';
@@ -50,9 +52,15 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
     );
   }
 
-  void _passAnswer({required KTAnswerUploadModel data}) {
+  void _passUpload({required KTAnswerUploadModel data}) {
     BlocProvider.of<KTAnswerUploadBloc>(context).add(
       KTAnswerUploadPassDataEvent(data: data),
+    );
+  }
+
+  void _passAnswers({required KTAnswerModel data}) {
+    BlocProvider.of<KTAnswerBloc>(context).add(
+      KTAnswerSetDataEvent(model: data),
     );
   }
 
@@ -66,7 +74,6 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
                   child: KTLoadingDialog(title: "Please wait..."),
                 ))
         : Navigator.of(context).pop();
-
   }
 
   @override
@@ -88,8 +95,11 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
           case ChapterOneTimePassWelcome():
             _passWelcome(data: state.model, color: state.color);
             break;
-          case ChapterOneTimePassAnswer():
-            _passAnswer(data: state.model);
+          case ChapterOneTimePassUpload():
+            _passUpload(data: state.model);
+            break;
+          case ChaptersOneTimePassAnswers():
+            _passAnswers(data: state.model);
             break;
         }
       },

@@ -30,8 +30,14 @@ final class ChapterOneTimePassWelcome extends ChaptersOneTimeState {
   ChapterOneTimePassWelcome({required this.model, required this.color});
 }
 
-final class ChapterOneTimePassAnswer extends ChaptersOneTimeState {
+final class ChapterOneTimePassUpload extends ChaptersOneTimeState {
   final KTAnswerUploadModel model;
 
-  ChapterOneTimePassAnswer({required this.model});
+  ChapterOneTimePassUpload({required this.model});
+}
+
+final class ChaptersOneTimePassAnswers extends ChaptersOneTimeState {
+  final KTAnswerModel model;
+
+  ChaptersOneTimePassAnswers({required this.model});
 }

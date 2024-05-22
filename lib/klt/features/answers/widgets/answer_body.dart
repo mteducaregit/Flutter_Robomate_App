@@ -1,29 +1,40 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../../../models/question_model.dart';
 import 'answer_bottom.dart';
+import 'answers_tab_view.dart';
 
 class AnswerBody extends StatelessWidget {
-  final String correctAnswer, firstAttempt;
   final VoidCallback onClickPdf, onClickVideo;
   final bool enabledPdf, enabledVideo;
+  final List<QuestionModel> questions;
+  final int currentIndex;
+  final Function(int) onTabItem;
 
-  const AnswerBody(
-      {super.key,
-      required this.correctAnswer,
-      required this.firstAttempt,
-      required this.onClickPdf,
-      required this.onClickVideo,
-      required this.enabledPdf,
-      required this.enabledVideo});
+  const AnswerBody({
+    super.key,
+    required this.onClickPdf,
+    required this.onClickVideo,
+    required this.enabledPdf,
+    required this.enabledVideo,
+    required this.questions,
+    required this.currentIndex,
+    required this.onTabItem,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Expanded(child: Text('Body')),
+        Expanded(
+            child: AnswersTabAndPagerView(
+          questions: questions,
+          currentIndex: currentIndex,
+          onTabItem: onTabItem,
+        )),
         AnswerBottomSection(
-          correctAnswer: correctAnswer,
-          firstAttempt: firstAttempt,
+          correctAnswer: questions[currentIndex].rightAns ?? "",
+          firstAttempt: questions[currentIndex].attemptedAns ?? "",
           onClickPdf: onClickPdf,
           onClickVideo: onClickVideo,
           enabledPdf: enabledPdf,

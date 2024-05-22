@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/klt/features/welcome/model/question_details_response.dart';
 import 'package:robomate/klt/repository/test_module_repo.dart';
+import 'package:robomate/klt/util/constants.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
@@ -166,6 +167,31 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
     } catch (error) {
       return false;
       rethrow;
+    }
+  }
+
+  @override
+  Future<bool> insertTestResult({required TestModel testModel}) async {
+    try {
+      final individualId = CourseDBHelper.getUniqueID(
+        testModel.studentUserCode ?? '',
+        AppConstants.USER_ACTIVITY_TEST_INDIVIDUAL_ID,
+      );
+      await CourseDBHelper.saveTestIndividualResult(
+        testModel: testModel,
+        individualId: individualId,
+      );
+      await CourseDBHelper.saveTestResult(
+        testVo: testModel,
+        individualId: individualId,
+      );
+      await CourseDBHelper.updateBestScore(
+        testModel: testModel,
+        individualId: individualId,
+      );
+      return true;
+    } catch (e) {
+      return false;
     }
   }
 }

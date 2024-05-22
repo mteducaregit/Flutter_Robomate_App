@@ -29,6 +29,9 @@ abstract class TestModuleRepository {
     required String testCode,
   });
 
-  // save List<Question> to DB
-  // save ludt to pref // not know pref key name.
+  Future<bool> insertTestResult({
+    required TestModel testModel,
+  });
+// save List<Question> to DB
+// save ludt to pref // not know pref key name.
 }

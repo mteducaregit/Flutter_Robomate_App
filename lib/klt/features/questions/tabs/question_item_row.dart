@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 
 import '../../../../theme/themes.dart';
 
@@ -22,7 +23,8 @@ class QuestionItemRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Checkbox(
-            value: isChecked, // Your boolean value for checked state
+            value: isChecked,
+            // Your boolean value for checked state
             shape: const CircleBorder(),
             onChanged: (bool? value) {
               onCheckedChanged(value ?? false);
@@ -30,14 +32,10 @@ class QuestionItemRow extends StatelessWidget {
             checkColor: Colors.white,
             activeColor: Colors.green,
           ),
-          RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                    text: question,
-                    style:
-                        const PoppinsTextStyle.regular().size14().colorBlack()),
-              ],
+          Expanded(
+            child: HtmlWidget(
+              question,
+              textStyle: const PoppinsTextStyle.regular().size14().colorBlack(),
             ),
           ),
         ],

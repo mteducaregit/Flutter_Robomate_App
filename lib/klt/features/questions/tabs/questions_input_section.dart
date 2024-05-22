@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/tabs/question_item_row.dart';
 import 'package:robomate/models/question_model.dart';
@@ -22,36 +23,27 @@ class QuestionsInputSection extends StatelessWidget {
     bool isCheckedOption5 = model.userSelectedOption == "5";
     bool isCheckedOption6 = model.userSelectedOption == "6";
 
-   AppLogger.d(tag: "holloo1", data: isCheckedOption1);
-   AppLogger.d(tag: "holloo2", data: isCheckedOption2);
-   AppLogger.d(tag: "holloo3", data: isCheckedOption3);
-   AppLogger.d(tag: "holloo4", data: isCheckedOption4);
-   AppLogger.d(tag: "holloo5", data: isCheckedOption5);
-   AppLogger.d(tag: "holloo6", data: isCheckedOption6);
+    AppLogger.d(tag: "holloo1", data: isCheckedOption1);
+    AppLogger.d(tag: "holloo2", data: isCheckedOption2);
+    AppLogger.d(tag: "holloo3", data: isCheckedOption3);
+    AppLogger.d(tag: "holloo4", data: isCheckedOption4);
+    AppLogger.d(tag: "holloo5", data: isCheckedOption5);
+    AppLogger.d(tag: "holloo6", data: isCheckedOption6);
 
-    return SizedBox(
+    return Container(
+      padding: const EdgeInsets.only(top: 20),
       width: double.maxFinite,
       height: double.maxFinite,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 24.0),
-            child: RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                      text: "${model.questionText}\n",
-                      style: const PoppinsTextStyle.medium()
-                          .size14()
-                          .colorBlack()),
-                  TextSpan(
-                      text: "${model.questionType}\n",
-                      style: const PoppinsTextStyle.medium()
-                          .size14()
-                          .colorBlack()),
-                ],
-              ),
-            ),
+          HtmlWidget(
+            "${model.questionText}\n",
+            textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
+          ),
+          Text(
+            "${model.questionType}\n",
+            style: const PoppinsTextStyle.medium().size14().colorBlack(),
           ),
           if (model.option1?.isNotEmpty ?? false)
             QuestionItemRow(

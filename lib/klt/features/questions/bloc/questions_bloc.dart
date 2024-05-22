@@ -15,6 +15,7 @@ import '../../summary/model/summary_model.dart';
 import '../model/questions_model.dart';
 
 part 'questions_event.dart';
+
 part 'questions_state.dart';
 
 class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
@@ -141,6 +142,16 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         .where((element) => element.answerText == element.userSelectedOption)
         .toList();
 
+
+    double obtainedMark = 0 ;
+    for(QuestionModel questionModel in rightAnswerQuestions){
+      AppLogger.d(tag: "kth.test.obtained.mark.ans", data: questionModel.rightAns.toString());
+      double mark = double.tryParse(questionModel.rightAns.toString()) ?? 0;
+      AppLogger.d(tag: "kth.test.obtained.mark.ans2", data: mark);
+      obtainedMark += mark;
+    }
+
+    AppLogger.d(tag: "kth.test.obtained.mark", data: obtainedMark);
     int skipQuestionCount = skipQuestions.length;
     int rightAnswerCount = rightAnswerQuestions.length;
     int wrongAnswerCount = answerQuestions.length - rightAnswerCount;
@@ -175,7 +186,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         batchCode: batchCode,
         productCode: productCode,
         testAttemptDuration: totalTimeSpent,
-        // todo : get from timer
+        obtainedMarks: obtainedMark.toDouble(),
         timeTableId: '',
         // todo : get time table id for test from db
         testAttemptDate: DateFormat("yyyy-MM-dd HH:mm").format(DateTime.now()),
@@ -252,10 +263,19 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         isAvSolution: testModel.isAVSolution ?? false,
         isTextSolution: testModel.isTextSolution ?? false);
 
-    oneTimeBloc.add(QuestionsOneTimePassSummaryEvent(model: model));
-    oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: false));
-    oneTimeBloc.add(QuestionsOneTimeNavigateEvent(
-        route: Routes.testSummaryScreen, arguments: null));
+    final isSavingSuccess =
+        await repository.insertTestResult(testModel: testModel);
+
+    if (isSavingSuccess) {
+      oneTimeBloc.add(QuestionsOneTimePassSummaryEvent(model: model));
+      oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: false));
+      oneTimeBloc.add(QuestionsOneTimeNavigateEvent(
+          route: Routes.testSummaryScreen, arguments: null));
+    } else {
+      oneTimeBloc.add(QuestionsOneTimeSnackEvent(
+        message: 'Saving Result got an error!',
+      ));
+    }
   }
 
   Future<void> _onEnd({required QuestionsOneTimeBloc oneTimeBloc}) async {

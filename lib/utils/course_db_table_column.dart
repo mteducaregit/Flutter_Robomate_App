@@ -10,6 +10,12 @@ class CourseDBTableColumn {
   static const tableSubjectTestSummaryDetails =
       "SubjectiveTestScoreSummaryDetails";
   static const String tableRevision = "Revision";
+  static const String testScoreIndividualDetails = "TestScoreIndividualDetails";
+  static const String tableTestScoreSummaryDetails = "TestScoreSummaryDetails";
+  static const String TABLE_EOMTESTRESULTDETAILS = "EOMTestResultDetails";
+  static const String TABLE_EOLTESTRESULTDETAILS = "EOLObjTestResultDetails";
+  static const String TABLE_EOCTESTRESULTDETAILS = "EOCObjTestResultDetails";
+
 
   //column
   static const columnQuestionInstruction = "Instructions";
@@ -42,4 +48,24 @@ class CourseDBTableColumn {
   static const String columnRevisionUserCode = "UserCode";
   static const String columnRevisionSequence = "Sequence";
   static const String columnRevisionThumbPath = "ThumbPath";
+
+
+  //test result
+  //todo: refactor name
+  static const String colTestResultDetailsUserCode = "StudentUserCode";
+  static const String colTestResultDetailsCenterCode = "CenterCode";
+  static const String colTestResultDetailsBatchCode = "BatchCode";
+  static const String COL_TESTRESULTDETAILS_PRODUCTCODE = "ProductCode";
+  static const String COL_TESTRESULTDETAILS_PRODUCTCONTENTCODE = "ProductContentCode";
+  static const String COL_TESTRESULTDETAILS_TESTCODE = "TestCode";
+  static const String COL_TESTRESULTDETAILS_QUESTIONCODE = "QuestionCode";
+  static const String COL_TESTRESULTDETAILS_ISQUESTIONSKIPPED = "IsQuestionSkipped";
+  static const String COL_TESTRESULTDETAILS_ISANSWEREDCORRECT = "IsAnsweredCorrect";
+  static const String COL_TESTRESULTDETAILS_ATTEMPTEDANSWER = "AttemptedAnswer";
+  static const String COL_TESTRESULTDETAILS_QUESTIONMARKS = "QuestionMarks";
+  static const String COL_TESTRESULTDETAILS_QUESTIONMARKSOBTAINED = "QuestionMarksObtained";
+  static const String COL_TESTRESULTDETAILS_QUESTIONDURATION = "QuestionDuration";
+  static const String COL_TESTRESULTDETAILS_ANSORDERSEQ = "AnswerOrderSeq";
+  static const String COL_TESTRESULTDETAILS_ATTEMPTEDTESTDATE = "AttemptedTestDate";
+  static const String COL_IS_SYNC = "IsSync";
 }

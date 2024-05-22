@@ -140,4 +140,62 @@ class TestModel {
       isQuestionUpdate: json['isQuestionUpdate'],
     );
   }
+
+  Map<String, dynamic> toTestScoreIndividualDetailsJson(String id) {
+    return {
+      'TestScoreIndividualDetailsId': id,
+      'TestTypeCode': testTypeCode,
+      'StudentUserCode': studentUserCode,
+      'CenterCode': centerCode,
+      'BatchCode': batchCode,
+      'ProductCode': productCode,
+      'ProductContentCode': productContentCode,
+      'TestCode': testCode,
+      'TestActualDuration': paperTotalDuration,
+      'TestAttemptedDuration': testAttemptDuration,
+      'TestTotalMarks': paperTotalMarks,
+      'MarksObtained': obtainedMarks,
+      'TotalQuestion': paperTotalQuestion,
+      'SkipQuestionCount': skipQuestionCount,
+      'RightAnswerCount': rightAnswerCount,
+      'WrongAnswerCount': wrongAnswerCount,
+      'Percentage': percentage,
+      'AttemptedTestDate': testAttemptDate,
+      'IsSync': 0,
+    };
+  }
+
+  Map<String, dynamic> toTestScoreSummaryDetailsJson(String id) {
+    return {
+      'TestScoreSummaryDetailsId': id,
+      'TestTypeCode': testTypeCode,
+      'StudentUserCode': studentUserCode,
+      'CenterCode': centerCode,
+      'BatchCode': batchCode,
+      'ProductCode': productCode,
+      'ProductContentCode': productContentCode,
+      'TestCode': testCode,
+      'TestActualDuration': paperTotalDuration,
+      'TestTotalAttemptedDuration': testAttemptDuration,
+      'TestTotalMarks': paperTotalMarks,
+      'TotalMarksObtained': obtainedMarks,
+      'TestAttemptedCount': questionList?.length ?? 0,
+      'TestTotalQuestion': paperTotalQuestion,
+      'TotalSkipQuestionCount': skipQuestionCount,
+      'TotalRightAnswerCount': rightAnswerCount,
+      'TotalWrongAnswerCount': wrongAnswerCount,
+      'TestBestScoreObtained': obtainedMarks, // Assuming best score is current score
+      'FirstAttemptMarksObtained': obtainedMarks,
+      'TestRank': null, // Assuming rank is not calculated yet
+      'TestRankBatch': null, // Assuming batch rank is not calculated yet
+      'TestRankCenter': null, // Assuming center rank is not calculated yet
+      'TestRankAllCenter': null, // Assuming all center rank is not calculated yet
+      'FirstTestScoreIndividualDetailsId': id,
+      'IsSolutionViewed': isTextSolution == true || isAVSolution == true || isPPTSolution == true ? 1 : 0,
+      'TestStatus': null, // Assuming test status is not set yet
+      'SolutionStatus': null, // Assuming solution status is not set yet
+      'IsSync': 0,
+      'TimeTableId': timeTableId,
+    };
+  }
 }

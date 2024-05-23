@@ -198,4 +198,20 @@ class TestModel {
       'TimeTableId': timeTableId,
     };
   }
+
+  Map<String, dynamic> toUpdateTestScoreSummaryDetailsJson(String id) {
+    return {
+      'TestTotalAttemptedDuration': testAttemptDuration,
+      'TotalMarksObtained': obtainedMarks,
+      'TestAttemptedCount': questionList?.length ?? 0,
+      'TotalSkipQuestionCount': skipQuestionCount,
+      'TotalRightAnswerCount': rightAnswerCount,
+      'TotalWrongAnswerCount': wrongAnswerCount,
+      'LastTestScoreIndividualDetailsId': id,
+      // 'FirstTestScoreIndividualDetailsId': id,
+      'TestBestScoreObtained': obtainedMarks, // Assuming best score is current score
+      'TimeTableId': timeTableId,
+      'BatchCode': batchCode,
+    };
+  }
 }

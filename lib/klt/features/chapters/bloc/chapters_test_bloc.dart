@@ -18,7 +18,7 @@ import '../../../repository/test_module_repo.dart';
 import '../../upload/model/upload_model.dart';
 import '../../welcome/model/welcome_model.dart';
 import '../event/chapters_one_time_bloc.dart';
-import '../model/test_type.dart';
+import '../../../core/types/test_type.dart';
 
 part 'chapters_test_event.dart';
 part 'chapters_test_state.dart';

@@ -30,22 +30,36 @@ abstract class TestModuleRepository {
     required TestModel testModel,
   });
 
-  Future<List<String>> getTestSummaryDetails({
-  required String productContentCode,
-  required String userCode});
+  Future<List<dynamic>> getTestSummaryDetails(
+      {required String productContentCode, required String userCode});
 
   Future<void> updateSolutionViewCount({
     required String userCode,
     required String productContentCode,
     required String testCategory,
-});
-
-  Future<TestModel?> getQuestionListWithSolution({
-    required String productContentCode,
-    required String userCode,
-    required String questionPaperCode,
-    required String testTypeCode,
-
   });
 
+  Future<TestModel> getQuestionListWithSolution({
+    required String firstIndividualId,
+    required String lastIndividualId,
+    required String questionPaperCode,
+    required String testTypeCode,
+  });
+
+  Future<List<QuestionModel>> getQuestionFirstAttemptList({
+    required String firstIndividualId,
+    required String lastIndividualId,
+    required String questionPaperCode,
+    required String testTypeCode,
+  });
+
+  Future<List<QuestionModel>> getQuestionLastAttemptList({
+    required String firstIndividualId,
+    required String lastIndividualId,
+    required String questionPaperCode,
+    required String testTypeCode,
+  });
+
+ Future<String> getTimeTableIdForTest(
+      {required String productContentCode});
 }

@@ -41,13 +41,15 @@ class AnswersItemRow extends StatelessWidget {
             value: shouldChecked,
             // Your boolean value for checked state
             shape: const CircleBorder(),
-            onChanged: (bool? value) {},
+            onChanged: null,
             checkColor: Colors.white,
             activeColor: checkedColor,
           ),
-          HtmlWidget(
-            question,
-            textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
+          Expanded(
+            child: HtmlWidget(
+              question,
+              textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
+            ),
           ),
         ],
       ),

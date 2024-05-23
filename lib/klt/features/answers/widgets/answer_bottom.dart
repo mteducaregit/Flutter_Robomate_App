@@ -26,27 +26,32 @@ class AnswerBottomSection extends StatelessWidget {
       children: [
         _horizontalLine(),
         Row(
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Expanded(
-                child: Column(
-              children: [
-                Text("Solution",
-                    style:
-                        const PoppinsTextStyle.medium().size16().colorBlack()),
-                Text(
-                  "Correct Answer:$correctAnswer",
-                  style: const PoppinsTextStyle.regular()
-                      .size16()
-                      .copyWith(color: offlineColor),
-                ),
-                Text(
-                  "Your first attempt:$firstAttempt",
-                  style: const PoppinsTextStyle.regular()
-                      .size16()
-                      .copyWith(color: offlineColor),
-                ),
-              ],
-            )),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16.0),
+                  child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                  Text("Solution",
+                      style:
+                          const PoppinsTextStyle.medium().size16().colorBlack()),
+                  Text(
+                    "Correct Answer:$correctAnswer",
+                    style: const PoppinsTextStyle.regular()
+                        .size16()
+                        .copyWith(color: offlineColor),
+                  ),
+                  Text(
+                    "Your first attempt:$firstAttempt",
+                    style: const PoppinsTextStyle.regular()
+                        .size16()
+                        .copyWith(color: offlineColor),
+                  ),
+                                ],
+                              ),
+                )),
             _buttonsSection()
           ],
         )

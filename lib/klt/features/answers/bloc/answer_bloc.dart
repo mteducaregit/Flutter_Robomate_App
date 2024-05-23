@@ -4,7 +4,6 @@ import 'package:robomate/klt/features/answers/model/answer_model.dart';
 import 'package:robomate/models/test_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
-import '../../../../helpers/app_logger.dart';
 import '../../../../models/question_model.dart';
 import '../../../../utils/session_manager.dart';
 import '../../../repository/test_module_repo.dart';
@@ -33,9 +32,6 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
           break;
         case KTAnswerUpdateIndexEvent():
           await _onUpdateIndex(emitter: emit, index: event.newIndex);
-          break;
-        case KTAnswerGetResultsFromDbEvent():
-          await _saveSolutionViewCount();
           break;
         case KTAnswerGetQuestionsEvent():
           await _loadQuestionsFromDb(
@@ -77,55 +73,47 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
   Future<void> _loadQuestionsFromDb(
       {required Emitter<KTAnswerState> emitter,
       required String questionCode}) async {
-
     List<QuestionModel> questions =
         await repository.loadQuestionsFromDb(questionCode: questionCode);
-    emitter(state.setQuestions(questions: questions));
-  }
 
-  Future<void> _saveSolutionViewCount() async {
     final pref = AppSharedPref.instance;
     String testCategory = "Objective";
     String userCode = pref.userModel?.userCode ?? '';
 
-    List<String> result = await repository.getTestSummaryDetails(
+    List<dynamic> result = await repository.getTestSummaryDetails(
         productContentCode: state.data.productContentCode, userCode: userCode);
 
-    // if (result.isNotEmpty) {
-    //   List<String> data = result.split(',');
-    //   String userCode = data[4];
-    //   String productContentCode = data[5];
-    //   String questionPaperCode = state.data.questionPaperCode;
-    //   String testTypeCode = state.data.testTypeCode;
-    //   TestModel? test = await repository.getQuestionListWithSolution(
-    //       productContentCode: productContentCode,
-    //       userCode: userCode,
-    //       questionPaperCode: questionPaperCode,
-    //       testTypeCode: testTypeCode);
-    //
-    //   if (test != null) {
-    //     List<QuestionModel>? firstAttempts =
-    //         test.questionFirstAttemptList ?? [];
-    //     if (firstAttempts.isNotEmpty) {
-    //       await repository.updateSolutionViewCount(
-    //           userCode: userCode,
-    //           productContentCode: productContentCode,
-    //           testCategory: testCategory);
-    //     }
-    //   }
-    // }
+    double? best = double.tryParse(result[0]);
+    double? first = double.tryParse(result[1]);
+    double? last = double.tryParse(result[2]);
+    double? total = double.tryParse(result[3]);
+    String? id1 = result[4].toString();
+    String? id2 = result[5].toString();
 
-    TestModel? testModel =
-        await repository.loadTestModelFromDb(testCode: state.data.testCode);
-    if (testModel != null) {
-      List<QuestionModel>? hasAttempt =
-          testModel.questionFirstAttemptList ?? [];
-      if (hasAttempt.isNotEmpty) {
-        await repository.updateSolutionViewCount(
-            userCode: userCode,
-            productContentCode: state.data.productContentCode,
-            testCategory: testCategory);
-      }
+    List<QuestionModel> firstAttempts =
+        await repository.getQuestionFirstAttemptList(
+            firstIndividualId: id1,
+            lastIndividualId: id2,
+            questionPaperCode: state.data.questionPaperCode,
+            testTypeCode: state.data.testTypeCode);
+
+    List<QuestionModel> lastAttempts =
+        await repository.getQuestionLastAttemptList(
+            firstIndividualId: id1,
+            lastIndividualId: id2,
+            questionPaperCode: state.data.questionPaperCode,
+            testTypeCode: state.data.testTypeCode);
+    if (lastAttempts.isNotEmpty) {
+      emitter(state.setQuestions(questions: lastAttempts));
+    } else {
+      emitter(state.setQuestions(questions: questions));
+    }
+
+    if (firstAttempts.isNotEmpty) {
+      await repository.updateSolutionViewCount(
+          userCode: userCode,
+          productContentCode: state.data.productContentCode,
+          testCategory: testCategory);
     }
   }
 }

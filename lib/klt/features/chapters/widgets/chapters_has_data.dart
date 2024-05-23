@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../models/product_content_details_model.dart';
 import '../../../../theme/themes.dart';
 import '../list/test_list.dart';
-import '../model/test_type.dart';
+import '../../../core/types/test_type.dart';
 import 'chapters_has_data_top_app_bar.dart';
 
 class KChaptersHasData extends StatelessWidget {

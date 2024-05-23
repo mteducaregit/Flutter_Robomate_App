@@ -33,7 +33,7 @@ class AnswerBody extends StatelessWidget {
           onTabItem: onTabItem,
         )),
         AnswerBottomSection(
-          correctAnswer: questions[currentIndex].rightAns ?? "",
+          correctAnswer: questions[currentIndex].answerText ?? "",
           firstAttempt: questions[currentIndex].attemptedAns ?? "",
           onClickPdf: onClickPdf,
           onClickVideo: onClickVideo,

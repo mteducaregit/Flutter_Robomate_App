@@ -60,7 +60,8 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
       required String contentTypeCode,
       required String centerCode,
       required String batchCode}) async {
-    AppLogs.debug(tag:"db.modules - ",
+    AppLogs.debug(
+        tag: "db.modules - ",
         message: "userCode : $userCode , "
             "productCode : $productCode , "
             "chapterCode : $chapterCode , "
@@ -187,10 +188,11 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
         testVo: testModel,
         individualId: individualId,
       );
-      await CourseDBHelper.updateBestScore(
-        testModel: testModel,
-        individualId: individualId,
-      );
+      // todo : this makes ContentDetailModel json serialization got error.
+      // await CourseDBHelper.updateBestScore(
+      //   testModel: testModel,
+      //   individualId: individualId,
+      // );
       return true;
     } catch (e) {
       return false;
@@ -198,7 +200,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
   }
 
   @override
-  Future<List<String>> getTestSummaryDetails(
+  Future<List<dynamic>> getTestSummaryDetails(
       {required String productContentCode, required String userCode}) async {
     final tests = await CourseDBHelper.getTestSummaryDetails(
       userCode: userCode,
@@ -211,18 +213,61 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
   Future<void> updateSolutionViewCount(
       {required String userCode,
       required String productContentCode,
-      required String testCategory}) async {
-    // todo : save to db
+      required String testCategory // "Objective"
+      }) async {
+    await CourseDBHelper.updateSolutionViewCount(
+        userCode: userCode,
+        productContentCode: productContentCode,
+        testCategory: testCategory);
   }
 
   @override
-  Future<TestModel?> getQuestionListWithSolution({
-    required String productContentCode,
-    required String userCode,
+  Future<TestModel> getQuestionListWithSolution({
+    required String firstIndividualId,
+    required String lastIndividualId,
     required String questionPaperCode,
     required String testTypeCode,
   }) async {
-    // todo : db
-    return null;
+    final tests = await CourseDBHelper.getQuestionsWithSolution(
+        firstIndividualId: firstIndividualId,
+        lastIndividualId: lastIndividualId,
+        questionPaperCode: questionPaperCode,
+        testTypeCode: testTypeCode);
+    return tests;
+  }
+
+  @override
+  Future<List<QuestionModel>> getQuestionFirstAttemptList(
+      {required String firstIndividualId,
+      required String lastIndividualId,
+      required String questionPaperCode,
+      required String testTypeCode}) async {
+    final tests = await CourseDBHelper.getQuestionsFirstAttempts(
+        firstIndividualId: firstIndividualId,
+        lastIndividualId: lastIndividualId,
+        questionPaperCode: questionPaperCode,
+        testTypeCode: testTypeCode);
+    return tests;
+  }
+
+  @override
+  Future<List<QuestionModel>> getQuestionLastAttemptList(
+      {required String firstIndividualId,
+      required String lastIndividualId,
+      required String questionPaperCode,
+      required String testTypeCode}) async {
+    final tests = await CourseDBHelper.getQuestionsLastAttempts(
+        firstIndividualId: firstIndividualId,
+        lastIndividualId: lastIndividualId,
+        questionPaperCode: questionPaperCode,
+        testTypeCode: testTypeCode);
+    return tests;
+  }
+
+  @override
+  Future<String> getTimeTableIdForTest(
+      {required String productContentCode}) async {
+    return await CourseDBHelper.getTimeTableIdForTest(
+        productContentCode: productContentCode);
   }
 }

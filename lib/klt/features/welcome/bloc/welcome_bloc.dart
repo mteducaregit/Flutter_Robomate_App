@@ -1,7 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
@@ -75,29 +74,32 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     String userCode = sharedPref.userModel?.userCode ?? '';
     String productContentCode = state.data.productContentCode;
 
-    List<String> completedTest = await repository.getTestSummaryDetails(
+    List<dynamic> completedTest = await repository.getTestSummaryDetails(
         userCode: userCode, productContentCode: productContentCode);
 
     if (completedTest.isNotEmpty) {
-      String best = completedTest[0].toString();
-      String first = completedTest[1].toString();
-      String last = completedTest[2].toString();
-      String attempt = completedTest[3].toString();
+      // best, first, last, total , id1, id2
+      // strData[0] = row['TestBestScoreObtained']?.toString() ?? '';
+      // strData[1] = row['first']?.toString() ?? '';
+      // strData[2] = row['last']?.toString() ?? '';
+      // strData[3] = row['TestAttemptedCount']?.toString() ?? '';
+      // strData[4] = row['id1']?.toString() ?? '';
+      // strData[5] = row['id2']?.toString() ?? '';
 
-      AppLogs.debug(tag: "attempt.best", message: best);
-      AppLogs.debug(tag: "attempt.first", message: first);
-      AppLogs.debug(tag: "attempt.last", message: last);
-      AppLogs.debug(tag: "attempt.count", message: attempt);
+      double? best = double.tryParse(completedTest[0]);
+      double? first = double.tryParse(completedTest[1]);
+      double? last = double.tryParse(completedTest[2]);
+      double? total = double.tryParse(completedTest[3]);
 
-      String bestAttempt = best.isEmpty ? "NA" : best;
-      String firstAttempt = first.isEmpty ? "NA" : first;
-      String lastAttempt = last.isEmpty ? "NA" : last;
-      int? count = int.tryParse(attempt);
+      String bestAttempt = best == null ? "NA" : best.toString();
+      String firstAttempt = first == null ? "NA" : first.toString();
+      String lastAttempt = last == null ? "NA" : last.toString();
+
       emitter(state.setCompletedData(
           best: bestAttempt,
           first: firstAttempt,
           last: lastAttempt,
-          attemptCount: count??0));
+          attemptCount: total?.toInt() ?? 0));
     }
   }
 

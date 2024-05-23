@@ -488,45 +488,49 @@ class CourseDBHelper {
     return null;
   }
 
-  static Future<List<String>> getTestSummaryDetails({
+  static Future<List<dynamic>> getTestSummaryDetails({
     required String productContentCode,
     required String userCode,
   }) async {
     try {
       CourseDBManager db = await CourseDBManager.getInstance();
-      String query = "${"select "
+      String query = "select "
           "s.TestBestScoreObtained,"
-          "i2.MarksObtained,"
-          "i.MarksObtained,"
-          "s.TestAttemptedCount,"
-          "i2.TestScoreIndividualDetailsId,"
-          "i.TestScoreIndividualDetailsId "
-          "from (select max(Marksobtained) 'TestBestScoreObtained', min(AttemptedTestDate) 'Mi', Max(AttemptedTestDate) 'Mx', count(1) 'TestAttemptedCount' from TestScoreIndividualDetails "
-          "where  StudentuserCode = '$userCode'  "
+          "i2.MarksObtained as first, "
+          "i.MarksObtained as last, "
+          "s.TestAttemptedCount, "
+          "i2.TestScoreIndividualDetailsId as id1,"
+          "i.TestScoreIndividualDetailsId as id2 "
+          "from (select max(Marksobtained) 'TestBestScoreObtained', "
+          "min(AttemptedTestDate) 'Mi', Max(AttemptedTestDate) 'Mx', "
+          "count(1) 'TestAttemptedCount' "
+          "from TestScoreIndividualDetails where  StudentuserCode = '$userCode'  "
           "and ProductContentCode = '$productContentCode') s  "
-          "inner join TestScoreIndividualDetails i on s.Mx = i.AttemptedTestDate and i.StudentuserCode = '$userCode'  and i.ProductContentCode = '$productContentCode'  "
-          "inner join TestScoreIndividualDetails i2 on i2.AttemptedTestDate = s.Mi and i2.StudentuserCode = '$userCode'  and i2.ProductContentCode = '$productContentCode"}' ;";
+          "inner join TestScoreIndividualDetails i "
+          "on s.Mx = i.AttemptedTestDate "
+          "and i.StudentuserCode = '$userCode'  "
+          "and i.ProductContentCode = '$productContentCode'  "
+          "inner join TestScoreIndividualDetails i2 "
+          "on i2.AttemptedTestDate = s.Mi "
+          "and i2.StudentuserCode = '$userCode'  "
+          "and i2.ProductContentCode = '$productContentCode'";
 
       final content = await db.rawQueryAllRows(query);
-      AppLogs.debug(tag: "Hello", message: content);
+
+      AppLogs.debug(tag: "attempt.klt.json", message: content);
 
       if (content != null) {
         Map<String, dynamic> row = content.first;
-        List<String> strData = ['', '', '', ''];
 
-        strData[0] = row['TestBestScoreObtained']?.toString() ?? '';
-        strData[1] = row['MarksObtained']?.toString() ?? '';
-        strData[3] = row['TestAttemptedCount']?.toString() ?? '';
-        strData[4] = row['TestScoreIndividualDetailsId']?.toString() ?? '';
+        // best, first, last, total , id1, id2
+        dynamic best = row['TestBestScoreObtained']?.toString() ?? '';
+        dynamic first = row['first']?.toString() ?? '';
+        dynamic last = row['last']?.toString() ?? '';
+        dynamic total = row['TestAttemptedCount']?.toString() ?? '';
+        dynamic id1 = row['id1']?.toString() ?? '';
+        dynamic id2 = row['id2']?.toString() ?? '';
 
-        //     "s.TestBestScoreObtained,"
-        //     "i2.MarksObtained,"
-        //     "i.MarksObtained,"
-        //     "s.TestAttemptedCount,"
-        //     "i2.TestScoreIndividualDetailsId,"
-        //     "i.TestScoreIndividualDetailsId "
-
-        return strData;
+        return [best, first, last, total, id1, id2];
       }
       return [];
     } catch (e) {
@@ -766,6 +770,7 @@ class CourseDBHelper {
       value[CourseDBTableColumn.COL_TESTRESULTDETAILS_ATTEMPTEDTESTDATE] =
           testVo.testAttemptDate;
       value[CourseDBTableColumn.COL_IS_SYNC] = 0;
+
       if (testVo.testTypeCode == AppConstants.CONTENT_TYPECODE_EOM) {
         value['EOMTestResultDetailsId'] = testResultId;
         value['EOMTestScoreIndividualDetailsId'] = individualId;
@@ -825,6 +830,11 @@ class CourseDBHelper {
             double.parse(strData[2].isEmpty ? "0.0" : strData[2]);
       }
       // update db
+      await updateTestSummaryResult(
+          testModel: testModel,
+          attemptCount: attemptCount.toString(),
+          testIndividualId: individualId,
+          bestScore: bestScore.toString());
     } else {
       // insert db
       await db.insertWithConfig(
@@ -858,9 +868,7 @@ class CourseDBHelper {
         strData[1] = row['TestBestScoreObtained']?.toString() ?? '';
         strData[2] = row['TotalMarksObtained']?.toString() ?? '';
       }
-    } catch (e) {
-      print('Error: $e');
-    }
+    } catch (e) {}
 
     return strData;
   }
@@ -875,5 +883,306 @@ class CourseDBHelper {
     String questionCode,
   ) {
     return "$questionCode-$option-$userCode-${DateTime.now().millisecondsSinceEpoch}";
+  }
+
+  static Future<TestModel> getQuestionsWithSolution({
+    required String firstIndividualId,
+    required String lastIndividualId,
+    required String questionPaperCode,
+    required String testTypeCode,
+  }) async {
+    String firstAttemptQuery = '';
+    String lastAttemptQuery = '';
+
+    if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOM) {
+      firstAttemptQuery = "select distinct "
+          "Q.QuestionCode,"
+          "Q.QuestionText,"
+          "Q.QuestionType,"
+          "Q.Option1,"
+          "Q.Option2,"
+          "Q.Option3,"
+          "Q.Option4,"
+          "Q.Option5,"
+          "Q.Option6,"
+          "Q.RightAns,"
+          "Q.WrongAns,"
+          "Q.SkipMarks,"
+          "Q.ParagraphText,"
+          "Q.IsTextualExpl,"
+          "Q.IsAVExpl,"
+          "Q.AnswerText,"
+          "Q.Explanation,"
+          "Q.ProductContentCodeAV,"
+          "Q.ProductContentCodeTAT,"
+          "Q.StartTime,"
+          "Q.EndTime,"
+          "Q.Instructions,"
+          "Q.MatchA,"
+          "Q.MatchB,"
+          "Q.MatchC,"
+          "T.* from  Question Q "
+          "Left Outer join EOMTestResultDetails T "
+          "on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = '$firstIndividualId'  "
+          "where Q.QuestionCode in ('$questionPaperCode')";
+
+      lastAttemptQuery = "select distinct "
+          "Q.QuestionCode,"
+          "Q.QuestionText,"
+          "Q.QuestionType,"
+          "Q.Option1,"
+          "Q.Option2,"
+          "Q.Option3,"
+          "Q.Option4,"
+          "Q.Option5,"
+          "Q.Option6,"
+          "Q.RightAns,"
+          "Q.WrongAns,"
+          "Q.SkipMarks,"
+          "Q.ParagraphText,"
+          "Q.IsTextualExpl,"
+          "Q.IsAVExpl,"
+          "Q.AnswerText,"
+          "Q.Explanation,"
+          "Q.ProductContentCodeAV,"
+          "Q.ProductContentCodeTAT,"
+          "Q.StartTime,"
+          "Q.EndTime,"
+          "Q.Instructions,"
+          "Q.MatchA,"
+          "Q.MatchB,"
+          "Q.MatchC, "
+          "T.* from  Question Q "
+          "Left Outer join EOMTestResultDetails T "
+          "on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = '$lastIndividualId'  "
+          "where Q.QuestionCode in ('$questionPaperCode')";
+    } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOL) {
+      firstAttemptQuery =
+          "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+      lastAttemptQuery =
+          "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+    } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOCCLASS ||
+        testTypeCode == AppConstants.CONTENT_TYPECODE_EOCHOME) {
+      firstAttemptQuery =
+          "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+      lastAttemptQuery =
+          "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+    }
+
+    List<QuestionModel> firstAttempts =
+        await getQuestionAttempts(query: firstAttemptQuery);
+    List<QuestionModel> lastAttempts =
+        await getQuestionAttempts(query: lastAttemptQuery);
+
+    List<QuestionModel> questions =
+        await getQuestions(questionCode: questionPaperCode) ?? [];
+    TestModel testModel = TestModel();
+    testModel.questionList = questions;
+    testModel.questionFirstAttemptList = firstAttempts;
+    testModel.questionLastAttemptList = lastAttempts;
+
+    return testModel;
+  }
+
+  static Future<List<QuestionModel>> getQuestionAttempts(
+      {required String query}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    var content = await db.rawQueryAllRows(query);
+    if (content != null) {
+      return List<QuestionModel>.from(
+          content.map((x) => QuestionModel.fromDbJson(x)));
+    } else {
+      return [];
+    }
+  }
+
+  static Future<List<QuestionModel>> getQuestionsFirstAttempts({
+    required String firstIndividualId,
+    required String lastIndividualId,
+    required String questionPaperCode,
+    required String testTypeCode,
+  }) async {
+    String query = '';
+
+    if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOM) {
+      query = "select distinct "
+          "Q.QuestionCode,"
+          "Q.QuestionText,"
+          "Q.QuestionType,"
+          "Q.Option1,"
+          "Q.Option2,"
+          "Q.Option3,"
+          "Q.Option4,"
+          "Q.Option5,"
+          "Q.Option6,"
+          "Q.RightAns,"
+          "Q.WrongAns,"
+          "Q.SkipMarks,"
+          "Q.ParagraphText,"
+          "Q.IsTextualExpl,"
+          "Q.IsAVExpl,"
+          "Q.AnswerText,"
+          "Q.Explanation,"
+          "Q.ProductContentCodeAV,"
+          "Q.ProductContentCodeTAT,"
+          "Q.StartTime,"
+          "Q.EndTime,"
+          "Q.Instructions,"
+          "Q.MatchA,"
+          "Q.MatchB,"
+          "Q.MatchC,"
+          "T.* from  Question Q "
+          "Left Outer join EOMTestResultDetails T "
+          "on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = '$firstIndividualId'  "
+          "where Q.QuestionCode in ('$questionPaperCode')";
+    } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOL) {
+      query =
+          "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+    } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOCCLASS ||
+        testTypeCode == AppConstants.CONTENT_TYPECODE_EOCHOME) {
+      query =
+          "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+    }
+
+    List<QuestionModel> firstAttempts = await getQuestionAttempts(query: query);
+    return firstAttempts;
+  }
+
+  static Future<List<QuestionModel>> getQuestionsLastAttempts({
+    required String firstIndividualId,
+    required String lastIndividualId,
+    required String questionPaperCode,
+    required String testTypeCode,
+  }) async {
+    String query = '';
+
+    if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOM) {
+      query = "select distinct "
+          "Q.QuestionCode,"
+          "Q.QuestionText,"
+          "Q.QuestionType,"
+          "Q.Option1,"
+          "Q.Option2,"
+          "Q.Option3,"
+          "Q.Option4,"
+          "Q.Option5,"
+          "Q.Option6,"
+          "Q.RightAns,"
+          "Q.WrongAns,"
+          "Q.SkipMarks,"
+          "Q.ParagraphText,"
+          "Q.IsTextualExpl,"
+          "Q.IsAVExpl,"
+          "Q.AnswerText,"
+          "Q.Explanation,"
+          "Q.ProductContentCodeAV,"
+          "Q.ProductContentCodeTAT,"
+          "Q.StartTime,"
+          "Q.EndTime,"
+          "Q.Instructions,"
+          "Q.MatchA,"
+          "Q.MatchB,"
+          "Q.MatchC, "
+          "T.* from  Question Q "
+          "Left Outer join EOMTestResultDetails T "
+          "on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = '$lastIndividualId'  "
+          "where Q.QuestionCode in ('$questionPaperCode')";
+    } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOL) {
+      query =
+          "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+    } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOCCLASS ||
+        testTypeCode == AppConstants.CONTENT_TYPECODE_EOCHOME) {
+      query =
+          "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+    }
+
+    List<QuestionModel> lastAttempts = await getQuestionAttempts(query: query);
+
+    return lastAttempts;
+  }
+
+  static Future<String> getTimeTableIdForTest(
+      {required String productContentCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    try {
+      String query =
+          "select distinct t.TimeTableId from TimeTable t inner join ContentStructure c on c.LessonPlanCode = t.LessonPlanCode inner join Test te on te.TestCode= c.TestCode  where c.ProductContentCode = '$productContentCode'";
+      final sqlDB = await db.database;
+      List<Map<String, dynamic>> result = await sqlDB.rawQuery(query);
+      if (result.isNotEmpty) {
+        String id = result[0]['TimeTableId'];
+        return id;
+      } else {
+        return '';
+      }
+    } catch (e) {
+      return '';
+    }
+  }
+
+  static Future<void> updateTestSummaryResult({
+    required TestModel testModel,
+    required String attemptCount,
+    required String testIndividualId,
+    required String bestScore,
+  }) async {
+    try {
+      String whereQuery =
+          "ProductContentCode = '${testModel.productContentCode}' "
+          "and StudentUserCode = '${testModel.studentUserCode}' "
+          "and BatchCode = '${testModel.batchCode}' "
+          "and CenterCode = '${testModel.centerCode}'";
+
+      final sqlDB = await CourseDBManager.getInstance();
+      final db = await sqlDB.database;
+      await db.update('TestScoreSummaryDetails',
+          testModel.toUpdateTestScoreSummaryDetailsJson(testIndividualId),
+          where: whereQuery);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  static Future<void> updateSolutionViewCount(
+      {required String userCode,
+      required String productContentCode,
+      required String testCategory}) async {
+    try {
+      int totalView = 0;
+      String query = '';
+      if (testCategory == "Objective") {
+        query =
+            "select IsSolutionViewed from TestScoreSummaryDetails where ProductContentCode = '$productContentCode' and StudentUserCode =  '$userCode'";
+      } else {
+        query =
+            "select CorrectionDate from SubjectiveTestScoreSummaryDetails where TestCode = '$productContentCode' and StudentUserCode =  '$userCode'";
+      }
+      final sqlDB = await CourseDBManager.getInstance();
+      final db = await sqlDB.database;
+      List<Map<String, dynamic>> result = await db.rawQuery(query);
+
+      if (result.isNotEmpty) {
+        if (testCategory == "Objective") {
+          totalView = int.tryParse(result[0]['IsSolutionViewed']) ?? 0;
+        } else {
+          totalView = 0;
+        }
+        int nextCount = totalView++;
+
+        if (testCategory == "Objective") {
+          await db.update(
+              'TestScoreSummaryDetails', {'IsSolutionViewed': nextCount},
+              where:
+                  "ProductContentCode = '$productContentCode' and StudentUserCode = '$userCode'");
+        } else {
+          await db.update(
+              'TestScoreSummaryDetails', {'IsSolutionViewed': nextCount},
+              where:
+                  "TestCode = '$productContentCode' and StudentUserCode = '$userCode'");
+        }
+      }
+    } catch (e) {
+      rethrow;
+    }
   }
 }

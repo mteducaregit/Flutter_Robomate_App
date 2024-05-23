@@ -166,6 +166,8 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
       }
     }
 
+    String timeTableId = await repository.getTimeTableIdForTest(productContentCode: state.data.productContentCode);
+
     TestModel testModel = TestModel(
         testCode: welcomeData.testCode,
         testTypeCode: welcomeData.testTypeCode,
@@ -179,8 +181,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         productCode: productCode,
         testAttemptDuration: totalTimeSpent,
         obtainedMarks: obtainedMark.toDouble(),
-        timeTableId: '',
-        // todo : get time table id for test from db
+        timeTableId: timeTableId,
         testAttemptDate: DateFormat("yyyy-MM-dd HH:mm").format(DateTime.now()),
         questionList: state.questions,
         skipQuestionCount: skipQuestionCount,

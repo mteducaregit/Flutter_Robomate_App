@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:robomate/klt/features/questions/model/question_tab_type.dart';
+import 'package:robomate/klt/core/types/question_tab_type.dart';
 import 'package:robomate/klt/features/questions/tabs/questions_tab.dart';
 
 import '../../../../models/question_model.dart';

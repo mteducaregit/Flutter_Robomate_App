@@ -25,4 +25,3 @@ final class KTAnswerUpdateIndexEvent extends KTAnswerEvent {
 
   KTAnswerUpdateIndexEvent({required this.newIndex});
 }
-final class KTAnswerGetResultsFromDbEvent extends KTAnswerEvent{}

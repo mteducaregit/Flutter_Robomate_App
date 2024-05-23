@@ -1,6 +1,6 @@
 import 'package:robomate/helpers/app_common.dart';
 
-import '../model/test_type.dart';
+import '../../../core/types/test_type.dart';
 
 class KChaptersHasDataTopAppBar extends StatelessWidget
     implements PreferredSizeWidget {

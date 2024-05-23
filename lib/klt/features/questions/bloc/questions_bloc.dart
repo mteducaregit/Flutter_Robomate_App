@@ -188,17 +188,6 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         wrongAnswerCount: wrongAnswerCount,
         percentage: percentage);
 
-    /*  oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: true));
-    //todo : save TestModel
-
-    oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: false));
-
-    // if success => navigate to summary
-    // if fail
-    oneTimeBloc.add(QuestionsOneTimeSnackEvent(
-      message: 'Saving Result got an error!',
-    ));*/
-
     int.tryParse(testModel.paperTotalQuestion ?? '0');
     int newAttempt = state.data.noOfAttempts + 1;
 
@@ -230,6 +219,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
       oneTimeBloc.add(QuestionsOneTimeNavigateEvent(
           route: Routes.testSummaryScreen, arguments: null));
     } else {
+      oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: false));
       oneTimeBloc.add(QuestionsOneTimeSnackEvent(
         message: 'Saving Result got an error!',
       ));

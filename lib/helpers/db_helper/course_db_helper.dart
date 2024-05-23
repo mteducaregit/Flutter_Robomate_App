@@ -254,18 +254,21 @@ class CourseDBHelper {
         columnName: CourseDBTableColumn.columnProductContentCode,
         where:
             "ChapterCode='$chapterCode' and ContentTypeCode = '02' and IsDeleted ='0'");
+    AppLogs.debug(tag: "getTestTabStatus.module - ", message: module);
 
     bool lecture = await _isRecordExists(
         CourseDBTableColumn.tableContentStructure,
         columnName: CourseDBTableColumn.columnProductContentCode,
         where:
             "ChapterCode='$chapterCode' and ContentTypeCode = '04' and IsDeleted ='0'");
+    AppLogs.debug(tag: "getTestTabStatus.lecture - ", message: lecture);
 
     bool chapter = await _isRecordExists(
         CourseDBTableColumn.tableContentStructure,
         columnName: CourseDBTableColumn.columnProductContentCode,
         where:
             "ChapterCode='$chapterCode' and ContentTypeCode in('05','06')  and IsDeleted ='0'");
+    AppLogs.debug(tag: "getTestTabStatus.chapter - ", message: chapter);
 
     testStatusList.add(module);
     testStatusList.add(lecture);
@@ -289,7 +292,7 @@ class CourseDBHelper {
       if (contentTypeCode.isNotEmpty &&
           contentTypeCode.equalsIgnoreCase("02")) {
         query =
-        " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount, m.ModuleDisplayName   FROM ContentStructure c  inner join Module m on c.ModuleCode = m.ModuleCode  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode='$contentTypeCode' and c.IsDeleted ='0'";
+            " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount, m.ModuleDisplayName   FROM ContentStructure c  inner join Module m on c.ModuleCode = m.ModuleCode  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode='$contentTypeCode' and c.IsDeleted ='0'";
       }
       // tables
       // 1. ContentStructure
@@ -489,7 +492,6 @@ class CourseDBHelper {
     required String productContentCode,
     required String userCode,
   }) async {
-
     try {
       CourseDBManager db = await CourseDBManager.getInstance();
       String query = "${"select "
@@ -506,11 +508,11 @@ class CourseDBHelper {
           "inner join TestScoreIndividualDetails i2 on i2.AttemptedTestDate = s.Mi and i2.StudentuserCode = '$userCode'  and i2.ProductContentCode = '$productContentCode"}' ;";
 
       final content = await db.rawQueryAllRows(query);
-      AppLogs.debug(tag: "Hello",message: content);
+      AppLogs.debug(tag: "Hello", message: content);
 
       if (content != null) {
         Map<String, dynamic> row = content.first;
-        List<String> strData = ['','','',''];
+        List<String> strData = ['', '', '', ''];
 
         strData[0] = row['TestBestScoreObtained']?.toString() ?? '';
         strData[1] = row['MarksObtained']?.toString() ?? '';
@@ -523,7 +525,8 @@ class CourseDBHelper {
         //     "s.TestAttemptedCount,"
         //     "i2.TestScoreIndividualDetailsId,"
         //     "i.TestScoreIndividualDetailsId "
-       return strData;
+
+        return strData;
       }
       return [];
     } catch (e) {
@@ -810,6 +813,7 @@ class CourseDBHelper {
         strData[1].isNotEmpty &&
         strData[2].isNotEmpty) {
       int attemptCount = int.parse(strData[0].toString()) + 1;
+
       double bestScore = double.parse(strData[1].isEmpty ? "0.0" : strData[1]);
       if ((testModel.obtainedMarks ?? 0) > bestScore) {
         bestScore = testModel.obtainedMarks ?? 0;

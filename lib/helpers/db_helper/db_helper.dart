@@ -101,7 +101,6 @@ class DBHelper {
         }
       }
     } catch (e) {
-      print('Error in saveBookList: $e');
     }
   }
 
@@ -129,7 +128,6 @@ class DBHelper {
         }
       }
     } catch (e) {
-      print('Error in saveBookCategoryList: $e');
     }
   }
 
@@ -155,7 +153,6 @@ class DBHelper {
         }
       }
     } catch (e) {
-      print('Error in saveBookTocList: $e');
     }
   }
 
@@ -295,7 +292,6 @@ class DBHelper {
         true,
       );
     } catch (e) {
-      print('Error in saveBookTocList: $e');
     }
   }
 
@@ -310,7 +306,6 @@ class DBHelper {
           'book_id = ? AND book_page_id=?',
           [bookAnalyseData.bookId]);
     } catch (e) {
-      print('Error in saveBookTocList: $e');
     }
   }
 }

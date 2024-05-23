@@ -30,6 +30,8 @@ class KTestListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     String attemptCount = data.testAttemptCount ?? '0';
 
+    AppLogs.debug(tag: "chapters.items.attempt",message: data.testAttemptCount);
+
     Color enabledColor = enabled ? Colors.black : Colors.grey.withOpacity(0.5);
     String playIcon = attemptCount == '0' ? '>' : '8';
 

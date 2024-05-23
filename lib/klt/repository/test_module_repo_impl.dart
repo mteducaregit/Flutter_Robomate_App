@@ -60,6 +60,14 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
       required String contentTypeCode,
       required String centerCode,
       required String batchCode}) async {
+    AppLogs.debug(tag:"db.modules - ",
+        message: "userCode : $userCode , "
+            "productCode : $productCode , "
+            "chapterCode : $chapterCode , "
+            "contentTypeCode : $contentTypeCode , "
+            "centerCode : $centerCode , "
+            "batchCode : $batchCode");
+
     final tests = await CourseDBHelper.getContentChapterWiseTestList(
         userCode: userCode,
         productCode: productCode,
@@ -67,6 +75,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
         contentTypeCode: contentTypeCode,
         centerCode: centerCode,
         batchCode: batchCode);
+
     return tests ?? [];
   }
 
@@ -152,13 +161,14 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
           return false;
         }
       });
+
       return true;
     } on DioException catch (error) {
-      return false;
       throw AppExceptions.fromDioError(error).errorMessage();
-    } catch (error) {
       return false;
+    } catch (error) {
       rethrow;
+      return false;
     }
   }
 
@@ -177,10 +187,10 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
         testVo: testModel,
         individualId: individualId,
       );
-      // await CourseDBHelper.updateBestScore(
-      //   testModel: testModel,
-      //   individualId: individualId,
-      // );
+      await CourseDBHelper.updateBestScore(
+        testModel: testModel,
+        individualId: individualId,
+      );
       return true;
     } catch (e) {
       return false;

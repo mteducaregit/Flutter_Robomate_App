@@ -30,6 +30,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       : super(KTChaptersState.initial()) {
     on<KTChaptersEvent>((event, emit) async {
       switch (event) {
+
         case KTChaptersInitEvent():
           await _initData(emitter: emit);
           break;
@@ -196,8 +197,12 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
 
+        AppLogs.debug(tag:"getTestTabStatus.module.list - ",message: modules);
+
         emitter(state.updateModules(modules: modules));
       }
+
+
       if (availableTests.elementAtOrNull(1) == true) {
         // LECTURE
         // ContentTypeCode = 04
@@ -210,6 +215,9 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 contentTypeCode: TestType.lecture.contentType,
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
+
+        AppLogs.debug(tag:"getTestTabStatus.lecture.list - ",message: lectures);
+
 
         if (lectures.isNotEmpty) {
           for (var productContent in lectures) {
@@ -244,6 +252,9 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
             contentTypeCode: TestType.chapter.contentType,
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
+
+        AppLogs.debug(tag:"getTestTabStatus.chapter.list - ",message: chapters);
+
 
         if (chapters?.isNotEmpty == true) {
           for (var productContent in chapters!) {

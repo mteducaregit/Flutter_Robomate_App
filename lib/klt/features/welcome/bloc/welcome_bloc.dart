@@ -82,10 +82,10 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
 
     if (completedTest.isNotEmpty) {
       // best, first, last, total , id1, id2
-      double? best = double.tryParse(completedTest[0]);
-      double? first = double.tryParse(completedTest[1]);
-      double? last = double.tryParse(completedTest[2]);
-      double? total = double.tryParse(completedTest[3]);
+      int? best = int.tryParse(completedTest[0]);
+      int? first = int.tryParse(completedTest[1]);
+      int? last = int.tryParse(completedTest[2]);
+      int? total = int.tryParse(completedTest[3]);
       String? firstAttemptId = completedTest[4].toString();
       String? lastAttemptId = completedTest[5].toString();
       AppLogs.debug(

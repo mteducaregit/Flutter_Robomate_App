@@ -27,9 +27,9 @@ class QuestionsInputSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 24.0),
             child: HtmlWidget(
-              "${model.questionText}\n",
+              "${model.questionText}",
               textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
             ),
           ),

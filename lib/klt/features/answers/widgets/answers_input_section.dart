@@ -28,11 +28,12 @@ class AnswersInputSection extends StatelessWidget {
       width: double.maxFinite,
       height: double.maxFinite,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 24.0),
             child: HtmlWidget(
-              "${model.questionText}\n",
+              "${model.questionText}",
               textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
             ),
           ),

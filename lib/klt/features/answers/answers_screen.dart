@@ -44,14 +44,15 @@ class KTAnswersOutputScreenState extends State<KTAnswersOutputScreen> {
               spentTimeSecond: 0, // todo
               color: state.subjectColor,
             ),
-            body: state.questions.isNotEmpty?
+            body: state.lastAttemptQuestions.isNotEmpty?
 
             AnswerBody(
               onClickPdf: () {},
               onClickVideo: () {},
               enabledPdf: false,
               enabledVideo: false,
-              questions: state.questions,
+              lastAttempts: state.lastAttemptQuestions,
+              firstAttempts: state.lastAttemptQuestions,
               currentIndex: state.currentIndex,
               onTabItem: (int tabbedIndex) {
                 BlocProvider.of<KTAnswerBloc>(context)

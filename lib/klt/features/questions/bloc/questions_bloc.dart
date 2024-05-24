@@ -187,7 +187,9 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         skipQuestionCount: skipQuestionCount,
         rightAnswerCount: rightAnswerCount,
         wrongAnswerCount: wrongAnswerCount,
-        percentage: percentage);
+        percentage: percentage,
+        paperQuestionCode: state.data.questionCode
+    );
 
     int.tryParse(testModel.paperTotalQuestion ?? '0');
     int newAttempt = state.data.noOfAttempts + 1;

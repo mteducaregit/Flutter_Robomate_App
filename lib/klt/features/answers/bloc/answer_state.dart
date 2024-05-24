@@ -5,33 +5,45 @@ class KTAnswerState {
   final int currentIndex;
   final String subjectDisplayName;
   final String subjectColor;
-  final List<QuestionModel> questions;
+  final List<QuestionModel> lastAttemptQuestions;
+  final List<QuestionModel> firstAttemptQuestions;
 
   KTAnswerState({
     required this.data,
     required this.currentIndex,
     required this.subjectDisplayName,
     required this.subjectColor,
-    required this.questions,
+    required this.lastAttemptQuestions,
+    required this.firstAttemptQuestions,
   });
 
-  KTAnswerState copyWith(
-          {KTAnswerModel? data,
-          int? currentIndex,
-          String? subjectDisplayName,
-          String? subjectColor,
-          List<QuestionModel>? questions}) =>
+  KTAnswerState copyWith({
+    KTAnswerModel? data,
+    int? currentIndex,
+    String? subjectDisplayName,
+    String? subjectColor,
+    List<QuestionModel>? firstAttemptQuestions,
+    List<QuestionModel>? lastAttemptQuestions,
+  }) =>
       KTAnswerState(
-          data: data ?? this.data,
-          currentIndex: currentIndex ?? this.currentIndex,
-          subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
-          subjectColor: subjectColor ?? this.subjectColor,
-          questions: questions ?? this.questions);
+        data: data ?? this.data,
+        currentIndex: currentIndex ?? this.currentIndex,
+        subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
+        subjectColor: subjectColor ?? this.subjectColor,
+        lastAttemptQuestions: lastAttemptQuestions ?? this.lastAttemptQuestions,
+        firstAttemptQuestions:
+            firstAttemptQuestions ?? this.firstAttemptQuestions,
+      );
 
   KTAnswerState setData({required KTAnswerModel data}) => copyWith(data: data);
 
-  KTAnswerState setQuestions({required List<QuestionModel> questions}) =>
-      copyWith(questions: questions);
+  KTAnswerState setQuestions({
+    required List<QuestionModel> firstAttemptQuestions,
+    required List<QuestionModel> lastAttemptQuestions,
+  }) =>
+      copyWith(
+          firstAttemptQuestions: firstAttemptQuestions,
+          lastAttemptQuestions: lastAttemptQuestions);
 
   KTAnswerState setIndex({required int index}) => copyWith(currentIndex: index);
 

@@ -5,6 +5,7 @@ import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
 
+import '../../../../helpers/app_logger.dart';
 import '../../../../routes/routes.dart';
 import '../../../../storage/app_shared_pref.dart';
 import '../../../repository/test_module_repo.dart';
@@ -47,7 +48,6 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     emitter(state.setData(data: data, appName: info.appName, color: color));
   }
 
-  // TM0030070 PQC - QS0220119
   Future<void> _loadTestModel(
       {required Emitter<KTWelcomeState> emitter}) async {
     String testCode = state.data.testCode;
@@ -74,6 +74,8 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     String userCode = sharedPref.userModel?.userCode ?? '';
     String productContentCode = state.data.productContentCode;
 
+    AppLogs.debug(
+        tag: "k.product.code.w", message: state.data.productContentCode);
     List<dynamic> completedTest = await repository.getTestSummaryDetails(
         userCode: userCode, productContentCode: productContentCode);
 

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
 import 'package:robomate/models/test_model.dart';
@@ -20,7 +21,8 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
           currentIndex: 0,
           subjectDisplayName: '',
           subjectColor: '',
-          questions: [],
+          lastAttemptQuestions: [],
+          firstAttemptQuestions: [],
         )) {
     on<KTAnswerEvent>((event, emit) async {
       switch (event) {
@@ -90,6 +92,9 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
     String? id1 = result[4].toString();
     String? id2 = result[5].toString();
 
+    AppLogs.debug(tag: " abc.individual.1", message: id1);
+    AppLogs.debug(tag: " abc.individual.2", message: id2);
+
     List<QuestionModel> firstAttempts =
         await repository.getQuestionFirstAttemptList(
             firstIndividualId: id1,
@@ -97,17 +102,22 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
             questionPaperCode: state.data.questionPaperCode,
             testTypeCode: state.data.testTypeCode);
 
+    AppLogs.debug(tag: " abc.firstAttempt", message: firstAttempts.length);
+
+
     List<QuestionModel> lastAttempts =
         await repository.getQuestionLastAttemptList(
             firstIndividualId: id1,
             lastIndividualId: id2,
             questionPaperCode: state.data.questionPaperCode,
             testTypeCode: state.data.testTypeCode);
-    if (lastAttempts.isNotEmpty) {
-      emitter(state.setQuestions(questions: lastAttempts));
-    } else {
-      emitter(state.setQuestions(questions: questions));
-    }
+
+    AppLogs.debug(tag: " abc.firstAttempt", message: firstAttempts.length);
+    AppLogs.debug(tag: " abc.lastAttempt", message: lastAttempts.length);
+
+    emitter(state.setQuestions(
+        firstAttemptQuestions: firstAttempts,
+        lastAttemptQuestions: lastAttempts));
 
     if (firstAttempts.isNotEmpty) {
       await repository.updateSolutionViewCount(

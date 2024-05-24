@@ -92,6 +92,7 @@ class SummaryModel {
           required String testDisplayName,
           required bool isAvSolution,
           required bool isTextSolution}) =>
+
       SummaryModel(
         testTypeCode: testTypeCode,
         testCode: testCode,

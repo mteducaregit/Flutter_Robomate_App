@@ -23,9 +23,8 @@ class AnswersInputSection extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 24.0),
-            child:
-            HtmlWidget(
+            padding: const EdgeInsets.all(16.0),
+            child: HtmlWidget(
               "${model.questionText}\n",
               textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
             ),
@@ -70,4 +69,5 @@ class AnswersInputSection extends StatelessWidget {
       ),
     );
   }
+
 }

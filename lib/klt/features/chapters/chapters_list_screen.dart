@@ -154,6 +154,9 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
                 );
               },
               onClickAttempt: (ProductContentDetailModel data) {
+                AppLogs.debug(
+                    tag: "k.product.code.c", message: data.productContentCode);
+
                 BlocProvider.of<KTChaptersBloc>(context).add(
                   KTChaptersClickAttemptEvent(
                       oneTimeBloc:

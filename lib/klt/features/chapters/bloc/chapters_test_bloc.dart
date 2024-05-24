@@ -197,7 +197,11 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
 
-        AppLogs.debug(tag:"getTestTabStatus.module.list - ",message: modules);
+        AppLogs.debug(tag:"getTestTabStatus.module.list - ",message: modules.length);
+        if(modules.isNotEmpty){
+          AppLogs.debug(tag:"getTestTabStatus.module.list.attempt - ",message: modules[0].testAttemptCount);
+        }
+
 
         emitter(state.updateModules(modules: modules));
       }

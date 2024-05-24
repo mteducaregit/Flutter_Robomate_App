@@ -7,13 +7,15 @@ import '../../../../models/question_model.dart';
 import '../../../../utils/extensions.dart';
 
 class AnswersTabAndPagerView extends StatelessWidget {
-  final List<QuestionModel> questions;
+  final List<QuestionModel> firstAttemptQuestion;
+  final List<QuestionModel> lastAttemptQuestion;
   final int currentIndex;
   final Function(int) onTabItem;
 
   const AnswersTabAndPagerView(
       {super.key,
-      required this.questions,
+      required this.firstAttemptQuestion,
+      required this.lastAttemptQuestion,
       required this.currentIndex,
       required this.onTabItem});
 
@@ -23,13 +25,13 @@ class AnswersTabAndPagerView extends StatelessWidget {
     return Column(
       children: [
         QuestionTabView(
-            questions: questions,
+            questions: lastAttemptQuestion,
             currentIndex: currentIndex,
             color: background,
             onTabItem: onTabItem),
         Expanded(
             child: AnswersInputSection(
-          model: questions[currentIndex]
+          model: lastAttemptQuestion[currentIndex]
         ))
       ],
     );

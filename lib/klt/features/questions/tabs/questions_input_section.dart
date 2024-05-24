@@ -31,9 +31,12 @@ class QuestionsInputSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          HtmlWidget(
-            "${model.questionText}\n",
-            textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: HtmlWidget(
+              "${model.questionText}\n",
+              textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
+            ),
           ),
           if (model.option1?.isNotEmpty ?? false)
             QuestionItemRow(

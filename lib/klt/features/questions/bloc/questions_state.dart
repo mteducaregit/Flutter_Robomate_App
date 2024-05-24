@@ -61,9 +61,9 @@ class KTQuestionsState {
     return copyWith(questions: newUpdatedQuestions);
   }
 
-  KTQuestionsState setSkip({required int index, required bool? hasSkipped}) {
+  KTQuestionsState setSkip({required int index, required bool hasSkipped}) {
     List<QuestionModel> newUpdatedQuestions = questions;
-    newUpdatedQuestions[currentIndex].isSkip = true;
+    newUpdatedQuestions[currentIndex].isSkip = hasSkipped;
     return copyWith(questions: newUpdatedQuestions);
   }
 

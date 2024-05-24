@@ -24,6 +24,8 @@ final class KTQuestionsGetSubjectEvent extends KTQuestionsEvent {}
 
 final class KTQuestionsClickNextEvent extends KTQuestionsEvent {}
 
+final class KTQuestionsSetSkipAnswerEvent extends KTQuestionsEvent {}
+
 final class KTQuestionsClickEndEvent extends KTQuestionsEvent {
   final QuestionsOneTimeBloc oneTimeBloc;
 
@@ -40,11 +42,6 @@ final class KTQuestionsSetUserSelectedAnswerEvent extends KTQuestionsEvent {
       {required this.index, required this.userSelectedAnswer});
 }
 
-final class KTQuestionsSetSkipAnswerEvent extends KTQuestionsEvent {
-  final int index;
-
-  KTQuestionsSetSkipAnswerEvent({required this.index});
-}
 
 final class KTQuestionsSaveResultsEvent extends KTQuestionsEvent {
   final QuestionsOneTimeBloc questionOneTime;

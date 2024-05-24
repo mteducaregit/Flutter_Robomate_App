@@ -170,7 +170,7 @@ class QuestionModel {
       // this.isSubmit,
       // this.userSelectedOption,
       // this.userAnswerOptionOrder,
-      userSelectedOption: json['UserSelectedOption'],
+      userSelectedOption: json['AttemptedAnswer'],
       questionCode: json['QuestionCode'],
       questionText: json['QuestionText'],
       questionType: json['QuestionTypeCode'] ?? json['QuestionType'],
@@ -196,7 +196,7 @@ class QuestionModel {
       startTime: json['StartTime'],
       endTime: json['EndTime'],
       isSync: json['IsSync'] == 1,
-      isSkip: json['mIsSkip'] == 1,
+      isSkip: json['IsQuestionSkipped'] == 1,
       isSubmit: json['mIsSubmit'] == 1,
       userAnswerOptionOrder: json['AnswerOrderSeq'] ?? "",
       questionActivityID:

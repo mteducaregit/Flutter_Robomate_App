@@ -10,7 +10,7 @@ class AnswersInputSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isCheckedOption1 = model.userSelectedOption != "1";
+    bool isCheckedOption1 = model.userSelectedOption == "1";
     bool isCheckedOption2 = model.userSelectedOption == "2";
     bool isCheckedOption3 = model.userSelectedOption == "3";
     bool isCheckedOption4 = model.userSelectedOption == "4";

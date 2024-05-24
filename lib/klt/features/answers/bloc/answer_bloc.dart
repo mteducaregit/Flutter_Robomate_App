@@ -110,7 +110,8 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
 
     AppLogs.debug(tag: " abc.firstAttempt", message: firstAttempts.length);
     AppLogs.debug(tag: " abc.lastAttempt", message: lastAttempts.length);
-    AppLogs.debug(tag: " abc.abc", message: firstAttempts[0].userSelectedOption);
+    AppLogs.debug(tag: " abc.abc.select", message: firstAttempts[0].userSelectedOption);
+    AppLogs.debug(tag: " abc.abc.skip", message: firstAttempts[0].isSkip);
 
     emitter(state.setQuestions(
         firstAttemptQuestions: firstAttempts,

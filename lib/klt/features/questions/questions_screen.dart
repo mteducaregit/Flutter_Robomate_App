@@ -160,7 +160,7 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                   body: QuestionsBody(
                     onSkip: (int index) {
                       BlocProvider.of<KTQuestionsBloc>(context)
-                          .add(KTQuestionsSetSkipAnswerEvent(index: index));
+                          .add(KTQuestionsSetSkipAnswerEvent());
                     },
                     onNext: (int index) {
                       BlocProvider.of<KTQuestionsBloc>(context)

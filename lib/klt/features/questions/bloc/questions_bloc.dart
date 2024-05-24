@@ -53,7 +53,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
               userSelectedAnswer: event.userSelectedAnswer,);
           break;
         case KTQuestionsSetSkipAnswerEvent():
-          await _setHasSkipped(emitter: emit, index: event.index);
+          await _setHasSkipped(emitter: emit);
           break;
         case KTQuestionsSaveResultsEvent():
           await _saveResults(
@@ -102,15 +102,14 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
   }
 
   Future<void> _setHasSkipped({
-    required Emitter<KTQuestionsState> emitter,
-    required int index,
+    required Emitter<KTQuestionsState> emitter
   }) async {
-    QuestionModel current = state.questions[index];
+    QuestionModel current = state.questions[state.currentIndex];
     bool hasAnswered = current.userSelectedOption?.isNotEmpty ?? false;
 
     emitter(state.setSkip(
-      index: index,
-      hasSkipped: !hasAnswered,
+      index: state.currentIndex,
+      hasSkipped: hasAnswered ? false : true,
     ));
     add(KTQuestionsClickNextEvent());
   }

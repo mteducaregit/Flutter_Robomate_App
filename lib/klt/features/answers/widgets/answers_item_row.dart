@@ -1,7 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-
-import '../../../../theme/themes.dart';
+import 'package:robomate/helpers/app_common.dart';
 
 class AnswersItemRow extends StatelessWidget {
   final String question;
@@ -17,36 +15,21 @@ class AnswersItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color color = Colors.transparent;
-    if (isCorrectedAnswer) {
-      color = Colors.green;
-    } else if (isUserSelected) {
-      color = Colors.teal;
-    }
-
     return Padding(
       padding: const EdgeInsets.only(left: 24.0, right: 24.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (isUserSelected)
-            Container(
-              color: Colors.yellow,
-              child: Text(
-                'You',
-                style: const PoppinsTextStyle.regular().size14().colorWhite(),
-              ),
+          Container(
+            color: isUserSelected ? Colors.yellow : Colors.white,
+            child: Text(
+              'You',
+              style: const PoppinsTextStyle.regular().size14().colorWhite(),
             ),
-          Text(title),
-          Checkbox(
-            value: isCorrectedAnswer || isUserSelected,
-            // Your boolean value for checked state
-            shape: const CircleBorder(),
-            onChanged: null,
-            checkColor: Colors.white,
-            activeColor: color,
           ),
+          Text(title),
+          checkboxWidget(),
           Expanded(
             child: HtmlWidget(
               question,
@@ -56,5 +39,44 @@ class AnswersItemRow extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Widget _checkBoxWidget({
+    required bool shouldChecked,
+    required Color filledColor,
+    required Color checkedColor,
+  }) {
+    return Checkbox(
+      shape: const CircleBorder(),
+      value: shouldChecked,
+      onChanged: null,
+      fillColor: MaterialStateProperty.resolveWith((states) {
+        if (states.contains(MaterialState.selected)) {
+          return filledColor; // Selected color
+        } else {
+          return Colors.transparent; // Unselected color
+        }
+      }),
+      checkColor: checkedColor,
+    );
+  }
+
+  Widget checkboxWidget() {
+    if (isCorrectedAnswer) {
+      return _checkBoxWidget(
+          shouldChecked: true,
+          filledColor: Colors.green,
+          checkedColor: Colors.white);
+    } else if (isUserSelected) {
+      return _checkBoxWidget(
+          shouldChecked: true,
+          filledColor: Colors.teal,
+          checkedColor: Colors.teal);
+    } else {
+      return _checkBoxWidget(
+          shouldChecked: false,
+          filledColor: Colors.grey,
+          checkedColor: Colors.transparent);
+    }
   }
 }

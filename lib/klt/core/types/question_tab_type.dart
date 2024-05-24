@@ -30,8 +30,12 @@ enum AnswerTabType {
 }
 
 AnswerTabType asAnswerTabType(QuestionModel model) {
-  if ((model.userSelectedOption?.isNotEmpty ?? false) ||
-      (model.answerText?.isNotEmpty ?? false)) {
+  // if ((model.userSelectedOption?.isNotEmpty ?? false) ||
+  //     (model.answerText?.isNotEmpty ?? false)) {
+  //   return AnswerTabType.answered;
+  // }
+
+  if (model.userSelectedOption?.isNotEmpty ?? false) {
     return AnswerTabType.answered;
   }
   return AnswerTabType.skipped;

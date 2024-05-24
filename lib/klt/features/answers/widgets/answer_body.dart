@@ -102,7 +102,9 @@ class AnswerBody extends StatelessWidget {
             : isNotAnswered
                 ? 'Not Answered'
                 : '';
-    String displayAnswer = isSkipped ? "Skipped" : answer;
+    bool isThereAnswered = current.userSelectedOption?.isNotEmpty ?? false;
+
+    String displayAnswer = isThereAnswered ? answer : "Skipped";
     return displayAnswer;
   }
 

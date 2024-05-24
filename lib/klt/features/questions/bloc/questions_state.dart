@@ -56,14 +56,22 @@ class KTQuestionsState {
   KTQuestionsState setAnswer(
       {required int index, required String? userSelectedAnswer}) {
     List<QuestionModel> newUpdatedQuestions = questions;
-    newUpdatedQuestions[index].userSelectedOption = userSelectedAnswer;
-    newUpdatedQuestions[index].isSkip = false;
+    newUpdatedQuestions[currentIndex].userSelectedOption = userSelectedAnswer;
+    newUpdatedQuestions[currentIndex].isSkip = false;
     return copyWith(questions: newUpdatedQuestions);
   }
 
   KTQuestionsState setSkip({required int index, required bool? hasSkipped}) {
     List<QuestionModel> newUpdatedQuestions = questions;
-    newUpdatedQuestions[index].isSkip = hasSkipped;
+    newUpdatedQuestions[currentIndex].isSkip = true;
+    return copyWith(questions: newUpdatedQuestions);
+  }
+
+  KTQuestionsState setSummited() {
+    List<QuestionModel> newUpdatedQuestions = questions;
+    for (var element in newUpdatedQuestions) {
+      element.isSubmit = true;
+    }
     return copyWith(questions: newUpdatedQuestions);
   }
 }

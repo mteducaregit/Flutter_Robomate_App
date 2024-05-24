@@ -5,23 +5,24 @@ import '../../../../theme/themes.dart';
 
 class AnswersItemRow extends StatelessWidget {
   final String question;
-  final bool isCorrected;
-  final bool hasAnswered;
+  final String title;
+  final bool isUserSelected, isCorrectedAnswer;
 
   const AnswersItemRow(
       {super.key,
-      required this.isCorrected,
-      required this.hasAnswered,
+      required this.isUserSelected,
+      required this.isCorrectedAnswer,
+      required this.title,
       required this.question});
 
   @override
   Widget build(BuildContext context) {
-    Color checkedColor = isCorrected
-        ? Colors.green
-        : hasAnswered
-            ? Colors.teal
-            : Colors.transparent;
-    bool shouldChecked = isCorrected ? hasAnswered : false;
+    Color color = Colors.transparent;
+    if (isCorrectedAnswer) {
+      color = Colors.green;
+    } else if (isUserSelected) {
+      color = Colors.teal;
+    }
 
     return Padding(
       padding: const EdgeInsets.only(left: 24.0, right: 24.0),
@@ -29,7 +30,7 @@ class AnswersItemRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (hasAnswered)
+          if (isUserSelected)
             Container(
               color: Colors.yellow,
               child: Text(
@@ -37,13 +38,14 @@ class AnswersItemRow extends StatelessWidget {
                 style: const PoppinsTextStyle.regular().size14().colorWhite(),
               ),
             ),
+          Text(title),
           Checkbox(
-            value: shouldChecked,
+            value: isCorrectedAnswer || isUserSelected,
             // Your boolean value for checked state
             shape: const CircleBorder(),
             onChanged: null,
             checkColor: Colors.white,
-            activeColor: checkedColor,
+            activeColor: color,
           ),
           Expanded(
             child: HtmlWidget(

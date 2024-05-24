@@ -7,6 +7,7 @@ class KTAnswerState {
   final String subjectColor;
   final List<QuestionModel> lastAttemptQuestions;
   final List<QuestionModel> firstAttemptQuestions;
+  final List<QuestionModel> showAnswer;
 
   KTAnswerState({
     required this.data,
@@ -15,6 +16,7 @@ class KTAnswerState {
     required this.subjectColor,
     required this.lastAttemptQuestions,
     required this.firstAttemptQuestions,
+    required this.showAnswer,
   });
 
   KTAnswerState copyWith({
@@ -24,6 +26,7 @@ class KTAnswerState {
     String? subjectColor,
     List<QuestionModel>? firstAttemptQuestions,
     List<QuestionModel>? lastAttemptQuestions,
+    List<QuestionModel>? showAnswer,
   }) =>
       KTAnswerState(
         data: data ?? this.data,
@@ -32,7 +35,7 @@ class KTAnswerState {
         subjectColor: subjectColor ?? this.subjectColor,
         lastAttemptQuestions: lastAttemptQuestions ?? this.lastAttemptQuestions,
         firstAttemptQuestions:
-            firstAttemptQuestions ?? this.firstAttemptQuestions,
+            firstAttemptQuestions ?? this.firstAttemptQuestions, showAnswer: showAnswer??this.showAnswer,
       );
 
   KTAnswerState setData({required KTAnswerModel data}) => copyWith(data: data);
@@ -40,10 +43,13 @@ class KTAnswerState {
   KTAnswerState setQuestions({
     required List<QuestionModel> firstAttemptQuestions,
     required List<QuestionModel> lastAttemptQuestions,
+    required List<QuestionModel> showAnswer,
   }) =>
       copyWith(
           firstAttemptQuestions: firstAttemptQuestions,
-          lastAttemptQuestions: lastAttemptQuestions);
+          lastAttemptQuestions: lastAttemptQuestions,
+          showAnswer: showAnswer,
+      );
 
   KTAnswerState setIndex({required int index}) => copyWith(currentIndex: index);
 

@@ -23,6 +23,7 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
           subjectColor: '',
           lastAttemptQuestions: [],
           firstAttemptQuestions: [],
+          showAnswer: [],
         )) {
     on<KTAnswerEvent>((event, emit) async {
       switch (event) {
@@ -98,26 +99,23 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
     List<QuestionModel> firstAttempts =
         await repository.getQuestionFirstAttemptList(
             firstIndividualId: id1,
-            lastIndividualId: id2,
             questionPaperCode: state.data.questionPaperCode,
             testTypeCode: state.data.testTypeCode);
 
-    AppLogs.debug(tag: " abc.firstAttempt", message: firstAttempts.length);
-
-
     List<QuestionModel> lastAttempts =
         await repository.getQuestionLastAttemptList(
-            firstIndividualId: id1,
             lastIndividualId: id2,
             questionPaperCode: state.data.questionPaperCode,
             testTypeCode: state.data.testTypeCode);
 
     AppLogs.debug(tag: " abc.firstAttempt", message: firstAttempts.length);
     AppLogs.debug(tag: " abc.lastAttempt", message: lastAttempts.length);
+    AppLogs.debug(tag: " abc.abc", message: firstAttempts[0].userSelectedOption);
 
     emitter(state.setQuestions(
         firstAttemptQuestions: firstAttempts,
-        lastAttemptQuestions: lastAttempts));
+        lastAttemptQuestions: lastAttempts,
+        showAnswer: lastAttempts.isNotEmpty ? lastAttempts : firstAttempts));
 
     if (firstAttempts.isNotEmpty) {
       await repository.updateSolutionViewCount(

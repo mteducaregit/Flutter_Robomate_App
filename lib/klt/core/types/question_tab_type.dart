@@ -1,3 +1,5 @@
+import 'package:robomate/models/question_model.dart';
+
 enum QuestionTabType {
   answered,
   skipped,
@@ -20,4 +22,17 @@ QuestionTabType check({
   if (isSkipped) return QuestionTabType.skipped;
   if (isAnswered) return QuestionTabType.answered;
   return QuestionTabType.normal;
+}
+
+enum AnswerTabType {
+  answered,
+  skipped;
+}
+
+AnswerTabType asAnswerTabType(QuestionModel model) {
+  if ((model.userSelectedOption?.isNotEmpty ?? false) ||
+      (model.answerText?.isNotEmpty ?? false)) {
+    return AnswerTabType.answered;
+  }
+  return AnswerTabType.skipped;
 }

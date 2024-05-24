@@ -32,11 +32,6 @@ class KTAnswersOutputScreenState extends State<KTAnswersOutputScreen> {
       },
       child: BlocBuilder<KTAnswerBloc, KTAnswerState>(
         builder: (context, state) {
-          // String currentStartTime =
-          //     state.questions[state.currentIndex].startTime ?? '';
-          // String currentEndTime =
-          //     state.questions[state.currentIndex].startTime ?? '';
-
           return Scaffold(
             appBar: AnswerTopBar(
               testName: state.data.testDisplayName,
@@ -51,8 +46,8 @@ class KTAnswersOutputScreenState extends State<KTAnswersOutputScreen> {
               onClickVideo: () {},
               enabledPdf: false,
               enabledVideo: false,
-              lastAttempts: state.lastAttemptQuestions,
-              firstAttempts: state.lastAttemptQuestions,
+              showAnswer: state.showAnswer,
+              firstAttempts: state.firstAttemptQuestions,
               currentIndex: state.currentIndex,
               onTabItem: (int tabbedIndex) {
                 BlocProvider.of<KTAnswerBloc>(context)

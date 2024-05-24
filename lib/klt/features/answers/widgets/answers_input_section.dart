@@ -10,12 +10,19 @@ class AnswersInputSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isCheckedOption1 = model.userSelectedOption == "1";
+    bool isCheckedOption1 = model.userSelectedOption != "1";
     bool isCheckedOption2 = model.userSelectedOption == "2";
     bool isCheckedOption3 = model.userSelectedOption == "3";
     bool isCheckedOption4 = model.userSelectedOption == "4";
     bool isCheckedOption5 = model.userSelectedOption == "5";
     bool isCheckedOption6 = model.userSelectedOption == "6";
+
+    bool isCorrectedAnswer1 = model.answerText == "1";
+    bool isCorrectedAnswer2 = model.answerText == "2";
+    bool isCorrectedAnswer3 = model.answerText == "3";
+    bool isCorrectedAnswer4 = model.answerText == "4";
+    bool isCorrectedAnswer5 = model.answerText == "5";
+    bool isCorrectedAnswer6 = model.answerText == "6";
 
     return SizedBox(
       width: double.maxFinite,
@@ -32,42 +39,47 @@ class AnswersInputSection extends StatelessWidget {
           if (model.option1?.isNotEmpty ?? false)
             AnswersItemRow(
               question: model.option1 ?? "option one",
-              isCorrected: false,
-              hasAnswered: isCheckedOption1,
+              title: 'A',
+              isUserSelected: isCheckedOption1,
+              isCorrectedAnswer: isCorrectedAnswer1,
             ),
           if (model.option2?.isNotEmpty ?? false)
             AnswersItemRow(
               question: model.option2 ?? "option two",
-              isCorrected: false,
-              hasAnswered: isCheckedOption2,
+              title: 'B',
+              isUserSelected: isCheckedOption2,
+              isCorrectedAnswer: isCorrectedAnswer2,
             ),
           if (model.option3?.isNotEmpty ?? false)
             AnswersItemRow(
               question: model.option3 ?? "option three",
-              isCorrected: false,
-              hasAnswered: isCheckedOption3,
+              title: 'C',
+              isUserSelected: isCheckedOption3,
+              isCorrectedAnswer: isCorrectedAnswer3,
             ),
           if (model.option4?.isNotEmpty ?? false)
             AnswersItemRow(
               question: model.option4 ?? "option four",
-              isCorrected: false,
-              hasAnswered: isCheckedOption4,
+              title: 'D',
+              isUserSelected: isCheckedOption4,
+              isCorrectedAnswer: isCorrectedAnswer4,
             ),
           if (model.option5?.isNotEmpty ?? false)
             AnswersItemRow(
               question: model.option5 ?? "option five",
-              isCorrected: false,
-              hasAnswered: isCheckedOption5,
+              title: 'E',
+              isUserSelected: isCheckedOption5,
+              isCorrectedAnswer: isCorrectedAnswer5,
             ),
           if (model.option6?.isNotEmpty ?? false)
             AnswersItemRow(
               question: model.option6 ?? "option six",
-              isCorrected: false,
-              hasAnswered: isCheckedOption6,
+              title: 'F',
+              isUserSelected: isCheckedOption6,
+              isCorrectedAnswer: isCorrectedAnswer6,
             ),
         ],
       ),
     );
   }
-
 }

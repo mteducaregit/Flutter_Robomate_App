@@ -26,15 +26,17 @@ class QuestionTabView extends StatelessWidget {
       child: ListView.builder(
         itemBuilder: (BuildContext context, int index) {
           QuestionModel currentModel = questions[index];
-          bool isSkipped = currentModel.isSkip ?? false;
+
+          bool isSelected = currentIndex == index;
           bool isAnswered =
               currentModel.userSelectedOption?.isNotEmpty ?? false;
-          bool isSelected = currentIndex == index;
+          bool isSkipped = currentModel.isSkip ?? false;
 
           QuestionTabType currentType = check(
               isSelected: isSelected,
               isSkipped: isSkipped,
               isAnswered: isAnswered);
+
           return QuestionsTab(
               text: '${index + 1}',
               type: currentType,

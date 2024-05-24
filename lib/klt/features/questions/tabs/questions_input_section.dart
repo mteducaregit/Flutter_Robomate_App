@@ -1,11 +1,7 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/tabs/question_item_row.dart';
 import 'package:robomate/models/question_model.dart';
-
-import '../../../../theme/themes.dart';
 
 class QuestionsInputSection extends StatelessWidget {
   final QuestionModel model;
@@ -23,7 +19,6 @@ class QuestionsInputSection extends StatelessWidget {
     bool isCheckedOption5 = model.userSelectedOption == "5";
     bool isCheckedOption6 = model.userSelectedOption == "6";
 
-
     return Container(
       padding: const EdgeInsets.only(top: 20),
       width: double.maxFinite,
@@ -32,7 +27,7 @@ class QuestionsInputSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
             child: HtmlWidget(
               "${model.questionText}\n",
               textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
@@ -40,6 +35,7 @@ class QuestionsInputSection extends StatelessWidget {
           ),
           if (model.option1?.isNotEmpty ?? false)
             QuestionItemRow(
+                title: 'A',
                 isChecked: isCheckedOption1,
                 onCheckedChanged: (bool value) {
                   onSelectedAnswer("1");
@@ -47,6 +43,7 @@ class QuestionsInputSection extends StatelessWidget {
                 question: model.option1 ?? "option one"),
           if (model.option2?.isNotEmpty ?? false)
             QuestionItemRow(
+                title: 'B',
                 isChecked: isCheckedOption2,
                 onCheckedChanged: (bool value) {
                   onSelectedAnswer("2");
@@ -54,6 +51,7 @@ class QuestionsInputSection extends StatelessWidget {
                 question: model.option2 ?? "option two"),
           if (model.option3?.isNotEmpty ?? false)
             QuestionItemRow(
+                title: 'C',
                 isChecked: isCheckedOption3,
                 onCheckedChanged: (bool value) {
                   onSelectedAnswer("3");
@@ -61,6 +59,7 @@ class QuestionsInputSection extends StatelessWidget {
                 question: model.option3 ?? "option three"),
           if (model.option4?.isNotEmpty ?? false)
             QuestionItemRow(
+                title: 'D',
                 isChecked: isCheckedOption4,
                 onCheckedChanged: (bool value) {
                   onSelectedAnswer("4");
@@ -68,6 +67,7 @@ class QuestionsInputSection extends StatelessWidget {
                 question: model.option4 ?? "option four"),
           if (model.option5?.isNotEmpty ?? false)
             QuestionItemRow(
+                title: 'E',
                 isChecked: isCheckedOption5,
                 onCheckedChanged: (bool value) {
                   onSelectedAnswer("5");
@@ -75,6 +75,7 @@ class QuestionsInputSection extends StatelessWidget {
                 question: model.option5 ?? "option five"),
           if (model.option6?.isNotEmpty ?? false)
             QuestionItemRow(
+                title: 'E',
                 isChecked: isCheckedOption6,
                 onCheckedChanged: (bool value) {
                   onSelectedAnswer("6");

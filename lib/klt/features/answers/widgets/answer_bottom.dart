@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:robomate/models/question_model.dart';
 
 import '../../../../theme/themes.dart';
 import '../../../../utils/extensions.dart';
@@ -31,28 +30,29 @@ class AnswerBottomSection extends StatelessWidget {
           children: [
             Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 16.0),
-                  child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
+              padding: const EdgeInsets.only(left: 16.0, bottom: 8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text("Solution",
-                      style:
-                          const PoppinsTextStyle.medium().size16().colorBlack()),
+                      style: const PoppinsTextStyle.medium()
+                          .size16()
+                          .colorBlack()),
                   Text(
                     "Correct Answer:$correctAnswer",
                     style: const PoppinsTextStyle.regular()
-                        .size16()
+                        .size14()
                         .copyWith(color: offlineColor),
                   ),
                   Text(
                     "Your first attempt:$firstAttempt",
                     style: const PoppinsTextStyle.regular()
-                        .size16()
+                        .size14()
                         .copyWith(color: offlineColor),
                   ),
-                                ],
-                              ),
-                )),
+                ],
+              ),
+            )),
             _buttonsSection()
           ],
         )
@@ -101,7 +101,4 @@ class AnswerBottomSection extends StatelessWidget {
           Text(icon, style: const TextStyle(fontFamily: 'Robo', fontSize: 25)),
     );
   }
-
-
-
 }

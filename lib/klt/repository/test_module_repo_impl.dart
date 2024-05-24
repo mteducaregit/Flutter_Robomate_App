@@ -239,12 +239,10 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
   @override
   Future<List<QuestionModel>> getQuestionFirstAttemptList(
       {required String firstIndividualId,
-      required String lastIndividualId,
       required String questionPaperCode,
       required String testTypeCode}) async {
     final tests = await CourseDBHelper.getQuestionsFirstAttempts(
         firstIndividualId: firstIndividualId,
-        lastIndividualId: lastIndividualId,
         questionPaperCode: questionPaperCode,
         testTypeCode: testTypeCode);
     return tests;
@@ -252,12 +250,11 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
 
   @override
   Future<List<QuestionModel>> getQuestionLastAttemptList(
-      {required String firstIndividualId,
+      {
       required String lastIndividualId,
       required String questionPaperCode,
       required String testTypeCode}) async {
     final tests = await CourseDBHelper.getQuestionsLastAttempts(
-        firstIndividualId: firstIndividualId,
         lastIndividualId: lastIndividualId,
         questionPaperCode: questionPaperCode,
         testTypeCode: testTypeCode);

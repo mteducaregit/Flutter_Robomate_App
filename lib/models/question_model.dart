@@ -134,8 +134,43 @@ class QuestionModel {
     this.isEncrypted,
   });
 
+  // questionVo.setQuestionCode(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_CODE)));
+  //                     questionVo.setQuestionText(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_TEXT)));
+  //                     questionVo.setQuestionType(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_TYPE)));
+  //                     questionVo.setOption1(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_OPTION1))));
+  //                     questionVo.setOption2(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_OPTION2))));
+  //                     questionVo.setOption3(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_OPTION3))));
+  //                     questionVo.setOption4(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_OPTION4))));
+  //                     questionVo.setOption5(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_OPTION5))));
+  //                     questionVo.setOption6(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_OPTION6))));
+  //                     questionVo.setAnswerText(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_ANSWERTEXT)));
+  //                     questionVo.setRightAns(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_RIGHTANS)));
+  //                     questionVo.setSelectedOptionNo(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_USER_OPTION_SELECTED))));
+  //                     questionVo.setQuestionDuration(Utility.Donullcheck(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_TESTRESULTDETAILS_QUESTIONDURATION))));
+  //                     questionVo.setUserAnswerOrder(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_TESTRESULTDETAILS_ANSORDERSEQ)));
+  //                     questionVo.setIsSkip(Boolean.parseBoolean(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_IS_QUESTION_SKIP))));
+  //                     questionVo.setProductContentCodeAV(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_PRODUCTCONTENTCODEAV)));
+  //                     questionVo.setStartTime(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_STARTTIME)));
+  //                     questionVo.setEndTime(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_ENDTIME)));
+  //                     questionVo.setExplanation(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_EXPLANATION))));
+  //                     questionVo.setParagraphText(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_PARAGRAPHTEXT))));
+  //                     questionVo.setInstructions(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_INSTURCTION))));
+  //                     questionVo.setMatchA(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_MATCH_A))));
+  //                     questionVo.setMatchB(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_MATCH_B))));
+  //                     questionVo.setMatchC(checkNullValues(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_QUESTION_MATCH_C))));
+// if (!TextUtils.isEmpty(questionVo.getSelectedOptionNo())) {
+//                         questionVo.setIsSubmit(true);
+//                     } else {
+//                         questionVo.setIsSkip(true);
+//                     }
+
   factory QuestionModel.fromDbJson(Map<String, dynamic> json) {
     return QuestionModel(
+      // this.isSkip,
+      // this.isSubmit,
+      // this.userSelectedOption,
+      // this.userAnswerOptionOrder,
+      userSelectedOption: json['UserSelectedOption'],
       questionCode: json['QuestionCode'],
       questionText: json['QuestionText'],
       questionType: json['QuestionTypeCode'] ?? json['QuestionType'],

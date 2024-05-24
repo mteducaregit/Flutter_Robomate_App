@@ -76,22 +76,22 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
 
     AppLogs.debug(
         tag: "k.product.code.w", message: state.data.productContentCode);
+
     List<dynamic> completedTest = await repository.getTestSummaryDetails(
         userCode: userCode, productContentCode: productContentCode);
 
     if (completedTest.isNotEmpty) {
       // best, first, last, total , id1, id2
-      // strData[0] = row['TestBestScoreObtained']?.toString() ?? '';
-      // strData[1] = row['first']?.toString() ?? '';
-      // strData[2] = row['last']?.toString() ?? '';
-      // strData[3] = row['TestAttemptedCount']?.toString() ?? '';
-      // strData[4] = row['id1']?.toString() ?? '';
-      // strData[5] = row['id2']?.toString() ?? '';
-
       double? best = double.tryParse(completedTest[0]);
       double? first = double.tryParse(completedTest[1]);
       double? last = double.tryParse(completedTest[2]);
       double? total = double.tryParse(completedTest[3]);
+      String? firstAttemptId = completedTest[4].toString();
+      String? lastAttemptId = completedTest[5].toString();
+      AppLogs.debug(
+          tag: "k.product.code.a",
+          message:
+              "$best : $first : $last : $total : $firstAttemptId : $lastAttemptId");
 
       String bestAttempt = best == null ? "NA" : best.toString();
       String firstAttempt = first == null ? "NA" : first.toString();

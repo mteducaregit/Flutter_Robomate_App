@@ -11,7 +11,7 @@ class AnswerBody extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTabItem;
   final List<QuestionModel> firstAttempts;
-  final List<QuestionModel> lastAttempts;
+  final List<QuestionModel> showAnswer;
 
   const AnswerBody({
     super.key,
@@ -20,18 +20,18 @@ class AnswerBody extends StatelessWidget {
     required this.enabledPdf,
     required this.enabledVideo,
     required this.firstAttempts,
-    required this.lastAttempts,
+    required this.showAnswer,
     required this.currentIndex,
     required this.onTabItem,
   });
 
   @override
   Widget build(BuildContext context) {
-    QuestionModel firstAttempt = firstAttempts[currentIndex];
-    QuestionModel lastAttempt = lastAttempts[currentIndex];
+    QuestionModel firstAttemptModel = firstAttempts[currentIndex];
+    QuestionModel showAnswerModel = showAnswer[currentIndex];
 
-    String correctAnswerString = _getCorrectAnswer(current: lastAttempt);
-    String firstAttemptString = _getFirstAttempt(current: firstAttempt);
+    String correctAnswerString = _getCorrectAnswer(current: showAnswerModel);
+    String firstAttemptString = _getFirstAttempt(current: firstAttemptModel);
 
     return Column(
       children: [
@@ -40,7 +40,7 @@ class AnswerBody extends StatelessWidget {
           currentIndex: currentIndex,
           onTabItem: onTabItem,
           firstAttemptQuestion: firstAttempts,
-          lastAttemptQuestion: lastAttempts,
+          answerQuestion: showAnswer,
         )),
         AnswerBottomSection(
           correctAnswer: correctAnswerString,
@@ -60,7 +60,8 @@ class AnswerBody extends StatelessWidget {
     QuestionType type = QuestionType.fromValue(current.questionType ?? '');
     switch (type) {
       case QuestionType.singleChoice:
-        answer = current.userSelectedOption ?? '';
+        answer =
+            _replaceAnswerValue(oldValue: current.userSelectedOption ?? '');
         break;
       case QuestionType.multipleChoice:
         answer =
@@ -70,7 +71,8 @@ class AnswerBody extends StatelessWidget {
         answer = getFormattedCorrectOption(current.userSelectedOption ?? "");
         break;
       case QuestionType.booleanChoice:
-        answer = current.userSelectedOption ?? '';
+        answer =
+            _replaceAnswerValue(oldValue: current.userSelectedOption ?? '');
         break;
       case QuestionType.fib:
         break;
@@ -81,16 +83,27 @@ class AnswerBody extends StatelessWidget {
     }
     bool isSkipped = current.isSkip ?? false;
     bool isSummited = current.isSubmit ?? false;
+
     bool emptyAnswerAndNotSkippedNorSummited =
         answer.isEmpty && !isSkipped && !isSummited;
 
+    bool isNotAnswered = !isSkipped && !isSummited;
+
     String finalAnswer = isSkipped
         ? 'Skipped'
-        : emptyAnswerAndNotSkippedNorSummited
+        : isNotAnswered
             ? 'Not Answered'
-            : '';
+            : answer;
 
-    return finalAnswer;
+    String hasAnswered = answer.isNotEmpty
+        ? answer
+        : isSkipped
+            ? 'Skipped'
+            : isNotAnswered
+                ? 'Not Answered'
+                : '';
+    String displayAnswer = isSkipped ? "Skipped" : answer;
+    return displayAnswer;
   }
 
   String _getCorrectAnswer({required QuestionModel current}) {
@@ -98,7 +111,7 @@ class AnswerBody extends StatelessWidget {
     QuestionType type = QuestionType.fromValue(current.questionType ?? '');
     switch (type) {
       case QuestionType.singleChoice:
-        answer = current.answerText ?? '';
+        answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
         break;
       case QuestionType.multipleChoice:
         answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
@@ -107,7 +120,7 @@ class AnswerBody extends StatelessWidget {
         answer = getFormattedCorrectOption(current.answerText ?? "");
         break;
       case QuestionType.booleanChoice:
-        answer = current.answerText ?? '';
+        answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
         break;
       case QuestionType.fib:
         break;

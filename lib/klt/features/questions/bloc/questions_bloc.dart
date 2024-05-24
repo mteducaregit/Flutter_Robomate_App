@@ -50,7 +50,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
           await _selectAnswer(
               emitter: emit,
               index: event.index,
-              userSelectedAnswer: event.userSelectedAnswer);
+              userSelectedAnswer: event.userSelectedAnswer,);
           break;
         case KTQuestionsSetSkipAnswerEvent():
           await _setHasSkipped(emitter: emit, index: event.index);
@@ -120,6 +120,10 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     required KTWelcomeBloc welcomeBloc,
     required int spentTimeSecond,
   }) async {
+
+    // todo : summited
+
+
     String totalTimeSpent = formatTime(seconds: spentTimeSecond);
 
     // show loading before saving to DB

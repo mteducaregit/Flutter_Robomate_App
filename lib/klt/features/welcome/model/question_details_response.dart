@@ -141,6 +141,7 @@ class Qadd {
   num? questionNo;
   num? paperID;
   bool? isIntegerType;
+
 Qadd copyWith({  String? questionCode,
   num? questionID,
   num? paperQuestionID,

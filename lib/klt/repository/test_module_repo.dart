@@ -48,13 +48,11 @@ abstract class TestModuleRepository {
 
   Future<List<QuestionModel>> getQuestionFirstAttemptList({
     required String firstIndividualId,
-    required String lastIndividualId,
     required String questionPaperCode,
     required String testTypeCode,
   });
 
   Future<List<QuestionModel>> getQuestionLastAttemptList({
-    required String firstIndividualId,
     required String lastIndividualId,
     required String questionPaperCode,
     required String testTypeCode,

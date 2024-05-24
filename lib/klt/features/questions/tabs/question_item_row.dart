@@ -7,10 +7,12 @@ class QuestionItemRow extends StatelessWidget {
   final String question;
   final bool isChecked;
   final Function(bool) onCheckedChanged;
+  final String title;
 
   const QuestionItemRow(
       {super.key,
       required this.isChecked,
+      required this.title,
       required this.onCheckedChanged,
       required this.question});
 
@@ -22,6 +24,7 @@ class QuestionItemRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          Text(title),
           Checkbox(
             value: isChecked,
             // Your boolean value for checked state

@@ -3,9 +3,12 @@ import 'dart:ffi';
 
 import 'package:path/path.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/models/activity_child_model.dart';
+import 'package:robomate/models/attandance_summary_model.dart';
 import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
+import 'package:robomate/models/graph_chapter_model.dart';
 import 'package:robomate/models/lecture_model.dart';
 import 'package:robomate/models/lms_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
@@ -14,6 +17,9 @@ import 'package:robomate/models/sub_topic_model.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:robomate/models/test_model.dart';
 import 'package:robomate/models/user_activity_test_details_model.dart';
+import 'package:robomate/utils/session_manager.dart';
+import 'package:robomate/utils/utils.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../models/VNoteModel.dart';
 import '../../models/chapter_model.dart';
@@ -46,10 +52,39 @@ class CourseDBHelper {
     final listOfSubjects = await db.queryAllRows(tableSubject);
     AppLogger.log("listOfSubjects:$listOfSubjects");
     if (listOfSubjects != null) {
-      return List<SubjectListModel>.from(
+      List<SubjectListModel> subjectList = List<SubjectListModel>.from(
           listOfSubjects.map((x) => SubjectListModel.fromJson(x)));
+
+      for (SubjectListModel subject in subjectList) {
+        subject.percentage = await getPercentageCovered(
+            subjectCode: subject.subjectCode,
+            userCode: SessionManager.instance.userModel.userCode);
+      }
+      return subjectList;
     }
     return [];
+  }
+
+  static Future<double> getPercentageCovered(
+      {String? subjectCode, String? userCode}) async {
+    double percentCount = 0;
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    String query =
+        "select  SUM(CASE WHEN c.ContentTypeCode = '01'  or c.ContentTypeCode = '09'   or c.ContentTypeCode = '10'   or c.ContentTypeCode = '11' THEN 1 else 0 end) 'AV Lecture',  SUM( CASE WHEN c.ContentTypeCode = '02'  or c.ContentTypeCode = '04' or c.ContentTypeCode = '05'  or c.ContentTypeCode = '06' or c.ContentTypeCode = '12' THEN 1 else 0 end) 'EOM',  count(s.ProductContentCode) , count(t.ProductContentCode) from ContentStructure  c   left outer join StudentContentActivitySummaryDetails s on c.ProductContentCode = s.ProductContentCode and s.studentusercode = '$userCode' left outer join TestScoreSummaryDetails t on c.ProductContentCode =  t.ProductContentCode  and t.TestTotalMarks is not null  and t.studentusercode = '${userCode ?? ""}' where c.SubjectCode ='${subjectCode ?? ""}' and c.ContentTypeCode in('01','02','04','05','06','09','10','11','12') ";
+
+    final contentList = await db.rawQueryRow(query);
+    if (contentList?.isNotEmpty == true) {
+      var content = contentList?.first;
+      int avCount = content?["AV Lecture"];
+      int testCount = content?["EOM"];
+      int avViwedCount = content?["count(s.ProductContentCode)"];
+      int textViewCount = content?["count(t.ProductContentCode)"];
+      double totalContents = avCount.toDouble() + testCount.toDouble();
+      double viewedCount = avViwedCount.toDouble() + textViewCount.toDouble();
+      percentCount = (viewedCount / totalContents) * 100;
+    }
+    return percentCount;
   }
 
   static Future<List<ChapterModel>> getChapterList(
@@ -2159,5 +2194,354 @@ class CourseDBHelper {
         }
       }
     } catch (e) {}
+  }
+
+  static Future<List<SubjectListModel>?> getSubjectList(
+      {String? subjectCodes, String? userCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    try {
+      String query =
+          "SELECT * FROM ${CourseDBTableColumn.tableSubject} where ${CourseDBTableColumn.columnSubjectCode} in (${subjectCodes ?? ""});";
+      if (subjectCodes != null || subjectCodes?.isEmpty == true) {
+        query = "SELECT * FROM ${CourseDBTableColumn.tableSubject};";
+      }
+      var contentList = await db.rawQueryAllRows(query);
+
+      if (contentList != null) {
+        List<SubjectListModel> subjectList = List<SubjectListModel>.from(
+            contentList.map((x) => SubjectListModel.fromJson(x)));
+
+        for (SubjectListModel subject in subjectList) {
+          subject.percentage = await getPercentageCovered(
+              subjectCode: subject.subjectCode,
+              userCode: SessionManager.instance.userModel.userCode);
+        }
+        return subjectList;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  static Future<List<ChapterModel>> getPerformanceParentData(
+      {required String subjectCode,
+      required String userCode,
+      required String FromDate,
+      required String ToDate}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    List<ChapterModel> chapterList = [];
+    String query;
+    if (FromDate.isEmpty && ToDate.isEmpty) {
+      query =
+          "select distinct c.ChapterCode, c.ChapterDisplayName from Chapter c   inner join ContentStructure cs on cs.ChapterCode = c.ChapterCode   inner join Subject s on s.SubjectCode = cs.SubjectCode   inner join StudentContentActivityIndividualDetails sca on sca.ProductContentCode = cs.ProductContentCode  and sca.studentusercode = '$userCode'   and cs.ContentTypeCode = '01'   where  cs.SubjectCode = '$subjectCode'   union   select distinct c.ChapterCode, c.ChapterDisplayName from Chapter c    inner join ContentStructure cs on cs.ChapterCode = c.ChapterCode   inner join Subject s on s.SubjectCode = cs.SubjectCode   inner join TestScoreSummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode   and tsc.studentusercode = '$userCode'  inner join TestScoreIndividualDetails tsi on   tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId    and cs.ContentTypeCode in ( '02' ,'04', '06', '05')    where  cs.SubjectCode =  '$subjectCode'   union   select distinct c.ChapterCode, c.ChapterDisplayName from Chapter c    inner join ContentStructure cs on cs.ChapterCode = c.ChapterCode   inner join Subject s on s.SubjectCode = cs.SubjectCode   inner JOIN  SubjectiveTestScoreSummaryDetails sts on cs.ProductContentCode = sts.ProductContentCode  and cs.ContentTypeCode in ('04', '06', '05')    and sts.studentusercode = '$userCode'  where  cs.SubjectCode = '$subjectCode' ";
+    } else {
+      query =
+          "select distinct c.ChapterCode, c.ChapterDisplayName from Chapter c   inner join ContentStructure cs on cs.ChapterCode = c.ChapterCode   inner join Subject s on s.SubjectCode = cs.SubjectCode   inner join StudentContentActivityIndividualDetails sca on sca.ProductContentCode = cs.ProductContentCode  and sca.studentusercode = '$userCode'   and cs.ContentTypeCode = '01'   and sca.AccessDateTime between '$FromDate' and '$ToDate'   where  cs.SubjectCode = '$subjectCode'   union   select distinct c.ChapterCode, c.ChapterDisplayName from Chapter c    inner join ContentStructure cs on cs.ChapterCode = c.ChapterCode   inner join Subject s on s.SubjectCode = cs.SubjectCode   inner join TestScoreSummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode and tsc.studentusercode = '$userCode'  inner join TestScoreIndividualDetails tsi on tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId    and tsi.AttemptedTestDate between  '$FromDate' and '$ToDate'   and cs.ContentTypeCode in ( '02' ,'04', '06', '05')    where  cs.SubjectCode =  '$subjectCode'   union   select distinct c.ChapterCode, c.ChapterDisplayName from Chapter c    inner join ContentStructure cs on cs.ChapterCode = c.ChapterCode   inner join Subject s on s.SubjectCode = cs.SubjectCode   inner JOIN  SubjectiveTestScoreSummaryDetails sts on cs.ProductContentCode = sts.ProductContentCode and cs.ContentTypeCode in ('04', '06', '05')    and sts.CreatedOn between   '$FromDate' and '$ToDate' and sts.studentusercode = '$userCode'  where  cs.SubjectCode = '$subjectCode' ";
+    }
+
+    var contentList = await db.rawQueryAllRows(query);
+
+    if (contentList != null) {
+      for (var content in contentList) {
+        ChapterModel chapter = ChapterModel();
+        chapter.chapterCode = content["ChapterCode"];
+        chapter.chapterDisplayName = content["ChapterDisplayName"];
+        chapter.testPercentage = 0;
+        chapter.avPercentage = 0;
+        List<GraphChapterModel> graphList = await getPerformanceGraphData(
+            subjectCode: subjectCode,
+            chapterCode: chapter.chapterCode ?? "",
+            userCode: userCode,
+            fromDate: FromDate,
+            toDate: ToDate);
+        for (GraphChapterModel graph in graphList) {
+          if (graph.dataSetType.toString().equalsIgnoreCase("av")) {
+            if (graph.valPerformed != null && graph?.valTotal != null) {
+              chapter.avPercentage =
+                  ((graph.valPerformed!.toInt() / graph.valTotal!.toInt())
+                          .round() *
+                      100);
+            } else {
+              chapter.avPercentage = 0;
+            }
+          } else {
+            if (graph.valPerformed != null && graph?.valTotal != null) {
+              chapter.testPercentage =
+                  ((graph.valPerformed!.toInt() / graph.valTotal!.toInt())
+                          .round() *
+                      100);
+            } else {
+              chapter.testPercentage = 0;
+            }
+          }
+        }
+        chapterList.add(chapter);
+      }
+    }
+
+    return chapterList;
+  }
+
+  static Future<List<GraphChapterModel>> getPerformanceGraphData(
+      {required String subjectCode,
+      required String chapterCode,
+      required String userCode,
+      required String fromDate,
+      required String toDate}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    List<GraphChapterModel> graphList = [];
+    AppLogger.log("graphList  is called ");
+    try {
+      String query;
+      if (fromDate.isEmpty && toDate.isEmpty) {
+        query =
+            "select  'av' as type , count(c.ProductContentCode) as totalCount , count(s.ProductContentCode) as performed  from ContentStructure c left join StudentContentActivitySummaryDetails s on s.ProductContentCode = c.ProductContentCode and s.StudentUserCode = '$userCode'where c.ContentTypeCode = '01' and c.SubjectCode = '$subjectCode'  and c.ChapterCode = '$chapterCode'  union select 'test' as type ,count(c.ProductContentCode) as totalCount , count(s.ProductContentCode) as performed  from ContentStructure c left join TestScoreSummaryDetails s on s.ProductContentCode = c.ProductContentCode and s.StudentUserCode = '$userCode'where c.ContentTypeCode in ('02','04','05','06') and c.SubjectCode = '$subjectCode'   and c.ChapterCode = '$chapterCode' ";
+      } else {
+        query =
+            "select  'av' as type , count(c.ProductContentCode) as totalCount , count(sca.ProductContentCode) as performed  from ContentStructure c left join StudentContentActivityIndividualDetails sca on sca.ProductContentCode = c.ProductContentCode and sca.studentusercode = '$userCode' and sca.AccessDateTime between '$fromDate' and '$toDate' where c.ContentTypeCode = '01' and c.SubjectCode = '$subjectCode'  and c.ChapterCode = '$chapterCode'  union select 'test' as type ,count(c.ProductContentCode) as totalCount , count(tsc.ProductContentCode) as performed  from ContentStructure c left join TestScoreSummaryDetails tsc on tsc.ProductContentCode = c.ProductContentCode and tsc.studentusercode = '$userCode' left join TestScoreIndividualDetails tsi on tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId  and tsi.AttemptedTestDate between  '$fromDate' and '$toDate' where c.ContentTypeCode in ('02','04','05','06') and c.SubjectCode = '$subjectCode'  and c.ChapterCode = '$chapterCode' ";
+      }
+      var contentList = await db.rawQueryAllRows(query);
+
+      if (contentList != null && contentList.isNotEmpty) {
+        for (var content in contentList) {
+          GraphChapterModel graph = GraphChapterModel();
+          graph.dataSetType = content["type"].toString();
+          graph.valPerformed =
+              double.tryParse(content["performed"].toString() ?? "0");
+          graph.valTotal =
+              double.tryParse(content["totalCount"].toString() ?? "0");
+          graphList.add(graph);
+        }
+      }
+      AppLogger.log("graphList : ${graphList}");
+    } catch (e) {
+      AppLogger.log("error in graphList : ${e}");
+    }
+    return graphList;
+  }
+
+  static Future<List<AttendanceSummaryModel>> getAttendanceSummaryList(
+      {required String subjectCode,
+      required String fromDate,
+      required String toDate,
+      required int lectureScheduleType}) async {
+    List<AttendanceSummaryModel> attendanceList = [];
+    try {
+      if (fromDate.isNotEmpty && toDate.isNotEmpty) {
+        List<String> listOfDates = Utils.getDates(fromDate, toDate);
+        for (var date in listOfDates) {
+          AttendanceSummaryModel attendance = await getAttendanceSummaryVo(
+              date: date,
+              lectureScheduleType: lectureScheduleType,
+              subjectCode: subjectCode);
+
+          if (attendance != null) {
+            attendanceList.add(attendance);
+          }
+        }
+      } else {
+        attendanceList = await getAllAttendanceSummaryList(
+            lectureScheduleType: lectureScheduleType, subjectCode: subjectCode);
+      }
+    } catch (e) {}
+    return attendanceList;
+  }
+
+  static Future<AttendanceSummaryModel> getAttendanceSummaryVo(
+      {required String date,
+      required int lectureScheduleType,
+      required String subjectCode}) async {
+    int totalAttendance = 0, presentCount = 0;
+
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    String query;
+    if (lectureScheduleType == 1) {
+      query =
+          "select t.TeacherName, t.TeacherCode,t.StartTime, t.StopTime,t.LectureCode, s.SubjectDisplayName,s.SubjectCode, l.LessonPlanCode ,l.LessonPlanName, l.LessonPlanDisplayName , l.LessonPlanDesc, l.IsEOC,  a.InTime, a.OutTime, a.Reason, a.CreatedOn, a.Status  from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join LESSONPLAN l on t.LessonPlanCode = l.LessonPlanCode left outer join StudentLectureAttendanceDetails a on t.TimeTableId = a.LectureDetailsCode where StartTime LIKE '%$date%' and t.IsDeleted= '0' and t.SubjectCode = '$subjectCode' ";
+    } else if (lectureScheduleType == 2) {
+      query =
+          "select t.TeacherName, t.TeacherCode,t.StartTime, t.StopTime,t.LectureCode, s.SubjectDisplayName,s.SubjectCode, c.LPCode , c.LPName, c.LPDisplayName , c.LPDescription, null as IsEOC,  a.InTime, a.OutTime, a.Reason, a.CreatedOn, a.Status  from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join CustomLessonPlan c on t.LessonPlanCode = c.LPCode left outer join StudentLectureAttendanceDetails a on t.TimeTableId = a.LectureDetailsCode where StartTime LIKE '%$date%' and t.IsDeleted= '0' and t.SubjectCode = '$subjectCode' ";
+    } else {
+      query =
+          "select TeacherName, TeacherCode,StartTime, StopTime,LectureCode, SubjectDisplayName,SubjectCode,LessonPlanCode ,LessonPlanName, LessonPlanDisplayName , LessonPlanDesc, IsEOC,InTime, OutTime, Reason, CreatedOn, Status from (select t.TeacherName, t.TeacherCode,t.StartTime, t.StopTime,t.LectureCode, s.SubjectDisplayName,s.SubjectCode, l.LessonPlanCode ,l.LessonPlanName, l.LessonPlanDisplayName , l.LessonPlanDesc, l.IsEOC,  a.InTime, a.OutTime, a.Reason, a.CreatedOn, a.Status  from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join LESSONPLAN l on t.LessonPlanCode = l.LessonPlanCode left outer join StudentLectureAttendanceDetails a on t.TimeTableId = a.LectureDetailsCode where StartTime LIKE '%$date%' and t.IsDeleted= '0' and t.SubjectCode = '$subjectCode' Union  select t.TeacherName, t.TeacherCode,t.StartTime, t.StopTime,t.LectureCode, s.SubjectDisplayName,s.SubjectCode, c.LPCode , c.LPName, c.LPDisplayName , c.LPDescription, null as IsEOC,  a.InTime, a.OutTime, a.Reason, a.CreatedOn, a.Status  from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join CustomLessonPlan c on t.LessonPlanCode = c.LPCode left outer join StudentLectureAttendanceDetails a on t.TimeTableId = a.LectureDetailsCode where StartTime LIKE '%$date%' and t.IsDeleted= '0' and t.SubjectCode = '$subjectCode' )";
+    }
+
+    var contentList = await db.rawQueryAllRows(query);
+    List<LectureModel> lectureList = [];
+    AttendanceSummaryModel attendance = AttendanceSummaryModel();
+    attendance.groupName = date;
+    if (contentList != null) {
+      for (var content in contentList) {
+        totalAttendance + 1;
+        LectureModel lecture = LectureModel();
+        lecture.teacherCode =
+            content[CourseDBTableColumn.columnUserTimeTableTeacherCode];
+        lecture.teacherName =
+            content[CourseDBTableColumn.columnUserTimeTableTeacherName];
+        lecture.subjectCode =
+            content[CourseDBTableColumn.columnUserTimeTableSubjectCode];
+        lecture.subjectName =
+            content[CourseDBTableColumn.columnSubjectDisplayName];
+        lecture.startTime =
+            content[CourseDBTableColumn.columnUserTimeTableStartTime];
+        lecture.stopTime =
+            content[CourseDBTableColumn.columnUserTimeTableStopTime];
+        String inTime, outTime;
+
+        inTime =
+            content[CourseDBTableColumn.columnLectureAttendanceDetailsInTime];
+        outTime =
+            content[CourseDBTableColumn.columnLectureAttendanceDetailsInTime];
+        lecture.inTime = inTime;
+        lecture.outTime = outTime;
+        if (inTime.isNotEmpty && outTime.isNotEmpty) {
+          presentCount = presentCount + 1;
+        }
+        lecture.feedback =
+            content[CourseDBTableColumn.columnLectureAttendanceDetailsReason];
+        lecture.createdOn = content[
+            CourseDBTableColumn.columnLectureAttendanceDetailsCreatedOn];
+        lecture.lectureCode =
+            content[CourseDBTableColumn.columnUserTimeTableLectureCode];
+
+        LessonPlanModel lesson = LessonPlanModel();
+        lesson.lessonPlanCode =
+            content[CourseDBTableColumn.columnLessonPlanCode];
+        lesson.lessonPlanName =
+            content[CourseDBTableColumn.columnLessonPlanName];
+        lesson.lessonPlanDisplayName =
+            content[CourseDBTableColumn.columnLessonPlanDisplayName];
+        lesson.lessonPlanDesc =
+            content[CourseDBTableColumn.columnLessonPlanDesc];
+        lesson.isEoc = content[CourseDBTableColumn.columnLessonPlanIsEOC];
+
+        lecture.lessonPlan = lesson;
+
+        lectureList.add(lecture);
+      }
+      attendance.totalAttendance = totalAttendance;
+      attendance.presentCount = presentCount;
+      attendance.lectureList = lectureList;
+    }
+
+    return attendance;
+  }
+
+  static Future<List<AttendanceSummaryModel>> getAllAttendanceSummaryList(
+      {required int lectureScheduleType, required String subjectCode}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    List<AttendanceSummaryModel> attendanceList = [];
+
+    try {
+      String query;
+      if (lectureScheduleType == 1) {
+        query =
+            "select distinct date(t.StartTime) as StartTime  from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join LESSONPLAN l on t.LessonPlanCode = l.LessonPlanCode left outer join StudentLectureAttendanceDetails a on t.TimeTableId = a.LectureDetailsCode where t.IsDeleted= '0' and t.SubjectCode = '$subjectCode' ";
+      } else if (lectureScheduleType == 2) {
+        query =
+            "select distinct date(t.StartTime) as StartTime from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join CustomLessonPlan c on t.LessonPlanCode = c.LPCode left outer join StudentLectureAttendanceDetails a on t.TimeTableId = a.LectureDetailsCode where t.IsDeleted= '0' and t.SubjectCode = '$subjectCode' ";
+      } else {
+        query =
+            "select distinct date(StartTime) as StartTime from (select distinct t.StartTime  from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join LESSONPLAN l on t.LessonPlanCode = l.LessonPlanCode left outer join StudentLectureAttendanceDetails a on t.TimeTableId = a.LectureDetailsCode where  t.IsDeleted= '0' and t.SubjectCode = '$subjectCode' Union  select distinct t.StartTime  from TimeTable t  inner join Subject  s on t.SubjectCode = s.SubjectCode inner join CustomLessonPlan c on t.LessonPlanCode = c.LPCode left outer join StudentLectureAttendanceDetails a on t.TimeTableId = a.LectureDetailsCode where t.IsDeleted= '0' and t.SubjectCode = '$subjectCode' )";
+      }
+      var contentList = await db.rawQueryAllRows(query);
+      if (contentList != null) {
+        for (var content in contentList) {
+          String date = content["date"];
+          AttendanceSummaryModel attendance = await getAttendanceSummaryVo(
+              date: date,
+              lectureScheduleType: lectureScheduleType,
+              subjectCode: subjectCode);
+          attendanceList.add(attendance);
+        }
+      }
+    } catch (e) {}
+
+    return attendanceList;
+  }
+
+  static Future<List<ActivityChildModel>> getPerformanceChildData(
+      {required String subjectCode,
+      required String chapterCode,
+      required String userCode,
+      required String fromDate,
+      required String toDate}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+    List<ActivityChildModel> childList = [];
+
+    String query;
+
+    try {
+      if (fromDate.isEmpty && toDate.isEmpty) {
+        query =
+            " select ModuleCode,ModuleDisplayName,ContentAccessCount, MarksObtained,TestTotalMarks,  ContentTypeCode,TestCategoryName,TestName,TestCode,SolutionStatus,AvDate, TestDate  from (   SELECT A.ModuleCode, A.ModuleDisplayName, A.ContentAccessCount, B.MarksObtained,B.TestTotalMarks,    A.ContentTypeCode,B.TestCategoryName, B.TestName,B.TestCode,B.SolutionStatus, A.AvDate, B.TestDate   FROM   (select  m.ModuleCode,m.ModuleDisplayName,tsc.ContentAccessCount, cs.ContentTypeCode,   sca.AccessDateTime as AvDate  from ContentStructure cs    inner join Module m on m.ModuleCode = cs.ModuleCode     LEFT join  StudentContentActivitySummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode  and tsc.studentusercode = '$userCode'  LEFT join StudentContentActivityIndividualDetails sca  on tsc.ProductContentCode = sca.ProductContentCode   where cs.ContentTypeCode in ('01')   and  cs.SubjectCode =  '$subjectCode' and cs.ChapterCode = '$chapterCode'       )A   left join  (select m.ModuleCode,m.ModuleDisplayName,tsi.MarksObtained,tsi.TestTotalMarks,cs.ContentTypeCode, cs.TestCategoryName, t.TestName,t.TestCode,tsc.SolutionStatus, tsi.AttemptedTestDate as TestDate     from ContentStructure cs   inner join Module m on m.ModuleCode = cs.ModuleCode   LEFT join TestScoreSummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode  and tsc.studentusercode = '$userCode'  LEFT join TestScoreIndividualDetails tsi   on tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId   LEFT join Test t on t.TestCode = cs.TestCode     where  cs.SubjectCode =  '$subjectCode' and cs.ChapterCode = '$chapterCode' and cs.ContentTypeCode in ('02')) B ON A.ModuleCode = B.ModuleCode    group by A.ModuleCode    union    select  l.LessonPlanCode, l.LessonPlanDisplayName,null, tsi.MarksObtained,tsi.TestTotalMarks,cs.ContentTypeCode,    cs.TestCategoryName, t.TestName,t.TestCode,tsc.SolutionStatus, null as AvDate, tsi.AttemptedTestDate as TestDate    from ContentStructure cs   inner join TestScoreSummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode and tsc.studentusercode = '$userCode'  inner join TestScoreIndividualDetails tsi on tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId   inner join LessonPLan l on l.LessonPlanCode = cs.LessonPlanCode   inner join Test t on t.TestCode = cs.TestCode   and cs.ContentTypeCode in ('04')   where  cs.SubjectCode = '$subjectCode' and cs.ChapterCode = '$chapterCode'    union    select  c.ChapterCode, c.ChapterDisplayName,null, tsi.MarksObtained,tsi.TestTotalMarks,cs.ContentTypeCode,    cs.TestCategoryName, t.TestName,t.TestCode,tsc.SolutionStatus, null as AvDate, tsi.AttemptedTestDate as TestDate    from ContentStructure cs   inner join TestScoreSummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode and tsc.studentusercode = '$userCode'  inner join TestScoreIndividualDetails tsi on tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId   inner join Chapter c on c.ChapterCode = cs.ChapterCode   inner join Test t on t.TestCode = cs.TestCode   and cs.ContentTypeCode in ('05','06')   where  cs.SubjectCode = '$subjectCode' and cs.ChapterCode = '$chapterCode'    union   select  l.LessonPlanCode, l.LessonPlanDisplayName,null,sts.TotalMarksScored,sts.TotalPaperMark,   cs.ContentTypeCode , cs.TestCategoryName, t.TestName,t.TestCode,'L', null as AvDate, sts.CreatedOn as TestDate    from ContentStructure cs   inner JOIN  SubjectiveTestScoreSummaryDetails sts on cs.ProductContentCode = sts.ProductContentCode and sts.studentusercode = '$userCode'  inner join LessonPLan l on l.LessonPlanCode = cs.LessonPlanCode   inner join Test t on t.TestCode = cs.TestCode   and cs.ContentTypeCode in ('04')   where  cs.SubjectCode = '$subjectCode' and cs.ChapterCode = '$chapterCode'   union   select  c.ChapterCode, c.ChapterDisplayName,null,sts.TotalMarksScored,sts.TotalPaperMark,   cs.ContentTypeCode , cs.TestCategoryName, t.TestName,t.TestCode,'L', null as AvDate, sts.CreatedOn as TestDate   from ContentStructure cs   inner JOIN  SubjectiveTestScoreSummaryDetails sts on cs.ProductContentCode = sts.ProductContentCode and sts.studentusercode = '$userCode'  inner join Chapter c on c.ChapterCode = cs.ChapterCode   inner join Test t on t.TestCode = cs.TestCode   and cs.ContentTypeCode in ('05','06')   where  cs.SubjectCode = '$subjectCode' and cs.ChapterCode = '$chapterCode' ) order by ContentTypeCode";
+      } else {
+        query =
+            " select ModuleCode,ModuleDisplayName,ContentAccessCount, MarksObtained,TestTotalMarks,  ContentTypeCode,TestCategoryName,TestName,TestCode,SolutionStatus,AvDate, TestDate  from (   SELECT A.ModuleCode, A.ModuleDisplayName, A.ContentAccessCount, B.MarksObtained,B.TestTotalMarks,    A.ContentTypeCode,B.TestCategoryName, B.TestName,B.TestCode,B.SolutionStatus, A.AvDate, B.TestDate   FROM   (select  m.ModuleCode,m.ModuleDisplayName,tsc.ContentAccessCount, cs.ContentTypeCode, sca.AccessDateTime as AvDate  from ContentStructure cs    inner join Module m on m.ModuleCode = cs.ModuleCode     LEFT join  StudentContentActivitySummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode  and tsc.studentusercode = '$userCode'  LEFT join StudentContentActivityIndividualDetails sca  on tsc.ProductContentCode = sca.ProductContentCode and sca.AccessDateTime between   '$fromDate' and '$toDate'    where cs.ContentTypeCode in ('01')   and  cs.SubjectCode =  '$subjectCode' and cs.ChapterCode = '$chapterCode'       )A   left join  (select m.ModuleCode,m.ModuleDisplayName,tsi.MarksObtained,tsi.TestTotalMarks,cs.ContentTypeCode, cs.TestCategoryName, t.TestName,t.TestCode,tsc.SolutionStatus, tsi.AttemptedTestDate as TestDate     from ContentStructure cs   inner join Module m on m.ModuleCode = cs.ModuleCode   LEFT join TestScoreSummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode  and tsc.studentusercode = '$userCode'  LEFT join TestScoreIndividualDetails tsi on tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId and tsi.AttemptedTestDate between   '$fromDate' and '$toDate'   LEFT join Test t on t.TestCode = cs.TestCode     where  cs.SubjectCode =  '$subjectCode' and cs.ChapterCode = '$chapterCode' and cs.ContentTypeCode in ('02')) B ON A.ModuleCode = B.ModuleCode   WHERE A.AvDate between   '$fromDate' and '$toDate' OR B.TestDate between   '$fromDate' and '$toDate'  group by A.ModuleCode    union    select  l.LessonPlanCode, l.LessonPlanDisplayName,null, tsi.MarksObtained,tsi.TestTotalMarks,cs.ContentTypeCode,    cs.TestCategoryName, t.TestName,t.TestCode,tsc.SolutionStatus, null as AvDate, tsi.AttemptedTestDate as TestDate    from ContentStructure cs   inner join TestScoreSummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode and tsc.studentusercode = '$userCode'  inner join TestScoreIndividualDetails tsi on tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId   inner join LessonPLan l on l.LessonPlanCode = cs.LessonPlanCode   inner join Test t on t.TestCode = cs.TestCode   and tsi.AttemptedTestDate between '$fromDate' and '$toDate'  and cs.ContentTypeCode in ('04')   where  cs.SubjectCode = '$subjectCode' and cs.ChapterCode = '$chapterCode'    union    select  c.ChapterCode, c.ChapterDisplayName,null, tsi.MarksObtained,tsi.TestTotalMarks,cs.ContentTypeCode,    cs.TestCategoryName, t.TestName,t.TestCode,tsc.SolutionStatus, null as AvDate, tsi.AttemptedTestDate as TestDate    from ContentStructure cs   inner join TestScoreSummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode and tsc.studentusercode = '$userCode'  inner join TestScoreIndividualDetails tsi on tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId   inner join Chapter c on c.ChapterCode = cs.ChapterCode   inner join Test t on t.TestCode = cs.TestCode   and tsi.AttemptedTestDate between '$fromDate' and '$toDate'  and cs.ContentTypeCode in ('05','06')   where  cs.SubjectCode = '$subjectCode' and cs.ChapterCode = '$chapterCode'    union   select  l.LessonPlanCode, l.LessonPlanDisplayName,null,sts.TotalMarksScored,sts.TotalPaperMark,   cs.ContentTypeCode , cs.TestCategoryName, t.TestName,t.TestCode,'L', null as AvDate, sts.CreatedOn as TestDate    from ContentStructure cs   inner JOIN  SubjectiveTestScoreSummaryDetails sts on cs.ProductContentCode = sts.ProductContentCode and sts.studentusercode = '$userCode'  inner join LessonPLan l on l.LessonPlanCode = cs.LessonPlanCode   inner join Test t on t.TestCode = cs.TestCode   and cs.ContentTypeCode in ('04')  and sts.CreatedOn between   '$fromDate' and '$toDate'   where  cs.SubjectCode = '$subjectCode' and cs.ChapterCode = '$chapterCode'   union   select  c.ChapterCode, c.ChapterDisplayName,null,sts.TotalMarksScored,sts.TotalPaperMark,   cs.ContentTypeCode , cs.TestCategoryName, t.TestName,t.TestCode,'L', null as AvDate, sts.CreatedOn as TestDate   from ContentStructure cs   inner JOIN  SubjectiveTestScoreSummaryDetails sts on cs.ProductContentCode = sts.ProductContentCode and sts.studentusercode = '$userCode'  inner join Chapter c on c.ChapterCode = cs.ChapterCode   inner join Test t on t.TestCode = cs.TestCode   and cs.ContentTypeCode in ('05','06')  and sts.CreatedOn between   '$fromDate' and '$toDate'   where  cs.SubjectCode = '$subjectCode' and cs.ChapterCode = '$chapterCode' ) order by ContentTypeCode";
+      }
+      /*0 ModuleCode
+                           1 ModuleDisplayName
+                           2 ContentAcessCount
+                           3 MarksObtained
+                           4 TestTotalMarks
+                           5 ContentTypeCode
+                           6 TestCategoryName
+                           7 TestName
+                           8 TestCode
+                           9 SolutionStatus
+                        */
+
+      var contentList = await db.rawQueryAllRows(query);
+      if (contentList != null) {
+        for (var content in contentList) {
+          ActivityChildModel avChild = ActivityChildModel.fromJson(content);
+          double ObtainedMark = 0, TotalMark = 0, percent = 0;
+          if (avChild.totalMarks?.isNotEmpty == true &&
+              avChild.obtainedMarks?.isNotEmpty == true) {
+            ObtainedMark = double.tryParse(avChild.obtainedMarks ?? "0") ?? 0;
+            TotalMark = double.tryParse(avChild.totalMarks ?? "0") ?? 0;
+            percent = ((ObtainedMark / TotalMark) * 100);
+            avChild.activityPercentage = "${sprintf("%.1f", [percent])} %";
+          } else {
+            avChild.activityPercentage = "";
+          }
+          if (avChild.avLectureCount?.isNotEmpty == true ||
+              avChild.obtainedMarks?.isNotEmpty == true) {
+            childList.add(avChild);
+          }
+        }
+      }
+    } catch (e) {}
+
+    return childList;
+  }
+
+  static Future<ProductContentDetailModel?> getTestDetailsToViewSolution(
+      String testCode, String userCode) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    String query =
+        " SELECT c.*, t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount," +
+            " te.IsTextSolution, te.IsAVSolution ,te.PaperQuestionCode,te.TestUpdateStatus " +
+            " FROM ContentStructure c " +
+            " left outer join TestScoreSummaryDetails t on c.ProductContentCode =  t.ProductContentCode and t.StudentUserCode = '" +
+            userCode +
+            "' " +
+            " left outer join Test te on te.TestCode = c.TestCode " +
+            " WHERE " +
+            "c.TestCode='" +
+            testCode +
+            "'  and c.IsDeleted ='0'";
+
+    var contentList = await db.rawQueryAllRows(query);
+
+    if (contentList != null) {
+      var content = contentList.elementAt(0);
+
+       ProductContentDetailModel productContent = ProductContentDetailModel.fromMap(content);
+
+      return productContent;
+
+    }
   }
 }

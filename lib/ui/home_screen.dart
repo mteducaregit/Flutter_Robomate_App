@@ -10,12 +10,14 @@ import 'package:robomate/ui/drawer_screen.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
+import 'package:robomate/ui/workmanager/work_manager_service.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../bloc/bloc_observer.dart';
 import '../bloc/home_bloc.dart';
+import '../helpers/app_message.dart';
 import '../models/product_model.dart';
 import '../models/subject_list_model.dart';
 import '../utils/enums/sub_scription_type.dart';
@@ -51,6 +53,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     productDownload();
     checkDatabaseVersion();
     _bloc.getServiceData();
+    _bloc.callSyncSettingService();
     _bloc.getContentRatingAndTestRanking(context);
 /*    SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);*/
@@ -155,12 +158,40 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         ),
       ),
       actions: [
-        IconButton(
-          icon: const Icon(
-            Icons.cloud_sync,
-            color: Colors.white,
-          ),
-          onPressed: () {},
+        Stack(
+          children: [
+            IconButton(
+                onPressed: () {
+                  handleSyncActionBar();
+                },
+                icon: const Icon(
+                  Icons.cloud_sync,
+                  color: Colors.white,
+                )),
+            if (state.syncCountIsVisible)
+              Positioned(
+                top: 0,
+                right: 15,
+                child: Container(
+                  // color: Colors.green,
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                      color: Colors.green,
+                      border: Border.all(
+                        color: Colors.green,
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(20))),
+                  child: Center(
+                    child: Text(
+                      state.syncCountValue ?? "",
+                      style:
+                          PoppinsTextStyle.medium(color: Colors.white).size12(),
+                    ),
+                  ),
+                ),
+              )
+          ],
         ),
       ],
     );
@@ -343,7 +374,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         _bloc.getCoursePath();
       } else {*/
     _bloc.getSubjectList(
-        SessionManager.instance.selectedProduct?.productCode ?? "");
+        SessionManager.instance.selectedProduct.productCode ?? "");
     // }
     //  });
   }
@@ -432,5 +463,23 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       Navigator.of(context).pushNamed(Routes.showPremiumFeatureScreen,
           arguments: {"pageViewValue": str, "position": 2});
     }
+  }
+
+  void handleSyncActionBar() {
+    if (isConnectionAvailable) {
+      showLoader(context);
+      _bloc.handleSyncActionBar().then((value) {
+        hideLoader(context);
+        if (value) {
+          goToSynchronizePage();
+        }
+      });
+    } else {
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+  }
+
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
 }

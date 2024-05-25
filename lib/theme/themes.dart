@@ -30,7 +30,6 @@ ThemeData createDarkTheme(BuildContext context) => createTheme(
       primaryColor: primaryColor,
       primaryColorDark: primaryColorDark,
       scaffoldBackgroundColor: Colors.black,
-      backgroundColor: Colors.black,
       cardColor: cardBackgroundColor,
     );
 

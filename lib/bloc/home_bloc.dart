@@ -18,13 +18,10 @@ import 'package:robomate/models/live_stats_model.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/ui/workmanager/work_manager_service.dart';
 import 'package:robomate/utils/enums/sub_scription_type.dart';
-import 'package:robomate/utils/service_action.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:workmanager/workmanager.dart';
-
 import '../helpers/app_message.dart';
 import '../helpers/db_helper/db_helper.dart';
 import '../models/book_category_model.dart';
@@ -58,6 +55,9 @@ class HomeState {
   bool isSubscriptionExpired = false;
   bool qrScannerEnabled = false;
   bool isReferal = false;
+  bool syncCountIsVisible = false;
+  String? syncCountValue;
+
   HomeState(
       {this.status = HomeStatus.invalid,
       this.tbcntList = const [],
@@ -72,7 +72,9 @@ class HomeState {
       this.subscriptionRemaining = "N/A",
       this.isSubscriptionExpired = false,
       this.qrScannerEnabled = false,
-      this.isReferal = false});
+      this.isReferal = false,
+      this.syncCountIsVisible = false,
+      this.syncCountValue});
 
   HomeState copyWith(
       {HomeStatus? status,
@@ -88,7 +90,9 @@ class HomeState {
       String? subscriptionRemaining,
       bool? isSubscriptionExpired,
       bool? qrScannerEnabled,
-      bool? isReferal}) {
+      bool? isReferal,
+      bool? syncCountIsVisible,
+      String? syncCountValue}) {
     return HomeState(
         status: status ?? this.status,
         tbcntList: tbcntList ?? this.tbcntList,
@@ -106,12 +110,14 @@ class HomeState {
         isSubscriptionExpired:
             isSubscriptionExpired ?? this.isSubscriptionExpired,
         qrScannerEnabled: qrScannerEnabled ?? this.qrScannerEnabled,
-        isReferal: isReferal ?? this.isReferal);
+        isReferal: isReferal ?? this.isReferal,
+        syncCountIsVisible: syncCountIsVisible ?? this.syncCountIsVisible,
+        syncCountValue: syncCountValue ?? this.syncCountValue);
   }
 
   @override
   String toString() {
-    return '''HomeState { status: $status }''';
+    return 'HomeState { status: $status }';
   }
 }
 
@@ -119,6 +125,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   HomeBloc() : super(initialValue: HomeState());
   final HomeRepository _homeRepository = HomeRepository();
   final AuthRepository _authRepository = AuthRepository();
+  final connectivityResult = Connectivity().checkConnectivity();
 
   LiveStatsModel? liveStatsData;
   bool isLiveDataReceive = false;
@@ -354,7 +361,8 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  Future<void> getServiceData() async {
+  Future<bool> getServiceData() async {
+    bool isSuccess = false;
     try {
       var url = sprintf(
           "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getUserProductSyncConfigDetails?userCode=%1\$s&productCode=%2\$s",
@@ -369,7 +377,7 @@ class HomeBloc extends BaseCubit<HomeState> {
         String? testActivationOldDate = pref.testActivationLastDownloadDate;
         String? chapterActivationOldDate =
             pref.chapterActivationLastDownloadDate;
-
+        isSuccess = true;
         if (response.data["ContentMaster"] != null &&
             contentMasterOldDate != null) {
           if (Utils.getDateTimeDiff(contentMasterOldDate,
@@ -425,8 +433,9 @@ class HomeBloc extends BaseCubit<HomeState> {
         }
       });
     } catch (e) {
-      rethrow;
+      isSuccess = false;
     }
+    return isSuccess;
   }
 
   Future<bool> getCoursePath() async {
@@ -633,12 +642,12 @@ class HomeBloc extends BaseCubit<HomeState> {
                 SessionManager.instance.selectedProduct.courseCode
             ? pref.appConfiguration?.config?.isReferralShow
             : pref.selectedProduct?.isReferalShow;
-        if (isReferal != null && isReferal) {
-          // service call for getting referal code and count
-          // Referal Code Api Call here
-          uploadUserActivityData();
-          takeActionAccordingToNotificationData();
-        }
+        // if (isReferal != null && isReferal) {
+        // service call for getting referal code and count
+        // Referal Code Api Call here
+        uploadUserActivityData();
+        takeActionAccordingToNotificationData();
+        //  }
       } else {
         if (SessionManager.instance.selectedProduct.getSubscriptionType() !=
             SubScriptionType.MTCLASSROOM.getStringName) {
@@ -1118,6 +1127,8 @@ class HomeBloc extends BaseCubit<HomeState> {
         CourseDBTableColumn.tableContentStructure,
         CourseDBTableColumn.columnContentVideoPlayResumeWindow,
         "INTEGER DEFAULT 0");
+
+    pref.isPerformanceRestoreAfterQRCode = true;
   }
 
   void uploadUserActivityData() {
@@ -1146,45 +1157,30 @@ class HomeBloc extends BaseCubit<HomeState> {
 
     AppLogger.log("getStudentActivityDataUploadStatus");
     if (isUploadActivityStatus) {
-      Map<String, dynamic>? insertData = {
-        "productContentCode": "",
-        "productCode": SessionManager.instance.selectedProduct.productCode,
-        "userCode": SessionManager.instance.userModel.userCode
-      };
-      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
-          ServiceAction.actionUserUploadActivity,
-          inputData: insertData);
+      WorkManagerService.instance.handleActionUploadUserActivity(
+        productContentCode: "",
+        productCode: SessionManager.instance.selectedProduct.productCode,
+        userCode: SessionManager.instance.userModel.userCode,
+      );
     }
-
     if (testUploadStatus) {
-      Map<String, dynamic>? insertData = {
-        "testCode": "",
-        "productCode": SessionManager.instance.selectedProduct.productCode,
-        "userCode": SessionManager.instance.userModel.userCode
-      };
-      Workmanager().registerOneOffTask(
-          ServiceAction.uniqueServiceName, ServiceAction.actionUserUploadTest,
-          inputData: insertData);
+      WorkManagerService.instance.handleActionUploadUserTest(
+        testCode: "",
+        userCode: SessionManager.instance.userModel.userCode,
+      );
     }
     if (lectureUploadStatus) {
-      Map<String, dynamic>? insertData = {
-        "lectureCode": "",
-        "userCode": SessionManager.instance.userModel.userCode
-      };
-
-      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
-          ServiceAction.actionUserUploadLecture,
-          inputData: insertData);
+      WorkManagerService.instance.handleActionUploadUserLecture(
+        lectureCode: "",
+        userCode: SessionManager.instance.userModel.userCode,
+      );
     }
     if (vNoteUploadStatus) {
-      Map<String, dynamic>? insertData = {
-        "courseCode": SessionManager.instance.selectedProduct.courseCode,
-        "productCode": "",
-        "userCode": SessionManager.instance.userModel.userCode
-      };
-      Workmanager().registerOneOffTask(
-          ServiceAction.uniqueServiceName, ServiceAction.actionUserUploadVNote,
-          inputData: insertData);
+      WorkManagerService.instance.handleActionVNoteUpload(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: "",
+        userCode: SessionManager.instance.userModel.userCode,
+      );
     }
 
     bool isUserContentStructureDownload =
@@ -1199,49 +1195,125 @@ class HomeBloc extends BaseCubit<HomeState> {
         SessionManager.instance.selectedProduct.isDownloadLecture ?? false;
 
     if (isUserContentStructureDownload) {
-      Map<String, dynamic>? insertData = {
-        "courseCode": SessionManager.instance.selectedProduct.courseCode,
-        "productCode": "",
-        "userCode": SessionManager.instance.userModel.userCode
-      };
-      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
-          ServiceAction.actionDownloadUserContentStructure,
-          inputData: insertData);
+      WorkManagerService.instance.handleActionDownloadContentStructure(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: "",
+        userCode: SessionManager.instance.userModel.userCode,
+      );
     }
 
     if (isUserTestDownload) {
-      Map<String, dynamic>? insertData = {
-        "courseCode": SessionManager.instance.selectedProduct.courseCode,
-        "productCode": SessionManager.instance.selectedProduct.productCode,
-        "userCode": SessionManager.instance.userModel.userCode
-      };
-      Workmanager().registerOneOffTask(
-          ServiceAction.uniqueServiceName, ServiceAction.actionDownloadUserTest,
-          inputData: insertData);
+      WorkManagerService.instance.handleActionDownloadTest(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: SessionManager.instance.selectedProduct.productCode,
+        userCode: SessionManager.instance.userModel.userCode,
+      );
     }
 
     if (isUserTestActivationDownload) {
-      Map<String, dynamic>? insertData = {
-        "courseCode": SessionManager.instance.selectedProduct.courseCode,
-        "productCode": SessionManager.instance.selectedProduct.productCode,
-        "userCode": SessionManager.instance.userModel.userCode
-      };
-      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
-          ServiceAction.actionDownloadUserLecture,
-          inputData: insertData);
+      WorkManagerService.instance.handleActionDownloadLectureSchedule(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: SessionManager.instance.selectedProduct.productCode,
+        userCode: SessionManager.instance.userModel.userCode,
+      );
     }
 
     if (isUserLectureScheduleDownload) {
-      Map<String, dynamic>? insertData = {
-        "courseCode": SessionManager.instance.selectedProduct.courseCode,
-        "productCode": SessionManager.instance.selectedProduct.productCode,
-        "userCode": SessionManager.instance.userModel.userCode
-      };
-      Workmanager().registerOneOffTask(ServiceAction.uniqueServiceName,
-          ServiceAction.actionDownloadUserTestActivation,
-          inputData: insertData);
+      WorkManagerService.instance.handleActionDownloadTest(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: SessionManager.instance.selectedProduct.productCode,
+        userCode: SessionManager.instance.userModel.userCode,
+      );
     }
   }
 
   void takeActionAccordingToNotificationData() {}
+
+  Future<void> callSyncSettingService() async {
+    List<bool> activityUploadStatus =
+        await CourseDBHelper.getStudentActivityDataUploadStatus(
+            SessionManager.instance.userModel.userCode ?? "");
+    bool isUploadActivityStatus =
+        activityUploadStatus.elementAtOrNull(0) ?? false;
+    bool testUploadStatus = activityUploadStatus.elementAtOrNull(1) ?? false;
+    bool lectureUploadStatus = activityUploadStatus.elementAtOrNull(2) ?? false;
+    bool vNoteUploadStatus = activityUploadStatus.elementAtOrNull(3) ?? false;
+
+    if (isUploadActivityStatus) {
+      pref.activityUploadDiff = 1;
+    }
+    if (testUploadStatus) {
+      pref.testScoreUploadDiff = 1;
+    }
+    if (lectureUploadStatus) {
+      pref.lectureUploadDiff = 1;
+    }
+    if (vNoteUploadStatus) {
+      pref.activityUploadDiff = 1;
+    }
+
+    if (connectivityResult != ConnectivityResult.none) {
+      await getServiceData().then((value) {
+        if (value) {
+          bool syncIsVisible = false;
+          String? syncValue;
+          if (Utils.getSyncCount() > 0) {
+            syncIsVisible = true;
+            syncValue = Utils.getSyncCount().toString();
+          } else {
+            syncIsVisible = false;
+          }
+
+          commit(state.copyWith(
+              syncCountIsVisible: syncIsVisible, syncCountValue: syncValue));
+        }
+      });
+    } else {
+      bool syncIsVisible = false;
+      String? syncValue;
+      if (Utils.getSyncCount() > 0) {
+        syncIsVisible = true;
+        syncValue = Utils.getSyncCount().toString();
+      } else {
+        syncIsVisible = false;
+      }
+      if ((pref.contentStructureDownloadDiff ?? 0) > 0) {
+        WorkManagerService.instance.handleActionDownloadContentStructure(
+          courseCode: SessionManager.instance.selectedProduct.courseCode,
+          productCode: SessionManager.instance.selectedProduct.productCode,
+          userCode: SessionManager.instance.userModel.userCode,
+        );
+      }
+      commit(state.copyWith(
+          syncCountIsVisible: syncIsVisible, syncCountValue: syncValue));
+    }
+  }
+
+  Future<bool> handleSyncActionBar() async {
+    bool isSuccess = false;
+    await getServiceData().then((value) {
+      if (value) {
+        isSuccess = true;
+      }
+    });
+    return isSuccess;
+  }
+
+  Future<bool> handleSyncDrawer() async {
+    return await getServiceData();
+  }
+
+  Future<bool> handleCourseProgressContainer(String? productCode) async {
+    bool subjectIsNotEmpty = false;
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    List<SubjectListModel>? subjectList = [];
+
+    subjectList = await CourseDBHelper.getSubjectListForCourse(productCode);
+    if (subjectList.isNotEmpty) {
+      subjectIsNotEmpty = true;
+    }
+    return subjectIsNotEmpty;
+  }
 }

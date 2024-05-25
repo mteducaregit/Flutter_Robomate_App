@@ -3,7 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 class Endpoints {
   Endpoints._();
 
-  static String? baseUrl = dotenv.env['BASE_URL'];
+  static String? baseUrl = "https://roboapi.robomateplus.in/";
 
   // receiveTimeout
   static const int receiveTimeout = 120;

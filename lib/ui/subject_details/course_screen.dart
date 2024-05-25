@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/subject_list_model.dart';
@@ -22,6 +23,7 @@ class _CourseScreenState extends BaseState<CourseScreen>
     with SingleTickerProviderStateMixin {
   SubjectDetailsBloc subBloc = SubjectDetailsBloc();
   CourseBloc bloc = CourseBloc();
+  late HomeBloc homeBloc;
   TabController? _tabController;
 
   List<Tab> _tabs = [];
@@ -29,6 +31,8 @@ class _CourseScreenState extends BaseState<CourseScreen>
   @override
   void initState() {
     getChapterList();
+    homeBloc = context.read<HomeBloc>();
+
     bloc.createController();
     _listSubject = SessionManager.instance.listSubject;
     _tabs = _listSubject.map((subject) {
@@ -50,12 +54,12 @@ class _CourseScreenState extends BaseState<CourseScreen>
       _tabController?.animateTo(
           _listSubject.indexOf(SessionManager.instance.selectedSubject!));
     }
-    return Scaffold(
-      appBar: buildAppBar(context),
-      body: BlocBuilder<CourseBloc, CourseState>(
-          bloc: bloc,
-          builder: (context, state) {
-            return Column(
+    return BlocBuilder<CourseBloc, CourseState>(
+        bloc: bloc,
+        builder: (context, state) {
+          return Scaffold(
+            appBar: buildAppBar(context, state),
+            body: Column(
               mainAxisSize: MainAxisSize.max,
               children: [
                 Expanded(
@@ -165,12 +169,12 @@ class _CourseScreenState extends BaseState<CourseScreen>
                               }).toList());
                         })),
               ],
-            );
-          }),
-    );
+            ),
+          );
+        });
   }
 
-  AppBar buildAppBar(BuildContext context) {
+  AppBar buildAppBar(BuildContext context, CourseState state) {
     return AppBar(
       shadowColor: HexColor.fromHex(
           SessionManager.instance.selectedSubject?.subjectColor ?? ""),
@@ -202,14 +206,40 @@ class _CourseScreenState extends BaseState<CourseScreen>
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: InkWell(
-            onTap: () {},
-            child: const Text("S",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
-          ),
+        Stack(
+          children: [
+            IconButton(
+                onPressed: () {
+                  handleSyncActionBar();
+                },
+                icon: const Icon(
+                  Icons.cloud_sync,
+                  color: Colors.white,
+                )),
+            if (homeBloc.state.syncCountIsVisible)
+              Positioned(
+                top: 0,
+                right: 15,
+                child: Container(
+                  // color: Colors.green,
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                      color: Colors.green,
+                      border: Border.all(
+                        color: Colors.green,
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(20))),
+                  child: Center(
+                    child: Text(
+                      homeBloc.state.syncCountValue ?? "",
+                      style:
+                          PoppinsTextStyle.medium(color: Colors.white).size12(),
+                    ),
+                  ),
+                ),
+              )
+          ],
         )
       ],
     );
@@ -291,5 +321,23 @@ class _CourseScreenState extends BaseState<CourseScreen>
       hideLoader(context);
       AppMessage.errorMessage(error);
     });
+  }
+
+  void handleSyncActionBar() {
+    if (isConnectionAvailable) {
+      showLoader(context);
+      homeBloc.handleSyncActionBar().then((value) {
+        hideLoader(context);
+        if (value) {
+          goToSynchronizePage();
+        }
+      });
+    } else {
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+  }
+
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
 }

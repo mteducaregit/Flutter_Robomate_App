@@ -1,3 +1,4 @@
+import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/ui/subject_details/community_screen.dart';
 import 'package:robomate/ui/subject_details/revision_screen.dart';
 import 'package:robomate/ui/subject_details/save_lecture_screen.dart';
@@ -8,6 +9,7 @@ import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_common.dart';
+import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
@@ -23,7 +25,7 @@ class SubjectDetailScreen extends BasePage {
 class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   int _selectedIndex = 0;
   SubjectDetailsBloc bloc = SubjectDetailsBloc();
-
+  HomeBloc homeBloc = HomeBloc();
   final _selectedItemColor = Colors.white;
   final _unselectedItemColor = Colors.grey.shade400;
   final _selectedBgColor = HexColor.fromHex("#F9A21A");
@@ -133,7 +135,9 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
-            onTap: () {},
+            onTap: () {
+              handleSyncActionBar();
+            },
             child: const Text("S",
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
@@ -213,5 +217,23 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   void goToStorePage(BuildContext context, String? url) {
     Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
+  }
+
+  void handleSyncActionBar() {
+    if (isConnectionAvailable) {
+      showLoader(context);
+      homeBloc.handleSyncActionBar().then((value) {
+        if (value) {
+          hideLoader(context);
+          goToSynchronizePage();
+        }
+      });
+    } else {
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+  }
+
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
 }

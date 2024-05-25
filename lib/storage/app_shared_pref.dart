@@ -116,6 +116,12 @@ class AppSharedPref {
   final String _studentActivityVNoteRestoreLastDownloadDate =
       "studentActivityVNoteRestoreLastDownloadDate";
   final String _dbVersion = "dbVersion";
+
+  final String _isPerformanceRestoreAfterQRCode =
+      "isPerformanceRestoreAfterQRCode";
+
+  final String _selectedFromDate = "selectedFromDate";
+  final String _toDateToday = "toDateToday";
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -1180,5 +1186,41 @@ class AppSharedPref {
       return data;
     }
     return "1.0";
+  }
+
+  set isPerformanceRestoreAfterQRCode(bool? data) {
+    _saveToDisk(_isPerformanceRestoreAfterQRCode, data);
+  }
+
+  bool? get isPerformanceRestoreAfterQRCode {
+    var data = _getFromDisk(_isPerformanceRestoreAfterQRCode);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set selectedFromDate(String? data) {
+    _saveToDisk(_selectedFromDate, data);
+  }
+
+  String? get selectedFromDate {
+    var data = _getFromDisk(_selectedFromDate);
+    if (data != null) {
+      return data;
+    }
+    return "";
+  }
+
+  set toDateToday(String? data) {
+    _saveToDisk(_toDateToday, data);
+  }
+
+  String? get toDateToday {
+    var data = _getFromDisk(_toDateToday);
+    if (data != null) {
+      return data;
+    }
+    return "";
   }
 }

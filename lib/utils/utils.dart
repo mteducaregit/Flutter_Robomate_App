@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:intl/intl.dart';
 
+import '../storage/app_shared_pref.dart';
+
 class Utils {
   static Future<bool> copyBitmapToDestination(
       ui.Image image, String dPath) async {
@@ -99,7 +101,8 @@ class Utils {
     Duration difference = dtTwo.difference(dtOne);
     return difference.inMilliseconds;
   }
-  static  String generateSortedAnswer(String answer) {
+
+  static String generateSortedAnswer(String answer) {
     List<String> digits = answer.split(',');
 
     for (int i = 0; i < digits.length; i++) {
@@ -113,4 +116,61 @@ class Utils {
     return strSorted;
   }
 
+  static int getSyncCount() {
+    AppSharedPref pref = AppSharedPref.instance;
+
+    int contentCount = (pref.contentStructureDownloadDiff == -1
+            ? 0
+            : pref.contentStructureDownloadDiff) ??
+        0;
+
+    int testCount =
+        (pref.testDownloadDiff == -1 ? 0 : pref.testDownloadDiff) ?? 0;
+
+    int lectureCount =
+        (pref.lectureDownloadDiff == -1 ? 0 : pref.lectureDownloadDiff) ?? 0;
+    int testActivationCount = (pref.testActivationDownloadDiff == -1
+            ? 0
+            : pref.testActivationDownloadDiff) ??
+        0;
+
+    int chapterActivationCount = (pref.chapterActivationDownloadDiff == -1
+            ? 0
+            : pref.chapterActivationDownloadDiff) ??
+        0;
+
+    int synCount = contentCount +
+        testCount +
+        lectureCount +
+        testActivationCount +
+        chapterActivationCount +
+        (pref.activityUploadDiff ?? 0) +
+        (pref.testScoreUploadDiff ?? 0) +
+        (pref.lectureUploadDiff ?? 0);
+    return synCount;
+  }
+
+  static List<String> getDates(String strDateFrom, String strDateTo) {
+    List<String> dates = [];
+    DateFormat dateFormat = DateFormat('yyyy-MM-dd');
+
+    DateTime dateFrom;
+    DateTime dateTo;
+
+    try {
+      dateFrom = dateFormat.parseStrict(strDateFrom);
+      dateTo = dateFormat.parseStrict(strDateTo);
+    } catch (e) {
+      return dates;
+    }
+
+    DateTime currentDate = dateFrom;
+
+    while (!currentDate.isAfter(dateTo)) {
+      dates.add(dateFormat.format(currentDate));
+      currentDate = currentDate.add(Duration(days: 1));
+    }
+
+    return dates;
+  }
 }

@@ -35,16 +35,16 @@ class ActivityChildModel {
 
   factory ActivityChildModel.fromJson(Map<String, dynamic> json) {
     return ActivityChildModel(
-      moduleName: json['ModuleName'],
+      moduleName: json['ModuleDisplayName'],
       testCode: json['TestCode'],
       testName: json['TestName'],
-      avLectureCount: json['AVLectureCount'],
-      obtainedMarks: json['ObtainedMarks'],
-      totalMarks: json['TotalMarks'],
+      avLectureCount: json['ContentAccessCount'],
+      obtainedMarks: json['MarksObtained'],
+      totalMarks: json['TestTotalMarks'],
       activityPercentage: json['ActvityPercentage'],
       isExpanded: json['IsExpanded'],
       testCategoryName: json['TestCategoryName'],
-      testSolutionStatus: json['TestSolutionStatus'],
+      testSolutionStatus: json['SolutionStatus'],
       contentTypeCode: json['ContentTypeCode'],
       productContentCode: json['ProductContentCode'],
       moduleCode: json['ModuleCode'],
@@ -55,16 +55,16 @@ class ActivityChildModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['ModuleName'] = this.moduleName;
+    data['ModuleDisplayName'] = this.moduleName;
     data['TestCode'] = this.testCode;
     data['TestName'] = this.testName;
-    data['AVLectureCount'] = this.avLectureCount;
-    data['ObtainedMarks'] = this.obtainedMarks;
-    data['TotalMarks'] = this.totalMarks;
+    data['ContentAccessCount'] = this.avLectureCount;
+    data['MarksObtained'] = this.obtainedMarks;
+    data['TestTotalMarks'] = this.totalMarks;
     data['ActvityPercentage'] = this.activityPercentage;
     data['IsExpanded'] = this.isExpanded;
     data['TestCategoryName'] = this.testCategoryName;
-    data['TestSolutionStatus'] = this.testSolutionStatus;
+    data['SolutionStatus'] = this.testSolutionStatus;
     data['ContentTypeCode'] = this.contentTypeCode;
     data['ProductContentCode'] = this.productContentCode;
     data['ModuleCode'] = this.moduleCode;

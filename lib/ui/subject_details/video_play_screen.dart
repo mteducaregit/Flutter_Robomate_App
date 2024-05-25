@@ -11,6 +11,7 @@ import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../../bloc/home_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
@@ -41,9 +42,11 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   String viewType = "videoplayer";
   Map<String, dynamic>? creationParams;
+  late HomeBloc homeBloc;
 
   @override
   void initState() {
+    homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
       arg = context.arguments as Map?;
@@ -270,14 +273,40 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: InkWell(
-            onTap: () {},
-            child: const Text("S",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
-          ),
+        Stack(
+          children: [
+            IconButton(
+                onPressed: () {
+                  handleSyncActionBar();
+                },
+                icon: const Icon(
+                  Icons.cloud_sync,
+                  color: Colors.white,
+                )),
+            if (homeBloc.state.syncCountIsVisible)
+              Positioned(
+                top: 0,
+                right: 15,
+                child: Container(
+                  // color: Colors.green,
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                      color: Colors.green,
+                      border: Border.all(
+                        color: Colors.green,
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(20))),
+                  child: Center(
+                    child: Text(
+                      homeBloc.state.syncCountValue ?? "",
+                      style:
+                          PoppinsTextStyle.medium(color: Colors.white).size12(),
+                    ),
+                  ),
+                ),
+              )
+          ],
         )
       ],
     );
@@ -561,5 +590,23 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   handleRemoveItem(bool isRemoveInRevision) async {
     await _bloc.deleteRevisionListItem(isRemoveInRevision);
+  }
+
+  void handleSyncActionBar() {
+    if (isConnectionAvailable) {
+      showLoader(context);
+      homeBloc.handleSyncActionBar().then((value) {
+        hideLoader(context);
+        if (value) {
+          goToSynchronizePage();
+        }
+      });
+    } else {
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+  }
+
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
 }

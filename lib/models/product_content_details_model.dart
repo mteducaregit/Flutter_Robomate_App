@@ -53,6 +53,11 @@ class ProductContentDetailModel {
   double? videoPlayedResumeWindow;
   bool? isRevisionAdded;
 
+  String? totalRating;
+  String? isTextSolution;
+  String? isAvSolution;
+  String? questionPaperCode;
+
   ProductContentDetailModel(
       {this.productContentCode,
       this.productContentName,
@@ -104,7 +109,11 @@ class ProductContentDetailModel {
       this.isAvChanged,
       this.videoDownloadStatus,
       this.videoPlayedResumePosition,
-      this.isRevisionAdded});
+      this.isRevisionAdded,
+      this.totalRating,
+      this.isTextSolution,
+      this.isAvSolution,
+      this.questionPaperCode});
 
   ProductContentDetailModel.fromJson(Map<String, dynamic> json) {
     productContentCode = json["ProductContentCode"];
@@ -217,8 +226,9 @@ class ProductContentDetailModel {
   ProductContentDetailModel.fromMap(Map<String, dynamic> json) {
     productContentCode = json["ProductContentCode"];
     productContentName = json["ProductContentName"];
-    productContentDisplayName =
-        json["ModuleDisplayName"] ?? json["ProductContentDisplayName"];
+    productContentDisplayName = json.containsKey("ModuleDisplayName")
+        ? json["ModuleDisplayName"]
+        : json["ProductContentDisplayName"];
     productContentDescription = json["ProductContentDescription"];
     productCode = json["ProductCode"];
     productName = json["ProductName"];
@@ -255,7 +265,9 @@ class ProductContentDetailModel {
     dimension5 = json["Dimension5"];
     dimension5Unit = json["Dimension5Unit"];
     dimension5Value = json["Dimension5Value"];
-    contentStatus = json["ContentStatus"];
+    contentStatus = json.containsKey("TestStatus")
+        ? json["TestStatus"]
+        : json["ContentStatus"];
     solutionStatus = json["SolutionStatus"];
     isStantdardTest = json["IsStantdardTest"];
     isDeleted = json["IsDeleted"];
@@ -267,6 +279,12 @@ class ProductContentDetailModel {
             ? true
             : false;
     isAvChanged = json["IsAvChanged"];
+    totalRating:
+    json["ProductContentTotalRating"];
+    isTextSolution = json["IsTextSolution"];
+    isAvSolution = json["IsAVSolution"];
+    questionPaperCode:
+    json["PaperQuestionCode"];
   }
 
   Map<String, dynamic> toMap() {
@@ -319,6 +337,10 @@ class ProductContentDetailModel {
       "ContentAccessCount": contentAccessCount,
       "TestUpdateStatus": isQuestionUpdated == true ? 1 : 0,
       "IsAvChanged": isAvChanged == true ? 1 : 0,
+      "ProductContentTotalRating": totalRating,
+      "IsTextSolution": isTextSolution,
+      "IsAVSolution": isAvSolution,
+      "PaperQuestionCode": questionPaperCode
     };
   }
 }

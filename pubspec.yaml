@@ -56,10 +56,8 @@ dependencies:
   video_thumbnail: ^0.5.3
   wakelock_plus:
   share_plus: ^7.2.2
-  workmanager: ^0.5.2
   file_picker: ^8.0.0
-  open_file: ^3.3.2
-
+  fl_chart: ^0.68.0
 dev_dependencies:
 #  flutter_test:
 #    sdk: flutter

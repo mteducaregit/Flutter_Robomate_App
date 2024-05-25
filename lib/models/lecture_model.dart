@@ -108,7 +108,9 @@ class LectureModel {
     return LectureModel(
       timeTableId: json['TimeTableId'],
       academicYear: json['AcademicYear'],
-      lectureCode: json['LectureCode'] ?? json["LectureDetailsCode"],
+      lectureCode: json.containsKey("LectureCode")
+          ? json['LectureCode']
+          : json["LectureDetailsCode"],
       classRoomNo: json['ClassRoomNo'],
       slotNo: json['SlotNo'],
       startTime: json['StartTime'],
@@ -126,7 +128,9 @@ class LectureModel {
       lessonPlan: json['LessonPlanVo'] != null
           ? LessonPlanModel.fromJson(json['LessonPlanVo'])
           : null,
-      isReschedule: json['IsReschedule'] ?? json['IsRescheduled'],
+      isReschedule: json.containsKey("IsReschedule")
+          ? json['IsReschedule']
+          : json['IsRescheduled'],
       rescheduleDate: json['RescheduleDate'],
       isCancelled: json['IsCancelled'] == "1" ? true : false,
       isTest: json['IsTest'],
@@ -137,11 +141,11 @@ class LectureModel {
       feedback: json['Feedback'],
       createdOn: json['CreatedOn'],
       selected: json['selected'],
-      arrChildList: json['arrChildList'] != null
+      /*  arrChildList: json['arrChildList'] != null
           ? (json['arrChildList'] as List)
               .map((e) => ActivityChildModel.fromJson(e))
               .toList()
-          : null,
+          : null,*/
       totalActivity: json['TotalActivity'],
       activityCount: json['ActivityCount'],
       testCategory: json['TestCategory'],
@@ -195,9 +199,9 @@ class LectureModel {
     data['Feedback'] = feedback;
     data['CreatedOn'] = createdOn;
     data['selected'] = selected;
-    if (arrChildList != null) {
+    /*   if (arrChildList != null) {
       data['arrChildList'] = arrChildList!.map((e) => e.toJson()).toList();
-    }
+    }*/
     data['TotalActivity'] = totalActivity;
     data['ActivityCount'] = activityCount;
     data['TestCategory'] = testCategory;

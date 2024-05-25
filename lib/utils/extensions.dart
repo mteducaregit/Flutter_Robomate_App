@@ -6,6 +6,7 @@ import 'package:robomate/utils/enums/notification_type.dart';
 
 import 'enums/content_location.dart';
 import 'enums/dynamic_test_filter.dart';
+import 'enums/performance_test_filter.dart';
 import 'enums/question_type.dart';
 import 'enums/sub_scription_type.dart';
 import 'enums/switch_test.dart';
@@ -206,6 +207,25 @@ extension DynamicTestFilterExtension on DynamicTestFilter {
         return "Last Month";
       default:
         return "1";
+    }
+  }
+}
+
+extension PerformanceTestFilterExtension on PerformanceTestFilter {
+  String? get getName {
+    switch (this) {
+      case PerformanceTestFilter.TILLDATE:
+        return "Till Date";
+      case PerformanceTestFilter.TODAY:
+        return "Today";
+      case PerformanceTestFilter.LAST7DAYS:
+        return "Last 7 Days";
+      case PerformanceTestFilter.LAST30DAYS:
+        return "Last 30 Days";
+      case PerformanceTestFilter.CUSTOMDATES:
+        return "Custom Dates";
+      default:
+        return "Till Date";
     }
   }
 }

@@ -1,7 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:open_file/open_file.dart';
 import 'package:robomate/bloc/sync_bloc.dart';
 import 'package:robomate/utils/enums/sub_scription_type.dart';
 import 'package:robomate/utils/session_manager.dart';
@@ -539,7 +538,6 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
 
   handleUploadUserLecture(SyncState status) async {
     showLoaderWithText(context, "Please wait while syncing your data...");
-
     await bloc
         .handleUploadUserLecture(contentList: status.lectureList)
         .then((value) => hideLoader(context));

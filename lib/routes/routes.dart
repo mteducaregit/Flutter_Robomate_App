@@ -18,6 +18,7 @@ import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/my_schedule_screen.dart';
+import '../ui/performance_screen.dart';
 import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
@@ -60,6 +61,8 @@ class Routes {
 
   static const String classScheduleScreen = "/ClassScheduleScreen";
   static const String synchronizeScreen = "/SynchronizeScreen";
+  static const String performanceScreen = "/PerformanceScreen";
+
   //tablet View
 
   static const String subjectDetailTabletScreen = "/SubjectDetailTabletScreen";
@@ -95,7 +98,7 @@ class Routes {
         const ShowPremiumFeatureScreen(),
     classScheduleScreen: (BuildContext context) => const ClassScheduleScreen(),
     synchronizeScreen: (BuildContext context) => const SynchronizeScreen(),
-
+    performanceScreen: (BuildContext context) => const PerformanceScreen(),
     //tablet view
     subjectDetailTabletScreen: (BuildContext context) =>
         const SubjectDetailTabletScreen()

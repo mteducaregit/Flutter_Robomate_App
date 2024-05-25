@@ -13,7 +13,6 @@ import 'package:robomate/storage/db_manager.dart';
 import 'package:robomate/utils/course_db_table_column.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:workmanager/workmanager.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/VNoteModel.dart';
 import '../../models/lesson_plan_model.dart';
@@ -24,25 +23,17 @@ import '../../models/user_activity_lecture_details_model.dart';
 import '../../models/user_activity_test_details_model.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/enums/question_type.dart';
-import '../../utils/service_action.dart';
 import '../../utils/session_manager.dart';
 
 class WorkManagerService {
   AppSharedPref pref = AppSharedPref.instance;
+  WorkManagerService._privateConstructor();
 
-  static final WorkManagerService instance = WorkManagerService();
+  static final WorkManagerService _instance =
+      WorkManagerService._privateConstructor();
+
+  static WorkManagerService get instance => _instance;
   SyncRepository syncRepository = SyncRepository();
-  static void setupWorkManager() {
-    final workManagerService = WorkManagerService();
-    workManagerService.initializeWorkManager();
-  }
-
-  void initializeWorkManager() {
-    Workmanager().initialize(
-      callBackDispatcher,
-      isInDebugMode: true,
-    );
-  }
 
   Future<String?> getProductDatabasePath() async {
     try {
@@ -60,12 +51,13 @@ class WorkManagerService {
     }
   }
 
-  __handleActionUploadUserActivity({
+  handleActionUploadUserActivity({
     String? productContentCode,
     String? productCode,
     String? userCode,
   }) async {
     try {
+      AppLogger.log("_handleActionUploadUserActivity");
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
           '${SessionManager.instance.selectedProduct.productCode}.db';
@@ -109,14 +101,18 @@ class WorkManagerService {
           }
         });
       }
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+      rethrow;
+    }
   }
 
-  _handleActionUploadUserLecture({
+  handleActionUploadUserLecture({
     String? lectureCode,
     String? userCode,
   }) async {
     try {
+      AppLogger.log("_handleActionUploadUserLecture");
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
           '${SessionManager.instance.selectedProduct.productCode}.db';
@@ -146,10 +142,12 @@ class WorkManagerService {
           }
         });
       }
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+    }
   }
 
-  _handleActionUploadUserTest({
+  handleActionUploadUserTest({
     String? testCode,
     String? userCode,
   }) async {
@@ -178,10 +176,12 @@ class WorkManagerService {
           }
         });
       }
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+    }
   }
 
-  _handleActionVNoteUpload({
+  handleActionVNoteUpload({
     String? courseCode,
     String? productCode,
     String? userCode,
@@ -216,10 +216,12 @@ class WorkManagerService {
           print(e);
         }
       });
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+    }
   }
 
-  _handleActionDownloadContentStructure({
+  handleActionDownloadContentStructure({
     String? courseCode,
     String? productCode,
     String? userCode,
@@ -250,7 +252,9 @@ class WorkManagerService {
           }
         });
       }
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+    }
   }
 
   handleActionDownloadTest({
@@ -376,7 +380,9 @@ class WorkManagerService {
           }
         }
       });
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+    }
   }
 
   handleActionDownloadLectureSchedule({
@@ -418,7 +424,9 @@ class WorkManagerService {
           .then((value) {
         setUserTestActivationDetails(value.data);
       });
-    } catch (e) {}
+    } catch (e) {
+      print(e);
+    }
   }
 
   setUserLectureDetails(data) async {
@@ -682,98 +690,18 @@ class WorkManagerService {
   }
 }
 
-void callBackDispatcher() {
-  Workmanager().executeTask((taskName, inputData) {
-    AppLogger.log("callBackDispatcher : $taskName");
-    switch (taskName) {
-      case ServiceAction.actionUserUploadActivity:
-        var productContentCode = inputData?["productContentCode"];
-        var productCode = inputData?["productCode"];
-        var userCode = inputData?["userCode"];
-        WorkManagerService.instance.__handleActionUploadUserActivity(
-          productContentCode: productContentCode,
-          productCode: productCode,
-          userCode: userCode,
-        );
-        break;
-      case ServiceAction.actionUserUploadTest:
-        var testCode = inputData?["testCode"];
-        var userCode = inputData?["userCode"];
-        WorkManagerService.instance._handleActionUploadUserTest(
-          testCode: testCode,
-          userCode: userCode,
-        );
-
-        break;
-
-      case ServiceAction.actionUserUploadLecture:
-        var lectureCode = inputData?["lectureCode"];
-        var userCode = inputData?["userCode"];
-        WorkManagerService.instance._handleActionUploadUserLecture(
-          lectureCode: lectureCode,
-          userCode: userCode,
-        );
-
-        break;
-
-      case ServiceAction.actionUserUploadVNote:
-        var courseCode = inputData?["courseCode"];
-        var productContentCode = inputData?["productContentCode"];
-        var userCode = inputData?["userCode"];
-        WorkManagerService.instance._handleActionVNoteUpload(
-          courseCode: courseCode,
-          productCode: productContentCode,
-          userCode: userCode,
-        );
-
-        break;
-
-      case ServiceAction.actionDownloadUserContentStructure:
-        var courseCode = inputData?["courseCode"];
-        var productContentCode = inputData?["productContentCode"];
-        var userCode = inputData?["userCode"];
-        WorkManagerService.instance._handleActionDownloadContentStructure(
-          courseCode: courseCode,
-          productCode: productContentCode,
-          userCode: userCode,
-        );
-
-        break;
-
-      case ServiceAction.actionDownloadUserTest:
-        var courseCode = inputData?["courseCode"];
-        var productContentCode = inputData?["productContentCode"];
-        var userCode = inputData?["userCode"];
-        WorkManagerService.instance.handleActionDownloadTest(
-          courseCode: courseCode,
-          productCode: productContentCode,
-          userCode: userCode,
-        );
-        break;
-
-      case ServiceAction.actionDownloadUserLecture:
-        var courseCode = inputData?["courseCode"];
-        var productContentCode = inputData?["productContentCode"];
-        var userCode = inputData?["userCode"];
-        WorkManagerService.instance.handleActionDownloadLectureSchedule(
-          courseCode: courseCode,
-          productCode: productContentCode,
-          userCode: userCode,
-        );
-        break;
-      case ServiceAction.actionDownloadUserTestActivation:
-        var courseCode = inputData?["courseCode"];
-        var productContentCode = inputData?["productContentCode"];
-        var userCode = inputData?["userCode"];
-        WorkManagerService.instance.handleActionTestActivation(
-          courseCode: courseCode,
-          productCode: productContentCode,
-          userCode: userCode,
-        );
-        break;
-
-      default:
+Future<String?> getAppDatabasePath() async {
+  try {
+    String? externalDir = await getDatabasesPath();
+    if (Platform.isIOS) {
+      externalDir = (await getApplicationSupportDirectory()).path;
     }
-    return Future.value(true);
-  });
+    String directory =
+        "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
+    AppLogger.log("getProductDatabasePath directory:$directory");
+    return directory;
+  } catch (e) {
+    AppLogger.log(e.toString());
+    return null;
+  }
 }

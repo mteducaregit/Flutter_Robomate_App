@@ -96,6 +96,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
           ),
           InkWell(
             onTap: () {
+              handleSynchronize();
               goToSynchronizePage();
             },
             child: const ListTile(
@@ -250,5 +251,23 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       'url': 'https://roboestore.com/PrivacyPolicy.html',
       'title': 'Privacy Policy'
     });
+  }
+
+  void handleSynchronize() async {
+    if (SessionManager.instance.selectedProduct.productCode?.isNotEmpty ==
+        true) {
+      if (isConnectionAvailable == true) {
+        showLoader(context);
+        await homeBloc.handleSyncDrawer().then((value) {
+          if (value) {
+            hideLoader(context);
+          }
+        });
+      } else if (SessionManager.instance.selectedProduct.isOnline == true) {
+        goToSynchronizePage();
+      } else {
+        AppMessage.errorMessage("Internet connection unavailable.");
+      }
+    }
   }
 }

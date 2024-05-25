@@ -6,11 +6,14 @@ class ChapterModel {
   String? chapterDisplayName;
   String? chapterSequenceNo;
   List<ChapterModuleModel>? chapterModuleList = [];
+  int? avPercentage;
+  int? testPercentage;
+
   ChapterModel(
-      {required this.chapterCode,
-      required this.chapterName,
-      required this.chapterDisplayName,
-      required this.chapterSequenceNo});
+      {this.chapterCode,
+      this.chapterName,
+      this.chapterDisplayName,
+      this.chapterSequenceNo});
 
   ChapterModel.fromJson(Map<String, dynamic> json) {
     chapterCode = json['ChapterCode'];

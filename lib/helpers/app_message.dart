@@ -23,6 +23,7 @@ import '../bloc/filter_bloc.dart';
 import '../ui/widgets/revision_add_layout_container.dart';
 import '../ui/widgets/test_option_radio.dart';
 import '../utils/enums/dynamic_test_filter.dart';
+import '../utils/enums/performance_test_filter.dart';
 import '../utils/extensions.dart';
 import '../utils/session_manager.dart';
 import '../utils/utils.dart';
@@ -755,5 +756,178 @@ class AppMessage {
             ),
           );
         });
+  }
+
+  static void showPerformanceFilterAlertDialog(
+    BuildContext context, {
+    String? positiveButtonText,
+    String? negativeButtonText,
+    Function? onPositivePressed,
+    Function? onNegativePressed,
+    required Function? Function(FilterBloc bloc) onTimePickerPressed,
+  }) {
+    FilterBloc bloc = context.read<FilterBloc>();
+    bloc.createController();
+
+    Widget groupRadioBox(FilterState state) {
+      return Column(
+        children: [
+          TestOptionRadio(
+            text: "${PerformanceTestFilter.TILLDATE.getName}",
+            index: 1,
+            selectedButton: state.selectedButton,
+            press: (val) {
+              bloc.changeTestCheckedBoxValue(
+                  PerformanceTestFilter.TILLDATE, true);
+            },
+          ),
+          TestOptionRadio(
+              text: "${PerformanceTestFilter.TODAY.getName}",
+              index: 2,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeTestCheckedBoxValue(
+                    PerformanceTestFilter.TODAY, true);
+              }),
+          TestOptionRadio(
+              text: "${PerformanceTestFilter.LAST7DAYS.getName}",
+              index: 3,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeTestCheckedBoxValue(
+                    PerformanceTestFilter.LAST7DAYS, true);
+              }),
+          TestOptionRadio(
+              text: "${PerformanceTestFilter.LAST30DAYS.getName}",
+              index: 4,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeTestCheckedBoxValue(
+                    PerformanceTestFilter.LAST30DAYS, true);
+              }),
+          TestOptionRadio(
+              text: "${PerformanceTestFilter.CUSTOMDATES.getName}",
+              index: 5,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeTestCheckedBoxValue(
+                    PerformanceTestFilter.CUSTOMDATES, true);
+              }),
+        ],
+      );
+    }
+
+    Widget datesTextContainer(FilterState state) {
+      return InkWell(
+        onTap: () {
+          AppLogger.log("timePicker  ${state.isCustomChecked}");
+
+          if (onTimePickerPressed != null && state.isCustomChecked == true) {
+            AppLogger.log("timePicker open");
+            onTimePickerPressed(bloc);
+          } else {
+            null;
+          }
+        },
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    "From",
+                    style: PoppinsTextStyle.medium().size16(),
+                  ),
+                ),
+                const SizedBox(
+                  width: 10,
+                ),
+                Expanded(
+                  flex: 4,
+                  child: ReadOnlyTextField(
+                    isReadOnly: true,
+                    controller: bloc.fromDateController,
+                    keyboardType: TextInputType.text,
+                    hintText: state.labelText,
+                  ),
+                )
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    "To",
+                    style: PoppinsTextStyle.medium().size16(),
+                  ),
+                ),
+                const SizedBox(
+                  width: 10,
+                ),
+                Expanded(
+                  flex: 4,
+                  child: ReadOnlyTextField(
+                    isReadOnly: true,
+                    controller: bloc.toDateController,
+                    keyboardType: TextInputType.text,
+                    hintText: state.labelText,
+                  ),
+                )
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return BlocBuilder<FilterBloc, FilterState>(
+            bloc: bloc,
+            builder: (context, state) {
+              return AlertDialog(
+                title: Text(
+                  "Filter By",
+                  style: const PoppinsTextStyle.medium().size16(),
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [groupRadioBox(state), datesTextContainer(state)],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      if (onNegativePressed != null) onNegativePressed();
+                    },
+                    child: Text(
+                      negativeButtonText!,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      if (onPositivePressed != null) onPositivePressed();
+                    },
+                    style: ElevatedButton.styleFrom(
+                        shape: StadiumBorder(),
+                        backgroundColor: Colors.blueAccent),
+                    child: Text(
+                      positiveButtonText!,
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ],
+              );
+            });
+      },
+    );
   }
 }

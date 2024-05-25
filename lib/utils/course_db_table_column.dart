@@ -284,6 +284,11 @@ class CourseDBTableColumn {
 
   //column info for LessonPlan
   static const String columnLessonPlanCode = "LessonPlanCode";
+  static const String columnLessonPlanName = "LessonPlanName";
+  static const String columnLessonPlanDisplayName = "LessonPlanDisplayName";
+  static const String columnLessonPlanDesc = "LessonPlanDesc";
+  static const String columnLessonPlanIsEOC = "IsEOC";
+  static const String columnLessonPlanIsDeleted = "IsDeleted";
 
   //column info for  test
 

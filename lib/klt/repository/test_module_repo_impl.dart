@@ -77,6 +77,8 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
         centerCode: centerCode,
         batchCode: batchCode);
 
+    AppLogs.debug(tag:"k.test.module.repo",message: tests);
+
     return tests ?? [];
   }
 
@@ -189,10 +191,10 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
         individualId: individualId,
       );
       // todo : this makes ContentDetailModel json serialization got error.
-      // await CourseDBHelper.updateBestScore(
-      //   testModel: testModel,
-      //   individualId: individualId,
-      // );
+      await CourseDBHelper.updateBestScore(
+        testModel: testModel,
+        individualId: individualId,
+      );
       return true;
     } catch (e) {
       return false;

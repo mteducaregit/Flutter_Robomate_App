@@ -197,6 +197,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         paperQuestionCode: state.data.questionCode);
 
     int.tryParse(testModel.paperTotalQuestion ?? '0');
+
     int newAttempt = state.data.noOfAttempts + 1;
 
     SummaryModel model = SummaryModel.setData(

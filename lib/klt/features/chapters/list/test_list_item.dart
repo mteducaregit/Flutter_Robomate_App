@@ -28,18 +28,20 @@ class KTestListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String attemptCount = data.testAttemptCount ?? '0';
-
-    AppLogs.debug(tag: "chapters.items.attempt",message: data.testAttemptCount);
+    AppLogs.debug(
+        tag: "chapters.items.attempt", message: data.testAttemptCount);
 
     Color enabledColor = enabled ? Colors.black : Colors.grey.withOpacity(0.5);
-    String playIcon = attemptCount == '0' ? '>' : '8';
+    String playIcon =
+        (data.testAttemptCount == 0 || data.testAttemptCount == null)
+            ? '>'
+            : '8';
 
     bool isSubjective =
         data.testCategoryName.toString().equalsIgnoreCase("subjective");
     bool isSolutionR = data.solutionStatus.toString().equalsIgnoreCase("R");
     bool isSolutionL = data.solutionStatus.toString().equalsIgnoreCase("L");
-    bool notYetAttempt = attemptCount == '0';
+    bool notYetAttempt = data.testAttemptCount == 0;
     // In Android, show Solution Container with this logic
     // if hasUnlocked -> show
     // if not ->
@@ -59,14 +61,15 @@ class KTestListItem extends StatelessWidget {
     // 2. if '!R' && 'attemptCount is empty' -> disabled
     // 3. if 'L'  -> enabled
 
-    bool enabledSolution = attemptCount == '0'
-        ? hasUnlocked || isSolutionL
-            ? true
-            : (!isSubjective && notYetAttempt) ||
-                    (!isSolutionR && notYetAttempt)
-                ? false
-                : true
-        : false;
+    bool enabledSolution =
+        data.testAttemptCount != 0 && data.testAttemptCount != null;
+    // ? hasUnlocked || isSolutionL
+    //     ? true
+    //     : (!isSubjective && notYetAttempt) ||
+    //             (!isSolutionR && notYetAttempt)
+    //         ? false
+    //         : true
+    // : false;
 
     return Container(
       margin: const EdgeInsets.all(15),
@@ -243,7 +246,9 @@ class KTestListItem extends StatelessWidget {
                     title: "Mark", value: mark, color: contentColor),
                 _specificTestSection(
                     title: "Attempt",
-                    value: data.testAttemptCount ?? '0',
+                    value: data.testAttemptCount == null
+                        ? '0'
+                        : data.testAttemptCount.toString(),
                     color: contentColor),
               ],
             ),

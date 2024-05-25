@@ -288,165 +288,59 @@ class CourseDBHelper {
     CourseDBManager db = await CourseDBManager.getInstance();
 
     try {
-      String newQuery = """
-      SELECT distinct 
-      c.*,
-      t.TestStatus,t.SolutionStatus, 
-      te.PaperTotalMarks,
-      t.TestAttemptedCount  
-      FROM ContentStructure c  
-      left outer join (
-      
-      select  ProductContentCode,
-      TestStatus, 
-      SolutionStatus, 
-      sum(TestAttemptedCount)  'TestAttemptedCount' 
-      from TestScoreSummaryDetails  
-      where  StudentuserCode = '$userCode' 
-      and CenterCode = '$centerCode' 
-      and BatchCode = '$batchCode' 
-      group by ProductContentCode  
-      ) t 
-      
-      on c.ProductContentCode =  t.ProductContentCode  
-      left outer join Test te on te.TestCode = c.TestCode  
-      WHERE c.ChapterCode='$chapterCode' 
-      and c.ContentTypeCode in ($contentTypeCode) 
-      and c.IsDeleted ='0'";
-      
-      """;
-
-      // c - ContentStructure
-      // t - TestScoreSummaryDetails with ( query )
-      // te - Test
-
       String query =
           " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount  FROM ContentStructure c  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode in ($contentTypeCode) and c.IsDeleted ='0'";
-
 
       if (contentTypeCode.isNotEmpty &&
           contentTypeCode.equalsIgnoreCase("02")) {
         query =
-            " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount, m.ModuleDisplayName   FROM ContentStructure c  inner join Module m on c.ModuleCode = m.ModuleCode  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode='$contentTypeCode' and c.IsDeleted ='0'";
+            // " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount, m.ModuleDisplayName   FROM ContentStructure c  inner join Module m on c.ModuleCode = m.ModuleCode  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode='$contentTypeCode' and c.IsDeleted ='0'";
+
+            """
+     SELECT distinct 
+     c.*,
+     t.TestStatus,
+     t.SolutionStatus, 
+     te.PaperTotalMarks,
+     t.TestAttemptedCount, 
+     m.ModuleDisplayName   
+     FROM ContentStructure c  
+     inner join Module m 
+     on c.ModuleCode = m.ModuleCode  
+     left outer join (
+     select  
+     ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' 
+     from TestScoreSummaryDetails  
+     where  StudentuserCode = '$userCode' 
+     and CenterCode = '$centerCode' 
+     and BatchCode = '$batchCode' group by ProductContentCode  ) t 
+     on c.ProductContentCode =  t.ProductContentCode  
+     left outer join Test te 
+     on te.TestCode = c.TestCode  
+     WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode='$contentTypeCode' 
+     and c.IsDeleted ='0'
+     """;
+        // ContentStructure c
+        // Module m
+        // TestScoreSummaryDetails t
+        // Test te
       }
-      // tables
-      // 1. ContentStructure
-      // 2. TestScoreSummaryDetails
-      // 3. Test
-
-      // columns
-      // productContentCode = json["ProductContentCode"];
-      // productContentName = json["ProductContentName"];
-      // productContentDisplayName = json["ModuleDisplayName"];
-      // productContentDescription = json["ProductContentDescription"];
-      // productCode = json["ProductCode"];
-      // productName = json["ProductName"];
-      // versionId = json["VersionId"];
-      // productContentFileUrl = json["productContentFileUrl"];
-      // contentLocationCode = json["ContentLocationCode"];
-      // contentLocationName = json["ContentLocationName"];
-      // courseCode = json["CourseCode"];
-      // courseName = json["CourseName"];
-      // subjectCode = json["SubjectCode"];
-      // chapterCode = json["ChapterCode"];
-      // topicCode = json["TopicCode"];
-      // subTopicCode = json["SubTopicCode"];
-      // moduleCode = json["ModuleCode"];
-      // lpcc = json["lpcc"];
-      // contentTypeCode = json["ContentTypeCode"];
-      // contentTypeName = json["ContentTypeName"];
-      // isAssessment = json["IsAssessment"];
-      // testCode = json["TestCode"];
-      // testCategoryCode = json["TestCategoryCode"];
-      // testCategoryName = json["TestCategoryName"];
-      // dimension1 = json["Dimension1"];
-      // dimension1Unit = json["Dimension1Unit"];
-      // dimension1Value = json["Dimension1Value"];
-      // dimension2 = json["Dimension2"];
-      // dimension2Unit = json["Dimension2Unit"];
-      // dimension2Value = json["Dimension2Value"];
-      // dimension3 = json["Dimension3"];
-      // dimension3Unit = json["Dimension3Unit"];
-      // dimension3Value = json["Dimension3Value"];
-      // dimension4 = json["Dimension4"];
-      // dimension4Unit = json["Dimension4Unit"];
-      // dimension4Value = json["Dimension4Value"];
-      // dimension5 = json["Dimension5"];
-      // dimension5Unit = json["Dimension5Unit"];
-      // dimension5Value = json["Dimension5Value"];
-      // contentStatus = json["ContentStatus"];
-      // solutionStatus = json["SolutionStatus"];
-      // isStantdardTest = json["IsStantdardTest"];
-      // isDeleted = json["IsDeleted"];
-      // testAttemptCount = json["TestAttemptedCount"];
-      // paperTotalMarks = json["PaperTotalMarks"];
-      // contentAccessCount = json["ContentAccessCount"];
-      // isQuestionUpdated =
-      // (json["TestUpdateStatus"] == true || json["TestUpdateStatus"] == 1)
-      //     ? true
-      //     : false;
-      // isAvChanged = json["IsAvChanged"];
-
-
-      // ProductContentDetailVo vo = new ProductContentDetailVo();
-      //                     vo.setModuleCode(cursor.getString(cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_MODULECODE)));
-      //                     vo.setIsAssessment(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_CONTENT_STRUCTURE_ISASSESMENT)));
-      //                     try {
-      //                         vo.setProductContentDisplayName(cursor.getString(cursor.getColumnIndex(
-      //                                 CourseDBHandler.COL_MODULE_DISPLAYNAME)));
-      //                     } catch (Exception e) {
-      //                         vo.setProductContentDisplayName(cursor.getString(cursor.getColumnIndex(
-      //                                 CourseDBHandler.COL_CONTENT_STRUCTURE_PRODUCTCONTENTDISPLAYNAME)));
-      //                     }
-      //                     vo.setmTestCode(cursor.getString(cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_TESTCODE)));
-      //                     vo.setmContentTypeCode(cursor.getString(cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_CONTENTTYPECODE)));
-      //                     vo.setChapterCode(cursor.getString(cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_CHAPTERCODE)));
-      //                     vo.setProductContentFileUrl(cursor.getString(cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_PRODUCTCONTENTFILEURL)));
-      //                     vo.setProductConentCode(cursor.getString(cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_PRODUCTCONTENTCODE)));
-      //                     vo.setmDimension2(cursor.getString(cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION2)));
-      //                     vo.setmDimension2Value(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION2VALUE))));
-      //                     vo.setmDimension2Unit(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION2UNIT))));
-      //                     vo.setmDimension3(cursor.getString(cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION3)));
-      //                     vo.setmDimension3Value(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION3VALUE))));
-      //                     vo.setmDimension3Unit(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION3UNIT))));
-      //                     vo.setmContentStatus(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_TEST_SUMMARY_TEST_STATUS))));
-      //                     vo.setmSolutionStatus(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_TEST_SUMMARY_SOLUTION_STATUS))));
-      //                     vo.setTestCategoryName(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_TESTCATEGORYNAME))));
-      //                     vo.setTotalMarks(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_TOTALMARKS))));
-      //                     vo.setTestAttemptCount(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_ATTEMPTEDCOUNT))));
-      //                     vo.setTotalRating(cursor.getString((cursor.getColumnIndex(
-      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_TOTAL_RATING))));
-      //                     arrEomTestList.add(vo);
 
       final content = await db.rawQueryAllRows(query);
+
+      AppLogs.debug(tag: "k.test.module.db.query", message: content);
       if (content != null) {
-        AppLogs.debug(tag: "test.content.notnull:", message: content);
+        AppLogs.debug(tag: "k.test.module.db.query.notnull", message: content);
         List<ProductContentDetailModel> models =
             List<ProductContentDetailModel>.from(
-                content.map((x) => ProductContentDetailModel.fromMap(x)));
+                content.map((x) => ProductContentDetailModel.fromDb(x)));
+        AppLogs.debug(tag: "k.test.module.db.query.model", message: models);
         return models;
       }
-      AppLogs.debug(tag: "test.content.null:", message: content);
+      AppLogs.debug(tag: "k.test.module.db.query.null", message: content);
       return [];
     } catch (e) {
-      AppLogs.debug(tag: "test.content.e:", message: e);
+      AppLogs.debug(tag: "k.test.module.db.query.error", message: e);
       return [];
     }
   }
@@ -1229,7 +1123,6 @@ class CourseDBHelper {
             on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = '$firstIndividualId'  
             where Q.QuestionCode in ($questionPaperCode)
         """;
-
       } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOL) {
         query =
             "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* "

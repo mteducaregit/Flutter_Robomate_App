@@ -72,7 +72,6 @@ class TestListBloc extends BaseCubit<TestListState> {
   }
 
   Future<bool> checkAvailableTestForTab({required String? chapterCode}) async {
-
     try {
       final path = await getProductDatabasePath() ?? '';
       final name = '${SessionManager.instance.selectedProduct.productCode}.db';
@@ -154,7 +153,6 @@ class TestListBloc extends BaseCubit<TestListState> {
 
         dataList = lecture;
 
-
         // todo : check for subjective
         // in android, just check list is not empty
         if (dataList?.isNotEmpty == true) {
@@ -164,7 +162,6 @@ class TestListBloc extends BaseCubit<TestListState> {
                   productContent.testCategoryName
                       .toString()
                       .equalsIgnoreCase("subjective")) {
-
                 List<SubjectiveAnswerSheetModel>? answerSheet =
                     await CourseDBHelper.getSubjectiveAnswerSheetList(
                         userCode: userCode,
@@ -172,7 +169,7 @@ class TestListBloc extends BaseCubit<TestListState> {
                         testTypeCode: productContent.contentTypeCode);
                 if (answerSheet != null) {
                   if (answerSheet.isNotEmpty) {
-                    productContent.testAttemptCount = '1';
+                    productContent.testAttemptCount = 1;
                   }
                 }
               }
@@ -210,7 +207,7 @@ class TestListBloc extends BaseCubit<TestListState> {
                 if (answerSheet != null) {
                   if (answerSheet.isNotEmpty) {
                     productContent.solutionStatus = 'R';
-                    productContent.testAttemptCount = '1';
+                    productContent.testAttemptCount = 1;
                   }
                 }
               }
@@ -304,7 +301,6 @@ class TestListBloc extends BaseCubit<TestListState> {
       // List<String>? testDataList = strTest?.split(",");
       // commit(state.copyWith(
       //     status: TestListStatus.valid, testDataList: testDataList));
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 }

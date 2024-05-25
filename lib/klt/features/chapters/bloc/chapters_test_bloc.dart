@@ -14,11 +14,11 @@ import '../../../../models/test_model.dart';
 import '../../../../routes/routes.dart';
 import '../../../../utils/enums/sub_scription_type.dart';
 import '../../../../utils/session_manager.dart';
+import '../../../core/types/test_type.dart';
 import '../../../repository/test_module_repo.dart';
 import '../../upload/model/upload_model.dart';
 import '../../welcome/model/welcome_model.dart';
 import '../event/chapters_one_time_bloc.dart';
-import '../../../core/types/test_type.dart';
 
 part 'chapters_test_event.dart';
 part 'chapters_test_state.dart';
@@ -30,7 +30,6 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       : super(KTChaptersState.initial()) {
     on<KTChaptersEvent>((event, emit) async {
       switch (event) {
-
         case KTChaptersInitEvent():
           await _initData(emitter: emit);
           break;
@@ -197,16 +196,21 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
 
-
-        AppLogs.debug(tag:"getTestTabStatus.module.list - ",message: modules.length);
-        if(modules.isNotEmpty){
-          AppLogs.debug(tag:"getTestTabStatus.module.list.attempt - ",message: modules[0].testAttemptCount);
+        AppLogs.debug(tag: "k.test.module.bloc", message: modules);
+        if (modules.isNotEmpty) {
+          AppLogs.debug(
+              tag: "k.test.module.bloc.mark",
+              message: modules[0].paperTotalMarks);
+          AppLogs.debug(
+              tag: "k.test.module.bloc.attempt",
+              message: modules[0].testAttemptCount);
+          AppLogs.debug(
+              tag: "k.test.module.bloc.attempt",
+              message: modules[0].solutionStatus);
         }
-
 
         emitter(state.updateModules(modules: modules));
       }
-
 
       if (availableTests.elementAtOrNull(1) == true) {
         // LECTURE
@@ -221,8 +225,8 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
 
-        AppLogs.debug(tag:"getTestTabStatus.lecture.list - ",message: lectures);
-
+        AppLogs.debug(
+            tag: "getTestTabStatus.lecture.list - ", message: lectures);
 
         if (lectures.isNotEmpty) {
           for (var productContent in lectures) {
@@ -237,7 +241,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                       testTypeCode: productContent.contentTypeCode);
               if (answerSheet != null) {
                 if (answerSheet.isNotEmpty) {
-                  productContent.testAttemptCount = '1';
+                  productContent.testAttemptCount = 1;
                 }
               }
             }
@@ -258,8 +262,8 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
 
-        AppLogs.debug(tag:"getTestTabStatus.chapter.list - ",message: chapters);
-
+        AppLogs.debug(
+            tag: "getTestTabStatus.chapter.list - ", message: chapters);
 
         if (chapters?.isNotEmpty == true) {
           for (var productContent in chapters!) {
@@ -275,7 +279,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
               if (answerSheet != null) {
                 if (answerSheet.isNotEmpty) {
                   productContent.solutionStatus = 'R';
-                  productContent.testAttemptCount = '1';
+                  productContent.testAttemptCount = 1;
                 }
               }
             }

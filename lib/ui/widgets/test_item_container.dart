@@ -78,7 +78,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
             //
             testSolutionIsLock = true;
           } else {
-            if (widget.lectureTest?.testAttemptCount?.isNotEmpty ?? false) {
+            if (widget.lectureTest?.testAttemptCount != 0) {
               testSolutionIsLock = true;
             } else if (widget.lectureTest!.solutionStatus
                 .toString()

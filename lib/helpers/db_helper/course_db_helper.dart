@@ -288,8 +288,42 @@ class CourseDBHelper {
     CourseDBManager db = await CourseDBManager.getInstance();
 
     try {
+      String newQuery = """
+      SELECT distinct 
+      c.*,
+      t.TestStatus,t.SolutionStatus, 
+      te.PaperTotalMarks,
+      t.TestAttemptedCount  
+      FROM ContentStructure c  
+      left outer join (
+      
+      select  ProductContentCode,
+      TestStatus, 
+      SolutionStatus, 
+      sum(TestAttemptedCount)  'TestAttemptedCount' 
+      from TestScoreSummaryDetails  
+      where  StudentuserCode = '$userCode' 
+      and CenterCode = '$centerCode' 
+      and BatchCode = '$batchCode' 
+      group by ProductContentCode  
+      ) t 
+      
+      on c.ProductContentCode =  t.ProductContentCode  
+      left outer join Test te on te.TestCode = c.TestCode  
+      WHERE c.ChapterCode='$chapterCode' 
+      and c.ContentTypeCode in ($contentTypeCode) 
+      and c.IsDeleted ='0'";
+      
+      """;
+
+      // c - ContentStructure
+      // t - TestScoreSummaryDetails with ( query )
+      // te - Test
+
       String query =
           " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount  FROM ContentStructure c  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode in ($contentTypeCode) and c.IsDeleted ='0'";
+
+
       if (contentTypeCode.isNotEmpty &&
           contentTypeCode.equalsIgnoreCase("02")) {
         query =
@@ -352,6 +386,54 @@ class CourseDBHelper {
       //     ? true
       //     : false;
       // isAvChanged = json["IsAvChanged"];
+
+
+      // ProductContentDetailVo vo = new ProductContentDetailVo();
+      //                     vo.setModuleCode(cursor.getString(cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_MODULECODE)));
+      //                     vo.setIsAssessment(cursor.getString(cursor.getColumnIndex(CourseDBHandler.COL_CONTENT_STRUCTURE_ISASSESMENT)));
+      //                     try {
+      //                         vo.setProductContentDisplayName(cursor.getString(cursor.getColumnIndex(
+      //                                 CourseDBHandler.COL_MODULE_DISPLAYNAME)));
+      //                     } catch (Exception e) {
+      //                         vo.setProductContentDisplayName(cursor.getString(cursor.getColumnIndex(
+      //                                 CourseDBHandler.COL_CONTENT_STRUCTURE_PRODUCTCONTENTDISPLAYNAME)));
+      //                     }
+      //                     vo.setmTestCode(cursor.getString(cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_TESTCODE)));
+      //                     vo.setmContentTypeCode(cursor.getString(cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_CONTENTTYPECODE)));
+      //                     vo.setChapterCode(cursor.getString(cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_CHAPTERCODE)));
+      //                     vo.setProductContentFileUrl(cursor.getString(cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_PRODUCTCONTENTFILEURL)));
+      //                     vo.setProductConentCode(cursor.getString(cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_PRODUCTCONTENTCODE)));
+      //                     vo.setmDimension2(cursor.getString(cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION2)));
+      //                     vo.setmDimension2Value(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION2VALUE))));
+      //                     vo.setmDimension2Unit(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION2UNIT))));
+      //                     vo.setmDimension3(cursor.getString(cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION3)));
+      //                     vo.setmDimension3Value(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION3VALUE))));
+      //                     vo.setmDimension3Unit(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_DIMENSION3UNIT))));
+      //                     vo.setmContentStatus(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_TEST_SUMMARY_TEST_STATUS))));
+      //                     vo.setmSolutionStatus(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_TEST_SUMMARY_SOLUTION_STATUS))));
+      //                     vo.setTestCategoryName(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_TESTCATEGORYNAME))));
+      //                     vo.setTotalMarks(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_TOTALMARKS))));
+      //                     vo.setTestAttemptCount(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_ATTEMPTEDCOUNT))));
+      //                     vo.setTotalRating(cursor.getString((cursor.getColumnIndex(
+      //                             CourseDBHandler.COL_CONTENT_STRUCTURE_TOTAL_RATING))));
+      //                     arrEomTestList.add(vo);
 
       final content = await db.rawQueryAllRows(query);
       if (content != null) {
@@ -680,10 +762,18 @@ class CourseDBHelper {
     try {
       CourseDBManager db = await CourseDBManager.getInstance();
 
+      // select distinct QuestionCode,QuestionText,QuestionType,Option1,Option2,Option3,Option4,Option5,Option6,RightAns,WrongAns,SkipMarks,ParagraphText,IsTextualExpl,IsAVExpl,AnswerText,Explanation,ProductContentCodeAV,ProductContentCodeTAT,StartTime,EndTime,Instructions,MatchA,MatchB,MatchC from Question where QuestionCode in (  'QS0157106','QS0126929','QS0126915','QS0126940','QS0126936' )
+
+      String distinctQuery = """
+      select distinct
+      QuestionCode,QuestionText,QuestionType,Option1,Option2,Option3,Option4,Option5,Option6,RightAns,WrongAns,SkipMarks,ParagraphText,IsTextualExpl,IsAVExpl,AnswerText,Explanation,ProductContentCodeAV,ProductContentCodeTAT,StartTime,EndTime,Instructions,MatchA,MatchB,MatchC
+      from Question where QuestionCode in ( $questionCode )
+      """;
+
       String query =
           "select * from ${CourseDBTableColumn.tableQuestion} where QuestionCode in ( $questionCode )";
 
-      final content = await db.rawQueryAllRows(query);
+      final content = await db.rawQueryAllRows(distinctQuery);
 
       if (content != null) {
         final questions = List<QuestionModel>.from(

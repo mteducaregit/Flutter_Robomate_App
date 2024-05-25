@@ -7,6 +7,7 @@ class AnswerTopBar extends StatelessWidget implements PreferredSizeWidget {
   final String subjectName;
   final String color;
   final int spentTimeSecond;
+  final VoidCallback onBack;
 
   const AnswerTopBar({
     super.key,
@@ -14,6 +15,7 @@ class AnswerTopBar extends StatelessWidget implements PreferredSizeWidget {
     required this.subjectName,
     required this.spentTimeSecond,
     required this.color,
+    required this.onBack,
   });
 
   @override
@@ -46,9 +48,7 @@ class AnswerTopBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-        onPressed: () {
-          Navigator.of(context).pop();
-        },
+        onPressed: onBack
       ),
       actions: [_item(text: displayTime), const SizedBox(width: 24,)],
     );

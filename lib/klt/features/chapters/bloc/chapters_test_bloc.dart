@@ -197,6 +197,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
 
+
         AppLogs.debug(tag:"getTestTabStatus.module.list - ",message: modules.length);
         if(modules.isNotEmpty){
           AppLogs.debug(tag:"getTestTabStatus.module.list.attempt - ",message: modules[0].testAttemptCount);
@@ -408,7 +409,6 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       String moduleCode = data.moduleCode ?? "";
       // sharedPref.selectedCourseCode = moduleCode;
       // navigate to CourseStructureTabMobileActivity
-      // todo : Debug
       oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
           route: Routes.testStructureScreen, arguments: null));
     }

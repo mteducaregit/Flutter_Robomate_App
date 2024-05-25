@@ -15,7 +15,6 @@ import '../../summary/model/summary_model.dart';
 import '../model/questions_model.dart';
 
 part 'questions_event.dart';
-
 part 'questions_state.dart';
 
 class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
@@ -48,9 +47,10 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
           break;
         case KTQuestionsSetUserSelectedAnswerEvent():
           await _selectAnswer(
-              emitter: emit,
-              index: event.index,
-              userSelectedAnswer: event.userSelectedAnswer,);
+            emitter: emit,
+            index: event.index,
+            userSelectedAnswer: event.userSelectedAnswer,
+          );
           break;
         case KTQuestionsSetSkipAnswerEvent():
           await _setHasSkipped(emitter: emit);
@@ -75,8 +75,14 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
       {required Emitter<KTQuestionsState> emitter}) async {
     String questionCode = state.data.questionCode;
 
-    List<QuestionModel> questions = await repository.loadQuestionsFromDb(
-        questionCode: questionCode);
+    List<QuestionModel> questions =
+        await repository.loadQuestionsFromDb(questionCode: questionCode);
+
+    List<QuestionModel> uniqueQuestions = questions.toSet().toList();
+    AppLogs.debug(tag: "k.question.count", message: state.data.noOfQuestion);
+    AppLogs.debug(tag: "k.question.list", message: questions.length);
+    AppLogs.debug(tag: "k.question.set", message: uniqueQuestions.length);
+
     emitter(state.setQuestions(questions: questions));
   }
 
@@ -101,9 +107,8 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         state.setAnswer(index: index, userSelectedAnswer: userSelectedAnswer));
   }
 
-  Future<void> _setHasSkipped({
-    required Emitter<KTQuestionsState> emitter
-  }) async {
+  Future<void> _setHasSkipped(
+      {required Emitter<KTQuestionsState> emitter}) async {
     QuestionModel current = state.questions[state.currentIndex];
     bool hasAnswered = current.userSelectedOption?.isNotEmpty ?? false;
 
@@ -119,9 +124,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     required KTWelcomeBloc welcomeBloc,
     required int spentTimeSecond,
   }) async {
-
     // todo : summited
-
 
     String totalTimeSpent = formatTime(seconds: spentTimeSecond);
 
@@ -140,9 +143,8 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         .where((element) => element.answerText == element.userSelectedOption)
         .toList();
 
-
-    double obtainedMark = 0 ;
-    for(QuestionModel questionModel in rightAnswerQuestions){
+    double obtainedMark = 0;
+    for (QuestionModel questionModel in rightAnswerQuestions) {
       double mark = double.tryParse(questionModel.rightAns.toString()) ?? 0;
       obtainedMark += mark;
     }
@@ -169,7 +171,8 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
       }
     }
 
-    String timeTableId = await repository.getTimeTableIdForTest(productContentCode: state.data.productContentCode);
+    String timeTableId = await repository.getTimeTableIdForTest(
+        productContentCode: state.data.productContentCode);
 
     TestModel testModel = TestModel(
         testCode: welcomeData.testCode,
@@ -191,8 +194,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         rightAnswerCount: rightAnswerCount,
         wrongAnswerCount: wrongAnswerCount,
         percentage: percentage,
-        paperQuestionCode: state.data.questionCode
-    );
+        paperQuestionCode: state.data.questionCode);
 
     int.tryParse(testModel.paperTotalQuestion ?? '0');
     int newAttempt = state.data.noOfAttempts + 1;

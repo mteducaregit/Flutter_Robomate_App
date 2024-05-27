@@ -173,6 +173,8 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     String timeTableId = await repository.getTimeTableIdForTest(
         productContentCode: state.data.productContentCode);
 
+    int newAttempt = state.data.noOfAttempts + 1;
+    AppLogs.debug(tag: "linn.save.attempt.from.state",message: newAttempt);
     TestModel testModel = TestModel(
         testCode: welcomeData.testCode,
         testTypeCode: welcomeData.testTypeCode,
@@ -193,9 +195,9 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         rightAnswerCount: rightAnswerCount,
         wrongAnswerCount: wrongAnswerCount,
         percentage: percentage,
-        paperQuestionCode: state.data.questionCode);
+        paperQuestionCode: state.data.questionCode,
+    );
 
-    int newAttempt = state.data.noOfAttempts + 1;
 
     AppLogs.debug(tag: "linn.save.attempt",message: newAttempt);
 

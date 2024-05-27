@@ -1,3 +1,5 @@
+import 'package:robomate/helpers/app_common.dart';
+
 class ProductContentDetailModel {
   int? videoDownloadStatus;
   double? videoPlayedResumePosition;
@@ -116,6 +118,8 @@ class ProductContentDetailModel {
   });
 
   ProductContentDetailModel.fromDb(Map<String, dynamic> json) {
+    AppLogs.debug(tag: "linn.fromDb.content", message: json['TestAttemptedCount']);
+
     productContentCode = json['ProductContentCode'];
     productContentName = json['ProductContentName'];
     productContentDisplayName = json['ProductContentDisplayName'];

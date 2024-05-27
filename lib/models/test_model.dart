@@ -165,7 +165,7 @@ class TestModel {
     };
   }
 
-  Map<String, dynamic> toTestScoreSummaryDetailsJson(String id) {
+  Map<String, dynamic> toTestScoreSummaryDetailsJsonForFirstTime(String id) {
     return {
       'TestScoreSummaryDetailsId': id,
       'TestTypeCode': testTypeCode,
@@ -179,7 +179,7 @@ class TestModel {
       'TestTotalAttemptedDuration': testAttemptDuration,
       'TestTotalMarks': paperTotalMarks,
       'TotalMarksObtained': obtainedMarks,
-      'TestAttemptedCount': questionList?.length ?? 0,
+      'TestAttemptedCount': 1,
       'TestTotalQuestion': paperTotalQuestion,
       'TotalSkipQuestionCount': skipQuestionCount,
       'TotalRightAnswerCount': rightAnswerCount,
@@ -196,20 +196,21 @@ class TestModel {
       'SolutionStatus': null, // Assuming solution status is not set yet
       'IsSync': 0,
       'TimeTableId': timeTableId,
+
     };
   }
 
-  Map<String, dynamic> toUpdateTestScoreSummaryDetailsJson(String id) {
+  Map<String, dynamic> toUpdateTestScoreSummaryDetailsJson(String id, String attemptCount, String bestScore) {
     return {
       'TestTotalAttemptedDuration': testAttemptDuration,
       'TotalMarksObtained': obtainedMarks,
-      'TestAttemptedCount': questionList?.length ?? 0,
+      'TestBestScoreObtained': bestScore,
+      'TestAttemptedCount': attemptCount,
       'TotalSkipQuestionCount': skipQuestionCount,
       'TotalRightAnswerCount': rightAnswerCount,
       'TotalWrongAnswerCount': wrongAnswerCount,
       'LastTestScoreIndividualDetailsId': id,
       // 'FirstTestScoreIndividualDetailsId': id,
-      'TestBestScoreObtained': obtainedMarks, // Assuming best score is current score
       'TimeTableId': timeTableId,
       'BatchCode': batchCode,
     };

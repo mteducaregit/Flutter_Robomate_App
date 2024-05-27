@@ -796,10 +796,18 @@ class CourseDBHelper {
         testModel.studentUserCode ?? '',
         testModel.batchCode ?? '',
         testModel.centerCode ?? '');
+
+    AppLogs.debug(tag: "linn.update.best.score", message: strData);
+
     if (strData[0].isNotEmpty &&
         strData[1].isNotEmpty &&
         strData[2].isNotEmpty) {
+      AppLogs.debug(tag: "linn.attempt.all.not.null", message: strData);
+
       int attemptCount = int.parse(strData[0].toString()) + 1;
+
+      AppLogs.debug(
+          tag: "linn.attempt.all.not.null.count", message: attemptCount);
 
       double bestScore = double.parse(strData[1].isEmpty ? "0.0" : strData[1]);
       if ((testModel.obtainedMarks ?? 0) > bestScore) {
@@ -819,9 +827,10 @@ class CourseDBHelper {
           bestScore: bestScore.toString());
     } else {
       // insert db
+      AppLogs.debug(tag: "linn.attempt.some.empty", message: strData);
       await db.insertWithConfig(
         CourseDBTableColumn.tableTestScoreSummaryDetails,
-        testModel.toTestScoreSummaryDetailsJson(individualId),
+        testModel.toTestScoreSummaryDetailsJsonForFirstTime(individualId),
       );
     }
   }
@@ -860,8 +869,10 @@ class CourseDBHelper {
 
       final sqlDB = await CourseDBManager.getInstance();
       final db = await sqlDB.database;
-      await db.update('TestScoreSummaryDetails',
-          testModel.toUpdateTestScoreSummaryDetailsJson(testIndividualId),
+      await db.update(
+          'TestScoreSummaryDetails',
+          testModel.toUpdateTestScoreSummaryDetailsJson(
+              testIndividualId, attemptCount, bestScore),
           where: whereQuery);
     } catch (e) {
       rethrow;
@@ -920,7 +931,10 @@ class CourseDBHelper {
     CourseDBManager db = await CourseDBManager.getInstance();
     try {
       String query = '''
-      SELECT TestAttemptedCount, TestBestScoreObtained, TotalMarksObtained 
+      SELECT 
+      TestAttemptedCount AS attemptCount, 
+      TestBestScoreObtained AS bestScore, 
+      TotalMarksObtained AS totalMark
       FROM TestScoreSummaryDetails 
       WHERE ProductContentCode = ? AND StudentUserCode = ? AND CenterCode = ? AND BatchCode = ?
     ''';
@@ -931,9 +945,12 @@ class CourseDBHelper {
 
       if (result.isNotEmpty) {
         Map<String, dynamic> row = result.first;
-        strData[0] = row['TestAttemptedCount']?.toString() ?? '';
-        strData[1] = row['TestBestScoreObtained']?.toString() ?? '';
-        strData[2] = row['TotalMarksObtained']?.toString() ?? '';
+
+        AppLogs.debug(tag: "linn.update.best.score.notnull", message: row);
+
+        strData[0] = row['attemptCount']?.toString() ?? '';
+        strData[1] = row['bestScore']?.toString() ?? '';
+        strData[2] = row['totalMark']?.toString() ?? '';
       }
     } catch (e) {}
 

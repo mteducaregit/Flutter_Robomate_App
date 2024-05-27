@@ -31,7 +31,7 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
           await _setData(emitter: emit, model: event.model);
           break;
         case KTAnswerClickPdfEvent():
-          await _onClickPdf(oneTimeBloc: event.oneTimeBloc);
+          await _onClickPdf(oneTimeBloc: event.oneTimeBloc, content: event.content);
           break;
         case KTAnswerUpdateIndexEvent():
           await _onUpdateIndex(emitter: emit, index: event.newIndex);
@@ -56,16 +56,17 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
 
     TestModel? testModel =
         await repository.loadTestModelFromDb(testCode: state.data.testCode);
-
+    AppLogs.debug(tag: "linn.answers.first.setdata", message: testModel);
     if (testModel != null) {
+      AppLogs.debug(tag: "linn.answers.first.notnull", message: testModel.paperQuestionCode);
       String questionCode = testModel.paperQuestionCode ?? '';
       add(KTAnswerGetQuestionsEvent(questionCode: questionCode));
     }
     emitter(state.setIndex(index: 0));
   }
 
-  Future<void> _onClickPdf({required AnswerOneTimeBloc oneTimeBloc}) async {
-    oneTimeBloc.add(AnswerOneTimeShowAnswerDialogEvent());
+  Future<void> _onClickPdf({required AnswerOneTimeBloc oneTimeBloc, required String content}) async {
+    oneTimeBloc.add(AnswerOneTimeShowAnswerDialogEvent(shouldShow: true, content: content));
   }
 
   Future<void> _onUpdateIndex(
@@ -76,42 +77,31 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
   Future<void> _loadQuestionsFromDb(
       {required Emitter<KTAnswerState> emitter,
       required String questionCode}) async {
-    List<QuestionModel> questions =
-        await repository.loadQuestionsFromDb(questionCode: questionCode);
-
     final pref = AppSharedPref.instance;
     String testCategory = "Objective";
     String userCode = pref.userModel?.userCode ?? '';
 
+    AppLogs.debug(tag: "linn.answers.load.db", message: questionCode);
     List<dynamic> result = await repository.getTestSummaryDetails(
         productContentCode: state.data.productContentCode, userCode: userCode);
-
-    double? best = double.tryParse(result[0]);
-    double? first = double.tryParse(result[1]);
-    double? last = double.tryParse(result[2]);
-    double? total = double.tryParse(result[3]);
-    String? id1 = result[4].toString();
-    String? id2 = result[5].toString();
-
-    AppLogs.debug(tag: " abc.individual.1", message: id1);
-    AppLogs.debug(tag: " abc.individual.2", message: id2);
+    AppLogs.debug(tag: "linn.answers.load.result", message: result);
 
     List<QuestionModel> firstAttempts =
         await repository.getQuestionFirstAttemptList(
-            firstIndividualId: id1,
+            firstIndividualId: "${result[4]}",
             questionPaperCode: state.data.questionPaperCode,
             testTypeCode: state.data.testTypeCode);
 
     List<QuestionModel> lastAttempts =
         await repository.getQuestionLastAttemptList(
-            lastIndividualId: id2,
+            lastIndividualId: "${result[5]}",
             questionPaperCode: state.data.questionPaperCode,
             testTypeCode: state.data.testTypeCode);
 
-    AppLogs.debug(tag: " abc.firstAttempt", message: firstAttempts.length);
-    AppLogs.debug(tag: " abc.lastAttempt", message: lastAttempts.length);
-    AppLogs.debug(tag: " abc.abc.select", message: firstAttempts[0].userSelectedOption);
-    AppLogs.debug(tag: " abc.abc.skip", message: firstAttempts[0].isSkip);
+    AppLogs.debug(
+        tag: "linn.answers.first.list", message: firstAttempts.length);
+    AppLogs.debug(
+        tag: "linn.answers.second.list", message: lastAttempts.length);
 
     emitter(state.setQuestions(
         firstAttemptQuestions: firstAttempts,

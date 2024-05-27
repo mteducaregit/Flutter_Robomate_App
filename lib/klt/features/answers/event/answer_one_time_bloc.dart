@@ -8,7 +8,7 @@ class AnswerOneTimeBloc extends Bloc<AnswerOneTimeEvent, AnswerOneTimeState> {
     on<AnswerOneTimeEvent>((event, emit) {
       switch (event) {
         case AnswerOneTimeShowAnswerDialogEvent():
-          emit(AnswerOneTimeShowAnswerDialog());
+          emit(AnswerOneTimeShowAnswerDialog(shouldShow: event.shouldShow, content: event.content));
           break;
       }
     });

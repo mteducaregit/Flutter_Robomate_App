@@ -6,8 +6,7 @@ import 'answer_bottom.dart';
 import 'answers_tab_view.dart';
 
 class AnswerBody extends StatelessWidget {
-  final VoidCallback onClickPdf, onClickVideo;
-  final bool enabledPdf, enabledVideo;
+  final Function(String) onClickPdf, onClickVideo;
   final int currentIndex;
   final Function(int) onTabItem;
   final List<QuestionModel> firstAttempts;
@@ -17,8 +16,6 @@ class AnswerBody extends StatelessWidget {
     super.key,
     required this.onClickPdf,
     required this.onClickVideo,
-    required this.enabledPdf,
-    required this.enabledVideo,
     required this.firstAttempts,
     required this.showAnswer,
     required this.currentIndex,
@@ -33,6 +30,10 @@ class AnswerBody extends StatelessWidget {
     String correctAnswerString = _getCorrectAnswer(current: showAnswerModel);
     String firstAttemptString = _getFirstAttempt(current: firstAttemptModel);
 
+    bool enabledPdf = true;
+        // showAnswerModel.isTextualSolnViewed ?? false;
+    bool enabledVideo = showAnswerModel.isAVSolnViewed ?? false;
+
     return Column(
       children: [
         Expanded(
@@ -45,8 +46,12 @@ class AnswerBody extends StatelessWidget {
         AnswerBottomSection(
           correctAnswer: correctAnswerString,
           firstAttempt: firstAttemptString,
-          onClickPdf: onClickPdf,
-          onClickVideo: onClickVideo,
+          onClickPdf: () {
+            onClickPdf(showAnswerModel.explanation ?? "");
+          },
+          onClickVideo: () {
+
+          },
           enabledPdf: enabledPdf,
           enabledVideo: enabledVideo,
         )

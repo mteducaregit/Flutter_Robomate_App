@@ -10,8 +10,9 @@ final class KTAnswerSetDataEvent extends KTAnswerEvent {
 
 final class KTAnswerClickPdfEvent extends KTAnswerEvent {
   final AnswerOneTimeBloc oneTimeBloc;
+  final String content;
 
-  KTAnswerClickPdfEvent({required this.oneTimeBloc});
+  KTAnswerClickPdfEvent({required this.oneTimeBloc, required this.content});
 }
 
 final class KTAnswerGetQuestionsEvent extends KTAnswerEvent {

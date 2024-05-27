@@ -91,10 +91,10 @@ class AnswerBottomSection extends StatelessWidget {
       required VoidCallback onClick,
       required bool enabled}) {
     return FilledButton(
-      onPressed: onClick,
+      onPressed: enabled ? onClick : null,
       style: FilledButton.styleFrom(
           shape: const CircleBorder(),
-          backgroundColor: color,
+          backgroundColor: enabled ? color : color.withOpacity(0.5),
           disabledBackgroundColor: color.withOpacity(0.5),
           foregroundColor: Colors.white),
       child:

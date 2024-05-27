@@ -226,9 +226,6 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
 
-        AppLogs.debug(
-            tag: "getTestTabStatus.lecture.list - ", message: lectures);
-
         if (lectures.isNotEmpty) {
           for (var productContent in lectures) {
             if (productContent.testCategoryName != null &&
@@ -262,9 +259,6 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
             contentTypeCode: TestType.chapter.contentType,
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
-
-        AppLogs.debug(
-            tag: "getTestTabStatus.chapter.list - ", message: chapters);
 
         if (chapters?.isNotEmpty == true) {
           for (var productContent in chapters!) {
@@ -423,8 +417,13 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     required ChaptersOneTimeBloc oneTimeBloc,
     required ProductContentDetailModel data,
   }) async {
+    AppLogs.debug(tag: "linn.chapters.onClickSolution", message: data.testCode);
+
     TestModel? testModel =
         await repository.loadTestModelFromDb(testCode: data.testCode ?? "");
+
+    AppLogs.debug(
+        tag: "linn.chapters.onClickSolution.test", message: testModel);
 
     if (testModel != null) {
       KTAnswerModel answerModel =
@@ -436,10 +435,6 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       oneTimeBloc.add(ChaptersOneTimeSnackBarEvent(
           message: "Database has to be sync from SERVER!"));
     }
-
-    // navigate to SolutionsScreen
-    oneTimeBloc.add(
-        ChaptersOneTimeSnackBarEvent(message: "Navigate to Solution Screen"));
   }
 
   Future<void> _onClickSync({required ChaptersOneTimeBloc oneTimeBloc}) async {

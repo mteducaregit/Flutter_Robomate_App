@@ -164,7 +164,14 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
                       data: data),
                 );
               },
-              onClickSolution: (ProductContentDetailModel data) {},
+              onClickSolution: (ProductContentDetailModel data) {
+                BlocProvider.of<KTChaptersBloc>(context).add(
+                  KTChaptersClickSolutionEvent(
+                      oneTimeBloc:
+                          BlocProvider.of<ChaptersOneTimeBloc>(context),
+                      data: data),
+                );
+              },
             ),
         };
       }),

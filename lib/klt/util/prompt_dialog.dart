@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 
 import '../../theme/themes.dart';
 
@@ -16,10 +17,10 @@ class KTPromptDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-        title: Text(title,
-            style: const PoppinsTextStyle.medium().size14().copyWith(
-                  color: Colors.black,
-                )),
+        title: HtmlWidget(
+          title,
+          textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
+        ),
         content: TextButton(
             onPressed: onClick,
             child: Text(btnText,

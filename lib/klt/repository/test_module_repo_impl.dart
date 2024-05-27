@@ -167,10 +167,10 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
 
       return true;
     } on DioException catch (error) {
-      throw AppExceptions.fromDioError(error).errorMessage();
+      // throw AppExceptions.fromDioError(error).errorMessage();
       return false;
     } catch (error) {
-      rethrow;
+      // rethrow;
       return false;
     }
   }
@@ -190,7 +190,6 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
         testVo: testModel,
         individualId: individualId,
       );
-      // todo : this makes ContentDetailModel json serialization got error.
       await CourseDBHelper.updateBestScore(
         testModel: testModel,
         individualId: individualId,

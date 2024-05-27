@@ -293,10 +293,7 @@ class CourseDBHelper {
 
       if (contentTypeCode.isNotEmpty &&
           contentTypeCode.equalsIgnoreCase("02")) {
-        query =
-            // " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount, m.ModuleDisplayName   FROM ContentStructure c  inner join Module m on c.ModuleCode = m.ModuleCode  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode='$contentTypeCode' and c.IsDeleted ='0'";
-
-            """
+        query = """
      SELECT distinct 
      c.*,
      t.TestStatus,
@@ -494,19 +491,22 @@ class CourseDBHelper {
 
       final content = await db.rawQueryAllRows(query);
 
-      AppLogs.debug(tag: "attempt.klt.json", message: content);
+      AppLogs.debug(tag: "linn.db.testSummary", message: content);
 
       if (content != null) {
         Map<String, dynamic> row = content.first;
 
         // best, first, last, total , id1, id2
-        dynamic best = row['TestBestScoreObtained']?.toString() ?? '';
-        dynamic first = row['first']?.toString() ?? '';
-        dynamic last = row['last']?.toString() ?? '';
-        dynamic total = row['TestAttemptedCount']?.toString() ?? '';
+        dynamic best = row['TestBestScoreObtained'];
+        dynamic first = row['first'];
+        dynamic last = row['last'];
+        dynamic total = row['TestAttemptedCount'];
         dynamic id1 = row['id1']?.toString() ?? '';
         dynamic id2 = row['id2']?.toString() ?? '';
 
+        AppLogs.debug(
+            tag: "linn.db.testSummary.data",
+            message: "$best : $first : $last : $total : $id1 : $id2");
         return [best, first, last, total, id1, id2];
       }
       return [];
@@ -610,12 +610,8 @@ class CourseDBHelper {
 
   static Future<bool> deleteRevisionListItem(
       String productContentCode, String userCode) async {
-    String query = "Delete from Revision where  ProductContentCode = '" +
-        productContentCode +
-        "' and " +
-        " UserCode = '" +
-        userCode +
-        "' ";
+    String query =
+        "Delete from Revision where  ProductContentCode = '$productContentCode' and  UserCode = '$userCode' ";
     CourseDBManager db = await CourseDBManager.getInstance();
     await db.rawQueryAllRows(query);
 

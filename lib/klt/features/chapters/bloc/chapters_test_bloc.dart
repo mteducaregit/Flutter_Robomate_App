@@ -196,16 +196,17 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
 
-        AppLogs.debug(tag: "k.test.module.bloc", message: modules);
+        AppLogs.debug(
+            tag: "linn.save.chapters.module", message: modules.length);
         if (modules.isNotEmpty) {
           AppLogs.debug(
-              tag: "k.test.module.bloc.mark",
+              tag: "linn.save.chapters.module.mark",
               message: modules[0].paperTotalMarks);
           AppLogs.debug(
-              tag: "k.test.module.bloc.attempt",
+              tag: "linn.save.chapters.module.attempt",
               message: modules[0].testAttemptCount);
           AppLogs.debug(
-              tag: "k.test.module.bloc.attempt",
+              tag: "linn.save.chapters.module.solutionStatus",
               message: modules[0].solutionStatus);
         }
 

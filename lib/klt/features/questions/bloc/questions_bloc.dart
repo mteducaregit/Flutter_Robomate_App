@@ -124,7 +124,6 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     required KTWelcomeBloc welcomeBloc,
     required int spentTimeSecond,
   }) async {
-    // todo : summited
 
     String totalTimeSpent = formatTime(seconds: spentTimeSecond);
 
@@ -196,9 +195,9 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         percentage: percentage,
         paperQuestionCode: state.data.questionCode);
 
-    int.tryParse(testModel.paperTotalQuestion ?? '0');
-
     int newAttempt = state.data.noOfAttempts + 1;
+
+    AppLogs.debug(tag: "linn.save.attempt",message: newAttempt);
 
     SummaryModel model = SummaryModel.setData(
         totalMarks: testModel.paperTotalMarks ?? '0',

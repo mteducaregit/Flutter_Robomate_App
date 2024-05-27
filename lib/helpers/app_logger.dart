@@ -11,8 +11,8 @@ class AppLogs {
     _logger.t(message);
   }
 
-  static void debug({ String tag = "debug:", required dynamic message}) {
-    _logger.d("$tag$message");
+  static void debug({required String tag, required dynamic message}) {
+    _logger.d("$tag : $message");
   }
 
   static void warning(String message) {

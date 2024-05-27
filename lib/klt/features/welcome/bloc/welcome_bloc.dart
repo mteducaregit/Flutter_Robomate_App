@@ -75,33 +75,46 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     String productContentCode = state.data.productContentCode;
 
     AppLogs.debug(
-        tag: "k.product.code.w", message: state.data.productContentCode);
+        tag: "linn.welcome.attempt.code",
+        message: state.data.productContentCode);
 
     List<dynamic> completedTest = await repository.getTestSummaryDetails(
         userCode: userCode, productContentCode: productContentCode);
+    AppLogs.debug(tag: "linn.welcome.attempt.from.db", message: completedTest);
 
     if (completedTest.isNotEmpty) {
-      // best, first, last, total , id1, id2
-      int? best = int.tryParse(completedTest[0]);
-      int? first = int.tryParse(completedTest[1]);
-      int? last = int.tryParse(completedTest[2]);
-      int? total = int.tryParse(completedTest[3]);
-      String? firstAttemptId = completedTest[4].toString();
-      String? lastAttemptId = completedTest[5].toString();
       AppLogs.debug(
-          tag: "k.product.code.a",
-          message:
-              "$best : $first : $last : $total : $firstAttemptId : $lastAttemptId");
+          tag: "linn.welcome.attempt.from.db.notNull",
+          message: completedTest[0]);
+      AppLogs.debug(
+          tag: "linn.welcome.attempt.from.db.notNull",
+          message: completedTest[1]);
+      AppLogs.debug(
+          tag: "linn.welcome.attempt.from.db.notNull",
+          message: completedTest[2]);
+      AppLogs.debug(
+          tag: "linn.welcome.attempt.from.db.notNull",
+          message: completedTest[3]);
+      AppLogs.debug(
+          tag: "linn.welcome.attempt.from.db.notNull",
+          message: completedTest[4]);
+      AppLogs.debug(
+          tag: "linn.welcome.attempt.from.db.notNull",
+          message: completedTest[5]);
+      // best, first, last, total , id1, id2
 
-      String bestAttempt = best == null ? "NA" : best.toString();
-      String firstAttempt = first == null ? "NA" : first.toString();
-      String lastAttempt = last == null ? "NA" : last.toString();
+      String bestAttempt =
+          completedTest[0] == null ? 'NA' : "${completedTest[0]}";
+      String firstAttempt =
+          completedTest[1] == null ? 'NA' : "${completedTest[1]}";
+      String lastAttempt =
+          completedTest[3] == null ? 'NA' : "${completedTest[2]}";
 
       emitter(state.setCompletedData(
           best: bestAttempt,
           first: firstAttempt,
           last: lastAttempt,
-          attemptCount: total?.toInt() ?? 0));
+          attemptCount: completedTest[3]?.toInt() ?? 0));
     }
   }
 
@@ -177,21 +190,6 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
 
   Future<void> _onFetchQuestions(
       {required WelcomeOneTimeBloc oneTimeBloc}) async {
-    final sharedPref = AppSharedPref.instance;
-
-/*    oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
-        model: KTQuestionsModel.wrap(
-            data: state.data,
-            color: state.color,
-            questionCode: state.questionCode,
-            totalMarks: state.totalMark,
-            isAvSolution: state.avSolution,
-            isTestSolution: state.textSolution,
-            attempt: state.attemptCount)));
-    oneTimeBloc.add(WelcomeOneTimeNavigateEvent(
-        route: Routes.testQuestionsScreen, arguments: null));*/
-
-    // todo : do step by step
     oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: true));
     final isSuccess = await repository.fetchQuestions(
       date: '',
@@ -214,258 +212,5 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     } else {
       oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(message: 'Unknown Error'));
     }
-    // request questions from repo - server
-    // if success
-    //  - String message = response.getMessage();
-    //  - String testCode = response.getResponseMessageTypeOne();
-    //  - int onlineStudentAssignmentId = Integer.parseInt(TextUtils.isEmpty(response.geResponseMessageTypeTwo()) ? "0" : response.geResponseMessageTypeTwo());
-    //  save response question list to DB
-    //  save ludt to pref  MTPreferenceUtils.putString(MTConstants.KEY_DYNAMIC_USER_COURSE_UPDATE_TIME, obj.getString("ludt"), context); // this data is not defined in pref ( todo later )
-    // add(KTWelcomeLoadTestModelEvent());
-    // oneTimeBloc.add(WelcomeOneTimePassQuestionsEvent(
-    //     model: KTQuestionsModel.wrap(
-    //         data: state.data,
-    //         color: state.color,
-    //         questionCode: state.questionCode,
-    //         totalMarks: state.totalMark,
-    //         isAvSolution: state.avSolution,
-    //         isTestSolution: state.textSolution,
-    //         attempt: state.attemptCount)));
-    // oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: false));
-    // oneTimeBloc.add(WelcomeOneTimeNavigateEvent(route: Routes.testQuestionsScreen, arguments: null));
-    //
-    // // if failed ( message = response.errorMessage() ?? 'Unknown Error' )
-    // oneTimeBloc.add(WelcomeOneTimeLoadingEvent(shouldShow: false));
-    // oneTimeBloc.add(WelcomeOneTimeSnackBarEvent(message: 'Unknown Error'));
   }
 }
-
-/*
-
- // this is the response of questions API
-
-{
-   "qadd":[
-      {
-         "QuestionCode":"QS0184763",
-         "QuestionID":0,
-         "PaperQuestionID":0,
-         "Direction":"",
-         "QuestionText":"If y = $#\\frac{1}{\\sqrt{x}}$#, what will be $#\\frac{dy}{dx}$#",
-         "QuestionTypeCode":"QTY001",
-         "Options":{
-            "OptionItems":[
-               {
-                  "Id":"1",
-                  "Value":"$#\\sqrt{x}$#"
-               },
-               {
-                  "Id":"2",
-                  "Value":"$#{{x}^{\\frac{\\mathbf{3}}{\\mathbf{2}}}}$#"
-               },
-               {
-                  "Id":"3",
-                  "Value":"$#{{x}^{\\frac{-\\mathbf{3}}{\\mathbf{2}}}}$#"
-               },
-               {
-                  "Id":"4",
-                  "Value":"$#\\frac{-1}{2}{x^{\\frac{-\\mathbf{3}}{\\mathbf{2}}}}$#"
-               }
-            ]
-         },
-         "ColumnA":"",
-         "ColumnB":"",
-         "ColumnC":"",
-         "Answer":"4",
-         "Explanation":"<span style=\"line-height:20.8px\">&nbsp;y =&nbsp;<\/span>$#\\frac{1}{\\sqrt{x}}$#&nbsp;;&nbsp;$#\\frac{dy}{dx}$#=&nbsp;$#\\frac{-1}{2}{x^{\\frac{-\\mathbf{3}}{\\mathbf{2}}}}$#",
-         "CorrectMark":1,
-         "IncorrectMark":0,
-         "IsTextSolution":false,
-         "IsAVSolution":false,
-         "IsPPTSolution":false,
-         "PaperSectionID":0,
-         "SectionSequence":0,
-         "QuestionNo":0,
-         "PaperID":0,
-         "IsIntegerType":false
-      },
-      {
-         "QuestionCode":"QS0220125",
-         "QuestionID":0,
-         "PaperQuestionID":0,
-         "Direction":"",
-         "QuestionText":"If y = x<sup><strong>3<\/strong><\/sup>, what will be $#\\frac{dy}{dx}$#",
-         "QuestionTypeCode":"QTY001",
-         "Options":{
-            "OptionItems":[
-               {
-                  "Id":"1",
-                  "Value":"x<sup><strong>2<\/strong><\/sup>"
-               },
-               {
-                  "Id":"2",
-                  "Value":"3x<sup><strong>2<\/strong><\/sup>"
-               },
-               {
-                  "Id":"3",
-                  "Value":"4x<sup><strong>2<\/strong><\/sup>"
-               },
-               {
-                  "Id":"4",
-                  "Value":"x<sup><strong>3<\/strong><\/sup>"
-               }
-            ]
-         },
-         "ColumnA":"",
-         "ColumnB":"",
-         "ColumnC":"",
-         "Answer":"2",
-         "Explanation":"y = $#x^{n}$# ; $#\\frac{dy}{dx}$# = $#nx^{n-1}$#",
-         "CorrectMark":1,
-         "IncorrectMark":0,
-         "IsTextSolution":false,
-         "IsAVSolution":false,
-         "IsPPTSolution":false,
-         "PaperSectionID":0,
-         "SectionSequence":0,
-         "QuestionNo":0,
-         "PaperID":0,
-         "IsIntegerType":false
-      },
-      {
-         "QuestionCode":"QS0220126",
-         "QuestionID":0,
-         "PaperQuestionID":0,
-         "Direction":"",
-         "QuestionText":"If $#y = x^{-3}$#, what will be $#\\frac{dy}{dx}$#?",
-         "QuestionTypeCode":"QTY001",
-         "Options":{
-            "OptionItems":[
-               {
-                  "Id":"1",
-                  "Value":"$#x^{-2}$#"
-               },
-               {
-                  "Id":"2",
-                  "Value":"$#-3x^{-2}$#"
-               },
-               {
-                  "Id":"3",
-                  "Value":"$#3x^{-2}$#"
-               },
-               {
-                  "Id":"4",
-                  "Value":"none of these"
-               }
-            ]
-         },
-         "ColumnA":"",
-         "ColumnB":"",
-         "ColumnC":"",
-         "Answer":"4",
-         "Explanation":"$#\\frac{dy}{dx}=-3x^{-4}$#",
-         "CorrectMark":1,
-         "IncorrectMark":0,
-         "IsTextSolution":false,
-         "IsAVSolution":false,
-         "IsPPTSolution":false,
-         "PaperSectionID":0,
-         "SectionSequence":0,
-         "QuestionNo":0,
-         "PaperID":0,
-         "IsIntegerType":false
-      },
-      {
-         "QuestionCode":"QS0220127",
-         "QuestionID":0,
-         "PaperQuestionID":0,
-         "Direction":"",
-         "QuestionText":"If $#y = x^{1\/2}$#, What&nbsp;will be $#\\frac{dy}{dx}$#?",
-         "QuestionTypeCode":"QTY001",
-         "Options":{
-            "OptionItems":[
-               {
-                  "Id":"1",
-                  "Value":"$#\\frac{1}{2}\\sqrt{x}$#"
-               },
-               {
-                  "Id":"2",
-                  "Value":"$#\\frac{1}{2\\sqrt{x}}$#"
-               },
-               {
-                  "Id":"3",
-                  "Value":"$#{{x}^{\\frac{\\mathbf{3}}{\\mathbf{2}}}}$#"
-               },
-               {
-                  "Id":"4",
-                  "Value":"none of these"
-               }
-            ]
-         },
-         "ColumnA":"",
-         "ColumnB":"",
-         "ColumnC":"",
-         "Answer":"2",
-         "Explanation":"$#\\frac{dy}{dx}=\\frac{1}{2}x^{-\\frac{1}{2}}$#",
-         "CorrectMark":1,
-         "IncorrectMark":0,
-         "IsTextSolution":false,
-         "IsAVSolution":false,
-         "IsPPTSolution":false,
-         "PaperSectionID":0,
-         "SectionSequence":0,
-         "QuestionNo":0,
-         "PaperID":0,
-         "IsIntegerType":false
-      },
-      {
-         "QuestionCode":"QS0220128",
-         "QuestionID":0,
-         "PaperQuestionID":0,
-         "Direction":"",
-         "QuestionText":"$#\\text {If} \\; y = x, \\text {what will be}\\; \\frac{dy}{dx}?$#",
-         "QuestionTypeCode":"QTY001",
-         "Options":{
-            "OptionItems":[
-               {
-                  "Id":"1",
-                  "Value":"$#x^2$#"
-               },
-               {
-                  "Id":"2",
-                  "Value":"0"
-               },
-               {
-                  "Id":"3",
-                  "Value":"1"
-               },
-               {
-                  "Id":"4",
-                  "Value":"2"
-               }
-            ]
-         },
-         "ColumnA":"",
-         "ColumnB":"",
-         "ColumnC":"",
-         "Answer":"3",
-         "Explanation":"$#y = x ; \\frac{dy}{dx} = 1$#",
-         "CorrectMark":1,
-         "IncorrectMark":0,
-         "IsTextSolution":false,
-         "IsAVSolution":false,
-         "IsPPTSolution":false,
-         "PaperSectionID":0,
-         "SectionSequence":0,
-         "QuestionNo":0,
-         "PaperID":0,
-         "IsIntegerType":false
-      }
-   ],
-   "qimgadd":[
-
-   ],
-   "ludt":"2024-05-16 20:42:33"
-}
-
-*/

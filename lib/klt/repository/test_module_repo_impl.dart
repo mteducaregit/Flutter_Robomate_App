@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/klt/features/welcome/model/question_details_response.dart';
@@ -16,6 +17,7 @@ import '../../helpers/db_helper/course_db_helper.dart';
 import '../../network/app_exceptions.dart';
 import '../../network/endpoints.dart';
 import '../../storage/app_shared_pref.dart';
+import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/session_manager.dart';
 
 class TestModuleRepositoryImpl extends TestModuleRepository {
@@ -77,7 +79,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
         centerCode: centerCode,
         batchCode: batchCode);
 
-    AppLogs.debug(tag:"k.test.module.repo",message: tests);
+    AppLogs.debug(tag: "k.test.module.repo", message: tests);
 
     return tests ?? [];
   }
@@ -175,6 +177,162 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
     }
   }
 
+  bool? compareDates(String dateString1, String dateString2) {
+    try {
+      // Parse the date strings into DateTime objects
+      DateFormat dateFormat = DateFormat("yyyy-MM-dd HH:mm:ss");
+      DateTime dateTime1 = dateFormat.parse(dateString1);
+      DateTime dateTime2 = dateFormat.parse(dateString2);
+
+      // Compare the DateTime objects
+      return dateTime1.isAfter(dateTime2);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<(bool, String)> postUserSyncConfig(
+      {required String userCode, required String productCode}) async {
+    try {
+      final sharedPref = AppSharedPref.instance;
+      final session = SessionManager.instance;
+      await dio
+          .get(
+              "${Endpoints.postUserSyncConfig}userCode=$userCode&productCode=$productCode",
+              options: Options(headers: {
+                "appversion": AppHelper.instance.getVersionNumber(),
+                "AppId": "1",
+                "DeviceCode": sharedPref.deviceCode,
+                "Token": sharedPref.token,
+                "InstitutionId": '',
+              }))
+          .then((response) async {
+        try {
+          final json = response.data;
+          AppLogs.debug(tag: 'ky.sync', message: json);
+          String newContentDate = json['ContentMaster']?.toString() ?? "";
+          String newTestDate = json['TestMaster']?.toString() ?? "";
+          String newLectureDate = json['LectureDetails']?.toString() ?? "";
+          String newTestActivationDate =
+              json['TestActivation']?.toString() ?? "";
+          String newChapterActivationDate =
+              json['ChapterActivation']?.toString() ?? "";
+          String newMessageDate = json['Message']?.toString() ?? "";
+          String newBannerDate = json['Banner']?.toString() ?? "";
+
+          String contentMasterOldDate = pref.getDateFromPref(
+                  key: pref.KEY_CONTENT_STRUCTURE_LAST_DOWNLOAD_DATE) ??
+              "";
+          String testMasterOldDate =
+              pref.getDateFromPref(key: pref.KEY_TEST_LAST_DOWNLOAD_DATE) ?? "";
+          String lectureDetailOldDate = pref.getDateFromPref(
+                  key: pref.KEY_LECTURE_SCHEDULE_LAST_DOWNLOAD_DATE) ??
+              "";
+          String testActivationOldDate = pref.getDateFromPref(
+                  key: pref.KEY_TEST_ACTIVATION_LAST_DOWNLOAD_DATE) ??
+              "";
+          String chapterActivationOldDate = pref.getDateFromPref(
+                  key: pref.KEY_LAST_CHAPTER_ACTIVATION_DATE) ??
+              "";
+          String messageOldDate = pref.getDateFromPref(
+                  key: pref.KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE) ??
+              "";
+          String bannerOldDate =
+              pref.getDateFromPref(key: pref.KEY_BANNER_LAST_DOWNLOAD_DATE) ??
+                  "";
+
+          bool? isTestDate = compareDates(newTestDate, testMasterOldDate);
+          bool? isContentDate =
+              compareDates(newContentDate, contentMasterOldDate);
+          bool? isLectureDate =
+              compareDates(newLectureDate, lectureDetailOldDate);
+          bool? isTestActivationDate =
+              compareDates(newTestActivationDate, testActivationOldDate);
+          bool? isChapterActivationDate =
+              compareDates(newChapterActivationDate, chapterActivationOldDate);
+          bool? isMessageDate = compareDates(newMessageDate, messageOldDate);
+          bool? isBannerDate = compareDates(newBannerDate, bannerOldDate);
+
+          isContentDate != null
+              ? isContentDate
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
+                      value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
+                      value: -1)
+              : "";
+          isTestDate != null
+              ? isTestDate
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_TEST_DOWNLOAD_DIFF, value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_TEST_DOWNLOAD_DIFF, value: -1)
+              : "";
+          isLectureDate != null
+              ? isLectureDate
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
+                      value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
+                      value: -1)
+              : "";
+          isTestActivationDate != null
+              ? isTestActivationDate
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
+                      value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
+                      value: -1)
+              : "";
+          isChapterActivationDate != null
+              ? isChapterActivationDate
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
+                      value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
+                      value: -1)
+              : "";
+          isMessageDate != null
+              ? isMessageDate
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_MESSAGE_DOWNLOAD_DIFF, value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_MESSAGE_DOWNLOAD_DIFF, value: -1)
+              : "";
+          isBannerDate != null
+              ? isBannerDate
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_BANNER_DOWNLOAD_DIFF, value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_BANNER_DOWNLOAD_DIFF, value: -1)
+              : "";
+
+          if ((session.selectedProduct.getSubscriptionType() ==
+                  SubScriptionType.PRIMIUM.name) ||
+              (session.selectedProduct.getSubscriptionType() ==
+                  SubScriptionType.PRIMIUMPLUS.name)) {
+            sharedPref.setDateDiffToPref(
+                key: sharedPref.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF, value: 0);
+          }
+        } catch (e) {
+          return (false, "Something went wrong!");
+        }
+      });
+      return (true, "Saving data successfully!");
+    } on DioException catch (error) {
+      final errorMessage = AppExceptions.fromDioError(error).errorMessage();
+      return (false, errorMessage);
+    } catch (error) {
+      // rethrow;
+      return (false, "Something went wrong!");
+    }
+  }
+
   @override
   Future<bool> insertTestResult({required TestModel testModel}) async {
     try {
@@ -251,8 +409,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
 
   @override
   Future<List<QuestionModel>> getQuestionLastAttemptList(
-      {
-      required String lastIndividualId,
+      {required String lastIndividualId,
       required String questionPaperCode,
       required String testTypeCode}) async {
     final tests = await CourseDBHelper.getQuestionsLastAttempts(

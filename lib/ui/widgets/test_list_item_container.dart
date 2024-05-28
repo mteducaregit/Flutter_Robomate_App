@@ -35,6 +35,9 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
     return BlocBuilder<TestBloc, TestState>(
         bloc: bloc,
         builder: (context, state) {
+
+          final percentage = widget.chapter?.avPercentage ?? 0.0;
+          final percentageText = percentage.toStringAsFixed(2);
           return SizedBox(
             height: 9.h,
             child: InkWell(
@@ -78,7 +81,7 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
                       children: [
                         Expanded(
                           child: LinearProgressIndicator(
-                            value: 0,
+                            value: (widget.chapter!.avPercentage! / 100),
                             valueColor: AlwaysStoppedAnimation<Color>(
                                 HexColor.fromHex(SessionManager.instance
                                         .selectedSubject?.subjectColor ??
@@ -98,7 +101,7 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
                         ),
                         hSpace(2.w),
                         Text(
-                          "0.0%",
+                          "$percentageText%",
                           style:
                               const PoppinsTextStyle.medium(color: Colors.grey)
                                   .size14(),

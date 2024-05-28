@@ -6,6 +6,10 @@ class ChapterModel {
   String? chapterDisplayName;
   String? chapterSequenceNo;
   List<ChapterModuleModel>? chapterModuleList = [];
+
+  double? avPercentage;
+  double? testPercentage;
+
   ChapterModel(
       {required this.chapterCode,
       required this.chapterName,

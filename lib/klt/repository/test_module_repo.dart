@@ -20,10 +20,14 @@ abstract class TestModuleRepository {
     required String batchCode,
   });
 
-  // todo;
   Future<bool> fetchQuestions({
     required String date,
     required String testCode,
+  });
+
+  Future<(bool, String)> postUserSyncConfig({
+    required String userCode,
+    required String productCode,
   });
 
   Future<bool> insertTestResult({
@@ -58,6 +62,5 @@ abstract class TestModuleRepository {
     required String testTypeCode,
   });
 
- Future<String> getTimeTableIdForTest(
-      {required String productContentCode});
+  Future<String> getTimeTableIdForTest({required String productContentCode});
 }

@@ -404,9 +404,10 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     } else {
       // In Android, save 'data.moduleCode' to 'KEY_SELECTED_MODULE_CODE'
       // MTPreferenceUtils.putString(MTConstants.KEY_SELECTED_MODULE_CODE, vo.getModuleCode(), getActivity());
-      // todo : I don't know what the equivalent name of KEY_SELECTED_MODULE_CODE in flutter. the one doing SharedPreferences will know
+      // todo : I don't know what the equivalent name of KEY_SELECTED_MODULE_CODE in flutter. the one doing SharedPreferences will know, so I added new key in pref as in Android
       String moduleCode = data.moduleCode ?? "";
-      // sharedPref.selectedCourseCode = moduleCode;
+      sharedPref.setStringToPref(
+          key: sharedPref.KEY_SELECTED_MODULE_CODE, value: moduleCode);
       // navigate to CourseStructureTabMobileActivity
       oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
           route: Routes.testStructureScreen, arguments: null));
@@ -447,11 +448,17 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
 
     oneTimeBloc
         .add(ChaptersOneTimeDialogEvent(shouldShow: true)); // show dialog
-    // todo : API call and save in PREF
-    Future.delayed(const Duration(seconds: 1), () {
-      oneTimeBloc
-          .add(ChaptersOneTimeDialogEvent(shouldShow: false)); // hide dialog
-    });
+    final sharedPref = AppSharedPref.instance;
+    final response = await repository.postUserSyncConfig(
+        userCode: sharedPref.userModel?.userCode ?? "",
+        productCode: sharedPref.selectedProduct?.productCode ?? "");
+
+    if (response.$1) {
+      oneTimeBloc.add(ChaptersOneTimeDialogEvent(shouldShow: false));
+    } else {
+      oneTimeBloc.add(ChaptersOneTimeDialogEvent(shouldShow: false));
+      oneTimeBloc.add(ChaptersOneTimeSnackBarEvent(message: response.$2));
+    }
   }
 
   // required functions
@@ -472,157 +479,3 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     }
   }
 }
-
-// todo : click async icon
-
-/*
-
-String url = MTPreferenceUtils.getString(MTConstants.KEY_API_ROOT_URL,
-    getResources().getString(R.string.service_url_root), ChapterTestMobileActivity.this)
-    + String.format(getResources().getString(R.string.service_url_user_sync_config),
-        Utility.getUserCode(ChapterTestMobileActivity.this), Utility.getProductCode(ChapterTestMobileActivity.this));
-ServiceContoller.getInstance(ChapterTestMobileActivity.this).getServiceAdapter()
-    .getServiceData(url, USER_GET_SYNC_SETTING_ACTIONBAR, ChapterTestMobileActivity.this);
-
-//if success
-public void setSyncSetting(String data, Context context) {
-  try {
-    JSONObject obj = new JSONObject(data);
-    if (obj != null) {
-
-      String contentMasterOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_CONTENT_STRUCTURE_LAST_DOWNLOAD_DATE,
-          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
-      String testMasterOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_TEST_LAST_DOWNLOAD_DATE,
-          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
-      String lectureDetailsOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_LECTURE_SCHEDULE_LAST_DOWNLOAD_DATE,
-          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
-      String testActivationOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_TEST_ACTIVATION_LAST_DOWNLOAD_DATE,
-          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
-      String chapterActivationOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_LAST_CHAPTER_ACTIVATION_DATE,
-          Utility.getUserCode(context), Utility.getProductCode(context)), "", context);
-
-      if (Utility.checkKeyExists(obj, "ContentMaster") && !TextUtils.isEmpty(contentMasterOldDate)) {
-        if (Utility.getDateTimeDiff(contentMasterOldDate, obj.getString("ContentMaster"),
-            "yyyy-MM-dd HH:mm:ss") > 0) {
-          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
-              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
-        }
-      } else {
-        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
-            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
-      }
-
-      if (Utility.checkKeyExists(obj, "TestMaster") && !TextUtils.isEmpty(testMasterOldDate)) {
-        if (Utility.getDateTimeDiff(testMasterOldDate, obj.getString("TestMaster"),
-            "yyyy-MM-dd HH:mm:ss") > 0) {
-          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_DOWNLOAD_DIFF,
-              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
-        }
-      } else {
-        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_DOWNLOAD_DIFF,
-            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
-      }
-
-      if (Utility.checkKeyExists(obj, "LectureDetails") && !TextUtils.isEmpty(lectureDetailsOldDate)) {
-        if (Utility.getDateTimeDiff(lectureDetailsOldDate, obj.getString("LectureDetails"),
-            "yyyy-MM-dd HH:mm:ss") > 0) {
-          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
-              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
-        }
-      } else {
-        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
-            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
-      }
-
-      if (Utility.checkKeyExists(obj, "TestActivation") && !TextUtils.isEmpty(testActivationOldDate)) {
-        if (Utility.getDateTimeDiff(testActivationOldDate, obj.getString("TestActivation"),
-            "yyyy-MM-dd HH:mm:ss") > 0) {
-          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
-              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
-        }
-      } else {
-        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
-            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
-      }
-
-      if (Utility.checkKeyExists(obj, "ChapterActivation") && !TextUtils.isEmpty(chapterActivationOldDate)) {
-        if (Utility.getDateTimeDiff(chapterActivationOldDate, obj.getString("ChapterActivation"),
-            "yyyy-MM-dd HH:mm:ss") > 0) {
-          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
-              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
-        }
-      } else {
-        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
-            Utility.getUserCode(context), Utility.getProductCode(context)), -1, context);
-      }
-
-      if (Utility.getProductSubscriptionType(context).equalsIgnoreCase(MTConstants.SubScriptionType.PRIMIUMPLUS.toString())
-          || Utility.getProductSubscriptionType(context).equalsIgnoreCase(MTConstants.SubScriptionType.PRIMIUM.toString())) {
-        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
-            Utility.getUserCode(context), Utility.getProductCode(context)), 0, context);
-
-if (Utility.isProductOnline(context)) {
-                        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
-                                Utility.getUserCode(context), Utility.getProductCode(context)), 0, context);
-                        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_TEST_DOWNLOAD_DIFF,
-                                Utility.getUserCode(context), Utility.getProductCode(context)), 0, context);
-                    }
-
-      }
-
-      // key for messages
-      Calendar c = Calendar.getInstance();
-      int currentYear = c.get(Calendar.YEAR);
-      int currentMonth = c.get(Calendar.MONTH) + 1;
-      String messageOldDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE,
-          String.valueOf(currentYear), String.valueOf(currentMonth), Utility.getUserCode(context)),
-          "", context);
-      if (Utility.checkKeyExists(obj, "Message")) {
-        if (!TextUtils.isEmpty(messageOldDate)) {
-          if (Utility.getDateTimeDiff(messageOldDate, obj.getString("Message"),
-              "yyyy-MM-dd HH:mm:ss") > 0) {
-            MTPreferenceUtils.putInt(String.format(MTConstants.KEY_MESSAGE_DOWNLOAD_DIFF,
-                Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
-          }
-        } else {
-          MTPreferenceUtils.putInt(String.format(MTConstants.KEY_MESSAGE_DOWNLOAD_DIFF,
-              Utility.getUserCode(context), Utility.getProductCode(context)), 1, context);
-        }
-      }
-
-      //for banner update
-      String bannerLastDownloadDate = MTPreferenceUtils.getString(String.format(MTConstants.KEY_BANNER_LAST_DOWNLOAD_DATE,
-          Utility.getProductCode(context)), "", context);
-      if (TextUtils.isEmpty(bannerLastDownloadDate)) {
-        if (Utility.checkKeyExists(obj, "Banner")) {
-          bannerLastDownloadDate = obj.getString("Banner");
-          MTPreferenceUtils.putString(String.format(MTConstants.KEY_BANNER_LAST_DOWNLOAD_DATE,
-              Utility.getProductCode(context)),
-              bannerLastDownloadDate,
-              context);
-        }
-        MTPreferenceUtils.putInt(String.format(MTConstants.KEY_BANNER_DOWNLOAD_DIFF,
-            Utility.getProductCode(context)), 1, context);
-      } else {
-        if (Utility.checkKeyExists(obj, "Banner")) {
-          if (Utility.getDateTimeDiff(bannerLastDownloadDate, obj.getString("Banner"),
-              "yyyy-MM-dd HH:mm:ss") > 0) {
-            MTPreferenceUtils.putInt(String.format(MTConstants.KEY_BANNER_DOWNLOAD_DIFF,
-                Utility.getProductCode(context)), 1, context);
-            MTPreferenceUtils.putString(String.format(MTConstants.KEY_BANNER_LAST_DOWNLOAD_DATE,
-                Utility.getProductCode(context)),
-                obj.getString("Banner"),
-                context);
-          }
-        }
-      }
-    }
-
-  } catch (JSONException e) {
-  e.printStackTrace();
-  }
-}
-// if fail
-show snackbar
-
-*/

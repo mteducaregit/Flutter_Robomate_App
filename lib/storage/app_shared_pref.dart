@@ -1,9 +1,10 @@
+import 'dart:convert';
+
 import 'package:robomate/models/app_config_model.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sprintf/sprintf.dart';
-import 'dart:convert';
 
 import '../models/product_model.dart';
 
@@ -75,6 +76,35 @@ class AppSharedPref {
 
   final String _sdcardLocation = "SDCardLocation";
 
+  // klt
+  final String KEY_SELECTED_MODULE_CODE = "pref_key_selected_module_code";
+  final String KEY_CONTENT_STRUCTURE_LAST_DOWNLOAD_DATE =
+      "pref_key_content_date";
+  final String KEY_TEST_LAST_DOWNLOAD_DATE = "pref_key_test_date";
+  final String KEY_LECTURE_SCHEDULE_LAST_DOWNLOAD_DATE =
+      "pref_key_lecture_date";
+  final String KEY_TEST_ACTIVATION_LAST_DOWNLOAD_DATE =
+      "pref_key_activation_date";
+  final String KEY_LAST_CHAPTER_ACTIVATION_DATE =
+      "pref_last_chapter_activation_date";
+  final String KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE = "pref_message_last_downloaddate";
+
+  final  String KEY_BANNER_LAST_DOWNLOAD_DATE = "pref_key_banner_last_download_date";
+
+
+  final String KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF =
+      "pref_key_content_structure_download_diff";
+  final String KEY_TEST_DOWNLOAD_DIFF = "pref_key_test_download_diff";
+  final String KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF =
+      "pref_key_lecture_schedule_download_diff";
+  final String KEY_TEST_ACTIVATION_DOWNLOAD_DIFF =
+      "pref_key_test_activation_download_diff";
+  final String KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF =
+      "pref_key_chapter_activation_download_diff";
+  final String KEY_MESSAGE_DOWNLOAD_DIFF = "pref_key_message_download_diff";
+  final String KEY_BANNER_DOWNLOAD_DIFF = "%pref_key_lecture_upload_diff";
+
+
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -133,6 +163,7 @@ class AppSharedPref {
   set userEmail(String? code) {
     _saveToDisk(_userEmail, code);
   }
+
 
   String? get userEmail {
     var data = _getFromDisk(_userEmail);
@@ -857,6 +888,26 @@ class AppSharedPref {
 
   String? get sdcardLocation {
     var data = _getFromDisk(_sdcardLocation);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  // klt
+  void setStringToPref({required String key, required String value}) {
+    _saveToDisk(key, value);
+  }
+
+  void setDateToPref({required String key, required String value}) {
+    _saveToDisk(key, value);
+  }
+  void setDateDiffToPref({required String key, required int value}) {
+    _saveToDisk(key, value);
+  }
+
+  String? getDateFromPref({required String key}) {
+    var data = _getFromDisk(key);
     if (data != null) {
       return data;
     }

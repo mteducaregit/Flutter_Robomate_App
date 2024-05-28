@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:path/path.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/util/constants.dart';
@@ -39,6 +41,7 @@ class CourseDBHelper {
     return [];
   }
 
+  // todo : the old code doesn't contain percentage
   static Future<List<ChapterModel>> getChapterList(
       {required String subjectCode, required String userCode}) async {
     CourseDBManager db = await CourseDBManager.getInstance();
@@ -55,10 +58,93 @@ class CourseDBHelper {
 ''';
     final chapterList = await db.rawQueryAllRows(query);
     if (chapterList != null) {
-      return List<ChapterModel>.from(
+      List<ChapterModel> chaptersWithoutPercentage = List<ChapterModel>.from(
           chapterList.map((x) => ChapterModel.fromJson(x)));
+
+      List<ChapterModel> chaptersWithPercentage = await addPercentageInChapters(
+          chapters: chaptersWithoutPercentage,
+          subjectCode: subjectCode,
+          userCode: userCode);
+
+      return chaptersWithPercentage.isNotEmpty ? chaptersWithPercentage : chaptersWithoutPercentage;
     }
     return [];
+  }
+
+  // in Android ( getPercentageCoveredChapterwise )
+  static Future<List<ChapterModel>> addPercentageInChapters({
+    required List<ChapterModel> chapters,
+    required String subjectCode,
+    required String userCode,
+  }) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      List<ChapterModel> outputModel = [];
+      for (var eachChapter in chapters) {
+        String chapterCode = eachChapter.chapterCode ?? '';
+        String query = '''
+        select  
+        SUM( CASE WHEN c.ContentTypeCode = '01'  
+        or c.ContentTypeCode = '09'   
+        or c.ContentTypeCode = '10'   
+        or c.ContentTypeCode = '11' THEN 1 else 0 end) 'AV Lecture',  
+        
+        SUM( CASE WHEN c.ContentTypeCode = '02'  
+        or c.ContentTypeCode = '04' 
+        or c.ContentTypeCode = '05'  
+        or c.ContentTypeCode = '06' 
+        or c.ContentTypeCode = '12' THEN 1 else 0 end) 'EOM',  
+        
+        count(s.ProductContentCode) , 
+        count(t.ProductContentCode) from ContentStructure  c   
+        left outer join StudentContentActivitySummaryDetails s on c.ProductContentCode = s.ProductContentCode 
+        and s.studentusercode = '$userCode' 
+        left outer join TestScoreSummaryDetails t on c.ProductContentCode =  t.ProductContentCode  
+        and t.TestTotalMarks is not null  and t.studentusercode = '$userCode' 
+        where c.SubjectCode ='$subjectCode' 
+        and c.ContentTypeCode in('01','02','04','05','06','09','10','11','12') 
+        and c.ChapterCode = '$chapterCode'
+        ''';
+        final jsonContainingForPercentage = await db.rawQueryAllRows(query);
+
+        if (jsonContainingForPercentage != null) {
+          AppLogs.debug(tag: "ky.per", message: jsonContainingForPercentage);
+          // [{
+          // AV Lecture: 4,
+          // EOM: 4,
+          // count(s.ProductContentCode): 0,
+          // count(t.ProductContentCode): 0
+          // }]
+          double percentage = 0.0;
+          final percentageCalculation = jsonContainingForPercentage.first;
+          int avCount = percentageCalculation.containsKey('AV Lecture')
+              ? percentageCalculation['AV Lecture']
+              : 0;
+          int testCount = percentageCalculation.containsKey('EOM')
+              ? percentageCalculation['EOM']
+              : 0;
+          int avViewCount =
+              percentageCalculation.containsKey('count(s.ProductContentCode)')
+                  ? percentageCalculation['count(s.ProductContentCode)']
+                  : 0;
+          int textViewCount =
+              percentageCalculation.containsKey('count(t.ProductContentCode)')
+                  ? percentageCalculation['count(t.ProductContentCode)']
+                  : 0;
+          double totalContents = (avCount + testCount).toDouble();
+          double viewedCount = (avViewCount + textViewCount).toDouble();
+          if (totalContents != 0.0) {
+            percentage = (viewedCount / totalContents) * 100;
+          }
+          final newModel = eachChapter;
+          eachChapter.avPercentage = percentage;
+          outputModel.add(newModel);
+        }
+      }
+      return outputModel;
+    } catch (e) {
+      return chapters;
+    }
   }
 
   static Future<List<ChapterModuleModel>> getChapterModuleList(

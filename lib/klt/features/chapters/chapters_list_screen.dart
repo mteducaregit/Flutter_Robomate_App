@@ -6,6 +6,7 @@ import 'package:robomate/klt/features/chapters/widgets/chapters_empty.dart';
 import 'package:robomate/klt/features/chapters/widgets/chapters_has_data.dart';
 import 'package:robomate/klt/util/loading_dialog.dart';
 
+import '../../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../../models/product_content_details_model.dart';
 import '../upload/bloc/upload_bloc.dart';
 import '../upload/model/upload_model.dart';
@@ -137,6 +138,7 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
               isSubjectivePaperUploadEnabled:
                   state.isSubjectivePaperUploadEnabled,
               onBackClick: () {
+                // BlocProvider.of<SubjectDetailsBloc>(context).getChapterList();
                 Navigator.pop(context);
               },
               onSyncClick: () {

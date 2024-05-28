@@ -1,17 +1,10 @@
 import 'dart:io';
 
-import 'package:collection/collection.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/models/chapter_module_model.dart';
-import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../../helpers/app_common.dart';
-import '../../helpers/app_logger.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/chapter_model.dart';
-import '../../models/subject_list_model.dart';
-import '../../models/topic_model.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 

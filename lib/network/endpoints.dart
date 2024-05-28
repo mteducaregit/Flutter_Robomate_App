@@ -67,4 +67,6 @@ class Endpoints {
 
   // klt
   static const String questionsUrl = "product/getTestQuestionDetails?testCode=";
+  static const String postUserSyncConfig =
+      "/lmsService/getUserProductSyncConfigDetails?";
 }

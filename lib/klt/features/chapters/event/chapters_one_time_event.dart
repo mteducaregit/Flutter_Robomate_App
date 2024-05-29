@@ -8,7 +8,10 @@ final class ChaptersOneTimeDialogEvent extends ChaptersOneTimeEvent {
   ChaptersOneTimeDialogEvent({required this.shouldShow});
 }
 
-final class ChaptersOneTimeStructureEvent extends ChaptersOneTimeEvent {}
+final class ChaptersOneTimeStructureEvent extends ChaptersOneTimeEvent {
+  final String color;
+  ChaptersOneTimeStructureEvent({required this.color});
+}
 
 final class ChaptersOneTimeNavigateEvent extends ChaptersOneTimeEvent {
   final String route;

@@ -4,6 +4,7 @@ import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/questions/bloc/questions_bloc.dart';
 import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
 import 'package:robomate/klt/features/structure/bloc/structure_bloc.dart';
+import 'package:robomate/klt/features/structure/event/structure_one_time_bloc.dart';
 import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
@@ -35,6 +36,7 @@ List<BlocProvider> testBlocs = [
   BlocProvider<KTAnswerUploadBloc>(create: (context) => sl()),
   // structure
   BlocProvider<KTStructureBloc>(create: (context) => sl()),
+  BlocProvider<StructureOneTimeBloc>(create: (context) => sl()),
   // timer
   BlocProvider<TimerCubit>(create: (context) => sl()),
 ];

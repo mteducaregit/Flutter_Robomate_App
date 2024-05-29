@@ -33,7 +33,7 @@ class ChaptersOneTimeBloc
           emit(ChaptersOneTimePassAnswers(model: event.model));
           break;
         case ChaptersOneTimeStructureEvent():
-          emit(ChaptersOneTimeStructure());
+          emit(ChaptersOneTimeStructure(color: event.color));
           break;
       }
     });

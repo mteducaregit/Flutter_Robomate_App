@@ -1,8 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/klt/features/structure/event/structure_one_time_bloc.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
+import 'package:robomate/utils/session_manager.dart';
+import 'package:sprintf/sprintf.dart';
 
 import '../../../../models/product_content_details_model.dart';
+import '../../../../models/test_model.dart';
+import '../../../../routes/routes.dart';
+import '../../../../utils/enums/sub_scription_type.dart';
 import '../../../repository/test_module_repo.dart';
+import '../../../util/rate_dialog.dart';
+import '../../answers/model/answer_model.dart';
+import '../../upload/model/upload_model.dart';
+import '../../welcome/model/welcome_model.dart';
 
 part 'structure_event.dart';
 part 'structure_state.dart';
@@ -15,20 +26,61 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
     on<KTStructureEvent>((event, emit) async {
       switch (event) {
         case StructureLoadCodeEvent():
-          await _getCode(emitter: emit);
+          await _getCode(emitter: emit, oneTimeBloc: event.oneTimeBloc);
           break;
         case StructureFetchProductContentEvent():
-          await _getList(emitter: emit);
+          await _getList(emitter: emit, oneTimeBloc: event.oneTimeBloc);
+          break;
+        case StructureClickAttemptEvent():
+          await _onClickAttempt(
+              oneTimeBloc: event.oneTimeBloc, data: event.data);
+          break;
+        case StructureClickSolutionEvent():
+          await _onClickSolution(
+              oneTimeBloc: event.oneTimeBloc, data: event.data);
+          break;
+        case StructureClickSaveEvent():
+          await _onSave(oneTimeBloc: event.oneTimeBloc);
+          break;
+        case StructureClickRateEvent():
+          await _onRate(oneTimeBloc: event.oneTimeBloc);
+          break;
+        case StructureRateEvent():
+          await _setRate(emitter: emit, rate: event.rate);
           break;
       }
     });
   }
 
-  Future<void> _getCode({required Emitter<KTStructureState> emitter}) async {
+  Future<void> _setRate({
+    required Emitter<KTStructureState> emitter,
+    required RateIconSelection rate,
+  }) async {
+    emitter(state.setRate(rate: rate));
+  }
+
+  Future<void> _onSave({
+    required StructureOneTimeBloc oneTimeBloc,
+  }) async {
+    oneTimeBloc.add(StructureOneTimeDownloadDialogEvent(shouldShow: true));
+  }
+
+  Future<void> _onRate({
+    required StructureOneTimeBloc oneTimeBloc,
+  }) async {
+    oneTimeBloc.add(StructureOneTimeRateDialogEvent(
+        shouldShow: true, rate: state.rateSelection));
+  }
+
+  Future<void> _getCode(
+      {required Emitter<KTStructureState> emitter,
+      required StructureOneTimeBloc oneTimeBloc}) async {
     final pref = AppSharedPref.instance;
     final code =
         pref.getStringFromPref(key: pref.KEY_SELECTED_MODULE_CODE) ?? "";
-    emitter(state.setCode(code: code));
+    emitter(state.setCode(
+      code: code,
+    ));
     if (code.isEmpty) {
       emitter(state.setUiState(state: StructureEmpty()));
     } else if (code.contains('lock')) {
@@ -38,12 +90,15 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
       emitter(state.setUiState(
           state: StructureLock(title: title, description: description)));
     } else {
-      add(StructureFetchProductContentEvent());
+      add(StructureFetchProductContentEvent(oneTimeBloc: oneTimeBloc));
     }
   }
 
-  Future<void> _getList({required Emitter<KTStructureState> emitter}) async {
+  Future<void> _getList(
+      {required Emitter<KTStructureState> emitter,
+      required StructureOneTimeBloc oneTimeBloc}) async {
     final pref = AppSharedPref.instance;
+    final session = SessionManager.instance;
     final contents =
         await repository.getContentType(moduleCode: state.moduleCode);
 
@@ -119,9 +174,14 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
           // solution view = true
           pref.setBooleanToPref(
               key: pref.KEY_TEST_SOLUTION_VIEWED, value: true);
-          // todo : navigate to Welcome
+          KTWelcomeModel model =
+              KTWelcomeModel.wrap(data: data[0], color: state.color);
+          StructureOneTimePassWelcomeEvent(model: model, color: state.color);
+          oneTimeBloc.add(StructureOneTimeNavigateEvent(
+              route: Routes.testWelcomeScreen, arguments: null));
         } else {
-          // todo : show snack bar ( "Test not available!")
+          oneTimeBloc.add(
+              StructureOneTimeSnackBarEvent(message: "Test not available!"));
         }
       } else {
         emitter(state.setUiState(state: StructureEmpty()));
@@ -139,6 +199,31 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
         int view = vo.testAttemptCount ??
             0; //this is accessCount , but in flutter there is no accessCount field in DataClass.
 
+        // unlock
+        bool unlocked = pref.keyUnlockContentUserProduct ?? false;
+        final productSubscriptionType = pref.productSubscriptionType;
+        bool premium = productSubscriptionType
+            .toString()
+            .equalsIgnoreCase(SubScriptionType.PRIMIUM.getStringName);
+        bool premiumPlus = productSubscriptionType
+            .toString()
+            .equalsIgnoreCase(SubScriptionType.PRIMIUMPLUS.getStringName);
+        bool hasUnlocked = unlocked || premium || premiumPlus;
+
+        // valid
+        bool isOnline = session.selectedProduct.isOnline ?? false;
+        String courseValidityInPref =
+            pref.courseValidityFilter ?? 'D'; // Default value in Android is D
+        bool valid = courseValidityInPref.toString().equalsIgnoreCase('v');
+        bool isValidCourse = isOnline && valid;
+        // limit
+        String limit = sprintf("Trial left: %1\$s", [pref.userTestCount]);
+
+        // subjectivePaper
+        bool isSubjectivePaperUploadEnabled =
+            pref.isSubjectivePaperUploadEnabled ??
+                true; // default value is true in Android
+
         if (avTest.isNotEmpty) {
           emitter(state.setUiState(
               state: StructureHasData(
@@ -146,7 +231,13 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
                   size: size,
                   duration: duration,
                   viewCount: view,
-                  products: avTest)));
+                  products: avTest,
+                  enabled: true,
+                  isValidCourse: isValidCourse,
+                  limit: limit,
+                  isSubjectivePaperUploadEnabled:
+                      isSubjectivePaperUploadEnabled,
+                  hasUnlocked: hasUnlocked)));
         } else {
           emitter(state.setUiState(
               state: StructureHasData(
@@ -154,10 +245,79 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
                   size: size,
                   duration: duration,
                   viewCount: view,
-                  products: [])));
+                  products: [],
+                  enabled: true,
+                  hasUnlocked: hasUnlocked,
+                  isValidCourse: isValidCourse,
+                  isSubjectivePaperUploadEnabled:
+                      isSubjectivePaperUploadEnabled,
+                  limit: '')));
         }
       } else {
         emitter(state.setUiState(state: StructureEmpty()));
+      }
+    }
+  }
+
+  Future<void> _onClickSolution({
+    required StructureOneTimeBloc oneTimeBloc,
+    required ProductContentDetailModel data,
+  }) async {
+    TestModel? testModel =
+        await repository.loadTestModelFromDb(testCode: data.testCode ?? "");
+
+    AppLogs.debug(
+        tag: "linn.chapters.onClickSolution.test", message: testModel);
+
+    if (testModel != null) {
+      KTAnswerModel answerModel =
+          KTAnswerModel.wrapFromChapter(test: testModel, product: data);
+      oneTimeBloc.add(StructureOneTimePassAnswersEvent(model: answerModel));
+      oneTimeBloc.add(StructureOneTimeNavigateEvent(
+          route: Routes.testAnswersScreen, arguments: null));
+    } else {
+      oneTimeBloc.add(StructureOneTimeSnackBarEvent(
+          message: "Database has to be sync from SERVER!"));
+    }
+  }
+
+  Future<void> _onClickAttempt({
+    required StructureOneTimeBloc oneTimeBloc,
+    required ProductContentDetailModel data,
+  }) async {
+    // In Android, save 'SwitchToTest.NORMAL' to 'KEY_TEST_TYPE'
+    final sharedPref = AppSharedPref.instance;
+    sharedPref.testType = "normal";
+
+    // Here we don't need to check 'isTest' like in Android, we just separate Test and Course with different Screen
+    String assessment = data.isAssessment ?? '';
+    bool isAssessment =
+        assessment.equalsIgnoreCase("1") || assessment.equalsIgnoreCase("True");
+    bool isObjective =
+        data.testCategoryName.toString().equalsIgnoreCase("Objective");
+
+    // FOR THIS FLUTTER PROJECT, TEST SCREEN IN VIEW PAGER IS SEPARATED. SO THIS IS THE LOGIC
+    // if (isAssessment)
+    //      - if ( Objective ) -> navigate to WelcomeScreen
+    //      - else -> navigate to AnswerUploadScreen
+    // else -> navigate to StructureScreen
+
+    if (isAssessment) {
+      if (isObjective) {
+        // navigate to WelcomeScreen
+        KTWelcomeModel model =
+            KTWelcomeModel.wrap(data: data, color: state.color);
+        oneTimeBloc.add(
+            StructureOneTimePassWelcomeEvent(model: model, color: state.color));
+        oneTimeBloc.add(StructureOneTimeNavigateEvent(
+            route: Routes.testWelcomeScreen, arguments: null));
+      } else {
+        // navigate to AnswerUploadScreen
+        KTAnswerUploadModel model =
+            KTAnswerUploadModel.wrap(data: data, color: state.color);
+        oneTimeBloc.add(StructureOneTimePassUploadEvent(model: model));
+        oneTimeBloc.add(StructureOneTimeNavigateEvent(
+            route: Routes.testAnswerUploadScreen, arguments: null));
       }
     }
   }

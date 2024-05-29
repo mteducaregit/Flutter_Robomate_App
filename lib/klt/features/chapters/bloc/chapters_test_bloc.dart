@@ -16,8 +16,6 @@ import '../../../../utils/enums/sub_scription_type.dart';
 import '../../../../utils/session_manager.dart';
 import '../../../core/types/test_type.dart';
 import '../../../repository/test_module_repo.dart';
-import '../../upload/model/upload_model.dart';
-import '../../welcome/model/welcome_model.dart';
 import '../event/chapters_one_time_bloc.dart';
 
 part 'chapters_test_event.dart';
@@ -378,13 +376,22 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     bool isObjective =
         data.testCategoryName.toString().equalsIgnoreCase("Objective");
 
+    //todo : debug
+    String moduleCode = data.moduleCode ?? "";
+    sharedPref.setStringToPref(
+        key: sharedPref.KEY_SELECTED_MODULE_CODE, value: moduleCode);
+    // navigate to CourseStructureTabMobileActivity
+    oneTimeBloc.add(ChaptersOneTimeStructureEvent());
+    oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
+        route: Routes.testStructureScreen, arguments: null));
+
     // FOR THIS FLUTTER PROJECT, TEST SCREEN IN VIEW PAGER IS SEPARATED. SO THIS IS THE LOGIC
     // if (isAssessment)
     //      - if ( Objective ) -> navigate to WelcomeScreen
     //      - else -> navigate to AnswerUploadScreen
     // else -> navigate to StructureScreen
 
-    if (isAssessment) {
+    /* if (isAssessment) {
       if (isObjective) {
         // navigate to WelcomeScreen
         KTWelcomeModel model =
@@ -411,7 +418,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       // navigate to CourseStructureTabMobileActivity
       oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
           route: Routes.testStructureScreen, arguments: null));
-    }
+    }*/
   }
 
   Future<void> _onClickSolution({

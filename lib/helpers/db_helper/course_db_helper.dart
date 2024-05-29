@@ -66,7 +66,9 @@ class CourseDBHelper {
           subjectCode: subjectCode,
           userCode: userCode);
 
-      return chaptersWithPercentage.isNotEmpty ? chaptersWithPercentage : chaptersWithoutPercentage;
+      return chaptersWithPercentage.isNotEmpty
+          ? chaptersWithPercentage
+          : chaptersWithoutPercentage;
     }
     return [];
   }
@@ -1041,6 +1043,80 @@ class CourseDBHelper {
     } catch (e) {}
 
     return strData;
+  }
+
+  static Future<List<String>> getContentType(
+      {required String moduleCode}) async {
+    //SELECT DISTINCT ContentTypeCode FROM ContentStructure WHERE ModuleCode = 'MOD17153556' ;
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      String query = '''
+      SELECT DISTINCT ContentTypeCode FROM ContentStructure WHERE ModuleCode = ?
+    ''';
+
+      final sqlDB = await db.database;
+      List<Map<String, dynamic>> result =
+          await sqlDB.rawQuery(query, [moduleCode]);
+      AppLogs.debug(tag: "ky.module.content.type.db", message: result);
+
+      if (result.isNotEmpty) {
+        List<String> ans = [];
+        for (var element in result) {
+          ans.add(element["ContentTypeCode"]);
+        }
+        AppLogs.debug(tag: "ky.module.content.type.db.k", message: ans);
+        return ans;
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  static Future<List<ProductContentDetailModel>> getContentsList({
+    required String moduleCode,
+    required String contentTypeCode,
+    required String userCode,
+  }) async {
+    //SELECT DISTINCT ContentTypeCode FROM ContentStructure WHERE ModuleCode = 'MOD17153556' ;
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      String query = '''
+     SELECT distinct 
+     c.*, 
+     s.ContentAccessCount,
+     s.Rating,
+     s.VNotesData,
+     t.TestStatus,
+     t.SolutionStatus, 
+     te.PaperTotalMarks,
+     t.TestAttemptedCount, 
+     te.IsTextSolution, 
+     te.IsAVSolution ,
+     te.TestUpdateStatus, 
+     m.ModuleDisplayName  
+     FROM ContentStructure c  
+     inner join Module m 
+     on c.ModuleCode = m.ModuleCode  
+     left outer join ( select ProductContentCode, sum(ContentAccessCount) 'ContentAccessCount', Rating, VNotesData from StudentContentActivitySummaryDetails where StudentuserCode = '$userCode' group by ProductContentCode) s 
+     on c.ProductContentCode = s.ProductContentCode 
+     left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount'  from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' group by ProductContentCode  ) t 
+     on c.ProductContentCode =  t.ProductContentCode  
+     left outer join Test te 
+     on te.TestCode = c.TestCode   
+     WHERE c.ModuleCode='$moduleCode' 
+     and c.ContentTypeCode='$contentTypeCode' and c.IsDeleted ='0'
+    ''';
+
+      final contentList = await db.rawQueryAllRows(query);
+      if (contentList != null) {
+        return List<ProductContentDetailModel>.from(
+            contentList.map((x) => ProductContentDetailModel.fromMap(x)));
+      }
+      return [];
+    } catch (e) {
+      return [];
+    }
   }
 
   static String getUniqueID(String userCode, String option) {

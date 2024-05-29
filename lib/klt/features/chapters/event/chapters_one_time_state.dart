@@ -10,6 +10,7 @@ final class ChapterOneTimeNavigate extends ChaptersOneTimeState {
 
   ChapterOneTimeNavigate({required this.route, required this.arguments});
 }
+final class ChaptersOneTimeStructure extends ChaptersOneTimeState {}
 
 final class ChapterOneTimeDialog extends ChaptersOneTimeState {
   final bool shouldShow;

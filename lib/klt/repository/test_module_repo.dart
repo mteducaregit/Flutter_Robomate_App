@@ -63,4 +63,13 @@ abstract class TestModuleRepository {
   });
 
   Future<String> getTimeTableIdForTest({required String productContentCode});
+
+  Future<List<String>> getContentType({required String moduleCode});
+  Future<List<ProductContentDetailModel>> getContentList({
+    required String moduleCode,
+    required String contentTypeCode,
+    required String userCode,
+  });
+
+  Future<String > getHtmlData({required String productContentCode});
 }

@@ -7,6 +7,7 @@ import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/questions/bloc/questions_bloc.dart';
 import 'package:robomate/klt/features/questions/event/questions_one_time_bloc.dart';
 import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
+import 'package:robomate/klt/features/structure/bloc/structure_bloc.dart';
 import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 import 'package:robomate/klt/features/summary/event/summary_one_time_bloc.dart';
 import 'package:robomate/klt/repository/test_module_repo.dart';
@@ -83,6 +84,8 @@ Future<void> _provideTestBloc() async {
   sl.registerFactory<AnswerOneTimeBloc>(() => AnswerOneTimeBloc());
   // upload
   sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc());
+  // structure
+  sl.registerFactory<KTStructureBloc>(() => KTStructureBloc(repository: sl()));
   // timer
   sl.registerFactory<TimerCubit>(() => TimerCubit());
 }

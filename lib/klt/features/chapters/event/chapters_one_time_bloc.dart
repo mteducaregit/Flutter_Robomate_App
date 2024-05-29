@@ -23,13 +23,17 @@ class ChaptersOneTimeBloc
           emit(ChapterOneTimeSnackBar(message: event.message));
           break;
         case ChaptersOneTimePassWelcomeEvent():
-          emit(ChapterOneTimePassWelcome(model: event.model, color: event.color));
+          emit(ChapterOneTimePassWelcome(
+              model: event.model, color: event.color));
           break;
         case ChaptersOneTimePassAnswerUploadEvent():
           emit(ChapterOneTimePassUpload(model: event.model));
           break;
         case ChaptersOneTimePassAnswersEvent():
           emit(ChaptersOneTimePassAnswers(model: event.model));
+          break;
+        case ChaptersOneTimeStructureEvent():
+          emit(ChaptersOneTimeStructure());
           break;
       }
     });

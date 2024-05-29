@@ -1,4 +1,3 @@
-
 import '../../../../models/product_content_details_model.dart';
 
 class KTAnswerUploadModel {

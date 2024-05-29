@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/klt/features/structure/bloc/structure_bloc.dart';
 import 'package:robomate/klt/features/structure/widgets/structure_body.dart';
+import 'package:robomate/klt/features/structure/widgets/structure_empty.dart';
 
 class KTStructureScreen extends StatefulWidget {
   const KTStructureScreen({super.key});
@@ -10,15 +13,30 @@ class KTStructureScreen extends StatefulWidget {
 
 class KTStructureScreenState extends State<KTStructureScreen> {
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: StructureBody(),
-    );
+    return BlocBuilder<KTStructureBloc, KTStructureState>(
+        builder: (BuildContext context, KTStructureState state) {
+      return switch (state.state) {
+        StructureLoading() => const Center(child: CircularProgressIndicator()),
+        StructureHasData() => StructureBody(
+            data: (state.state as StructureHasData).products,
+            title: (state.state as StructureHasData).moduleName,
+            size: (state.state as StructureHasData).size,
+            duration: (state.state as StructureHasData).duration,
+            view: (state.state as StructureHasData).viewCount.toString()),
+        StructureEmpty() => const StructureEmptyScreen(
+            isLocked: false,
+          ),
+        StructureLock() => StructureEmptyScreen(
+            isLocked: true,
+            title: (state.state as StructureLock).title,
+            description: (state.state as StructureLock).description),
+      };
+    });
   }
 }
-
-// KEY SELECTED MODULE CODE
-// String dbName = Utility.getProductDatabaseName(getActivity());
-//             String[] strArrContentTypeCode = DatabaseController.getInstance(getActivity())
-//                     .getCourseDBManager(dbName, false).getContentTypeCode(MTPreferenceUtils.getString(MTConstants.KEY_SELECTED_MODULE_CODE,
-//                             "", getActivity()));

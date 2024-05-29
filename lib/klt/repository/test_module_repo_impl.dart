@@ -221,25 +221,26 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
           String newMessageDate = json['Message']?.toString() ?? "";
           String newBannerDate = json['Banner']?.toString() ?? "";
 
-          String contentMasterOldDate = pref.getDateFromPref(
+          String contentMasterOldDate = pref.getStringFromPref(
                   key: pref.KEY_CONTENT_STRUCTURE_LAST_DOWNLOAD_DATE) ??
               "";
           String testMasterOldDate =
-              pref.getDateFromPref(key: pref.KEY_TEST_LAST_DOWNLOAD_DATE) ?? "";
-          String lectureDetailOldDate = pref.getDateFromPref(
+              pref.getStringFromPref(key: pref.KEY_TEST_LAST_DOWNLOAD_DATE) ??
+                  "";
+          String lectureDetailOldDate = pref.getStringFromPref(
                   key: pref.KEY_LECTURE_SCHEDULE_LAST_DOWNLOAD_DATE) ??
               "";
-          String testActivationOldDate = pref.getDateFromPref(
+          String testActivationOldDate = pref.getStringFromPref(
                   key: pref.KEY_TEST_ACTIVATION_LAST_DOWNLOAD_DATE) ??
               "";
-          String chapterActivationOldDate = pref.getDateFromPref(
+          String chapterActivationOldDate = pref.getStringFromPref(
                   key: pref.KEY_LAST_CHAPTER_ACTIVATION_DATE) ??
               "";
-          String messageOldDate = pref.getDateFromPref(
+          String messageOldDate = pref.getStringFromPref(
                   key: pref.KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE) ??
               "";
           String bannerOldDate =
-              pref.getDateFromPref(key: pref.KEY_BANNER_LAST_DOWNLOAD_DATE) ??
+              pref.getStringFromPref(key: pref.KEY_BANNER_LAST_DOWNLOAD_DATE) ??
                   "";
 
           bool? isTestDate = compareDates(newTestDate, testMasterOldDate);
@@ -424,5 +425,26 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
       {required String productContentCode}) async {
     return await CourseDBHelper.getTimeTableIdForTest(
         productContentCode: productContentCode);
+  }
+
+  @override
+  Future<List<String>> getContentType({required String moduleCode}) async {
+    return await CourseDBHelper.getContentType(moduleCode: moduleCode);
+  }
+
+  @override
+  Future<List<ProductContentDetailModel>> getContentList(
+      {required String moduleCode,
+      required String contentTypeCode,
+      required String userCode}) async {
+    return await CourseDBHelper.getContentsList(
+        moduleCode: moduleCode,
+        contentTypeCode: contentTypeCode,
+        userCode: userCode);
+  }
+
+  @override
+  Future<String> getHtmlData({required String productContentCode}) async {
+    return await CourseDBHelper.getHtmlData(productContentCode);
   }
 }

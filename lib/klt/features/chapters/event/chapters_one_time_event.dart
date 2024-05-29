@@ -8,6 +8,8 @@ final class ChaptersOneTimeDialogEvent extends ChaptersOneTimeEvent {
   ChaptersOneTimeDialogEvent({required this.shouldShow});
 }
 
+final class ChaptersOneTimeStructureEvent extends ChaptersOneTimeEvent {}
+
 final class ChaptersOneTimeNavigateEvent extends ChaptersOneTimeEvent {
   final String route;
   Map<String, String>? arguments;

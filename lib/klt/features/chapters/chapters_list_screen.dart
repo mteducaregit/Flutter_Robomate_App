@@ -4,9 +4,9 @@ import 'package:robomate/klt/features/answers/bloc/answer_bloc.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
 import 'package:robomate/klt/features/chapters/widgets/chapters_empty.dart';
 import 'package:robomate/klt/features/chapters/widgets/chapters_has_data.dart';
+import 'package:robomate/klt/features/structure/bloc/structure_bloc.dart';
 import 'package:robomate/klt/util/loading_dialog.dart';
 
-import '../../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../../models/product_content_details_model.dart';
 import '../upload/bloc/upload_bloc.dart';
 import '../upload/model/upload_model.dart';
@@ -50,6 +50,12 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
   void _passWelcome({required KTWelcomeModel data, required String color}) {
     BlocProvider.of<KTWelcomeBloc>(context).add(
       KTWelcomePassDataEvent(data: data, color: color),
+    );
+  }
+
+  void _passStructure() {
+    BlocProvider.of<KTStructureBloc>(context).add(
+      StructureLoadCodeEvent(),
     );
   }
 
@@ -101,6 +107,9 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
             break;
           case ChaptersOneTimePassAnswers():
             _passAnswers(data: state.model);
+            break;
+          case ChaptersOneTimeStructure():
+            _passStructure();
             break;
         }
       },

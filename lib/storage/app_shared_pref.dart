@@ -105,6 +105,8 @@ class AppSharedPref {
   final String KEY_BANNER_DOWNLOAD_DIFF = "%pref_key_lecture_upload_diff";
 
 
+  final String KEY_TEST_SOLUTION_VIEWED = "pref_key_test_soln_viewed";
+
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -898,6 +900,9 @@ class AppSharedPref {
   void setStringToPref({required String key, required String value}) {
     _saveToDisk(key, value);
   }
+  void setBooleanToPref({required String key, required bool value}) {
+    _saveToDisk(key, value);
+  }
 
   void setDateToPref({required String key, required String value}) {
     _saveToDisk(key, value);
@@ -906,7 +911,7 @@ class AppSharedPref {
     _saveToDisk(key, value);
   }
 
-  String? getDateFromPref({required String key}) {
+  String? getStringFromPref({required String key}) {
     var data = _getFromDisk(key);
     if (data != null) {
       return data;

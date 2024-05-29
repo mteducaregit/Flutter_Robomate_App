@@ -36,6 +36,7 @@ class KTStructureState {
   }) =>
       copyWith(
         moduleCode: code,
+        rateIconSelection: RateIconSelection.notSelected
       );
 
   KTStructureState setColor({required String color}) => copyWith(color: color);

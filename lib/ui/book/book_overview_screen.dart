@@ -96,7 +96,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                 body: ListView.builder(
                   itemCount: bookTocList.length,
                   itemBuilder: (context, index) {
-                    return buildTocItem(bookTocList.elementAt(index), index);
+                    return buildTocItem(bookTocList.elementAt(index), index,state);
                   },
                 ),
               ),
@@ -290,10 +290,12 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     );
   }
 
-  Widget buildTocItem(Tocitem tocItem, int index) {
+  Widget buildTocItem(Tocitem tocItem, int index, BookState state) {
     return InkWell(
       onTap: () {
-        goToPdfReaderScreen(bookItem, context, tocItem);
+        if(state.isFileAvailable==true) {
+          goToPdfReaderScreen(bookItem, context, tocItem);
+        }
       },
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),

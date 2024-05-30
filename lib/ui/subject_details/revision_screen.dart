@@ -212,8 +212,7 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
         });
       },
       style: ElevatedButton.styleFrom(
-        primary: Colors.green,
-        onPrimary: Colors.green,
+        foregroundColor: Colors.green, backgroundColor: Colors.green,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(30.0),
         ),

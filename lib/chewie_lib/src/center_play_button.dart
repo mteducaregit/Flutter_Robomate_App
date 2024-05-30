@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../utils/listener/video_click_listener.dart';
 import 'animated_play_pause.dart';
@@ -16,6 +17,9 @@ class CenterPlayButton extends StatefulWidget {
     required this.isFinished,
     required this.listener,
     this.onPressed,
+      this.controller,
+     this.speeds,
+    this. selected
   }) : super(key: key);
 
   final Color backgroundColor;
@@ -25,6 +29,9 @@ class CenterPlayButton extends StatefulWidget {
   final bool isFinished;
   final VoidCallback? onPressed;
   final VideoClickListener? listener;
+   VideoPlayerController? controller;
+  List<double>? speeds;
+  double? selected ;
   @override
   State<CenterPlayButton> createState() => _CenterPlayButtonState();
 }
@@ -57,29 +64,34 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
                         color: widget.backgroundColor,
                         shape: BoxShape.circle,
                       ),
-                      child: Row(children: [
-                        IconButton(
-                          iconSize: 32,
-                          padding: const EdgeInsets.all(12.0),
-                          icon: widget.isFinished
-                              ? Icon(Icons.replay, color: widget.iconColor)
-                              : AnimatedPlayPause(
-                                  color: widget.iconColor,
-                                  playing: widget.isPlaying,
-                                ),
-                          onPressed: widget.onPressed,
-                        ),
-                        SizedBox(
-                          width: 10,
-                        ),
-                        _buildAddNote(),
-                        SizedBox(
-                          width: 10,
-                        ),
-                        state.isAddedInRevision == true
-                            ? _buildRemoveRevisionList(context)
-                            : _buildAddRevisionList(context),
-                      ])),
+                      child: Column(
+                        children: [
+                          Row(children: [
+                            IconButton(
+                              iconSize: 32,
+                              padding: const EdgeInsets.all(12.0),
+                              icon: widget.isFinished
+                                  ? Icon(Icons.replay, color: widget.iconColor)
+                                  : AnimatedPlayPause(
+                                      color: widget.iconColor,
+                                      playing: widget.isPlaying,
+                                    ),
+                              onPressed: widget.onPressed,
+                            ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            _buildAddNote(),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            state.isAddedInRevision == true
+                                ? _buildRemoveRevisionList(context)
+                                : _buildAddRevisionList(context),
+                          ]),
+                           _buildSpeed()
+                        ],
+                      )),
                 ),
               ),
             ),
@@ -91,14 +103,14 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
     return Center(
         child: GestureDetector(
       onTap: () {},
-      child: Column(
+      child: const Column(
         children: [
           Text(
             "X",
             style: TextStyle(
-                fontFamily: "Robo", color: Colors.yellowAccent, fontSize: 25),
+                fontFamily: "Robo", color: Colors.yellowAccent, fontSize: 20),
           ),
-          Text("Add\nNote", style: TextStyle(color: Colors.yellowAccent))
+          Text("Add\nNote", style: TextStyle(color: Colors.yellowAccent,fontSize: 10))
         ],
       ),
     ));
@@ -116,15 +128,87 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
           Text(
             "ż",
             style: TextStyle(
-                fontFamily: "Robo", color: Colors.yellowAccent, fontSize: 25),
+                fontFamily: "Robo", color: Colors.yellowAccent, fontSize: 20),
           ),
           Text("Add to \nRevision List",
-              style: TextStyle(color: Colors.yellowAccent))
+              style: TextStyle(color: Colors.yellowAccent,fontSize: 10))
         ],
       ),
     ));
   }
+ Widget _buildSpeed()
+ {
+    return  Row(
+       mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        OutlinedButton(
+            onPressed: () {
+              if (widget.speeds != null) {
+                widget.controller?.setPlaybackSpeed(widget.speeds?[0]??1);
+              }
+            },
+    style: ButtonStyle(
+        side: MaterialStateProperty.all(BorderSide(
+            color: widget.selected==widget.speeds?[0] ?Colors.black87 :Colors.yellowAccent,
+            width: 1.0,
+            style: BorderStyle.solid)),
+       backgroundColor:MaterialStateProperty.resolveWith<Color>((states) {
+         if ( widget.selected==widget.speeds?[0]) {
+           return Colors.yellowAccent;
+         }
+         return Colors.transparent;
+       })),
 
+ child:  Text("1.0 x",style: TextStyle(color:widget.selected==widget.speeds?[0] ?Colors.black87 : Colors.white),)
+
+        ),
+         const SizedBox(width: 10),
+        OutlinedButton(
+            onPressed: () {
+              if (widget.speeds != null) {
+                widget.controller?.setPlaybackSpeed(widget.speeds?[1]??1);
+              }
+            },
+            style: ButtonStyle(
+ side: MaterialStateProperty.all(BorderSide(
+ color: widget.selected==widget.speeds?[1] ?Colors.black87 :Colors.yellowAccent,
+ width: 1.0,
+ style: BorderStyle.solid)),
+                backgroundColor:WidgetStateProperty.resolveWith<Color>((states) {
+                  if ( widget.selected==widget.speeds?[1]) {
+                    return Colors.yellowAccent;
+                  }
+                  return Colors.transparent;
+                }),
+
+
+            ),
+            child:  Text("1.5 x",style: TextStyle(color:widget.selected==widget.speeds?[1] ?Colors.black87 : Colors.white),)
+
+        ),        const SizedBox(width: 10,),
+        OutlinedButton(
+            onPressed: () {
+              if (widget.speeds != null) {
+                widget.controller?.setPlaybackSpeed(widget.speeds?[2]??1);
+              }
+            },
+            style: ButtonStyle(
+                side: MaterialStateProperty.all(BorderSide(
+                    color: widget.selected==widget.speeds?[2] ?Colors.black87 :Colors.yellowAccent,
+                    width: 1.0,
+                    style: BorderStyle.solid)),
+                backgroundColor:MaterialStateProperty.resolveWith<Color>((states) {
+                  if ( widget.selected==widget.speeds?[2]) {
+                    return Colors.yellowAccent;
+                  }
+                  return Colors.transparent;
+                })),
+            child:  Text("2.0 x",style: TextStyle(color:widget.selected==widget.speeds?[2] ?Colors.black87 : Colors.white),)
+
+        ),
+      ],
+    );
+ }
   Widget _buildRemoveRevisionList(BuildContext context) {
     return Center(
         child: GestureDetector(
@@ -138,24 +222,13 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
           Text(
             "ƌ",
             style: TextStyle(
-                fontFamily: "Robo", color: Colors.yellowAccent, fontSize: 25),
+                fontFamily: "Robo", color: Colors.yellowAccent, fontSize: 20),
           ),
           Text("Remove from\nRevision List",
-              style: TextStyle(color: Colors.yellowAccent))
+              style: TextStyle(color: Colors.yellowAccent,fontSize: 10))
         ],
       ),
     ));
-  }
-
-  showRemoveAlert() {
-    AppMessage.showAlertDialog(
-      context,
-      title: "Remove",
-      content: 'Are you sure you want to  remove this from the Revision List?',
-      positiveButtonText: 'YES',
-      negativeButtonText: "NO",
-      onPositivePressed: handleRemoveItem,
-    );
   }
 
   handleRemoveItem() async {

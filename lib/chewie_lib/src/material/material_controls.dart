@@ -17,9 +17,9 @@ import '../notifiers/player_notifier.dart';
 import 'material_progress_bar.dart';
 
 class MaterialControls extends StatefulWidget {
-   MaterialControls({
+  MaterialControls({
     this.showPlayButton = true,
-    required  this.listener,
+    required this.listener,
     Key? key,
   }) : super(key: key);
 
@@ -94,7 +94,7 @@ class _MaterialControlsState extends State<MaterialControls>
                 )
               else
                 _buildHitArea(),
-              _buildActionBar(),
+            //  _buildActionBar(),
               Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: <Widget>[
@@ -358,7 +358,7 @@ class _MaterialControlsState extends State<MaterialControls>
               chewieController.isFullScreen
                   ? Icons.fullscreen_exit
                   : Icons.fullscreen,
-              color: Colors.white,
+              color: Colors.yellowAccent,
             ),
           ),
         ),
@@ -390,13 +390,16 @@ class _MaterialControlsState extends State<MaterialControls>
         }
       },
       child: CenterPlayButton(
-        backgroundColor: Colors.black54,
-        iconColor: Colors.yellowAccent,
-        isFinished: isFinished,
-        isPlaying: controller.value.isPlaying,
-        show: showPlayButton,
-        onPressed: _playPause,
-          listener:widget.listener
+          backgroundColor: Colors.black54,
+          iconColor: Colors.yellowAccent,
+          isFinished: isFinished,
+          isPlaying: controller.value.isPlaying,
+          show: showPlayButton,
+          onPressed: _playPause,
+          listener: widget.listener,
+          controller: controller,
+        speeds: chewieController.playbackSpeeds,
+        selected: _latestValue.playbackSpeed,
       ),
     );
   }

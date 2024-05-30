@@ -323,7 +323,7 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
               chewieController.isFullScreen
                   ? Icons.fullscreen_exit
                   : Icons.fullscreen,
-              color: Colors.white,
+              color: Colors.yellowAccent,
             ),
           ),
         ),
@@ -361,7 +361,11 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
           isPlaying: controller.value.isPlaying,
           show: showPlayButton,
           onPressed: _playPause,
-          listener: widget.listener),
+          listener: widget.listener,
+      controller: controller,
+        speeds: chewieController.playbackSpeeds,
+        selected: _latestValue.playbackSpeed,
+      ),
     );
   }
 

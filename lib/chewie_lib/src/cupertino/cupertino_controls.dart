@@ -338,7 +338,7 @@ class _CupertinoControlsState extends State<CupertinoControls>
                   chewieController.isFullScreen
                       ? CupertinoIcons.arrow_down_right_arrow_up_left
                       : CupertinoIcons.arrow_up_left_arrow_down_right,
-                  color: iconColor,
+                  color: Colors.yellowAccent,
                   size: 16,
                 ),
               ),
@@ -371,7 +371,11 @@ class _CupertinoControlsState extends State<CupertinoControls>
           isPlaying: controller.value.isPlaying,
           show: showPlayButton,
           onPressed: _playPause,
-          listener: widget.listener),
+          listener: widget.listener,
+      controller: controller,
+        speeds: chewieController.playbackSpeeds,
+        selected: _latestValue.playbackSpeed,
+      ),
     );
   }
 

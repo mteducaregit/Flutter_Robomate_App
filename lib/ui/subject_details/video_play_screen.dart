@@ -99,7 +99,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                           : Container(
                               height: 11.h,
                               width: 100.w,
-                              margin: EdgeInsets.symmetric(
+                              margin: const EdgeInsets.symmetric(
                                   horizontal: 15, vertical: 10),
                               child: Row(
                                 mainAxisAlignment:
@@ -113,13 +113,13 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                                       Text(
                                         "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
                                         style:
-                                            PoppinsTextStyle.medium().size14(),
+                                            const PoppinsTextStyle.medium().size14(),
                                       ),
                                       vSpace(0.5.h),
                                       Text(
                                         "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
                                         style:
-                                            PoppinsTextStyle.medium().size14(),
+                                            const PoppinsTextStyle.medium().size14(),
                                       ),
                                       vSpace(0.5.h),
                                       Text(
@@ -506,7 +506,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           showControls: true,
         );
         setState(() {
-          _videoPlayerController!.play();
+          _videoPlayerController?.play();
         });
       }, onError: (e) {
         AppLogger.log("error--->${e.toString()}");

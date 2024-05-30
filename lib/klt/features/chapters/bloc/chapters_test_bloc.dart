@@ -384,7 +384,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     //      - else -> navigate to AnswerUploadScreen
     // else -> navigate to StructureScreen
 
-    //todo : debug to navigate Structure Screen
+    // todo : debug to navigate Structure Screen
     // String moduleCode = data.moduleCode ?? "";
     // sharedPref.setStringToPref(
     //     key: sharedPref.KEY_SELECTED_MODULE_CODE, value: moduleCode);
@@ -393,7 +393,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     // oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
     //     route: Routes.testStructureScreen, arguments: null));
 
-    // todo : debug to navigate Upload Screen
+    // // todo : debug to navigate Upload Screen
     // KTAnswerUploadModel model =
     // KTAnswerUploadModel.wrap(data: data, color: state.color);
     // oneTimeBloc.add(ChaptersOneTimePassAnswerUploadEvent(model: model));

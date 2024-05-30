@@ -65,6 +65,7 @@ abstract class TestModuleRepository {
   Future<String> getTimeTableIdForTest({required String productContentCode});
 
   Future<List<String>> getContentType({required String moduleCode});
+
   Future<List<ProductContentDetailModel>> getContentList({
     required String moduleCode,
     required String contentTypeCode,
@@ -72,4 +73,15 @@ abstract class TestModuleRepository {
   });
 
   Future<String > getHtmlData({required String productContentCode});
+
+  Future<void> updateRating({
+    required String userCode,
+    required String productCode,
+    required String productContentCode,
+    required String rating,
+  });
+
+  Future<String> getSubjectiveTest({required String testCode});
+
+
 }

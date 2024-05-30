@@ -106,6 +106,9 @@ class AppSharedPref {
 
 
   final String KEY_TEST_SOLUTION_VIEWED = "pref_key_test_soln_viewed";
+  final  String KEY_PRODUCT_CONTENT_CODE_FOR_RATING_SERVICE = "pref_product_content_code_for_rating";
+
+  final String KEY_PRODUCT_MATHJAX_DELIMETER = "pref_product_delimeter";
 
   AppSharedPref._privateConstructor();
 

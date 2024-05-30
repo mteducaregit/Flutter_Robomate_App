@@ -447,4 +447,16 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
   Future<String> getHtmlData({required String productContentCode}) async {
     return await CourseDBHelper.getHtmlData(productContentCode);
   }
+
+  @override
+  Future<void> updateRating(
+      {required String userCode,
+      required String productCode,
+      required String productContentCode,
+      required String rating}) async {}
+
+  @override
+  Future<String> getSubjectiveTest({required String testCode}) async {
+    return await CourseDBHelper.getSubjectiveTest(testCode: testCode);
+  }
 }

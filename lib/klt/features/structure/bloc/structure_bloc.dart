@@ -16,6 +16,7 @@ import '../../upload/model/upload_model.dart';
 import '../../welcome/model/welcome_model.dart';
 
 part 'structure_event.dart';
+
 part 'structure_state.dart';
 
 class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
@@ -57,6 +58,29 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
     required RateIconSelection rate,
   }) async {
     emitter(state.setRate(rate: rate));
+    await _pushAndSaveRate();
+  }
+
+  Future<bool> _pushAndSaveRate() async {
+    final pref = AppSharedPref.instance;
+    final session = SessionManager.instance;
+    final rating = switch(state.rateSelection){
+      RateIconSelection.notSelected => '0.0',
+      RateIconSelection.didNotHelpMe => '1.0',
+      RateIconSelection.canBeBetter => '2.0',
+      RateIconSelection.good => '3.0',
+      RateIconSelection.veryGood => '4.0',
+      RateIconSelection.lovingIt => '5.0',
+    };
+    pref.setStringToPref(
+        key: pref.KEY_PRODUCT_CONTENT_CODE_FOR_RATING_SERVICE, value: rating);
+    await repository.updateRating(
+        userCode: pref.userModel?.userCode ?? "",
+        productCode: session.selectedProduct.productCode ?? "",
+        productContentCode: state.productContentCode,
+        rating: rating);
+    // todo : need to sync rating to server when Video is done (sendUserContentRatingDetails)
+    return false;
   }
 
   Future<void> _onSave({
@@ -72,9 +96,8 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
         shouldShow: true, rate: state.rateSelection));
   }
 
-  Future<void> _getCode(
-      {required Emitter<KTStructureState> emitter,
-      required StructureOneTimeBloc oneTimeBloc}) async {
+  Future<void> _getCode({required Emitter<KTStructureState> emitter,
+    required StructureOneTimeBloc oneTimeBloc}) async {
     final pref = AppSharedPref.instance;
     final code =
         pref.getStringFromPref(key: pref.KEY_SELECTED_MODULE_CODE) ?? "";
@@ -94,13 +117,12 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
     }
   }
 
-  Future<void> _getList(
-      {required Emitter<KTStructureState> emitter,
-      required StructureOneTimeBloc oneTimeBloc}) async {
+  Future<void> _getList({required Emitter<KTStructureState> emitter,
+    required StructureOneTimeBloc oneTimeBloc}) async {
     final pref = AppSharedPref.instance;
     final session = SessionManager.instance;
     final contents =
-        await repository.getContentType(moduleCode: state.moduleCode);
+    await repository.getContentType(moduleCode: state.moduleCode);
 
     List<ProductContentDetailModel> avLectures = [];
     List<ProductContentDetailModel> avLectureTest = [];
@@ -175,7 +197,7 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
           pref.setBooleanToPref(
               key: pref.KEY_TEST_SOLUTION_VIEWED, value: true);
           KTWelcomeModel model =
-              KTWelcomeModel.wrap(data: data[0], color: state.color);
+          KTWelcomeModel.wrap(data: data[0], color: state.color);
           StructureOneTimePassWelcomeEvent(model: model, color: state.color);
           oneTimeBloc.add(StructureOneTimeNavigateEvent(
               route: Routes.testWelcomeScreen, arguments: null));
@@ -236,7 +258,7 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
                   isValidCourse: isValidCourse,
                   limit: limit,
                   isSubjectivePaperUploadEnabled:
-                      isSubjectivePaperUploadEnabled,
+                  isSubjectivePaperUploadEnabled,
                   hasUnlocked: hasUnlocked)));
         } else {
           emitter(state.setUiState(
@@ -250,7 +272,7 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
                   hasUnlocked: hasUnlocked,
                   isValidCourse: isValidCourse,
                   isSubjectivePaperUploadEnabled:
-                      isSubjectivePaperUploadEnabled,
+                  isSubjectivePaperUploadEnabled,
                   limit: '')));
         }
       } else {
@@ -264,14 +286,14 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
     required ProductContentDetailModel data,
   }) async {
     TestModel? testModel =
-        await repository.loadTestModelFromDb(testCode: data.testCode ?? "");
+    await repository.loadTestModelFromDb(testCode: data.testCode ?? "");
 
     AppLogs.debug(
         tag: "linn.chapters.onClickSolution.test", message: testModel);
 
     if (testModel != null) {
       KTAnswerModel answerModel =
-          KTAnswerModel.wrapFromChapter(test: testModel, product: data);
+      KTAnswerModel.wrapFromChapter(test: testModel, product: data);
       oneTimeBloc.add(StructureOneTimePassAnswersEvent(model: answerModel));
       oneTimeBloc.add(StructureOneTimeNavigateEvent(
           route: Routes.testAnswersScreen, arguments: null));
@@ -294,7 +316,7 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
     bool isAssessment =
         assessment.equalsIgnoreCase("1") || assessment.equalsIgnoreCase("True");
     bool isObjective =
-        data.testCategoryName.toString().equalsIgnoreCase("Objective");
+    data.testCategoryName.toString().equalsIgnoreCase("Objective");
 
     // FOR THIS FLUTTER PROJECT, TEST SCREEN IN VIEW PAGER IS SEPARATED. SO THIS IS THE LOGIC
     // if (isAssessment)
@@ -306,7 +328,7 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
       if (isObjective) {
         // navigate to WelcomeScreen
         KTWelcomeModel model =
-            KTWelcomeModel.wrap(data: data, color: state.color);
+        KTWelcomeModel.wrap(data: data, color: state.color);
         oneTimeBloc.add(
             StructureOneTimePassWelcomeEvent(model: model, color: state.color));
         oneTimeBloc.add(StructureOneTimeNavigateEvent(
@@ -314,7 +336,7 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
       } else {
         // navigate to AnswerUploadScreen
         KTAnswerUploadModel model =
-            KTAnswerUploadModel.wrap(data: data, color: state.color);
+        KTAnswerUploadModel.wrap(data: data, color: state.color);
         oneTimeBloc.add(StructureOneTimePassUploadEvent(model: model));
         oneTimeBloc.add(StructureOneTimeNavigateEvent(
             route: Routes.testAnswerUploadScreen, arguments: null));

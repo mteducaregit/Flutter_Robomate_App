@@ -7,3 +7,5 @@ final class KTAnswerUploadPassDataEvent extends KTAnswerUploadEvent {
 
   KTAnswerUploadPassDataEvent({required this.data});
 }
+
+final class KTAnswerUploadLoadDataEvent extends KTAnswerUploadEvent {}

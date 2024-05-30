@@ -84,7 +84,7 @@ Future<void> _provideTestBloc() async {
   sl.registerFactory<KTAnswerBloc>(() => KTAnswerBloc(repository: sl()));
   sl.registerFactory<AnswerOneTimeBloc>(() => AnswerOneTimeBloc());
   // upload
-  sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc());
+  sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc(repository: sl()));
   // structure
   sl.registerFactory<KTStructureBloc>(() => KTStructureBloc(repository: sl()));
   sl.registerFactory<StructureOneTimeBloc>(() => StructureOneTimeBloc());

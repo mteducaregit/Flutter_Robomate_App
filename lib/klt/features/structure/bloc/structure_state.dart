@@ -2,6 +2,7 @@ part of 'structure_bloc.dart';
 
 class KTStructureState {
   final String moduleCode;
+  final String productContentCode;
   final StructureUiState state;
   final String color;
   final RateIconSelection rateSelection;
@@ -11,33 +12,35 @@ class KTStructureState {
     required this.state,
     required this.color,
     required this.rateSelection,
+    required this.productContentCode,
   });
 
   factory KTStructureState.initial() => KTStructureState(
       moduleCode: '',
       state: StructureLoading(),
       color: '',
-      rateSelection: RateIconSelection.notSelected);
+      rateSelection: RateIconSelection.notSelected,
+      productContentCode: '');
 
   KTStructureState copyWith({
     String? moduleCode,
     String? color,
     StructureUiState? state,
     RateIconSelection? rateIconSelection,
+    String? productContentCode,
   }) =>
       KTStructureState(
           moduleCode: moduleCode ?? this.moduleCode,
           color: color ?? this.color,
           state: state ?? this.state,
-          rateSelection: rateIconSelection ?? rateSelection);
+          rateSelection: rateIconSelection ?? rateSelection,
+          productContentCode: productContentCode ?? this.productContentCode);
 
   KTStructureState setCode({
     required String code,
   }) =>
       copyWith(
-        moduleCode: code,
-        rateIconSelection: RateIconSelection.notSelected
-      );
+          moduleCode: code, rateIconSelection: RateIconSelection.notSelected);
 
   KTStructureState setColor({required String color}) => copyWith(color: color);
 

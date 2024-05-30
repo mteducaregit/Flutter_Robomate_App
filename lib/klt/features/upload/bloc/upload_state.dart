@@ -2,18 +2,38 @@ part of 'upload_bloc.dart';
 
 class KTAnswerUploadState {
   KTAnswerUploadModel data;
+  UploadUiState uiState;
 
-  KTAnswerUploadState({required this.data});
+  KTAnswerUploadState({required this.data, required this.uiState});
 
-  factory KTAnswerUploadState.initial() =>
-      KTAnswerUploadState(data: KTAnswerUploadModel.initial());
+  factory KTAnswerUploadState.initial() => KTAnswerUploadState(
+      data: KTAnswerUploadModel.initial(), uiState: UploadUiLoading());
 
   KTAnswerUploadState copyWith({
     KTAnswerUploadModel? data,
+    UploadUiState? uiState,
   }) =>
-      KTAnswerUploadState(data: data ?? this.data);
+      KTAnswerUploadState(
+          data: data ?? this.data, uiState: uiState ?? this.uiState);
 
   KTAnswerUploadState setData({required KTAnswerUploadModel data}) => copyWith(
         data: data,
       );
+
+  KTAnswerUploadState updateUiState({required UploadUiState uiState}) =>
+      copyWith(
+        uiState: uiState,
+      );
+}
+
+sealed class UploadUiState {}
+
+final class UploadUiLoading extends UploadUiState {}
+
+final class UploadUiError extends UploadUiState {}
+
+final class UploadUiLoaded extends UploadUiState {
+  final WebViewController controller;
+
+  UploadUiLoaded({required this.controller});
 }

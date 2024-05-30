@@ -1010,6 +1010,32 @@ class CourseDBHelper {
     }
   }
 
+  static Future<void> updateRating(
+      {required String userCode,
+      required String productCode,
+      required String productContentCode,
+      required String rating}) async {
+    try {
+      // todo : rating setup when video feature is done
+      // updateRatingInStudentContentActivitySummaryDetails ( Android )
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  static Future<void> updateSyncStatus(
+      {required String tableName,
+      required String columnName,
+      required String columnValue,
+      required String columnIsSync}) async {
+    try {
+      // todo : update sync setup when video feature is done
+      // updateSyncStatus ( Android )
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   static Future<List<String>> isExistTestSummaryResults(
       String productContentCode,
       String userCode,
@@ -1403,6 +1429,36 @@ class CourseDBHelper {
     } catch (e) {
       AppLogs.debug(tag: " abc.lastAttempt.e", message: e);
       return [];
+    }
+  }
+
+  static Future<String> getSubjectiveTest({required String testCode}) async {
+    try {
+      CourseDBManager db = await CourseDBManager.getInstance();
+      String query = '''
+      SELECT SubjectiveTestHtml
+      FROM Test
+      WHERE TestCode = '$testCode'
+      AND IsDeleted = '0'
+    ''';
+
+      final sqlDB = await db.database;
+      List<Map<String, dynamic>> result = await sqlDB.rawQuery(query);
+
+      AppLogs.debug(tag: "sym.test.result", message: result);
+
+      if (result.isNotEmpty) {
+        AppLogs.debug(tag: "sym.test.notEmpty", message: result);
+        final web = result.first;
+        final ans = web['SubjectiveTestHtml']?.toString() ?? "";
+        return ans;
+      } else {
+        AppLogs.debug(tag: "sym.test.empty", message: result);
+        return '';
+      }
+    } catch (e) {
+      AppLogs.debug(tag: "sym.test.error", message: e);
+      return '';
     }
   }
 }

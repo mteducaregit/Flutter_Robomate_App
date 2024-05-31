@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/bloc/schedule_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/book_list_model.dart';
@@ -9,14 +10,17 @@ import 'package:robomate/ui/drawer_screen.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
+import 'package:robomate/ui/workmanager/work_manager_service.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../bloc/bloc_observer.dart';
 import '../bloc/home_bloc.dart';
+import '../helpers/app_message.dart';
 import '../models/product_model.dart';
 import '../models/subject_list_model.dart';
+import '../utils/enums/sub_scription_type.dart';
 import 'widgets/menu_container.dart';
 
 class HomeScreen extends BasePage {
@@ -28,6 +32,9 @@ class HomeScreen extends BasePage {
 
 class _HomeScreenState extends BaseState<HomeScreen> {
   HomeBloc _bloc = HomeBloc();
+
+  late ScheduleBloc scheduleBloc;
+
   List<BannerModel> _banners = [];
   bool isDataLoaded = false;
 
@@ -39,12 +46,17 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       ..addHandlers();
 
     _bloc = context.read<HomeBloc>();
+
+    scheduleBloc = context.read<ScheduleBloc>();
+
     fetchData();
     productDownload();
     checkDatabaseVersion();
+    _bloc.getServiceData();
+    _bloc.callSyncSettingService();
     _bloc.getContentRatingAndTestRanking(context);
-    SystemChrome.setPreferredOrientations(
-        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+/*    SystemChrome.setPreferredOrientations(
+        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);*/
     super.initState();
   }
 
@@ -146,12 +158,40 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         ),
       ),
       actions: [
-        IconButton(
-          icon: const Icon(
-            Icons.cloud_sync,
-            color: Colors.white,
-          ),
-          onPressed: () {},
+        Stack(
+          children: [
+            IconButton(
+                onPressed: () {
+                  handleSyncActionBar();
+                },
+                icon: const Icon(
+                  Icons.cloud_sync,
+                  color: Colors.white,
+                )),
+            if (state.syncCountIsVisible)
+              Positioned(
+                top: 0,
+                right: 15,
+                child: Container(
+                  // color: Colors.green,
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                      color: Colors.green,
+                      border: Border.all(
+                        color: Colors.green,
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(20))),
+                  child: Center(
+                    child: Text(
+                      state.syncCountValue ?? "",
+                      style:
+                          PoppinsTextStyle.medium(color: Colors.white).size12(),
+                    ),
+                  ),
+                ),
+              )
+          ],
         ),
       ],
     );
@@ -162,6 +202,9 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       child: Column(
         children: [
           buildCourseContainer(state),
+          if (SessionManager.instance.selectedProduct.getSubscriptionType() ==
+              SubScriptionType.MTCLASSROOM.getStringName)
+            buildSchedule(),
           if (_banners.isNotEmpty) BannerView(banners: _banners),
           vSpace(20),
           buildSubjectList(state),
@@ -243,9 +286,33 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     );
   }
 
+  Widget buildSchedule() {
+    return Container(
+      height: 50,
+      width: 100.w,
+      padding: EdgeInsets.symmetric(horizontal: 20),
+      child: InkWell(
+        onTap: () => goToMySchedulePage(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "Schedule",
+              style: PoppinsTextStyle.medium(color: Colors.blueAccent).size16(),
+            ),
+            Text(
+              ">",
+              style: TextStyle(fontFamily: "Robo"),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget buildSubjectList(HomeState state) {
     return Container(
-      height: 17.h,
+      height: 20.h,
       width: 100.w,
       child: ListView.builder(
           scrollDirection: Axis.horizontal,
@@ -265,7 +332,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           _bloc.loadBannerFromLocal(),
           _bloc.getYoutubeTblstList(),
           _bloc.getProductBanner(
-              SessionManager.instance.selectedProduct?.productCode),
+              SessionManager.instance.selectedProduct.productCode),
           _bloc.getAllLMSCourseList(),
           _bloc.getChapterActivation(),
         ]);
@@ -307,7 +374,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         _bloc.getCoursePath();
       } else {*/
     _bloc.getSubjectList(
-        SessionManager.instance.selectedProduct?.productCode ?? "");
+        SessionManager.instance.selectedProduct.productCode ?? "");
     // }
     //  });
   }
@@ -373,4 +440,46 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   }
 
   void checkDatabaseVersion() {}
+
+  goToMySchedulePage() async {
+    if (!(SessionManager.instance.selectedProduct.isOnline ?? true)) {
+      showLoader(context);
+      await scheduleBloc.initData().then((value) {
+        hideLoader(context);
+        if (value) {
+          Navigator.of(context).pushNamed(Routes.myScheduleScreen);
+        }
+      });
+    } else {
+      List<String> str = [
+        "images/groups_concept_small.png@Study Groups@Your subscription provides read only access to Study Groups." +
+            "Upgrade to Premium version to get complete access.",
+        "images/performance_concept_small.png@Performance Reports@It provides detailed Topic/Chapter/Subject wise performance along with rankings.  ",
+        "images/schedule_concept_small.png@Time Table@It provides Day & Subject wise study schedule prepared by experienced teachers",
+        "images/test_concept_small.png@Various Tests@These short tests evaluates your preparedness on each topic/subject and " +
+            "provides detailed insights."
+      ];
+
+      Navigator.of(context).pushNamed(Routes.showPremiumFeatureScreen,
+          arguments: {"pageViewValue": str, "position": 2});
+    }
+  }
+
+  void handleSyncActionBar() {
+    if (isConnectionAvailable) {
+      showLoader(context);
+      _bloc.handleSyncActionBar().then((value) {
+        hideLoader(context);
+        if (value) {
+          goToSynchronizePage();
+        }
+      });
+    } else {
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+  }
+
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
+  }
 }

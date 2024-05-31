@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:dio/dio.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper/db_helper.dart';
 import 'package:robomate/models/product_model.dart';
@@ -11,7 +8,6 @@ import '../../models/app_config_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
 import '../../models/course_model.dart';
 import '../../models/demo_video_model.dart';
-import '../../network/app_exceptions.dart';
 import '../../repository/home_repo.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';

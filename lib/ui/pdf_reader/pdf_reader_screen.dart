@@ -18,30 +18,32 @@ class PdfReaderScreen extends StatefulWidget {
 class _PdfReaderScreenState extends State<PdfReaderScreen> {
   final Completer<PDFViewController> _controller =
       Completer<PDFViewController>();
-  late PdfReaderBloc _bloc;
+  late PdfReaderBloc _bloc = PdfReaderBloc();
 
   int? pages = 0;
-  double? currentPage = 3;
+  double? currentPage = 0;
   bool isReady = false;
   Books? bookItem;
+  Map? arg;
   @override
   void initState() {
     //  _bloc = context.read<PdfReaderBloc>();
-    //  _bloc.trackerStart();
+    _bloc.trackerStart();
     super.initState();
   }
 
   @override
   void dispose() {
-    // _bloc.trackerStop(bookItem);
+    _bloc.trackerStop(bookItem, currentPage);
 
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final arg = context.arguments as Map?;
+    var arg = context.arguments as Map?;
     bookItem = arg?['bookItem'];
+    currentPage = int.parse(arg?["currentPosition"]).toDouble();
     return Scaffold(
       appBar: AppBar(
         shadowColor: darkPinkColor,
@@ -64,7 +66,7 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
           PDFView(
             filePath: arg?['pdfPath'],
             password: arg?['pdfPassword'],
-            defaultPage: currentPage!.toInt(),
+            defaultPage: currentPage?.toInt() ?? 0,
             enableSwipe: true,
             swipeHorizontal: true,
             autoSpacing: false,

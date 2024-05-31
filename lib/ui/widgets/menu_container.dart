@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
+import 'package:robomate/bloc/performance_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
@@ -26,6 +27,7 @@ class MenuContainer extends BasePage {
 class _BottomContainerState extends BaseState<MenuContainer> {
   late HomeBloc bloc;
   late BookBloc bookBloc;
+  late PerformanceBloc performanceBloc;
   TestBloc testBloc = TestBloc();
   final connectivityResult = Connectivity().checkConnectivity();
 
@@ -33,6 +35,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   void initState() {
     bloc = context.read<HomeBloc>();
     bookBloc = context.read<BookBloc>();
+    performanceBloc = context.read<PerformanceBloc>();
     super.initState();
   }
 
@@ -65,6 +68,9 @@ class _BottomContainerState extends BaseState<MenuContainer> {
                 buildGridItem(
                   icon: "ŕ",
                   title: "COURSE PROGRESS",
+                  onTap: () {
+                    handleCourseProgressContainer(state);
+                  },
                   description:
                       "Learn better & monitor your Course progress to ache your milestone.",
                 ),
@@ -182,7 +188,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
     } else {
       if (SessionManager.instance.selectedProduct?.productCode?.isEmpty ??
           false) {
-        showSubscribedCourseScreen();
+        goToSubscribedCourseScreen();
       } else {
         if (SessionManager.instance.selectedProduct!.productCode
                 .toString()
@@ -226,6 +232,28 @@ class _BottomContainerState extends BaseState<MenuContainer> {
         Navigator.of(context).pushNamed(Routes.bookListScreen);
       }
     });
+  }
+
+  handleCourseProgressContainer(HomeState state) async {
+    if (SessionManager.instance.selectedProduct.productCode?.isEmpty == true) {
+      goToSubscribedCourseScreen();
+    } else {
+      await bloc
+          .handleCourseProgressContainer(
+              SessionManager.instance.selectedProduct.productCode)
+          .then((value) async {
+        if (value) {
+          await performanceBloc.goToPerformanceCourseScreen().then((value) {
+            if (value != null) {
+              goToPerformanceCourseScreen(value);
+            }
+          });
+        } else {
+          AppMessage.errorMessage(
+              "The requested course content is not available. Please contact Robomate support.");
+        }
+      });
+    }
   }
 
   handleTestContainer(HomeState state) async {
@@ -352,7 +380,12 @@ class _BottomContainerState extends BaseState<MenuContainer> {
     checkAndOpenStorePage(SessionManager.instance.selectedProduct);
   }
 
-  void showSubscribedCourseScreen() {
+  void goToSubscribedCourseScreen() {
     Navigator.pushNamed(context, Routes.subscribedCourseScreen);
+  }
+
+  void goToPerformanceCourseScreen(double value) {
+    Navigator.pushNamed(context, Routes.performanceScreen,
+        arguments: {"maxChartY": value});
   }
 }

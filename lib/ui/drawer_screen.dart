@@ -49,7 +49,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 Text(
                   "${_userModel.firstName ?? ""} ${_userModel.lastName ?? ""} ",
                   style:
-                  const PoppinsTextStyle.semiBold().size16().colorWhite(),
+                      const PoppinsTextStyle.semiBold().size16().colorWhite(),
                 ),
                 Text(
                   'CLASS',
@@ -94,11 +94,17 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               title: Text('Books'),
             ),
           ),
-          const ListTile(
-            leading: Icon(
-              Icons.cloud_sync,
+          InkWell(
+            onTap: () {
+              handleSynchronize();
+              goToSynchronizePage();
+            },
+            child: const ListTile(
+              leading: Icon(
+                Icons.cloud_sync,
+              ),
+              title: Text('Sync Course Data'),
             ),
-            title: Text('Sync Course Data'),
           ),
           ListTile(
             leading: const Icon(
@@ -153,7 +159,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 // Background color
                 foregroundColor: Colors.white,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.0),
                 ),
@@ -209,7 +215,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
           if (value) {
             homeBloc
                 .getFreeCourseList(
-                SessionManager.instance.userModel.userCode.toString())
+                    SessionManager.instance.userModel.userCode.toString())
                 .then((value) {
               if (value) {
                 homeBloc.getBookList().then((value) {
@@ -236,10 +242,32 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     });
   }
 
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
+  }
+
   void goToTermsAndConditions() {
     Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
       'url': 'https://roboestore.com/PrivacyPolicy.html',
       'title': 'Privacy Policy'
     });
+  }
+
+  void handleSynchronize() async {
+    if (SessionManager.instance.selectedProduct.productCode?.isNotEmpty ==
+        true) {
+      if (isConnectionAvailable == true) {
+        showLoader(context);
+        await homeBloc.handleSyncDrawer().then((value) {
+          if (value) {
+            hideLoader(context);
+          }
+        });
+      } else if (SessionManager.instance.selectedProduct.isOnline == true) {
+        goToSynchronizePage();
+      } else {
+        AppMessage.errorMessage("Internet connection unavailable.");
+      }
+    }
   }
 }

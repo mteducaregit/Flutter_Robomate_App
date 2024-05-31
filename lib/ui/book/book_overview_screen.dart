@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
+import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/book_bloc.dart';
 import '../../helpers/app_common.dart';
@@ -39,7 +40,6 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     final arg = context.arguments as Map;
     bookItem = arg['bookItem'];
     bookTocList = arg['bookTocList'];
-    AppLogger.log("bookTocList  : ${bookTocList.length}");
     getDownloadBookFromFile(bookItem?.bookid, bookItem?.dburl);
     return BlocBuilder<BookBloc, BookState>(
         bloc: _bloc,
@@ -96,7 +96,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                 body: ListView.builder(
                   itemCount: bookTocList.length,
                   itemBuilder: (context, index) {
-                    return buildTocItem(bookTocList.elementAt(index), index);
+                    return buildTocItem(bookTocList.elementAt(index), index,state);
                   },
                 ),
               ),
@@ -251,7 +251,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
       elevation: 2,
       child: InkWell(
           onTap: () {
-            goToPdfReaderScreen(bookItem, context);
+            goToPdfReaderScreen(bookItem, context, bookTocList.elementAt(0));
           },
           child: FadeInImage(
             width: 25.w,
@@ -290,22 +290,38 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     );
   }
 
-  Widget buildTocItem(Tocitem tocItem, int index) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-      child: Row(children: [
-        Expanded(
-          flex: 6,
-          child: Text(
-            "$index  ${tocItem.title.toString()}",
-            style: PoppinsTextStyle.medium(
-              color: Colors.grey.shade900,
-            ).size14(),
+  Widget buildTocItem(Tocitem tocItem, int index, BookState state) {
+    return InkWell(
+      onTap: () {
+        if(state.isFileAvailable==true) {
+          goToPdfReaderScreen(bookItem, context, tocItem);
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+        child: Row(children: [
+          Expanded(
+            flex: 6,
+            child: Text(
+              "$index  ${tocItem.title.toString()}",
+              style: PoppinsTextStyle.medium(
+                color: Colors.grey.shade900,
+              ).size14(),
+            ),
           ),
-        ),
-        const Expanded(flex: 1, child: Text("0%")),
-        const Expanded(flex: 1, child: Text("0:00"))
-      ]),
+          Expanded(
+              flex: 1,
+              child: Text("${tocItem.completeStatus}%",
+                  style: PoppinsTextStyle.medium().size14())),
+          Expanded(
+            flex: 1,
+            child: Text(
+              formattedTime(timeInSecond: tocItem.totalTimeSpent ?? 0),
+              style: const PoppinsTextStyle.medium().size14(),
+            ),
+          )
+        ]),
+      ),
     );
   }
 
@@ -338,7 +354,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
               ),
               hSpace(2.w),
               Text(
-                "0.0%",
+                "${bookItem?.bookCompleteStatus ?? 0}%",
                 style:
                     const PoppinsTextStyle.medium(color: Colors.grey).size14(),
               )
@@ -347,7 +363,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
         ),
         vSpace(1.h),
         Text(
-          "00:00:00  (hh:mm:ss)",
+          "${formattedTime(timeInSecond: bookItem?.totalTimeSpent ?? 0)}  (hh:mm:ss)",
           style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
         ),
         vSpace(1.h),
@@ -357,6 +373,14 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
         )
       ],
     );
+  }
+
+  String formattedTime({required int timeInSecond}) {
+    int sec = timeInSecond % 60;
+    int min = (timeInSecond / 60).floor();
+    String minute = min.toString().length <= 1 ? "0$min" : "$min";
+    String second = sec.toString().length <= 1 ? "0$sec" : "$sec";
+    return "$minute : $second";
   }
 
   downloadStart(String? baseUrl, String? bookWebid, String? fileName) async {
@@ -377,9 +401,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   }
 
   goToPdfReaderScreen(
-    Books? bookItem,
-    BuildContext context1,
-  ) async {
+      Books? bookItem, BuildContext context1, Tocitem? tocItem) async {
     String? pdfPath =
         await _bloc.getPdfFileFromBook(bookItem?.bookid, bookItem?.name);
     String? strPasswordFirstPart = bookItem?.name?.replaceAll(" ", "");
@@ -395,14 +417,17 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     String? pdfPassword =
         passwordFirstPartFinal + passwordSecondPartFinal.trim();
 
-    goToPdfScreen(pdfPath, pdfPassword, bookItem);
+    goToPdfScreen(pdfPath, pdfPassword, bookItem, tocItem);
   }
 
-  goToPdfScreen(String? pdfPath, String pdfPassword, Books? bookItem) {
+  goToPdfScreen(
+      String? pdfPath, String pdfPassword, Books? bookItem, Tocitem? tocItem) {
     Navigator.pushNamed(context, Routes.pdfReaderScreen, arguments: {
       "pdfPath": pdfPath,
       "pdfPassword": pdfPassword,
-      "bookItem": bookItem
+      "bookItem": bookItem,
+      "tocId": tocItem?.tocId,
+      "currentPosition": tocItem?.startPageNo ?? "0"
     });
   }
 }

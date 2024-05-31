@@ -27,7 +27,8 @@ class Tocitem {
   late final String? startPageDisplayName;
   late final String? endPageNo;
   late final String? endPageDisplayName;
-  late final int? completeStatus;
+  int? completeStatus;
+  int? totalTimeSpent;
 
   Tocitem(
       {this.id,
@@ -41,7 +42,8 @@ class Tocitem {
       this.startPageDisplayName,
       this.endPageNo,
       this.endPageDisplayName,
-      this.completeStatus});
+      this.completeStatus,
+      this.totalTimeSpent});
 
   Tocitem.fromJson(Map<String, dynamic> json) {
     pdf = json['pdf'];
@@ -90,12 +92,12 @@ class Tocitem {
 }
 
 class Startpage {
+  String? pageno;
+  String? display;
   Startpage({
     required this.pageno,
     required this.display,
   });
-  late final String pageno;
-  late final String display;
 
   Startpage.fromJson(Map<String, dynamic> json) {
     pageno = json['pageno'];
@@ -111,12 +113,13 @@ class Startpage {
 }
 
 class Endpage {
+  String? pageno;
+  String? display;
+
   Endpage({
     required this.pageno,
     required this.display,
   });
-  late final String pageno;
-  late final String display;
 
   Endpage.fromJson(Map<String, dynamic> json) {
     pageno = json['pageno'];

@@ -137,7 +137,9 @@ class QuestionModel {
     return QuestionModel(
       questionCode: json['QuestionCode'],
       questionText: json['QuestionText'],
-      questionType: json['QuestionTypeCode'] ?? json['QuestionType'],
+      questionType: json.containsKey("QuestionTypeCode")
+          ? json['QuestionTypeCode']
+          : json['QuestionType'],
       questionLevel: json['QuestionLevel'],
       option1: json['Option1'],
       option2: json['Option2'],
@@ -145,13 +147,19 @@ class QuestionModel {
       option4: json['Option4'],
       option5: json['Option5'],
       option6: json['Option6'],
-      rightAns: json['mRightAns'] ?? json['RightAns'],
-      wrongAns: json['IncorrectMark'] ?? json['WrongAns'],
-      skipMarks: json['SkipMark'] ?? json['SkipMarks'],
+      rightAns:
+          json.containsKey("mRightAns") ? json['mRightAns'] : json['RightAns'],
+      wrongAns: json.containsKey("IncorrectMark")
+          ? json['IncorrectMark']
+          : json['WrongAns'],
+      skipMarks:
+          json.containsKey("SkipMark") ? json['SkipMark'] : json['SkipMarks'],
       paragraphCode: json['ParagraphCode'],
       paragraphText: json['ParagraphText'],
       isTextualExpl: json['IsTextSolution'],
-      isAVExpl: json['IsAVSolution'] ?? json['IsAVSolnViewed'],
+      isAVExpl: json.containsKey("IsAVSolution")
+          ? json['IsAVSolution']
+          : json['IsAVSolnViewed'],
       isTATExpl: json['IsTATSolnViewed'],
       answerText: json['AnswerText'],
       explanation: json['Explanation'],
@@ -163,8 +171,9 @@ class QuestionModel {
       isSkip: json['mIsSkip'],
       isSubmit: json['mIsSubmit'],
       userAnswerOptionOrder: json['AnswerOrderSeq'] ?? "",
-      questionActivityID:
-          json['ObjTestResultDetailsId'] ?? json["EOMTestResultDetailsId"],
+      questionActivityID: json.containsKey("ObjTestResultDetailsId")
+          ? json['ObjTestResultDetailsId']
+          : json["EOMTestResultDetailsId"],
       isAnswerCorrect: json['IsAnsweredCorrect'],
       attemptedAns: json['AttemptedAnswer'],
       questionDuration: json['QuestionDuration'],
@@ -174,27 +183,54 @@ class QuestionModel {
       isTextualSolnViewed: json['IsTextualSolnViewed'],
       isTATSolnViewed: json['IsTATSolnViewed'],
       instructions: json["Instructions"] ?? json['Direction'],
-      matchA: json["MatchA"] ?? json['ColumnA'],
-      matchB: json["MatchB"] ?? json['ColumnB'],
-      matchC: json["MatchC"] ?? json['ColumnC'],
-      sectionName: json['SectionName'] ?? json["DynamicQueSectionName"],
-      sectionId: json['PaperSectionID'] ?? json["DynamicQueSectionID"],
-      sectionSequence: json['SectionSequence'] ?? json["DynamicQueSectionSeq"],
-      questionNo: json['QuestionNo'] ?? json["DynamicQuestionNum"],
+      matchA: json.containsKey("MatchA") ? json["MatchA"] : json['ColumnA'],
+      matchB: json.containsKey("MatchB") ? json["MatchB"] : json['ColumnB'],
+      matchC: json.containsKey("MatchC") ? json["MatchC"] : json['ColumnC'],
+      sectionName: json.containsKey("SectionName")
+          ? json['SectionName']
+          : json["DynamicQueSectionName"],
+      sectionId: json.containsKey("PaperSectionID")
+          ? json['PaperSectionID']
+          : json["DynamicQueSectionID"],
+      sectionSequence: json.containsKey("SectionSequence")
+          ? json['SectionSequence']
+          : json["DynamicQueSectionSeq"],
+      questionNo: json.containsKey("QuestionNo")
+          ? json['QuestionNo']
+          : json["DynamicQuestionNum"],
       paperId: json['PaperID'],
-      questionId: json['QuestionId'] ?? json["QuestionID"],
+      questionId: json.containsKey("QuestionId")
+          ? json['QuestionId']
+          : json["QuestionID"],
       paperQuestionId: json['PaperQuestionID'],
-      isFIBInteger: json["IsIntegerType"] ?? json['IsTextualExpl'],
+      isFIBInteger: json.containsKey("IsIntegerType")
+          ? json["IsIntegerType"]
+          : json['IsTextualExpl'],
       isMarkForReview: json['MarkforReview'],
-      optionCount: json['OptionCount'] ?? json["OmrOptionCount"],
-      columnACount: json['ColumnACount'] ?? json["OmrColumnACount"],
-      columnBCount: json['ColumnBCount'] ?? json["OmrColumnBCount"],
-      columnCCount: json['ColumnCCount'] ?? json["OmrColumnCCount"],
+      optionCount: json.containsKey("OptionCount")
+          ? json['OptionCount']
+          : json["OmrOptionCount"],
+      columnACount: json.containsKey("ColumnACount")
+          ? json['ColumnACount']
+          : json["OmrColumnACount"],
+      columnBCount: json.containsKey("ColumnBCount")
+          ? json['ColumnBCount']
+          : json["OmrColumnBCount"],
+      columnCCount: json.containsKey("ColumnCCount")
+          ? json['ColumnCCount']
+          : json["OmrColumnCCount"],
       testomaniaQuestionDetailsId: json['TestomaniaQuestionDetailsId'],
       studentTestomaniaPropertyId: json['StudentTestomaniaPropertyId'],
       questionTagId: json['QuestionTagId'],
-      maxAnswers: json['maxanswerallowed'],
-      hasOptionalQuestion: json['hasoptionalquestions'],
+      maxAnswers: json.containsKey("MaxAnswerallow")
+          ? json['MaxAnswerallow']
+          : json['maxanswerallowed'],
+      hasOptionalQuestion: (json.containsKey("HasOptionalQuestions")
+                  ? json["HasOptionalQuestions"]
+                  : json['hasoptionalquestions']) ==
+              true
+          ? 1
+          : 0,
       isEncrypted: json['isEncrypted'],
     );
   }
@@ -260,6 +296,71 @@ class QuestionModel {
       'QuestionTagId': questionTagId,
       'maxanswerallowed': maxAnswers,
       'hasoptionalquestions': hasOptionalQuestion,
+      'isEncrypted': isEncrypted,
+    };
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'QuestionCode': questionCode,
+      'QuestionText': questionText,
+      'QuestionTypeCode': questionType,
+      'QuestionLevel': questionLevel,
+      'Option1': option1,
+      'Option2': option2,
+      'Option3': option3,
+      'Option4': option4,
+      'Option5': option5,
+      'Option6': option6,
+      'IncorrectMark': rightAns,
+      'CorrectMark': wrongAns,
+      'SkipMarks': skipMarks,
+      'ParagraphCode': paragraphCode,
+      'ParagraphText': paragraphText,
+      'IsTextSolution': isTextualExpl,
+      'IsAVSolution': isAVExpl,
+      'IsTATSolnViewed': isTATExpl,
+      'AnswerText': answerText,
+      'Explanation': explanation,
+      'ProductContentCodeAV': productContentCodeAV,
+      'ProductContentCodeTAT': productContentCodeTAT,
+      'StartTime': startTime,
+      'EndTime': endTime,
+      'IsSync': isSync,
+      'mIsSkip': isSkip,
+      'mIsSubmit': isSubmit,
+      'AnswerOrderSeq': userAnswerOptionOrder,
+      'ObjTestResultDetailsId': questionActivityID,
+      'IsAnsweredCorrect': isAnswerCorrect,
+      'AttemptedAnswer': attemptedAns,
+      'QuestionDuration': questionDuration,
+      'QuestionMarks': questionmarks,
+      'QuestionMarksObtained': questionMarksObtained,
+      'IsAVSolnViewed': isAVSolnViewed,
+      'IsTextualSolnViewed': isTextualSolnViewed,
+      'IsTATSolnViewed': isTATSolnViewed,
+      'Instructions': instructions,
+      'MatchA': matchA,
+      'MatchB': matchB,
+      'MatchC': matchC,
+      'SectionName': sectionName,
+      'PaperSectionID': sectionId,
+      'SectionSequence': sectionSequence,
+      'QuestionNo': questionNo,
+      'PaperID': paperId,
+      'QuestionID': questionId,
+      'PaperQuestionID': paperQuestionId,
+      'IsIntegerType': isFIBInteger,
+      'MarkforReview': isMarkForReview,
+      'OptionCount': optionCount,
+      'ColumnACount': columnACount,
+      'ColumnBCount': columnBCount,
+      'ColumnCCount': columnCCount,
+      'TestomaniaQuestionDetailsId': testomaniaQuestionDetailsId,
+      'StudentTestomaniaPropertyId': studentTestomaniaPropertyId,
+      'QuestionID': questionTagId,
+      'MaxAnswerallow': maxAnswers,
+      'HasOptionalQuestions': hasOptionalQuestion,
       'isEncrypted': isEncrypted,
     };
   }

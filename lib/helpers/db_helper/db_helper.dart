@@ -4,13 +4,31 @@ import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../../models/book_category_model.dart';
 import '../../models/book_list_model.dart';
 import '../../models/book_toc_model.dart';
+import '../../models/user_model.dart';
+import '../../storage/course_db_manager.dart';
 import '../../storage/db_manager.dart';
+import '../../utils/db_table_column.dart';
 
 class DBHelper {
+  static Future<bool> _isRecordExists(String table,
+      {String? columnName, required String where}) async {
+    DbManager db = await DbManager.getInstance();
+
+    try {
+      var count = await db.rawQueryAllRows(DbManager.scheduleDatabaseName,
+          "SELECT COUNT($columnName) FROM $table WHERE $where");
+      var v = count?.first;
+      return v?.values.first > 0;
+    } catch (e) {
+      return false;
+    }
+  }
+
   static Future saveUserBatchDetails(List<UserBatchModel> listUserBatch) async {
     DbManager db = await DbManager.getInstance();
     for (var batchModel in listUserBatch) {
@@ -18,6 +36,77 @@ class DBHelper {
       await db.insert(
           DbManager.scheduleDatabaseName, DbManager.userBatchTable, map, false);
     }
+  }
+
+  static Future manipulateUserBatchDetails(
+      UserBatchModelResponse bathList, String userCode) async {
+    DbManager db = await DbManager.getInstance();
+
+    for (UserBatchModel deleteBatch in bathList.deleteList ?? []) {
+      db.delete(
+          DbManager.scheduleDatabaseName,
+          DbManager.userBatchTable,
+          " ${DBTableColumn.columnUserBatchDetailsBatchCode}= ${deleteBatch.batchCode} AND ${DBTableColumn.columnUserBatchDetailsUserCode} = ${deleteBatch.userCode} AND ${DBTableColumn.columnUserBatchDetailsProductCode} = ${deleteBatch.productCode}",
+          []);
+    }
+
+    for (UserBatchModel addBatch in bathList.addList ?? []) {
+      bool batchIsAvailable = await _isRecordExists(
+          DBTableColumn.tableUserBatchDetails,
+          columnName: DBTableColumn.columnUserBatchDetailsBatchCode,
+          where:
+              "${DBTableColumn.columnUserBatchDetailsBatchCode} = '${addBatch.batchCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsUserCode} = '${addBatch.userCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsProductCode} = '${addBatch.productCode ?? ""}'");
+
+      if (!batchIsAvailable == true) {
+        await db.insertWithConfig(DbManager.scheduleDatabaseName,
+            DBTableColumn.tableUserBatchDetails, addBatch.toJson());
+      }
+    }
+
+    for (UserBatchModel updateBatch in bathList.updateList ?? []) {
+      bool batchIsAvailable = await _isRecordExists(
+          DBTableColumn.tableUserBatchDetails,
+          columnName: DBTableColumn.columnUserBatchDetailsBatchCode,
+          where:
+              "${DBTableColumn.columnUserBatchDetailsBatchCode} = '${updateBatch.batchCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsUserCode} = '${updateBatch.userCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsProductCode} = '${updateBatch.productCode ?? ""}'");
+      String whereClause =
+          "${DBTableColumn.columnUserBatchDetailsBatchCode} = '${updateBatch.batchCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsUserCode} = '${updateBatch.userCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsProductCode} = '${updateBatch.productCode ?? ""}'";
+
+      if (batchIsAvailable) {
+        await db.updateWithConfig(
+          DbManager.scheduleDatabaseName,
+          DBTableColumn.tableUserBatchDetails,
+          updateBatch.toJson(),
+          whereClause,
+        );
+      }
+    }
+  }
+
+  static Future<bool> updateUserPropertyIsUat(
+      int value, String userCode) async {
+    DbManager db = await DbManager.getInstance();
+
+    var whereClause = "${DBTableColumn.columnUserDetailsUserCode} = '$value '";
+    Map<String, dynamic> cv = {"IsUAT": value};
+
+    bool userDetailsIsAvailable = await _isRecordExists(
+        DBTableColumn.tableUserDetails,
+        columnName: DBTableColumn.columnUserDetailsUserCode,
+        where: whereClause);
+    if (userDetailsIsAvailable) {
+      int? id = await db.updateWithConfig(
+            DbManager.scheduleDatabaseName,
+            DBTableColumn.tableUserBatchDetails,
+            cv,
+            whereClause,
+          ) ??
+          0;
+      if (id > 0) {
+        return true;
+      }
+    }
+    return false;
   }
 
   static Future<List<UserBatchModel>> getUserBatchDetails(
@@ -133,7 +222,7 @@ class DBHelper {
         return;
       }
       DbManager db = await DbManager.getInstance();
-      List<Tocitem>? existingBookToc = await getBookTocList(bookId);
+      List<Tocitem>? existingBookToc = await getBookTocList(bookId: bookId);
 
       for (var newBookToc in bookToc) {
         if (!existingBookToc
@@ -183,27 +272,74 @@ class DBHelper {
 
   static Future<List<Books>> getBookList(
       int? categoryid, String courseid) async {
-    DbManager db = await DbManager.getInstance();
-    final bookList = await db.queryRows(
-        DbManager.scheduleDatabaseName,
-        DbManager.bookTable,
-        'categoryid = ? AND courseid = ?',
-        [categoryid, courseid]);
-    AppLogger.log("categoryid:$categoryid courseid:$courseid");
-    if (bookList != null) {
-      return List<Books>.from(bookList.map((x) => Books.fromMap(x)));
+    List<Books> listOfBook = [];
+
+    try {
+      DbManager db = await DbManager.getInstance();
+      final bookList = await db.queryRows(
+          DbManager.scheduleDatabaseName,
+          DbManager.bookTable,
+          'categoryid = ? AND courseid = ?',
+          [categoryid, courseid]);
+      if (bookList != null) {
+        for (var list in bookList) {
+          Books book = Books.fromMap(list);
+          var content = await setBookCompletedStatus(
+              book, SessionManager.instance.userModel.userCode ?? "");
+          if (content != null && content.isNotEmpty) {
+            int totalPage = int.tryParse(book.totalpages ?? "0") ?? 0;
+            int pageVisited = content.length;
+            int percentCovered = ((pageVisited / totalPage) * 100).round();
+            book.bookCompleteStatus = percentCovered;
+            int totalTimeSpent = 0;
+            for (var data in content) {
+              totalTimeSpent += data["book_time_spent"] as int;
+            }
+            book.totalTimeSpent = totalTimeSpent;
+          }
+          listOfBook.add(book);
+        }
+      }
+    } catch (e) {
+      AppLogger.log(" error in getBookList  :${e} ");
     }
-    return [];
+    return listOfBook;
   }
 
-  static Future<List<Tocitem>> getBookTocList(int? bookId) async {
+  static Future<List<Tocitem>> getBookTocList(
+      {int? bookId, String? bookWebId}) async {
     DbManager db = await DbManager.getInstance();
     final bookTocList = await db.queryRows(DbManager.scheduleDatabaseName,
         DbManager.bookTocTable, 'book_id = ?', [bookId]);
+    List<Tocitem> tocItems = [];
+
     if (bookTocList != null) {
-      return List<Tocitem>.from(bookTocList.map((x) => Tocitem.fromMap(x)));
+      for (var bookTocMap in bookTocList) {
+        Tocitem tocitem = Tocitem.fromMap(bookTocMap);
+        String? endPages = tocitem.endPageNo;
+        String? startPages = tocitem.startPageNo;
+
+        var totalPage = (endPages != null && startPages != null)
+            ? (int.parse(endPages) - int.parse(startPages)) + 1
+            : null;
+
+        var content = await setBookTOCCompletedStatus(tocitem, bookWebId ?? "",
+            SessionManager.instance.userModel.userCode ?? "");
+
+        if (content != null && content.isNotEmpty) {
+          int pageVisited = content.length;
+          int percentCovered = ((pageVisited / totalPage!) * 100).round();
+          tocitem.completeStatus = percentCovered;
+          int totalTimeSpent = 0;
+          for (var data in content) {
+            totalTimeSpent += data["book_time_spent"] as int;
+          }
+          tocitem.totalTimeSpent = totalTimeSpent;
+        }
+        tocItems.add(tocitem);
+      }
     }
-    return [];
+    return tocItems;
   }
 
   static Future<Tocitem?> getBookToc(int? bookId, String? tocId) async {
@@ -283,14 +419,81 @@ class DBHelper {
       DbManager db = await DbManager.getInstance();
 
       Map<String, dynamic> map = bookAnalyseData.toJson();
-      await db.insert(
-        DbManager.scheduleDatabaseName,
-        DbManager.bookAnalyseTable,
-        map,
-        true,
-      );
+
+      String whereClause =
+          "book_page_id= '${bookAnalyseData.bookPageId}' AND book_userid = '${bookAnalyseData.bookUserId}' AND book_tocid = '${bookAnalyseData.bookTocId}'";
+      int bookTimeSpentExists = await _bookTimeSpentExists(
+            DbManager.scheduleDatabaseName,
+            DbManager.bookAnalyseTable,
+            where: whereClause,
+          ) ??
+          0;
+
+      if (bookTimeSpentExists > 1) {
+        BookAnalyseModel localBookAnalyseData = BookAnalyseModel(
+          bookId: bookAnalyseData.bookId,
+          bookPageId: bookAnalyseData.bookPageId,
+          bookTocId: bookAnalyseData.bookTocId,
+          bookUserId: bookAnalyseData.bookUserId,
+          bookTimeSpent:
+              (bookAnalyseData.bookTimeSpent ?? 0) + bookTimeSpentExists,
+        );
+
+        Map<String, dynamic> json = localBookAnalyseData.toJson();
+
+        await db.updateWithConfig(
+          DbManager.scheduleDatabaseName,
+          DbManager.bookAnalyseTable,
+          json,
+          whereClause,
+        );
+      } else {
+        await db.insertWithConfig(
+          DbManager.scheduleDatabaseName,
+          DbManager.bookAnalyseTable,
+          map,
+        );
+      }
     } catch (e) {
       print('Error in saveBookTocList: $e');
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>?> setBookCompletedStatus(
+      Books book, String userCode) async {
+    try {
+      DbManager db = await DbManager.getInstance();
+
+      return await db.queryRows(
+          DbManager.scheduleDatabaseName,
+          DbManager.bookAnalyseTable,
+          'book_id = ? AND book_userid=?',
+          [book.bookid, userCode]);
+    } catch (e) {
+      print('Error in setBookCompletedStatus: $e');
+    }
+  }
+
+  static Future<int?> _bookTimeSpentExists(String dBName, String table,
+      {required String where}) async {
+    int? time = 0;
+
+    try {
+      DbManager db = await DbManager.getInstance();
+      List<Map<String, dynamic>>? result = await db.rawQueryAllRows(
+          DbManager.scheduleDatabaseName,
+          "SELECT  book_time_spent FROM $table WHERE $where");
+      AppLogger.log("_bookTimeSpentExists ${result}");
+      if (result != null && result.isNotEmpty) {
+        dynamic count = result.first['book_time_spent'];
+        time = int.tryParse(count.toString());
+      }
+
+      return time; // Return the parsed time
+    } catch (e) {
+      // Handle any exceptions that occur during the database operation
+      print("Error: $e"); // Print the error for debugging purposes
+      return null; // Return null to indicate an error occurred
     }
   }
 
@@ -307,5 +510,39 @@ class DBHelper {
     } catch (e) {
       print('Error in saveBookTocList: $e');
     }
+  }
+
+  static Future<List<Map<String, dynamic>>?> setBookTOCCompletedStatus(
+      Tocitem tocItem, String bookWebId, String userCode) async {
+    try {
+      DbManager db = await DbManager.getInstance();
+
+      var content = await db.queryRows(
+          DbManager.scheduleDatabaseName,
+          DbManager.bookAnalyseTable,
+          ' book_userid = ? AND  book_tocid = ? AND  book_id = ? AND book_page_id =?',
+          [userCode, tocItem.bookId, bookWebId, tocItem.startPageNo]);
+      return content;
+    } catch (e) {
+      AppLogger.log('Error in setBookTOCCompletedStatus: $e');
+    }
+    return null;
+  }
+
+  static Future<bool> insertUserDetails(UserModel userDetails) async {
+    DbManager db = await DbManager.getInstance();
+
+    int id = await db.insertWithConfig(
+          DbManager.scheduleDatabaseName,
+          DBTableColumn.tableUserDetails,
+          userDetails.toJson(),
+        ) ??
+        0;
+
+    if (id > 0) {
+      return true;
+    }
+
+    return false;
   }
 }

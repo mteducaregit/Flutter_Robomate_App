@@ -53,6 +53,11 @@ class ProductContentDetailModel {
   double? videoPlayedResumeWindow;
   bool? isRevisionAdded;
 
+  String? totalRating;
+  String? isTextSolution;
+  String? isAvSolution;
+  String? questionPaperCode;
+
   ProductContentDetailModel(
       {this.productContentCode,
       this.productContentName,
@@ -104,7 +109,11 @@ class ProductContentDetailModel {
       this.isAvChanged,
       this.videoDownloadStatus,
       this.videoPlayedResumePosition,
-      this.isRevisionAdded});
+      this.isRevisionAdded,
+      this.totalRating,
+      this.isTextSolution,
+      this.isAvSolution,
+      this.questionPaperCode});
 
   ProductContentDetailModel.fromJson(Map<String, dynamic> json) {
     productContentCode = json["ProductContentCode"];
@@ -153,12 +162,12 @@ class ProductContentDetailModel {
     paperTotalMarks = json["PaperTotalMarks"];
     contentAccessCount = json["ContentAccessCount"];
     isDeleted = json["IsDeleted"];
-    isQuestionUpdated = json["TestUpdateStatus"];
-    isAvChanged = json["IsAvChanged"];
+    isQuestionUpdated = json["TestUpdateStatus"] == "1" ? true : false;
+    isAvChanged = json["IsAvChanged"] == "1" ? true : false;
     videoDownloadStatus = json["ProductContentDownloadState"];
     videoPlayedResumePosition = json["ProductContentVidPlayResumePos"];
     videoPlayedResumeWindow = json["ProductContentVidPlayResumeWindow"];
-    isRevisionAdded = json["isRevisionAdded"];
+    isRevisionAdded = json["isRevisionAdded"] == "1" ? true : false;
   }
 
   Map<String, dynamic> toJson() {
@@ -217,7 +226,9 @@ class ProductContentDetailModel {
   ProductContentDetailModel.fromMap(Map<String, dynamic> json) {
     productContentCode = json["ProductContentCode"];
     productContentName = json["ProductContentName"];
-    productContentDisplayName = json["ModuleDisplayName"];
+    productContentDisplayName = json.containsKey("ModuleDisplayName")
+        ? json["ModuleDisplayName"]
+        : json["ProductContentDisplayName"];
     productContentDescription = json["ProductContentDescription"];
     productCode = json["ProductCode"];
     productName = json["ProductName"];
@@ -254,7 +265,9 @@ class ProductContentDetailModel {
     dimension5 = json["Dimension5"];
     dimension5Unit = json["Dimension5Unit"];
     dimension5Value = json["Dimension5Value"];
-    contentStatus = json["ContentStatus"];
+    contentStatus = json.containsKey("TestStatus")
+        ? json["TestStatus"]
+        : json["ContentStatus"];
     solutionStatus = json["SolutionStatus"];
     isStantdardTest = json["IsStantdardTest"];
     isDeleted = json["IsDeleted"];
@@ -266,5 +279,68 @@ class ProductContentDetailModel {
             ? true
             : false;
     isAvChanged = json["IsAvChanged"];
+    totalRating:
+    json["ProductContentTotalRating"];
+    isTextSolution = json["IsTextSolution"];
+    isAvSolution = json["IsAVSolution"];
+    questionPaperCode:
+    json["PaperQuestionCode"];
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      "ProductContentCode": productContentCode,
+      "ProductContentName": productContentName,
+      "ModuleDisplayName": productContentDisplayName,
+      "ProductContentDescription": productContentDescription,
+      "ProductCode": productCode,
+      "ProductName": productName,
+      "VersionId": versionId,
+      "productContentFileUrl": productContentFileUrl,
+      "ContentLocationCode": contentLocationCode,
+      "ContentLocationName": contentLocationName,
+      "CourseCode": courseCode,
+      "CourseName": courseName,
+      "SubjectCode": subjectCode,
+      "ChapterCode": chapterCode,
+      "TopicCode": topicCode,
+      "SubTopicCode": subTopicCode,
+      "ModuleCode": moduleCode,
+      "lpcc": lpcc,
+      "ContentTypeCode": contentTypeCode,
+      "ContentTypeName": contentTypeName,
+      "IsAssessment": isAssessment,
+      "TestCode": testCode,
+      "TestCategoryCode": testCategoryCode,
+      "TestCategoryName": testCategoryName,
+      "Dimension1": dimension1,
+      "Dimension1Unit": dimension1Unit,
+      "Dimension1Value": dimension1Value,
+      "Dimension2": dimension2,
+      "Dimension2Unit": dimension2Unit,
+      "Dimension2Value": dimension2Value,
+      "Dimension3": dimension3,
+      "Dimension3Unit": dimension3Unit,
+      "Dimension3Value": dimension3Value,
+      "Dimension4": dimension4,
+      "Dimension4Unit": dimension4Unit,
+      "Dimension4Value": dimension4Value,
+      "Dimension5": dimension5,
+      "Dimension5Unit": dimension5Unit,
+      "Dimension5Value": dimension5Value,
+      "ContentStatus": contentStatus,
+      "SolutionStatus": solutionStatus,
+      "IsStantdardTest": isStantdardTest,
+      "IsDeleted": isDeleted == "true" ? '1' : '0',
+      "TestAttemptedCount": testAttemptCount,
+      "PaperTotalMarks": paperTotalMarks,
+      "ContentAccessCount": contentAccessCount,
+      "TestUpdateStatus": isQuestionUpdated == true ? 1 : 0,
+      "IsAvChanged": isAvChanged == true ? 1 : 0,
+      "ProductContentTotalRating": totalRating,
+      "IsTextSolution": isTextSolution,
+      "IsAVSolution": isAvSolution,
+      "PaperQuestionCode": questionPaperCode
+    };
   }
 }

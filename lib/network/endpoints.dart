@@ -50,12 +50,12 @@ class Endpoints {
   static const String dynamicTestTile =
       "DynamicTest/UserTestDetails?UserCode=%1\$s&Code=%2\$s&Type=%3\$s";
   static const String dynamicTestTileWithDate =
-      "DynamicTest/UserTestDetails?UserCode=%1\$sCode=%2\$s&Type=%3\$s&Date=%4\$s";
+      "DynamicTest/UserTestDetails?UserCode=%1\$s&Code=%2\$s&Type=%3\$s&Date=%4\$s";
 
   static const String chapterActivation =
-      "product/getChapterActivation?userCode=%1\$sproductCode=%2\$s";
+      "product/getChapterActivation?userCode=%1\$s&productCode=%2\$s";
   static const String chapterActivationWithDate =
-      "product/getChapterActivation?userCode=%1\$sproductCode=%2\$sludt=%3\$s";
+      "product/getChapterActivation?userCode=%1\$s&productCode=%2\$s&ludt=%3\$s";
 
   static const String correctPaperDetails =
       "lmsService/getPaperCorrectionData?subjectivePaperCorrectionSummaryId=%1\$s";
@@ -64,4 +64,44 @@ class Endpoints {
       "coursecontent/getLMSCourseContentURL?contentPath=%1\$s&pcCode=%2\$s";
   static const String contentAccessUrl =
       "coursecontent/getLMSCourseContentURL?contentPath=%1\$s";
+
+  static const String feedback = "user/userRequest?uRequest=%1\$s";
+
+  static const String contentStructure =
+      "coursecontent/getLMSCourseContentList?courseCode=%1\$s";
+
+  static const String contentStructureWithDate =
+      "coursecontent/getLMSCourseContentList?courseCode=%1\$s&ludt=%2\$s";
+
+  static const String userSendContentActivityDetail =
+      "lmsService/sendContentAccessDetails";
+
+  static const String userSendLectureAttendanceDetails =
+      "lmsService/sendLectureAttendanceDetails";
+
+  static const String userSendTestDetails = "lmsService/sendTestDetails";
+  static const String userSendVNoteDetails = "lmsservice/sendVNoteDetails";
+
+  static const String userTestDetail =
+      "Product/getCourseTests?courseCode=%1\$s";
+  static const String userTestDetailWithDate =
+      "Product/getCourseTests?courseCode=%1\$s&ludt=%2\$s";
+
+  static const String userTestQuestionDetails =
+      "product/getTestQuestionDetails?testCode=%1\$s";
+
+  static const String userLectureSchedule =
+      "lmsService/getLectureSchedule?userCode=%1\$s&courseCode=%2\$s";
+
+  static const String userLectureScheduleWithDate =
+      "lmsService/getLectureSchedule?userCode=%1\$s&courseCode=%2\$s&amp;ludt=%3\$s";
+
+  static const String userTestActivationDetails =
+      "product/getTestActivationDetails?userCode=%1\$s&courseCode=%2\$s";
+
+  static const String userTestActivationDetailsWithDate =
+      "product/getTestActivationDetails?userCode=%1\$s&courseCode=%2\$s&amp;ludt=%3\$s";
+
+  static const String versionUpdate =
+      "product/getVersionUpdate?CurrentVersion=%1\$s&ProductCode=%2\$s";
 }

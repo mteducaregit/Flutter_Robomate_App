@@ -39,22 +39,29 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
             title: Column(
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Expanded(
                       flex: 1,
-                      child: CircleAvatar(
-                        radius: 10,
-                        backgroundColor: Colors.white,
-                        backgroundImage:
-                            const AssetImage("assets/images/circular.png"),
-                        child: Padding(
-                            padding: const EdgeInsets.all(1), // Border radius
-                            child: Text(
-                              "C",
-                              style: const PoppinsTextStyle.medium(
-                                      color: Colors.black54)
-                                  .size16(),
-                            )),
+                      child: Center(
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          child: CircleAvatar(
+                            radius: 10,
+                            backgroundColor: Colors.white,
+                            backgroundImage:
+                                const AssetImage("assets/images/circular.png"),
+                            child: Center(
+                              child: Text(
+                                "C",
+                                style: const PoppinsTextStyle.medium(
+                                        color: Colors.black54)
+                                    .size14(),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     Expanded(

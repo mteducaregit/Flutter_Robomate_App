@@ -40,7 +40,7 @@ class LoaderView extends StatefulWidget {
 class _LoaderViewState extends State<LoaderView> {
   final _LoaderNotifier _notifier = _LoaderNotifier(false);
   bool isPrimaryColor = false;
-
+  String? message;
   @override
   void initState() {
     super.initState();
@@ -73,12 +73,30 @@ class _LoaderViewState extends State<LoaderView> {
                       return AbsorbPointer(
                         absorbing: true,
                         child: Center(
-                          child: SpinKitThreeBounce(
-                            color: isPrimaryColor
-                                ? const Color(0xff1E9EFF)
-                                : Theme.of(context)
-                                    .hintColor, // size: MediaQuery.of(context).size.width * 0.45,
-                          ),
+                          child: message == null
+                              ? SpinKitThreeBounce(
+                                  color: isPrimaryColor
+                                      ? const Color(0xff1E9EFF)
+                                      : Theme.of(context)
+                                          .hintColor, // size: MediaQuery.of(context).size.width * 0.45,
+                                )
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SpinKitThreeBounce(
+                                      color: isPrimaryColor
+                                          ? const Color(0xff1E9EFF)
+                                          : Theme.of(context)
+                                              .hintColor, // size: MediaQuery.of(context).size.width * 0.45,
+                                    ),
+                                    Text(
+                                      message.toString(),
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 17),
+                                    )
+                                  ],
+                                ),
                         ),
                       );
                     }
@@ -91,6 +109,12 @@ class _LoaderViewState extends State<LoaderView> {
 
   showLoader(bool isPrimaryColor) {
     this.isPrimaryColor = isPrimaryColor;
+    message = null;
+    _notifier.showLoader();
+  }
+
+  showLoaderWithText(String text) {
+    message = text;
     _notifier.showLoader();
   }
 
@@ -105,6 +129,10 @@ class _LoaderViewState extends State<LoaderView> {
 
 showLoader(BuildContext context, {bool isPrimaryColor = false}) {
   LoaderView.of(context)!.showLoader(isPrimaryColor);
+}
+
+showLoaderWithText(BuildContext context, String text) {
+  LoaderView.of(context)!.showLoaderWithText(text);
 }
 
 hideLoader(BuildContext context) {

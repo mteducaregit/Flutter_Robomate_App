@@ -148,6 +148,7 @@ class BookBloc extends BaseCubit<BookState> {
     List<Books>? bookItems = await DBHelper.getBookList(categoryId,
         SessionManager.instance.selectedProduct.courseCode.toString());
     AppLogger.log("getBookItemFromDB : $bookItems");
+
     commit(state.copyWith(
         status: BookStatus.valid,
         bookItems: bookItems,
@@ -165,9 +166,9 @@ class BookBloc extends BaseCubit<BookState> {
               pdf: tocItems.pdf,
               tocId: tocItems.tocId,
               title: tocItems.title,
-              startPageNo: tocItems.startPage?.pageno,
+              startPageNo: tocItems.startPage?.pageno.toString(),
               startPageDisplayName: tocItems.startPage?.display,
-              endPageNo: tocItems.endPage?.pageno,
+              endPageNo: tocItems.endPage?.pageno.toString(),
               endPageDisplayName: tocItems.endPage?.display,
               completeStatus: 0));
         }
@@ -183,9 +184,10 @@ class BookBloc extends BaseCubit<BookState> {
     }
   }
 
-  Future<List<Tocitem>> getBookToc(int bookId) async {
+  Future<List<Tocitem>> getBookToc(Books books) async {
     try {
-      return await DBHelper.getBookTocList(bookId);
+      return await DBHelper.getBookTocList(
+          bookId: books.id, bookWebId: books.bookid);
     } catch (e) {
       AppMessage.errorMessage(e.toString());
       rethrow;

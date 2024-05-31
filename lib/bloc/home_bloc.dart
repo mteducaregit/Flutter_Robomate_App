@@ -16,11 +16,12 @@ import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/live_stats_model.dart';
 import 'package:robomate/repository/home_repo.dart';
+import 'package:robomate/ui/workmanager/work_manager_service.dart';
 import 'package:robomate/utils/enums/sub_scription_type.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
-
 import '../helpers/app_message.dart';
 import '../helpers/db_helper/db_helper.dart';
 import '../models/book_category_model.dart';
@@ -54,6 +55,9 @@ class HomeState {
   bool isSubscriptionExpired = false;
   bool qrScannerEnabled = false;
   bool isReferal = false;
+  bool syncCountIsVisible = false;
+  String? syncCountValue;
+
   HomeState(
       {this.status = HomeStatus.invalid,
       this.tbcntList = const [],
@@ -68,7 +72,9 @@ class HomeState {
       this.subscriptionRemaining = "N/A",
       this.isSubscriptionExpired = false,
       this.qrScannerEnabled = false,
-      this.isReferal = false});
+      this.isReferal = false,
+      this.syncCountIsVisible = false,
+      this.syncCountValue});
 
   HomeState copyWith(
       {HomeStatus? status,
@@ -84,7 +90,9 @@ class HomeState {
       String? subscriptionRemaining,
       bool? isSubscriptionExpired,
       bool? qrScannerEnabled,
-      bool? isReferal}) {
+      bool? isReferal,
+      bool? syncCountIsVisible,
+      String? syncCountValue}) {
     return HomeState(
         status: status ?? this.status,
         tbcntList: tbcntList ?? this.tbcntList,
@@ -102,12 +110,14 @@ class HomeState {
         isSubscriptionExpired:
             isSubscriptionExpired ?? this.isSubscriptionExpired,
         qrScannerEnabled: qrScannerEnabled ?? this.qrScannerEnabled,
-        isReferal: isReferal ?? this.isReferal);
+        isReferal: isReferal ?? this.isReferal,
+        syncCountIsVisible: syncCountIsVisible ?? this.syncCountIsVisible,
+        syncCountValue: syncCountValue ?? this.syncCountValue);
   }
 
   @override
   String toString() {
-    return '''HomeState { status: $status }''';
+    return 'HomeState { status: $status }';
   }
 }
 
@@ -115,6 +125,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   HomeBloc() : super(initialValue: HomeState());
   final HomeRepository _homeRepository = HomeRepository();
   final AuthRepository _authRepository = AuthRepository();
+  final connectivityResult = Connectivity().checkConnectivity();
 
   LiveStatsModel? liveStatsData;
   bool isLiveDataReceive = false;
@@ -221,10 +232,15 @@ class HomeBloc extends BaseCubit<HomeState> {
   }
 
   Future<void> initialiseData() async {
+    pref.calenderSelectedDate = formatter.format(now);
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
     SessionManager.instance.userModel = pref.userModel!;
     if (SessionManager.instance.userModel.userCode != null) {
       await loadDataFromDB(SessionManager.instance.userModel.userCode!);
     }
+    pref.dbVersion = await CourseDBHelper.getDBVersion();
     commit(state.copyWith(
         status: HomeStatus.valid,
         isReferal: pref.isReferalShow ?? false,
@@ -345,6 +361,83 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
+  Future<bool> getServiceData() async {
+    bool isSuccess = false;
+    try {
+      var url = sprintf(
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getUserProductSyncConfigDetails?userCode=%1\$s&productCode=%2\$s",
+          [
+            SessionManager.instance.userModel.userCode,
+            SessionManager.instance.selectedProduct.productCode
+          ]);
+      await _homeRepository.getServiceData(url).then((response) {
+        String? contentMasterOldDate = pref.contentStructureLastDownloadDate;
+        String? testMasterOldDate = pref.testLastDownloadDate;
+        String? lectureDetailsOldDate = pref.lectureLastDownloadDate;
+        String? testActivationOldDate = pref.testActivationLastDownloadDate;
+        String? chapterActivationOldDate =
+            pref.chapterActivationLastDownloadDate;
+        isSuccess = true;
+        if (response.data["ContentMaster"] != null &&
+            contentMasterOldDate != null) {
+          if (Utils.getDateTimeDiff(contentMasterOldDate,
+                  response.data["ContentMaster"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.contentStructureDownloadDiff = 1;
+          }
+        } else {
+          pref.contentStructureDownloadDiff = -1;
+        }
+
+        if (response.data["TestMaster"] != null && testMasterOldDate != null) {
+          if (Utils.getDateTimeDiff(testMasterOldDate,
+                  response.data["TestMaster"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.testDownloadDiff = 1;
+          }
+        } else {
+          pref.testDownloadDiff = -1;
+        }
+
+        if (response.data["LectureDetails"] != null &&
+            lectureDetailsOldDate != null) {
+          if (Utils.getDateTimeDiff(lectureDetailsOldDate,
+                  response.data["LectureDetails"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.lectureDownloadDiff = 1;
+          }
+        } else {
+          pref.lectureDownloadDiff = -1;
+        }
+
+        if (response.data["TestActivation"] != null &&
+            testActivationOldDate != null) {
+          if (Utils.getDateTimeDiff(testActivationOldDate,
+                  response.data["TestActivation"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.testActivationDownloadDiff = 1;
+          }
+        } else {
+          pref.testActivationDownloadDiff = -1;
+        }
+
+        if (response.data["ChapterActivation"] != null &&
+            chapterActivationOldDate != null) {
+          if (Utils.getDateTimeDiff(chapterActivationOldDate,
+                  response.data["TestActivation"], "yyyy-MM-dd HH:mm:ss") >
+              0) {
+            pref.chapterActivationDownloadDiff = 1;
+          }
+        } else {
+          pref.chapterActivationDownloadDiff = -1;
+        }
+      });
+    } catch (e) {
+      isSuccess = false;
+    }
+    return isSuccess;
+  }
+
   Future<bool> getCoursePath() async {
     try {
       final String? externalDir = await getUnZipTempDirectory();
@@ -354,6 +447,10 @@ class HomeBloc extends BaseCubit<HomeState> {
       return await _homeRepository.getCoursePath().then((value) async {
         AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
         AppLogger.log("getCoursePath externalDir  path :$directory");
+
+        pref.contentStructureLastDownloadDate = value.data["ludt"];
+        pref.testLastDownloadDate = value.data["ludt"];
+
         return await downloadCourse(
           url: value.data['coursedbpath'],
           destinationFileName: directory,
@@ -545,12 +642,12 @@ class HomeBloc extends BaseCubit<HomeState> {
                 SessionManager.instance.selectedProduct.courseCode
             ? pref.appConfiguration?.config?.isReferralShow
             : pref.selectedProduct?.isReferalShow;
-        if (isReferal != null && isReferal) {
-          // service call for getting referal code and count
-          // Referal Code Api Call here
-          uploadUserActivityData();
-          takeActionAccordingToNotificationData();
-        }
+        // if (isReferal != null && isReferal) {
+        // service call for getting referal code and count
+        // Referal Code Api Call here
+        uploadUserActivityData();
+        takeActionAccordingToNotificationData();
+        //  }
       } else {
         if (SessionManager.instance.selectedProduct.getSubscriptionType() !=
             SubScriptionType.MTCLASSROOM.getStringName) {
@@ -926,10 +1023,10 @@ class HomeBloc extends BaseCubit<HomeState> {
     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
-    List<SubjectListModel>? subjectList;
-    await CourseDBHelper.getSubjectListForCourse(productCode).then((value) {
-      subjectList = value;
-    });
+    List<SubjectListModel>? subjectList = [];
+
+    subjectList = await CourseDBHelper.getSubjectListForCourse(productCode);
+
     SessionManager.instance.listSubject = subjectList ?? [];
     commit(state.copyWith(status: HomeStatus.valid, subjectList: subjectList));
   }
@@ -939,7 +1036,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
     try {
-      var date = pref.lastChapterActivationDate;
+      var date = pref.chapterActivationLastDownloadDate;
       return await _homeRepository
           .getChapterActivation(
               userCode: SessionManager.instance.userModel.userCode,
@@ -965,7 +1062,7 @@ class HomeBloc extends BaseCubit<HomeState> {
             chapterList.add(activationDetail);
           }
         }
-        pref.lastChapterActivationDate = chapterActivation.ludt;
+        pref.chapterActivationLastDownloadDate = chapterActivation.ludt;
 
         if (chapterList.isNotEmpty) {
           CourseDBHelper.manipulateChapterActivation(
@@ -1030,9 +1127,193 @@ class HomeBloc extends BaseCubit<HomeState> {
         CourseDBTableColumn.tableContentStructure,
         CourseDBTableColumn.columnContentVideoPlayResumeWindow,
         "INTEGER DEFAULT 0");
+
+    pref.isPerformanceRestoreAfterQRCode = true;
   }
 
-  void uploadUserActivityData() {}
+  void uploadUserActivityData() {
+    fetchActivityData();
+  }
+
+  Future<void> fetchActivityData() async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+
+    await CourseDBHelper.checkAndClearUnwantedActivityData();
+    AppLogger.log("fetchActivityData");
+
+    getStudentActivityDataUploadStatus();
+  }
+
+  getStudentActivityDataUploadStatus() async {
+    List<bool> activityStatus =
+        await CourseDBHelper.getStudentActivityDataUploadStatus(
+            SessionManager.instance.userModel.userCode ?? "");
+    bool isUploadActivityStatus = activityStatus.elementAtOrNull(0) ?? false;
+    bool testUploadStatus = activityStatus.elementAtOrNull(1) ?? false;
+    bool lectureUploadStatus = activityStatus.elementAtOrNull(2) ?? false;
+    bool vNoteUploadStatus = activityStatus.elementAtOrNull(3) ?? false;
+
+    AppLogger.log("getStudentActivityDataUploadStatus");
+    if (isUploadActivityStatus) {
+      WorkManagerService.instance.handleActionUploadUserActivity(
+        productContentCode: "",
+        productCode: SessionManager.instance.selectedProduct.productCode,
+        userCode: SessionManager.instance.userModel.userCode,
+      );
+    }
+    if (testUploadStatus) {
+      WorkManagerService.instance.handleActionUploadUserTest(
+        testCode: "",
+        userCode: SessionManager.instance.userModel.userCode,
+      );
+    }
+    if (lectureUploadStatus) {
+      WorkManagerService.instance.handleActionUploadUserLecture(
+        lectureCode: "",
+        userCode: SessionManager.instance.userModel.userCode,
+      );
+    }
+    if (vNoteUploadStatus) {
+      WorkManagerService.instance.handleActionVNoteUpload(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: "",
+        userCode: SessionManager.instance.userModel.userCode,
+      );
+    }
+
+    bool isUserContentStructureDownload =
+        SessionManager.instance.selectedProduct.isDownloadContentstructure ??
+            false;
+    bool isUserTestDownload =
+        SessionManager.instance.selectedProduct.isDownloadTest ?? false;
+    bool isUserTestActivationDownload =
+        SessionManager.instance.selectedProduct.isDownloadTestActivation ??
+            false;
+    bool isUserLectureScheduleDownload =
+        SessionManager.instance.selectedProduct.isDownloadLecture ?? false;
+
+    if (isUserContentStructureDownload) {
+      WorkManagerService.instance.handleActionDownloadContentStructure(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: "",
+        userCode: SessionManager.instance.userModel.userCode,
+      );
+    }
+
+    if (isUserTestDownload) {
+      WorkManagerService.instance.handleActionDownloadTest(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: SessionManager.instance.selectedProduct.productCode,
+        userCode: SessionManager.instance.userModel.userCode,
+      );
+    }
+
+    if (isUserTestActivationDownload) {
+      WorkManagerService.instance.handleActionDownloadLectureSchedule(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: SessionManager.instance.selectedProduct.productCode,
+        userCode: SessionManager.instance.userModel.userCode,
+      );
+    }
+
+    if (isUserLectureScheduleDownload) {
+      WorkManagerService.instance.handleActionDownloadTest(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: SessionManager.instance.selectedProduct.productCode,
+        userCode: SessionManager.instance.userModel.userCode,
+      );
+    }
+  }
 
   void takeActionAccordingToNotificationData() {}
+
+  Future<void> callSyncSettingService() async {
+    List<bool> activityUploadStatus =
+        await CourseDBHelper.getStudentActivityDataUploadStatus(
+            SessionManager.instance.userModel.userCode ?? "");
+    bool isUploadActivityStatus =
+        activityUploadStatus.elementAtOrNull(0) ?? false;
+    bool testUploadStatus = activityUploadStatus.elementAtOrNull(1) ?? false;
+    bool lectureUploadStatus = activityUploadStatus.elementAtOrNull(2) ?? false;
+    bool vNoteUploadStatus = activityUploadStatus.elementAtOrNull(3) ?? false;
+
+    if (isUploadActivityStatus) {
+      pref.activityUploadDiff = 1;
+    }
+    if (testUploadStatus) {
+      pref.testScoreUploadDiff = 1;
+    }
+    if (lectureUploadStatus) {
+      pref.lectureUploadDiff = 1;
+    }
+    if (vNoteUploadStatus) {
+      pref.activityUploadDiff = 1;
+    }
+
+    if (connectivityResult != ConnectivityResult.none) {
+      await getServiceData().then((value) {
+        if (value) {
+          bool syncIsVisible = false;
+          String? syncValue;
+          if (Utils.getSyncCount() > 0) {
+            syncIsVisible = true;
+            syncValue = Utils.getSyncCount().toString();
+          } else {
+            syncIsVisible = false;
+          }
+
+          commit(state.copyWith(
+              syncCountIsVisible: syncIsVisible, syncCountValue: syncValue));
+        }
+      });
+    } else {
+      bool syncIsVisible = false;
+      String? syncValue;
+      if (Utils.getSyncCount() > 0) {
+        syncIsVisible = true;
+        syncValue = Utils.getSyncCount().toString();
+      } else {
+        syncIsVisible = false;
+      }
+      if ((pref.contentStructureDownloadDiff ?? 0) > 0) {
+        WorkManagerService.instance.handleActionDownloadContentStructure(
+          courseCode: SessionManager.instance.selectedProduct.courseCode,
+          productCode: SessionManager.instance.selectedProduct.productCode,
+          userCode: SessionManager.instance.userModel.userCode,
+        );
+      }
+      commit(state.copyWith(
+          syncCountIsVisible: syncIsVisible, syncCountValue: syncValue));
+    }
+  }
+
+  Future<bool> handleSyncActionBar() async {
+    bool isSuccess = false;
+    await getServiceData().then((value) {
+      if (value) {
+        isSuccess = true;
+      }
+    });
+    return isSuccess;
+  }
+
+  Future<bool> handleSyncDrawer() async {
+    return await getServiceData();
+  }
+
+  Future<bool> handleCourseProgressContainer(String? productCode) async {
+    bool subjectIsNotEmpty = false;
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    List<SubjectListModel>? subjectList = [];
+
+    subjectList = await CourseDBHelper.getSubjectListForCourse(productCode);
+    if (subjectList.isNotEmpty) {
+      subjectIsNotEmpty = true;
+    }
+    return subjectIsNotEmpty;
+  }
 }

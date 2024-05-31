@@ -4,7 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/utils/enums/notification_type.dart';
 
+import 'enums/content_location.dart';
 import 'enums/dynamic_test_filter.dart';
+import 'enums/performance_test_filter.dart';
+import 'enums/question_type.dart';
 import 'enums/sub_scription_type.dart';
 import 'enums/switch_test.dart';
 
@@ -53,6 +56,25 @@ extension DaysBetweenExtension on DateTime {
 
     final Duration difference = dtTwo.difference(dtOne);
     final int delta = difference.inDays;
+    return delta.abs();
+  }
+
+  int getSingleDateDiff(String strRefDate) {
+    DateFormat dateFormat = DateFormat("yyyy-MM-dd HH:mm", "en_US");
+    DateTime today, refDate;
+    try {
+      today = dateFormat.parse(dateFormat.format(DateTime.now()));
+      refDate = dateFormat.parse(strRefDate);
+    } catch (e) {
+      print(e.toString());
+      return 0;
+    }
+
+    int timeOne = today.millisecondsSinceEpoch;
+    int timeTwo = refDate.millisecondsSinceEpoch;
+    int oneDay = 1000 * 60 * 60 * 24;
+    int delta = ((timeTwo - timeOne) / oneDay).round();
+
     return delta.abs();
   }
 }
@@ -126,6 +148,19 @@ extension SwitchTestExtension on SwitchTest {
   }
 }
 
+extension ContentLocationExtension on ContentLocation {
+  String? get getString {
+    switch (this) {
+      case ContentLocation.HOME:
+        return "Home";
+      case ContentLocation.CLASS:
+        return "Class";
+      default:
+        return "Home";
+    }
+  }
+}
+
 extension DynamicTestFilterExtension on DynamicTestFilter {
   String? get getString {
     switch (this) {
@@ -176,6 +211,25 @@ extension DynamicTestFilterExtension on DynamicTestFilter {
   }
 }
 
+extension PerformanceTestFilterExtension on PerformanceTestFilter {
+  String? get getName {
+    switch (this) {
+      case PerformanceTestFilter.TILLDATE:
+        return "Till Date";
+      case PerformanceTestFilter.TODAY:
+        return "Today";
+      case PerformanceTestFilter.LAST7DAYS:
+        return "Last 7 Days";
+      case PerformanceTestFilter.LAST30DAYS:
+        return "Last 30 Days";
+      case PerformanceTestFilter.CUSTOMDATES:
+        return "Custom Dates";
+      default:
+        return "Till Date";
+    }
+  }
+}
+
 extension NotificationTypeExtension on NotificationType {
   String? get getName {
     switch (this) {
@@ -192,6 +246,29 @@ extension NotificationTypeExtension on NotificationType {
 
       case NotificationType.ROBOCONNECT:
         return "RoboConnect";
+    }
+  }
+}
+
+extension QuestionTypeExtension on QuestionType {
+  String? get getName {
+    switch (this) {
+      case QuestionType.SINGLECHOICE:
+        return "QTY001";
+
+      case QuestionType.MULTICHOICE:
+        return "QTY002";
+      case QuestionType.MATCHCOLUMN:
+        return "QTY003";
+
+      case QuestionType.BOOLEANCHOICE:
+        return "QTY004";
+
+      case QuestionType.FIB:
+        return "QTY005";
+
+      case QuestionType.ORDER:
+        return "QTY006";
     }
   }
 }

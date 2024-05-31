@@ -30,7 +30,6 @@ ThemeData createDarkTheme(BuildContext context) => createTheme(
       primaryColor: primaryColor,
       primaryColorDark: primaryColorDark,
       scaffoldBackgroundColor: Colors.black,
-      //backgroundColor: Colors.black,
       cardColor: cardBackgroundColor,
     );
 
@@ -54,6 +53,9 @@ const Color logInTopColor = Color(0xff2596be);
 const Color resendButtonColor = Color(0xff2596be);
 const Color resendButtonDisableColor = Color(0xa12596be);
 const Color darkPinkColor = Color(0xffC11E54);
+
+Color calendarBackground = HexColor.fromHex("#909CB2");
+Color testTopBackground = HexColor.fromHex("#1BB899");
 
 class PoppinsTextStyle extends TextStyle {
   static const String family = "Poppins";

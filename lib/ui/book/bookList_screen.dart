@@ -89,22 +89,20 @@ class _BookListScreenState extends BaseState<BookListScreen>
     return Scaffold(
       appBar:
           state.enableSearch ? searchEnableAppBar(state) : disableAppBar(state),
-      body: Expanded(
-        child: (state.bookItems?.length != null && state.bookItems!.isNotEmpty)
-            ? ListView.separated(
-                itemCount: state.bookItems?.length ?? 0,
-                itemBuilder: (context, index) {
-                  final book = state.bookItems?[index];
-                  return bookContainerItems(book!);
-                },
-                separatorBuilder: (BuildContext context, int index) {
-                  return const Divider(
-                    thickness: 1.5,
-                    color: Colors.black54,
-                  );
-                })
-            : const Center(child: Text("No eBooks  available")),
-      ),
+      body: (state.bookItems?.length != null && state.bookItems!.isNotEmpty)
+          ? ListView.separated(
+              itemCount: state.bookItems?.length ?? 0,
+              itemBuilder: (context, index) {
+                final book = state.bookItems?[index];
+                return bookContainerItems(book!);
+              },
+              separatorBuilder: (BuildContext context, int index) {
+                return const Divider(
+                  thickness: 1.5,
+                  color: Colors.black54,
+                );
+              })
+          : const Center(child: Text("No eBooks  available")),
       floatingActionButton: buildBuyNow(),
     );
     //  );
@@ -339,7 +337,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                         ),
                         hSpace(2.w),
                         Text(
-                          "0.0%",
+                          "${books.bookCompleteStatus ?? 0}%",
                           style:
                               const PoppinsTextStyle.medium(color: Colors.grey)
                                   .size14(),
@@ -349,7 +347,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                   ),
                   vSpace(2.h),
                   Text(
-                    "00:00:00  (hh:mm:ss)",
+                    "${formatTime(books.totalTimeSpent ?? 0)}  (hh:mm:ss)",
                     style: const PoppinsTextStyle.medium().size14(),
                   )
                 ],
@@ -464,6 +462,10 @@ class _BookListScreenState extends BaseState<BookListScreen>
     await _bloc.init();
   }
 
+  String formatTime(int seconds) {
+    return '${(Duration(seconds: seconds))}'.split('.')[0].padLeft(8, '0');
+  }
+
   Future<void> getDataFromDB() async {
     try {
       return await _bloc.getCategoryFromDB();
@@ -516,7 +518,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
     _bloc.saveBookToc(books.bookid!, books.id!).then((value) async {
       hideLoader(context);
       if (value) {
-        await _bloc.getBookToc(books.id!).then((value) async {
+        await _bloc.getBookToc(books).then((value) async {
           goToBookOverViewPage(value, books);
         });
       }
@@ -537,6 +539,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
   }
 
   void goToBookOverViewPage(List<Tocitem> bookTocList, Books bookItem) {
+    AppLogger.log(" goToBookOverViewPage  : ${bookTocList.length}");
     Navigator.of(context).pushNamed(Routes.bookOverViewScreen,
         arguments: {'bookTocList': bookTocList, 'bookItem': bookItem});
   }

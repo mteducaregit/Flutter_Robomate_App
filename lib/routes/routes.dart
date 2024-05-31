@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
+import 'package:robomate/ui/class_schedule_screen.dart';
 import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/pdf_reader/pdf_reader_screen.dart';
+import 'package:robomate/ui/show_premium_feature_screen.dart';
 import 'package:robomate/ui/subject_details/subject_detail.dart';
+import 'package:robomate/ui/synchronize_screen.dart';
 import 'package:robomate/ui/test/dynamic_test_list_screen.dart';
 import 'package:robomate/ui/test/test_welcome_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
@@ -14,9 +17,12 @@ import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
+import '../ui/my_schedule_screen.dart';
+import '../ui/performance_screen.dart';
 import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
+import '../ui/tablet_view/subject_details_tablet_screen.dart';
 import '../ui/test/test_chapter_list_screen.dart';
 import '../ui/subject_details/video_play_screen.dart';
 import '../ui/welcome_screen.dart';
@@ -49,6 +55,18 @@ class Routes {
   static const String testChapterListScreen = '/testChapterListScreen';
   static const String testWelcomeScreen = '/TestWelcomeScreen';
 
+  static const String myScheduleScreen = '/MyScheduleScreen';
+
+  static const String showPremiumFeatureScreen = "/ShowPremiumFeatureScreen";
+
+  static const String classScheduleScreen = "/ClassScheduleScreen";
+  static const String synchronizeScreen = "/SynchronizeScreen";
+  static const String performanceScreen = "/PerformanceScreen";
+
+  //tablet View
+
+  static const String subjectDetailTabletScreen = "/SubjectDetailTabletScreen";
+
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
     loginScreen: (BuildContext context) => const SignInScreen(),
@@ -74,6 +92,15 @@ class Routes {
         Intro(maskClosable: true, child: const DynamicTestListScreen()),
     testChapterListScreen: (BuildContext context) =>
         const TestChapterListScreen(),
-    testWelcomeScreen: (BuildContext context) => const TestWelcomeScreen()
+    testWelcomeScreen: (BuildContext context) => const TestWelcomeScreen(),
+    myScheduleScreen: (BuildContext context) => const MyScheduleScreen(),
+    showPremiumFeatureScreen: (BuildContext context) =>
+        const ShowPremiumFeatureScreen(),
+    classScheduleScreen: (BuildContext context) => const ClassScheduleScreen(),
+    synchronizeScreen: (BuildContext context) => const SynchronizeScreen(),
+    performanceScreen: (BuildContext context) => const PerformanceScreen(),
+    //tablet view
+    subjectDetailTabletScreen: (BuildContext context) =>
+        const SubjectDetailTabletScreen()
   };
 }

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_message.dart';
 
 class QrScannerScreen extends BasePage {
   const QrScannerScreen({Key? key}) : super(key: key);
@@ -13,6 +16,21 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   Barcode? result;
   QRViewController? controller;
   bool isFlashOn = false;
+  @override
+  void reassemble() {
+    super.reassemble();
+    if (Platform.isAndroid) {
+      controller?.pauseCamera();
+    } else if (Platform.isIOS) {
+      controller?.resumeCamera();
+    }
+  }
+
+  @override
+  void dispose() {
+    controller?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

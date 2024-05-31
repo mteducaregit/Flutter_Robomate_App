@@ -1,7 +1,7 @@
 import 'package:robomate/helpers/app_common.dart';
 
-import '../models/demo_video_model.dart';
 import '../utils/enums/dynamic_test_filter.dart';
+import '../utils/enums/performance_test_filter.dart';
 import 'base_bloc.dart';
 
 enum FilterStatus {
@@ -18,6 +18,13 @@ class FilterState {
   bool? isUnAttemptedChecked = true;
   bool? isObjectiveChecked = true;
   bool? isSubjectiveChecked = true;
+
+  bool? isTillDateChecked = true;
+  bool? isTodayChecked = true;
+  bool? isLast7DaysChecked = true;
+  bool? isLast30DaysChecked = true;
+  bool? isCustomChecked = true;
+  String? filterType = "Till Date";
   int? selectedButton;
 
   FilterState(
@@ -27,6 +34,12 @@ class FilterState {
       this.isUnAttemptedChecked = true,
       this.isObjectiveChecked = true,
       this.isSubjectiveChecked = true,
+      this.isTillDateChecked,
+      this.isTodayChecked,
+      this.isLast7DaysChecked,
+      this.isLast30DaysChecked,
+      this.isCustomChecked,
+      this.filterType,
       this.selectedButton});
 
   FilterState copyWith(
@@ -36,6 +49,12 @@ class FilterState {
       bool? isUnAttemptedChecked,
       bool? isObjectiveChecked,
       bool? isSubjectiveChecked,
+      bool? isTillDateChecked,
+      bool? isTodayChecked,
+      bool? isLast7DaysChecked,
+      bool? isLast30DaysChecked,
+      bool? isCustomChecked,
+      String? filterType,
       int? selectedButton}) {
     return FilterState(
         status: status ?? this.status,
@@ -44,6 +63,12 @@ class FilterState {
         isUnAttemptedChecked: isUnAttemptedChecked ?? this.isUnAttemptedChecked,
         isObjectiveChecked: isObjectiveChecked ?? this.isObjectiveChecked,
         isSubjectiveChecked: isSubjectiveChecked ?? this.isSubjectiveChecked,
+        isTillDateChecked: isTillDateChecked ?? this.isTillDateChecked,
+        isTodayChecked: isTodayChecked ?? this.isTodayChecked,
+        isLast7DaysChecked: isLast7DaysChecked ?? this.isLast7DaysChecked,
+        isLast30DaysChecked: isLast30DaysChecked ?? this.isLast30DaysChecked,
+        isCustomChecked: isCustomChecked ?? this.isCustomChecked,
+        filterType: filterType ?? this.filterType,
         selectedButton: selectedButton ?? this.selectedButton);
   }
 
@@ -91,6 +116,45 @@ class FilterBloc extends BaseCubit<FilterState> {
         break;
       case DynamicTestFilter.CUSTOM:
         newState = newState.copyWith(isAllChecked: false, selectedButton: 3);
+        break;
+    }
+
+    commit(newState);
+  }
+
+  void changeTestCheckedBoxValue(PerformanceTestFilter filter, bool newValue) {
+    var newState = state.copyWith(status: FilterStatus.valid);
+
+    switch (filter) {
+      case PerformanceTestFilter.TILLDATE:
+        newState = newState.copyWith(
+            isTillDateChecked: newValue,
+            selectedButton: 1,
+            filterType: PerformanceTestFilter.TILLDATE.getName);
+        break;
+      case PerformanceTestFilter.TODAY:
+        newState = newState.copyWith(
+            isTodayChecked: newValue,
+            selectedButton: 2,
+            filterType: PerformanceTestFilter.TODAY.getName);
+        break;
+      case PerformanceTestFilter.LAST7DAYS:
+        newState = newState.copyWith(
+            isLast7DaysChecked: newValue,
+            selectedButton: 3,
+            filterType: PerformanceTestFilter.LAST7DAYS.getName);
+        break;
+      case PerformanceTestFilter.LAST30DAYS:
+        newState = newState.copyWith(
+            isLast30DaysChecked: newValue,
+            selectedButton: 4,
+            filterType: PerformanceTestFilter.LAST30DAYS.getName);
+        break;
+      case PerformanceTestFilter.CUSTOMDATES:
+        newState = newState.copyWith(
+            isCustomChecked: newValue,
+            selectedButton: 5,
+            filterType: PerformanceTestFilter.CUSTOMDATES.getName);
         break;
     }
 

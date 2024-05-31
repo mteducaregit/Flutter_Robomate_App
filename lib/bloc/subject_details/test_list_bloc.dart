@@ -11,7 +11,6 @@ import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/subjective_answer_sheet_model.dart';
 import '../../repository/test_repo.dart';
-import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -25,22 +24,23 @@ class TestListState {
   TestListStatus status;
   List<bool>? testTabList = [];
   List<ProductContentDetailModel>? testList = [];
-List<String>? testDataList=[];
+  List<String>? testDataList = [];
   TestListState(
-      {this.status = TestListStatus.invalid, this.testTabList, this.testList,this.testDataList});
+      {this.status = TestListStatus.invalid,
+      this.testTabList,
+      this.testList,
+      this.testDataList});
 
-  TestListState copyWith({
-    TestListStatus? status,
-    List<bool>? testTabList,
-    List<ProductContentDetailModel>? testList,
-    List<String>? testDataList
-  }) {
+  TestListState copyWith(
+      {TestListStatus? status,
+      List<bool>? testTabList,
+      List<ProductContentDetailModel>? testList,
+      List<String>? testDataList}) {
     return TestListState(
-      status: status ?? this.status,
-      testTabList: testTabList ?? this.testTabList,
-      testList: testList ?? this.testList,
-        testDataList:testDataList ?? this.testDataList
-    );
+        status: status ?? this.status,
+        testTabList: testTabList ?? this.testTabList,
+        testList: testList ?? this.testList,
+        testDataList: testDataList ?? this.testDataList);
   }
 
   @override
@@ -264,12 +264,11 @@ class TestListBloc extends BaseCubit<TestListState> {
     });
   }
 
-  Future<void> getTestSummaryDetails(
-      String? productContentCode) async {
+  Future<void> getTestSummaryDetails(String? productContentCode) async {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-      '${SessionManager.instance.selectedProduct.productCode}.db';
+          '${SessionManager.instance.selectedProduct.productCode}.db';
       var userCode = SessionManager.instance.userModel.userCode;
       var strTest = await CourseDBHelper.getTestSummaryDetails(
           productContentCode: productContentCode ?? "",
@@ -279,5 +278,4 @@ class TestListBloc extends BaseCubit<TestListState> {
           status: TestListStatus.valid, testDataList: testDataList));
     } catch (e) {}
   }
-
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <bool name="is_debug_enabled">false</bool>
+
+
+    <integer name="vnotes_minimum_position">10000</integer>
+    <string name="robomate_ttf_file_name" translatable="false">fonts/Robo.ttf</string>
+    <string name="opensans_bold_3" translatable="false">fonts/OpenSans-Bold_3.ttf</string>
+    <string name="opensans_cond_bold" translatable="false">fonts/OpenSans-CondBold.ttf</string>
+    <string name="opensans_light_2" translatable="false">fonts/OpenSans-Light_2.ttf</string>
+    <string name="opensans_regular_2" translatable="false">fonts/OpenSans-Regular_2.ttf</string>
+    <string name="opensans_italic_2" translatable="false">fonts/OpenSans-Italic_2.ttf</string>
+    <string name="helvetica_neue" translatable="false">fonts/HelveticaNeueRegular.ttf</string>
+    <string name="helvetica_neue_bold" translatable="false">fonts/HelveticaNeueBold.ttf</string>
+
+    <bool name="is_copy_paste_enabled">true</bool>
+
+</resources>

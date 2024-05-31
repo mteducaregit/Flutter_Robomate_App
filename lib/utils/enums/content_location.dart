@@ -1,0 +1,1 @@
+enum ContentLocation { HOME, CLASS }

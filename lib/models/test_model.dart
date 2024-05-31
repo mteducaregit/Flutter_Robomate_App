@@ -38,6 +38,7 @@ class TestModel {
   bool? isAVSolution;
   bool? isPPTSolution;
   String? updatedOn;
+  bool? isDeleted;
   List<QuestionModel>? questionList;
   List<QuestionModel>? questionFirstAttemptList;
   List<QuestionModel>? questionLastAttemptList;
@@ -81,6 +82,7 @@ class TestModel {
     this.isAVSolution,
     this.isPPTSolution,
     this.updatedOn,
+    this.isDeleted,
     this.questionList,
     this.questionFirstAttemptList,
     this.questionLastAttemptList,
@@ -126,6 +128,7 @@ class TestModel {
       isAVSolution: json['isAVSolution'],
       isPPTSolution: json['isPPTSolution'],
       updatedOn: json['updatedOn'],
+      isDeleted: json['isDeleted'] == "1" ? true : false,
       questionList: (json['questionList'] as List<dynamic>?)
           ?.map((e) => QuestionModel.fromJson(e))
           .toList(),
@@ -139,5 +142,109 @@ class TestModel {
               .toList(),
       isQuestionUpdate: json['isQuestionUpdate'],
     );
+  }
+
+  factory TestModel.fromMap(Map<String, dynamic> json) {
+    return TestModel(
+      studentUserCode: json['StudentUserCode'],
+      centerCode: json['CenterCode'],
+      batchCode: json['BatchCode'],
+      productCode: json['ProductCode'],
+      productContentCode: json['ProductContentCode'],
+      testAttemptDuration: json['TestAttemptDuration'],
+      testAttemptDate: json['TestAttemptDate'],
+      skipQuestionCount: json['SkipQuestionCount'],
+      rightAnswerCount: json['RightAnswerCount'],
+      wrongAnswerCount: json['WrongAnswerCount'],
+      obtainedMarks: json['ObtainedMarks'],
+      percentage: json['Percentage'],
+      timeTableId: json['TimeTableId'],
+      testCode: json['TestCode'],
+      testName: json['TestName'],
+      testTypeCode: json['TestTypeCode'],
+      testTypeName: json['TestTypeName'],
+      testCategoryCode: json['TestCategoryCode'],
+      difficultyLevel: json['DifficultyLevel'],
+      testDirections: json['TestDirections'],
+      startDate: json['StartDate'],
+      endDate: json['EndDate'],
+      paperCode: json['PaperCode'],
+      paperName: json['PaperName'],
+      pMarksOnRightAnswer: json['PMarksOnRightAnswer'],
+      paperTotalDuration: json['PaperTotalDuration'],
+      paperTotalQuestion: json['PaperTotalQuestion'],
+      paperTotalMarks: json['PaperTotalMarks'],
+      instructions: json['Instructions'],
+      paperQuestionCode: json['PaperQuestionCode'],
+      pQMarks: json['PQMarks'],
+      atEndOfTestS: json['AtEndOfTestS'],
+      subjectiveTestHtml: json['SubjectiveTestHtml'],
+      isTextSolution: json['IsTextSolution'],
+      isAVSolution: json['IsAVSolution'],
+      isPPTSolution: json['IsPPTSolution'],
+      updatedOn: json['UpdatedOn'],
+      isDeleted: json['IsDeleted'] == "1" ? true : false,
+      questionList: (json['QuestionList'] as List<dynamic>?)
+          ?.map((e) => QuestionModel.fromJson(e))
+          .toList(),
+      questionFirstAttemptList:
+          (json['QuestionFirstAttemptList'] as List<dynamic>?)
+              ?.map((e) => QuestionModel.fromJson(e))
+              .toList(),
+      questionLastAttemptList:
+          (json['QuestionLastAttemptList'] as List<dynamic>?)
+              ?.map((e) => QuestionModel.fromJson(e))
+              .toList(),
+      isQuestionUpdate: json['QuestionUpdate'] == "1" ? true : false,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'StudentUserCode': studentUserCode,
+      'CenterCode': centerCode,
+      'BatchCode': batchCode,
+      'ProductCode': productCode,
+      'ProductContentCode': productContentCode,
+      'TestAttemptDuration': testAttemptDuration,
+      'TestAttemptDate': testAttemptDate,
+      'SkipQuestionCount': skipQuestionCount,
+      'RightAnswerCount': rightAnswerCount,
+      'WrongAnswerCount': wrongAnswerCount,
+      'ObtainedMarks': obtainedMarks,
+      'Percentage': percentage,
+      'TimeTableId': timeTableId,
+      'TestCode': testCode,
+      'TestName': testName,
+      'TestTypeCode': testTypeCode,
+      'TestTypeName': testTypeName,
+      'TestCategoryCode': testCategoryCode,
+      'DifficultyLevel': difficultyLevel,
+      'TestDirections': testDirections,
+      'StartDate': startDate,
+      'EndDate': endDate,
+      'PaperCode': paperCode,
+      'PaperName': paperName,
+      'PMarksOnRightAnswer': pMarksOnRightAnswer,
+      'PaperTotalDuration': paperTotalDuration,
+      'PaperTotalQuestion': paperTotalQuestion,
+      'PaperTotalMarks': paperTotalMarks,
+      'Instructions': instructions,
+      'PaperQuestionCode': paperQuestionCode,
+      'PQMarks': pQMarks,
+      'AtEndOfTestS': atEndOfTestS,
+      'SubjectiveTestHtml': subjectiveTestHtml,
+      'IsTextSolution': isTextSolution,
+      'IsAVSolution': isAVSolution,
+      'IsPPTSolution': isPPTSolution,
+      'UpdatedOn': updatedOn,
+      'IsDeleted': isDeleted == true ? "1" : '0',
+      'QuestionList': questionList?.map((e) => e.toJson()).toList(),
+      'QuestionFirstAttemptList':
+          questionFirstAttemptList?.map((e) => e.toJson()).toList(),
+      'QuestionLastAttemptList':
+          questionLastAttemptList?.map((e) => e.toJson()).toList(),
+      'TestUpdateStatus': isQuestionUpdate == true ? "1" : "0",
+    };
   }
 }

@@ -83,6 +83,8 @@ class Books {
   final int? categoryId;
   final String? courseId;
   final int? diStatus;
+  int? bookCompleteStatus;
+  int? totalTimeSpent;
   Books(
       {this.id,
       this.bookid,

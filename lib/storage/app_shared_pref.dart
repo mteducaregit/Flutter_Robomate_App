@@ -75,6 +75,53 @@ class AppSharedPref {
 
   final String _sdcardLocation = "SDCardLocation";
 
+  final String _calenderSelectedDate = "calenderSelectedDate";
+
+  final String _lectureBatchCode = "LectureBatchCode";
+
+  final String _contentStructureDownloadDiff = "contentStructureDownloadDiff";
+  final String _testDownloadDiff = "testDownloadDiff";
+  final String _lectureDownloadDiff = "lectureDownloadDiff";
+
+  // download Diff preference
+  final String _testActivationDownloadDiff = "testActivationDownloadDiff";
+  final String _chapterActivationDownloadDiff = "chapterActivationDownloadDiff";
+  final String _testScoreUploadDiff = "testScoreUploadDownloadDiff";
+  final String _activityUploadDiff = "activityUploadDiff";
+  final String _lectureUploadDiff = "lectureUploadDiff";
+
+  final String _contentStructureLastDownloadDate =
+      "contentStructureLastDownloadDate";
+
+  final String _contentRestoreLastDownloadDate =
+      "contentRestoreLastDownloadDate";
+
+  final String _testLastDownloadDate = "testLastDownloadDate";
+  final String _testLastDownloadTempDate = "testLastDownloadTempDate";
+
+  final String _lectureLastDownloadDate = "lectureLastDownloadDate";
+  final String _testActivationLastDownloadDate =
+      "testActivationLastDownloadDate";
+  final String _chapterActivationLastDownloadDate =
+      "chapterActivationLastDownloadDate";
+
+  final String _studentActivityEOMRestoreLastDownloadDate =
+      "studentActivityEOMRestoreLastDownloadDate";
+  final String _studentActivityEOLRestoreLastDownloadDate =
+      "studentActivityEOLRestoreLastDownloadDate";
+  final String _studentActivityEOCRestoreLastDownloadDate =
+      "studentActivityEOCRestoreLastDownloadDate";
+  final String _studentActivityAttendanceRestoreLastDownloadDate =
+      "studentActivityAttendanceRestoreLastDownloadDate";
+  final String _studentActivityVNoteRestoreLastDownloadDate =
+      "studentActivityVNoteRestoreLastDownloadDate";
+  final String _dbVersion = "dbVersion";
+
+  final String _isPerformanceRestoreAfterQRCode =
+      "isPerformanceRestoreAfterQRCode";
+
+  final String _selectedFromDate = "selectedFromDate";
+  final String _toDateToday = "toDateToday";
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -839,7 +886,7 @@ class AppSharedPref {
     return null;
   }
 
-  set lastChapterActivationDate(String? data) {
+/*  set lastChapterActivationDate(String? data) {
     _saveToDisk(_lastChapterActivationDate, data);
   }
 
@@ -849,7 +896,7 @@ class AppSharedPref {
       return data;
     }
     return null;
-  }
+  }*/
 
   set sdcardLocation(String? data) {
     _saveToDisk(_sdcardLocation, data);
@@ -861,5 +908,319 @@ class AppSharedPref {
       return data;
     }
     return null;
+  }
+
+  set calenderSelectedDate(String? data) {
+    _saveToDisk(_calenderSelectedDate, data);
+  }
+
+  String? get calenderSelectedDate {
+    var data = _getFromDisk(_calenderSelectedDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set lectureBatchCode(String? data) {
+    _saveToDisk(_lectureBatchCode, data);
+  }
+
+  String? get lectureBatchCode {
+    var data = _getFromDisk(_lectureBatchCode);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  // download Diff preference
+  set contentStructureDownloadDiff(int? data) {
+    _saveToDisk(_contentStructureDownloadDiff, data);
+  }
+
+  int? get contentStructureDownloadDiff {
+    var data = _getFromDisk(_contentStructureDownloadDiff);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set testDownloadDiff(int? data) {
+    _saveToDisk(_testDownloadDiff, data);
+  }
+
+  int? get testDownloadDiff {
+    var data = _getFromDisk(_testDownloadDiff);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set lectureDownloadDiff(int? data) {
+    _saveToDisk(_lectureDownloadDiff, data);
+  }
+
+  int? get lectureDownloadDiff {
+    var data = _getFromDisk(_lectureDownloadDiff);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set testActivationDownloadDiff(int? data) {
+    _saveToDisk(_testActivationDownloadDiff, data);
+  }
+
+  int? get testActivationDownloadDiff {
+    var data = _getFromDisk(_testActivationDownloadDiff);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set chapterActivationDownloadDiff(int? data) {
+    _saveToDisk(_chapterActivationDownloadDiff, data);
+  }
+
+  int? get chapterActivationDownloadDiff {
+    var data = _getFromDisk(_chapterActivationDownloadDiff);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set testScoreUploadDiff(int? data) {
+    _saveToDisk(_testScoreUploadDiff, data);
+  }
+
+  int? get testScoreUploadDiff {
+    var data = _getFromDisk(_testScoreUploadDiff);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set activityUploadDiff(int? data) {
+    _saveToDisk(_activityUploadDiff, data);
+  }
+
+  int? get activityUploadDiff {
+    var data = _getFromDisk(_activityUploadDiff);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set lectureUploadDiff(int? data) {
+    _saveToDisk(_lectureUploadDiff, data);
+  }
+
+  int? get lectureUploadDiff {
+    var data = _getFromDisk(_lectureUploadDiff);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  // Last Download Date
+  set contentStructureLastDownloadDate(String? data) {
+    _saveToDisk(_contentStructureLastDownloadDate, data);
+  }
+
+  String? get contentStructureLastDownloadDate {
+    var data = _getFromDisk(_contentStructureLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set contentRestoreLastDownloadDate(String? data) {
+    _saveToDisk(_contentRestoreLastDownloadDate, data);
+  }
+
+  String? get contentRestoreLastDownloadDate {
+    var data = _getFromDisk(_contentRestoreLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set testLastDownloadDate(String? data) {
+    _saveToDisk(_testLastDownloadDate, data);
+  }
+
+  String? get testLastDownloadDate {
+    var data = _getFromDisk(_testLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set testLastDownloadTempDate(String? data) {
+    _saveToDisk(_testLastDownloadTempDate, data);
+  }
+
+  String? get testLastDownloadTempDate {
+    var data = _getFromDisk(_testLastDownloadTempDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set lectureLastDownloadDate(String? data) {
+    _saveToDisk(_lectureLastDownloadDate, data);
+  }
+
+  String? get lectureLastDownloadDate {
+    var data = _getFromDisk(_lectureLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set testActivationLastDownloadDate(String? data) {
+    _saveToDisk(_testActivationLastDownloadDate, data);
+  }
+
+  String? get testActivationLastDownloadDate {
+    var data = _getFromDisk(_testActivationLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set chapterActivationLastDownloadDate(String? data) {
+    _saveToDisk(_chapterActivationLastDownloadDate, data);
+  }
+
+  String? get chapterActivationLastDownloadDate {
+    var data = _getFromDisk(_chapterActivationLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set studentActivityEOMRestoreLastDownloadDate(String? data) {
+    _saveToDisk(_studentActivityEOMRestoreLastDownloadDate, data);
+  }
+
+  String? get studentActivityEOMRestoreLastDownloadDate {
+    var data = _getFromDisk(_studentActivityEOMRestoreLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set studentActivityEOLRestoreLastDownloadDate(String? data) {
+    _saveToDisk(_studentActivityEOLRestoreLastDownloadDate, data);
+  }
+
+  String? get studentActivityEOLRestoreLastDownloadDate {
+    var data = _getFromDisk(_studentActivityEOLRestoreLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set studentActivityEOCRestoreLastDownloadDate(String? data) {
+    _saveToDisk(_studentActivityEOCRestoreLastDownloadDate, data);
+  }
+
+  String? get studentActivityEOCRestoreLastDownloadDate {
+    var data = _getFromDisk(_studentActivityEOCRestoreLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set studentActivityAttendanceRestoreLastDownloadDate(String? data) {
+    _saveToDisk(_studentActivityAttendanceRestoreLastDownloadDate, data);
+  }
+
+  String? get studentActivityAttendanceRestoreLastDownloadDate {
+    var data = _getFromDisk(_studentActivityAttendanceRestoreLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set studentActivityVNoteRestoreLastDownloadDate(String? data) {
+    _saveToDisk(_studentActivityVNoteRestoreLastDownloadDate, data);
+  }
+
+  String? get studentActivityVNoteRestoreLastDownloadDate {
+    var data = _getFromDisk(_studentActivityVNoteRestoreLastDownloadDate);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set dbVersion(String? data) {
+    _saveToDisk(_dbVersion, data);
+  }
+
+  String? get dbVersion {
+    var data = _getFromDisk(_dbVersion);
+    if (data != null) {
+      return data;
+    }
+    return "1.0";
+  }
+
+  set isPerformanceRestoreAfterQRCode(bool? data) {
+    _saveToDisk(_isPerformanceRestoreAfterQRCode, data);
+  }
+
+  bool? get isPerformanceRestoreAfterQRCode {
+    var data = _getFromDisk(_isPerformanceRestoreAfterQRCode);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set selectedFromDate(String? data) {
+    _saveToDisk(_selectedFromDate, data);
+  }
+
+  String? get selectedFromDate {
+    var data = _getFromDisk(_selectedFromDate);
+    if (data != null) {
+      return data;
+    }
+    return "";
+  }
+
+  set toDateToday(String? data) {
+    _saveToDisk(_toDateToday, data);
+  }
+
+  String? get toDateToday {
+    var data = _getFromDisk(_toDateToday);
+    if (data != null) {
+      return data;
+    }
+    return "";
   }
 }

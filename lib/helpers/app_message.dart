@@ -3,21 +3,27 @@ import 'dart:io';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
+import 'package:robomate/bloc/sync_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/widgets/app_textfield.dart';
 import 'package:robomate/helpers/widgets/checkBox.dart';
 import 'package:robomate/models/revision_model.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../bloc/base_bloc.dart';
 import '../bloc/filter_bloc.dart';
 import '../ui/widgets/revision_add_layout_container.dart';
 import '../ui/widgets/test_option_radio.dart';
 import '../utils/enums/dynamic_test_filter.dart';
+import '../utils/enums/performance_test_filter.dart';
 import '../utils/extensions.dart';
 import '../utils/session_manager.dart';
 import '../utils/utils.dart';
@@ -35,7 +41,7 @@ class AppMessage {
   static successMessage(String message) {
     showSimpleNotification(Text(message),
         leading: const Icon(Icons.check),
-        background: Colors.black,
+        background: Colors.green,
         position: NotificationPosition.top);
   }
 
@@ -483,36 +489,31 @@ class AppMessage {
 
   static void showTimePicker(BuildContext context,
       {required initValue,
-      required bloc,
       required config,
       required Function(List<DateTime?> dates) valueChanged}) {
     showDialog(
         context: context,
         builder: (BuildContext context) {
-          return BlocBuilder<FilterBloc, FilterState>(
-              bloc: bloc,
-              builder: (context, state) {
-                return Dialog(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CalendarDatePicker2WithActionButtons(
-                        config: config,
-                        value: initValue,
-                        onValueChanged: (dates) {
-                          valueChanged(dates);
-                        },
-                        onOkTapped: () {
-                          Navigator.pop(context);
-                        },
-                        onCancelTapped: () {
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ],
-                  ),
-                );
-              });
+          return Dialog(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CalendarDatePicker2WithActionButtons(
+                  config: config,
+                  value: initValue,
+                  onValueChanged: (dates) {
+                    valueChanged(dates);
+                  },
+                  onOkTapped: () {
+                    Navigator.pop(context);
+                  },
+                  onCancelTapped: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
+          );
         });
   }
 
@@ -525,5 +526,408 @@ class AppMessage {
             child: RevisionAddLayoutContainer(isRemoveInRevision),
           );
         });
+  }
+
+  static void showContentTokenDialog(
+      {required BuildContext context,
+      required VoidCallback? cancelCallback,
+      required Future<void> Function(String text) okayCallback}) {
+    final TextEditingController contentController = TextEditingController();
+
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Dialog(
+            child: Container(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Content Token",
+                      style: const PoppinsTextStyle.bold(color: Colors.black87)
+                          .size16(),
+                    ),
+                    SizedBox(
+                      width: 200,
+                      child: TextField(
+                        minLines: 1,
+                        maxLines: 12,
+                        toolbarOptions: ToolbarOptions(
+                          copy: false,
+                          cut: false,
+                          paste: false,
+                          selectAll: false,
+                        ),
+                        enableInteractiveSelection: false,
+                        controller: contentController,
+                        decoration: const InputDecoration(
+                          hintText: 'Enter content token no.',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        InkWell(
+                          onTap: cancelCallback,
+                          child: Text(
+                            "Cancel",
+                            style: const PoppinsTextStyle.medium(
+                                    color: Colors.black87)
+                                .size18(),
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        InkWell(
+                          onTap: () async {
+                            await okayCallback(contentController.text);
+                          },
+                          child: Text(
+                            "Ok",
+                            style: const PoppinsTextStyle.medium(
+                                    color: Colors.orange)
+                                .size18(),
+                          ),
+                        )
+                      ],
+                    )
+                  ],
+                )),
+          );
+        });
+  }
+
+  static void showDownloadPopup({
+    required BuildContext context,
+    required String content,
+    required SyncBloc bloc,
+  }) {
+    String subjectUpdateValue = "0";
+    String subjectDeleteValue = "0";
+
+    String chapterUpdateValue = "0";
+    String chapterDeleteValue = "0";
+
+    String topicUpdateValue = "0";
+    String topicDeleteValue = "0";
+
+    String subTopicUpdateValue = "0";
+    String subTopicDeleteValue = "0";
+
+    String moduleUpdateValue = "0";
+    String moduleDeleteValue = "0";
+
+    String lessonUpdateValue = "0";
+    String lessonDeleteValue = "0";
+
+    String updateDBVersion = "1.0";
+    try {
+      List<String> arrString = content.split("#");
+      if (arrString[1].length > 0) {
+        List<String> downloadDestils = arrString[1].split(",");
+        subjectUpdateValue = downloadDestils[0];
+        subjectDeleteValue = downloadDestils[1];
+
+        chapterUpdateValue = downloadDestils[2];
+        chapterDeleteValue = downloadDestils[3];
+
+        topicUpdateValue = downloadDestils[4];
+        topicDeleteValue = downloadDestils[5];
+
+        subTopicUpdateValue = downloadDestils[6];
+        subTopicDeleteValue = downloadDestils[7];
+
+        moduleUpdateValue = downloadDestils[8];
+        moduleDeleteValue = downloadDestils[9];
+
+        lessonUpdateValue = downloadDestils[10];
+        lessonDeleteValue = downloadDestils[11];
+        bloc.updatedDBVersion = downloadDestils[12];
+      }
+
+      List<String> noOfTest = arrString[0].split(",");
+      String testCode;
+      for (String _testCode in arrString) {
+        testCode = _testCode;
+
+        if (testCode.contains("[")) {
+          testCode = testCode.replaceAll("[", "");
+        }
+        if (testCode.contains("]")) {
+          testCode = testCode.replaceAll("]", "");
+        }
+        String baseUrl =
+            SessionManager.instance.appConfigurationModel?.apiRootUrl ??
+                "https://roboapi.robomateplus.in/";
+        String url = sprintf(
+            "${baseUrl}product/getLMSTestDetails?TestCode=%1\$s", [testCode]);
+        bloc.getServiceData(url);
+      }
+    } catch (e) {}
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return Dialog(
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                      "Your app is updating course content. Please don't interrupt the process for its successful completion."),
+                  Container(
+                    margin: EdgeInsets.all(20),
+                    child: Table(
+                      defaultColumnWidth: FixedColumnWidth(90),
+                      border: TableBorder.all(
+                          color: Colors.black,
+                          style: BorderStyle.solid,
+                          width: 2),
+                      children: const [
+                        TableRow(children: [
+                          Column(children: [
+                            Text('', style: TextStyle(fontSize: 20.0))
+                          ]),
+                          Column(children: [
+                            Text('Added/Updated',
+                                style: TextStyle(fontSize: 20.0))
+                          ]),
+                          Column(children: [
+                            Text('Deleted', style: TextStyle(fontSize: 20.0))
+                          ]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('Subjects')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('Chapters')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('Topics')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('SubTopics')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('modules')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('LessonPlans')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                        TableRow(children: [
+                          Column(children: [Text('Tests')]),
+                          Column(children: [Text('0')]),
+                          Column(children: [Text('0')]),
+                        ]),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: MaterialButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      textColor: Colors.blue,
+                      child: Text(
+                        "OK",
+                      ),
+                    ),
+                  )
+                ],
+              ),
+            ),
+          );
+        });
+  }
+
+  static void showPerformanceFilterAlertDialog(
+    BuildContext context, {
+    String? positiveButtonText,
+    String? negativeButtonText,
+    Function? onPositivePressed,
+    Function? onNegativePressed,
+    required Function? Function(FilterBloc bloc) onTimePickerPressed,
+  }) {
+    FilterBloc bloc = context.read<FilterBloc>();
+    bloc.createController();
+
+    Widget groupRadioBox(FilterState state) {
+      return Column(
+        children: [
+          TestOptionRadio(
+            text: "${PerformanceTestFilter.TILLDATE.getName}",
+            index: 1,
+            selectedButton: state.selectedButton,
+            press: (val) {
+              bloc.changeTestCheckedBoxValue(
+                  PerformanceTestFilter.TILLDATE, true);
+            },
+          ),
+          TestOptionRadio(
+              text: "${PerformanceTestFilter.TODAY.getName}",
+              index: 2,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeTestCheckedBoxValue(
+                    PerformanceTestFilter.TODAY, true);
+              }),
+          TestOptionRadio(
+              text: "${PerformanceTestFilter.LAST7DAYS.getName}",
+              index: 3,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeTestCheckedBoxValue(
+                    PerformanceTestFilter.LAST7DAYS, true);
+              }),
+          TestOptionRadio(
+              text: "${PerformanceTestFilter.LAST30DAYS.getName}",
+              index: 4,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeTestCheckedBoxValue(
+                    PerformanceTestFilter.LAST30DAYS, true);
+              }),
+          TestOptionRadio(
+              text: "${PerformanceTestFilter.CUSTOMDATES.getName}",
+              index: 5,
+              selectedButton: state.selectedButton,
+              press: (val) {
+                bloc.changeTestCheckedBoxValue(
+                    PerformanceTestFilter.CUSTOMDATES, true);
+              }),
+        ],
+      );
+    }
+
+    Widget datesTextContainer(FilterState state) {
+      return InkWell(
+        onTap: () {
+          AppLogger.log("timePicker  ${state.isCustomChecked}");
+
+          if (onTimePickerPressed != null && state.isCustomChecked == true) {
+            AppLogger.log("timePicker open");
+            onTimePickerPressed(bloc);
+          } else {
+            null;
+          }
+        },
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    "From",
+                    style: PoppinsTextStyle.medium().size16(),
+                  ),
+                ),
+                const SizedBox(
+                  width: 10,
+                ),
+                Expanded(
+                  flex: 4,
+                  child: ReadOnlyTextField(
+                    isReadOnly: true,
+                    controller: bloc.fromDateController,
+                    keyboardType: TextInputType.text,
+                    hintText: state.labelText,
+                  ),
+                )
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    "To",
+                    style: PoppinsTextStyle.medium().size16(),
+                  ),
+                ),
+                const SizedBox(
+                  width: 10,
+                ),
+                Expanded(
+                  flex: 4,
+                  child: ReadOnlyTextField(
+                    isReadOnly: true,
+                    controller: bloc.toDateController,
+                    keyboardType: TextInputType.text,
+                    hintText: state.labelText,
+                  ),
+                )
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return BlocBuilder<FilterBloc, FilterState>(
+            bloc: bloc,
+            builder: (context, state) {
+              return AlertDialog(
+                title: Text(
+                  "Filter By",
+                  style: const PoppinsTextStyle.medium().size16(),
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [groupRadioBox(state), datesTextContainer(state)],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      if (onNegativePressed != null) onNegativePressed();
+                    },
+                    child: Text(
+                      negativeButtonText!,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      if (onPositivePressed != null) onPositivePressed();
+                    },
+                    style: ElevatedButton.styleFrom(
+                        shape: StadiumBorder(),
+                        backgroundColor: Colors.blueAccent),
+                    child: Text(
+                      positiveButtonText!,
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ],
+              );
+            });
+      },
+    );
   }
 }

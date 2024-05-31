@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 
 extension BuildContextExt on BuildContext {
-
   MediaQueryData get mediaQuery => MediaQuery.of(this);
   // Theme
   ThemeData get theme => Theme.of(this);
@@ -14,5 +14,10 @@ extension BuildContextExt on BuildContext {
   T? asArguments<T>() {
     final arguments = this.arguments;
     return arguments is T ? arguments : null;
+  }
+
+  ScreenType deviceType() {
+    final data = MediaQueryData.fromWindow(WidgetsBinding.instance.window);
+    return data.size.shortestSide < 550 ? ScreenType.mobile : ScreenType.tablet;
   }
 }

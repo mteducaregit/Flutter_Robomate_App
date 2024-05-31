@@ -1,25 +1,28 @@
 class BookAnalyseModel {
-  late final int? id;
   late final String? bookId;
   late final String? bookPageId;
   late final String? bookUserId;
   late final String? bookTocId;
-  late final String? bookTimeSpent;
+  late final int? bookTimeSpent;
 
   BookAnalyseModel(
-      {this.id, this.bookId, this.bookPageId, this.bookUserId, this.bookTocId});
+      {this.bookId,
+      this.bookPageId,
+      this.bookUserId,
+      this.bookTocId,
+      this.bookTimeSpent});
 
   BookAnalyseModel.fromJson(Map<String, dynamic> json)
       : bookId = json['book_id'] as String?,
-        bookUserId = json['book_user_id'] as String?,
+        bookUserId = int.tryParse(json['book_user_id']).toString(),
         bookTocId = json['book_toc_id'] as String?,
-        bookTimeSpent = json['book_time_spent'] as String?;
+        bookTimeSpent = json['book_time_spent'] as int?;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
         'book_id': bookId,
-        'book_user_id': bookUserId,
-        'book_toc_id': bookTocId,
+        'book_page_id': bookPageId,
+        'book_userid': bookUserId,
+        'book_tocid': bookTocId,
         'book_time_spent': bookTimeSpent
       };
 }

@@ -59,7 +59,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   Widget buildTopWidget(SignInState state) {
     return Container(
       height: 50.h,
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(10),
       color: logInTopColor,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -85,7 +85,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               height: 10,
             ),
           ),
-          vSpace(10),
+          vSpace(1.h),
           SignInTextField(
             controller: _bloc.passwordController,
             keyboardType: TextInputType.text,
@@ -96,7 +96,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               height: 10,
             ),
           ),
-          vSpace(10),
+          vSpace(1.h),
           CheckboxListTile(
               controlAffinity: ListTileControlAffinity.leading,
               title: const Text(

@@ -11,6 +11,9 @@ class CourseDBManager {
 
   static late Database _database;
 
+  static const String createVNoteTableQuery =
+      "${"create table if not exists ${CourseDBTableColumn.tableVNote}(${CourseDBTableColumn.columnVNoteId} TEXT ,${CourseDBTableColumn.columnVNoteProductContentCode} TEXT ,${CourseDBTableColumn.columnVNoteUserCode} TEXT ,${CourseDBTableColumn.columnVNotePosition} TEXT ,${CourseDBTableColumn.columnVNoteText} TEXT ,${CourseDBTableColumn.columnVNoteSeekBarProgress} TEXT ,${CourseDBTableColumn.columnVNoteTotalDuration} TEXT ,${CourseDBTableColumn.columnVNoteDatetime} TEXT ,${CourseDBTableColumn.columnVNoteMode} TEXT DEFAULT 'add',${CourseDBTableColumn.columnVNoteImportant} INTEGER  DEFAULT 0,${CourseDBTableColumn.columnVNoteIsSynced}"} INTEGER DEFAULT 0 )";
+
   static Future<CourseDBManager> getInstance() async {
     return CourseDBManager.instance;
   }
@@ -18,7 +21,9 @@ class CourseDBManager {
 // Initialize the database
   initDB() async {
     final path = await CourseDBHelper.getDatabasePath();
-    return _database = await openDatabase(path);
+    _database = await openDatabase(path);
+    _database.execute(createVNoteTableQuery);
+    return _database;
   }
 
   //
@@ -59,6 +64,15 @@ class CourseDBManager {
     }
   }
 
+  Future<List<Map<String, dynamic>>?> rawQueryRow(String query) async {
+    try {
+      Database db = await database;
+      return await db.rawQuery(query);
+    } catch (e) {
+      AppLogger.log("error in rawQueryRows :$e");
+    }
+  }
+
   Future<void> execute(String query) async {
     try {
       Database db = await database;
@@ -95,13 +109,27 @@ class CourseDBManager {
   Future<int?> updateWithConfig(
     String table,
     Map<String, dynamic> row,
-    String whereCondition,
+    String? whereCondition,
   ) async {
     try {
       Database db = await database;
       final result = await db.update(table, row,
           where: whereCondition, conflictAlgorithm: ConflictAlgorithm.ignore);
-      AppLogger.log('update into $table $result');
+      return result;
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<int?> delete(
+    String table,
+    String whereCondition,
+  ) async {
+    try {
+      Database db = await database;
+
+      final result = await db.delete(table, where: whereCondition);
       return result;
     } catch (e) {
       print(e);

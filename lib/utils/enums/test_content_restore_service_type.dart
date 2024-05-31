@@ -1,0 +1,5 @@
+enum TestContentRestoreServiceType {
+  EOM_CONTENT_RESTORE,
+  EOL_CONTENT_RESTORE,
+  EOC_CONTENT_RESTORE
+}

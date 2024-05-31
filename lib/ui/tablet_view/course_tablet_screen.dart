@@ -1,0 +1,254 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/bloc/subject_details/course_bloc.dart';
+import 'package:robomate/helpers/app_message.dart';
+import 'package:robomate/models/subject_list_model.dart';
+import 'package:robomate/routes/routes.dart';
+
+import '../../bloc/subject_details/subject_detail_bloc.dart';
+import '../../helpers/app_common.dart';
+import '../../models/chapter_module_model.dart';
+import '../../utils/session_manager.dart';
+import '../subject_details/video_play_screen.dart';
+import '../widgets/chapter_list_item_container.dart';
+import '../widgets/gamification_view.dart';
+
+class CourseTabletScreen extends BasePage {
+  const CourseTabletScreen({super.key});
+
+  @override
+  State<CourseTabletScreen> createState() => _CourseTabletScreenState();
+}
+
+class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
+    with SingleTickerProviderStateMixin {
+  SubjectDetailsBloc subBloc = SubjectDetailsBloc();
+  CourseBloc bloc = CourseBloc();
+  TabController? _tabController;
+
+  List<Tab> _tabs = [];
+  List<SubjectListModel> _listSubject = [];
+  @override
+  void initState() {
+    getChapterList();
+    bloc.createController();
+    _listSubject = SessionManager.instance.listSubject;
+    _tabs = _listSubject.map((subject) {
+      return Tab(
+        child: Text(
+          subject.subjectName?.trim() ?? "",
+        ),
+      );
+    }).toList();
+    _tabController =
+        TabController(length: _tabs.length, vsync: this, initialIndex: 0);
+    _tabController?.addListener(_handleTabSelection);
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_tabController != null) {
+      _tabController?.animateTo(
+          _listSubject.indexOf(SessionManager.instance.selectedSubject!));
+    }
+    return Container(
+      child: BlocBuilder<CourseBloc, CourseState>(
+          bloc: bloc,
+          builder: (context, state) {
+            return Column(
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Container(
+                  padding: EdgeInsets.all(10),
+                  color: HexColor.fromHex(
+                      SessionManager.instance.selectedSubject?.subjectColor ??
+                          ""),
+                  child: _tabBarView(),
+                ),
+                Expanded(
+                  flex: 1,
+                  child: BlocBuilder<SubjectDetailsBloc, SubjectDetailsState>(
+                      bloc: subBloc,
+                      builder: (context, subState) {
+                        return TabBarView(
+                            controller: _tabController,
+                            children: _tabs.map((tab) {
+                              return subState.chapterList != null
+                                  ? Column(
+                                      children: [
+                                        Container(
+                                          height: 50,
+                                          width: 100.w,
+                                          padding: const EdgeInsets.only(
+                                              left: 10, right: 10, top: 10),
+                                          child: TextFormField(
+                                            controller: bloc.searchController,
+                                            keyboardType: TextInputType.text,
+                                            decoration: InputDecoration(
+                                              fillColor: Colors.transparent,
+                                              filled: true,
+                                              enabledBorder:
+                                                  const UnderlineInputBorder(
+                                                borderSide: BorderSide(
+                                                    color: Colors.grey),
+                                              ),
+                                              focusedBorder:
+                                                  const UnderlineInputBorder(
+                                                borderSide: BorderSide(
+                                                    color: Colors.grey),
+                                              ),
+                                              hintText: "Search Concept",
+                                              hintStyle: const PoppinsTextStyle
+                                                      .medium()
+                                                  .size16(),
+                                              suffixIcon: state.isSearchEnable!
+                                                  ? IconButton(
+                                                      onPressed: () async {
+                                                        await handleSearchDisable();
+                                                      },
+                                                      icon: const Text(
+                                                        "x",
+                                                        style: TextStyle(
+                                                            fontFamily: "Robo",
+                                                            fontSize: 15,
+                                                            color:
+                                                                Colors.black54),
+                                                      ))
+                                                  : const Text(
+                                                      "s",
+                                                      style: TextStyle(
+                                                          fontFamily: "Robo",
+                                                          fontSize: 20,
+                                                          color:
+                                                              Colors.black54),
+                                                    ),
+                                            ),
+                                            style:
+                                                const PoppinsTextStyle.semiBold(
+                                                        color: Colors.black54)
+                                                    .size16(),
+                                          ),
+                                        ),
+                                        state.isSearchEnable == true
+                                            ? Expanded(
+                                                child: ListView.builder(
+                                                itemCount: state
+                                                    .chapterModuleList.length,
+                                                itemBuilder: (context, index) {
+                                                  return buildChapterModuleItem(
+                                                      state.chapterModuleList
+                                                          .elementAt(index));
+                                                },
+                                              ))
+                                            : Expanded(
+                                                child: ListView.builder(
+                                                  itemCount: subState
+                                                          .chapterList
+                                                          ?.length ??
+                                                      0,
+                                                  itemBuilder:
+                                                      (context, index) {
+                                                    return ChapterListItemContainer(
+                                                        chapter: subState
+                                                            .chapterList!
+                                                            .elementAt(index));
+                                                  },
+                                                ),
+                                              ),
+                                      ],
+                                    )
+                                  : Center(
+                                      child: Text(
+                                        "Empty Chapters",
+                                        style: const PoppinsTextStyle.medium(
+                                                color: Colors.black54)
+                                            .size16(),
+                                      ),
+                                    );
+                            }).toList());
+                      }),
+                ),
+              ],
+            );
+          }),
+    );
+  }
+
+  PreferredSizeWidget _tabBarView() {
+    return TabBar(
+      unselectedLabelStyle: const PoppinsTextStyle.regular()
+          .size16()
+          .copyWith(color: Colors.white),
+      labelStyle: const PoppinsTextStyle.regular()
+          .size16()
+          .copyWith(color: Colors.yellowAccent),
+      padding: const EdgeInsets.all(0),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 10.0),
+      isScrollable: true,
+      indicatorColor: Colors.yellowAccent,
+      tabs: _tabs,
+      controller: _tabController,
+      dividerColor: Colors.transparent,
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicatorWeight: 5,
+    );
+  }
+
+  Widget buildChapterModuleItem(ChapterModuleModel item) {
+    return InkWell(
+      onTap: () => chapterModuleItemHandler,
+      child: Container(
+        padding: const EdgeInsets.only(top: 10, right: 10, left: 20),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "j",
+              style: TextStyle(
+                  fontFamily: "Robo",
+                  fontSize: 30,
+                  color: HexColor.fromHex("#2f667c")),
+            ),
+            hSpace(2.w),
+            Expanded(
+              child: Text(
+                item.moduleDisplayName ?? "",
+                style:
+                    PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
+                        .size14(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  chapterModuleItemHandler() {}
+
+  Future<void> handleSearchDisable() async {
+    await bloc.disableSearchItems();
+    await getChapterList();
+  }
+
+  void _handleTabSelection() {
+    SessionManager.instance.selectedSubject = SessionManager
+        .instance.listSubject
+        .elementAtOrNull(_tabController?.index ?? 0);
+    getChapterList();
+    AppLogger.log("Selected Tab Index: ${_tabController?.index}");
+    setState(() {});
+  }
+
+  Future<void> getChapterList() async {
+    showLoader(context);
+    subBloc.getChapterList().then((value) {
+      hideLoader(context);
+    }, onError: (error) {
+      hideLoader(context);
+      AppMessage.errorMessage(error);
+    });
+  }
+}

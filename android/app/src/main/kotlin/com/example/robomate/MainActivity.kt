@@ -1,14 +1,15 @@
 package com.example.robomate
 
 
+import android.content.Intent
 import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
+import android.os.Build
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
-import android.media.MediaMetadataRetriever
-import android.os.Build
 
 
 class MainActivity: FlutterActivity() {
@@ -16,6 +17,13 @@ class MainActivity: FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            "videoplayer",
+            NativeViewFactory()
+        )
+
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method == "nativeEncryption") {
@@ -32,23 +40,28 @@ class MainActivity: FlutterActivity() {
                     }
                 } else if(call.method =="nativeThumFromVideo") {
                     try {
-                        var videoPath = call.argument<String?>("videoPath") ?: ""
+                        val videoPath = call.argument<String?>("videoPath") ?: ""
 
                         if (videoPath != null) {
-                        var thumData = retriveVideoFrameFromVideo(videoPath);
-                        result.success(thumData)
-                    } else {
-                        result.error("ARGUMENT_ERROR", "One or more arguments are null", null)
+                            var thumData = retriveVideoFrameFromVideo(videoPath);
+                            result.success(thumData)
+                        } else {
+                            result.error("ARGUMENT_ERROR", "One or more arguments are null", null)
+
+                        }
+
+                    } catch (_: Exception) {
 
                     }
-
-                } catch (e:Exception){
-
+                }else  if(call.method=="navigate"){
+                    val intent = Intent(this, SecondActivity::class.java)
+                    startActivity(intent)
+                    result.success(true)
                 }
-                }
-                 else
+                else
                 {
                     result.notImplemented()
+
                 }
             }
 

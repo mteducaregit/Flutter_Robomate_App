@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/v_note_width"
+    android:layout_height="@dimen/v_note_height"
+    android:layout_gravity="center"
+    android:background="#ffffff"
+    android:orientation="vertical"
+    android:weightSum="1">
+
+    <RelativeLayout
+        android:id="@id/vnoteheader"
+        android:layout_width="match_parent"
+        android:layout_height="?android:attr/actionBarSize"
+        android:layout_alignParentTop="true"
+        android:background="@color/vnote_header"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/StarIcon"
+            android:layout_width="?android:attr/actionBarSize"
+            android:layout_height="match_parent"
+            android:layout_alignParentLeft="true"
+            android:gravity="center"
+            android:text="ă"
+            android:textSize="@dimen/icon_appearence_large" />
+
+        <TextView
+            android:id="@id/vnoteImpText"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_toRightOf="@+id/StarIcon"
+            android:layout_toLeftOf="@+id/vnoteCreateTime"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:gravity="left|center"
+            android:paddingRight="20dp"
+            android:text="Mark as Important"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@id/vnoteCreateTime"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_toLeftOf="@+id/deleteIcon"
+            android:gravity="center"
+            android:text="00.00" />
+
+        <TextView
+            android:id="@+id/deleteIcon"
+            android:layout_width="?android:attr/actionBarSize"
+            android:layout_height="match_parent"
+            android:layout_alignParentRight="true"
+            android:gravity="center"
+            android:text="Ù"
+            android:textSize="@dimen/icon_appearence_large"
+            android:visibility="visible" />
+    </RelativeLayout>
+
+    <EditText
+        android:id="@+id/vnote"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/vnotebottomContainer"
+        android:layout_below="@id/vnoteheader"
+        android:background="@color/white"
+        android:ems="10"
+        android:gravity="top|left"
+        android:hint="@string/vnote_hint"
+        android:inputType="textMultiLine"
+        android:maxLength="200"
+        android:padding="10dp"
+        android:textColor="@color/black"
+        android:textSize="20sp" />
+
+    <RelativeLayout
+        android:id="@id/vnotebottomContainer"
+        android:layout_width="match_parent"
+        android:layout_height="?android:attr/actionBarSize"
+        android:background="@color/white"
+        android:gravity="center|right|bottom"
+        android:paddingRight="20dp"
+        android:layout_marginBottom="20dp"
+        android:layout_alignParentBottom="true"
+        android:layout_alignParentStart="true">
+
+        <Button
+            android:id="@id/cancel_button"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@android:color/transparent"
+            android:text="Cancel"
+            android:visibility="visible"
+            android:paddingLeft="10dp"
+            android:paddingEnd="10dp"
+            android:textAllCaps="false"
+            android:textSize="20sp"
+            android:textColor="@android:color/darker_gray"
+            android:layout_toLeftOf="@id/add_VNote" />
+
+        <Button
+            android:id="@id/add_VNote"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_alignParentRight="true"
+            android:background="@android:color/transparent"
+            android:text="Add Note"
+            android:paddingLeft="10dp"
+            android:paddingEnd="10dp"
+            android:textAllCaps="false"
+            android:layout_marginLeft="10dp"
+            android:textSize="20sp"
+            android:textColor="@color/black" />
+    </RelativeLayout>
+</RelativeLayout>

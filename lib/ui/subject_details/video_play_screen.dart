@@ -1,19 +1,18 @@
+import 'dart:io' show Platform;
+
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
-import 'package:robomate/utils/utils.dart';
-import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:video_player/video_player.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
-import '../../bloc/subject_details/subject_detail_bloc.dart';
+import '../../bloc/home_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
-import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../models/product_content_details_model.dart';
@@ -34,29 +33,30 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     implements TestDisplayClickListener, VideoClickListener {
   late VideoPlayBloc _bloc;
   final connectivityResult = Connectivity().checkConnectivity();
-  VideoPlayerController? _videoPlayerController;
-  ChewieController? _chewieController;
+
   String? AVFileUrlOnline;
   WebViewController webViewController = WebViewController();
   String? avFileUrlOffline;
   String? playableUrl;
+  var arg;
+
+  String viewType = "videoplayer";
+  Map<String, dynamic>? creationParams;
+  late HomeBloc homeBloc;
 
   @override
   void initState() {
+    homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
+    Future.delayed(const Duration(milliseconds: 100)).then((value) {
+      arg = context.arguments as Map?;
+    });
     initVideoController();
     super.initState();
   }
 
   @override
-  void dispose() {
-    _videoPlayerController?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final arg = context.arguments as Map?;
     return Scaffold(
       appBar: buildAppBar(context, arg),
       body: BlocBuilder<VideoPlayBloc, VideoPlayState>(
@@ -80,14 +80,9 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                       SizedBox(
                           height: 27.5.h,
                           width: 100.w,
-                          child: _chewieController != null
-                              ? Chewie(
-                                  controller: _chewieController!,
-                                  listener: this,
-                                )
-                              : Container(
-                                  color: Colors.black,
-                                )),
+                          child: Platform.isAndroid
+                              ? buildAndroidView()
+                              : buildIOSView()),
                       Text(
                         "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
                         style:
@@ -99,7 +94,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                           : Container(
                               height: 11.h,
                               width: 100.w,
-                              margin: const EdgeInsets.symmetric(
+                              margin: EdgeInsets.symmetric(
                                   horizontal: 15, vertical: 10),
                               child: Row(
                                 mainAxisAlignment:
@@ -113,13 +108,13 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                                       Text(
                                         "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
                                         style:
-                                            const PoppinsTextStyle.medium().size14(),
+                                            PoppinsTextStyle.medium().size14(),
                                       ),
                                       vSpace(0.5.h),
                                       Text(
                                         "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
                                         style:
-                                            const PoppinsTextStyle.medium().size14(),
+                                            PoppinsTextStyle.medium().size14(),
                                       ),
                                       vSpace(0.5.h),
                                       Text(
@@ -198,6 +193,42 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     );
   }
 
+  Widget buildAndroidView() {
+    return PlatformViewLink(
+      viewType: viewType,
+      surfaceFactory: (context, controller) {
+        return AndroidViewSurface(
+          controller: controller as AndroidViewController,
+          gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{},
+          hitTestBehavior: PlatformViewHitTestBehavior.opaque,
+        );
+      },
+      onCreatePlatformView: (params) {
+        return PlatformViewsService.initSurfaceAndroidView(
+          id: params.id,
+          viewType: viewType,
+          layoutDirection: TextDirection.ltr,
+          creationParams: creationParams,
+          creationParamsCodec: const StandardMessageCodec(),
+          onFocus: () {
+            params.onFocusChanged(true);
+          },
+        )
+          ..addOnPlatformViewCreatedListener(params.onPlatformViewCreated)
+          ..create();
+      },
+    );
+  }
+
+  Widget buildIOSView() {
+    return UiKitView(
+      viewType: viewType,
+      layoutDirection: TextDirection.ltr,
+      creationParams: creationParams,
+      creationParamsCodec: const StandardMessageCodec(),
+    );
+  }
+
   AppBar buildAppBar(BuildContext context, Map? arg) {
     return AppBar(
       shadowColor: HexColor.fromHex(
@@ -242,14 +273,40 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: InkWell(
-            onTap: () {},
-            child: const Text("S",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
-          ),
+        Stack(
+          children: [
+            IconButton(
+                onPressed: () {
+                  handleSyncActionBar();
+                },
+                icon: const Icon(
+                  Icons.cloud_sync,
+                  color: Colors.white,
+                )),
+            if (homeBloc.state.syncCountIsVisible)
+              Positioned(
+                top: 0,
+                right: 15,
+                child: Container(
+                  // color: Colors.green,
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                      color: Colors.green,
+                      border: Border.all(
+                        color: Colors.green,
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(20))),
+                  child: Center(
+                    child: Text(
+                      homeBloc.state.syncCountValue ?? "",
+                      style:
+                          PoppinsTextStyle.medium(color: Colors.white).size12(),
+                    ),
+                  ),
+                ),
+              )
+          ],
         )
       ],
     );
@@ -490,27 +547,13 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     String videoUrl = _bloc.state.playableUrl ?? "";
     bool isHasToken = _bloc.state.isHasToken;
     String authUrl = _bloc.state.authUrl ?? "";
-    _videoPlayerController = VideoPlayerController.networkUrl(
-      Uri.parse(videoUrl),
-      isHasToken: isHasToken,
-      authUrl: authUrl,
-    )..initialize().then((_) {
-        _chewieController = ChewieController(
-          videoPlayerController: _videoPlayerController!,
-          aspectRatio: 16 / 9,
-          autoPlay: false,
-          looping: true,
-          allowMuting: false,
-          allowedScreenSleep: false,
-          fullScreenByDefault: false,
-          showControls: true,
-        );
-        setState(() {
-          _videoPlayerController?.play();
-        });
-      }, onError: (e) {
-        AppLogger.log("error--->${e.toString()}");
-      });
+
+    creationParams = {
+      "videoUrl": videoUrl,
+      "isHasToken": isHasToken,
+      "authUrl": authUrl,
+      "isBanner": false
+    };
   }
 
   @override
@@ -547,5 +590,23 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   handleRemoveItem(bool isRemoveInRevision) async {
     await _bloc.deleteRevisionListItem(isRemoveInRevision);
+  }
+
+  void handleSyncActionBar() {
+    if (isConnectionAvailable) {
+      showLoader(context);
+      homeBloc.handleSyncActionBar().then((value) {
+        hideLoader(context);
+        if (value) {
+          goToSynchronizePage();
+        }
+      });
+    } else {
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+  }
+
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
 }

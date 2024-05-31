@@ -3,14 +3,10 @@ import 'dart:convert';
 import 'package:bloc/bloc.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/routes/routes.dart';
-import '../bloc/auth/signIn_bloc.dart';
 import '../helpers/app_common.dart';
 import '../network/endpoints.dart';
 import '../network/interceptor.dart';
 import '../storage/app_shared_pref.dart';
-import '../utils/session_manager.dart';
-import 'home_bloc.dart';
 
 AppBlocObserver initBlocObserver() {
   final observer = AppBlocObserver();

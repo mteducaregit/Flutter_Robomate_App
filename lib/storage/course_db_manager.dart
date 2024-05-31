@@ -11,8 +11,10 @@ class CourseDBManager {
 
   static late Database _database;
 
-  static const String createVNoteTableQuery =
-      "${"create table if not exists ${CourseDBTableColumn.tableVNote}(${CourseDBTableColumn.columnVNoteId} TEXT ,${CourseDBTableColumn.columnVNoteProductContentCode} TEXT ,${CourseDBTableColumn.columnVNoteUserCode} TEXT ,${CourseDBTableColumn.columnVNotePosition} TEXT ,${CourseDBTableColumn.columnVNoteText} TEXT ,${CourseDBTableColumn.columnVNoteSeekBarProgress} TEXT ,${CourseDBTableColumn.columnVNoteTotalDuration} TEXT ,${CourseDBTableColumn.columnVNoteDatetime} TEXT ,${CourseDBTableColumn.columnVNoteMode} TEXT DEFAULT 'add',${CourseDBTableColumn.columnVNoteImportant} INTEGER  DEFAULT 0,${CourseDBTableColumn.columnVNoteIsSynced}"} INTEGER DEFAULT 0 )";
+  static const String createVNoteTableQuery = "${"create table if not exists ${CourseDBTableColumn.tableVNote}(${CourseDBTableColumn.columnVNoteId} TEXT ,${CourseDBTableColumn.columnVNoteProductContentCode} TEXT ,${CourseDBTableColumn.columnVNoteUserCode} TEXT ,${CourseDBTableColumn.columnVNotePosition} TEXT ,${CourseDBTableColumn.columnVNoteText} TEXT ,${CourseDBTableColumn.columnVNoteSeekBarProgress} TEXT ,${CourseDBTableColumn.columnVNoteTotalDuration} TEXT ,${CourseDBTableColumn.columnVNoteDatetime} TEXT ,${CourseDBTableColumn.columnVNoteMode} TEXT DEFAULT 'add',${CourseDBTableColumn.columnVNoteImportant} INTEGER  DEFAULT 0,${CourseDBTableColumn.columnVNoteIsSynced}"} INTEGER DEFAULT 0 )";
+
+  static const String createVideoTimeTableQuery = "create table if not exists ${CourseDBTableColumn.tableVideoTime}(${CourseDBTableColumn.columnVideoTimeId} TEXT ,${CourseDBTableColumn.columnVideoStartDuration} INTEGER  DEFAULT 0  ,${CourseDBTableColumn.columnVideoEndDuration} INTEGER  DEFAULT 0  ,${CourseDBTableColumn.columnVideoPosition} INTEGER  DEFAULT 0 ";
+
 
   static Future<CourseDBManager> getInstance() async {
     return CourseDBManager.instance;
@@ -23,6 +25,8 @@ class CourseDBManager {
     final path = await CourseDBHelper.getDatabasePath();
     _database = await openDatabase(path);
     _database.execute(createVNoteTableQuery);
+    _database.execute(createVideoTimeTableQuery);
+
     return _database;
   }
 

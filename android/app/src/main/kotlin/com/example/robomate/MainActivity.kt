@@ -1,15 +1,14 @@
 package com.example.robomate
 
 
-import android.content.Intent
 import android.graphics.Bitmap
-import android.media.MediaMetadataRetriever
-import android.os.Build
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
+import android.media.MediaMetadataRetriever
+import android.os.Build
 
 
 class MainActivity: FlutterActivity() {
@@ -17,13 +16,6 @@ class MainActivity: FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-
-        flutterEngine.platformViewsController.registry.registerViewFactory(
-            "videoplayer",
-            NativeViewFactory()
-        )
-
-
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 if (call.method == "nativeEncryption") {
@@ -40,7 +32,7 @@ class MainActivity: FlutterActivity() {
                     }
                 } else if(call.method =="nativeThumFromVideo") {
                     try {
-                        val videoPath = call.argument<String?>("videoPath") ?: ""
+                        var videoPath = call.argument<String?>("videoPath") ?: ""
 
                         if (videoPath != null) {
                             var thumData = retriveVideoFrameFromVideo(videoPath);
@@ -50,35 +42,30 @@ class MainActivity: FlutterActivity() {
 
                         }
 
-                    } catch (_: Exception) {
+                    } catch (e:Exception){
 
                     }
-                }else  if(call.method=="navigate"){
-                    val intent = Intent(this, SecondActivity::class.java)
-                    startActivity(intent)
-                    result.success(true)
                 }
                 else
                 {
                     result.notImplemented()
-
                 }
             }
 
 
     }
 
-      fun encryption(data: String?, strIV:String?, key: String? ):String?
-      {
+    fun encryption(data: String?, strIV:String?, key: String? ):String?
+    {
 
-          val byteResponse: ByteArray = Base64.decode(data)
+        val byteResponse: ByteArray = Base64.decode(data)
 
-          var byteDecRespons =EncryptionManager.decrypt(byteResponse, key, strIV)
-          val strDecResponse: String = String(byteDecRespons)
-          Log.d("SAN", "strDec-->$strDecResponse")
-          val objDec = JSONObject(strDecResponse)
-           return strDecResponse;
-      }
+        var byteDecRespons =EncryptionManager.decrypt(byteResponse, key, strIV)
+        val strDecResponse: String = String(byteDecRespons)
+        Log.d("SAN", "strDec-->$strDecResponse")
+        val objDec = JSONObject(strDecResponse)
+        return strDecResponse;
+    }
 
 
     fun retriveVideoFrameFromVideo(videoPath: String?): Bitmap? {
@@ -92,7 +79,7 @@ class MainActivity: FlutterActivity() {
                 videoPath,
                 HashMap<String, String>())
             }
-             else
+            else
             {
                 mediaMetadataRetriever.setDataSource(videoPath)
             }

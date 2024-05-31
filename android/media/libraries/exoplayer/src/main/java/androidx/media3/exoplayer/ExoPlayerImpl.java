@@ -2859,7 +2859,7 @@ import java.util.concurrent.TimeoutException;
       if (throwsWhenUsingWrongThread) {
         throw new IllegalStateException(message);
       }
-      Log.w(TAG, message, hasNotifiedFullWrongThreadWarning ? null : new IllegalStateException());
+      Log.w(TAG,"verifyApplicationThread"+ message, hasNotifiedFullWrongThreadWarning ? null : new IllegalStateException());
       hasNotifiedFullWrongThreadWarning = true;
     }
   }

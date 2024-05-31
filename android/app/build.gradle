@@ -59,6 +59,7 @@ android {
             signingConfig signingConfigs.debug
         }
     }
+    buildToolsVersion '34.0.0'
 }
 
 flutter {
@@ -71,17 +72,10 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation "androidx.multidex:multidex:2.0.1"
     api 'com.github.bumptech.glide:glide:4.16.0'
-    api project(":library")
     implementation 'androidx.activity:activity:1.8.0'
 
-    // implementation 'com.google.android.exoplayer:exoplayer:2.19.1'
-
-/*    implementation 'com.google.android.exoplayer:exoplayer:r2.4.0'
-    implementation 'com.google.android.exoplayer:exoplayer-core:r2.4.0'
-    implementation 'com.google.android.exoplayer:exoplayer-dash:r2.4.0'
-    implementation 'com.google.android.exoplayer:exoplayer-hls:r2.4.0'
-    implementation 'com.google.android.exoplayer:exoplayer-smoothstreaming:r2.4.0'
-    implementation 'com.google.android.exoplayer:exoplayer-ui:r2.4.0'*/
-
-
+    implementation(project(":media-lib-exoplayer"))
+    implementation(project(":media-lib-exoplayer-hls"))
+    implementation(project(":media-lib-exoplayer-dash"))
+    implementation(project(":media-lib-ui"))
 }

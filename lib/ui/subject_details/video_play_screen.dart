@@ -10,9 +10,11 @@ import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:video_player/video_player.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../bloc/home_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
+import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../models/product_content_details_model.dart';
@@ -39,6 +41,8 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   String? avFileUrlOffline;
   String? playableUrl;
   var arg;
+  VideoPlayerController? _videoPlayerController;
+  ChewieController? _chewieController;
 
   String viewType = "videoplayer";
   Map<String, dynamic>? creationParams;
@@ -54,7 +58,11 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     initVideoController();
     super.initState();
   }
-
+  @override
+  void dispose() {
+    _videoPlayerController?.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -80,9 +88,14 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                       SizedBox(
                           height: 27.5.h,
                           width: 100.w,
-                          child: Platform.isAndroid
-                              ? buildAndroidView()
-                              : buildIOSView()),
+                          child:  _chewieController != null
+                              ? Chewie(
+                            controller: _chewieController!,
+                            listener: this,
+                          )
+                              : Container(
+                            color: Colors.black,
+                          )),
                       Text(
                         "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
                         style:
@@ -193,41 +206,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     );
   }
 
-  Widget buildAndroidView() {
-    return PlatformViewLink(
-      viewType: viewType,
-      surfaceFactory: (context, controller) {
-        return AndroidViewSurface(
-          controller: controller as AndroidViewController,
-          gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{},
-          hitTestBehavior: PlatformViewHitTestBehavior.opaque,
-        );
-      },
-      onCreatePlatformView: (params) {
-        return PlatformViewsService.initSurfaceAndroidView(
-          id: params.id,
-          viewType: viewType,
-          layoutDirection: TextDirection.ltr,
-          creationParams: creationParams,
-          creationParamsCodec: const StandardMessageCodec(),
-          onFocus: () {
-            params.onFocusChanged(true);
-          },
-        )
-          ..addOnPlatformViewCreatedListener(params.onPlatformViewCreated)
-          ..create();
-      },
-    );
-  }
 
-  Widget buildIOSView() {
-    return UiKitView(
-      viewType: viewType,
-      layoutDirection: TextDirection.ltr,
-      creationParams: creationParams,
-      creationParamsCodec: const StandardMessageCodec(),
-    );
-  }
 
   AppBar buildAppBar(BuildContext context, Map? arg) {
     return AppBar(
@@ -554,6 +533,28 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       "authUrl": authUrl,
       "isBanner": false
     };
+
+    _videoPlayerController = VideoPlayerController.networkUrl(
+      Uri.parse(videoUrl),
+      isHasToken: isHasToken,
+      authUrl: authUrl,
+    )..initialize().then((_) {
+      _chewieController = ChewieController(
+        videoPlayerController: _videoPlayerController!,
+        aspectRatio: 16 / 9,
+        autoPlay: false,
+        looping: true,
+        allowMuting: false,
+        allowedScreenSleep: false,
+        fullScreenByDefault: false,
+        showControls: true,
+      );
+      setState(() {
+        _videoPlayerController!.play();
+      });
+    }, onError: (e) {
+      AppLogger.log("error--->${e.toString()}");
+    });
   }
 
   @override

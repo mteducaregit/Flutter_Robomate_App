@@ -38,7 +38,7 @@ dependencies:
   youtube_player_iframe:
   carousel_slider: ^4.2.1
   dots_indicator: ^3.0.0
- # video_player: 2.8.3
+  video_player: 2.8.2
   chewie: ^1.7.5
   url_launcher: ^6.2.4
   animate_do: ^3.1.2

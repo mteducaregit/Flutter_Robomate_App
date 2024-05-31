@@ -27,6 +27,8 @@ class CourseDBTableColumn {
       "TestScoreIndividualDetails";
 
   static const String tableVNote = "VNote";
+  static const String tableVideoTime= "VideoTime";
+
 
   //table for TEST summary details
 
@@ -391,4 +393,11 @@ class CourseDBTableColumn {
   static const String columnQuestionImageCode = "QuestionCode";
   static const String columnQuestionImageName = "ImageName";
   static const String columnQuestionImageDataUri = "DataUri";
+
+  //column for  VideoTime
+  static const String columnVideoTimeId = "videoTimeId";
+  static const String columnVideoStartDuration = "videoStartDuration";
+  static const String columnVideoEndDuration = "videoEndDuration";
+  static const String columnVideoPosition = "videoPosition";
+
 }

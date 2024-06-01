@@ -138,7 +138,9 @@ class HomeBloc extends BaseCubit<HomeState> {
   final DateFormat formatter = DateFormat('yyyy-MM-dd');
   final DateFormat formateYYYYMMDDHHMMSS = DateFormat('yyyy-MM-ddTHH:mm:ss');
 
-  Future<BannerModelResponse?> getProductBanner(String? productCode) async {
+  Future<BannerModelResponse?> getProductBanner() async {
+    final productCode = SessionManager.instance.selectedProduct.productCode;
+
     try {
       return await _homeRepository
           .getProductBanner(productCode)
@@ -154,7 +156,8 @@ class HomeBloc extends BaseCubit<HomeState> {
     try {
       return await _homeRepository.getAllLMSCourseList().then((response) {
         final categoryResponse = CourseCategoryResponse.fromJson(response.data);
-        SessionManager.instance.listCourseCategory = categoryResponse.add ?? [];
+        final add = categoryResponse.add ?? [];
+        SessionManager.instance.listCourseCategory = add;
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -218,8 +221,9 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<void> getYoutubeTblstList() async {
     var tblst = await DBHelper.getYoutubeTblstList();
     commit(state.copyWith(status: HomeStatus.valid, tblistList: tblst));
-    await getYoutubeTbcntList(0);
-    AppLogger.log("getYoutubeTblstList:  ${state.tblistList}");
+    if (tblst.isNotEmpty) {
+      await getYoutubeTbcntList(0);
+    }
   }
 
   deleteDemoYoutubeVideo() async {
@@ -228,6 +232,7 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   Future<BannerModelResponse> loadBannerFromLocal() async {
     String data = await rootBundle.loadString('assets/banner_message.json');
+    final banners = BannerModelResponse.fromJson(jsonDecode(data));
     return BannerModelResponse.fromJson(jsonDecode(data));
   }
 
@@ -240,7 +245,6 @@ class HomeBloc extends BaseCubit<HomeState> {
     if (SessionManager.instance.userModel.userCode != null) {
       await loadDataFromDB(SessionManager.instance.userModel.userCode!);
     }
-    pref.dbVersion = await CourseDBHelper.getDBVersion();
     commit(state.copyWith(
         status: HomeStatus.valid,
         isReferal: pref.isReferalShow ?? false,
@@ -447,10 +451,6 @@ class HomeBloc extends BaseCubit<HomeState> {
       return await _homeRepository.getCoursePath().then((value) async {
         AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
         AppLogger.log("getCoursePath externalDir  path :$directory");
-
-        pref.contentStructureLastDownloadDate = value.data["ludt"];
-        pref.testLastDownloadDate = value.data["ludt"];
-
         return await downloadCourse(
           url: value.data['coursedbpath'],
           destinationFileName: directory,
@@ -642,12 +642,12 @@ class HomeBloc extends BaseCubit<HomeState> {
                 SessionManager.instance.selectedProduct.courseCode
             ? pref.appConfiguration?.config?.isReferralShow
             : pref.selectedProduct?.isReferalShow;
-        // if (isReferal != null && isReferal) {
-        // service call for getting referal code and count
-        // Referal Code Api Call here
-        uploadUserActivityData();
-        takeActionAccordingToNotificationData();
-        //  }
+        if (isReferal != null && isReferal) {
+          // service call for getting referal code and count
+          // Referal Code Api Call here
+          uploadUserActivityData();
+          takeActionAccordingToNotificationData();
+        }
       } else {
         if (SessionManager.instance.selectedProduct.getSubscriptionType() !=
             SubScriptionType.MTCLASSROOM.getStringName) {

@@ -13,6 +13,7 @@ import '../routes/routes.dart';
 class MySubscribedCourseScreen extends BasePage {
   MySubscribedCourseScreen({Key? key}) : super(key: key);
   bool isFromLMSCategory = false;
+
   @override
   State<MySubscribedCourseScreen> createState() =>
       _MySubscribedCourseScreenState();
@@ -26,6 +27,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   List<CourseCategory> _listCourseCategory = [];
   ProductModel? selectedProduct;
   late HomeBloc _bloc = HomeBloc();
+
   @override
   void initState() {
     _bloc = context.read<HomeBloc>();
@@ -45,6 +47,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   bool lock = false;
+
   @override
   Widget build(BuildContext context) {
     final arg = context.arguments as Map?;
@@ -309,9 +312,6 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                               subscriptionType: 2);
                           SessionManager.instance.selectedProduct =
                               selectedProduct!;
-                          AppLogger.log(
-                              selectedProduct?.courseDisplayName.toString() ??
-                                  "");
                           saveCourseAndRefresh(selectedProduct);
                         },
                       ),
@@ -325,9 +325,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   void _handleTabSelection() {
-    if (kDebugMode) {
-      AppLogger.log("Selected Tab Index: ${_tabController?.index}");
-    }
+    if (kDebugMode) {}
     setState(() {});
   }
 
@@ -343,7 +341,6 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     _bloc.sendFreeCourseList().then((value) {
       if (value) {
         _bloc.checkProductDBExist().then((value) {
-          AppLogger.log("checkProductDBExist value :$value");
           if (!value) {
             _bloc.getCoursePath().then((value) {
               if (value) {

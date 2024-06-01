@@ -159,7 +159,6 @@ class RegisterBloc extends BaseCubit<RegisterState> {
           .userAuthByDeviceId(deviceCode: deviceCode ?? "")
           .then((response) async {
         if (response.data.toString().contains("Success")) {
-          AppLogger.log("userAuthByDeviceId response : success ");
           return true;
         } else {
           return false;
@@ -177,7 +176,6 @@ class RegisterBloc extends BaseCubit<RegisterState> {
           .generateOTP(_mobileNumber)
           .then((response) async {
         if (response.data.toString().contains("Success")) {
-          AppLogger.log("generateOTP response : success ");
 
           return true;
         } else {
@@ -203,7 +201,6 @@ class RegisterBloc extends BaseCubit<RegisterState> {
               otpNumber: _otpNumber)
           .then((response) async {
         if (response.data.toString().contains("Success")) {
-          AppLogger.log("registerUser response : success ");
           AppMessage.successMessage(response.data);
         }
       });
@@ -215,10 +212,8 @@ class RegisterBloc extends BaseCubit<RegisterState> {
 
   Future verifyOTP() async {
     try {
-      AppLogger.log("verifyOTP");
       return await _authRepository.verifyOTP(_otpNumber).then((response) async {
         if (response.data.toString().contains("Success")) {
-          AppLogger.log("verifyOTP response : success ");
         }
       });
     } catch (e) {
@@ -251,7 +246,6 @@ class RegisterBloc extends BaseCubit<RegisterState> {
 
   enableResendButton() {
     _resendOTPEnable = true;
-    AppLogger.log("enableResendButton :$_resendOTPEnable");
     commit(state.copyWith(
         status:
             resendOTPEnable ? RegisterStatus.valid : RegisterStatus.invalid));
@@ -259,7 +253,6 @@ class RegisterBloc extends BaseCubit<RegisterState> {
 
   disableResendOTPButton() {
     _resendOTPEnable = false;
-    AppLogger.log("disableResendOTPButton :$_resendOTPEnable");
     commit(state.copyWith(
         status:
             _resendOTPEnable ? RegisterStatus.valid : RegisterStatus.invalid));
@@ -269,7 +262,6 @@ class RegisterBloc extends BaseCubit<RegisterState> {
     await generateOTP();
     timerCount = 45;
     _resendOTPEnable = false;
-    AppLogger.log("resendOTP :$_resendOTPEnable");
     commit(state.copyWith(
         status:
             !_resendOTPEnable ? RegisterStatus.valid : RegisterStatus.invalid));

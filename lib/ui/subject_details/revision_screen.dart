@@ -41,7 +41,7 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
     _tabs = _listSubject.map((subject) {
       return Tab(
         child: Text(
-          subject.subjectName?.trim() ?? "",
+          subject.subjectDisplayName?.trim() ?? "",
         ),
       );
     }).toList();
@@ -212,8 +212,8 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
         });
       },
       style: ElevatedButton.styleFrom(
-        foregroundColor: Colors.green,
         backgroundColor: Colors.green,
+        foregroundColor: Colors.green,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(30.0),
         ),

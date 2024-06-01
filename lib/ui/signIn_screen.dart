@@ -5,10 +5,10 @@ import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
-import '../utils/session_manager.dart';
 
 class SignInScreen extends BasePage {
   const SignInScreen({Key? key}) : super(key: key);
@@ -29,6 +29,9 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     setupWebController();
     //
     if (pref.deviceCode == null) {
+      //todo : delete later
+      //  registerDevice();
+      //  getAndSaveConfiguration();
       showTermsDialog();
     }
     //getAndSaveConfiguration();
@@ -247,20 +250,22 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   Future getUserDetails() async {
     showLoader(context);
-    await _bloc.getUserDetails().then((value) async {
-      Future.wait([
-        _bloc.getUserBatchDetails(),
-        _bloc.getUserProductDetails(),
-        _bloc.getAllLMSCourseList(),
-        _bloc.demoYoutubeVideo(),
-      ]).then((results) {
-        if (results.first && results.last) {
+    await _bloc.getUserDetails();
+    try {
+      await _bloc.getUserDetails().then((value) async {
+        Future.wait([
+          _bloc.getUserBatchDetails(),
+          _bloc.getUserProductDetails(),
+          _bloc.getAllLMSCourseList(),
+          _bloc.demoYoutubeVideo(),
+        ]).then((results) {
+          // if (results.first && results.last) {
           pref.userEmail = _bloc.emailController.text.trim();
           pref.userPassword = _bloc.passwordController.text.trim();
+
           if (pref.selectedProduct?.productCode?.isNotEmpty == true) {
             pref.isLoggedIn = true;
             _homeBloc.checkProductDBExist().then((value) async {
-              AppLogger.log("checkProductDBExist value :$value");
               hideLoader(context);
               if (!value) {
                 await _homeBloc.getCoursePath().then((value) {
@@ -280,12 +285,18 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             Navigator.of(context).pushNamedAndRemoveUntil(
                 Routes.lmsCategoryScreen, (r) => false);
           }
-        }
+          // }
+        });
+      }, onError: (error) {
+        hideLoader(context);
+        AppMessage.errorMessage(error);
       });
-    }, onError: (error) {
+    } catch (error) {
       hideLoader(context);
-      AppMessage.errorMessage(error);
-    });
+      print('Error occurred: $error');
+      AppMessage.errorMessage(error.toString());
+      // Handle the error here
+    }
   }
 
   void goToTermsAndConditions() {

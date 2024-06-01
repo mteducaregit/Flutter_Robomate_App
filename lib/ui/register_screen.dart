@@ -25,6 +25,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
   CountdownController countdownController =
       CountdownController(autoStart: true);
   Timer? timer;
+
   @override
   void initState() {
     bloc.createController();
@@ -223,8 +224,6 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        AppLogger.log("showOTPDialog");
-
         return BlocBuilder<RegisterBloc, RegisterState>(
             bloc: bloc,
             builder: (context, state) {

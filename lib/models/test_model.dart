@@ -82,7 +82,6 @@ class TestModel {
     this.isAVSolution,
     this.isPPTSolution,
     this.updatedOn,
-    this.isDeleted,
     this.questionList,
     this.questionFirstAttemptList,
     this.questionLastAttemptList,
@@ -120,7 +119,7 @@ class TestModel {
       paperTotalQuestion: json['paperTotalQuestion'],
       paperTotalMarks: json['paperTotalMarks'],
       instructions: json['instructions'],
-      paperQuestionCode: json['paperQuestionCode'],
+      paperQuestionCode: json['PaperQuestionCode'],
       pQMarks: json['pQMarks'],
       atEndOfTestS: json['atEndOfTestS'],
       subjectiveTestHtml: json['subjectiveTestHtml'],
@@ -144,107 +143,78 @@ class TestModel {
     );
   }
 
-  factory TestModel.fromMap(Map<String, dynamic> json) {
-    return TestModel(
-      studentUserCode: json['StudentUserCode'],
-      centerCode: json['CenterCode'],
-      batchCode: json['BatchCode'],
-      productCode: json['ProductCode'],
-      productContentCode: json['ProductContentCode'],
-      testAttemptDuration: json['TestAttemptDuration'],
-      testAttemptDate: json['TestAttemptDate'],
-      skipQuestionCount: json['SkipQuestionCount'],
-      rightAnswerCount: json['RightAnswerCount'],
-      wrongAnswerCount: json['WrongAnswerCount'],
-      obtainedMarks: json['ObtainedMarks'],
-      percentage: json['Percentage'],
-      timeTableId: json['TimeTableId'],
-      testCode: json['TestCode'],
-      testName: json['TestName'],
-      testTypeCode: json['TestTypeCode'],
-      testTypeName: json['TestTypeName'],
-      testCategoryCode: json['TestCategoryCode'],
-      difficultyLevel: json['DifficultyLevel'],
-      testDirections: json['TestDirections'],
-      startDate: json['StartDate'],
-      endDate: json['EndDate'],
-      paperCode: json['PaperCode'],
-      paperName: json['PaperName'],
-      pMarksOnRightAnswer: json['PMarksOnRightAnswer'],
-      paperTotalDuration: json['PaperTotalDuration'],
-      paperTotalQuestion: json['PaperTotalQuestion'],
-      paperTotalMarks: json['PaperTotalMarks'],
-      instructions: json['Instructions'],
-      paperQuestionCode: json['PaperQuestionCode'],
-      pQMarks: json['PQMarks'],
-      atEndOfTestS: json['AtEndOfTestS'],
-      subjectiveTestHtml: json['SubjectiveTestHtml'],
-      isTextSolution: json['IsTextSolution'],
-      isAVSolution: json['IsAVSolution'],
-      isPPTSolution: json['IsPPTSolution'],
-      updatedOn: json['UpdatedOn'],
-      isDeleted: json['IsDeleted'] == "1" ? true : false,
-      questionList: (json['QuestionList'] as List<dynamic>?)
-          ?.map((e) => QuestionModel.fromJson(e))
-          .toList(),
-      questionFirstAttemptList:
-          (json['QuestionFirstAttemptList'] as List<dynamic>?)
-              ?.map((e) => QuestionModel.fromJson(e))
-              .toList(),
-      questionLastAttemptList:
-          (json['QuestionLastAttemptList'] as List<dynamic>?)
-              ?.map((e) => QuestionModel.fromJson(e))
-              .toList(),
-      isQuestionUpdate: json['QuestionUpdate'] == "1" ? true : false,
-    );
-  }
-
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toTestScoreIndividualDetailsJson(String id) {
     return {
+      'TestScoreIndividualDetailsId': id,
+      'TestTypeCode': testTypeCode,
       'StudentUserCode': studentUserCode,
       'CenterCode': centerCode,
       'BatchCode': batchCode,
       'ProductCode': productCode,
       'ProductContentCode': productContentCode,
-      'TestAttemptDuration': testAttemptDuration,
-      'TestAttemptDate': testAttemptDate,
+      'TestCode': testCode,
+      'TestActualDuration': paperTotalDuration,
+      'TestAttemptedDuration': testAttemptDuration,
+      'TestTotalMarks': paperTotalMarks,
+      'MarksObtained': obtainedMarks,
+      'TotalQuestion': paperTotalQuestion,
       'SkipQuestionCount': skipQuestionCount,
       'RightAnswerCount': rightAnswerCount,
       'WrongAnswerCount': wrongAnswerCount,
-      'ObtainedMarks': obtainedMarks,
       'Percentage': percentage,
-      'TimeTableId': timeTableId,
-      'TestCode': testCode,
-      'TestName': testName,
+      'AttemptedTestDate': testAttemptDate,
+      'IsSync': 0,
+    };
+  }
+
+  Map<String, dynamic> toTestScoreSummaryDetailsJsonForFirstTime(String id) {
+    return {
+      'TestScoreSummaryDetailsId': id,
       'TestTypeCode': testTypeCode,
-      'TestTypeName': testTypeName,
-      'TestCategoryCode': testCategoryCode,
-      'DifficultyLevel': difficultyLevel,
-      'TestDirections': testDirections,
-      'StartDate': startDate,
-      'EndDate': endDate,
-      'PaperCode': paperCode,
-      'PaperName': paperName,
-      'PMarksOnRightAnswer': pMarksOnRightAnswer,
-      'PaperTotalDuration': paperTotalDuration,
-      'PaperTotalQuestion': paperTotalQuestion,
-      'PaperTotalMarks': paperTotalMarks,
-      'Instructions': instructions,
-      'PaperQuestionCode': paperQuestionCode,
-      'PQMarks': pQMarks,
-      'AtEndOfTestS': atEndOfTestS,
-      'SubjectiveTestHtml': subjectiveTestHtml,
-      'IsTextSolution': isTextSolution,
-      'IsAVSolution': isAVSolution,
-      'IsPPTSolution': isPPTSolution,
-      'UpdatedOn': updatedOn,
-      'IsDeleted': isDeleted == true ? "1" : '0',
-      'QuestionList': questionList?.map((e) => e.toJson()).toList(),
-      'QuestionFirstAttemptList':
-          questionFirstAttemptList?.map((e) => e.toJson()).toList(),
-      'QuestionLastAttemptList':
-          questionLastAttemptList?.map((e) => e.toJson()).toList(),
-      'TestUpdateStatus': isQuestionUpdate == true ? "1" : "0",
+      'StudentUserCode': studentUserCode,
+      'CenterCode': centerCode,
+      'BatchCode': batchCode,
+      'ProductCode': productCode,
+      'ProductContentCode': productContentCode,
+      'TestCode': testCode,
+      'TestActualDuration': paperTotalDuration,
+      'TestTotalAttemptedDuration': testAttemptDuration,
+      'TestTotalMarks': paperTotalMarks,
+      'TotalMarksObtained': obtainedMarks,
+      'TestAttemptedCount': 1,
+      'TestTotalQuestion': paperTotalQuestion,
+      'TotalSkipQuestionCount': skipQuestionCount,
+      'TotalRightAnswerCount': rightAnswerCount,
+      'TotalWrongAnswerCount': wrongAnswerCount,
+      'TestBestScoreObtained': obtainedMarks, // Assuming best score is current score
+      'FirstAttemptMarksObtained': obtainedMarks,
+      'TestRank': null, // Assuming rank is not calculated yet
+      'TestRankBatch': null, // Assuming batch rank is not calculated yet
+      'TestRankCenter': null, // Assuming center rank is not calculated yet
+      'TestRankAllCenter': null, // Assuming all center rank is not calculated yet
+      'FirstTestScoreIndividualDetailsId': id,
+      'IsSolutionViewed': isTextSolution == true || isAVSolution == true || isPPTSolution == true ? 1 : 0,
+      'TestStatus': null, // Assuming test status is not set yet
+      'SolutionStatus': null, // Assuming solution status is not set yet
+      'IsSync': 0,
+      'TimeTableId': timeTableId,
+
+    };
+  }
+
+  Map<String, dynamic> toUpdateTestScoreSummaryDetailsJson(String id, String attemptCount, String bestScore) {
+    return {
+      'TestTotalAttemptedDuration': testAttemptDuration,
+      'TotalMarksObtained': obtainedMarks,
+      'TestBestScoreObtained': bestScore,
+      'TestAttemptedCount': attemptCount,
+      'TotalSkipQuestionCount': skipQuestionCount,
+      'TotalRightAnswerCount': rightAnswerCount,
+      'TotalWrongAnswerCount': wrongAnswerCount,
+      'LastTestScoreIndividualDetailsId': id,
+      // 'FirstTestScoreIndividualDetailsId': id,
+      'TimeTableId': timeTableId,
+      'BatchCode': batchCode,
     };
   }
 }

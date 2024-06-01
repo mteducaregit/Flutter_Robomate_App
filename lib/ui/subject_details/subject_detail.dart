@@ -195,7 +195,6 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
           "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
           [token, selectedProduct?.courseCode]);
     }
-    AppLogger.log("checkAndOpenStorePage url  : $url");
   }
 
   renew(BuildContext context, ProductModel? selectedProduct) {
@@ -211,7 +210,6 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
           [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
     }
     goToStorePage(context, url);
-    AppLogger.log("renew url  : $url");
   }
 
   void goToStorePage(BuildContext context, String? url) {

@@ -19,7 +19,6 @@ class _WebViewState extends State<WebViewScreen> {
     webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
     webViewController.addJavaScriptChannel("Android",
         onMessageReceived: (JavaScriptMessage message) {
-      AppLogger.log('Message received from JavaScript: ${message.message}');
     });
     SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(statusBarColor: Colors.red));

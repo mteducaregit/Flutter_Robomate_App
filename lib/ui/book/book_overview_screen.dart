@@ -385,8 +385,6 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   downloadStart(String? baseUrl, String? bookWebid, String? fileName) async {
     var url = "$baseUrl$bookWebid";
-    AppLogger.log("downloadStart url :$url");
-    AppLogger.log("downloadStart fileName :$fileName");
     var status = await Permission.mediaLibrary.request();
 
     if (status.isGranted) {

@@ -57,7 +57,6 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
       radarImageChange();
       setState(() {});
       if (isRadarCompleted) {
-        AppLogger.log("cancelTimer: true");
         cancelTimer();
       }
     });

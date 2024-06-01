@@ -138,7 +138,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
       return directory;
     } catch (e) {
-      AppLogger.log(e.toString());
       return null;
     }
   }
@@ -163,7 +162,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
       return true;
     } catch (e) {
-      AppLogger.log("$e");
       return false;
     }
   }
@@ -205,15 +203,12 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
             htmlUrl = avLecture.elementAtOrNull(0)?.productContentCode;
           }
           avTotalLectureContent.add(avLecture);
-          AppLogger.log("avLecture : ${avLecture.first.contentTypeCode}");
           break;
         } else if (mContentTypeCode.equalsIgnoreCase("12")) {
           avLectureTest = await CourseDBHelper.getContentList(
               modelCode,
               mContentTypeCode,
               SessionManager.instance.userModel.userCode ?? "");
-          AppLogger.log(
-              "avLectureTest : ${avLectureTest.first.contentTypeCode}");
           break;
         } else {
           if (mContentTypeCode.equalsIgnoreCase("01") ||
@@ -223,15 +218,12 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
                 modelCode,
                 mContentTypeCode,
                 SessionManager.instance.userModel.userCode ?? "");
-            AppLogger.log("avLecture : ${avLecture.first.contentTypeCode}");
             avTotalLectureContent.add(avLecture);
           } else {
             avLectureTest = await CourseDBHelper.getContentList(
                 modelCode,
                 mContentTypeCode,
                 SessionManager.instance.userModel.userCode ?? "");
-            AppLogger.log(
-                "avLectureTest : ${avLectureTest.first.contentTypeCode}");
           }
         }
       }
@@ -252,10 +244,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           htmlUrl: htmlUrl,
           avLecture: tempAvLecture,
           avLectureTest: tempAvLectureTest));
-      AppLogger.log("isLoading is false");
       return true;
     } catch (e) {
-      AppLogger.log("$e");
       AppMessage.errorMessage("$e");
       return false;
     }
@@ -286,7 +276,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
             var mPlayableURL = value.data["ContentUrl"];
             var mIsHasToken = value.data["hasToken"];
             var SubtitleUrl = value.data["SubtitleUrl"];
-            AppLogger.log("mPlayableURL 1  ${mPlayableURL}");
 
             commit(state.copyWith(
                 avFileUrlOnline: mAVFileUrlOnline,
@@ -317,7 +306,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
               var mIsHasToken = datas?["hasToken"];
               var SubtitleUrl = datas?["SubtitleUrl"];
 
-              AppLogger.log("mPlayableURL 2  ${mPlayableURL}");
               commit(state.copyWith(
                   avFileUrlOnline: mAVFileUrlOnline,
                   playableUrl: mPlayableURL,
@@ -376,7 +364,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
           return objDec;
         } catch (e) {
-          AppLogger.log("$e");
           return null;
         }
       }
@@ -478,7 +465,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     data = await CourseDBHelper.searchDataInRevisionList(
         productContentCodeAV ?? "");
 
-    AppLogger.log("searchVideoInRevisionList  : ${data}");
     commit(
         state.copyWith(status: VideoPlayStatus.valid, isAddedInRevision: data));
   }
@@ -501,7 +487,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       // {"response": response, "strIV": strIV, "key": key}
       return v;
     } catch (e) {
-      print('Error calling native method: $e');
     }
     return null;
   }
@@ -513,7 +498,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       // {"response": response, "strIV": strIV, "key": key}
       return v;
     } catch (e) {
-      print('Error calling native method: $e');
     }
     return null;
   }

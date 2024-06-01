@@ -11,6 +11,7 @@ import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/subjective_answer_sheet_model.dart';
 import '../../repository/test_repo.dart';
+import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -273,9 +274,10 @@ class TestListBloc extends BaseCubit<TestListState> {
       var strTest = await CourseDBHelper.getTestSummaryDetails(
           productContentCode: productContentCode ?? "",
           userCode: userCode ?? '');
-      List<String>? testDataList = strTest?.split(",");
-      commit(state.copyWith(
-          status: TestListStatus.valid, testDataList: testDataList));
+      // List<String>? testDataList = strTest?.split(",");
+      // commit(state.copyWith(
+      //     status: TestListStatus.valid, testDataList: testDataList));
     } catch (e) {}
   }
+
 }

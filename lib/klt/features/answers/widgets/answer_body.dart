@@ -1,0 +1,235 @@
+import 'package:flutter/cupertino.dart';
+import 'package:robomate/klt/core/types/question_type.dart';
+
+import '../../../../models/question_model.dart';
+import 'answer_bottom.dart';
+import 'answers_tab_view.dart';
+
+class AnswerBody extends StatelessWidget {
+  final Function(String) onClickPdf, onClickVideo;
+  final int currentIndex;
+  final Function(int) onTabItem;
+  final List<QuestionModel> firstAttempts;
+  final List<QuestionModel> showAnswer;
+
+  const AnswerBody({
+    super.key,
+    required this.onClickPdf,
+    required this.onClickVideo,
+    required this.firstAttempts,
+    required this.showAnswer,
+    required this.currentIndex,
+    required this.onTabItem,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    QuestionModel firstAttemptModel = firstAttempts[currentIndex];
+    QuestionModel showAnswerModel = showAnswer[currentIndex];
+
+    String correctAnswerString = _getCorrectAnswer(current: showAnswerModel);
+    String firstAttemptString = _getFirstAttempt(current: firstAttemptModel);
+
+    bool enabledPdf = true;
+        // showAnswerModel.isTextualSolnViewed ?? false;
+    bool enabledVideo = showAnswerModel.isAVSolnViewed ?? false;
+
+    return Column(
+      children: [
+        Expanded(
+            child: AnswersTabAndPagerView(
+          currentIndex: currentIndex,
+          onTabItem: onTabItem,
+          firstAttemptQuestion: firstAttempts,
+          answerQuestion: showAnswer,
+        )),
+        AnswerBottomSection(
+          correctAnswer: correctAnswerString,
+          firstAttempt: firstAttemptString,
+          onClickPdf: () {
+            onClickPdf(showAnswerModel.explanation ?? "");
+          },
+          onClickVideo: () {
+
+          },
+          enabledPdf: enabledPdf,
+          enabledVideo: enabledVideo,
+        )
+      ],
+    );
+  }
+
+  // these view logic can be done in BLOC ( Later REFACTOR )
+  String _getFirstAttempt({required QuestionModel current}) {
+    String answer = '';
+    QuestionType type = QuestionType.fromValue(current.questionType ?? '');
+    switch (type) {
+      case QuestionType.singleChoice:
+        answer =
+            _replaceAnswerValue(oldValue: current.userSelectedOption ?? '');
+        break;
+      case QuestionType.multipleChoice:
+        answer =
+            _replaceAnswerValue(oldValue: current.userSelectedOption ?? '');
+        break;
+      case QuestionType.matchColumn:
+        answer = getFormattedCorrectOption(current.userSelectedOption ?? "");
+        break;
+      case QuestionType.booleanChoice:
+        answer =
+            _replaceAnswerValue(oldValue: current.userSelectedOption ?? '');
+        break;
+      case QuestionType.fib:
+        break;
+      case QuestionType.order:
+        answer =
+            _replaceAnswerValue(oldValue: current.userSelectedOption ?? '');
+        break;
+    }
+    bool isSkipped = current.isSkip ?? false;
+    bool isSummited = current.isSubmit ?? false;
+
+    bool emptyAnswerAndNotSkippedNorSummited =
+        answer.isEmpty && !isSkipped && !isSummited;
+
+    bool isNotAnswered = !isSkipped && !isSummited;
+
+    String finalAnswer = isSkipped
+        ? 'Skipped'
+        : isNotAnswered
+            ? 'Not Answered'
+            : answer;
+
+    String hasAnswered = answer.isNotEmpty
+        ? answer
+        : isSkipped
+            ? 'Skipped'
+            : isNotAnswered
+                ? 'Not Answered'
+                : '';
+    bool isThereAnswered = current.userSelectedOption?.isNotEmpty ?? false;
+
+    String displayAnswer = isThereAnswered ? answer : "Skipped";
+    return displayAnswer;
+  }
+
+  String _getCorrectAnswer({required QuestionModel current}) {
+    String answer = '';
+    QuestionType type = QuestionType.fromValue(current.questionType ?? '');
+    switch (type) {
+      case QuestionType.singleChoice:
+        answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
+        break;
+      case QuestionType.multipleChoice:
+        answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
+        break;
+      case QuestionType.matchColumn:
+        answer = getFormattedCorrectOption(current.answerText ?? "");
+        break;
+      case QuestionType.booleanChoice:
+        answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
+        break;
+      case QuestionType.fib:
+        break;
+      case QuestionType.order:
+        answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
+        break;
+    }
+    return answer;
+  }
+
+  String _replaceAnswerValue({required String oldValue}) {
+    String newValue = '';
+    switch (oldValue) {
+      case '1':
+        newValue = 'A';
+        break;
+      case '2':
+        newValue = 'B';
+        break;
+      case '3':
+        newValue = 'C';
+        break;
+      case '4':
+        newValue = 'D';
+        break;
+      case '5':
+        newValue = 'E';
+        break;
+      case '6':
+        newValue = 'F';
+        break;
+    }
+    return newValue;
+  }
+
+  String getFormattedCorrectOption(String answer) {
+    if (answer.isEmpty) {
+      return "";
+    }
+
+    List<String> strOptions = answer.split(",");
+    String strOption = "";
+    for (int i = 0; i < strOptions.length; i++) {
+      String option = strOptions[i].trim();
+
+      if (option.isNotEmpty) {
+        String selectedOption = getSelectedOptionInABC(i + 1);
+        strOption += "$selectedOption->${option.replaceAll(':', ',')} ; ";
+      }
+    }
+    strOption = strOption.substring(0, strOption.length - 3);
+
+    // Replace option numbers with letters (P, Q, R, ...)
+    const optionMap = {
+      '1': 'P',
+      '2': 'Q',
+      '3': 'R',
+      '4': 'S',
+      '5': 'T',
+      '6': 'U',
+    };
+    for (var key in optionMap.keys) {
+      strOption = strOption.replaceAll(key, optionMap[key]!);
+    }
+
+    return strOption;
+  }
+
+  String getSelectedOptionInABC(int index) {
+    String result = '';
+    switch (index) {
+      case 1:
+        result = 'A';
+        break;
+      case 2:
+        result = 'B';
+        break;
+      case 3:
+        result = 'C';
+        break;
+      case 4:
+        result = 'D';
+        break;
+      case 5:
+        result = 'E';
+        break;
+      case 6:
+        result = 'F';
+        break;
+      case 7:
+        result = 'G';
+        break;
+      case 8:
+        result = 'H';
+        break;
+      case 9:
+        result = 'I';
+        break;
+      case 10:
+        result = 'J';
+        break;
+    }
+    return result;
+  }
+}

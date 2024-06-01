@@ -41,12 +41,9 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   String? avFileUrlOffline;
   String? playableUrl;
   var arg;
-  VideoPlayerController? _videoPlayerController;
-  ChewieController? _chewieController;
 
   String viewType = "videoplayer";
   Map<String, dynamic>? creationParams;
-  late HomeBloc homeBloc;
 
   @override
   void initState() {
@@ -568,6 +565,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
+    AppLogger.log("onClick    testChapterListScreen");
     goToTestWelcomeScreen();
   }
 

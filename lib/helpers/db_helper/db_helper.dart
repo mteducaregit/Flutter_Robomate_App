@@ -34,7 +34,11 @@ class DBHelper {
     for (var batchModel in listUserBatch) {
       Map<String, dynamic> map = batchModel.toJson();
       await db.insert(
-          DbManager.scheduleDatabaseName, DbManager.userBatchTable, map, false);
+          DbManager.scheduleDatabaseName, // db name
+          DbManager.userBatchTable, // table name
+          map, // row
+          false // isReplace
+      );
     }
   }
 
@@ -123,8 +127,11 @@ class DBHelper {
 
   static Future deleteAllUserBatch(String? userCode) async {
     DbManager db = await DbManager.getInstance();
-    await db.delete(DbManager.scheduleDatabaseName, DbManager.userBatchTable,
-        'UserCode = ?', [userCode]);
+    await db.delete(
+        DbManager.scheduleDatabaseName, // db name
+        DbManager.userBatchTable, // table name
+        'UserCode = ?', [userCode] // query
+    );
   }
 
   static Future deleteDemoYoutubeVideos() async {

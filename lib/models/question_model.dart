@@ -1,6 +1,20 @@
 import 'dart:collection';
 
 class QuestionModel {
+  bool? isTextualExpl;
+  bool? isAVExpl;
+  bool? isTATExpl;
+  bool? isSync;
+  bool? isSkip;
+  bool? isSubmit;
+  bool? isAnswerCorrect;
+  bool? isAVSolnViewed;
+  bool? isTextualSolnViewed;
+  bool? isTATSolnViewed;
+  bool? isFIBInteger;
+  bool? isMarkForReview;
+  bool? isEncrypted;
+
   String? questionCode;
   String? questionText;
   String? questionType;
@@ -16,29 +30,19 @@ class QuestionModel {
   String? skipMarks;
   String? paragraphCode;
   String? paragraphText;
-  bool? isTextualExpl;
-  bool? isAVExpl;
-  bool? isTATExpl;
   String? answerText;
   String? explanation;
   String? productContentCodeAV;
   String? productContentCodeTAT;
   String? startTime;
   String? endTime;
-  bool? isSync;
-  bool? isSkip;
-  bool? isSubmit;
   String? userSelectedOption;
   String? userAnswerOptionOrder;
   String? questionActivityID;
-  bool? isAnswerCorrect;
   String? attemptedAns;
   int? questionDuration;
   String? questionmarks;
   String? questionMarksObtained;
-  bool? isAVSolnViewed;
-  bool? isTextualSolnViewed;
-  bool? isTATSolnViewed;
   List<String>? questionImageList;
   List<String>? multipleSelectedOption;
   String? instructions;
@@ -50,8 +54,6 @@ class QuestionModel {
       paperId,
       questionId,
       paperQuestionId;
-  bool? isFIBInteger;
-  bool? isMarkForReview;
   int? optionCount = 4;
   int? columnACount = 5;
   int? columnBCount = 5;
@@ -63,7 +65,6 @@ class QuestionModel {
   String? questionTagId;
   int? maxAnswers;
   int? hasOptionalQuestion = 0;
-  bool? isEncrypted;
 
   QuestionModel({
     this.questionCode,
@@ -300,11 +301,11 @@ class QuestionModel {
     };
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toDBJson() {
     return {
       'QuestionCode': questionCode,
       'QuestionText': questionText,
-      'QuestionTypeCode': questionType,
+      'QuestionType': questionType,
       'QuestionLevel': questionLevel,
       'Option1': option1,
       'Option2': option2,
@@ -312,14 +313,14 @@ class QuestionModel {
       'Option4': option4,
       'Option5': option5,
       'Option6': option6,
-      'IncorrectMark': rightAns,
-      'CorrectMark': wrongAns,
+      'RightAns': rightAns,
+      'WrongAns': wrongAns,
       'SkipMarks': skipMarks,
       'ParagraphCode': paragraphCode,
       'ParagraphText': paragraphText,
-      'IsTextSolution': isTextualExpl,
-      'IsAVSolution': isAVExpl,
-      'IsTATSolnViewed': isTATExpl,
+      'IsTextualExpl': isTextualExpl,
+      'IsAVExpl': isAVExpl,
+      'IsTATExpl': isTATExpl,
       'AnswerText': answerText,
       'Explanation': explanation,
       'ProductContentCodeAV': productContentCodeAV,
@@ -327,41 +328,10 @@ class QuestionModel {
       'StartTime': startTime,
       'EndTime': endTime,
       'IsSync': isSync,
-      'mIsSkip': isSkip,
-      'mIsSubmit': isSubmit,
-      'AnswerOrderSeq': userAnswerOptionOrder,
-      'ObjTestResultDetailsId': questionActivityID,
-      'IsAnsweredCorrect': isAnswerCorrect,
-      'AttemptedAnswer': attemptedAns,
-      'QuestionDuration': questionDuration,
-      'QuestionMarks': questionmarks,
-      'QuestionMarksObtained': questionMarksObtained,
-      'IsAVSolnViewed': isAVSolnViewed,
-      'IsTextualSolnViewed': isTextualSolnViewed,
-      'IsTATSolnViewed': isTATSolnViewed,
-      'Instructions': instructions,
       'MatchA': matchA,
       'MatchB': matchB,
       'MatchC': matchC,
-      'SectionName': sectionName,
-      'PaperSectionID': sectionId,
-      'SectionSequence': sectionSequence,
-      'QuestionNo': questionNo,
-      'PaperID': paperId,
-      'QuestionID': questionId,
-      'PaperQuestionID': paperQuestionId,
-      'IsIntegerType': isFIBInteger,
-      'MarkforReview': isMarkForReview,
-      'OptionCount': optionCount,
-      'ColumnACount': columnACount,
-      'ColumnBCount': columnBCount,
-      'ColumnCCount': columnCCount,
-      'TestomaniaQuestionDetailsId': testomaniaQuestionDetailsId,
-      'StudentTestomaniaPropertyId': studentTestomaniaPropertyId,
-      'QuestionID': questionTagId,
-      'MaxAnswerallow': maxAnswers,
-      'HasOptionalQuestions': hasOptionalQuestion,
-      'isEncrypted': isEncrypted,
+      'Instructions': instructions,
     };
   }
 

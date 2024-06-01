@@ -75,53 +75,6 @@ class AppSharedPref {
 
   final String _sdcardLocation = "SDCardLocation";
 
-  final String _calenderSelectedDate = "calenderSelectedDate";
-
-  final String _lectureBatchCode = "LectureBatchCode";
-
-  final String _contentStructureDownloadDiff = "contentStructureDownloadDiff";
-  final String _testDownloadDiff = "testDownloadDiff";
-  final String _lectureDownloadDiff = "lectureDownloadDiff";
-
-  // download Diff preference
-  final String _testActivationDownloadDiff = "testActivationDownloadDiff";
-  final String _chapterActivationDownloadDiff = "chapterActivationDownloadDiff";
-  final String _testScoreUploadDiff = "testScoreUploadDownloadDiff";
-  final String _activityUploadDiff = "activityUploadDiff";
-  final String _lectureUploadDiff = "lectureUploadDiff";
-
-  final String _contentStructureLastDownloadDate =
-      "contentStructureLastDownloadDate";
-
-  final String _contentRestoreLastDownloadDate =
-      "contentRestoreLastDownloadDate";
-
-  final String _testLastDownloadDate = "testLastDownloadDate";
-  final String _testLastDownloadTempDate = "testLastDownloadTempDate";
-
-  final String _lectureLastDownloadDate = "lectureLastDownloadDate";
-  final String _testActivationLastDownloadDate =
-      "testActivationLastDownloadDate";
-  final String _chapterActivationLastDownloadDate =
-      "chapterActivationLastDownloadDate";
-
-  final String _studentActivityEOMRestoreLastDownloadDate =
-      "studentActivityEOMRestoreLastDownloadDate";
-  final String _studentActivityEOLRestoreLastDownloadDate =
-      "studentActivityEOLRestoreLastDownloadDate";
-  final String _studentActivityEOCRestoreLastDownloadDate =
-      "studentActivityEOCRestoreLastDownloadDate";
-  final String _studentActivityAttendanceRestoreLastDownloadDate =
-      "studentActivityAttendanceRestoreLastDownloadDate";
-  final String _studentActivityVNoteRestoreLastDownloadDate =
-      "studentActivityVNoteRestoreLastDownloadDate";
-  final String _dbVersion = "dbVersion";
-
-  final String _isPerformanceRestoreAfterQRCode =
-      "isPerformanceRestoreAfterQRCode";
-
-  final String _selectedFromDate = "selectedFromDate";
-  final String _toDateToday = "toDateToday";
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -886,7 +839,7 @@ class AppSharedPref {
     return null;
   }
 
-/*  set lastChapterActivationDate(String? data) {
+  set lastChapterActivationDate(String? data) {
     _saveToDisk(_lastChapterActivationDate, data);
   }
 
@@ -896,7 +849,7 @@ class AppSharedPref {
       return data;
     }
     return null;
-  }*/
+  }
 
   set sdcardLocation(String? data) {
     _saveToDisk(_sdcardLocation, data);
@@ -1222,5 +1175,28 @@ class AppSharedPref {
       return data;
     }
     return "";
+  }
+
+  // klt
+  void setStringToPref({required String key, required String value}) {
+    _saveToDisk(key, value);
+  }
+  void setBooleanToPref({required String key, required bool value}) {
+    _saveToDisk(key, value);
+  }
+
+  void setDateToPref({required String key, required String value}) {
+    _saveToDisk(key, value);
+  }
+  void setDateDiffToPref({required String key, required int value}) {
+    _saveToDisk(key, value);
+  }
+
+  String? getStringFromPref({required String key}) {
+    var data = _getFromDisk(key);
+    if (data != null) {
+      return data;
+    }
+    return null;
   }
 }

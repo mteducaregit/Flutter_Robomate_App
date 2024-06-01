@@ -50,7 +50,6 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
       return directory;
     } catch (e) {
-      AppLogger.log(e.toString());
       return null;
     }
   }
@@ -68,7 +67,6 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
     var revisionList = await CourseDBHelper.getRevisionList(
         SessionManager.instance.userModel.userCode ?? "",
         SessionManager.instance.selectedSubject?.subjectCode ?? "");
-    AppLogger.log("refresh : ${revisionList?.length}");
     commit(state.copyWith(
         status: RevisionListStatus.valid, revisionList: revisionList));
   }
@@ -89,10 +87,6 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
     if (newRevisionList != null) {
       for (int i = 0; i < newRevisionList.length; i += 1) {
         newRevisionList[i].sequence = i + 1;
-        AppLogger.log(
-            "setRevisionSequence  revision  name :  ${newRevisionList[i].revisionName} ");
-        AppLogger.log(
-            "setRevisionSequence  revision  sequence :  ${newRevisionList[i].sequence} ");
 
         await CourseDBHelper.setRevisionSequence(
             newRevisionList[i].sequence ?? 0,

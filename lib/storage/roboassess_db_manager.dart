@@ -107,7 +107,6 @@ class RoboAssessDBManager {
   initDB() async {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
     String path = join(documentsDirectory.path, databaseName);
-    AppLogger.log("DBpath->$path");
     return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
         onCreate: (Database db, int version) async {
       await db.execute(createDynamicTestTableQuery);
@@ -119,13 +118,11 @@ class RoboAssessDBManager {
     try {
       Database db = await database;
 
-      AppLogger.log('insert into $table');
       return await db.insert(table, row,
           conflictAlgorithm: isReplace == true
               ? ConflictAlgorithm.replace
               : ConflictAlgorithm.fail);
     } catch (e) {
-      AppLogger.log('fail insert into $e');
     }
     return null;
   }
@@ -137,7 +134,6 @@ class RoboAssessDBManager {
 
       return await db.query(table);
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -149,7 +145,6 @@ class RoboAssessDBManager {
 
       return await db.query(table, where: whereCondition, whereArgs: arguments);
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -159,7 +154,6 @@ class RoboAssessDBManager {
       Database db = await database;
       return await db.rawQuery(query);
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -169,7 +163,6 @@ class RoboAssessDBManager {
       Database db = await database;
       return await db.rawQuery(query);
     } catch (e) {
-      AppLogger.log("error in rawQueryRows :$e");
     }
   }
 
@@ -179,7 +172,6 @@ class RoboAssessDBManager {
       Database db = await database;
       final result = await db.update(table, row,
           where: whereCondition, whereArgs: arguments);
-      AppLogger.log('update into $table $result');
       return result;
     } catch (e) {
       print(e);

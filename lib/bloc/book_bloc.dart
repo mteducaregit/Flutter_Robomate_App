@@ -116,11 +116,9 @@ class BookBloc extends BaseCubit<BookState> {
       List<BookCategoryModel>? bookCategorySubjects =
           await DBHelper.getBookCategoryList(
               SessionManager.instance.selectedProduct.courseCode.toString());
-      AppLogger.log("getCategorysFromDB  in init: $bookCategorySubjects");
       List<Books>? bookItems = await DBHelper.getBookList(
           bookCategorySubjects.first.id,
           SessionManager.instance.selectedProduct.courseCode.toString());
-      AppLogger.log("getBookItemFromDB in init : $bookItems");
 
       commit(state.copyWith(
           status: BookStatus.valid,
@@ -137,7 +135,6 @@ class BookBloc extends BaseCubit<BookState> {
     List<BookCategoryModel>? bookCategorySubjects =
         await DBHelper.getBookCategoryList(
             SessionManager.instance.selectedProduct.courseCode.toString());
-    AppLogger.log("getCategorysFromDB : $bookCategorySubjects");
     commit(state.copyWith(
         status: BookStatus.valid,
         bookCategorySubject: bookCategorySubjects,
@@ -147,8 +144,6 @@ class BookBloc extends BaseCubit<BookState> {
   Future getBookItemFromDB(int? categoryId, int index) async {
     List<Books>? bookItems = await DBHelper.getBookList(categoryId,
         SessionManager.instance.selectedProduct.courseCode.toString());
-    AppLogger.log("getBookItemFromDB : $bookItems");
-
     commit(state.copyWith(
         status: BookStatus.valid,
         bookItems: bookItems,
@@ -223,7 +218,6 @@ class BookBloc extends BaseCubit<BookState> {
       await _homeRepository.downloadTocBook(url, file, _cancelToken,
           (received, total) {
         if (total != -1) {
-          AppLogger.log("${(received / total * 100).toStringAsFixed(0)}%");
           progress = (received / total * 100);
           if (progress == 100) {
             progressCompleted(file, destinationFileNames);
@@ -251,10 +245,8 @@ class BookBloc extends BaseCubit<BookState> {
 
       String directory =
           "${externalDir?.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}$bookWebId";
-      AppLogger.log('Book Directory Path: $directory');
       return directory;
     } catch (e) {
-      AppLogger.log('Error creating book directory: $e');
       return null;
     }
   }
@@ -264,12 +256,10 @@ class BookBloc extends BaseCubit<BookState> {
     try {
       var fileIsAvailable =
           await checkDownloadBookFromFile(fileName, zipFileName);
-      AppLogger.log('fileIsAvailable: $fileIsAvailable');
       commit(state.copyWith(
           status: fileIsAvailable ? BookStatus.valid : BookStatus.invalid,
           isFileAvailable: fileIsAvailable));
     } catch (e) {
-      AppLogger.log('Error getDownloadBookFromFile: $e');
     }
   }
 
@@ -284,10 +274,8 @@ class BookBloc extends BaseCubit<BookState> {
 
       // Create the directory if it doesn't exist
       //  Directory(directory).createSync(recursive: true);
-      AppLogger.log('checkDownloadBookFromFile Path: $directory');
       return await Directory(directory).exists();
     } catch (e) {
-      AppLogger.log('Error checkDownloadBookFromFile: $e');
       return false;
     }
   }
@@ -303,10 +291,8 @@ class BookBloc extends BaseCubit<BookState> {
 
       // Create the directory if it doesn't exist
       //  Directory(directory).createSync(recursive: true);
-      AppLogger.log('getPdfFileFromBook Path: $directory');
       return await directory;
     } catch (e) {
-      AppLogger.log('Error getPdfFileFromBook: $e');
       return "";
     }
   }
@@ -319,7 +305,6 @@ class BookBloc extends BaseCubit<BookState> {
     await unzipFile(zipFile: File(zipFilePath), extractToPath: pathDirectory);
     var fileIsAvailable =
         await checkDownloadBookFromFile(destinationFileName, zipFilePath);
-    AppLogger.log('fileIsAvailable: $fileIsAvailable');
     commit(state.copyWith(
         status: fileIsAvailable ? BookStatus.valid : BookStatus.invalid,
         isFileAvailable: fileIsAvailable));
@@ -351,12 +336,10 @@ class BookBloc extends BaseCubit<BookState> {
 
   Future<void> deleteFile(String zipFile) async {
     try {
-      AppLogger.log('deleteFile: $zipFile');
 
       final file = File(zipFile);
       await file.delete();
     } catch (e) {
-      AppLogger.log('Error deleteFile: $e');
     }
   }
 }

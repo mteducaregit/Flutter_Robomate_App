@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/chapter_model.dart';
-import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import '../../bloc/subject_details/test_bloc.dart';
@@ -24,6 +23,7 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
   TestBloc bloc = TestBloc();
   int selected = 0;
   late TestListBloc testListBloc;
+
   @override
   void initState() {
     testListBloc = context.read<TestListBloc>();
@@ -35,6 +35,9 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
     return BlocBuilder<TestBloc, TestState>(
         bloc: bloc,
         builder: (context, state) {
+
+          final percentage = widget.chapter?.avPercentage ?? 0.0;
+          final percentageText = percentage.toStringAsFixed(2);
           return SizedBox(
             height: 9.h,
             child: InkWell(
@@ -78,7 +81,7 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
                       children: [
                         Expanded(
                           child: LinearProgressIndicator(
-                            value: 0,
+                            value: (widget.chapter!.avPercentage! / 100),
                             valueColor: AlwaysStoppedAnimation<Color>(
                                 HexColor.fromHex(SessionManager.instance
                                         .selectedSubject?.subjectColor ??
@@ -98,7 +101,7 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
                         ),
                         hSpace(2.w),
                         Text(
-                          "0.0%",
+                          "$percentageText%",
                           style:
                               const PoppinsTextStyle.medium(color: Colors.grey)
                                   .size14(),
@@ -146,9 +149,11 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
   }*/
 
   chapterItemHandler(String? chapterCode) {
-    testListBloc.getTestTabStatus(chapterCode).then((value) {
+    testListBloc
+        .checkAvailableTestForTab(chapterCode: chapterCode)
+        .then((value) {
       if (value) {
-        goToTestChapterListScreen();
+        goToTestChapterListScreen(chapterCode: chapterCode ?? "");
       }
     });
   }
@@ -170,7 +175,8 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
     });
   }
 
-  goToTestChapterListScreen() {
+  goToTestChapterListScreen({required String chapterCode}) {
+    SessionManager.instance.chapterCode = chapterCode;
     Navigator.pushNamed(context, Routes.testChapterListScreen);
   }
 }

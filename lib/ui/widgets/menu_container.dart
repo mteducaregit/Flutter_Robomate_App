@@ -1,15 +1,12 @@
-import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/performance_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:url_launcher/url_launcher.dart';
+
 import '../../bloc/home_bloc.dart';
 import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
@@ -118,7 +115,6 @@ class _BottomContainerState extends BaseState<MenuContainer> {
           [token, selectedProduct?.courseCode]);
     }
     goToStorePage(url);
-    AppLogger.log("checkAndOpenStorePage url  : $url");
   }
 
   Widget buildGridItem(
@@ -177,7 +173,6 @@ class _BottomContainerState extends BaseState<MenuContainer> {
           [token, selectedProduct?.courseCode, selectedProduct?.productCode]);
     }
     goToStorePage(url);
-    AppLogger.log("renew url  : $url");
   }
 
   Future<void> getBooks(HomeState state) async {
@@ -277,9 +272,9 @@ class _BottomContainerState extends BaseState<MenuContainer> {
               } else {
                 var token = pref.token;
                 var courseCode =
-                    SessionManager.instance.selectedProduct?.courseCode ?? "0";
+                    SessionManager.instance.selectedProduct.courseCode ?? "0";
                 var productCode =
-                    SessionManager.instance.selectedProduct?.productCode ?? "0";
+                    SessionManager.instance.selectedProduct.productCode ?? "0";
                 var appId = "1";
                 var storeUrl = sprintf(
                     SessionManager
@@ -349,15 +344,11 @@ class _BottomContainerState extends BaseState<MenuContainer> {
         try {
           var startDate = formatter.parse(pref.productStartDate.toString());
           var endDate = formatter.parse(pref.productEndDate.toString());
-          AppLogger.log("startDate :$startDate");
-          AppLogger.log("endDate :$endDate");
 
           content1 =
               "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
           content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
-        } catch (e) {
-          AppLogger.log("");
-        }
+        } catch (e) {}
       } else {
         content1 = "Your current subscription has expired.";
       }

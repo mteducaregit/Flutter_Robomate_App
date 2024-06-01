@@ -13,6 +13,7 @@ import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
+import 'package:robomate/klt/features/questions/timer/timer_screen.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:robomate/theme/themes.dart';
@@ -24,7 +25,8 @@ import 'bloc/schedule_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
-import 'helpers/widgets/loader.dart';
+import 'klt/core/bloc/test_blocs.dart';
+import 'klt/core/di/di.dart';
 
 void main() async {
   runZonedGuarded(() async {
@@ -98,6 +100,7 @@ class MyApp extends StatelessWidget {
             BlocProvider<FilterBloc>(
               create: (BuildContext context) => FilterBloc(),
             ),
+            ...testBlocs,
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,

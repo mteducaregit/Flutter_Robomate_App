@@ -26,6 +26,7 @@ class _TestScreenState extends BaseState<TestScreen>
 
   List<Tab> _tabs = [];
   List<SubjectListModel> _listSubject = [];
+
   @override
   void initState() {
     bloc = context.read<TestBloc>();
@@ -35,7 +36,7 @@ class _TestScreenState extends BaseState<TestScreen>
     _tabs = _listSubject.map((subject) {
       return Tab(
         child: Text(
-          subject.subjectName?.trim() ?? "",
+          subject.subjectDisplayName?.trim() ?? "",
         ),
       );
     }).toList();
@@ -56,23 +57,17 @@ class _TestScreenState extends BaseState<TestScreen>
       body: BlocBuilder<TestBloc, TestState>(
           bloc: bloc,
           builder: (context, state) {
-            return Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Expanded(
-                    child: BlocBuilder<SubjectDetailsBloc, SubjectDetailsState>(
-                        bloc: subBloc,
-                        builder: (context, subState) {
-                          return TabBarView(
-                              controller: _tabController,
-                              children: _tabs.map((tab) {
-                                return subState.chapterList != null
-                                    ? buildChapterContainer(subState, state)
-                                    : buildEmptyChapter();
-                              }).toList());
-                        })),
-              ],
-            );
+            return BlocBuilder<SubjectDetailsBloc, SubjectDetailsState>(
+                bloc: subBloc,
+                builder: (context, subState) {
+                  return TabBarView(
+                      controller: _tabController,
+                      children: _tabs.map((tab) {
+                        return subState.chapterList != null
+                            ? buildChapterContainer(subState, state)
+                            : buildEmptyChapter();
+                      }).toList());
+                });
           }),
     );
   }
@@ -84,6 +79,7 @@ class _TestScreenState extends BaseState<TestScreen>
         state.isSearchEnable == true
             ? Expanded(
                 child: ListView.builder(
+                padding: const EdgeInsets.only(top: 10),
                 itemCount: state.chapterModuleList.length,
                 itemBuilder: (context, index) {
                   return buildChapterModuleItem(
@@ -92,6 +88,7 @@ class _TestScreenState extends BaseState<TestScreen>
               ))
             : Expanded(
                 child: ListView.builder(
+                  padding: const EdgeInsets.only(top: 10),
                   itemCount: subState.chapterList?.length ?? 0,
                   itemBuilder: (context, index) {
                     return TestListItemContainer(
@@ -257,12 +254,12 @@ class _TestScreenState extends BaseState<TestScreen>
   }
 
   chapterModuleItemHandler() {}
+
   void _handleTabSelection() {
     SessionManager.instance.selectedSubject = SessionManager
         .instance.listSubject
         .elementAtOrNull(_tabController?.index ?? 0);
     getChapterList();
-    AppLogger.log("Selected Tab Index: ${_tabController?.index}");
     setState(() {});
   }
 

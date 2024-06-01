@@ -162,12 +162,12 @@ class ProductContentDetailModel {
     paperTotalMarks = json["PaperTotalMarks"];
     contentAccessCount = json["ContentAccessCount"];
     isDeleted = json["IsDeleted"];
-    isQuestionUpdated = json["TestUpdateStatus"] == "1" ? true : false;
-    isAvChanged = json["IsAvChanged"] == "1" ? true : false;
+    isQuestionUpdated = json["TestUpdateStatus"];
+    isAvChanged = json["IsAvChanged"];
     videoDownloadStatus = json["ProductContentDownloadState"];
     videoPlayedResumePosition = json["ProductContentVidPlayResumePos"];
     videoPlayedResumeWindow = json["ProductContentVidPlayResumeWindow"];
-    isRevisionAdded = json["isRevisionAdded"] == "1" ? true : false;
+    isRevisionAdded = json["isRevisionAdded"];
   }
 
   Map<String, dynamic> toJson() {

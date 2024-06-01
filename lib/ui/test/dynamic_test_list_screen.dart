@@ -36,7 +36,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     _tabs = _subjectList.map((subject) {
       return Tab(
         child: Text(
-          subject.subjectName?.trim() ?? "",
+          subject.subjectDisplayName?.trim() ?? "",
         ),
       );
     }).toList();
@@ -69,7 +69,6 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           filter,
           todayDate);
     } on FormatException catch (e) {
-      AppLogger.log("$e");
     }
   }
 
@@ -262,7 +261,6 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
         initValue: _rangeDatePickerWithActionButtonsWithValue,
         config: config, valueChanged: (dates) {
       _getValueText(dates, bloc);
-      AppLogger.log("handleFilterButton ${dates.first}");
     });
   }
 

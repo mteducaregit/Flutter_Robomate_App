@@ -16,6 +16,12 @@ class CourseDBManager {
   static const String createVideoTimeTableQuery = "create table if not exists ${CourseDBTableColumn.tableVideoTime}(${CourseDBTableColumn.columnVideoTimeId} TEXT , ${CourseDBTableColumn.columnVideoUserCode} TEXT ,${CourseDBTableColumn.columnVideoStartDuration} INTEGER DEFAULT 0  ,${CourseDBTableColumn.columnVideoEndDuration} INTEGER DEFAULT 0  ,${CourseDBTableColumn.columnVideoPosition} INTEGER DEFAULT 0)";
 
 
+  static const _databaseVersion = 1;
+  static const String chapterActivationTable = "ChapterActivation";
+
+  static const String createChapterActivationTableQuery =
+      "CREATE TABLE IF NOT EXISTS $chapterActivationTable(UserCode TEXT, ProductCode TEXT, ChapterCode TEXT, BatchCode TEXT, Status INTEGER DEFAULT 0);";
+
   static Future<CourseDBManager> getInstance() async {
     return CourseDBManager.instance;
   }
@@ -23,11 +29,14 @@ class CourseDBManager {
 // Initialize the database
   initDB() async {
     final path = await CourseDBHelper.getDatabasePath();
-    _database = await openDatabase(path);
-    _database.execute(createVNoteTableQuery);
-    _database.execute(createVideoTimeTableQuery);
+    return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
+        onCreate: (Database db, int version) async {
+          await db.execute(createChapterActivationTableQuery);
+          await db.execute(createVNoteTableQuery);
+          await db.execute(createVideoTimeTableQuery);
 
-    return _database;
+
+        });
   }
 
   //
@@ -42,12 +51,11 @@ class CourseDBManager {
       Database db = await database;
       return await db.query(table);
     } catch (e) {
-      print(e);
     }
     return null;
   }
 
-  Future<List<Map<String, dynamic>>?> rawQueryAllRows(String query) async {
+  Future<List<Map<String, dynamic>>?>  rawQueryAllRows(String query) async {
     try {
       Database db = await database;
       return await db.rawQuery(query);
@@ -63,7 +71,6 @@ class CourseDBManager {
       Database db = await database;
       return await db.rawQuery(query1);
     } catch (e) {
-      AppLogger.log("error in rawQueryRows :$e");
       execute(query2);
     }
   }
@@ -82,7 +89,6 @@ class CourseDBManager {
       Database db = await database;
       await db.execute(query);
     } catch (e) {
-      AppLogger.log("error in execute : $e");
     }
   }
 
@@ -92,7 +98,6 @@ class CourseDBManager {
       Database db = await database;
       return await db.query(table, where: whereCondition, whereArgs: arguments);
     } catch (e) {
-      print(e);
     }
     return null;
   }
@@ -102,10 +107,8 @@ class CourseDBManager {
       Database db = await database;
       final result = await db.insert(table, row,
           conflictAlgorithm: ConflictAlgorithm.ignore);
-      AppLogger.log('update into $table $result');
       return result;
     } catch (e) {
-      print(e);
     }
     return null;
   }

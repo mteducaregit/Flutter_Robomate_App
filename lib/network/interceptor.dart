@@ -1,13 +1,8 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
-import 'package:dio/dio.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:dio/dio.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
 import '../helpers/app_helper.dart';
-import '../utils/encryption_manager.dart';
 
 class AppInterceptors extends Interceptor {
   static final HttpErrorActions actions = HttpErrorActions();
@@ -28,9 +23,7 @@ class AppInterceptors extends Interceptor {
       } else {
         _networkStatus = true;
       }
-    } catch (e) {
-      AppLogger.log(e.toString());
-    }
+    } catch (e) {}
 
     return false;
   }
@@ -41,7 +34,6 @@ class AppInterceptors extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    AppLogger.log('Request Interceptor: ${options.uri}');
     // getting token
     if (_pref.token != null) {
       options.headers.putIfAbsent('token', () => _pref.token);
@@ -64,7 +56,6 @@ class AppInterceptors extends Interceptor {
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     // This method is called when a response is received
     // You can modify the response here
-    AppLogger.log('Response Interceptor: ${response.statusCode}');
     handler.next(
         response); // Pass the response to the next interceptor or the application code
   }
@@ -72,13 +63,10 @@ class AppInterceptors extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     // This method is called when an error occurs
-    AppLogger.log('Error Interceptor: ${err.message}');
-    AppLogger.log('Error Interceptor: ${err.response}');
     // handle unauthorized user or expired token.
     if (err.response != null &&
         err.response?.statusCode == 401 &&
         err.response?.data["code"] == 600) {
-      AppLogger.log("onUnAuthorize: ${err.response?.realUri}");
       actions.onUnAuthorize?.call(err);
     } else {
       handler.next(err);

@@ -2,19 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/class_schedule_screen.dart';
+import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/pdf_reader/pdf_reader_screen.dart';
 import 'package:robomate/ui/show_premium_feature_screen.dart';
+import 'package:robomate/ui/profile/profile_screen.dart';
+import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/synchronize_screen.dart';
 import 'package:robomate/ui/test/dynamic_test_list_screen.dart';
-import 'package:robomate/ui/test/test_welcome_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
-import 'package:robomate/ui/profile/profile_screen.dart';
-import 'package:robomate/ui/forgotPassword_screen.dart';
-import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
+
+import '../klt/features/chapters/chapters_list_screen.dart';
+import '../klt/features/questions/questions_screen.dart';
+import '../klt/features/structure/structure_screen.dart';
+import '../klt/features/upload/upload_screen.dart';
+import '../klt/features/welcome/welcome_screen.dart';
 import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/my_schedule_screen.dart';
@@ -52,8 +57,14 @@ class Routes {
   static const String videoPlayScreen = '/videoPlayScreen';
   static const String dynamicTestListScreen = '/dynamicTestListScreen';
 
+  // klt test module
   static const String testChapterListScreen = '/testChapterListScreen';
   static const String testWelcomeScreen = '/TestWelcomeScreen';
+  static const String testStructureScreen = '/testStructureScreen';
+  static const String testAnswerUploadScreen = '/testAnswerUploadScreen';
+  static const String testQuestionsScreen = '/testQuestionsScreen';
+  static const String testAnswersScreen = '/testAnswersScreen';
+  static const String testSummaryScreen = '/testSummaryScreen';
 
   static const String myScheduleScreen = '/MyScheduleScreen';
 
@@ -90,7 +101,18 @@ class Routes {
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const DynamicTestListScreen()),
+
+    // klt test module
     testChapterListScreen: (BuildContext context) =>
+        const KTChaptersListScreen(),
+    testWelcomeScreen: (BuildContext context) => const KTWelcomeScreen(),
+    testStructureScreen: (BuildContext context) => const KTStructureScreen(),
+    testAnswerUploadScreen: (BuildContext context) =>
+        const KTAnswerUploadScreen(),
+    testQuestionsScreen: (BuildContext context) =>
+        const KTQuestionsInputScreen(),
+    testAnswersScreen: (BuildContext context) => const KTAnswersOutputScreen(),
+    testSummaryScreen: (BuildContext context) => const KTSummaryScreen(),
         const TestChapterListScreen(),
     testWelcomeScreen: (BuildContext context) => const TestWelcomeScreen(),
     myScheduleScreen: (BuildContext context) => const MyScheduleScreen(),

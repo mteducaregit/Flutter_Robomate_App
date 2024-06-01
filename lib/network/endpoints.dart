@@ -104,4 +104,9 @@ class Endpoints {
 
   static const String versionUpdate =
       "product/getVersionUpdate?CurrentVersion=%1\$s&ProductCode=%2\$s";
+
+  // klt
+  static const String questionsUrl = "product/getTestQuestionDetails?testCode=";
+  static const String postUserSyncConfig =
+      "/lmsService/getUserProductSyncConfigDetails?";
 }

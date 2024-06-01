@@ -38,7 +38,7 @@ class _CourseScreenState extends BaseState<CourseScreen>
     _tabs = _listSubject.map((subject) {
       return Tab(
         child: Text(
-          subject.subjectName?.trim() ?? "",
+          subject.subjectDisplayName?.trim() ?? "",
         ),
       );
     }).toList();
@@ -309,7 +309,6 @@ class _CourseScreenState extends BaseState<CourseScreen>
         .instance.listSubject
         .elementAtOrNull(_tabController?.index ?? 0);
     getChapterList();
-    AppLogger.log("Selected Tab Index: ${_tabController?.index}");
     setState(() {});
   }
 

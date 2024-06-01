@@ -63,7 +63,6 @@ class PasswordBloc extends BaseCubit<PasswordState> {
           .userAuthByDeviceId(deviceCode: deviceCode ?? "")
           .then((response) async {
         if (response.data.toString().contains("Success")) {
-          AppLogger.log("userAuthByDeviceId response : success ");
           return true;
         } else {
           return false;

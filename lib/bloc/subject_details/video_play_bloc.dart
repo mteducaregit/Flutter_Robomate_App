@@ -110,7 +110,7 @@ class VideoPlayState {
 
   @override
   String toString() {
-    return '''VideoPlayState { status: $status }''';
+    return 'VideoPlayState { status: $status }';
   }
 }
 

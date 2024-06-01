@@ -75,6 +75,89 @@ class AppSharedPref {
 
   final String _sdcardLocation = "SDCardLocation";
 
+
+  final String _calenderSelectedDate = "calenderSelectedDate";
+
+  final String _lectureBatchCode = "LectureBatchCode";
+
+  final String _contentStructureDownloadDiff = "contentStructureDownloadDiff";
+  final String _testDownloadDiff = "testDownloadDiff";
+  final String _lectureDownloadDiff = "lectureDownloadDiff";
+
+  // download Diff preference
+  final String _testActivationDownloadDiff = "testActivationDownloadDiff";
+  final String _chapterActivationDownloadDiff = "chapterActivationDownloadDiff";
+  final String _testScoreUploadDiff = "testScoreUploadDownloadDiff";
+  final String _activityUploadDiff = "activityUploadDiff";
+  final String _lectureUploadDiff = "lectureUploadDiff";
+
+  final String _contentStructureLastDownloadDate =
+      "contentStructureLastDownloadDate";
+
+  final String _contentRestoreLastDownloadDate =
+      "contentRestoreLastDownloadDate";
+
+  final String _testLastDownloadDate = "testLastDownloadDate";
+  final String _testLastDownloadTempDate = "testLastDownloadTempDate";
+
+  final String _lectureLastDownloadDate = "lectureLastDownloadDate";
+  final String _testActivationLastDownloadDate =
+      "testActivationLastDownloadDate";
+  final String _chapterActivationLastDownloadDate =
+      "chapterActivationLastDownloadDate";
+
+  final String _studentActivityEOMRestoreLastDownloadDate =
+      "studentActivityEOMRestoreLastDownloadDate";
+  final String _studentActivityEOLRestoreLastDownloadDate =
+      "studentActivityEOLRestoreLastDownloadDate";
+  final String _studentActivityEOCRestoreLastDownloadDate =
+      "studentActivityEOCRestoreLastDownloadDate";
+  final String _studentActivityAttendanceRestoreLastDownloadDate =
+      "studentActivityAttendanceRestoreLastDownloadDate";
+  final String _studentActivityVNoteRestoreLastDownloadDate =
+      "studentActivityVNoteRestoreLastDownloadDate";
+  final String _dbVersion = "dbVersion";
+
+  final String _isPerformanceRestoreAfterQRCode =
+      "isPerformanceRestoreAfterQRCode";
+
+  final String _selectedFromDate = "selectedFromDate";
+  final String _toDateToday = "toDateToday";
+
+
+
+  final  String KEY_BANNER_LAST_DOWNLOAD_DATE = "pref_key_banner_last_download_date";
+
+  // klt
+  final String KEY_SELECTED_MODULE_CODE = "pref_key_selected_module_code";
+  final String KEY_CONTENT_STRUCTURE_LAST_DOWNLOAD_DATE =
+      "pref_key_content_date";
+  final String KEY_TEST_LAST_DOWNLOAD_DATE = "pref_key_test_date";
+  final String KEY_LECTURE_SCHEDULE_LAST_DOWNLOAD_DATE =
+      "pref_key_lecture_date";
+  final String KEY_TEST_ACTIVATION_LAST_DOWNLOAD_DATE =
+      "pref_key_activation_date";
+  final String KEY_LAST_CHAPTER_ACTIVATION_DATE =
+      "pref_last_chapter_activation_date";
+  final String KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE = "pref_message_last_downloaddate";
+
+  final String KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF =
+      "pref_key_content_structure_download_diff";
+  final String KEY_TEST_DOWNLOAD_DIFF = "pref_key_test_download_diff";
+  final String KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF =
+      "pref_key_lecture_schedule_download_diff";
+  final String KEY_TEST_ACTIVATION_DOWNLOAD_DIFF =
+      "pref_key_test_activation_download_diff";
+  final String KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF =
+      "pref_key_chapter_activation_download_diff";
+  final String KEY_MESSAGE_DOWNLOAD_DIFF = "pref_key_message_download_diff";
+  final String KEY_BANNER_DOWNLOAD_DIFF = "%pref_key_lecture_upload_diff";
+
+
+  final String KEY_TEST_SOLUTION_VIEWED = "pref_key_test_soln_viewed";
+  final  String KEY_PRODUCT_CONTENT_CODE_FOR_RATING_SERVICE = "pref_product_content_code_for_rating";
+
+  final String KEY_PRODUCT_MATHJAX_DELIMETER = "pref_product_delimeter";
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();

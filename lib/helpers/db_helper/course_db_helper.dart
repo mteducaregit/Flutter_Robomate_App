@@ -20,6 +20,8 @@ import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../models/VNoteModel.dart';
+import '../../models/activity_child_model.dart';
+import '../../models/attandance_summary_model.dart';
 import '../../models/chapter_model.dart';
 import '../../models/lesson_plan_model.dart';
 import '../../models/question_model.dart';
@@ -153,7 +155,7 @@ class CourseDBHelper {
         final jsonContainingForPercentage = await db.rawQueryAllRows(query);
 
         if (jsonContainingForPercentage != null) {
-          AppLogs.debug(tag: "ky.per", message: jsonContainingForPercentage);
+          AppLogger.debug(tag: "ky.per", message: jsonContainingForPercentage);
           // [{
           // AV Lecture: 4,
           // EOM: 4,
@@ -301,14 +303,12 @@ class CourseDBHelper {
  async{
    CourseDBManager db = await CourseDBManager.getInstance();
  try {
-   String query =
-       "SELECT  videoPosition FROM ${CourseDBTableColumn
-       .tableVideoTime} WHERE ${CourseDBTableColumn.columnVideoTimeId} = '$modelCode' AND  ${CourseDBTableColumn.columnVideoUserCode} = '$userCode ";
+   String query = "SELECT  videoPosition FROM ${CourseDBTableColumn.tableVideoTime} WHERE ${CourseDBTableColumn.columnVideoTimeId} = '$modelCode' AND  ${CourseDBTableColumn.columnVideoUserCode} = '$userCode' ";
    AppLogger.log("query:$query");
 
-   final videoPostion = await db.rawQueryRow(query);
-   AppLogger.log("getVideoPauseDuration before  : $videoPostion");
-    var  position = videoPostion?.first["videoPosition"] ?? 0;
+   final videoPosition = await db.rawQueryAllRows(query);
+   AppLogger.log("getVideoPauseDuration before  : $videoPosition");
+    var  position = videoPosition?.first["videoPosition"] ?? 0;
    AppLogger.log("getVideoPauseDuration  after  : $position");
 
  return position;
@@ -476,11 +476,11 @@ class CourseDBHelper {
 
       final content = await db.rawQueryAllRows(query);
       if (content != null) {
-        AppLogs.debug(tag: "k.test.module.db.query.notnull", message: content);
+        AppLogger.debug(tag: "k.test.module.db.query.notnull", message: content);
         List<ProductContentDetailModel> models =
             List<ProductContentDetailModel>.from(
                 content.map((x) => ProductContentDetailModel.fromDb(x)));
-        AppLogs.debug(tag: "k.test.module.db.query.model", message: models);
+        AppLogger.debug(tag: "k.test.module.db.query.model", message: models);
         return models;
       }
       return [];
@@ -649,7 +649,7 @@ class CourseDBHelper {
         dynamic id1 = row['id1']?.toString() ?? '';
         dynamic id2 = row['id2']?.toString() ?? '';
 
-        AppLogs.debug(
+        AppLogger.debug(
             tag: "linn.db.testSummary.data",
             message: "$best : $first : $last : $total : $id1 : $id2");
         return [best, first, last, total, id1, id2];
@@ -2324,12 +2324,12 @@ class CourseDBHelper {
         if (!dbIsAvailable) {
           await db.insertWithConfig(
             CourseDBTableColumn.tableVNote,
-            question.toMap(),
+            question.toDBJson(),
           );
         } else {
           await db.updateWithConfig(
             CourseDBTableColumn.tableVNote,
-            question.toMap(),
+            question.toDBJson(),
             whereClause,
           );
         }
@@ -2860,22 +2860,22 @@ class CourseDBHelper {
     required String individualId,
   }) async {
     CourseDBManager db = await CourseDBManager.getInstance();
-    List<String> strData = await isExistTestSummaryResults(
+    List<String> strData = await isExistTestSummaryResultsWithOutNull(
         testModel.productContentCode ?? '',
         testModel.studentUserCode ?? '',
         testModel.batchCode ?? '',
         testModel.centerCode ?? '');
 
-    AppLogs.debug(tag: "linn.update.best.score", message: strData);
+    AppLogger.debug(tag: "linn.update.best.score", message: strData);
 
     if (strData[0].isNotEmpty &&
         strData[1].isNotEmpty &&
         strData[2].isNotEmpty) {
-      AppLogs.debug(tag: "linn.attempt.all.not.null", message: strData);
+      AppLogger.debug(tag: "linn.attempt.all.not.null", message: strData);
 
       int attemptCount = int.parse(strData[0].toString()) + 1;
 
-      AppLogs.debug(
+      AppLogger.debug(
           tag: "linn.attempt.all.not.null.count", message: attemptCount);
 
       double bestScore = double.parse(strData[1].isEmpty ? "0.0" : strData[1]);
@@ -2896,7 +2896,7 @@ class CourseDBHelper {
           bestScore: bestScore.toString());
     } else {
       // insert db
-      AppLogs.debug(tag: "linn.attempt.some.empty", message: strData);
+      AppLogger.debug(tag: "linn.attempt.some.empty", message: strData);
       await db.insertWithConfig(
         CourseDBTableColumn.tableTestScoreSummaryDetails,
         testModel.toTestScoreSummaryDetailsJsonForFirstTime(individualId),
@@ -3004,20 +3004,9 @@ class CourseDBHelper {
     }
   }
 
-  static Future<void> updateSyncStatus(
-      {required String tableName,
-      required String columnName,
-      required String columnValue,
-      required String columnIsSync}) async {
-    try {
-      // todo : update sync setup when video feature is done
-      // updateSyncStatus ( Android )
-    } catch (e) {
-      rethrow;
-    }
-  }
 
-  static Future<List<String>> isExistTestSummaryResults(
+
+  static Future<List<String>> isExistTestSummaryResultsWithOutNull(
       String productContentCode,
       String userCode,
       String batchCode,
@@ -3041,7 +3030,7 @@ class CourseDBHelper {
       if (result.isNotEmpty) {
         Map<String, dynamic> row = result.first;
 
-        AppLogs.debug(tag: "linn.update.best.score.notnull", message: row);
+        AppLogger.debug(tag: "linn.update.best.score.notnull", message: row);
 
         strData[0] = row['attemptCount']?.toString() ?? '';
         strData[1] = row['bestScore']?.toString() ?? '';
@@ -3064,14 +3053,14 @@ class CourseDBHelper {
       final sqlDB = await db.database;
       List<Map<String, dynamic>> result =
           await sqlDB.rawQuery(query, [moduleCode]);
-      AppLogs.debug(tag: "ky.module.content.type.db", message: result);
+      AppLogger.debug(tag: "ky.module.content.type.db", message: result);
 
       if (result.isNotEmpty) {
         List<String> ans = [];
         for (var element in result) {
           ans.add(element["ContentTypeCode"]);
         }
-        AppLogs.debug(tag: "ky.module.content.type.db.k", message: ans);
+        AppLogger.debug(tag: "ky.module.content.type.db.k", message: ans);
         return ans;
       }
       return [];
@@ -3242,9 +3231,9 @@ class CourseDBHelper {
     required String questionPaperCode,
     required String testTypeCode,
   }) async {
-    AppLogs.debug(tag: "k.first", message: firstIndividualId);
-    AppLogs.debug(tag: "k.paper", message: questionPaperCode);
-    AppLogs.debug(tag: "k.test", message: testTypeCode);
+    AppLogger.debug(tag: "k.first", message: firstIndividualId);
+    AppLogger.debug(tag: "k.paper", message: questionPaperCode);
+    AppLogger.debug(tag: "k.test", message: testTypeCode);
 
     // first
     // ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716557321124
@@ -3315,14 +3304,14 @@ class CourseDBHelper {
             "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* "
             "from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = '$firstIndividualId'  where Q.QuestionCode in ('$questionPaperCode')";
       }
-      AppLogs.debug(tag: " abc.firstAttempt.dd.1", message: query);
+      AppLogger.debug(tag: " abc.firstAttempt.dd.1", message: query);
       List<QuestionModel> firstAttempts =
           await getQuestionAttempts(query: query);
-      AppLogs.debug(
+      AppLogger.debug(
           tag: " abc.firstAttempt.dd.6", message: firstAttempts.length);
       return firstAttempts;
     } catch (e) {
-      AppLogs.debug(tag: " abc.firstAttempt.dd.7", message: e);
+      AppLogger.debug(tag: " abc.firstAttempt.dd.7", message: e);
       return [];
     }
   }
@@ -3332,18 +3321,18 @@ class CourseDBHelper {
     try {
       CourseDBManager db = await CourseDBManager.getInstance();
       var content = await db.rawQueryAllRows(query);
-      AppLogs.debug(tag: " abc.firstAttempt.dd.2", message: content);
+      AppLogger.debug(tag: " abc.firstAttempt.dd.2", message: content);
       if (content != null) {
         final list = List<QuestionModel>.from(
             content.map((x) => QuestionModel.fromDbJson(x)));
-        AppLogs.debug(tag: " abc.firstAttempt.dd.3", message: list.length);
+        AppLogger.debug(tag: " abc.firstAttempt.dd.3", message: list.length);
         return list;
       } else {
-        AppLogs.debug(tag: " abc.firstAttempt.dd.4", message: content);
+        AppLogger.debug(tag: " abc.firstAttempt.dd.4", message: content);
         return [];
       }
     } catch (e) {
-      AppLogs.debug(tag: " abc.firstAttempt.dd.5", message: e);
+      AppLogger.debug(tag: " abc.firstAttempt.dd.5", message: e);
       return [];
     }
   }
@@ -3402,13 +3391,13 @@ class CourseDBHelper {
         query =
             "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
       }
-      AppLogs.debug(tag: " abc.lastAttempt.query = ", message: query);
+      AppLogger.debug(tag: " abc.lastAttempt.query = ", message: query);
       List<QuestionModel> lastAttempts =
           await getQuestionAttempts(query: query);
-      AppLogs.debug(tag: " abc.lastAttempt.list = ", message: lastAttempts);
+      AppLogger.debug(tag: " abc.lastAttempt.list = ", message: lastAttempts);
       return lastAttempts;
     } catch (e) {
-      AppLogs.debug(tag: " abc.lastAttempt.e", message: e);
+      AppLogger.debug(tag: " abc.lastAttempt.e", message: e);
       return [];
     }
   }
@@ -3426,19 +3415,19 @@ class CourseDBHelper {
       final sqlDB = await db.database;
       List<Map<String, dynamic>> result = await sqlDB.rawQuery(query);
 
-      AppLogs.debug(tag: "sym.test.result", message: result);
+      AppLogger.debug(tag: "sym.test.result", message: result);
 
       if (result.isNotEmpty) {
-        AppLogs.debug(tag: "sym.test.notEmpty", message: result);
+        AppLogger.debug(tag: "sym.test.notEmpty", message: result);
         final web = result.first;
         final ans = web['SubjectiveTestHtml']?.toString() ?? "";
         return ans;
       } else {
-        AppLogs.debug(tag: "sym.test.empty", message: result);
+        AppLogger.debug(tag: "sym.test.empty", message: result);
         return '';
       }
     } catch (e) {
-      AppLogs.debug(tag: "sym.test.error", message: e);
+      AppLogger.debug(tag: "sym.test.error", message: e);
       return '';
     }
   }

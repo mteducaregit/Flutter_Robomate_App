@@ -28,7 +28,7 @@ class KTestListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppLogs.debug(
+    AppLogger.debug(
         tag: "chapters.items.attempt", message: data.testAttemptCount);
 
     Color enabledColor = enabled ? Colors.black : Colors.grey.withOpacity(0.5);

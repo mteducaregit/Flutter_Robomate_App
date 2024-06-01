@@ -41,28 +41,31 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   String? avFileUrlOffline;
   String? playableUrl;
   var arg;
+  VideoPlayerController? _videoPlayerController;
+  ChewieController? _chewieController;
 
   String viewType = "videoplayer";
   Map<String, dynamic>? creationParams;
+  late HomeBloc homeBloc;
 
   @override
   void initState() {
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
-       arg =   context.arguments as Map?;
+      arg =   context.arguments as Map?;
       initVideoController();
     });
 
     super.initState();
   }
-   @override
+  @override
   void deactivate() {
-     _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000,videoEndDuration:_videoPlayerController?.value.duration.inMilliseconds??1000);
     super.deactivate();
   }
   @override
   void dispose() {
+    _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000,videoEndDuration:_videoPlayerController?.value.duration.inMilliseconds??1000);
     _videoPlayerController?.dispose();
     super.dispose();
   }
@@ -75,135 +78,135 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           builder: (context, state) {
             return state.htmlUrl != null
                 ? state.isHtmlContentAvl == true
-                    ? WebViewWidget(
-                        controller: webViewController
-                          ..loadRequest(Uri.parse(state.htmlUrl.toString())))
-                    : WebViewWidget(
-                        controller: webViewController
-                          ..loadHtmlString(loadHTMLData(
-                            state.htmlUrl.toString(),
-                            true,
-                          )))
+                ? WebViewWidget(
+                controller: webViewController
+                  ..loadRequest(Uri.parse(state.htmlUrl.toString())))
+                : WebViewWidget(
+                controller: webViewController
+                  ..loadHtmlString(loadHTMLData(
+                    state.htmlUrl.toString(),
+                    true,
+                  )))
                 : Column(
-                    mainAxisSize: MainAxisSize.max,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.max,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                    height: 27.5.h,
+                    width: 100.w,
+                    child:  _chewieController != null
+                        ? Chewie(
+                      controller: _chewieController!,
+                      listener: this,
+                    )
+                        : Container(
+                      color: Colors.black,
+                    )),
+                Text(
+                  "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
+                  style:
+                  const PoppinsTextStyle.medium(color: Colors.black)
+                      .size16(),
+                ),
+                state.isLoading == true
+                    ? const AppLoader()
+                    : Container(
+                  height: 11.h,
+                  width: 100.w,
+                  margin: EdgeInsets.symmetric(
+                      horizontal: 15, vertical: 10),
+                  child: Row(
+                    mainAxisAlignment:
+                    MainAxisAlignment.spaceBetween,
                     children: [
-                      SizedBox(
-                          height: 27.5.h,
-                          width: 100.w,
-                          child:  _chewieController != null
-                              ? Chewie(
-                            controller: _chewieController!,
-                            listener: this,
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
+                            style:
+                            PoppinsTextStyle.medium().size14(),
+                          ),
+                          vSpace(0.5.h),
+                          Text(
+                            "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
+                            style:
+                            PoppinsTextStyle.medium().size14(),
+                          ),
+                          vSpace(0.5.h),
+                          Text(
+                            sprintf("View: %1\$s", [
+                              state.avLecture
+                                  ?.elementAtOrNull(0)
+                                  ?.contentAccessCount ??
+                                  "0"
+                            ]),
+                            style: const PoppinsTextStyle.medium()
+                                .size14(),
                           )
-                              : Container(
-                            color: Colors.black,
-                          )),
-                      Text(
-                        "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
-                        style:
-                            const PoppinsTextStyle.medium(color: Colors.black)
-                                .size16(),
+                        ],
                       ),
-                      state.isLoading == true
-                          ? const AppLoader()
-                          : Container(
-                              height: 11.h,
-                              width: 100.w,
-                              margin: EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 10),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Column(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
-                                        style:
-                                            PoppinsTextStyle.medium().size14(),
-                                      ),
-                                      vSpace(0.5.h),
-                                      Text(
-                                        "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
-                                        style:
-                                            PoppinsTextStyle.medium().size14(),
-                                      ),
-                                      vSpace(0.5.h),
-                                      Text(
-                                        sprintf("View: %1\$s", [
-                                          state.avLecture
-                                                  ?.elementAtOrNull(0)
-                                                  ?.contentAccessCount ??
-                                              "0"
-                                        ]),
-                                        style: const PoppinsTextStyle.medium()
-                                            .size14(),
-                                      )
-                                    ],
-                                  ),
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Column(
-                                        children: [
-                                          Container(
-                                              height: 45,
-                                              width: 35,
-                                              child: circularWithOutProgress()),
-                                          //circularProgressWithText(percentage: 10)),
-                                          vSpace(0.3.h),
-                                          Text(
-                                            "Save\nOffline",
-                                            style:
-                                                const PoppinsTextStyle.medium()
-                                                    .size14(),
-                                          ),
-                                        ],
-                                      ),
-                                      hSpace(5.w),
-                                      Column(
-                                        children: [
-                                          const Text(
-                                            "ĩ",
-                                            style: TextStyle(
-                                                fontFamily: 'Robo',
-                                                fontSize: 30,
-                                                color: Colors.black54),
-                                          ),
-                                          vSpace(0.3.h),
-                                          Text(
-                                            "Rate\nVideo",
-                                            style: PoppinsTextStyle.medium()
-                                                .size14(),
-                                          ),
-                                        ],
-                                      )
-                                    ],
-                                  ),
-                                ],
+                      Row(
+                        crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                        children: [
+                          Column(
+                            children: [
+                              Container(
+                                  height: 45,
+                                  width: 35,
+                                  child: circularWithOutProgress()),
+                              //circularProgressWithText(percentage: 10)),
+                              vSpace(0.3.h),
+                              Text(
+                                "Save\nOffline",
+                                style:
+                                const PoppinsTextStyle.medium()
+                                    .size14(),
                               ),
-                            ),
-                      const Divider(
-                        color: Colors.black54,
+                            ],
+                          ),
+                          hSpace(5.w),
+                          Column(
+                            children: [
+                              const Text(
+                                "ĩ",
+                                style: TextStyle(
+                                    fontFamily: 'Robo',
+                                    fontSize: 30,
+                                    color: Colors.black54),
+                              ),
+                              vSpace(0.3.h),
+                              Text(
+                                "Rate\nVideo",
+                                style: PoppinsTextStyle.medium()
+                                    .size14(),
+                              ),
+                            ],
+                          )
+                        ],
                       ),
-                      Expanded(
-                        child: ListView.builder(
-                            itemCount: state.avLectureTest?.length,
-                            itemBuilder: (context, index) {
-                              return TestItemContainer(
-                                lectureTest:
-                                    state.avLectureTest?.elementAt(index),
-                                listner: this,
-                              );
-                            }),
-                      )
                     ],
-                  );
+                  ),
+                ),
+                const Divider(
+                  color: Colors.black54,
+                ),
+                Expanded(
+                  child: ListView.builder(
+                      itemCount: state.avLectureTest?.length,
+                      itemBuilder: (context, index) {
+                        return TestItemContainer(
+                          lectureTest:
+                          state.avLectureTest?.elementAt(index),
+                          listener: this,
+                        );
+                      }),
+                )
+              ],
+            );
           }),
       floatingActionButton: buildBuyNow(),
     );
@@ -283,7 +286,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                     child: Text(
                       homeBloc.state.syncCountValue ?? "",
                       style:
-                          PoppinsTextStyle.medium(color: Colors.white).size12(),
+                      PoppinsTextStyle.medium(color: Colors.white).size12(),
                     ),
                   ),
                 ),
@@ -313,10 +316,10 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         ),
         const Center(
             child: Text(
-          "D",
-          style: TextStyle(
-              fontFamily: 'Robo', fontSize: 30, color: Colors.black54),
-        )),
+              "D",
+              style: TextStyle(
+                  fontFamily: 'Robo', fontSize: 30, color: Colors.black54),
+            )),
       ],
     );
   }
@@ -336,10 +339,10 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         ),
         const Center(
             child: Text(
-          "D",
-          style: TextStyle(
-              fontFamily: 'Robo', fontSize: 20, color: Colors.black54),
-        )),
+              "D",
+              style: TextStyle(
+                  fontFamily: 'Robo', fontSize: 20, color: Colors.black54),
+            )),
       ],
     );
   }
@@ -353,7 +356,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           onPressed: () => buyNowTapHandle(context),
           backgroundColor: redDarkColor,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
           child: Text(
             "BuyNow",
             style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
@@ -456,8 +459,8 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     if (data.toLowerCase().contains("akrutidevnatraj") ||
         data.toLowerCase().contains("akruti_marathi")) {
       str.write('<style type="text/css">\n'
-              '@font-face {font-family:"Akruti";\n'
-              'src: url("file:///android_asset/fonts/AakritiRegular.ttf");}' +
+          '@font-face {font-family:"Akruti";\n'
+          'src: url("file:///android_asset/fonts/AakritiRegular.ttf");}' +
           '\n' +
           '@font-face {font-family:"Akruti_Marathi";\n'
               'src: url("file:///android_asset/fonts/AKRUTI_L.ttf");}' +
@@ -472,11 +475,11 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           '}\n');
       str.write(
           '#questionTemplateQuestion > table > tbody > tr:first-child > td:first-child {\n'
-          '            min-width: 30px;\n'
-          '        #questionTemplateQuestion > table > tbody > tr > td:last-child {\n'
-          '            min-width: 15px;\n'
-          '            text-align: left !important;\n'
-          '        }');
+              '            min-width: 30px;\n'
+              '        #questionTemplateQuestion > table > tbody > tr > td:last-child {\n'
+              '            min-width: 15px;\n'
+              '            text-align: left !important;\n'
+              '        }');
       str.write('</style>');
     }
     // Replace "your_mathjax_delimeter" with your actual MathJax delimiter
@@ -565,7 +568,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
-    AppLogger.log("onClick    testChapterListScreen");
     goToTestWelcomeScreen();
   }
 

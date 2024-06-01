@@ -15,9 +15,11 @@ import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
+import '../klt/features/answers/answers_screen.dart';
 import '../klt/features/chapters/chapters_list_screen.dart';
 import '../klt/features/questions/questions_screen.dart';
 import '../klt/features/structure/structure_screen.dart';
+import '../klt/features/summary/summary_screen.dart';
 import '../klt/features/upload/upload_screen.dart';
 import '../klt/features/welcome/welcome_screen.dart';
 import '../ui/book/bookList_screen.dart';
@@ -30,6 +32,7 @@ import '../ui/subcribed_courses_screen.dart';
 import '../ui/tablet_view/subject_details_tablet_screen.dart';
 import '../ui/test/test_chapter_list_screen.dart';
 import '../ui/subject_details/video_play_screen.dart';
+import '../ui/test/test_welcome_screen.dart';
 import '../ui/welcome_screen.dart';
 
 class Routes {
@@ -104,16 +107,15 @@ class Routes {
 
     // klt test module
     testChapterListScreen: (BuildContext context) =>
-        const KTChaptersListScreen(),
+    const KTChaptersListScreen(),
     testWelcomeScreen: (BuildContext context) => const KTWelcomeScreen(),
     testStructureScreen: (BuildContext context) => const KTStructureScreen(),
     testAnswerUploadScreen: (BuildContext context) =>
-        const KTAnswerUploadScreen(),
+    const KTAnswerUploadScreen(),
     testQuestionsScreen: (BuildContext context) =>
-        const KTQuestionsInputScreen(),
+    const KTQuestionsInputScreen(),
     testAnswersScreen: (BuildContext context) => const KTAnswersOutputScreen(),
     testSummaryScreen: (BuildContext context) => const KTSummaryScreen(),
-        const TestChapterListScreen(),
     testWelcomeScreen: (BuildContext context) => const TestWelcomeScreen(),
     myScheduleScreen: (BuildContext context) => const MyScheduleScreen(),
     showPremiumFeatureScreen: (BuildContext context) =>

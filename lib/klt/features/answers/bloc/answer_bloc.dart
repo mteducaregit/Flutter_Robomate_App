@@ -56,9 +56,9 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
 
     TestModel? testModel =
         await repository.loadTestModelFromDb(testCode: state.data.testCode);
-    AppLogs.debug(tag: "linn.answers.first.setdata", message: testModel);
+    AppLogger.debug(tag: "linn.answers.first.setdata", message: testModel);
     if (testModel != null) {
-      AppLogs.debug(tag: "linn.answers.first.notnull", message: testModel.paperQuestionCode);
+      AppLogger.debug(tag: "linn.answers.first.notnull", message: testModel.paperQuestionCode);
       String questionCode = testModel.paperQuestionCode ?? '';
       add(KTAnswerGetQuestionsEvent(questionCode: questionCode));
     }
@@ -81,10 +81,10 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
     String testCategory = "Objective";
     String userCode = pref.userModel?.userCode ?? '';
 
-    AppLogs.debug(tag: "linn.answers.load.db", message: questionCode);
+    AppLogger.debug(tag: "linn.answers.load.db", message: questionCode);
     List<dynamic> result = await repository.getTestSummaryDetails(
         productContentCode: state.data.productContentCode, userCode: userCode);
-    AppLogs.debug(tag: "linn.answers.load.result", message: result);
+    AppLogger.debug(tag: "linn.answers.load.result", message: result);
 
     List<QuestionModel> firstAttempts =
         await repository.getQuestionFirstAttemptList(
@@ -98,9 +98,9 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
             questionPaperCode: state.data.questionPaperCode,
             testTypeCode: state.data.testTypeCode);
 
-    AppLogs.debug(
+    AppLogger.debug(
         tag: "linn.answers.first.list", message: firstAttempts.length);
-    AppLogs.debug(
+    AppLogger.debug(
         tag: "linn.answers.second.list", message: lastAttempts.length);
 
     emitter(state.setQuestions(

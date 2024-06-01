@@ -332,8 +332,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         List responses = await Future.wait([
           _bloc.loadBannerFromLocal(),
           _bloc.getYoutubeTblstList(),
-          _bloc.getProductBanner(
-              SessionManager.instance.selectedProduct.productCode),
+          _bloc.getProductBanner(),
           _bloc.getAllLMSCourseList(),
           _bloc.getChapterActivation(),
         ]);

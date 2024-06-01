@@ -37,7 +37,7 @@ class KTAnswerUploadBloc
       {required Emitter<KTAnswerUploadState> emitter}) async {
     final data =
         await repository.getSubjectiveTest(testCode: state.data.testCode);
-    AppLogs.debug(tag: 'sym.bloc', message: data);
+    AppLogger.debug(tag: 'sym.bloc', message: data);
 
     final url = '''
     <!DOCTYPE html>

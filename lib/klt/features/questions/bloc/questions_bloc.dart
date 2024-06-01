@@ -79,9 +79,9 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         await repository.loadQuestionsFromDb(questionCode: questionCode);
 
     List<QuestionModel> uniqueQuestions = questions.toSet().toList();
-    AppLogs.debug(tag: "k.question.count", message: state.data.noOfQuestion);
-    AppLogs.debug(tag: "k.question.list", message: questions.length);
-    AppLogs.debug(tag: "k.question.set", message: uniqueQuestions.length);
+    AppLogger.debug(tag: "k.question.count", message: state.data.noOfQuestion);
+    AppLogger.debug(tag: "k.question.list", message: questions.length);
+    AppLogger.debug(tag: "k.question.set", message: uniqueQuestions.length);
 
     emitter(state.setQuestions(questions: questions));
   }
@@ -174,7 +174,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         productContentCode: state.data.productContentCode);
 
     int newAttempt = state.data.noOfAttempts + 1;
-    AppLogs.debug(tag: "linn.save.attempt.from.state",message: newAttempt);
+    AppLogger.debug(tag: "linn.save.attempt.from.state",message: newAttempt);
     TestModel testModel = TestModel(
         testCode: welcomeData.testCode,
         testTypeCode: welcomeData.testTypeCode,
@@ -199,7 +199,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     );
 
 
-    AppLogs.debug(tag: "linn.save.attempt",message: newAttempt);
+    AppLogger.debug(tag: "linn.save.attempt",message: newAttempt);
 
     SummaryModel model = SummaryModel.setData(
         totalMarks: testModel.paperTotalMarks ?? '0',

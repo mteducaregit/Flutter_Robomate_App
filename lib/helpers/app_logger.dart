@@ -1,12 +1,15 @@
 import 'package:logger/logger.dart';
 
-class AppLogs {
+class AppLogger {
   static final _logger = Logger();
 
   static void info(String message) {
     _logger.i(message);
   }
 
+  static void log(String message) {
+    _logger.i(message);
+  }
   static void trace(String message) {
     _logger.t(message);
   }

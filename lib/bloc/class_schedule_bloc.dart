@@ -318,7 +318,7 @@ class ClassScheduleBloc extends BaseCubit<ClassScheduleState> {
 
           if (isSubjectiveTestUpload == true) {
             details.solutionStatus = "R";
-            details.testAttemptCount = "1";
+            details.testAttemptCount = 1;
           }
         }
       }

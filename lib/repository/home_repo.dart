@@ -162,7 +162,6 @@ class HomeRepository extends BaseRepository {
   }
 
   // todo : this api got 404
-  Future<Response> getChapterActivation({userCode, productCode, date}) async {
   Future<Response> getChapterActivation(
       {required String? userCode,
       required String? productCode,

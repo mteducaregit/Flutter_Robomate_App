@@ -11,7 +11,6 @@ import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/subjective_answer_sheet_model.dart';
 import '../../repository/test_repo.dart';
-import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -26,22 +25,26 @@ class TestListState {
   List<bool>? testTabList = [];
   List<ProductContentDetailModel>? testList = [];
   List<String>? testDataList = [];
-  TestListState(
-      {this.status = TestListStatus.invalid,
-      this.testTabList,
-      this.testList,
-      this.testDataList});
 
-  TestListState copyWith(
-      {TestListStatus? status,
-      List<bool>? testTabList,
-      List<ProductContentDetailModel>? testList,
-      List<String>? testDataList}) {
+  TestListState({
+    this.status = TestListStatus.invalid,
+    this.testTabList,
+    this.testList,
+    this.testDataList,
+  });
+
+  TestListState copyWith({
+    TestListStatus? status,
+    List<bool>? testTabList,
+    List<ProductContentDetailModel>? testList,
+    List<String>? testDataList,
+  }) {
     return TestListState(
-        status: status ?? this.status,
-        testTabList: testTabList ?? this.testTabList,
-        testList: testList ?? this.testList,
-        testDataList: testDataList ?? this.testDataList);
+      status: status ?? this.status,
+      testTabList: testTabList ?? this.testTabList,
+      testList: testList ?? this.testList,
+      testDataList: testDataList ?? this.testDataList,
+    );
   }
 
   @override
@@ -64,50 +67,50 @@ class TestListBloc extends BaseCubit<TestListState> {
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
       return directory;
     } catch (e) {
-      AppLogger.log(e.toString());
       return null;
     }
   }
 
-  Future<bool> getTestTabStatus(String? chapterCode) async {
+  Future<bool> checkAvailableTestForTab({required String? chapterCode}) async {
     try {
-      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
-      CourseDBHelper.dbName =
-          '${SessionManager.instance.selectedProduct.productCode}.db';
-      var testTabList =
-          await CourseDBHelper.getTestTabStatus(chapterCode ?? "");
+      final path = await getProductDatabasePath() ?? '';
+      final name = '${SessionManager.instance.selectedProduct.productCode}.db';
+
+      CourseDBHelper.dbPath = path;
+      CourseDBHelper.dbName = name;
+
+      List<bool> testTabList =
+      await CourseDBHelper.getTestTabStatus(chapterCode ?? "");
 
       commit(state.copyWith(
           status: TestListStatus.valid, testTabList: testTabList));
-      AppLogger.log("getTestTabStatus true");
-      if (testTabList.isNotEmpty) {
-        await getTestList(testTabList, chapterCode);
-        AppLogger.log("getTestTabStatus true");
 
+      if (testTabList.isNotEmpty) {
+        await getTestList(
+            availableTests: testTabList, chapterCode: chapterCode);
         return true;
       }
-      AppLogger.log("getTestTabStatus false");
 
       return false;
     } catch (e) {
-      AppLogger.log(" error in getTestTabStatus ${e}");
-
       return false;
     }
   }
 
-  Future<void> getTestList(List<bool> testTabList, String? _chapterCode) async {
+  Future<void> getTestList(
+      {required List<bool> availableTests, String? chapterCode}) async {
     List<ProductContentDetailModel>? dataList;
 
     String? batchCode = '0';
     String? centerCode = '0';
-    var userCode = SessionManager.instance.userModel.userCode;
-    var productCode = SessionManager.instance.selectedProduct.productCode;
-    var chapterCode = _chapterCode;
+
+    final userCode = SessionManager.instance.userModel.userCode;
+    final productCode = SessionManager.instance.selectedProduct.productCode;
+
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-          '${SessionManager.instance.selectedProduct.productCode}.db';
+      '${SessionManager.instance.selectedProduct.productCode}.db';
       for (var batch in SessionManager.instance.listBatchModel) {
         if (batch.productCode.toString().equalsIgnoreCase(
             SessionManager.instance.selectedProduct.productCode)) {
@@ -120,24 +123,38 @@ class TestListBloc extends BaseCubit<TestListState> {
           }
         }
       }
-      if (testTabList.elementAtOrNull(0) == true) {
-        //EOM
-        dataList = await CourseDBHelper.getContentChapterWiseTestList(
+
+      // 0 - module
+      // 1 - lecture
+      // 2 - chapter
+
+      if (availableTests.elementAtOrNull(0) == true) {
+        // MODULE
+        // ContentTypeCode = 02
+        final module = await CourseDBHelper.getContentChapterWiseTestList(
             userCode: userCode ?? '',
             productCode: productCode ?? '',
             chapterCode: chapterCode ?? '',
             contentTypeCode: "02",
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
-      } else if (testTabList.elementAtOrNull(1) == true) {
-        //EOL
-        dataList = await CourseDBHelper.getContentChapterWiseTestList(
+
+        dataList = module;
+      } else if (availableTests.elementAtOrNull(1) == true) {
+        // LECTURE
+        // ContentTypeCode = 04
+        final lecture = await CourseDBHelper.getContentChapterWiseTestList(
             userCode: userCode ?? '',
             productCode: productCode ?? '',
             chapterCode: chapterCode ?? '',
             contentTypeCode: "04",
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
+
+        dataList = lecture;
+
+        // todo : check for subjective
+        // in android, just check list is not empty
         if (dataList?.isNotEmpty == true) {
           if (dataList!.length > 2) {
             for (var productContent in dataList) {
@@ -146,28 +163,35 @@ class TestListBloc extends BaseCubit<TestListState> {
                       .toString()
                       .equalsIgnoreCase("subjective")) {
                 List<SubjectiveAnswerSheetModel>? answerSheet =
-                    await CourseDBHelper.getSubjectiveAnswerSheetList(
-                        userCode: userCode,
-                        testCode: productContent.testCode,
-                        testTypeCode: productContent.contentTypeCode);
+                await CourseDBHelper.getSubjectiveAnswerSheetList(
+                    userCode: userCode,
+                    testCode: productContent.testCode,
+                    testTypeCode: productContent.contentTypeCode);
                 if (answerSheet != null) {
                   if (answerSheet.isNotEmpty) {
-                    productContent.testAttemptCount = '1';
+                    productContent.testAttemptCount = 1;
                   }
                 }
               }
             }
           }
         }
-      } else {
-        //EOC HOME
-        dataList = await CourseDBHelper.getContentChapterWiseTestList(
+      } else if (availableTests.elementAtOrNull(2) == true) {
+        // CHAPTER
+        // ContentTypeCode = 05,06
+
+        final chapter = await CourseDBHelper.getContentChapterWiseTestList(
             userCode: userCode ?? '',
             productCode: productCode ?? '',
             chapterCode: chapterCode ?? '',
             contentTypeCode: "'05','06'",
             centerCode: centerCode ?? '',
             batchCode: batchCode ?? '');
+
+        dataList = chapter;
+
+        // todo : check for subjective
+        // in android, just check list is not empty
         if (dataList?.isNotEmpty == true) {
           if (dataList!.length > 2) {
             for (var productContent in dataList) {
@@ -176,14 +200,14 @@ class TestListBloc extends BaseCubit<TestListState> {
                       .toString()
                       .equalsIgnoreCase("subjective")) {
                 List<SubjectiveAnswerSheetModel>? answerSheet =
-                    await CourseDBHelper.getSubjectiveAnswerSheetList(
-                        userCode: userCode,
-                        testCode: productContent.testCode,
-                        testTypeCode: productContent.contentTypeCode);
+                await CourseDBHelper.getSubjectiveAnswerSheetList(
+                    userCode: userCode,
+                    testCode: productContent.testCode,
+                    testTypeCode: productContent.contentTypeCode);
                 if (answerSheet != null) {
                   if (answerSheet.isNotEmpty) {
                     productContent.solutionStatus = 'R';
-                    productContent.testAttemptCount = '1';
+                    productContent.testAttemptCount = 1;
                   }
                 }
               }
@@ -200,10 +224,10 @@ class TestListBloc extends BaseCubit<TestListState> {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-          '${SessionManager.instance.selectedProduct.productCode}.db';
+      '${SessionManager.instance.selectedProduct.productCode}.db';
 
       TestModel? test =
-          await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
+      await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
       return test;
     } catch (e) {
       return null;
@@ -214,7 +238,7 @@ class TestListBloc extends BaseCubit<TestListState> {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-          '${SessionManager.instance.selectedProduct.productCode}.db';
+      '${SessionManager.instance.selectedProduct.productCode}.db';
       var userCode = SessionManager.instance.userModel.userCode;
 
       return await CourseDBHelper.isSubjectiveTestUploaded(
@@ -229,7 +253,7 @@ class TestListBloc extends BaseCubit<TestListState> {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-          '${SessionManager.instance.selectedProduct.productCode}.db';
+      '${SessionManager.instance.selectedProduct.productCode}.db';
       var userCode = SessionManager.instance.userModel.userCode;
       return await CourseDBHelper.getSubjectiveAnswerSummeryVo(
           testCode: testCode ?? "", userCode: userCode ?? '');
@@ -243,7 +267,7 @@ class TestListBloc extends BaseCubit<TestListState> {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-          '${SessionManager.instance.selectedProduct.productCode}.db';
+      '${SessionManager.instance.selectedProduct.productCode}.db';
       var userCode = SessionManager.instance.userModel.userCode;
       return await CourseDBHelper.getSubjectiveAnswersheetList(
           testCode: testCode ?? "", userCode: userCode ?? '', testTypeCode: "");
@@ -254,7 +278,7 @@ class TestListBloc extends BaseCubit<TestListState> {
 
   Future<bool?> getCorrectedAnswerDetails(
       {SubjectiveTestSummaryModel? testSummary,
-      NotificationModel? notification}) async {
+        NotificationModel? notification}) async {
     await _testRepository
         .getCorrectSubjectAnswerSheet(testSummary)
         .then((value) {
@@ -269,7 +293,7 @@ class TestListBloc extends BaseCubit<TestListState> {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-          '${SessionManager.instance.selectedProduct.productCode}.db';
+      '${SessionManager.instance.selectedProduct.productCode}.db';
       var userCode = SessionManager.instance.userModel.userCode;
       var strTest = await CourseDBHelper.getTestSummaryDetails(
           productContentCode: productContentCode ?? "",
@@ -279,5 +303,4 @@ class TestListBloc extends BaseCubit<TestListState> {
       //     status: TestListStatus.valid, testDataList: testDataList));
     } catch (e) {}
   }
-
 }

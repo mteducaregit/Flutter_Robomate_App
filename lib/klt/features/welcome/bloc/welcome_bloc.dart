@@ -74,31 +74,31 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
     String userCode = sharedPref.userModel?.userCode ?? '';
     String productContentCode = state.data.productContentCode;
 
-    AppLogs.debug(
+    AppLogger.debug(
         tag: "linn.welcome.attempt.code",
         message: state.data.productContentCode);
 
     List<dynamic> completedTest = await repository.getTestSummaryDetails(
         userCode: userCode, productContentCode: productContentCode);
-    AppLogs.debug(tag: "linn.welcome.attempt.from.db", message: completedTest);
+    AppLogger.debug(tag: "linn.welcome.attempt.from.db", message: completedTest);
 
     if (completedTest.isNotEmpty) {
-      AppLogs.debug(
+      AppLogger.debug(
           tag: "linn.welcome.attempt.from.db.notNull",
           message: completedTest[0]);
-      AppLogs.debug(
+      AppLogger.debug(
           tag: "linn.welcome.attempt.from.db.notNull",
           message: completedTest[1]);
-      AppLogs.debug(
+      AppLogger.debug(
           tag: "linn.welcome.attempt.from.db.notNull",
           message: completedTest[2]);
-      AppLogs.debug(
+      AppLogger.debug(
           tag: "linn.welcome.attempt.from.db.notNull",
           message: completedTest[3]);
-      AppLogs.debug(
+      AppLogger.debug(
           tag: "linn.welcome.attempt.from.db.notNull",
           message: completedTest[4]);
-      AppLogs.debug(
+      AppLogger.debug(
           tag: "linn.welcome.attempt.from.db.notNull",
           message: completedTest[5]);
       // best, first, last, total , id1, id2

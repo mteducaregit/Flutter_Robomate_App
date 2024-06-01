@@ -196,16 +196,16 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
                 centerCode: centerCode ?? '',
                 batchCode: batchCode ?? '');
 
-        AppLogs.debug(
+        AppLogger.debug(
             tag: "linn.save.chapters.module", message: modules.length);
         if (modules.isNotEmpty) {
-          AppLogs.debug(
+          AppLogger.debug(
               tag: "linn.save.chapters.module.mark",
               message: modules[0].paperTotalMarks);
-          AppLogs.debug(
+          AppLogger.debug(
               tag: "linn.save.chapters.module.attempt",
               message: modules[0].testAttemptCount);
-          AppLogs.debug(
+          AppLogger.debug(
               tag: "linn.save.chapters.module.solutionStatus",
               message: modules[0].solutionStatus);
         }
@@ -435,12 +435,12 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     required ChaptersOneTimeBloc oneTimeBloc,
     required ProductContentDetailModel data,
   }) async {
-    AppLogs.debug(tag: "linn.chapters.onClickSolution", message: data.testCode);
+    AppLogger.debug(tag: "linn.chapters.onClickSolution", message: data.testCode);
 
     TestModel? testModel =
         await repository.loadTestModelFromDb(testCode: data.testCode ?? "");
 
-    AppLogs.debug(
+    AppLogger.debug(
         tag: "linn.chapters.onClickSolution.test", message: testModel);
 
     if (testModel != null) {

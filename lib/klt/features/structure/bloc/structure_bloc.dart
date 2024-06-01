@@ -288,7 +288,7 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
     TestModel? testModel =
     await repository.loadTestModelFromDb(testCode: data.testCode ?? "");
 
-    AppLogs.debug(
+    AppLogger.debug(
         tag: "linn.chapters.onClickSolution.test", message: testModel);
 
     if (testModel != null) {

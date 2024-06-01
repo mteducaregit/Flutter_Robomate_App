@@ -62,7 +62,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
       required String contentTypeCode,
       required String centerCode,
       required String batchCode}) async {
-    AppLogs.debug(
+    AppLogger.debug(
         tag: "db.modules - ",
         message: "userCode : $userCode , "
             "productCode : $productCode , "
@@ -79,7 +79,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
         centerCode: centerCode,
         batchCode: batchCode);
 
-    AppLogs.debug(tag: "k.test.module.repo", message: tests);
+    AppLogger.debug(tag: "k.test.module.repo", message: tests);
 
     return tests ?? [];
   }
@@ -210,7 +210,7 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
           .then((response) async {
         try {
           final json = response.data;
-          AppLogs.debug(tag: 'ky.sync', message: json);
+          AppLogger.debug(tag: 'ky.sync', message: json);
           String newContentDate = json['ContentMaster']?.toString() ?? "";
           String newTestDate = json['TestMaster']?.toString() ?? "";
           String newLectureDate = json['LectureDetails']?.toString() ?? "";

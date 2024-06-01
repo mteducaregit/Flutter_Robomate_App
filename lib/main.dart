@@ -35,20 +35,21 @@ void main() async {
     try {
       await dotenv.load(fileName: ".env");
     } catch (e) {
-      AppLogger.log("error in dotenv : $e");
     }
     //
     await SessionManager.instance.init();
     await AppHelper.instance.initSetup();
     await AppSharedPref.instance.initSetup();
-    runApp(const MyApp());
+    bool isSettingUp = await setUpServiceLocators();
+    if (isSettingUp) {
+      runApp(const MyApp());
+    }
 /*    SystemChrome.setPreferredOrientations(
             [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown])
         .then((_) {
       runApp(const MyApp());
     });*/
   }, (Object error, StackTrace stack) {
-    AppLogger.log("error in runzone : ${error}");
   });
 }
 

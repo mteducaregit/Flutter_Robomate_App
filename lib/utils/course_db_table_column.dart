@@ -396,6 +396,8 @@ class CourseDBTableColumn {
 
   //column for  VideoTime
   static const String columnVideoTimeId = "videoTimeId";
+  static const String columnVideoUserCode = "userCode";
+
   static const String columnVideoStartDuration = "videoStartDuration";
   static const String columnVideoEndDuration = "videoEndDuration";
   static const String columnVideoPosition = "videoPosition";

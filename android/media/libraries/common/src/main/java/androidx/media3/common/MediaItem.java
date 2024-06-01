@@ -43,7 +43,6 @@ import java.util.UUID;
 
 /** Representation of a media item. */
 public final class MediaItem implements Bundleable {
-   public static String authKeyUrl ;
 
   /**
    * Creates a {@link MediaItem} for the given URI.
@@ -51,8 +50,16 @@ public final class MediaItem implements Bundleable {
    * @param uri The URI.
    * @return An {@link MediaItem} for the given URI.
    */
+
+   public static String authKeyUrl;
+
   public static MediaItem fromUri(String uri) {
     return new MediaItem.Builder().setUri(uri).build();
+  }
+
+
+  public static  void  fromAuthKeyUrl(String uri) {
+    authKeyUrl=uri;
   }
 
   /**
@@ -63,9 +70,6 @@ public final class MediaItem implements Bundleable {
    */
   public static MediaItem fromUri(Uri uri) {
     return new MediaItem.Builder().setUri(uri).build();
-  }
-  public static  void fromAuthKeyUrl(String  athuKeyUrl) {
-     authKeyUrl =athuKeyUrl;
   }
 
   /** A builder for {@link MediaItem} instances. */
@@ -91,7 +95,6 @@ public final class MediaItem implements Bundleable {
     // are removed.
     private LiveConfiguration.Builder liveConfiguration;
     private RequestMetadata requestMetadata;
-
 
     /** Creates a builder. */
     @SuppressWarnings("deprecation") // Temporarily uses DrmConfiguration.Builder() constructor.
@@ -166,6 +169,7 @@ public final class MediaItem implements Bundleable {
       this.uri = uri;
       return this;
     }
+
     /**
      * Sets the optional MIME type.
      *

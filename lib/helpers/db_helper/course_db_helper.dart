@@ -224,7 +224,26 @@ class CourseDBHelper {
     }
     return [];
   }
+ static Future<int> getVideoPauseDuration({String? modelCode,String? userCode})
+ async{
+   CourseDBManager db = await CourseDBManager.getInstance();
+ try {
+   String query =
+       "SELECT  videoPosition FROM ${CourseDBTableColumn
+       .tableVideoTime} WHERE ${CourseDBTableColumn.columnVideoTimeId} = '$modelCode' AND  ${CourseDBTableColumn.columnVideoUserCode} = '$userCode ";
+   AppLogger.log("query:$query");
 
+   final videoPostion = await db.rawQueryRow(query);
+   AppLogger.log("getVideoPauseDuration before  : $videoPostion");
+    var  position = videoPostion?.first["videoPosition"] ?? 0;
+   AppLogger.log("getVideoPauseDuration  after  : $position");
+
+ return position;
+ }catch(e)
+   {
+      return  0;
+   }
+ }
   static Future<String> getHtmlData(String productContentCode) async {
     CourseDBManager db = await CourseDBManager.getInstance();
     String query =
@@ -2521,17 +2540,7 @@ class CourseDBHelper {
     CourseDBManager db = await CourseDBManager.getInstance();
 
     String query =
-        " SELECT c.*, t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount," +
-            " te.IsTextSolution, te.IsAVSolution ,te.PaperQuestionCode,te.TestUpdateStatus " +
-            " FROM ContentStructure c " +
-            " left outer join TestScoreSummaryDetails t on c.ProductContentCode =  t.ProductContentCode and t.StudentUserCode = '" +
-            userCode +
-            "' " +
-            " left outer join Test te on te.TestCode = c.TestCode " +
-            " WHERE " +
-            "c.TestCode='" +
-            testCode +
-            "'  and c.IsDeleted ='0'";
+        " SELECT c.*, t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount, te.IsTextSolution, te.IsAVSolution ,te.PaperQuestionCode,te.TestUpdateStatus  FROM ContentStructure c  left outer join TestScoreSummaryDetails t on c.ProductContentCode =  t.ProductContentCode and t.StudentUserCode = '$userCode'  left outer join Test te on te.TestCode = c.TestCode  WHERE c.TestCode='$testCode'  and c.IsDeleted ='0'";
 
     var contentList = await db.rawQueryAllRows(query);
 
@@ -2543,5 +2552,45 @@ class CourseDBHelper {
       return productContent;
 
     }
+  }
+
+  static updateVideoPauseStatus({required String module, required String userCode, required  int time, required int videoEndDuration}) async{
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    try {
+      final content;
+      Map<String, dynamic> values = {
+        CourseDBTableColumn.columnVideoTimeId: module,
+        CourseDBTableColumn.columnVideoUserCode: userCode,
+        CourseDBTableColumn.columnVideoPosition: time,
+        CourseDBTableColumn.columnVideoEndDuration:videoEndDuration
+      };
+      String whereClause =
+          "${CourseDBTableColumn.columnVideoTimeId} = '${module ?? ""}'  AND ${CourseDBTableColumn.columnVideoUserCode} = '$userCode' ;";
+      AppLogger.log(" manipulateRevisionDetails  : ${whereClause}");
+      bool? isRecordExists = await _isRecordExists(
+        CourseDBTableColumn.tableVideoTime,
+        columnName: CourseDBTableColumn.columnVideoTimeId,
+        where: whereClause,
+      );
+
+      if (!isRecordExists) {
+        content = await db.insertWithConfig(
+          CourseDBTableColumn.tableVideoTime,
+          values,
+        );
+      } else {
+        content = await db.updateWithConfig(
+          CourseDBTableColumn.tableVideoTime,
+          values,
+          whereClause,
+        );
+      }
+
+      return true;
+    } catch (e) {
+      return false;
+    }
+
   }
 }

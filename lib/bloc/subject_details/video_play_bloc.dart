@@ -335,7 +335,27 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       return false;
     }
   }
+ Future<int> fetchVideoPauseDuration()
+  async{
+    int videoPosition=0 ;
 
+    try {
+     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+     CourseDBHelper.dbName =
+     '${SessionManager.instance.selectedProduct.productCode}.db';
+     await CourseDBHelper.getVideoPauseDuration(
+       modelCode: SessionManager.instance.selectedChapterModule?.moduleCode??"",
+       userCode: SessionManager.instance.userModel.userCode
+     ).then((value) {
+       videoPosition = value;
+     });
+   }catch(e)
+    {
+
+    }
+     AppLogger.log(" fetchVideoPauseDuration  : $videoPosition");
+    return videoPosition;
+ }
   Future<Map<String, dynamic>?> decodeResponse(Response response) async {
     var encVal = response.headers["ENC"] != null ? true : false;
     if (encVal) {
@@ -497,4 +517,13 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     }
     return null;
   }
+
+
+   Future<void> updateVideoPauseStatus({int? videoTimePosition,int? videoEndDuration})
+    async{
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+      '${SessionManager.instance.selectedProduct.productCode}.db';
+      await CourseDBHelper.updateVideoPauseStatus(module:SessionManager.instance.selectedChapterModule?.moduleCode??"",userCode:SessionManager.instance.userModel.userCode??"",time:videoTimePosition ?? 1000 ,videoEndDuration:videoEndDuration??1000);
+   }
 }

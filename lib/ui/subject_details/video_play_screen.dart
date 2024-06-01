@@ -53,10 +53,16 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
-      arg = context.arguments as Map?;
+       arg =   context.arguments as Map?;
+      initVideoController();
     });
-    initVideoController();
+
     super.initState();
+  }
+   @override
+  void deactivate() {
+     _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000,videoEndDuration:_videoPlayerController?.value.duration.inMilliseconds??1000);
+    super.deactivate();
   }
   @override
   void dispose() {
@@ -534,6 +540,8 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       "isBanner": false
     };
 
+
+
     _videoPlayerController = VideoPlayerController.networkUrl(
       Uri.parse(videoUrl),
       isHasToken: isHasToken,
@@ -550,7 +558,8 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         showControls: true,
       );
       setState(() {
-        _videoPlayerController!.play();
+        _videoPlayerController?.seekTo(Duration (milliseconds :int.tryParse(arg?["videoPosition"].toString()??"1000")??3000));
+        _videoPlayerController?.play();
       });
     }, onError: (e) {
       AppLogger.log("error--->${e.toString()}");
@@ -559,7 +568,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
-    AppLogger.log("onClick    testChapterListScreen");
     goToTestWelcomeScreen();
   }
 

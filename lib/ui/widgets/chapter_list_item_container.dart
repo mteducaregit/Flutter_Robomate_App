@@ -161,12 +161,15 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
               modelCode:
                   SessionManager.instance.selectedChapterModule?.moduleCode ??
                       "")
-          .then((value) {
+          .then((value)  async{
         if (value) {
-          videoBloc.playOnlineVideo().then((value) {
-            Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
-              'chapterModuleDisplayName': widget.chapter?.chapterDisplayName
-            });
+          await videoBloc.playOnlineVideo().then((value) async{
+            await   videoBloc.fetchVideoPauseDuration().then((position) async{
+               await Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
+                 'chapterModuleDisplayName': widget.chapter?.chapterDisplayName,
+                 'videoPosition' : position
+               });
+             });
           });
         }
       });

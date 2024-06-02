@@ -77,13 +77,12 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
 
     List<QuestionModel> questions =
         await repository.loadQuestionsFromDb(questionCode: questionCode);
+    final hasData = QuestionsUiHasData(questions: questions);
+    final errorState = QuestionsUiError();
 
-    List<QuestionModel> uniqueQuestions = questions.toSet().toList();
-    AppLogger.debug(tag: "k.question.count", message: state.data.noOfQuestion);
-    AppLogger.debug(tag: "k.question.list", message: questions.length);
-    AppLogger.debug(tag: "k.question.set", message: uniqueQuestions.length);
-
-    emitter(state.setQuestions(questions: questions));
+    questions.isNotEmpty
+        ? emitter(state.setState(state: hasData))
+        : emitter(state.setState(state: errorState));
   }
 
   Future<void> _navigate({required QuestionsOneTimeBloc oneTimeBloc}) async {
@@ -109,7 +108,9 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
 
   Future<void> _setHasSkipped(
       {required Emitter<KTQuestionsState> emitter}) async {
-    QuestionModel current = state.questions[state.currentIndex];
+    final questions = (state.uiState as QuestionsUiHasData).questions;
+
+    QuestionModel current = questions[state.currentIndex];
     bool hasAnswered = current.userSelectedOption?.isNotEmpty ?? false;
 
     emitter(state.setSkip(
@@ -134,7 +135,11 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         .where((element) => element.isSkip ?? false == true)
         .toList();
 
-    final answerQuestions = state.questions
+    final questions = (state.uiState as QuestionsUiHasData).questions;
+    final skipQuestions =
+        questions.where((element) => element.isSkip ?? false == true).toList();
+
+    final answerQuestions = questions
         .where((element) => (element.isSkip ?? false) == false)
         .toList();
 
@@ -151,7 +156,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     int skipQuestionCount = skipQuestions.length;
     int rightAnswerCount = rightAnswerQuestions.length;
     int wrongAnswerCount = answerQuestions.length - rightAnswerCount;
-    double percentage = rightAnswerCount / state.questions.length * 100;
+    double percentage = rightAnswerCount / questions.length * 100;
 
     KTWelcomeModel welcomeData = welcomeBloc.state.data;
     final session = SessionManager.instance;
@@ -174,32 +179,32 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         productContentCode: state.data.productContentCode);
 
     int newAttempt = state.data.noOfAttempts + 1;
-    AppLogger.debug(tag: "linn.save.attempt.from.state",message: newAttempt);
+    AppLogs.debug(tag: "linn.save.attempt.from.state", message: newAttempt);
     TestModel testModel = TestModel(
-        testCode: welcomeData.testCode,
-        testTypeCode: welcomeData.testTypeCode,
-        productContentCode: welcomeData.productContentCode,
-        paperTotalQuestion: welcomeData.noOfQuestion.toString(),
-        paperTotalMarks: welcomeBloc.state.totalMark,
-        paperTotalDuration: welcomeData.duration,
-        studentUserCode: userCode,
-        centerCode: centerCode,
-        batchCode: batchCode,
-        productCode: productCode,
-        testAttemptDuration: totalTimeSpent,
-        obtainedMarks: obtainedMark.toDouble(),
-        timeTableId: timeTableId,
-        testAttemptDate: DateFormat("yyyy-MM-dd HH:mm").format(DateTime.now()),
-        questionList: state.questions,
-        skipQuestionCount: skipQuestionCount,
-        rightAnswerCount: rightAnswerCount,
-        wrongAnswerCount: wrongAnswerCount,
-        percentage: percentage,
-        paperQuestionCode: state.data.questionCode,
+      testCode: welcomeData.testCode,
+      testTypeCode: welcomeData.testTypeCode,
+      productContentCode: welcomeData.productContentCode,
+      paperTotalQuestion: welcomeData.noOfQuestion.toString(),
+      paperTotalMarks: welcomeBloc.state.totalMark,
+      paperTotalDuration: welcomeData.duration,
+      studentUserCode: userCode,
+      centerCode: centerCode,
+      batchCode: batchCode,
+      productCode: productCode,
+      testAttemptDuration: totalTimeSpent,
+      obtainedMarks: obtainedMark.toDouble(),
+      timeTableId: timeTableId,
+      testAttemptDate: DateFormat("yyyy-MM-dd HH:mm").format(DateTime.now()),
+      questionList: questions,
+      skipQuestionCount: skipQuestionCount,
+      rightAnswerCount: rightAnswerCount,
+      wrongAnswerCount: wrongAnswerCount,
+      percentage: percentage,
+      paperQuestionCode: state.data.questionCode,
     );
 
 
-    AppLogger.debug(tag: "linn.save.attempt",message: newAttempt);
+    AppLogs.debug(tag: "linn.save.attempt",message: newAttempt);
 
     SummaryModel model = SummaryModel.setData(
         totalMarks: testModel.paperTotalMarks ?? '0',
@@ -237,9 +242,9 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
   }
 
   Future<void> _onEnd({required QuestionsOneTimeBloc oneTimeBloc}) async {
-    final totalCount = state.questions
-        .where((element) => element.isSkip ?? false == true)
-        .toList();
+    final questions = (state.uiState as QuestionsUiHasData).questions;
+    final totalCount =
+        questions.where((element) => element.isSkip ?? false == true).toList();
     oneTimeBloc.add(QuestionsOneTimeEndDialogEvent(
         shouldShow: true, totalSkippedCount: totalCount.length));
   }

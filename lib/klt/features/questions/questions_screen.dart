@@ -157,35 +157,47 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                       );
                     },
                   ),
-                  body: QuestionsBody(
-                    onSkip: (int index) {
-                      BlocProvider.of<KTQuestionsBloc>(context)
-                          .add(KTQuestionsSetSkipAnswerEvent());
-                    },
-                    onNext: (int index) {
-                      BlocProvider.of<KTQuestionsBloc>(context)
-                          .add(KTQuestionsClickNextEvent());
-                    },
-                    onEnd: () {
-                      BlocProvider.of<KTQuestionsBloc>(context).add(
-                          KTQuestionsClickEndEvent(
-                              oneTimeBloc:
-                                  BlocProvider.of<QuestionsOneTimeBloc>(
-                                      context)));
-                    },
-                    questions: state.questions,
-                    currentIndex: state.currentIndex,
-                    onTabItem: (int tabbedIndex) {
-                      BlocProvider.of<KTQuestionsBloc>(context)
-                          .add(KTQuestionsTabIndexEvent(index: tabbedIndex));
-                    },
-                    onSelectedAnswer: (String selectedAnswer, int index) {
-                      BlocProvider.of<KTQuestionsBloc>(context).add(
-                          KTQuestionsSetUserSelectedAnswerEvent(
-                              index: index,
-                              userSelectedAnswer: selectedAnswer));
-                    },
-                  )));
+                  body: switch (state.uiState) {
+                    QuestionsUiLoading() =>
+                      const Center(child: CircularProgressIndicator()),
+                    QuestionsUiError() => const SizedBox(
+                      width: double.maxFinite,
+                      height: double.maxFinite,
+                      child: Center(
+                        child: Text("There is no test"),
+                      ),
+                    ),
+                    QuestionsUiHasData() => QuestionsHasDataScreen(
+                        onSkip: (int index) {
+                          BlocProvider.of<KTQuestionsBloc>(context)
+                              .add(KTQuestionsSetSkipAnswerEvent());
+                        },
+                        onNext: (int index) {
+                          BlocProvider.of<KTQuestionsBloc>(context)
+                              .add(KTQuestionsClickNextEvent());
+                        },
+                        onEnd: () {
+                          BlocProvider.of<KTQuestionsBloc>(context).add(
+                              KTQuestionsClickEndEvent(
+                                  oneTimeBloc:
+                                      BlocProvider.of<QuestionsOneTimeBloc>(
+                                          context)));
+                        },
+                        questions:
+                            (state.uiState as QuestionsUiHasData).questions,
+                        currentIndex: state.currentIndex,
+                        onTabItem: (int tabbedIndex) {
+                          BlocProvider.of<KTQuestionsBloc>(context).add(
+                              KTQuestionsTabIndexEvent(index: tabbedIndex));
+                        },
+                        onSelectedAnswer: (String selectedAnswer, int index) {
+                          BlocProvider.of<KTQuestionsBloc>(context).add(
+                              KTQuestionsSetUserSelectedAnswerEvent(
+                                  index: index,
+                                  userSelectedAnswer: selectedAnswer));
+                        },
+                      )
+                  }));
         },
       ),
     );

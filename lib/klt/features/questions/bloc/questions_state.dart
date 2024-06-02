@@ -5,14 +5,14 @@ class KTQuestionsState {
   final int currentIndex;
   final String subjectDisplayName;
   final String subjectColor;
-  final List<QuestionModel> questions;
+  final QuestionUiState uiState;
 
   KTQuestionsState({
     required this.data,
     required this.currentIndex,
     required this.subjectDisplayName,
     required this.subjectColor,
-    required this.questions,
+    required this.uiState,
   });
 
   factory KTQuestionsState.initial() => KTQuestionsState(
@@ -20,7 +20,7 @@ class KTQuestionsState {
         currentIndex: 0,
         subjectDisplayName: '',
         subjectColor: '',
-        questions: [],
+        uiState: QuestionsUiLoading(),
       );
 
   KTQuestionsState copyWith({
@@ -28,14 +28,14 @@ class KTQuestionsState {
     int? currentPage,
     String? subjectDisplayName,
     String? subjectColor,
-    List<QuestionModel>? questions,
+    QuestionUiState? uiState,
   }) =>
       KTQuestionsState(
         data: data ?? this.data,
         currentIndex: currentPage ?? currentIndex,
         subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
         subjectColor: subjectColor ?? this.subjectColor,
-        questions: questions ?? this.questions,
+        uiState: uiState ?? this.uiState,
       );
 
   KTQuestionsState setSubject({required String name, required String color}) =>
@@ -48,30 +48,45 @@ class KTQuestionsState {
         currentPage: index,
       );
 
-  KTQuestionsState setQuestions({required List<QuestionModel> questions}) =>
+  KTQuestionsState setState({required QuestionUiState state}) =>
       copyWith(
-        questions: questions,
+        uiState: state
       );
 
   KTQuestionsState setAnswer(
       {required int index, required String? userSelectedAnswer}) {
-    List<QuestionModel> newUpdatedQuestions = questions;
+    final QuestionsUiHasData state = (uiState as QuestionsUiHasData);
+    List<QuestionModel> newUpdatedQuestions = state.questions;
     newUpdatedQuestions[currentIndex].userSelectedOption = userSelectedAnswer;
     newUpdatedQuestions[currentIndex].isSkip = false;
-    return copyWith(questions: newUpdatedQuestions);
+    final newState = QuestionsUiHasData(questions: newUpdatedQuestions);
+    return copyWith(uiState: newState);
   }
 
   KTQuestionsState setSkip({required int index, required bool hasSkipped}) {
-    List<QuestionModel> newUpdatedQuestions = questions;
+    final QuestionsUiHasData state = (uiState as QuestionsUiHasData);
+    List<QuestionModel> newUpdatedQuestions = state.questions;
     newUpdatedQuestions[currentIndex].isSkip = hasSkipped;
-    return copyWith(questions: newUpdatedQuestions);
+    final newState = QuestionsUiHasData(questions: newUpdatedQuestions);
+    return copyWith(uiState: newState);
   }
 
   KTQuestionsState setSummited() {
-    List<QuestionModel> newUpdatedQuestions = questions;
+    final QuestionsUiHasData state = (uiState as QuestionsUiHasData);
+    List<QuestionModel> newUpdatedQuestions = state.questions;
     for (var element in newUpdatedQuestions) {
       element.isSubmit = true;
     }
-    return copyWith(questions: newUpdatedQuestions);
+    final newState = QuestionsUiHasData(questions: newUpdatedQuestions);
+    return copyWith(uiState: newState);
   }
+}
+
+sealed class QuestionUiState{}
+final class QuestionsUiLoading extends QuestionUiState{}
+final class QuestionsUiError extends QuestionUiState{}
+final class QuestionsUiHasData extends QuestionUiState{
+  final List<QuestionModel> questions;
+
+  QuestionsUiHasData({required this.questions});
 }

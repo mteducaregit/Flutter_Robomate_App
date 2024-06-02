@@ -5,7 +5,7 @@ import 'package:robomate/klt/features/questions/widgets/questions_bottom.dart';
 
 import '../../../../models/question_model.dart';
 
-class QuestionsBody extends StatelessWidget {
+class QuestionsHasDataScreen extends StatelessWidget {
   final List<QuestionModel> questions;
   final VoidCallback onEnd;
   final int currentIndex;
@@ -14,7 +14,7 @@ class QuestionsBody extends StatelessWidget {
   final Function(int) onNext;
   final Function(String, int) onSelectedAnswer;
 
-  const QuestionsBody({
+  const QuestionsHasDataScreen({
     super.key,
     required this.onSkip,
     required this.onNext,

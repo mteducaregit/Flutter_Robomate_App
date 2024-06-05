@@ -34,4 +34,46 @@ class GamificationModel {
     this.eventTimeSpent,
     this.isSynced,
   });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'ProductCode': productCode,
+      'UserCode': userCode,
+      'SubjectCode': subjectCode,
+      'ChapterCode': chapterCode,
+      'ModuleCode': moduleCode,
+      'ProductContentCode': productContentCode,
+      'SessionID': sessionID,
+      'EventName': eventName,
+      'EventSeq': eventSeq,
+      'CreatedDateTime': createdDateTime,
+      'TestScore': testScore,
+      'Rating': rating,
+      'SessionTimeSpent': sessionTimeSpent,
+      'EventTotalTime': eventTotalTime,
+      'EventTimeSpent': eventTimeSpent,
+      'IsSynced': isSynced,
+    };
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'GamificationProductCode': productCode,
+      'GamificationUserCode': userCode,
+      'GamificationSubjectCode': subjectCode,
+      'GamificationChapterCode': chapterCode,
+      'GamificationModuleCode': moduleCode,
+      'GamificationProductContentCode': productContentCode,
+      'GamificationSessionID': sessionID,
+      'GamificationEventName': eventName,
+      'GamificationEventSeq': eventSeq,
+      'GamificationCreatedDateTime': createdDateTime,
+      'GamificationTestScore': testScore,
+      'GamificationRating': rating,
+      'GamificationSessionTimeSpent': sessionTimeSpent,
+      'GamificationEventTotalTime': eventTotalTime,
+      'GamificationEventTimeSpent': eventTimeSpent,
+      'GamificationIsSynced': isSynced,
+    };
+  }
 }

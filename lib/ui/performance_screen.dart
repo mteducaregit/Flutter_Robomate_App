@@ -40,6 +40,10 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
   late ScrollController scrollController;
   double maxChartY = 10.0;
   final List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
+   Color appBarColor=Colors.white;
+
+    Color progressTextColor=Colors.yellowAccent;
+  Color attendanceTextColor=Colors.black87;
 
   @override
   void initState() {
@@ -64,6 +68,8 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
     _tabController =
         TabController(length: _tabs.length, vsync: this, initialIndex: 0);
     _tabController?.addListener(_handleTabSelection);
+    scrollController.addListener(_scrollListener);
+
     super.initState();
   }
 
@@ -71,6 +77,7 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
     final arg = context.arguments as Map?;
     maxChartY = arg?["maxChartY"];
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -186,9 +193,9 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
 
   AppBar appBar(PerformanceState state) {
     return AppBar(
-      shadowColor: Colors.white,
+      shadowColor: appBarColor,
       elevation: 0,
-      backgroundColor: Colors.white,
+      backgroundColor: appBarColor,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black87),
         onPressed: () => Navigator.of(context).pop(),
@@ -202,7 +209,7 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
             },
             child: Text(
               "Progress",
-              style: PoppinsTextStyle.medium().size16(),
+              style: PoppinsTextStyle.medium(color: state.isPerformanceActive== null ?Colors.yellowAccent :state.isPerformanceActive== true ?  Colors.yellowAccent :Colors.black87).size16(),
             ),
           ),
           SizedBox(
@@ -218,7 +225,7 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
                     bloc.onChangeProgress(false);
                 },
                 child: Text("Attendance",
-                    style: PoppinsTextStyle.medium().size16()))
+                    style: PoppinsTextStyle.medium(color : state.isPerformanceActive== false ? Colors.yellowAccent :Colors.black87).size16()))
         ],
       ),
       centerTitle: true,
@@ -276,7 +283,20 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
       renew(context, SessionManager.instance.selectedProduct);
     }
   }
-
+  _scrollListener() {
+    if (scrollController.offset >= scrollController.position.maxScrollExtent &&
+        !scrollController.position.outOfRange) {
+      setState(() {
+        appBarColor=Colors.green.shade800;
+      });
+    }
+    if (scrollController.offset <= scrollController.position.minScrollExtent &&
+        !scrollController.position.outOfRange) {
+      setState(() {
+        appBarColor=Colors.white;
+      });
+    }
+  }
   checkAndOpenStorePage(BuildContext context, ProductModel? selectedProduct) {
     final appConfi = pref.appConfiguration;
     String? token = pref.token;

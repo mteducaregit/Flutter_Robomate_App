@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/src/response.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/models/gamification_model.dart';
 import 'package:robomate/models/lecture_model.dart';
 import 'package:robomate/models/questiom_image_model.dart';
 import 'package:robomate/models/question_model.dart';
@@ -688,7 +689,34 @@ class WorkManagerService {
       await CourseDBHelper.manipulateTestQuestionData(questionList);
     }
   }
+  Future<void> handleActionGamification(GamificationModel model)
+  async{
+     try {
+       await syncRepository.uploadUserGamificationData(model).then((
+           value) async {
+         model.isSynced = true;
+
+         CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+         CourseDBHelper.dbName =
+         '${SessionManager.instance.selectedProduct.productCode}.db';
+
+         CourseDBHelper.insertGamificationData(model);
+       });
+     }catch(e)
+    {
+      model.isSynced = false;
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+      '${SessionManager.instance.selectedProduct.productCode}.db';
+      CourseDBHelper.insertGamificationData(model);
+    }
+
+    pref.gamificationEventSeq=model.eventSeq;
+
+  }
 }
+
+
 
 Future<String?> getAppDatabasePath() async {
   try {

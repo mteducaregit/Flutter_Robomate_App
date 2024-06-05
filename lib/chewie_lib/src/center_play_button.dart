@@ -42,7 +42,6 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
   @override
   void initState() {
     videoBloc = context.read<VideoPlayBloc>();
-    videoBloc.searchVideoInRevisionList();
     super.initState();
   }
 

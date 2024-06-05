@@ -24,6 +24,8 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   CourseBloc bloc = CourseBloc();
   late VideoPlayBloc videoBloc;
   int selected = 0;
+
+
   @override
   void initState() {
     videoBloc = context.read<VideoPlayBloc>();
@@ -35,6 +37,8 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     return BlocBuilder<CourseBloc, CourseState>(
         bloc: bloc,
         builder: (context, state) {
+          final percentage = widget.chapter?.avPercentage?? 0.0;
+          final percentageText = percentage.toStringAsFixed(2);
           return ExpansionTile(
             title: Column(
               children: [
@@ -88,17 +92,17 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                           color: HexColor.fromHex(SessionManager
                                       .instance.selectedSubject?.subjectColor ??
                                   "")
-                              .withOpacity(0.5),
+                              .withOpacity(1),
                           backgroundColor: HexColor.fromHex(SessionManager
                                       .instance.selectedSubject?.subjectColor ??
                                   "")
-                              .withOpacity(0.5),
+                              .withOpacity(1),
                           semanticsLabel: 'Linear progress indicator',
                         ),
                       ),
                       hSpace(2.w),
                       Text(
-                        "0.0%",
+                        "$percentageText%",
                         style: const PoppinsTextStyle.medium(color: Colors.grey)
                             .size14(),
                       )
@@ -165,8 +169,9 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
         if (value) {
           await videoBloc.playOnlineVideo().then((value) async{
             await   videoBloc.fetchVideoPauseDuration().then((position) async{
-               await Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
+            await Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
                  'chapterModuleDisplayName': widget.chapter?.chapterDisplayName,
+                 'chapterCode': widget.chapter?.chapterCode,
                  'videoPosition' : position
                });
              });

@@ -56,6 +56,10 @@ class AppInterceptors extends Interceptor {
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     // This method is called when a response is received
     // You can modify the response here
+     if( response.headers.map.containsKey("Token")) {
+      String session="${response.headers.map["Token"]}_${DateTime.now().millisecondsSinceEpoch}";
+      _pref.gamificationSession=session;
+     }
     handler.next(
         response); // Pass the response to the next interceptor or the application code
   }

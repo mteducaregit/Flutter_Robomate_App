@@ -272,7 +272,6 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
                 width: 10.w,
                 key: ValueKey(revisionList[index]),
                 child: RevisionItemContainer(
-                  // Provide a key here
                   revisionList.elementAtOrNull(index),
                 ),
               )

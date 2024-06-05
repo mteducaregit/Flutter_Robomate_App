@@ -121,9 +121,9 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
     switch (selectedTap) {
       case "0": //ACTIVITY
         {
+          String fromDateToQuery = "";
+          String toDateToQuery = "";
           try {
-            String fromDateToQuery = "";
-            String toDateToQuery = "";
             if (startFromDate.isNotEmpty && startToDate.isNotEmpty) {
               fromDateToQuery =
                   "${formatYYYYMMDD.format(formatDDMMYYYY.parse(startFromDate))}00:00";
@@ -134,8 +134,11 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
               DateTime calendar2 = date2.add(Duration(days: 1));
 
               String oneDayAfter = "${formatYYYYMMDD.format(calendar2)}00:00";
+              toDateToQuery=oneDayAfter;
             }
-
+          } catch (e) {
+            print("error in loadData : ${e}");
+          }
             List<ChapterModel> chapterList =
                 await CourseDBHelper.getPerformanceParentData(
                     subjectCode: selectedSubjectCode ?? "",
@@ -144,9 +147,7 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
                     ToDate: toDateToQuery);
             AppLogger.log("loadData chapterList : ${chapterList}");
             commit(state.copyWith(chapterList: chapterList));
-          } catch (e) {
-            print("error in loadData : ${e}");
-          }
+
         }
         break;
       case "1": //ATTENDANCE
@@ -224,7 +225,7 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
           CourseDBHelper.dbName =
               '${SessionManager.instance.selectedProduct.productCode}.db';
           bool isUpdated = await CourseDBHelper
-              .insertStudentContentActivityIndividualDetails(contentActivity);
+              .insertStudentContentActivityIndividualDetails(contentActivity,1);
           int accessCount = await CourseDBHelper.getStudentActivityAccessCount(
               productContentCode: contentActivity.productContentCode ?? "",
               userCode: SessionManager.instance.userModel.userCode ?? "",

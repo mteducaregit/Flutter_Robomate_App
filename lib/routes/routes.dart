@@ -116,7 +116,7 @@ class Routes {
     const KTQuestionsInputScreen(),
     testAnswersScreen: (BuildContext context) => const KTAnswersOutputScreen(),
     testSummaryScreen: (BuildContext context) => const KTSummaryScreen(),
-    testWelcomeScreen: (BuildContext context) => const TestWelcomeScreen(),
+    // testWelcomeScreen: (BuildContext context) => const TestWelcomeScreen(),
     myScheduleScreen: (BuildContext context) => const MyScheduleScreen(),
     showPremiumFeatureScreen: (BuildContext context) =>
         const ShowPremiumFeatureScreen(),

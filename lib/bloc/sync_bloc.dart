@@ -1154,7 +1154,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           CourseDBHelper.dbName =
               '${SessionManager.instance.selectedProduct.productCode}.db';
           bool isUpdated = await CourseDBHelper
-              .insertStudentContentActivityIndividualDetails(contentActivity);
+              .insertStudentContentActivityIndividualDetails(contentActivity,1);
           int accessCount = await CourseDBHelper.getStudentActivityAccessCount(
               productContentCode: contentActivity.productContentCode ?? "",
               userCode: SessionManager.instance.userModel.userCode ?? "",

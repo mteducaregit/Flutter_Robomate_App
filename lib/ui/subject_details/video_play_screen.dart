@@ -17,6 +17,7 @@ import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../models/chapter_model.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
@@ -48,6 +49,8 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   Map<String, dynamic>? creationParams;
   late HomeBloc homeBloc;
 
+  bool _isVideoCompleted = false; // Add this flag
+
   @override
   void initState() {
     homeBloc = context.read<HomeBloc>();
@@ -59,16 +62,21 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
     super.initState();
   }
+
   @override
   void deactivate() {
     super.deactivate();
   }
+
   @override
   void dispose() {
     _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000,videoEndDuration:_videoPlayerController?.value.duration.inMilliseconds??1000);
+    _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
+    _chewieController?.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -113,7 +121,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                     : Container(
                   height: 11.h,
                   width: 100.w,
-                  margin: EdgeInsets.symmetric(
+                  margin: const EdgeInsets.symmetric(
                       horizontal: 15, vertical: 10),
                   child: Row(
                     mainAxisAlignment:
@@ -127,7 +135,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                           Text(
                             "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
                             style:
-                            PoppinsTextStyle.medium().size14(),
+                            const PoppinsTextStyle.medium().size14(),
                           ),
                           vSpace(0.5.h),
                           Text(
@@ -138,10 +146,11 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                           vSpace(0.5.h),
                           Text(
                             sprintf("View: %1\$s", [
-                              state.avLecture
+                              state.viewText??0
+                             /* state.avLecture
                                   ?.elementAtOrNull(0)
                                   ?.contentAccessCount ??
-                                  "0"
+                                  "0"*/
                             ]),
                             style: const PoppinsTextStyle.medium()
                                 .size14(),
@@ -233,7 +242,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
           ),
           Text(
-            "${arg?["chapterModuleDisplayName"]}",
+            "${(arg?["chapterModuleDisplayName"] as String?)}",
             style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
           ),
         ],
@@ -541,12 +550,13 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     };
 
 
-
     _videoPlayerController = VideoPlayerController.networkUrl(
       Uri.parse(videoUrl),
       isHasToken: isHasToken,
       authUrl: authUrl,
-    )..initialize().then((_) {
+    )
+      ..addListener(_onVideoPlayerChanged)
+      ..initialize().then((_) {
       _chewieController = ChewieController(
         videoPlayerController: _videoPlayerController!,
         aspectRatio: 16 / 9,
@@ -560,12 +570,22 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       setState(() {
         _videoPlayerController?.seekTo(Duration (milliseconds :int.tryParse(arg?["videoPosition"].toString()??"1000")??3000));
         _videoPlayerController?.play();
+        _videoPlayerController?.setLooping(false);
       });
     }, onError: (e) {
       AppLogger.log("error--->${e.toString()}");
     });
   }
 
+ void _onVideoPlayerChanged()
+ {
+
+   if (_videoPlayerController?.value.isCompleted == true && !_isVideoCompleted) {
+     AppLogger.log("_onVideoPlayerChanged is completed ");
+     _bloc.setVideoCompleteData(_videoPlayerController?.value, arg?["chapterCode"] as String?);
+     _isVideoCompleted = true;
+   }
+ }
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
     goToTestWelcomeScreen();

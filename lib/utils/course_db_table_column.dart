@@ -29,6 +29,10 @@ class CourseDBTableColumn {
   static const String tableVNote = "VNote";
   static const String tableVideoTime= "VideoTime";
 
+  //table for Gamification
+
+  static const String tableGamification= "Gamification";
+
 
   //table for TEST summary details
 
@@ -408,6 +412,23 @@ class CourseDBTableColumn {
   static const String columnVideoEndDuration = "videoEndDuration";
   static const String columnVideoPosition = "videoPosition";
 
+  //column for   Gamification
+  static const String columnGamificationProductCode = "GamificationProductCode";
+  static const String columnGamificationUserCode = "GamificationUserCode";
+  static const String columnGamificationSubjectCode = "GamificationSubjectCode";
+  static const String columnGamificationChapterCode = "GamificationChapterCode";
+  static const String columnGamificationModuleCode = "GamificationModuleCode";
+  static const String columnGamificationProductContentCode = "GamificationProductContentCode";
+  static const String columnGamificationSessionId = "GamificationSessionID";
+  static const String columnGamificationEventName = "GamificationEventName";
+  static const String columnGamificationEventSeq = "GamificationEventSeq";
+  static const String columnGamificationCreatedDateTime = "GamificationCreatedDateTime";
+  static const String columnGamificationTestScore = "GamificationTestScore";
+  static const String columnGamificationRating = "GamificationRating";
+  static const String columnGamificationSessionTimespent = "GamificationSessionTimespent";
+  static const String columnGamificationEventTimespent = "GamificationEventTimespent";
+  static const String columnGamificationEventTotalTime = "GamificationEventTotalTime";
+  static const String columnGamificationIsSynced = "GamificationIsSynced";
 
 
   //test result

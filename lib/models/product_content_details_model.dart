@@ -219,7 +219,7 @@ class ProductContentDetailModel {
     contentAccessCount = json["ContentAccessCount"];
     isDeleted = json["IsDeleted"];
     isQuestionUpdated = json["TestUpdateStatus"] == "1" ? true : false;
-    isAvChanged = json["IsAvChanged"] == "1" ? true : false;
+    isAvChanged = json["IsAvChanged"] == 1 ? true : false;
     videoDownloadStatus = json["ProductContentDownloadState"];
     videoPlayedResumePosition = json["ProductContentVidPlayResumePos"];
     videoPlayedResumeWindow = json["ProductContentVidPlayResumeWindow"];
@@ -329,18 +329,16 @@ class ProductContentDetailModel {
     isDeleted = json["IsDeleted"];
     testAttemptCount = json["TestAttemptedCount"];
     paperTotalMarks = json["PaperTotalMarks"];
-    contentAccessCount = json["ContentAccessCount"];
+    contentAccessCount = json["ContentAccessCount"].toString();
     isQuestionUpdated =
-    (json["TestUpdateStatus"] == true || json["TestUpdateStatus"] == 1)
+    ( json["TestUpdateStatus"] == 1)
         ? true
         : false;
     isAvChanged = json["IsAvChanged"];
-    totalRating:
-    json["ProductContentTotalRating"];
+    totalRating= json["ProductContentTotalRating"];
     isTextSolution = json["IsTextSolution"];
     isAvSolution = json["IsAVSolution"];
-    questionPaperCode:
-    json["PaperQuestionCode"];
+    questionPaperCode= json["PaperQuestionCode"];
   }
 
   Map<String, dynamic> toMap() {

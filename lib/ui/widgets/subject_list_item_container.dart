@@ -17,9 +17,19 @@ class SubjectListItem extends BasePage {
 class _SubjectListItem extends BaseState<SubjectListItem> {
   Color? subjectColor = HexColor.fromHex("#478fcc");
 
+ late  HomeBloc _bloc ;
+   @override
+  void initState() {
+     _bloc = context.read<HomeBloc>();
+
+     super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     subjectColor = HexColor.fromHex(widget.subject?.subjectColor ?? "#478fcc");
+    final percentage =    widget.subject?.percentage?? 0.0;
+    final percentageText = percentage.toStringAsFixed(2);
     return Container(
       height: 20.h,
       width: 20.w,
@@ -61,10 +71,10 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
                           semanticsLabel: 'progress indicator',
                         ),
                       ),
-                      hSpace(2.w),
+                      hSpace(1.w),
                       Expanded(
                         child: Text(
-                          "0.0%",
+                          "$percentageText%",
                           style:
                               const PoppinsTextStyle.medium(color: Colors.grey)
                                   .size14(),
@@ -92,12 +102,19 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
     );
   }
 
-  goToSubjectDetailsScreen(SubjectListModel? subject) {
+ Future<void>  goToSubjectDetailsScreen(SubjectListModel? subject) async{
     SessionManager.instance.selectedSubject = subject;
+     final  result;
     if (context.deviceType() == ScreenType.mobile) {
-      Navigator.pushNamed(context, Routes.subjectDetailScreen);
+      result=   await Navigator.pushNamed(context, Routes.subjectDetailScreen);
     } else {
-      Navigator.pushNamed(context, Routes.subjectDetailTabletScreen);
+      result=  await Navigator.pushNamed(context, Routes.subjectDetailTabletScreen);
     }
+
+      setState(() {
+        _bloc.getSubjectList(
+            SessionManager.instance.selectedProduct.productCode ?? "");
+      });
+
   }
 }

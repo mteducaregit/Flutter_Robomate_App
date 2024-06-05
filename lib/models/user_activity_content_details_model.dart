@@ -8,6 +8,7 @@ class UserActivityContentDetailModel {
   String? accessDate;
   String? accessDuration;
   String? userActivitySummaryID;
+   int? isSync;
 
   UserActivityContentDetailModel({
     this.userActivityIndividualID,
@@ -19,6 +20,7 @@ class UserActivityContentDetailModel {
     this.accessDate,
     this.accessDuration,
     this.userActivitySummaryID,
+     this.isSync
   });
 
   factory UserActivityContentDetailModel.fromJson(Map<String, dynamic> json) {
@@ -32,6 +34,7 @@ class UserActivityContentDetailModel {
       accessDate: json['AccessDate'],
       accessDuration: json['AccessDuration'],
       userActivitySummaryID: json['StudentContentActivitySummaryId'],
+        isSync:json["IsSync"]
     );
   }
 
@@ -46,6 +49,7 @@ class UserActivityContentDetailModel {
     data['AccessDate'] = this.accessDate;
     data['AccessDuration'] = this.accessDuration;
     data['StudentContentActivitySummaryId'] = this.userActivitySummaryID;
+    data['IsSync'] = this.isSync;
     return data;
   }
 }

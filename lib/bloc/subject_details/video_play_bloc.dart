@@ -6,19 +6,25 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/src/response.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/models/gamification_model.dart';
+import 'package:robomate/models/user_activity_test_details_model.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/utils/course_db_table_column.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/revision_model.dart';
+import '../../models/user_activity_content_details_model.dart';
 import '../../repository/auth_repo.dart';
 import '../../storage/app_shared_pref.dart';
+import '../../ui/workmanager/work_manager_service.dart';
 import '../../utils/encryption_manager.dart';
 import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/session_manager.dart';
@@ -50,6 +56,8 @@ class VideoPlayState {
   String? subtitleUrl;
   String? authUrl;
   bool isAddedInRevision = false;
+   int? viewText;
+
   VideoPlayState(
       {this.status = VideoPlayStatus.invalid,
       this.contentTypeCode,
@@ -67,7 +75,9 @@ class VideoPlayState {
       this.isHasToken = false,
       this.subtitleUrl,
       this.authUrl,
-      this.isAddedInRevision = false});
+      this.isAddedInRevision = false,
+      this.viewText
+      });
 
   VideoPlayState copyWith(
       {VideoPlayStatus? status,
@@ -86,7 +96,9 @@ class VideoPlayState {
       bool? isHasToken,
       String? subtitleUrl,
       String? authUrl,
-      bool? isAddedInRevision}) {
+      bool? isAddedInRevision,
+        int? viewText
+      }) {
     return VideoPlayState(
         status: status ?? this.status,
         contentTypeCode: contentTypeCode ?? this.contentTypeCode,
@@ -105,7 +117,9 @@ class VideoPlayState {
         isHasToken: isHasToken ?? this.isHasToken,
         subtitleUrl: subtitleUrl ?? this.subtitleUrl,
         authUrl: authUrl ?? this.authUrl,
-        isAddedInRevision: isAddedInRevision ?? this.isAddedInRevision);
+        isAddedInRevision: isAddedInRevision ?? this.isAddedInRevision,
+        viewText: viewText ?? this.viewText
+    );
   }
 
   @override
@@ -118,6 +132,10 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   VideoPlayBloc() : super(initialValue: VideoPlayState());
 
   final HomeRepository _homeRepository = HomeRepository();
+  final DateFormat formatter = DateFormat('yyyy-MM-dd');
+  final DateFormat YYYYMMDDHHMMSSformatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+
 
   List<ProductContentDetailModel>? _avLecture;
   String? productContentCodeAV;
@@ -126,7 +144,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
   var mAVFileUrlOnline;
 
-  final connectivityResult = Connectivity().checkConnectivity();
+  final connectivityResult =   Connectivity().checkConnectivity();
 
   Future<String?> getProductDatabasePath() async {
     try {
@@ -234,6 +252,11 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       var tempAvLectureTest = avTotalLectureContent.elementAt(1);
 
       _avLecture = avLecture;
+
+       int? viewText=0;
+      viewText=  int.tryParse(avLecture.firstOrNull?.contentAccessCount??"0")??0;
+
+
       productContentCodeAV = avLecture.firstOrNull?.productContentCode;
       commit(state.copyWith(
           status: VideoPlayStatus.valid,
@@ -243,7 +266,10 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           isHtmlContentAvl: isHtmlContentAvl,
           htmlUrl: htmlUrl,
           avLecture: tempAvLecture,
-          avLectureTest: tempAvLectureTest));
+          avLectureTest: tempAvLectureTest,
+      viewText: viewText,
+        isAddedInRevision: avLecture.firstOrNull?.isRevisionAdded??false
+      ));
       return true;
     } catch (e) {
       AppMessage.errorMessage("$e");
@@ -509,5 +535,119 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       CourseDBHelper.dbName =
       '${SessionManager.instance.selectedProduct.productCode}.db';
       await CourseDBHelper.updateVideoPauseStatus(module:SessionManager.instance.selectedChapterModule?.moduleCode??"",userCode:SessionManager.instance.userModel.userCode??"",time:videoTimePosition ?? 1000 ,videoEndDuration:videoEndDuration??1000);
-   }
+
+    }
+
+  Future<void> setVideoCompleteData(VideoPlayerValue? value, String? chapterCode)  async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
+
+ var total;
+    total= ((value?.position?.inMilliseconds??0) *100 / (value?.duration.inMilliseconds??1));
+var  currentDurationInSecond = ((value?.duration.inMilliseconds??0)/1000 ).round();
+
+if(currentDurationInSecond>5)
+  {
+    UserActivityContentDetailModel userActivity =UserActivityContentDetailModel();
+
+    userActivity.userCode=SessionManager.instance.userModel.userCode;
+    userActivity.userActivityIndividualID=Utils.getUniqueID(SessionManager.instance.userModel.userCode??"", "ACT-CONTENT-I-ID");
+    userActivity.accessDate=formatter.format(DateTime.now());
+
+    String batchCode = SessionManager.instance.listBatchModel.first.batchCode??"0";
+    String centerCode = SessionManager.instance.listBatchModel.first.centerCode??"0";
+    String batchCodeFromDB= pref.userLectureBatchCode??"";
+
+
+     if(batchCodeFromDB.isNotEmpty)
+       {
+         batchCode= batchCodeFromDB;
+       }
+    userActivity.centerCode=centerCode;
+    userActivity.batchCode=batchCode;
+    userActivity.accessDuration=currentDurationInSecond.toString();
+    userActivity.productContentCode=_avLecture?.first.productContentCode;
+    userActivity.productCode=SessionManager.instance.selectedProduct.productCode;
+
+    int? accessCount  = await CourseDBHelper.getStudentActivityAccessCount(
+        productContentCode: _avLecture?.first.productContentCode ?? "",
+        userCode: SessionManager.instance.userModel.userCode ?? "",
+        batchCode: batchCode ?? "",
+        centerCode: centerCode ?? "");
+
+    AppLogger.log("setVideoCompleteData total : ${total}") ;
+
+    await CourseDBHelper.insertStudentContentActivityIndividualDetails(userActivity,0);
+
+    if(total>90) {
+  accessCount = accessCount + 1;
+
+  await CourseDBHelper.manipulateStudentContentActivitySummaryDetails(
+      userActivity, accessCount.toString(), "");
+}
+else {
+
+
+   AppLogger.log("setVideoCompleteData total : ${total}") ;
+
+   if (accessCount == 0) {
+     userActivity.accessDuration="";
+  }
+   else
+     {
+       accessCount = accessCount + 1;
+       await CourseDBHelper.manipulateStudentContentActivitySummaryDetails(
+           userActivity, accessCount.toString(), "");
+     }
+}
+    int  viewText=accessCount;
+    if( connectivityResult!= ConnectivityResult.none )
+      {
+        if(SessionManager.instance.userModel.userCode?.isNotEmpty==true)
+          {
+            WorkManagerService.instance.handleActionUploadUserActivity(
+              productContentCode: _avLecture?.first.productContentCode??"",
+              productCode: SessionManager.instance.selectedProduct.productCode,
+              userCode: SessionManager.instance.userModel.userCode,
+            );
+          }
+      }
+
+     int? totalDurationInSecond=value?.duration.inSeconds;
+    uploadGamificationData(productContentCode:_avLecture?.first.productContentCode , moduleCode:_avLecture?.first.moduleCode ,chapterCode:chapterCode ,eventName:"Video",rating: 0,eventTotalTime: totalDurationInSecond, eventTimeSpent:0, testScore:"0", isShowAnimation:false);
+    commit(state.copyWith(viewText:viewText));
+
+  }
+
+  }
+  uploadGamificationData({ String? productContentCode ,String? moduleCode ,String? chapterCode ,String? eventName,  int? rating,  int? eventTotalTime,  int? eventTimeSpent,  String? testScore,  bool? isShowAnimation})
+  {
+    GamificationModel gamification=GamificationModel() ;
+   String? subjectCode =SessionManager.instance.selectedSubject?.subjectCode;
+
+    gamification.userCode=SessionManager.instance.userModel.userCode;
+    gamification.productCode=SessionManager.instance.selectedProduct.productCode;
+
+    gamification.subjectCode=subjectCode;
+    gamification.chapterCode=chapterCode ;
+    gamification.moduleCode=moduleCode ;
+    gamification.productContentCode=productContentCode ;
+    gamification.sessionID=pref.gamificationSession ;
+    gamification.eventName=eventName;
+
+    int event_seq=pref.gamificationEventSeq??0;
+
+    gamification.eventSeq=event_seq;
+    gamification.createdDateTime= YYYYMMDDHHMMSSformatter.format(DateTime.now());
+    gamification.testScore=testScore;
+    gamification.rating=rating;
+    gamification.sessionTimeSpent=0;
+    gamification.eventTotalTime=eventTotalTime;
+    gamification.eventTimeSpent=eventTimeSpent;
+    gamification.isSynced=true;
+
+    WorkManagerService.instance.handleActionGamification(gamification);
+
+  }
 }

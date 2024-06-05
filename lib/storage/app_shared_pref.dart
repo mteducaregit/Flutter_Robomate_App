@@ -124,32 +124,35 @@ class AppSharedPref {
   final String _selectedFromDate = "selectedFromDate";
   final String _toDateToday = "toDateToday";
 
+ final String  _userLectureBatchCode="userLectureBatchCode" ;
 
+ final String _gamificationSession="gamificationSession";
+  final String _gamificationEventSeq="gamificationEventSeq";
 
   final  String KEY_BANNER_LAST_DOWNLOAD_DATE = "pref_key_banner_last_download_date";
 
   // klt
   final String KEY_SELECTED_MODULE_CODE = "pref_key_selected_module_code";
   final String KEY_CONTENT_STRUCTURE_LAST_DOWNLOAD_DATE =
-      "pref_key_content_date";
-  final String KEY_TEST_LAST_DOWNLOAD_DATE = "pref_key_test_date";
+      "contentStructureLastDownloadDate";
+  final String KEY_TEST_LAST_DOWNLOAD_DATE = "testLastDownloadDate";
   final String KEY_LECTURE_SCHEDULE_LAST_DOWNLOAD_DATE =
-      "pref_key_lecture_date";
+      "lectureLastDownloadDate";
   final String KEY_TEST_ACTIVATION_LAST_DOWNLOAD_DATE =
-      "pref_key_activation_date";
+      "testActivationLastDownloadDate";
   final String KEY_LAST_CHAPTER_ACTIVATION_DATE =
-      "pref_last_chapter_activation_date";
+      "chapterActivationLastDownloadDate";
   final String KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE = "pref_message_last_downloaddate";
 
   final String KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF =
-      "pref_key_content_structure_download_diff";
-  final String KEY_TEST_DOWNLOAD_DIFF = "pref_key_test_download_diff";
+      "contentStructureDownloadDiff";
+  final String KEY_TEST_DOWNLOAD_DIFF = "testDownloadDiff";
   final String KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF =
-      "pref_key_lecture_schedule_download_diff";
+      "lectureDownloadDiff";
   final String KEY_TEST_ACTIVATION_DOWNLOAD_DIFF =
-      "pref_key_test_activation_download_diff";
+      "_testActivationDownloadDiff";
   final String KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF =
-      "pref_key_chapter_activation_download_diff";
+      "chapterActivationDownloadDiff";
   final String KEY_MESSAGE_DOWNLOAD_DIFF = "pref_key_message_download_diff";
   final String KEY_BANNER_DOWNLOAD_DIFF = "%pref_key_lecture_upload_diff";
 
@@ -1282,4 +1285,41 @@ class AppSharedPref {
     }
     return null;
   }
+
+  set userLectureBatchCode(String? data) {
+    _saveToDisk(_userLectureBatchCode, data);
+  }
+
+  String? get  userLectureBatchCode{
+    var data = _getFromDisk(_userLectureBatchCode);
+    if (data != null) {
+      return data;
+    }
+    return "";
+  }
+
+  set gamificationSession(String? data) {
+    _saveToDisk(_gamificationSession, data);
+  }
+
+  String? get  gamificationSession{
+    var data = _getFromDisk(_gamificationSession);
+    if (data != null) {
+      return data;
+    }
+    return "";
+  }
+
+  set gamificationEventSeq(int? data) {
+    _saveToDisk(_gamificationEventSeq, data);
+  }
+
+  int? get  gamificationEventSeq{
+    var data = _getFromDisk(_gamificationEventSeq);
+    if (data != null) {
+      return data;
+    }
+    return 0;
+  }
+
 }

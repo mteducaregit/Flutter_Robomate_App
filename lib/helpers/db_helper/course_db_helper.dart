@@ -5,6 +5,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/util/constants.dart';
 import 'package:robomate/models/chapter_activation_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
+import 'package:robomate/models/gamification_model.dart';
 import 'package:robomate/models/graph_chapter_model.dart';
 import 'package:robomate/models/lecture_model.dart';
 import 'package:robomate/models/lms_model.dart';
@@ -277,8 +278,17 @@ class CourseDBHelper {
 
     final contentList = await db.rawQueryAllRows(query);
     if (contentList != null) {
-      return List<ProductContentDetailModel>.from(
-          contentList.map((x) => ProductContentDetailModel.fromMap(x)));
+
+      List<ProductContentDetailModel> productList=[];
+       for (var content in contentList)
+         {
+           ProductContentDetailModel product =  ProductContentDetailModel.fromMap(content) ;
+           product.isRevisionAdded = await isRevisionAdded(product.productContentCode ?? "");
+           productList.add(product);
+         }
+
+
+      return productList;
     }
     return [];
   }
@@ -290,13 +300,16 @@ class CourseDBHelper {
     String query =
         "SELECT DISTINCT ContentTypeCode FROM ${CourseDBTableColumn.tableContentStructure} WHERE ModuleCode = '$modelCode' ";
     AppLogger.log("query:$query");
-
-    final contentTypeCode = await db.rawQueryAllRows(query);
-    AppLogger.log("contentTypeCode:$contentTypeCode");
-    if (contentTypeCode != null) {
-      return List<String>.from(contentTypeCode
-          .map((x) => ProductContentDetailModel.fromJson(x).contentTypeCode));
-    }
+ try {
+   final contentTypeCode = await db.rawQueryAllRows(query);
+   AppLogger.log("contentTypeCode:$contentTypeCode");
+   if (contentTypeCode != null) {
+     return List<String>.from(contentTypeCode.map((x) => x["ContentTypeCode"] as String?));
+   }
+ }catch(e)
+{
+AppLogger.log("error in getContentTypeCode :${e}");
+}
     return [];
   }
  static Future<int> getVideoPauseDuration({String? modelCode,String? userCode})
@@ -527,7 +540,7 @@ class CourseDBHelper {
           "${"select * from ${CourseDBTableColumn.tableTest} where TestCode = '" + testCode}' and IsDeleted = '0'";
       final content = await db.rawQueryAllRows(query);
       if (content != null) {
-        return List<TestModel>.from(content.map((x) => TestModel.fromMap(x)))
+        return List<TestModel>.from(content.map((x) => TestModel.fromJson(x)))
             .first;
       }
     } catch (e) {
@@ -728,8 +741,7 @@ class CourseDBHelper {
         model.sequence = data['Sequence'];
         model.thumbPath = data['ThumbPath'];
         model.isLocked = data['Status'] ?? false;
-        model.isRevisionAdded =
-            await isRevisionAdded(model.productContentCode ?? "");
+        model.isRevisionAdded = await isRevisionAdded(model.productContentCode ?? "");
 
         list.add(model);
       }
@@ -741,13 +753,24 @@ class CourseDBHelper {
       String productContentCodeAVLecture) async {
     String query =
         "SELECT COUNT(${CourseDBTableColumn.columnRevisionProductContentCode}) FROM ${CourseDBTableColumn.tableRevision} WHERE ${CourseDBTableColumn.columnRevisionProductContentCode} = '$productContentCodeAVLecture';";
-
+ AppLogger.log("isRevisionAdded query  : $query");
     CourseDBManager db = await CourseDBManager.getInstance();
 
-    var content = await db.rawQueryAllRows(query);
-    if (content != null) {
-      if (content.isNotEmpty) {
-        return true;
+    var contentList = await db.rawQueryAllRows(query);
+    AppLogger.log("isRevisionAdded contentList  : ${contentList?.first}");
+
+    if (contentList != null) {
+      if (contentList.isNotEmpty) {
+         if(contentList.first["COUNT(ProductContentCode)"]==1)
+           {
+             AppLogger.log("isRevisionAdded contentList  : true");
+             return true;
+           } else {
+           AppLogger.log("isRevisionAdded contentList  : false");
+           return false;
+
+          }
+
       }
     }
     return false;
@@ -781,11 +804,10 @@ class CourseDBHelper {
   static Future<bool> searchDataInRevisionList(
       String productContentCode) async {
     try {
-      String query =
-          "SELECT  * FROM ${CourseDBTableColumn.tableRevision} WHERE ${CourseDBTableColumn.columnRevisionProductContentCode}='${productContentCode}' ;";
+      String query = "SELECT  * FROM ${CourseDBTableColumn.tableRevision} WHERE ${CourseDBTableColumn.columnRevisionProductContentCode}='${productContentCode}' ;";
       CourseDBManager db = await CourseDBManager.getInstance();
       var content = await db.rawQueryAllRows(query);
-
+AppLogger.log("searchDataInRevisionList : ${content}");
       return content != null ? true : false;
     } catch (e) {
       return false;
@@ -1159,7 +1181,7 @@ class CourseDBHelper {
 
     if (content != null) {
       return List<UserActivityContentDetailModel>.from(
-          content.map((x) => LectureModel.fromJson(x)));
+          content.map((x) => UserActivityContentDetailModel.fromJson(x)));
     }
     return null;
   }
@@ -1848,28 +1870,46 @@ class CourseDBHelper {
   }
 
   static insertStudentContentActivityIndividualDetails(
-      UserActivityContentDetailModel contentDetails) async {
+      UserActivityContentDetailModel contentDetails , int sync) async {
     CourseDBManager db = await CourseDBManager.getInstance();
     bool isUpdated = true;
+ try {
+   if ((contentDetails.userCode?.isNotEmpty == true) &&
+       (contentDetails.productContentCode?.isNotEmpty == true)) {
+     contentDetails.isSync = sync;
 
-    if ((contentDetails.userCode?.isNotEmpty == true) &&
-        (contentDetails.productContentCode?.isNotEmpty == true)) {
-      bool dbAvailable = await _isRecordExists(
-          CourseDBTableColumn.tableStudentConActIndDetails,
-          columnName:
-              CourseDBTableColumn.columnStudentConActIndDetailsIndividualId,
-          where:
-              "${CourseDBTableColumn.columnStudentConActIndDetailsIndividualId} = '${contentDetails.userActivityIndividualID}';");
+      Map<String,dynamic> cv=
+      {
+        CourseDBTableColumn.columnStudentConActIndDetailsIndividualId:contentDetails.userActivityIndividualID,
+        CourseDBTableColumn.columnStudentConActIndDetailsBatchCode:contentDetails.batchCode,
+        CourseDBTableColumn.columnStudentConActIndDetailsCenterCode:contentDetails.centerCode,
+        CourseDBTableColumn.columnStudentConActIndDetailsStudentUserCode:contentDetails.userCode,
+        CourseDBTableColumn.columnStudentConActIndDetailsProductContentCode:contentDetails.productContentCode,
+        CourseDBTableColumn.columnStudentConActIndDetailsAccessDateTime:contentDetails.accessDate,
+        CourseDBTableColumn.columnStudentConActIndDetailsAccessDuration:contentDetails.accessDuration,
+        CourseDBTableColumn.columnStudentConActIndDetailsProductCode:contentDetails.productCode,
+        CourseDBTableColumn.columnStudentConActIndDetailsIsSync:contentDetails.isSync,
+      };
+     bool dbAvailable = await _isRecordExists(
+         CourseDBTableColumn.tableStudentConActIndDetails,
+         columnName:
+         CourseDBTableColumn.columnStudentConActIndDetailsIndividualId,
+         where:
+         "${CourseDBTableColumn
+             .columnStudentConActIndDetailsIndividualId} = '${contentDetails
+             .userActivityIndividualID}';");
 
-      if (!dbAvailable) {
-        db.insertWithConfig(CourseDBTableColumn.tableStudentConActIndDetails,
-            contentDetails.toJson());
-        isUpdated = false;
-      }
-    } else {
-      isUpdated = false;
+     if (!dbAvailable) {
+        await db.insertWithConfig(CourseDBTableColumn.tableStudentConActIndDetails, cv);
+       isUpdated = false;
+     }
+   } else {
+     isUpdated = false;
+   }
+ }catch(e)
+    {
+AppLogger.log("error in insertStudentContentActivityIndividualDetails :${e}");
     }
-
     return isUpdated;
   }
 
@@ -1880,18 +1920,22 @@ class CourseDBHelper {
       required String centerCode}) async {
     CourseDBManager db = await CourseDBManager.getInstance();
     String query = "";
-    int accountCount = 0;
+    int? accountCount = 0;
 
     try {
       query =
           "select ContentAccessCount from ${CourseDBTableColumn.tableStudentConActSumDetails} where ProductContentCode = '$productContentCode' and StudentUserCode = '$userCode'  and ${CourseDBTableColumn.columnTestSummaryTestBatchCode} = '$batchCode'  and ${CourseDBTableColumn.columnTestSummaryTestCenterCode} = '$centerCode' ;";
       var content = await db.rawQueryRow(query);
-      for (Map<String, dynamic> c in content ?? []) {
-        accountCount = c["ContentAccessCount"];
-      }
-    } catch (e) {}
+       if(content!=null) {
+         for (Map<String, dynamic> c in content ?? []) {
+           accountCount = int.tryParse(c["ContentAccessCount"] as String);
+         }
+       }
+    } catch (e) {
+      AppLogger.log("getStudentActivityAccessCount : $e");
+    }
 
-    return accountCount;
+    return accountCount??0;
   }
 
   static Future<bool> manipulateStudentContentActivitySummaryDetails(
@@ -1912,6 +1956,8 @@ class CourseDBHelper {
               contentDetails.batchCode,
           CourseDBTableColumn.columnStudContActSummaryDetailsProductCode:
               contentDetails.productCode,
+          CourseDBTableColumn.columnStudContActSummaryDetailsProductContentCode:
+          contentDetails.productContentCode,
           if (contentDetails.accessDuration?.isNotEmpty == true)
             CourseDBTableColumn
                     .columnStudContActSummaryDetailsLastAccessDuration:
@@ -1922,8 +1968,7 @@ class CourseDBHelper {
           CourseDBTableColumn.columnStudContActSummaryDetailsContentStatus: "R",
           CourseDBTableColumn.columnStudContActSummaryDetailsIsSync: 0,
           if (notesData.isNotEmpty)
-            CourseDBTableColumn.columnStudContActSummaryDetailsVNotesData:
-                notesData,
+            CourseDBTableColumn.columnStudContActSummaryDetailsVNotesData: notesData,
         };
 
         bool dbAvailable = await _isRecordExists(
@@ -2141,8 +2186,7 @@ class CourseDBHelper {
     CourseDBManager db = await CourseDBManager.getInstance();
 
     try {
-      String whereClause =
-          "ProductContentCode ='${userTest.productContentCode ?? ""}' and StudentUserCode = '${userTest.userCode ?? ""}'and BatchCode =  '${userTest.batchCode ?? ""}' and CenterCode = '${userTest.centerCode ?? ""}';";
+      String whereClause = "ProductContentCode ='${userTest.productContentCode ?? ""}' and StudentUserCode = '${userTest.userCode ?? ""}'and BatchCode =  '${userTest.batchCode ?? ""}' and CenterCode = '${userTest.centerCode ?? ""}';";
 
       bool dbIsAvailable = await _isRecordExists(
           CourseDBTableColumn.tableTestSummaryDetails,
@@ -2379,6 +2423,7 @@ class CourseDBHelper {
           "select distinct c.ChapterCode, c.ChapterDisplayName from Chapter c   inner join ContentStructure cs on cs.ChapterCode = c.ChapterCode   inner join Subject s on s.SubjectCode = cs.SubjectCode   inner join StudentContentActivityIndividualDetails sca on sca.ProductContentCode = cs.ProductContentCode  and sca.studentusercode = '$userCode'   and cs.ContentTypeCode = '01'   and sca.AccessDateTime between '$FromDate' and '$ToDate'   where  cs.SubjectCode = '$subjectCode'   union   select distinct c.ChapterCode, c.ChapterDisplayName from Chapter c    inner join ContentStructure cs on cs.ChapterCode = c.ChapterCode   inner join Subject s on s.SubjectCode = cs.SubjectCode   inner join TestScoreSummaryDetails tsc on tsc.ProductContentCode = cs.ProductContentCode and tsc.studentusercode = '$userCode'  inner join TestScoreIndividualDetails tsi on tsi.TestScoreIndividualDetailsId = tsc.FirstTestScoreIndividualDetailsId    and tsi.AttemptedTestDate between  '$FromDate' and '$ToDate'   and cs.ContentTypeCode in ( '02' ,'04', '06', '05')    where  cs.SubjectCode =  '$subjectCode'   union   select distinct c.ChapterCode, c.ChapterDisplayName from Chapter c    inner join ContentStructure cs on cs.ChapterCode = c.ChapterCode   inner join Subject s on s.SubjectCode = cs.SubjectCode   inner JOIN  SubjectiveTestScoreSummaryDetails sts on cs.ProductContentCode = sts.ProductContentCode and cs.ContentTypeCode in ('04', '06', '05')    and sts.CreatedOn between   '$FromDate' and '$ToDate' and sts.studentusercode = '$userCode'  where  cs.SubjectCode = '$subjectCode' ";
     }
 
+   AppLogger.log("getPerformanceParentData query : ${query}");
     var contentList = await db.rawQueryAllRows(query);
 
     if (contentList != null) {
@@ -2388,33 +2433,33 @@ class CourseDBHelper {
         chapter.chapterDisplayName = content["ChapterDisplayName"];
         chapter.testPercentage = 0;
         chapter.avPercentage = 0;
-        List<GraphChapterModel> graphList = await getPerformanceGraphData(
-            subjectCode: subjectCode,
-            chapterCode: chapter.chapterCode ?? "",
-            userCode: userCode,
-            fromDate: FromDate,
-            toDate: ToDate);
-        for (GraphChapterModel graph in graphList) {
-          if (graph.dataSetType.toString().equalsIgnoreCase("av")) {
-            if (graph.valPerformed != null && graph?.valTotal != null) {
-              chapter.avPercentage =
-                  ((graph.valPerformed!.toInt() / graph.valTotal!.toInt())
-                          .round() *
-                      100);
-            } else {
-              chapter.avPercentage = 0;
-            }
-          } else {
-            if (graph.valPerformed != null && graph?.valTotal != null) {
-              chapter.testPercentage =
-                  ((graph.valPerformed!.toInt() / graph.valTotal!.toInt())
-                          .round() *
-                      100);
-            } else {
-              chapter.testPercentage = 0;
-            }
-          }
-        }
+         try {
+           List<GraphChapterModel> graphList = await getPerformanceGraphData(
+               subjectCode: subjectCode,
+               chapterCode: chapter.chapterCode ?? "",
+               userCode: userCode,
+               fromDate: FromDate,
+               toDate: ToDate);
+           for (GraphChapterModel graph in graphList) {
+             if (graph.dataSetType.toString().equalsIgnoreCase("av")) {
+               if (graph.valPerformed != null && graph.valTotal != null && graph.valTotal != 0) {
+                 chapter.avPercentage = ((graph.valPerformed!.toDouble() / graph.valTotal!.toDouble()) * 100);
+               } else {
+                 chapter.avPercentage = 0;
+               }
+             } else {
+               if (graph.valPerformed != null && graph.valTotal != null && graph.valTotal != 0) {
+                 chapter.testPercentage = ((graph.valPerformed!.toDouble() / graph.valTotal!.toDouble()) * 100);
+               } else {
+                 chapter.testPercentage = 0;
+               }
+             }
+           }
+
+         }catch(e)
+    {
+AppLogger.log(" error in getPerformanceParentData : ${e}");
+    }
         chapterList.add(chapter);
       }
     }
@@ -3429,6 +3474,36 @@ class CourseDBHelper {
     } catch (e) {
       AppLogger.debug(tag: "sym.test.error", message: e);
       return '';
+    }
+  }
+
+  static void insertGamificationData(GamificationModel model) async{
+
+
+    CourseDBManager db = await CourseDBManager.getInstance();
+ try {
+   String whereClause = "GamificationSessionID ='${model.sessionID ?? ""}' AND GamificationEventSeq = '${model.eventSeq ?? ""}';";
+   bool? isRecordExists = await _isRecordExists(
+     'Gamification',
+     columnName: 'GamificationSessionID',
+     where: whereClause,
+   );
+
+   if (!isRecordExists) {
+     await db.insertWithConfig(
+       'Gamification',
+       model.toMap(),
+     );
+   } else {
+     await db.updateWithConfig(
+       'Gamification',
+       model.toMap(),
+       whereClause,
+     );
+   }
+ } catch(e)
+    {
+
     }
   }
 }

@@ -200,7 +200,7 @@ class _PerformanceActiveContainerState
               ),
               hSpace(2.w),
               Text(
-                  "${widget.chapterList.elementAt(index).avPercentage?.toDouble() ?? 0.0}"),
+                  widget.chapterList.elementAt(index).avPercentage?.toStringAsFixed(2) ?? "0.0"),
             ],
           ),
           hSpace(2.h),

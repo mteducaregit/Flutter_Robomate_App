@@ -76,7 +76,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     String questionCode = state.data.questionCode;
 
     List<QuestionModel> questions =
-        await repository.loadQuestionsFromDb(questionCode: questionCode);
+    await repository.loadQuestionsFromDb(questionCode: questionCode);
     final hasData = QuestionsUiHasData(questions: questions);
     final errorState = QuestionsUiError();
 
@@ -100,8 +100,8 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
 
   Future<void> _selectAnswer(
       {required Emitter<KTQuestionsState> emitter,
-      required int index,
-      required String? userSelectedAnswer}) async {
+        required int index,
+        required String? userSelectedAnswer}) async {
     emitter(
         state.setAnswer(index: index, userSelectedAnswer: userSelectedAnswer));
   }
@@ -125,19 +125,15 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     required KTWelcomeBloc welcomeBloc,
     required int spentTimeSecond,
   }) async {
-
     String totalTimeSpent = formatTime(seconds: spentTimeSecond);
 
     // show loading before saving to DB
     oneTimeBloc.add(QuestionsOneTimeLoadingDialogEvent(shouldShow: true));
     // convert to TestModel
-    final skipQuestions = state.questions
-        .where((element) => element.isSkip ?? false == true)
-        .toList();
 
     final questions = (state.uiState as QuestionsUiHasData).questions;
     final skipQuestions =
-        questions.where((element) => element.isSkip ?? false == true).toList();
+    questions.where((element) => element.isSkip ?? false == true).toList();
 
     final answerQuestions = questions
         .where((element) => (element.isSkip ?? false) == false)
@@ -179,7 +175,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         productContentCode: state.data.productContentCode);
 
     int newAttempt = state.data.noOfAttempts + 1;
-    AppLogs.debug(tag: "linn.save.attempt.from.state", message: newAttempt);
+    AppLogger.debug(tag: "linn.save.attempt.from.state", message: newAttempt);
     TestModel testModel = TestModel(
       testCode: welcomeData.testCode,
       testTypeCode: welcomeData.testTypeCode,
@@ -203,8 +199,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
       paperQuestionCode: state.data.questionCode,
     );
 
-
-    AppLogs.debug(tag: "linn.save.attempt",message: newAttempt);
+    AppLogger.debug(tag: "linn.save.attempt", message: newAttempt);
 
     SummaryModel model = SummaryModel.setData(
         totalMarks: testModel.paperTotalMarks ?? '0',
@@ -226,7 +221,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         isTextSolution: testModel.isTextSolution ?? false);
 
     final isSavingSuccess =
-        await repository.insertTestResult(testModel: testModel);
+    await repository.insertTestResult(testModel: testModel);
 
     if (isSavingSuccess) {
       oneTimeBloc.add(QuestionsOneTimePassSummaryEvent(model: model));
@@ -244,7 +239,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
   Future<void> _onEnd({required QuestionsOneTimeBloc oneTimeBloc}) async {
     final questions = (state.uiState as QuestionsUiHasData).questions;
     final totalCount =
-        questions.where((element) => element.isSkip ?? false == true).toList();
+    questions.where((element) => element.isSkip ?? false == true).toList();
     oneTimeBloc.add(QuestionsOneTimeEndDialogEvent(
         shouldShow: true, totalSkippedCount: totalCount.length));
   }

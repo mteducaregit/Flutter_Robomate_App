@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:robomate/models/gamification_model.dart';
 import 'package:robomate/models/user_activity_content_details_model.dart';
 import 'package:robomate/models/user_activity_test_details_model.dart';
 import 'package:sprintf/sprintf.dart';
@@ -146,4 +147,17 @@ class SyncRepository extends BaseRepository {
 
     return jsonEncode(obj);
   }
+
+  Future<Response> uploadUserGamificationData(GamificationModel model)  async{
+     try {
+       final requestData =model.toJson();
+       return  await dio.post(Endpoints.sendUserGamification,data: requestData);
+
+     } on DioException catch (error) {
+       throw AppExceptions.fromDioError(error).errorMessage();
+     } catch (e) {
+       rethrow;
+     }
+
+   }
 }

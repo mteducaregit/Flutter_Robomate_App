@@ -29,7 +29,7 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
   Widget build(BuildContext context) {
     subjectColor = HexColor.fromHex(widget.subject?.subjectColor ?? "#478fcc");
     final percentage =    widget.subject?.percentage?? 0.0;
-    final percentageText = percentage.toStringAsFixed(2);
+    final percentageText = percentage.toStringAsFixed(1);
     return Container(
       height: 20.h,
       width: 20.w,
@@ -58,7 +58,7 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
                 ),
                 SizedBox(
                   height: 3.h,
-                  width: 20.w,
+                  width: 22.w,
                   child: Row(
                     children: [
                       Expanded(
@@ -72,13 +72,11 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
                         ),
                       ),
                       hSpace(1.w),
-                      Expanded(
-                        child: Text(
-                          "$percentageText%",
-                          style:
-                              const PoppinsTextStyle.medium(color: Colors.grey)
-                                  .size14(),
-                        ),
+                      Text(
+                        "$percentageText %",
+                        style:
+                            const PoppinsTextStyle.medium(color: Colors.grey)
+                                .size14(),
                       )
                     ],
                   ),

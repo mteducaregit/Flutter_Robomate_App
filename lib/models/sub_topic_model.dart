@@ -1,19 +1,19 @@
 import 'package:robomate/models/chapter_module_model.dart';
 
 class SubTopicModel {
-  final String subTopicCode;
-  final String subTopicName;
-  final String subTopicDisplayName;
-  final String subTopicSeqNum;
-  final List<ChapterModuleModel> moduleVoCol;
-  bool isClicked;
+   String? subTopicCode;
+   String? subTopicName;
+   String? subTopicDisplayName;
+   String? subTopicSeqNum;
+  List<ChapterModuleModel>? module;
+  bool? isClicked;
 
   SubTopicModel({
-    required this.subTopicCode,
-    required this.subTopicName,
-    required this.subTopicDisplayName,
-    required this.subTopicSeqNum,
-    required this.moduleVoCol,
+     this.subTopicCode,
+     this.subTopicName,
+     this.subTopicDisplayName,
+     this.subTopicSeqNum,
+     this.module,
     this.isClicked = false,
   });
 
@@ -23,7 +23,7 @@ class SubTopicModel {
       subTopicName: json['SubTopicName'] as String,
       subTopicDisplayName: json['SubTopicDisplayName'] as String,
       subTopicSeqNum: json['SubTopicSequenceNo'] as String,
-      moduleVoCol: (json['modules'] as List<dynamic>)
+      module: (json['modules'] as List<dynamic>)
           .map((e) => ChapterModuleModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       isClicked: json['IsClicked'] as bool? ?? false,
@@ -35,7 +35,7 @@ class SubTopicModel {
         'SubTopicName': subTopicName,
         'SubTopicDisplayName': subTopicDisplayName,
         'SubTopicSequenceNo': subTopicSeqNum,
-        'modules': moduleVoCol.map((e) => e.toJson()).toList(),
+        'modules': module?.map((e) => e.toJson()).toList(),
         'IsClicked': isClicked,
       };
 }

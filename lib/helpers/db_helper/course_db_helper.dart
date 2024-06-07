@@ -102,10 +102,15 @@ class CourseDBHelper {
     AND c.IsDeleted ='0'
   ORDER BY c.ChapterSequenceNo
 ''';
-    final chapterList = await db.rawQueryAllRows(query);
-    if (chapterList != null) {
-      List<ChapterModel> chaptersWithoutPercentage = List<ChapterModel>.from(
-          chapterList.map((x) => ChapterModel.fromJson(x)));
+    final contentList = await db.rawQueryAllRows(query);
+    List<ChapterModel> chaptersWithoutPercentage=[];
+    if (contentList != null) {
+
+ for ( var content in contentList) {
+   ChapterModel chapter = ChapterModel.fromJson(content);
+   chapter.chapterModuleList= await getChapterModuleList(chapter.chapterCode??"", "", "", "chapter", userCode);
+   chaptersWithoutPercentage.add(chapter);
+ }
 
       List<ChapterModel> chaptersWithPercentage = await addPercentageInChapters(
           chapters: chaptersWithoutPercentage,
@@ -214,7 +219,7 @@ class CourseDBHelper {
         _ =>
           "select distinct CS.ChapterCode,cs.LessonPlanCode,CS.TopicCode,CS.SubTopicCode,CS.ModuleCode,CS.ProductContentAVChanged,CS.ProductContentDownloadState ,CS.ProductContentVidPlayResumeWindow,CS.ProductContentVidPlayResumePos, M.ModuleDisplayName, CS.ContentTypeCode, sa.ContentAccessCount from ContentStructure CS inner join Module M on CS.ModuleCode = M.ModuleCode and (CS.ModuleCode!=null or CS.ModuleCode!='') and cs.IsDeleted ='0' and M.ModuleDisplayName like '%$chapterCode%'  and CS.SubjectCode ='$topicCode' and CS.ContentTypeCode in ('01','09','10','11','12')  left join  StudentContentActivitySummaryDetails sa on sa.ProductContentCode = CS.ProductContentCode  and  sa.StudentUserCode = '$userCode'  left join ChapterActivation ca on ca.ChapterCode = CS.ChapterCode where ca.ChapterCode is null or ca.Status = 0  group by CS.ChapterCode,CS.ModuleCode order by M.ModuleSequenceNo"
       };
-
+AppLogger.log("getChapterModuleList query :  ${query}");
       final chapterModuleList = await db.rawQueryAllRows(query);
       if (chapterModuleList != null) {
         return List<ChapterModuleModel>.from(
@@ -262,14 +267,65 @@ class CourseDBHelper {
   ORDER BY c.TopicSequenceNo;
 ''';
 
-    final topicList = await db.rawQueryAllRows(query);
-    if (topicList != null) {
-      return List<TopicModel>.from(
-          topicList.map((x) => TopicModel.fromJson(x)));
-    }
-    return [];
-  }
+     AppLogger.log("getTopicList query : ${query}");
 
+
+    List<TopicModel> topicList=[];
+    final contentList = await db.rawQueryAllRows(query);
+    if (contentList != null) {
+
+       for( var topic in contentList)
+         {
+           TopicModel topics= TopicModel.fromJson(topic);
+
+           topics.module= await getChapterModuleList(chapterCode, topics.topicCode??"", "", "topic", userCode);
+           topics.subTopic= await getSubTopicList(topicCode: topics.topicCode??"", chapterCode: chapterCode, subjectCode: subjectCode, userCode: userCode);
+
+           topicList.add(topics);
+
+         }
+    }
+    return topicList;
+  }
+ static Future<List<SubTopicModel>> getSubTopicList({ required String topicCode, required String chapterCode, required String subjectCode,required  String userCode})
+ async{
+
+   CourseDBManager db = await CourseDBManager.getInstance();
+
+   String query = "SELECT distinct c.SubTopicCode, "
+       "c.SubTopicDisplayName  from ${CourseDBTableColumn.tableSubTopic} c "
+       " inner join "
+       "ContentStructure cs on cs.SubTopicCode = c.SubTopicCode WHERE (cs.SubTopicCode != null or cs.SubTopicCode !='') "
+       "and "
+       "cs.SubjectCode='$subjectCode'"
+       " and"
+       " cs.ChapterCode='$chapterCode'"
+       " and cs.TopicCode='$topicCode'"
+       " and c.IsDeleted ='0'"
+       " order by"
+       " c.SubTopicSequenceNo ;";
+
+   AppLogger.log("getSubTopicList query : ${query}");
+   final topicList = await db.rawQueryAllRows(query);
+   List<SubTopicModel> subTopicList=[];
+   if (topicList != null) {
+
+     for( var topic in topicList)
+     {
+       SubTopicModel subTopic= SubTopicModel();
+
+       subTopic.subTopicCode=topic["SubTopicCode"];
+       subTopic.subTopicDisplayName=topic["SubTopicDisplayName"];
+
+       subTopic.module=  await getChapterModuleList(chapterCode,topicCode,subTopic.subTopicCode??"","subtopic",userCode);
+
+       subTopicList.add(subTopic);
+     }
+
+   }
+   return subTopicList;
+
+ }
   static Future<List<ProductContentDetailModel>> getContentList(
       String modelCode, String contentTypeCode, String userCode) async {
     CourseDBManager db = await CourseDBManager.getInstance();
@@ -312,17 +368,14 @@ AppLogger.log("error in getContentTypeCode :${e}");
 }
     return [];
   }
- static Future<int> getVideoPauseDuration({String? modelCode,String? userCode})
+ static Future<int> getVideoPauseDuration({String? productContentCode})
  async{
    CourseDBManager db = await CourseDBManager.getInstance();
  try {
-   String query = "SELECT  videoPosition FROM ${CourseDBTableColumn.tableVideoTime} WHERE ${CourseDBTableColumn.columnVideoTimeId} = '$modelCode' AND  ${CourseDBTableColumn.columnVideoUserCode} = '$userCode' ";
-   AppLogger.log("query:$query");
+   String query = "SELECT  ProductContentVidPlayResumePos FROM ${CourseDBTableColumn.tableContentStructure} WHERE ${CourseDBTableColumn.columnProductContentCode} = '$productContentCode' ";
 
    final videoPosition = await db.rawQueryAllRows(query);
-   AppLogger.log("getVideoPauseDuration before  : $videoPosition");
-    var  position = videoPosition?.first["videoPosition"] ?? 0;
-   AppLogger.log("getVideoPauseDuration  after  : $position");
+    var  position =  int.tryParse(videoPosition?.first["ProductContentVidPlayResumePos"]) ?? 0;
 
  return position;
  }catch(e)
@@ -2721,34 +2774,32 @@ AppLogger.log(" error in getPerformanceParentData : ${e}");
     }
   }
 
-  static updateVideoPauseStatus({required String module, required String userCode, required  int time, required int videoEndDuration}) async{
+  static updateVideoPauseStatus({required String productContentCode, required  int time}) async{
     CourseDBManager db = await CourseDBManager.getInstance();
-
     try {
-      final content;
       Map<String, dynamic> values = {
-        CourseDBTableColumn.columnVideoTimeId: module,
-        CourseDBTableColumn.columnVideoUserCode: userCode,
-        CourseDBTableColumn.columnVideoPosition: time,
-        CourseDBTableColumn.columnVideoEndDuration:videoEndDuration
+        CourseDBTableColumn.columnContentVideoPlayResumePosition: time.toString(),
+        CourseDBTableColumn.columnContentVideoPlayResumeWindow: time,
       };
       String whereClause =
-          "${CourseDBTableColumn.columnVideoTimeId} = '${module ?? ""}'  AND ${CourseDBTableColumn.columnVideoUserCode} = '$userCode' ;";
+          "${CourseDBTableColumn.columnProductContentCode} = '${productContentCode ?? ""}' ";
       AppLogger.log(" manipulateRevisionDetails  : ${whereClause}");
+
+
       bool? isRecordExists = await _isRecordExists(
-        CourseDBTableColumn.tableVideoTime,
-        columnName: CourseDBTableColumn.columnVideoTimeId,
+        CourseDBTableColumn.tableContentStructure,
+        columnName: CourseDBTableColumn.columnContentVideoPlayResumePosition,
         where: whereClause,
       );
 
       if (!isRecordExists) {
-        content = await db.insertWithConfig(
-          CourseDBTableColumn.tableVideoTime,
+        await db.insertWithConfig(
+          CourseDBTableColumn.tableContentStructure,
           values,
         );
       } else {
-        content = await db.updateWithConfig(
-          CourseDBTableColumn.tableVideoTime,
+       await db.updateWithConfig(
+          CourseDBTableColumn.tableContentStructure,
           values,
           whereClause,
         );

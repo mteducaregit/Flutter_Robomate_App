@@ -51,127 +51,125 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
       _tabController?.animateTo(
           _listSubject.indexOf(SessionManager.instance.selectedSubject!));
     }
-    return Container(
-      child: BlocBuilder<CourseBloc, CourseState>(
-          bloc: bloc,
-          builder: (context, state) {
-            return Column(
-              mainAxisSize: MainAxisSize.max,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(10),
-                  color: HexColor.fromHex(
-                      SessionManager.instance.selectedSubject?.subjectColor ??
-                          ""),
-                  child: _tabBarView(),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: BlocBuilder<SubjectDetailsBloc, SubjectDetailsState>(
-                      bloc: subBloc,
-                      builder: (context, subState) {
-                        return TabBarView(
-                            controller: _tabController,
-                            children: _tabs.map((tab) {
-                              return subState.chapterList != null
-                                  ? Column(
-                                      children: [
-                                        Container(
-                                          height: 50,
-                                          width: 100.w,
-                                          padding: const EdgeInsets.only(
-                                              left: 10, right: 10, top: 10),
-                                          child: TextFormField(
-                                            controller: bloc.searchController,
-                                            keyboardType: TextInputType.text,
-                                            decoration: InputDecoration(
-                                              fillColor: Colors.transparent,
-                                              filled: true,
-                                              enabledBorder:
-                                                  const UnderlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: Colors.grey),
-                                              ),
-                                              focusedBorder:
-                                                  const UnderlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: Colors.grey),
-                                              ),
-                                              hintText: "Search Concept",
-                                              hintStyle: const PoppinsTextStyle
-                                                      .medium()
-                                                  .size16(),
-                                              suffixIcon: state.isSearchEnable!
-                                                  ? IconButton(
-                                                      onPressed: () async {
-                                                        await handleSearchDisable();
-                                                      },
-                                                      icon: const Text(
-                                                        "x",
-                                                        style: TextStyle(
-                                                            fontFamily: "Robo",
-                                                            fontSize: 15,
-                                                            color:
-                                                                Colors.black54),
-                                                      ))
-                                                  : const Text(
-                                                      "s",
+    return BlocBuilder<CourseBloc, CourseState>(
+        bloc: bloc,
+        builder: (context, state) {
+          return Column(
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                color: HexColor.fromHex(
+                    SessionManager.instance.selectedSubject?.subjectColor ??
+                        ""),
+                child: _tabBarView(),
+              ),
+              Expanded(
+                flex: 1,
+                child: BlocBuilder<SubjectDetailsBloc, SubjectDetailsState>(
+                    bloc: subBloc,
+                    builder: (context, subState) {
+                      return TabBarView(
+                          controller: _tabController,
+                          children: _tabs.map((tab) {
+                            return subState.chapterList != null
+                                ? Column(
+                                    children: [
+                                      Container(
+                                        height: 50,
+                                        width: 100.w,
+                                        padding: const EdgeInsets.only(
+                                            left: 10, right: 10, top: 10),
+                                        child: TextFormField(
+                                          controller: bloc.searchController,
+                                          keyboardType: TextInputType.text,
+                                          decoration: InputDecoration(
+                                            fillColor: Colors.transparent,
+                                            filled: true,
+                                            enabledBorder:
+                                                const UnderlineInputBorder(
+                                              borderSide: BorderSide(
+                                                  color: Colors.grey),
+                                            ),
+                                            focusedBorder:
+                                                const UnderlineInputBorder(
+                                              borderSide: BorderSide(
+                                                  color: Colors.grey),
+                                            ),
+                                            hintText: "Search Concept",
+                                            hintStyle: const PoppinsTextStyle
+                                                    .medium()
+                                                .size16(),
+                                            suffixIcon: state.isSearchEnable!
+                                                ? IconButton(
+                                                    onPressed: () async {
+                                                      await handleSearchDisable();
+                                                    },
+                                                    icon: const Text(
+                                                      "x",
                                                       style: TextStyle(
                                                           fontFamily: "Robo",
-                                                          fontSize: 20,
+                                                          fontSize: 15,
                                                           color:
                                                               Colors.black54),
-                                                    ),
-                                            ),
-                                            style:
-                                                const PoppinsTextStyle.semiBold(
-                                                        color: Colors.black54)
-                                                    .size16(),
+                                                    ))
+                                                : const Text(
+                                                    "s",
+                                                    style: TextStyle(
+                                                        fontFamily: "Robo",
+                                                        fontSize: 20,
+                                                        color:
+                                                            Colors.black54),
+                                                  ),
                                           ),
+                                          style:
+                                              const PoppinsTextStyle.semiBold(
+                                                      color: Colors.black54)
+                                                  .size16(),
                                         ),
-                                        state.isSearchEnable == true
-                                            ? Expanded(
-                                                child: ListView.builder(
-                                                itemCount: state
-                                                    .chapterModuleList.length,
-                                                itemBuilder: (context, index) {
-                                                  return buildChapterModuleItem(
-                                                      state.chapterModuleList
+                                      ),
+                                      state.isSearchEnable == true
+                                          ? Expanded(
+                                              child: ListView.builder(
+                                              itemCount: state
+                                                  .chapterModuleList.length,
+                                              itemBuilder: (context, index) {
+                                                return buildChapterModuleItem(
+                                                    state.chapterModuleList
+                                                        .elementAt(index));
+                                              },
+                                            ))
+                                          : Expanded(
+                                              child: ListView.builder(
+                                                itemCount: subState
+                                                        .chapterList
+                                                        ?.length ??
+                                                    0,
+                                                itemBuilder:
+                                                    (context, index) {
+                                                  return ChapterListItemContainer(
+                                                      chapter: subState
+                                                          .chapterList!
                                                           .elementAt(index));
                                                 },
-                                              ))
-                                            : Expanded(
-                                                child: ListView.builder(
-                                                  itemCount: subState
-                                                          .chapterList
-                                                          ?.length ??
-                                                      0,
-                                                  itemBuilder:
-                                                      (context, index) {
-                                                    return ChapterListItemContainer(
-                                                        chapter: subState
-                                                            .chapterList!
-                                                            .elementAt(index));
-                                                  },
-                                                ),
                                               ),
-                                      ],
-                                    )
-                                  : Center(
-                                      child: Text(
-                                        "Empty Chapters",
-                                        style: const PoppinsTextStyle.medium(
-                                                color: Colors.black54)
-                                            .size16(),
-                                      ),
-                                    );
-                            }).toList());
-                      }),
-                ),
-              ],
-            );
-          }),
-    );
+                                            ),
+                                    ],
+                                  )
+                                : Center(
+                                    child: Text(
+                                      "Empty Chapters",
+                                      style: const PoppinsTextStyle.medium(
+                                              color: Colors.black54)
+                                          .size16(),
+                                    ),
+                                  );
+                          }).toList());
+                    }),
+              ),
+            ],
+          );
+        });
   }
 
   PreferredSizeWidget _tabBarView() {

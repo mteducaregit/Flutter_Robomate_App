@@ -1,3 +1,5 @@
+import 'package:robomate/models/topic_model.dart';
+
 import 'chapter_module_model.dart';
 
 class ChapterModel {
@@ -6,7 +8,8 @@ class ChapterModel {
   String? chapterDisplayName;
   String? chapterSequenceNo;
   List<ChapterModuleModel>? chapterModuleList = [];
-
+  List<TopicModel>? topicList = [];
+ bool? isLock;
   double? avPercentage;
   double? testPercentage;
 
@@ -21,6 +24,7 @@ class ChapterModel {
     chapterName = json['ChapterName'];
     chapterDisplayName = json['ChapterDisplayName'];
     chapterSequenceNo = json['ChapterSequenceNo'];
+    isLock=json["Status"]==1?true:false;
   }
 
   Map<String, dynamic> toJson() {
@@ -33,7 +37,4 @@ class ChapterModel {
     return _data;
   }
 
-  addChapterModule(List<ChapterModuleModel>? chapterModuleLists) {
-    chapterModuleList = chapterModuleLists;
-  }
 }

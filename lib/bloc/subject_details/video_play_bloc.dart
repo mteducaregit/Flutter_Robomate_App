@@ -358,8 +358,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
      CourseDBHelper.dbName =
      '${SessionManager.instance.selectedProduct.productCode}.db';
      await CourseDBHelper.getVideoPauseDuration(
-       modelCode: SessionManager.instance.selectedChapterModule?.moduleCode??"",
-       userCode: SessionManager.instance.userModel.userCode
+         productContentCode: productContentCodeAV,
      ).then((value) {
        videoPosition = value;
      });
@@ -529,12 +528,12 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   }
 
 
-   Future<void> updateVideoPauseStatus({int? videoTimePosition,int? videoEndDuration})
+   Future<void> updateVideoPauseStatus({int? videoTimePosition})
     async{
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
       '${SessionManager.instance.selectedProduct.productCode}.db';
-      await CourseDBHelper.updateVideoPauseStatus(module:SessionManager.instance.selectedChapterModule?.moduleCode??"",userCode:SessionManager.instance.userModel.userCode??"",time:videoTimePosition ?? 1000 ,videoEndDuration:videoEndDuration??1000);
+      await CourseDBHelper.updateVideoPauseStatus(productContentCode:productContentCodeAV??"" ,time:videoTimePosition ?? 1000 );
 
     }
 
@@ -575,7 +574,7 @@ if(currentDurationInSecond>5)
         userCode: SessionManager.instance.userModel.userCode ?? "",
         batchCode: batchCode ?? "",
         centerCode: centerCode ?? "");
-
+   updateVideoPauseStatus(videoTimePosition :0);
     AppLogger.log("setVideoCompleteData total : ${total}") ;
 
     await CourseDBHelper.insertStudentContentActivityIndividualDetails(userActivity,0);

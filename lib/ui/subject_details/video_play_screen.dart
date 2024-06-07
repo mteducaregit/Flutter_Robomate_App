@@ -70,7 +70,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void dispose() {
-    _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000,videoEndDuration:_videoPlayerController?.value.duration.inMilliseconds??1000);
+    _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000);
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
     _chewieController?.dispose();

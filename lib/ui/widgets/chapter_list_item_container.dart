@@ -4,9 +4,11 @@ import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/chapter_model.dart';
 import 'package:robomate/models/chapter_module_model.dart';
+import 'package:robomate/models/sub_topic_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import '../../helpers/app_message.dart';
+import '../../models/topic_model.dart';
 import '../../routes/routes.dart';
 
 class ChapterListItemContainer extends BasePage {
@@ -25,7 +27,6 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   late VideoPlayBloc videoBloc;
   int selected = 0;
 
-
   @override
   void initState() {
     videoBloc = context.read<VideoPlayBloc>();
@@ -35,166 +36,264 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CourseBloc, CourseState>(
-        bloc: bloc,
-        builder: (context, state) {
-          final percentage = widget.chapter?.avPercentage?? 0.0;
-          final percentageText = percentage.toStringAsFixed(2);
-          return ExpansionTile(
-            title: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 1,
-                      child: Center(
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          child: CircleAvatar(
-                            radius: 10,
-                            backgroundColor: Colors.white,
-                            backgroundImage:
-                                const AssetImage("assets/images/circular.png"),
-                            child: Center(
-                              child: Text(
-                                "C",
-                                style: const PoppinsTextStyle.medium(
-                                        color: Colors.black54)
-                                    .size14(),
-                              ),
+      bloc: bloc,
+      builder: (context, state) {
+        final percentage = widget.chapter?.avPercentage ?? 0.0;
+        final percentageText = percentage.toStringAsFixed(2);
+
+        return ExpansionTile(
+          title: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: Center(
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        child: CircleAvatar(
+                          radius: 10,
+                          backgroundColor: Colors.white,
+                          backgroundImage: const AssetImage("assets/images/circular.png"),
+                          child: Center(
+                            child: Text(
+                              "C",
+                              style: const PoppinsTextStyle.medium(color: Colors.black54).size14(),
                             ),
                           ),
                         ),
                       ),
                     ),
+                  ),
+                  Expanded(
+                    flex: 9,
+                    child: Text(
+                      "${widget.chapter?.chapterDisplayName}",
+                      style: const PoppinsTextStyle.semiBold(color: Colors.black54).size16(),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                width: 65.w,
+                child: Row(
+                  children: [
                     Expanded(
-                        flex: 9,
-                        child: Text(
-                          "${widget.chapter?.chapterDisplayName}",
-                          style: const PoppinsTextStyle.semiBold(
-                                  color: Colors.black54)
-                              .size16(),
-                        )),
+                      child: LinearProgressIndicator(
+                        value: percentage / 100,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          HexColor.fromHex(SessionManager.instance.selectedSubject?.subjectColor ?? ""),
+                        ),
+                        backgroundColor: HexColor.fromHex(SessionManager.instance.selectedSubject?.subjectColor ?? "").withOpacity(0.3),
+                        semanticsLabel: 'Linear progress indicator',
+                      ),
+                    ),
+                    hSpace(2.w),
+                    Text(
+                      "$percentageText%",
+                      style: const PoppinsTextStyle.medium(color: Colors.grey).size14(),
+                    ),
                   ],
                 ),
-                SizedBox(
-                  width: 65.w,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: LinearProgressIndicator(
-                          value: 0,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              HexColor.fromHex(SessionManager
-                                      .instance.selectedSubject?.subjectColor ??
-                                  "")),
-                          color: HexColor.fromHex(SessionManager
-                                      .instance.selectedSubject?.subjectColor ??
-                                  "")
-                              .withOpacity(1),
-                          backgroundColor: HexColor.fromHex(SessionManager
-                                      .instance.selectedSubject?.subjectColor ??
-                                  "")
-                              .withOpacity(1),
-                          semanticsLabel: 'Linear progress indicator',
-                        ),
-                      ),
-                      hSpace(2.w),
-                      Text(
-                        "$percentageText%",
-                        style: const PoppinsTextStyle.medium(color: Colors.grey)
-                            .size14(),
-                      )
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            onExpansionChanged: (bool expanded) {
-              if (expanded) {
+              ),
+            ],
+          ),
+          onExpansionChanged: (bool expanded) {
+            if (expanded) {
+              if (widget.chapter?.isLock != true) {
                 getModelList(widget.chapter?.chapterCode ?? "");
               }
+            }
+          },
+          children: List.generate(
+            state.topicList.isNotEmpty ? state.topicList.length : widget.chapter?.chapterModuleList?.length ?? 0,
+                (index) {
+              return state.topicList.isNotEmpty
+                  ? buildChapterModuleItem(state.topicList.elementAt(index), index)
+                  : buildModule(widget.chapter?.chapterModuleList?.elementAt(index));
             },
-            children: List.generate(state.chapterModuleList.length, (index) {
-              return buildChapterModuleItem(
-                  state.chapterModuleList.elementAt(index));
-            }),
-          );
-        });
+          ),
+        );
+      },
+    );
   }
 
-  Widget buildChapterModuleItem(ChapterModuleModel item) {
+  Widget buildChapterModuleItem(TopicModel topic, int index) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        buildTopic(topic),
+        if (topic.subTopic != null && topic.subTopic!.isNotEmpty)
+          ListView.builder(
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            itemCount: topic.subTopic?.length,
+            itemBuilder: (BuildContext context, int index) {
+              return buildSubTopic(topic.subTopic?.elementAt(index));
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget buildModule(ChapterModuleModel? chapterModule) {
     return InkWell(
-      onTap: () => courseModuleItemHandler(item),
+      onTap: () => courseModuleItemHandler(chapterModule!),
       child: Container(
         padding: const EdgeInsets.only(top: 10, right: 10, left: 20),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Text(
-              "j",
+              chapterModule?.contentCode == "11" ? "ρ" : chapterModule?.contentCode == "12" ? "A" : "j",
               style: TextStyle(
-                  fontFamily: "Robo",
-                  fontSize: 30,
-                  color: HexColor.fromHex("#2f667c")),
+                fontFamily: "Robo",
+                fontSize: 30,
+                color: HexColor.fromHex("#2f667c"),
+              ),
             ),
             hSpace(2.w),
             Expanded(
               child: Text(
-                item.moduleDisplayName ?? "",
-                style:
-                    PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
-                        .size14(),
+                chapterModule?.moduleDisplayName ?? "",
+                style: PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c")).size14(),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-            )
+            ),
           ],
         ),
       ),
     );
   }
 
-  courseModuleItemHandler(ChapterModuleModel chapterModule) {
+  Widget buildTopic(TopicModel topic) {
+    return Container(
+      margin: EdgeInsets.all(5),
+
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 1,
+            child: Center(
+              child: Container(
+                width: 20,
+                height: 20,
+                child: CircleAvatar(
+                  radius: 10,
+                  backgroundColor: Colors.white,
+                  backgroundImage: const AssetImage("assets/images/circular.png"),
+                  child: Center(
+                    child: Text(
+                      "T",
+                      style: const PoppinsTextStyle.medium(color: Colors.black54).size15(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 9,
+            child: Text(
+              topic.topicDisplayName??"",
+              style: const PoppinsTextStyle.semiBold(color: Colors.blueGrey).size15(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildSubTopic(SubTopicModel? subTopic) {
+    return Column(
+      children: [
+        Container(
+          margin: EdgeInsets.all(5),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 1,
+                child: Center(
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    child: CircleAvatar(
+                      radius: 10,
+                      backgroundColor: Colors.white,
+                      backgroundImage: const AssetImage("assets/images/circular.png"),
+                      child: Center(
+                        child: Text(
+                          "S",
+                          style: const PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 9,
+                child: Text(
+                  subTopic?.subTopicDisplayName ?? "",
+                  style:  const PoppinsTextStyle.semiBold(color: Colors.blueGrey).size15(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (subTopic?.module != null && subTopic!.module!.isNotEmpty)
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: subTopic.module?.length,
+            itemBuilder: (BuildContext context, int index) {
+              return buildModule(subTopic.module?.elementAt(index));
+            },
+          ),
+      ],
+    );
+  }
+
+  void courseModuleItemHandler(ChapterModuleModel chapterModule) {
     showLoader(context);
     try {
       SessionManager.instance.selectedChapterModule = chapterModule;
       videoBloc
-          .getContentTypeCode(
-              modelCode:
-                  SessionManager.instance.selectedChapterModule?.moduleCode ??
-                      "")
-          .then((value)  async{
+          .getContentTypeCode(modelCode: SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
+          .then((value) async {
         if (value) {
-          await videoBloc.playOnlineVideo().then((value) async{
-            await   videoBloc.fetchVideoPauseDuration().then((position) async{
-            await Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
-                 'chapterModuleDisplayName': widget.chapter?.chapterDisplayName,
-                 'chapterCode': widget.chapter?.chapterCode,
-                 'videoPosition' : position
-               });
-             });
+          await videoBloc.playOnlineVideo().then((value) async {
+            await videoBloc.fetchVideoPauseDuration().then((position) async {
+
+              await Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
+                'chapterModuleDisplayName': widget.chapter?.chapterDisplayName,
+                'chapterCode': widget.chapter?.chapterCode,
+                'videoPosition': position,
+              });
+
+            });
           });
         }
       });
       hideLoader(context);
     } catch (e) {
       hideLoader(context);
-      //   AppMessage.errorMessage("$e");
+       AppMessage.errorMessage("$e");
     }
   }
 
-  getModelList(String chapterCode) {
+  void getModelList(String chapterCode) {
     showLoader(context);
-    bloc
-        .getModelList(
-            chapterCode: chapterCode,
-            topicCode: "",
-            subTopicCode: "",
-            type: "chapter",
-            userCode: SessionManager.instance.userModel.userCode ?? "")
-        .then((value) {
+    bloc.getTopicList(
+      chapterCode: chapterCode,
+      subjectCode: SessionManager.instance.selectedSubject?.subjectCode ?? "",
+      userCode: SessionManager.instance.userModel.userCode ?? "",
+    ).then((value) {
       hideLoader(context);
     }, onError: (error) {
       hideLoader(context);
@@ -202,3 +301,4 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     });
   }
 }
+

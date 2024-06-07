@@ -1,9 +1,14 @@
+import 'package:robomate/models/chapter_module_model.dart';
+import 'package:robomate/models/sub_topic_model.dart';
+
 class TopicModel {
   String? topicCode;
   String? topicName;
   String? topicDisplayName;
   String? topicSequenceNo;
+  List<ChapterModuleModel>? module;
 
+  List<SubTopicModel>? subTopic;
   TopicModel(
       {required this.topicCode,
       required this.topicName,

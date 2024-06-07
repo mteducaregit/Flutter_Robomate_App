@@ -6,6 +6,7 @@ import 'package:robomate/models/subject_list_model.dart';
 import 'package:robomate/routes/routes.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
+import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../models/chapter_module_model.dart';
 import '../../utils/session_manager.dart';
@@ -28,10 +29,14 @@ class _CourseScreenState extends BaseState<CourseScreen>
 
   List<Tab> _tabs = [];
   List<SubjectListModel> _listSubject = [];
+  late VideoPlayBloc videoBloc;
+
+
   @override
   void initState() {
     getChapterList();
     homeBloc = context.read<HomeBloc>();
+    videoBloc = context.read<VideoPlayBloc>();
 
     bloc.createController();
     _listSubject = SessionManager.instance.listSubject;
@@ -267,7 +272,9 @@ class _CourseScreenState extends BaseState<CourseScreen>
 
   Widget buildChapterModuleItem(ChapterModuleModel item) {
     return InkWell(
-      onTap: () => chapterModuleItemHandler,
+      onTap: () {
+        courseModuleItemHandler(item);
+      },
       child: Container(
         padding: const EdgeInsets.only(top: 10, right: 10, left: 20),
         child: Row(
@@ -297,7 +304,35 @@ class _CourseScreenState extends BaseState<CourseScreen>
     );
   }
 
-  chapterModuleItemHandler() {}
+  courseModuleItemHandler(ChapterModuleModel chapterModule) {
+    showLoader(context);
+    try {
+      SessionManager.instance.selectedChapterModule = chapterModule;
+      videoBloc
+          .getContentTypeCode(modelCode: SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
+          .then((value) async {
+        if (value) {
+          await videoBloc.playOnlineVideo().then((value) async {
+            await videoBloc.fetchVideoPauseDuration().then((position) async {
+
+              await Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
+                'chapterModuleDisplayName': chapterModule?.moduleDisplayName,
+                'chapterCode': chapterModule?.moduleDisplayName,
+                'videoPosition': position,
+              });
+
+
+            });
+          });
+        }
+      });
+      hideLoader(context);
+    } catch (e) {
+      hideLoader(context);
+      AppMessage.errorMessage("$e");
+    }
+  }
+
 
   Future<void> handleSearchDisable() async {
     await bloc.disableSearchItems();

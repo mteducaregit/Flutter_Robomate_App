@@ -146,12 +146,9 @@ class CourseBloc extends BaseCubit<CourseState> {
       CourseDBHelper.dbName =
           '${SessionManager.instance.selectedProduct.productCode}.db';
       List<TopicModel> topicList = [];
-      await CourseDBHelper.getTopicList(chapterCode, subjectCode, userCode)
-          .then((value) {
-        topicList = value;
-      });
-      commit(state.copyWith(status: CourseStatus.valid, topicList: topicList));
+      topicList= await CourseDBHelper.getTopicList(chapterCode, subjectCode, userCode);
 
+      commit(state.copyWith(status: CourseStatus.valid, topicList: topicList));
       return true;
     } catch (e) {
       return false;

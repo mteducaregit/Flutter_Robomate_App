@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:robomate/chewie_lib/src/material/widgets/options_dialog.dart';
 import 'package:robomate/chewie_lib/src/material/widgets/playback_speed_dialog.dart';
 
+import '../../../models/VNoteModel.dart';
 import '../../../utils/listener/video_click_listener.dart';
 import '../animated_play_pause.dart';
 import '../center_play_button.dart';
@@ -26,7 +27,9 @@ class MaterialDesktopControls extends StatefulWidget {
   }) : super(key: key);
 
   final bool showPlayButton;
-  VideoClickListener? listener;
+  VideoClickListener listener;
+
+
 
   @override
   State<StatefulWidget> createState() {
@@ -57,6 +60,8 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
 
   // We know that _chewieController is set in didChangeDependencies
   ChewieController get chewieController => _chewieController!;
+
+
 
   @override
   void initState() {
@@ -279,6 +284,7 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
                       _buildSubtitleToggle(icon: Icons.subtitles),
                     if (chewieController.showOptions)
                       _buildOptionsButton(icon: Icons.settings),
+                    if(chewieController.showFullScreenButton==true)
                     if (chewieController.allowFullScreen) _buildExpandButton(),
                   ],
                 ),
@@ -365,6 +371,7 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
       controller: controller,
         speeds: chewieController.playbackSpeeds,
         selected: _latestValue.playbackSpeed,
+        vNoteList:chewieController.vNoteList??[]
       ),
     );
   }
@@ -602,6 +609,8 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
                   Theme.of(context).colorScheme.background.withOpacity(0.5),
               backgroundColor: Theme.of(context).disabledColor.withOpacity(.5),
             ),
+        listener: widget.listener,
+vNoteList:chewieController.vNoteList,
       ),
     );
   }

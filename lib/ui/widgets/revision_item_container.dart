@@ -39,8 +39,7 @@ class _RevisionItemContainerState extends BaseState<RevisionItemContainer> {
           height: 90,
           width: 150,
           child: FadeInImage(
-            image: CachedNetworkImageProvider(
-                widget.revisionItem?.thumbPath ?? ""),
+            image: CachedNetworkImageProvider(widget.revisionItem?.thumbPath ?? ""),
             height: 50,
             width: 100,
             fit: BoxFit.cover,
@@ -116,7 +115,7 @@ class _RevisionItemContainerState extends BaseState<RevisionItemContainer> {
 
   Widget buildDetailsContainer() {
     return Container(
-      width: 40.w,
+      width:150,
       child: Column(
         children: [
           Expanded(
@@ -128,7 +127,7 @@ class _RevisionItemContainerState extends BaseState<RevisionItemContainer> {
           Expanded(
             child: Text(
               "${widget.revisionItem?.dimension2}:${widget.revisionItem?.dimension2Value}${widget.revisionItem?.dimension2Unit} |${widget.revisionItem?.dimension3} :${widget.revisionItem?.dimension3Value} ${widget.revisionItem?.dimension3Unit}|${sprintf("View: %1\$s", [
-                    widget.revisionItem?.contentAccessCount ?? 0
+                    int.tryParse( widget.revisionItem?.contentAccessCount ?? "0").toString()
                   ])}",
               style:
                   const PoppinsTextStyle.medium(color: Colors.black45).size12(),

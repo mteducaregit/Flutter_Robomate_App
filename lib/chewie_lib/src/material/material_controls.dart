@@ -1,12 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:robomate/chewie_lib/src/material/widgets/options_dialog.dart';
 import 'package:robomate/chewie_lib/src/material/widgets/playback_speed_dialog.dart';
+import 'package:robomate/models/VNoteModel.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../theme/themes.dart';
 import '../../../utils/listener/video_click_listener.dart';
+import '../../../utils/session_manager.dart';
 import '../center_play_button.dart';
 import '../chewie_player.dart';
 import '../chewie_progress_colors.dart';
@@ -15,6 +19,9 @@ import '../models/option_item.dart';
 import '../models/subtitle_model.dart';
 import '../notifiers/player_notifier.dart';
 import 'material_progress_bar.dart';
+import '../../../models/VNoteModel.dart';
+
+
 
 class MaterialControls extends StatefulWidget {
   MaterialControls({
@@ -24,7 +31,7 @@ class MaterialControls extends StatefulWidget {
   }) : super(key: key);
 
   final bool showPlayButton;
-  VideoClickListener? listener;
+  VideoClickListener listener;
 
   @override
   State<StatefulWidget> createState() {
@@ -33,7 +40,7 @@ class MaterialControls extends StatefulWidget {
 }
 
 class _MaterialControlsState extends State<MaterialControls>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin  {
   late PlayerNotifier notifier;
   late VideoPlayerValue _latestValue;
   double? _latestVolume;
@@ -88,6 +95,11 @@ class _MaterialControlsState extends State<MaterialControls>
           absorbing: notifier.hideStuff,
           child: Stack(
             children: [
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text("${SessionManager.instance.userModel.userName}", style: const PoppinsTextStyle.medium(color: CupertinoColors.inactiveGray).size14(),)
+              )
+              ,
               if (_displayBufferingIndicator)
                 const Center(
                   child: CircularProgressIndicator(),
@@ -262,7 +274,7 @@ class _MaterialControlsState extends State<MaterialControls>
         height: barHeight + (chewieController.isFullScreen ? 10.0 : 0),
         padding: EdgeInsets.only(
           left: 20,
-          bottom: !chewieController.isFullScreen ? 10.0 : 0,
+        //  bottom: !chewieController.isFullScreen ? 10.0 : 0,
         ),
         child: SafeArea(
           bottom: chewieController.isFullScreen,
@@ -282,6 +294,7 @@ class _MaterialControlsState extends State<MaterialControls>
                     if (chewieController.allowMuting)
                       _buildMuteButton(controller),
                     const Spacer(),
+                    if(chewieController.showFullScreenButton==true)
                     if (chewieController.allowFullScreen) _buildExpandButton(),
                   ],
                 ),
@@ -400,6 +413,8 @@ class _MaterialControlsState extends State<MaterialControls>
           controller: controller,
         speeds: chewieController.playbackSpeeds,
         selected: _latestValue.playbackSpeed,
+        showRevision:chewieController.showRevision ,
+        vNoteList:chewieController.vNoteList??[] ,
       ),
     );
   }
@@ -621,6 +636,8 @@ class _MaterialControlsState extends State<MaterialControls>
               bufferedColor: Colors.black54.withOpacity(0.5),
               backgroundColor: Colors.black54.withOpacity(.5),
             ),
+        listener: widget.listener,
+        vNoteList:chewieController.vNoteList,
       ),
     );
   }

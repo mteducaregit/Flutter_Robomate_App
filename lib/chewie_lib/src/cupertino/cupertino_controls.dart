@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:robomate/chewie_lib/src/cupertino/widgets/cupertino_options_dialog.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../models/VNoteModel.dart';
 import '../../../utils/listener/video_click_listener.dart';
 import '../animated_play_pause.dart';
 import '../center_play_button.dart';
@@ -25,13 +26,14 @@ class CupertinoControls extends StatefulWidget {
     required this.iconColor,
     required this.listener,
     this.showPlayButton = true,
+
     Key? key,
   }) : super(key: key);
 
   final Color backgroundColor;
   final Color iconColor;
   final bool showPlayButton;
-  VideoClickListener? listener;
+  VideoClickListener listener;
 
   @override
   State<StatefulWidget> createState() {
@@ -372,9 +374,11 @@ class _CupertinoControlsState extends State<CupertinoControls>
           show: showPlayButton,
           onPressed: _playPause,
           listener: widget.listener,
-      controller: controller,
+        controller: controller,
         speeds: chewieController.playbackSpeeds,
         selected: _latestValue.playbackSpeed,
+        showRevision:chewieController.showRevision ,
+        vNoteList:chewieController.vNoteList??[] ,
       ),
     );
   }
@@ -615,6 +619,7 @@ class _CupertinoControlsState extends State<CupertinoControls>
       ),
       child: Row(
         children: <Widget>[
+          if(chewieController.showFullScreenButton==true)
           if (chewieController.allowFullScreen)
             _buildExpandButton(
               backgroundColor,
@@ -728,6 +733,8 @@ class _CupertinoControlsState extends State<CupertinoControls>
                   255,
                 ),
               ),
+          listener: widget.listener,
+          vNoteList: chewieController.vNoteList,
         ),
       ),
     );

@@ -1726,8 +1726,7 @@ class SyncBloc extends BaseCubit<SyncState> {
       for (VNotesModel vNote in vNoteList) {
         vNote.isSynced = true;
         vNote.position = (vNote.seekBarProgress?.toDouble() ??
-                0.0 / vNote.totalDuration!.toDouble() ??
-                0.0)
+                0.0 / vNote.totalDuration!.toDouble())
             .toDouble();
       }
       isResponseEmpty = false;

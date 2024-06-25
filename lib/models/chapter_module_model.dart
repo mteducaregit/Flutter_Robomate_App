@@ -6,7 +6,7 @@ class ChapterModuleModel {
   String? contentCode;
 int? videoPlayedResumePosition;
   int? videoPlayedResumeWindow;
-
+bool? isCompleted;
 
   ChapterModuleModel(
       { this.moduleCode,
@@ -26,6 +26,7 @@ int? videoPlayedResumePosition;
     contentCode=json["ContentTypeCode"];
     videoPlayedResumePosition=json["VideoPlayedResumePosition"];
     videoPlayedResumeWindow=json["VideoPlayedResumeWindow"];
+    isCompleted = (json["ContentAccessCount"]=="0" || json["ContentAccessCount"]== null )?false:true ;
 
   }
 

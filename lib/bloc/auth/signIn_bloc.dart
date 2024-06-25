@@ -142,6 +142,7 @@ class SignInBloc extends BaseCubit<SignInState> {
           .then((response) {
         Map<String, List<String>> headers = response.headers.map;
         pref.token = headers["token"]?.first;
+        AppLogger.log("Token : ${pref.token}");
         return true;
       });
     } catch (e) {

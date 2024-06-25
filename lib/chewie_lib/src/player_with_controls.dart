@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../models/VNoteModel.dart';
 import '../../utils/listener/video_click_listener.dart';
 import 'chewie_player.dart';
 import 'helpers/adaptive_controls.dart';
@@ -9,7 +10,7 @@ import 'notifiers/player_notifier.dart';
 
 class PlayerWithControls extends StatelessWidget {
   PlayerWithControls({Key? key, required this.listener}) : super(key: key);
-  VideoClickListener? listener;
+  VideoClickListener listener;
 
   @override
   Widget build(BuildContext context) {

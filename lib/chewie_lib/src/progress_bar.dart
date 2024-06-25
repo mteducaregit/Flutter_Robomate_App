@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import '../../helpers/app_logger.dart';
+import '../../helpers/app_message.dart';
+import '../../models/VNoteModel.dart';
+import '../../utils/listener/video_click_listener.dart';
+import '../../utils/session_manager.dart';
+import '../../utils/utils.dart';
 import 'chewie_player.dart';
 import 'chewie_progress_colors.dart';
 
@@ -14,6 +20,8 @@ class VideoProgressBar extends StatefulWidget {
     required this.barHeight,
     required this.handleHeight,
     required this.drawShadow,
+        required    this.listener,
+         required this.vNoteList
   })  : colors = colors ?? ChewieProgressColors(),
         super(key: key);
 
@@ -26,6 +34,11 @@ class VideoProgressBar extends StatefulWidget {
   final double barHeight;
   final double handleHeight;
   final bool drawShadow;
+
+
+  List<VNotesModel>?  vNoteList=[];
+
+  VideoClickListener listener;
 
   @override
   // ignore: library_private_types_in_public_api
@@ -70,12 +83,15 @@ class _VideoProgressBarState extends State<VideoProgressBar> {
     final ChewieController chewieController = ChewieController.of(context);
     final child = Center(
       child: StaticProgressBar(
+          controller:controller,
         value: controller.value,
         colors: widget.colors,
         barHeight: widget.barHeight,
         handleHeight: widget.handleHeight,
         drawShadow: widget.drawShadow,
         latestDraggableOffset: _latestDraggableOffset,
+          listener:widget.listener,
+          vNoteList:widget.vNoteList??[]
       ),
     );
 
@@ -126,14 +142,18 @@ class _VideoProgressBarState extends State<VideoProgressBar> {
 }
 
 class StaticProgressBar extends StatelessWidget {
-  const StaticProgressBar({
+   StaticProgressBar(
+ {
     Key? key,
+   required this.controller,
     required this.value,
     required this.colors,
     required this.barHeight,
     required this.handleHeight,
     required this.drawShadow,
     this.latestDraggableOffset,
+     required this.listener,
+      required this.vNoteList
   }) : super(key: key);
 
   final Offset? latestDraggableOffset;
@@ -144,29 +164,100 @@ class StaticProgressBar extends StatelessWidget {
   final double handleHeight;
   final bool drawShadow;
 
+   final VideoPlayerController controller;
+  VideoClickListener listener;
+List<VNotesModel> vNoteList=[];
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height,
-      width: MediaQuery.of(context).size.width,
-      color: Colors.transparent,
-      child: CustomPaint(
-        painter: _ProgressBarPainter(
-          value: value,
-          draggableValue: latestDraggableOffset != null
-              ? context.calcRelativePosition(
-                  value.duration,
-                  latestDraggableOffset!,
-                )
-              : null,
-          colors: colors,
-          barHeight: barHeight,
-          handleHeight: handleHeight,
-          drawShadow: drawShadow,
-        ),
-      ),
+    return   LayoutBuilder(
+        builder: (context, constraints) {
+        return Stack(
+          children: [
+        Expanded(
+              child: Container(
+                height: MediaQuery.of(context).size.height,
+                width: MediaQuery.of(context).size.width,
+                color: Colors.transparent,
+                child: CustomPaint(
+                  painter: _ProgressBarPainter(
+                    value: value,
+                    draggableValue: latestDraggableOffset != null
+                        ? context.calcRelativePosition(
+                            value.duration,
+                            latestDraggableOffset!,
+                          )
+                        : null,
+                    colors: colors,
+                    barHeight: barHeight,
+                    handleHeight: handleHeight,
+                    drawShadow: drawShadow,
+                  ),
+                ),
+              ),
+            ),
+
+            ...vNoteList.map((vNote) {
+            /*   final positionSeconds= (vNote.position! * value.duration.inMilliseconds );
+
+              final position = (vNote.position??5000) /  value.duration.inMilliseconds;*/
+              return Positioned(
+                left: ((vNote.position??0.1 * 100) * constraints.maxWidth) -6,
+                // position * constraints.maxWidth - 8,
+                bottom: 0,
+                child: InkWell(
+                  onTap: () {
+                    handleVNote(vNote);
+                  },
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    child: Text(
+                      "Ë",
+                      style: TextStyle(
+                        fontFamily: 'Robo',
+                        color: Colors.yellowAccent,
+                        fontSize: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }),
+
+       /*     Positioned(
+              left: (45 / value.duration.inSeconds) * constraints.maxWidth,
+              // position * constraints.maxWidth - 8,
+             bottom:3,
+              child: InkWell(
+                onTap: () {
+                  // Handle tap
+
+                },
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  child: Text(
+                    "Ë",
+                    style: TextStyle(
+                      fontFamily: 'Robo',
+                      color: Colors.yellowAccent,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
+              ),
+            )*/
+          ],
+        );
+      }
     );
   }
+
+   handleVNote(VNotesModel vNote) async{
+     controller.pause();
+     listener!.addVNoteClick(vNote, vNoteList);
+      }
 }
 
 class _ProgressBarPainter extends CustomPainter {

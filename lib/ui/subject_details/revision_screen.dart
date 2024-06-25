@@ -1,6 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/subject_details/revision_bloc.dart';
+import 'package:robomate/ui/horizontal_video_view_screen.dart';
 import 'package:robomate/ui/widgets/revision_item_container.dart';
 import 'package:flutter/material.dart';
 
@@ -24,6 +27,7 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
   late RevisionListBloc bloc;
   var isPlayMode = true;
   SubjectDetailsBloc subBloc = SubjectDetailsBloc();
+  final Connectivity _connectivity = Connectivity();
 
   TabController? _tabController;
   bool isReOrderMode = false;
@@ -34,8 +38,13 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
 
   List<RevisionModel>? tempRevisionList = [];
 
+  String? productContentCode;
+  String? moduleCode;
+
   @override
   void initState() {
+
+
     bloc = context.read<RevisionListBloc>();
     _listSubject = SessionManager.instance.listSubject;
     _tabs = _listSubject.map((subject) {
@@ -51,7 +60,14 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
     bloc.refresh(isPlayMode, false, 0);
     super.initState();
   }
+ @override
+  void didUpdateWidget(covariant RevisionListScreen oldWidget) {
 
+   if (context.deviceType() == ScreenType.mobile) {
+     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+   }
+    super.didUpdateWidget(oldWidget);
+  }
   @override
   Widget build(BuildContext context) {
     if (_tabController != null) {
@@ -300,8 +316,14 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
           crossAxisSpacing: 4.0,
           mainAxisSpacing: 4.0),
       itemBuilder: (BuildContext context, int index) {
-        return RevisionItemContainer(
-            state.revisionList?.elementAtOrNull(index));
+        return InkWell(
+           onTap: ()
+          {
+           handleRevisionItem(state.revisionList?.elementAtOrNull(index));
+          },
+          child: RevisionItemContainer(
+              state.revisionList?.elementAtOrNull(index)),
+        );
       },
     );
   }
@@ -326,4 +348,101 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
       AppMessage.errorMessage(error);
     });
   }
+
+  Future<void> handleRevisionItem(RevisionModel? revisionItem) async{
+ AppLogger.log("handleRevisionItem enter");
+    if(!(revisionItem?.isLocked==true) ) {
+      AppLogger.log("handleRevisionItem not isLocked");
+
+      productContentCode = revisionItem?.productContentCode;
+      moduleCode = revisionItem?.moduleCode;
+      try {
+        if (SessionManager.instance.selectedProduct.isOnline == true) {
+          AppLogger.log("handleRevisionItem product is online");
+
+          String? validityType = pref.courseValidityFilter;
+          if (validityType.toString().equalsIgnoreCase("v")) {
+            AppLogger.log("handleRevisionItem validityType 'v'");
+
+            int videoViewCount = pref.userVideoViewCount ?? 0;
+            if (videoViewCount < 1) {
+                AppMessage.errorMessage("Your trial videos have expired.");
+            } else {
+              AppLogger.log("handleRevisionItem videoViewCount : playOnlineVideo ");
+            await    playOnlineVideo(revisionItem);
+            }
+          }else {
+            AppLogger.log("handleRevisionItem validityType not  'v'");
+
+            await   playOnlineVideo(revisionItem);
+          }
+        } else {
+          //To Do:handel offline folder
+          //    String folderLocation;
+
+          AppLogger.log("handleRevisionItem offline folder");
+
+          await   playOnlineVideo(revisionItem);
+        }
+      } catch (e) {
+        AppMessage.errorMessage("Content has not beed decrypted . Please contact technical support .");
+      }
+    }else
+      {
+        AppMessage.errorMessage("Unable to play this video lecture. It seems the Chapter is locked. Wait for the teacher to unlock the Chapter.");
+      }
+  }
+
+   playOnlineVideo(RevisionModel? revisionItem){
+    // To Do:load file
+
+/*     if()
+       {
+
+       }else
+         {*/
+if(isConnectionAvailable)
+  {
+    AppLogger.log("handleRevisionItem isConnectionAvailable ");
+    loadUrl(revisionItem);
+  }
+else
+  {
+    AppMessage.errorMessage("Internet connection unavailable.");
+
+  }
+
+        // }
+
+
+   }
+
+    loadFile()
+    {
+
+    }
+
+    Future<void>  loadUrl (RevisionModel? revisionItem)
+    async  {
+     await bloc.getContentAccessUrl(revisionItem).then((response)
+  async  {
+  String fileUrl=response.message??"";
+  bool hasToken=response.hasToken??false;
+  AppLogger.log("handleRevisionItem getContentAccessUrl after ");
+  await goToVideoScreen(fileUrl,hasToken,revisionItem);
+});
+     }
+
+      goToVideoScreen(String fileUrl,bool hasToken,RevisionModel? revisionItem)
+       async{
+       var result=  await Navigator.push(context, MaterialPageRoute(builder: (context) =>  HorizontalVideoViewScreen(fileUrl,hasToken,revisionItem)));
+
+       setState(() {
+         if (context.deviceType() == ScreenType.mobile) {
+           SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+         }
+       });
+
+      }
+
 }

@@ -1,5 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
 import '../helpers/app_helper.dart';
@@ -37,6 +38,7 @@ class AppInterceptors extends Interceptor {
     // getting token
     if (_pref.token != null) {
       options.headers.putIfAbsent('token', () => _pref.token);
+
     }
     //
     options.headers.putIfAbsent('AppCode', () => "LMS");

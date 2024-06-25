@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../models/VNoteModel.dart';
 import '../../../utils/listener/video_click_listener.dart';
 import '../cupertino/cupertino_controls.dart';
 import '../material/material_controls.dart';
 import '../material/material_desktop_controls.dart';
 
 class AdaptiveControls extends StatelessWidget {
-  AdaptiveControls({Key? key, required this.listener}) : super(key: key);
-  VideoClickListener? listener;
+  AdaptiveControls({Key? key, required this.listener,
+  }) : super(key: key);
+
+  VideoClickListener listener;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +28,8 @@ class AdaptiveControls extends StatelessWidget {
         return CupertinoControls(
             backgroundColor: Color.fromRGBO(41, 41, 41, 0.7),
             iconColor: Color.fromARGB(255, 200, 200, 200),
-            listener: listener);
+            listener: listener,
+        );
       default:
         return MaterialControls(listener: listener);
     }

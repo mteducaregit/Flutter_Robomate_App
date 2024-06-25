@@ -1,3 +1,5 @@
+import 'package:robomate/helpers/app_common.dart';
+
 class VNotesModel {
   String? id;
   String? noteText;
@@ -5,8 +7,8 @@ class VNotesModel {
   bool? isImportant;
   double? position;
   String? productContentCode;
-  double? seekBarProgress;
-  double? totalDuration;
+  int? seekBarProgress;
+  int? totalDuration;
   String? mode;
   bool? isDeleted;
   bool? isSynced;
@@ -25,32 +27,32 @@ class VNotesModel {
   });
 
   VNotesModel.fromJson(Map<String, dynamic> map) {
-    id = map['VNoteId'];
-    noteText = map['VNoteText'];
-    createdDate = map['CreatedDate'];
-    isImportant = int.tryParse(map['IsImportant']) == 1;
-    position = map['position'];
-    productContentCode = map['ProductContentCode'];
-    seekBarProgress = map['VnoteSeekBarProgress'] ?? map['seekBarProgress'];
-    totalDuration = map['TotalDuration'];
+
+    id = map['VnoteID'];
+    productContentCode = map['VnoteProductContentCode'];
+    position =double.tryParse( map['VnotePosition']??"0.00");
+    noteText = map['VnoteText'];
+    createdDate = map['VnoteDatetime'];
+    isImportant = int.tryParse(map['VnoteImportant'].toString()) == 1;
+    seekBarProgress =  int.tryParse(map['VnoteSeekBarProgress']);
+    totalDuration =int.tryParse( map['VnoteTotalDuration']);
     mode = map['VnoteMode'];
-    isDeleted = mode == "IsDeleted" ? true : false;
-    isSynced = int.tryParse(map['isSynced']) == 1;
+     isDeleted = (mode == "del") ? true : false;
+     isSynced = int.tryParse(map['VnoteIsSynced'].toString()) == 1;
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'VNoteId': id,
-      'VNoteText': noteText,
-      'CreatedDate': createdDate,
-      'IsImportant': isImportant,
-      'position': position,
-      'ProductContentCode': productContentCode,
-      'CurrentPosition': seekBarProgress,
-      'TotalDuration': totalDuration,
-      'mode': mode,
-      'del': isDeleted,
-      'isSynced': isSynced,
+      'VnoteID': id,
+      'VnoteText': noteText,
+      'VnoteDateTime': createdDate,
+      'VnoteImportant': isImportant,
+      'VnotePosition': position,
+      'VnoteProductContentCode': productContentCode,
+      'VnoteSeekBarProgress': seekBarProgress,
+      'VnoteTotalDuration': totalDuration,
+      'VnoteMode': mode,
+      'VnoteIsSynced': isSynced,
     };
   }
 }

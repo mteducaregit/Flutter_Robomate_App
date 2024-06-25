@@ -8,6 +8,7 @@ import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../models/VNoteModel.dart';
 import 'chewie_progress_colors.dart';
 import 'models/option_item.dart';
 import 'models/options_translation.dart';
@@ -27,13 +28,16 @@ typedef ChewieRoutePageBuilder = Widget Function(
 /// make it easy to use!
 ///
 class Chewie extends StatefulWidget {
-  Chewie({Key? key, required this.controller, required this.listener})
+  Chewie({Key? key, required this.controller, required this.listener,
+  })
       : super(key: key);
 
   /// The [ChewieController]
   final ChewieController controller;
 
   VideoClickListener listener;
+
+
   @override
   ChewieState createState() {
     return ChewieState();
@@ -288,6 +292,9 @@ class ChewieController extends ChangeNotifier {
     this.progressIndicatorDelay,
     this.hideControlsTimer = defaultHideControlsTimer,
     this.controlsSafeAreaMinimum = EdgeInsets.zero,
+    this.showRevision,
+   this. showFullScreenButton,
+    this.vNoteList
   }) : assert(
           playbackSpeeds.every((speed) => speed > 0),
           'The playbackSpeeds values must all be greater than 0',
@@ -335,6 +342,9 @@ class ChewieController extends ChangeNotifier {
     List<SystemUiOverlay>? systemOverlaysAfterFullScreen,
     List<DeviceOrientation>? deviceOrientationsAfterFullScreen,
     Duration? progressIndicatorDelay,
+    bool? showRevision,
+    List<VNotesModel>? vNoteList,
+  bool? showFullScreenButton ,
     Widget Function(
       BuildContext,
       Animation<double>,
@@ -390,6 +400,9 @@ class ChewieController extends ChangeNotifier {
       hideControlsTimer: hideControlsTimer ?? this.hideControlsTimer,
       progressIndicatorDelay:
           progressIndicatorDelay ?? this.progressIndicatorDelay,
+        showRevision:showRevision ??      this.showRevision,
+        showFullScreenButton:showFullScreenButton ?? this.showFullScreenButton,
+        vNoteList:vNoteList ?? this.vNoteList
     );
   }
 
@@ -538,6 +551,10 @@ class ChewieController extends ChangeNotifier {
   /// Adds additional padding to the controls' [SafeArea] as desired.
   /// Defaults to [EdgeInsets.zero].
   final EdgeInsets controlsSafeAreaMinimum;
+
+   bool? showRevision;
+   bool? showFullScreenButton;
+   List<VNotesModel>? vNoteList;
 
   static ChewieController of(BuildContext context) {
     final chewieControllerProvider =

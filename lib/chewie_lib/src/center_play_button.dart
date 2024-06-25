@@ -1,10 +1,15 @@
+import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/models/VNoteModel.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../utils/listener/video_click_listener.dart';
+import '../../utils/utils.dart';
 import 'animated_play_pause.dart';
 
 class CenterPlayButton extends StatefulWidget {
@@ -19,7 +24,9 @@ class CenterPlayButton extends StatefulWidget {
     this.onPressed,
       this.controller,
      this.speeds,
-    this. selected
+    this. selected,
+    this.showRevision,
+    required this.vNoteList
   }) : super(key: key);
 
   final Color backgroundColor;
@@ -32,6 +39,9 @@ class CenterPlayButton extends StatefulWidget {
    VideoPlayerController? controller;
   List<double>? speeds;
   double? selected ;
+   bool? showRevision;
+
+   List<VNotesModel> vNoteList=[];
   @override
   State<CenterPlayButton> createState() => _CenterPlayButtonState();
 }
@@ -84,11 +94,14 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
                             const SizedBox(
                               width: 10,
                             ),
+                            if( widget.showRevision==true )
                             state.isAddedInRevision == true
                                 ? _buildRemoveRevisionList(context)
                                 : _buildAddRevisionList(context),
                           ]),
-                           _buildSpeed()
+                           Container(
+                             height: 25,
+                               child: _buildSpeed())
                         ],
                       )),
                 ),
@@ -101,7 +114,9 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
   Widget _buildAddNote() {
     return Center(
         child: GestureDetector(
-      onTap: () {},
+      onTap: () {
+        handleVNote();
+      },
       child: const Column(
         children: [
           Text(
@@ -213,9 +228,7 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
         child: GestureDetector(
       onTap: () {
         widget.listener?.revisionRemoveClick(isAddedInRevision);
-
-        // AppMessage.showAddRevisionListDialog(context);
-      },
+        },
       child: Column(
         children: [
           Text(
@@ -234,4 +247,66 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
     /*  await videoBloc
         .deleteRevisionListItem(widget.revisionItem?.productContentCode ?? "");*/
   }
+
+   handleVNote() async{
+
+    if(widget.controller!=null ||( widget.controller!.value.position.inSeconds > 0)==true) {
+
+      widget.controller?.pause();
+
+  /*    int? vNoteMinimumPosition = int.tryParse(
+          SessionManager.instance.appConfigurationModel
+              ?.vNotesMinimumPosition ?? "1000");*/
+
+
+      int? currentPosition=((widget.controller?.value.position.inSeconds??0)+1);
+      int? dLowerLimit =currentPosition - 1;
+      int? dUpperLimit = currentPosition + 1;
+
+
+      int intExistVNotesPosition = -1;
+      for (int i = 0; i <= widget.vNoteList.length; i++) {
+        try {
+          if ((widget.vNoteList[i].seekBarProgress ?? 0) >= dLowerLimit &&
+              (widget.vNoteList[i].seekBarProgress ?? 0) <= dLowerLimit) {
+            intExistVNotesPosition = i;
+            break;
+          }
+        } catch (e) {
+
+        }
+      }
+
+
+      if (intExistVNotesPosition == -1) {
+        try {
+          VNotesModel vNote = VNotesModel();
+          vNote.id = Utils.getUniqueID(
+              SessionManager.instance.userModel.userCode ?? "",
+              "VNOTES_ID");
+          vNote.seekBarProgress = widget.controller?.value.position.inSeconds;
+          vNote.totalDuration = widget.controller?.value.duration.inSeconds;
+          vNote.isImportant = false;
+          vNote.position =    double.tryParse(
+              (widget.controller!.value.position.inSeconds /
+                  widget.controller!.value.duration.inSeconds).toString());
+
+
+
+
+          widget.listener?.addVNoteClick(vNote, widget.vNoteList);
+        } catch (e) {
+          AppLogger.log(
+              " error in handleVNote intExistVNotesPosition==-1  :  ${e}");
+        }
+      } else {
+
+        widget.listener?.addVNoteClick(
+            widget.vNoteList[intExistVNotesPosition], widget.vNoteList);
+      }
+    }else
+      {
+        AppMessage.errorMessage("To add video note, you have to play first.");
+      }
+   }
 }

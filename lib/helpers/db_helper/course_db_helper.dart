@@ -339,6 +339,7 @@ AppLogger.log("getChapterModuleList query :  ${query}");
        for (var content in contentList)
          {
            ProductContentDetailModel product =  ProductContentDetailModel.fromMap(content) ;
+           product.vNoteList =await getVNoteList(productContentCode: product.productContentCode??"", userCode: userCode);
            product.isRevisionAdded = await isRevisionAdded(product.productContentCode ?? "");
            productList.add(product);
          }
@@ -773,31 +774,67 @@ AppLogger.log("error in getContentTypeCode :${e}");
     String query =
         "Select r.*, c.*,s.ContentAccessCount,s.VNotesData ,ca.status from Revision r left join ContentStructure c on c.ProductContentCode = r.ProductContentCode   left join ChapterActivation ca on ca.ChapterCode = c.ChapterCode  and ca.UserCode = '$userCode' left outer join ( select ProductContentCode, sum(ContentAccessCount) 'ContentAccessCount', Rating, VNotesData from StudentContentActivitySummaryDetails where StudentuserCode = '$userCode' group by ProductContentCode) s on c.ProductContentCode = s.ProductContentCode  where r.UserCode = '$userCode' and r.SubjectCode = '$subjectCode' order by r.Sequence";
     CourseDBManager db = await CourseDBManager.getInstance();
+    AppLogger.log("getRevisionList query : ${query}");
     var content = await db.rawQueryAllRows(query);
 
     if (content != null) {
-      for (var data in content) {
-        RevisionModel model = RevisionModel();
-        model.subjectCode = data["SubjectCode"];
-        model.productContentCode = data["ProductContentCode"];
-        model.contentAccessCount = data["ContentAccessCount"];
-        model.moduleCode = data["ModuleCode"];
-        model.productContentFileUrl = data["ProductContentFileUrl"];
-        model.dimension2 = data["Dimension2"];
-        model.dimension2Value = data["Dimension2Value"];
-        model.dimension2Unit = data["Dimension2Unit"];
-        model.dimension3 = data["Dimension3"];
-        model.dimension3Value = data["Dimension3Value"];
-        model.dimension3Unit = data["Dimension3Unit"];
-        model.isAvChanged = data["ProductContentAVChanged"] == 1 ? true : false;
-        model.revisionName = data['RevisionName'];
-        model.sequence = data['Sequence'];
-        model.thumbPath = data['ThumbPath'];
-        model.isLocked = data['Status'] ?? false;
-        model.isRevisionAdded = await isRevisionAdded(model.productContentCode ?? "");
 
-        list.add(model);
-      }
+       try {
+         for (var data in content) {
+
+           RevisionModel model = RevisionModel();
+           model.subjectCode = data["SubjectCode"];
+           model.productContentCode = data["ProductContentCode"];
+           model.contentAccessCount =  data["ContentAccessCount"].toString();
+           model.moduleCode = data["ModuleCode"];
+           model.productContentFileUrl = data["ProductContentFileUrl"];
+
+           AppLogger.log("isRevisionAdded subjectCode  : ${model.subjectCode}");
+
+           model.dimension1 = data["Dimension1"];
+           model.dimension1Value = data["Dimension1Value"].toString();
+           model.dimension1Unit = data["Dimension1Unit"];
+
+           model.dimension2 = data["Dimension2"];
+           model.dimension2Value = data["Dimension2Value"].toString();
+           model.dimension2Unit = data["Dimension2Unit"];
+
+           model.dimension3 = data["Dimension3"];
+           model.dimension3Value = data["Dimension3Value"].toString();
+           model.dimension3Unit = data["Dimension3Unit"];
+
+           model.isAvChanged =
+           data["ProductContentAVChanged"] == 1 ? true : false;
+
+           AppLogger.log("isRevisionAdded isAvChanged  : ${model.isAvChanged}");
+
+
+           model.videoPlayedResumePosition=  double.tryParse(data['ProductContentVidPlayResumePos']??"1000");
+           AppLogger.log("isRevisionAdded videoPlayedResumePosition  : ${model.videoPlayedResumePosition}");
+
+           model.revisionName = data['RevisionName'];
+           AppLogger.log("isRevisionAdded revisionName  : ${model.revisionName}");
+
+           model.sequence =  data['Sequence'];
+           AppLogger.log("isRevisionAdded sequence  : ${model.sequence}");
+
+           model.thumbPath = data['ThumbPath'];
+           AppLogger.log("isRevisionAdded thumbPath  : ${model.thumbPath}");
+
+           model.isLocked = data['Status'] ==1 ? true : false;
+
+           AppLogger.log("isRevisionAdded isLocked  : ${model.isLocked}");
+
+           model.isRevisionAdded =
+           await isRevisionAdded(model.productContentCode ?? "");
+           model.vNoteList =await getVNoteList(productContentCode: model.productContentCode??"", userCode: userCode);
+
+           list.add(model);
+         }
+       }catch(e)
+    {
+      AppLogger.log("error in getRevisionList ${e}");
+    }
       return list;
     }
   }
@@ -2280,6 +2317,9 @@ AppLogger.log("error in insertStudentContentActivityIndividualDetails :${e}");
       {required VNotesModel vNote,
       required String userCode,
       required String mode}) async {
+
+    AppLogger.log("mode in manipulateStudentVNoteActivityData : ${mode}");
+
     bool isReturn = false;
     try {
       CourseDBManager db = await CourseDBManager.getInstance();
@@ -2367,7 +2407,9 @@ AppLogger.log("error in insertStudentContentActivityIndividualDetails :${e}");
           isReturn = true;
         }
       }
-    } catch (e) {}
+    } catch (e) {
+       AppLogger.log("error in  manipulateStudentVNoteActivityData  : ${e}");
+    }
 
     return isReturn;
   }
@@ -2386,14 +2428,14 @@ AppLogger.log("error in insertStudentContentActivityIndividualDetails :${e}");
       vNote.id = content?[CourseDBTableColumn.columnVNoteId];
       vNote.noteText = content?[CourseDBTableColumn.columnVNoteText];
       vNote.createdDate = content?[CourseDBTableColumn.columnVNoteDatetime];
-      vNote.seekBarProgress = double.tryParse(
+      vNote.seekBarProgress = int.tryParse(
           content?[CourseDBTableColumn.columnVNoteSeekBarProgress]);
       vNote.productContentCode =
           content?[CourseDBTableColumn.columnVNoteProductContentCode];
       vNote.isImportant = content?[CourseDBTableColumn.columnVNoteImportant];
       vNote.position =
           double.tryParse(content?[CourseDBTableColumn.columnVNotePosition]);
-      vNote.totalDuration = double.tryParse(
+      vNote.totalDuration = int.tryParse(
           content?[CourseDBTableColumn.columnVNoteTotalDuration]);
       vNote.mode = content?[CourseDBTableColumn.columnVNoteMode];
       vNote.isSynced =
@@ -3557,4 +3599,31 @@ AppLogger.log(" error in getPerformanceParentData : ${e}");
 
     }
   }
+
+  static Future<List<VNotesModel>?> getVNoteList({required String productContentCode, required String userCode}) async{
+    CourseDBManager db = await CourseDBManager.getInstance();
+ try {
+   AppLogger.log("getVNoteList productContentCode : $productContentCode");
+
+
+   String query = "SELECT * FROM ${CourseDBTableColumn.tableVNote}"
+           " WHERE ${CourseDBTableColumn.columnVNoteProductContentCode} = '$productContentCode'"
+           " AND ${CourseDBTableColumn.columnVNoteUserCode} ='$userCode'"
+           " AND ${CourseDBTableColumn.columnVNoteMode} <> 'del' ;";
+
+       var content = await db.rawQueryAllRows(query);
+
+if(content!=null) {
+  AppLogger.log("getVNoteList : ${content.firstOrNull?["VnotePosition"]}");
+  return  List<VNotesModel>.from(content.map((x) => VNotesModel.fromJson(x)));
+}
+     }catch(e)
+    {
+      AppLogger.log("error in getVNoteList : ${e}");
+    }
+    return null;
+  }
+
+
+
 }

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/models/gamification_model.dart';
 import 'package:robomate/models/user_activity_test_details_model.dart';
 import 'package:robomate/repository/home_repo.dart';
@@ -57,7 +58,7 @@ class VideoPlayState {
   String? authUrl;
   bool isAddedInRevision = false;
    int? viewText;
-
+  List<VNotesModel>? vNoteList;
   VideoPlayState(
       {this.status = VideoPlayStatus.invalid,
       this.contentTypeCode,
@@ -76,7 +77,8 @@ class VideoPlayState {
       this.subtitleUrl,
       this.authUrl,
       this.isAddedInRevision = false,
-      this.viewText
+      this.viewText,
+        this.vNoteList
       });
 
   VideoPlayState copyWith(
@@ -97,7 +99,8 @@ class VideoPlayState {
       String? subtitleUrl,
       String? authUrl,
       bool? isAddedInRevision,
-        int? viewText
+        int? viewText,
+        List<VNotesModel>? vNoteList
       }) {
     return VideoPlayState(
         status: status ?? this.status,
@@ -118,7 +121,8 @@ class VideoPlayState {
         subtitleUrl: subtitleUrl ?? this.subtitleUrl,
         authUrl: authUrl ?? this.authUrl,
         isAddedInRevision: isAddedInRevision ?? this.isAddedInRevision,
-        viewText: viewText ?? this.viewText
+        viewText: viewText ?? this.viewText,
+        vNoteList:vNoteList ?? this.vNoteList
     );
   }
 
@@ -201,6 +205,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       List<ProductContentDetailModel> avLecture = [];
       List<ProductContentDetailModel> avLectureTest = [];
       List<List<ProductContentDetailModel>> avTotalLectureContent = [];
+
+      List<VNotesModel>? vNoteList=[];
       String? htmlUrl;
       for (var mContentTypeCode in contentTypeCode) {
         if (mContentTypeCode.equalsIgnoreCase("11")) {
@@ -236,6 +242,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
                 modelCode,
                 mContentTypeCode,
                 SessionManager.instance.userModel.userCode ?? "");
+
+
             avTotalLectureContent.add(avLecture);
           } else {
             avLectureTest = await CourseDBHelper.getContentList(
@@ -256,8 +264,9 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
        int? viewText=0;
       viewText=  int.tryParse(avLecture.firstOrNull?.contentAccessCount??"0")??0;
 
-
       productContentCodeAV = avLecture.firstOrNull?.productContentCode;
+      vNoteList=avLecture.firstOrNull?.vNoteList;
+
       commit(state.copyWith(
           status: VideoPlayStatus.valid,
           contentTypeCode: contentTypeCode,
@@ -268,7 +277,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           avLecture: tempAvLecture,
           avLectureTest: tempAvLectureTest,
       viewText: viewText,
-        isAddedInRevision: avLecture.firstOrNull?.isRevisionAdded??false
+        isAddedInRevision: avLecture.firstOrNull?.isRevisionAdded??false,
+          vNoteList:vNoteList
       ));
       return true;
     } catch (e) {
@@ -649,4 +659,33 @@ else {
     WorkManagerService.instance.handleActionGamification(gamification);
 
   }
+
+  Future<void> handleVNoteItem(List<VNotesModel> vNoteList,VNotesModel vNote,bool isChanged, String mode) async {
+    vNote.productContentCode=productContentCodeAV;
+
+     if(isChanged) {
+       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+       CourseDBHelper.dbName =
+       '${SessionManager.instance.selectedProduct.productCode}.db';
+
+       bool isDataAdded = await CourseDBHelper
+           .manipulateStudentVNoteActivityData(
+           vNote: vNote,
+           userCode: SessionManager.instance.userModel.userCode ?? "",
+           mode: mode);
+
+       if (isDataAdded) {
+         if (connectivityResult != ConnectivityResult.none) {
+           await WorkManagerService.instance.handleActionVNoteUpload(
+             courseCode: SessionManager.instance.selectedProduct.courseCode,
+             productCode: productContentCodeAV,
+             userCode: SessionManager.instance.userModel.userCode,
+           );
+         }
+       }
+     }
+
+  }
+
+
 }

@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../utils/listener/video_click_listener.dart';
 import '../chewie_progress_colors.dart';
 import '../progress_bar.dart';
+import '../../../models/VNoteModel.dart';
+
 
 class CupertinoVideoProgressBar extends StatelessWidget {
   CupertinoVideoProgressBar(
@@ -13,6 +16,8 @@ class CupertinoVideoProgressBar extends StatelessWidget {
     this.onDragStart,
     this.onDragUpdate,
     Key? key,
+         required this.listener,
+         required this.vNoteList
   })  : colors = colors ?? ChewieProgressColors(),
         super(key: key);
 
@@ -21,6 +26,9 @@ class CupertinoVideoProgressBar extends StatelessWidget {
   final Function()? onDragStart;
   final Function()? onDragEnd;
   final Function()? onDragUpdate;
+
+  VideoClickListener listener;
+  List<VNotesModel>?  vNoteList=[];
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +41,8 @@ class CupertinoVideoProgressBar extends StatelessWidget {
       onDragEnd: onDragEnd,
       onDragStart: onDragStart,
       onDragUpdate: onDragUpdate,
+        listener:listener,
+        vNoteList:vNoteList
     );
   }
 }

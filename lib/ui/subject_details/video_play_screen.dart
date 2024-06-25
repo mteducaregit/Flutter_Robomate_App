@@ -6,6 +6,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
@@ -37,6 +39,8 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   late VideoPlayBloc _bloc;
   final connectivityResult = Connectivity().checkConnectivity();
 
+  final DateFormat formateDMYH = DateFormat('dd MMM yyyy HH:mm:ss');
+
   String? AVFileUrlOnline;
   WebViewController webViewController = WebViewController();
   String? avFileUrlOffline;
@@ -64,11 +68,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   @override
-  void deactivate() {
-    super.deactivate();
-  }
-
-  @override
   void dispose() {
     _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000);
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
@@ -76,7 +75,10 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     _chewieController?.dispose();
     super.dispose();
   }
-
+@override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,134 +97,156 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                     state.htmlUrl.toString(),
                     true,
                   )))
-                : Column(
-              mainAxisSize: MainAxisSize.max,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                    height: 27.5.h,
-                    width: 100.w,
-                    child:  _chewieController != null
-                        ? Chewie(
-                      controller: _chewieController!,
-                      listener: this,
-                    )
-                        : Container(
-                      color: Colors.black,
-                    )),
-                Text(
-                  "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
-                  style:
-                  const PoppinsTextStyle.medium(color: Colors.black)
-                      .size16(),
-                ),
-                state.isLoading == true
-                    ? const AppLoader()
-                    : Container(
-                  height: 11.h,
-                  width: 100.w,
-                  margin: const EdgeInsets.symmetric(
-                      horizontal: 15, vertical: 10),
-                  child: Row(
-                    mainAxisAlignment:
-                    MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
-                            style:
-                            const PoppinsTextStyle.medium().size14(),
-                          ),
-                          vSpace(0.5.h),
-                          Text(
-                            "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
-                            style:
-                            PoppinsTextStyle.medium().size14(),
-                          ),
-                          vSpace(0.5.h),
-                          Text(
-                            sprintf("View: %1\$s", [
-                              state.viewText??0
-                             /* state.avLecture
-                                  ?.elementAtOrNull(0)
-                                  ?.contentAccessCount ??
-                                  "0"*/
-                            ]),
-                            style: const PoppinsTextStyle.medium()
-                                .size14(),
-                          )
-                        ],
-                      ),
-                      Row(
-                        crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            children: [
-                              Container(
-                                  height: 45,
-                                  width: 35,
-                                  child: circularWithOutProgress()),
-                              //circularProgressWithText(percentage: 10)),
-                              vSpace(0.3.h),
-                              Text(
-                                "Save\nOffline",
-                                style:
-                                const PoppinsTextStyle.medium()
-                                    .size14(),
-                              ),
-                            ],
-                          ),
-                          hSpace(5.w),
-                          Column(
-                            children: [
-                              const Text(
-                                "ĩ",
-                                style: TextStyle(
-                                    fontFamily: 'Robo',
-                                    fontSize: 30,
-                                    color: Colors.black54),
-                              ),
-                              vSpace(0.3.h),
-                              Text(
-                                "Rate\nVideo",
-                                style: PoppinsTextStyle.medium()
-                                    .size14(),
-                              ),
-                            ],
-                          )
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(
-                  color: Colors.black54,
-                ),
-                Expanded(
-                  child: ListView.builder(
-                      itemCount: state.avLectureTest?.length,
-                      itemBuilder: (context, index) {
-                        return TestItemContainer(
-                          lectureTest:
-                          state.avLectureTest?.elementAt(index),
-                          listener: this,
-                        );
-                      }),
-                )
-              ],
-            );
+                :    buildOrientation(state);
           }),
       floatingActionButton: buildBuyNow(),
     );
   }
 
 
+ buildOrientation(VideoPlayState state)
+ {
+    return  OrientationBuilder(
+        builder: (BuildContext context, Orientation orientation) {
+          return Column(
+            mainAxisSize: MainAxisSize.max,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              buildVideoView(state),
+              Text(
+                "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
+                style:
+                const PoppinsTextStyle.medium(color: Colors.black)
+                    .size16(),
+              ),
+              state.isLoading == true
+                  ? const AppLoader()
+                  : buildBottomContainer(state),
+              const Divider(
+                color: Colors.black54,
+              ),
+              buildTestList(state),
 
+            ],
+          );
+        }
+    );
+ }
+
+ buildVideoView(VideoPlayState state)
+ {
+    return   SizedBox(
+        height: 28.5.h,
+        width: 100.w,
+        child:  _chewieController != null
+            ? Chewie(
+          controller: _chewieController!,
+          listener: this,
+        )
+            : Container(
+          color: Colors.black,
+        ));
+ }
+ buildBottomContainer(VideoPlayState state)
+ {
+    return   Container(
+      height: 11.h,
+      width: 100.w,
+      margin: const EdgeInsets.symmetric(
+          horizontal: 15, vertical: 10),
+      child: Row(
+        mainAxisAlignment:
+        MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+            children: [
+              Text(
+                "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
+                style:
+                const PoppinsTextStyle.medium().size14(),
+              ),
+              vSpace(0.5.h),
+              Text(
+                "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
+                style:
+                PoppinsTextStyle.medium().size14(),
+              ),
+              vSpace(0.5.h),
+              Text(
+                sprintf("View: %1\$s", [
+                  state.viewText??0
+                  /* state.avLecture
+                                      ?.elementAtOrNull(0)
+                                      ?.contentAccessCount ??
+                                      "0"*/
+                ]),
+                style: const PoppinsTextStyle.medium()
+                    .size14(),
+              )
+            ],
+          ),
+          Row(
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+            children: [
+              Column(
+                children: [
+                  Container(
+                      height: 45,
+                      width: 35,
+                      child: circularWithOutProgress()),
+                  //circularProgressWithText(percentage: 10)),
+                  vSpace(0.3.h),
+                  Text(
+                    "Save\nOffline",
+                    style:
+                    const PoppinsTextStyle.medium()
+                        .size14(),
+                  ),
+                ],
+              ),
+              hSpace(5.w),
+              Column(
+                children: [
+                  const Text(
+                    "ĩ",
+                    style: TextStyle(
+                        fontFamily: 'Robo',
+                        fontSize: 30,
+                        color: Colors.black54),
+                  ),
+                  vSpace(0.3.h),
+                  Text(
+                    "Rate\nVideo",
+                    style: PoppinsTextStyle.medium()
+                        .size14(),
+                  ),
+                ],
+              )
+            ],
+          ),
+        ],
+      ),
+    );
+ }
+
+  buildTestList(VideoPlayState state)
+  {
+     return      Expanded(
+       child: ListView.builder(
+           itemCount: state.avLectureTest?.length,
+           itemBuilder: (context, index) {
+             return TestItemContainer(
+               lectureTest:
+               state.avLectureTest?.elementAt(index),
+               listener: this,
+             );
+           }),
+     );
+  }
   AppBar buildAppBar(BuildContext context, Map? arg) {
     return AppBar(
       shadowColor: HexColor.fromHex(
@@ -541,7 +565,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     String videoUrl = _bloc.state.playableUrl ?? "";
     bool isHasToken = _bloc.state.isHasToken;
     String authUrl = _bloc.state.authUrl ?? "";
-
+List<VNotesModel>? vNoteList=_bloc.state.vNoteList;
     creationParams = {
       "videoUrl": videoUrl,
       "isHasToken": isHasToken,
@@ -566,6 +590,9 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         allowedScreenSleep: false,
         fullScreenByDefault: false,
         showControls: true,
+        showRevision: true,
+          showFullScreenButton:true,
+        vNoteList:vNoteList??[]
       );
       setState(() {
         _videoPlayerController?.seekTo(Duration (milliseconds :int.tryParse(arg?["videoPosition"].toString()??"1000")??3000));
@@ -638,4 +665,69 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   void goToSynchronizePage() {
     Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
+
+  @override
+  void addVNoteClick(VNotesModel vNote,List<VNotesModel> vNoteList) {
+    showVNoteDialog(vNote,vNoteList);
+  }
+
+  showVNoteDialog(VNotesModel vNote,List<VNotesModel> vNoteList)
+  {
+    AppMessage.showVNoteDialog(
+      context:context,
+      vNote: vNote,
+        vNoteList:vNoteList,
+        onNegativePressed:()
+        {
+          handleCancelNotes(vNote,vNoteList);
+        },
+        onPositivePressed:(isUpdate,note)
+        {
+          if(isUpdate)
+            {
+              AppLogger.log("handleAddNotes update");
+              handleUpdateNotes(vNote,vNoteList,note);
+            }
+          else
+            {
+              AppLogger.log("handleAddNotes called");
+              handleAddNotes(vNote,vNoteList,note);
+            }
+        }
+    );
+  }
+  Future<void> handleCancelNotes(VNotesModel vNote,List<VNotesModel> vNoteList)
+  async{
+    await  _bloc.handleVNoteItem(vNoteList, vNote, false, "");
+  }
+
+   Future<void> handleAddNotes(VNotesModel vNote,List<VNotesModel> vNoteList,String note) async{
+
+     vNote.createdDate=formateDMYH.format(DateTime.now());
+     vNote.noteText=note;
+     vNoteList.add(vNote);
+     vNote.mode="add";
+     if (connectivityResult != ConnectivityResult.none) {
+       vNote.isSynced= true;
+     }
+     AppLogger.log("handleVNoteItem add called");
+     await  _bloc.handleVNoteItem(vNoteList, vNote, true, "add");
+
+     }
+
+  Future<void>  handleUpdateNotes(VNotesModel vNote,List<VNotesModel> vNoteList,String note)
+  async {
+    vNote.createdDate=formateDMYH.format(DateTime.now())   ;
+    vNote.noteText=note;
+for( var vNoteItem in vNoteList)
+  {
+    vNoteItem.createdDate=vNote.createdDate;
+    vNote.mode="upd";
+    AppLogger.log("handleVNoteItem update called");
+
+    await  _bloc.handleVNoteItem(vNoteList, vNote, true, "upd");
+
+  }
+  }
+
 }

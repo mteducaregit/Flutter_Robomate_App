@@ -1,4 +1,6 @@
 import 'package:robomate/helpers/app_common.dart';
+import '../../models/VNoteModel.dart';
+
 
 class ProductContentDetailModel {
   int? videoDownloadStatus;
@@ -58,6 +60,8 @@ class ProductContentDetailModel {
   String? isTextSolution;
   String? isAvSolution;
   String? questionPaperCode;
+
+  List<VNotesModel>? vNoteList=[];
 
   ProductContentDetailModel({
     this.productContentCode,

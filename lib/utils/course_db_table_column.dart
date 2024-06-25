@@ -227,12 +227,12 @@ class CourseDBTableColumn {
 
   //Table info for Vnote
   static const String columnVNoteProductContentCode = "VnoteProductContentCode";
-  static const String columnVNoteId = "VNoteID";
-  static const String columnVNoteText = "VNoteText";
+  static const String columnVNoteId = "VnoteID";
+  static const String columnVNoteText = "VnoteText";
   static const String columnVNoteUserCode = "VnoteUserCode";
   static const String columnVNoteImportant = "VnoteImportant";
   static const String columnVNoteSeekBarProgress = "VnoteSeekBarProgress";
-  static const String columnVNoteTotalDuration = "VNoteTotalDuraton";
+  static const String columnVNoteTotalDuration = "VnoteTotalDuration";
   static const String columnVNotePosition = "VnotePosition";
   static const String columnVNoteDatetime = "VnoteDatetime";
   static const String columnVNoteMode = "VnoteMode";

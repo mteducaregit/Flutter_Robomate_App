@@ -1,12 +1,14 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/helpers/app_common.dart';
 import 'package:sqflite/sqflite.dart';
-
-import '../../helpers/app_logger.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
+import '../../models/request_content_model.dart';
 import '../../models/revision_model.dart';
+import '../../repository/home_repo.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -40,6 +42,10 @@ class RevisionListState {
 class RevisionListBloc extends BaseCubit<RevisionListState> {
   RevisionListBloc() : super(initialValue: RevisionListState());
 
+  final HomeRepository _homeRepository = HomeRepository();
+  var platform = const MethodChannel("example.robomate/channel");
+
+
   Future<String?> getProductDatabasePath() async {
     try {
       String? externalDir = await getDatabasesPath();
@@ -56,17 +62,15 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
 
   Future<void> refresh(
       bool isPlayMode, bool isVideoCompleted, double totalDuration) async {
-    int accessCount = 0;
-    if (isVideoCompleted) {
-      accessCount = setVideoCompleteData(totalDuration);
-    }
 
     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
+
     var revisionList = await CourseDBHelper.getRevisionList(
         SessionManager.instance.userModel.userCode ?? "",
         SessionManager.instance.selectedSubject?.subjectCode ?? "");
+
     commit(state.copyWith(
         status: RevisionListStatus.valid, revisionList: revisionList));
   }
@@ -97,4 +101,65 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
   }
 
   setVideoCompleteData(double totalDuration) {}
+
+   Future<RequestContentModel> getContentAccessUrl(RevisionModel? revisionItem) async{
+     RequestContentModel  requestContentModel =RequestContentModel();
+     await _homeRepository
+        .getAccessContentUrl(
+        revisionItem?.productContentFileUrl?? "",
+        revisionItem?.productContentCode ?? "").then( (response) async{
+       var datas = await decodeResponse(response);
+       requestContentModel.message=datas?["ContentUrl"];
+       requestContentModel.hasToken=datas?["hasToken"];
+       requestContentModel.subTitlePath=datas?["SubtitleUrl"];
+
+     });
+
+      return requestContentModel;
+
+
+  }
+
+  Future<Map<String, dynamic>?> decodeResponse(Response response) async {
+    var encVal = response.headers["ENC"] != null ? true : false;
+    if (encVal) {
+      if (response.data.containsKey("ApiData")) {
+        try {
+          String strEncResponse = response.data["ApiData"];
+          String key = "er48nsjPH7G593mj"; // Retrieve key from resources
+          String? strIV;
+          if (pref.userModel?.userCode == null ||
+              (pref.userModel?.userCode?.length ?? 0) < 16) {
+            strIV = key;
+          } else {
+            strIV = pref.userModel?.userCode?.substring(0, 16);
+          }
+
+          var strDecResponse =
+          await callNativeEncryption(strEncResponse, strIV ?? "", key);
+          Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
+          return objDec;
+        } catch (e) {
+          return null;
+        }
+      }
+      return null;
+    }
+    return null;
+  }
+
+
+  Future<String?> callNativeEncryption(
+      String response, String strIV, String key) async {
+    try {
+      var arguments = {'response': response, 'strIV': strIV, 'key': key};
+      var v = await platform.invokeMethod("nativeEncryption", arguments);
+      // {"response": response, "strIV": strIV, "key": key}
+      return v;
+    } catch (e) {
+    }
+    return null;
+  }
+
+
 }

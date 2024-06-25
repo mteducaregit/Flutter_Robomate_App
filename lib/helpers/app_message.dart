@@ -13,6 +13,7 @@ import 'package:robomate/bloc/sync_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/widgets/app_textfield.dart';
 import 'package:robomate/helpers/widgets/checkBox.dart';
+import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/models/revision_model.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
@@ -22,6 +23,7 @@ import '../bloc/base_bloc.dart';
 import '../bloc/filter_bloc.dart';
 import '../ui/widgets/revision_add_layout_container.dart';
 import '../ui/widgets/test_option_radio.dart';
+import '../ui/widgets/vNote_dialog_view.dart';
 import '../utils/enums/dynamic_test_filter.dart';
 import '../utils/enums/performance_test_filter.dart';
 import '../utils/extensions.dart';
@@ -930,4 +932,45 @@ class AppMessage {
       },
     );
   }
+
+   static void showVNoteDialog( {
+     required BuildContext context,
+     required VNotesModel vNote,
+   required List<VNotesModel> vNoteList,
+     required Function? Function(bool isUpdate,String note) onPositivePressed,
+     Function? onNegativePressed})
+   {
+     TextEditingController? contentController =TextEditingController();
+
+     showDialog(
+         context: context,
+         builder: (BuildContext context) {
+       return PopScope(
+           child: AlertDialog(
+         content:VNoteDialogView(vNote:vNote,vNoteList:vNoteList,contentController:contentController),
+             actions: [
+               TextButton(
+                 onPressed: () {
+                   Navigator.of(context).pop();
+                   if (onNegativePressed != null) onNegativePressed();
+                 },
+                 child: Text("Cancel"),
+               ),
+               TextButton(
+                 onPressed: () {
+  if(contentController.text.isNotEmpty) {
+    Navigator.of(context).pop();
+    onPositivePressed(vNote.noteText?.isNotEmpty == true ? true : false,contentController.text.trim());
+  }
+  else
+  {
+    AppMessage.errorMessage("Please Enter Mandatory Fields.");
+  }
+                 },
+                 child: Text( vNote.noteText?.isNotEmpty==true ? " Update Note" :"Add Note"),
+               ),
+             ],
+       ));
+         });
+   }
 }

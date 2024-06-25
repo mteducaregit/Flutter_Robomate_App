@@ -28,7 +28,7 @@ class RevisionModel extends ProductContentDetailModel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['RevisionName'] = revisionName;
     data['Sequence'] = sequence;
     data['ThumbPath'] = thumbPath;

@@ -53,7 +53,7 @@ class _TestScreenState extends BaseState<TestScreen>
           _listSubject.indexOf(SessionManager.instance.selectedSubject!));
     }
     return Scaffold(
-      appBar: buildAppBar(context),
+      appBar:    context.deviceType()==ScreenType.mobile  ? buildAppBar(context) :null,
       body: BlocBuilder<TestBloc, TestState>(
           bloc: bloc,
           builder: (context, state) {

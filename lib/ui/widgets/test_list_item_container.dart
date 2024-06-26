@@ -38,8 +38,9 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
 
           final percentage = widget.chapter?.avPercentage ?? 0.0;
           final percentageText = percentage.toStringAsFixed(2);
-          return SizedBox(
-            height: 9.h,
+
+          return Container(
+            padding: EdgeInsets.symmetric(horizontal: 10),
             child: InkWell(
               onTap: () {
                 chapterItemHandler(widget.chapter?.chapterCode);
@@ -50,23 +51,26 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
                     children: [
                       Expanded(
                         flex: 1,
-                        child: CircleAvatar(
-                          radius: 10,
-                          backgroundColor: Colors.white,
-                          backgroundImage:
-                              const AssetImage("assets/images/circular.png"),
-                          child: Padding(
-                              padding: const EdgeInsets.all(1), // Border radius
-                              child: Text(
-                                "C",
-                                style: const PoppinsTextStyle.medium(
-                                        color: Colors.black54)
-                                    .size16(),
-                              )),
+                        child: Center(
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            child: CircleAvatar(
+                              radius: 10,
+                              backgroundColor: Colors.white,
+                              backgroundImage: const AssetImage("assets/images/circular.png"),
+                              child: Center(
+                                child: Text(
+                                  "C",
+                                  style: const PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       Expanded(
-                          flex: 9,
+                          flex:9,
                           child: Text(
                             "${widget.chapter?.chapterDisplayName}",
                             style: const PoppinsTextStyle.semiBold(
@@ -76,7 +80,6 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
                     ],
                   ),
                   SizedBox(
-                    width: 80.w,
                     child: Row(
                       children: [
                         Expanded(
@@ -153,8 +156,10 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
         .checkAvailableTestForTab(chapterCode: chapterCode)
         .then((value) {
       if (value) {
-        goToTestChapterListScreen(chapterCode: chapterCode ?? "");
-      }
+        if( context.deviceType()==ScreenType.mobile ) {
+           goToTestChapterListScreen(chapterCode: chapterCode ?? "");
+        }
+        }
     });
   }
 

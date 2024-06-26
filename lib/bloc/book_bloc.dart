@@ -26,6 +26,8 @@ class BookState {
   Subject? subjectName;
   List<BookCategoryModel>? bookCategorySubject;
   List<Books>? bookItems;
+  Books? selectedBookItem;
+
   List<Tocitem>? bookTocItem;
   int? selectedSubject = 0;
   bool enableSearch = false;
@@ -37,6 +39,7 @@ class BookState {
       this.subjectName,
       this.bookCategorySubject,
       this.bookItems,
+        this.selectedBookItem,
       this.bookTocItem,
       this.selectedSubject = 0,
       this.enableSearch = false,
@@ -49,6 +52,7 @@ class BookState {
     Subject? subjectName,
     List<BookCategoryModel>? bookCategorySubject,
     List<Books>? bookItems,
+    Books? selectedBookItem,
     List<Tocitem>? bookTocItem,
     int? selectedSubject,
     bool? enableSearch,
@@ -61,6 +65,7 @@ class BookState {
         subjectName: subjectName ?? this.subjectName,
         bookCategorySubject: bookCategorySubject ?? this.bookCategorySubject,
         bookItems: bookItems ?? this.bookItems,
+        selectedBookItem : selectedBookItem  ?? this.selectedBookItem,
         bookTocItem: bookTocItem ?? this.bookTocItem,
         selectedSubject: selectedSubject ?? this.selectedSubject,
         enableSearch: enableSearch ?? this.enableSearch,
@@ -119,12 +124,15 @@ class BookBloc extends BaseCubit<BookState> {
       List<Books>? bookItems = await DBHelper.getBookList(
           bookCategorySubjects.first.id,
           SessionManager.instance.selectedProduct.courseCode.toString());
-
+    var   tocitem=    await  getBookToc(bookItems.first);
       commit(state.copyWith(
           status: BookStatus.valid,
           selectedSubject: 0,
+          selectedBookItem:bookItems.first,
           bookCategorySubject: bookCategorySubjects,
-          bookItems: bookItems));
+          bookItems: bookItems,
+          bookTocItem:tocitem
+      ));
       return true;
     } catch (e) {
       return false;
@@ -147,6 +155,7 @@ class BookBloc extends BaseCubit<BookState> {
     commit(state.copyWith(
         status: BookStatus.valid,
         bookItems: bookItems,
+        selectedBookItem:bookItems.first,
         selectedSubject: index));
   }
 
@@ -181,12 +190,22 @@ class BookBloc extends BaseCubit<BookState> {
 
   Future<List<Tocitem>> getBookToc(Books books) async {
     try {
-      return await DBHelper.getBookTocList(
+
+       List<Tocitem>  tocitem =await DBHelper.getBookTocList(
           bookId: books.id, bookWebId: books.bookid);
+
+       commit(state.copyWith(
+         status: BookStatus.valid,
+         selectedBookItem:books,
+           bookTocItem:tocitem
+       ));
+
+      return tocitem ;
+
     } catch (e) {
       AppMessage.errorMessage(e.toString());
-      rethrow;
     }
+     return [] ;
   }
 
   Future<void> searchBookItems(

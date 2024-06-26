@@ -29,6 +29,7 @@ import '../ui/performance_screen.dart';
 import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
+import '../ui/tablet_view/book_list_tablet_screen.dart';
 import '../ui/tablet_view/subject_details_tablet_screen.dart';
 import '../ui/test/test_chapter_list_screen.dart';
 import '../ui/subject_details/video_play_screen.dart';
@@ -80,6 +81,9 @@ class Routes {
   //tablet View
 
   static const String subjectDetailTabletScreen = "/SubjectDetailTabletScreen";
+  static const String bookListTabletScreen = "/BookListTabletScreen";
+
+
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -96,7 +100,7 @@ class Routes {
         MySubscribedCourseScreen(),
     bookListScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const BookListScreen()),
-    bookOverViewScreen: (BuildContext context) => const BookOverViewScreen(),
+    bookOverViewScreen: (BuildContext context) =>  BookOverViewScreen(),
     lmsCategoryScreen: (BuildContext context) => const LMSCategoryScreen(),
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
     subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen(),
@@ -125,6 +129,7 @@ class Routes {
     performanceScreen: (BuildContext context) => const PerformanceScreen(),
     //tablet view
     subjectDetailTabletScreen: (BuildContext context) =>
-        const SubjectDetailTabletScreen()
+        const SubjectDetailTabletScreen(),
+    bookListTabletScreen:(BuildContext context) =>  Intro(maskClosable: true, child: const BookListTabletScreen()),
   };
 }

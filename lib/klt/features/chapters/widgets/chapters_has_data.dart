@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:robomate/helpers/app_common.dart';
 
 import '../../../../models/product_content_details_model.dart';
 import '../../../../theme/themes.dart';
+import '../../../../ui/base/base_page.dart';
 import '../list/test_list.dart';
 import '../../../core/types/test_type.dart';
 import 'chapters_has_data_top_app_bar.dart';
 
-class KChaptersHasData extends StatelessWidget {
+class KChaptersHasData extends BasePage {
   final String title;
   final String subTitle;
   final String color;
@@ -45,25 +47,30 @@ class KChaptersHasData extends StatelessWidget {
   });
 
   @override
+  State<KChaptersHasData> createState() => _KChaptersHasDataState();
+}
+
+class _KChaptersHasDataState extends BaseState<KChaptersHasData> {
+  @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: tabs.length,
+      length: widget.tabs.length,
       child: Scaffold(
-          appBar: KChaptersHasDataTopAppBar(
-            title: title,
-            subTitle: subTitle,
-            color: color,
-            tabs: tabs,
-            onBackClick: onBackClick,
-            onSyncClick: onSyncClick,
-          ),
+          appBar: context.deviceType()==ScreenType.mobile ? KChaptersHasDataTopAppBar(
+            title: widget.title,
+            subTitle: widget.subTitle,
+            color: widget.color,
+            tabs: widget.tabs,
+            onBackClick: widget.onBackClick,
+            onSyncClick: widget.onSyncClick,
+          ) : null,
           body: _tabBarView(
-              tabs: tabs,
-              modules: modules,
-              lectures: lectures,
-              chapters: chapters),
+              tabs: widget.tabs,
+              modules: widget.modules,
+              lectures: widget.lectures,
+              chapters: widget.chapters),
           floatingActionButton: FloatingActionButton(
-            onPressed: onClickFab,
+            onPressed: widget.onClickFab,
             backgroundColor: redDarkColor,
             shape: const CircleBorder(),
             child: Text(
@@ -84,42 +91,42 @@ class KChaptersHasData extends StatelessWidget {
         .map((e) => switch (e) {
               TestType.module => KTestListInChaptersScreen(
                   data: modules,
-                  hasUnlocked: hasUnlocked,
-                  isValidCourse: isValidCourse,
-                  limit: limit,
+                  hasUnlocked: widget.hasUnlocked,
+                  isValidCourse: widget.isValidCourse,
+                  limit: widget.limit,
                   enabled: true,
                   isSubjectivePaperUploadEnabled:
-                      isSubjectivePaperUploadEnabled,
-                  onClickAttempt: onClickAttempt,
-                  onClickSolution: onClickSolution,
+                      widget.isSubjectivePaperUploadEnabled,
+                  onClickAttempt: widget.onClickAttempt,
+                  onClickSolution: widget.onClickSolution,
                 ),
               TestType.lecture => KTestListInChaptersScreen(
                   data: lectures,
-                  hasUnlocked: hasUnlocked,
-                  isValidCourse: isValidCourse,
-                  limit: limit,
+                  hasUnlocked: widget.hasUnlocked,
+                  isValidCourse: widget.isValidCourse,
+                  limit: widget.limit,
                   enabled: false,
                   isSubjectivePaperUploadEnabled:
-                      isSubjectivePaperUploadEnabled,
-                  onClickAttempt: onClickAttempt,
-                  onClickSolution: onClickSolution,
+                      widget.isSubjectivePaperUploadEnabled,
+                  onClickAttempt: widget.onClickAttempt,
+                  onClickSolution: widget.onClickSolution,
                 ),
               TestType.chapter => KTestListInChaptersScreen(
                   data: chapters,
-                  hasUnlocked: hasUnlocked,
-                  isValidCourse: isValidCourse,
-                  limit: limit,
+                  hasUnlocked: widget.hasUnlocked,
+                  isValidCourse: widget.isValidCourse,
+                  limit: widget.limit,
                   enabled: false,
                   isSubjectivePaperUploadEnabled:
-                      isSubjectivePaperUploadEnabled,
-                  onClickAttempt: onClickAttempt,
-                  onClickSolution: onClickSolution,
+                      widget.isSubjectivePaperUploadEnabled,
+                  onClickAttempt: widget.onClickAttempt,
+                  onClickSolution: widget.onClickSolution,
                 ),
             })
         .toList();
 
     return TabBarView(
-      
+
       children: views,
     );
   }

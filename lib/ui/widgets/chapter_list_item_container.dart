@@ -10,6 +10,7 @@ import 'package:robomate/utils/session_manager.dart';
 import '../../helpers/app_message.dart';
 import '../../models/topic_model.dart';
 import '../../routes/routes.dart';
+import '../subject_details/video_play_screen.dart';
 
 class ChapterListItemContainer extends BasePage {
   final ChapterModel? chapter;
@@ -269,13 +270,19 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
         if (value) {
           await videoBloc.playOnlineVideo().then((value) async {
             await videoBloc.fetchVideoPauseDuration().then((position) async {
+              if( context.deviceType()==ScreenType.mobile ) {
+                await Navigator.pushNamed(
+                    context, Routes.videoPlayScreen, arguments: {
+                  'chapterModuleDisplayName': widget.chapter
+                      ?.chapterDisplayName,
+                  'chapterCode': widget.chapter?.chapterCode,
+                  'videoPosition': position,
+                });
+              }
+              else
+                {
 
-              await Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
-                'chapterModuleDisplayName': widget.chapter?.chapterDisplayName,
-                'chapterCode': widget.chapter?.chapterCode,
-                'videoPosition': position,
-              });
-
+                }
             });
           });
         }

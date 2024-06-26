@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:robomate/helpers/app_common.dart';
 
+import '../../../../ui/base/base_page.dart';
 import 'chapters_empty_top_app_bar.dart';
 
-class KChaptersEmptyScreen extends StatelessWidget {
+class KChaptersEmptyScreen extends BasePage {
   final String title;
   final String subTitle;
   final String color;
@@ -19,15 +21,20 @@ class KChaptersEmptyScreen extends StatelessWidget {
   });
 
   @override
+  State<KChaptersEmptyScreen> createState() => _KChaptersEmptyScreenState();
+}
+
+class _KChaptersEmptyScreenState extends BaseState<KChaptersEmptyScreen> {
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: KChaptersEmptyTopAppBar(
-          title: title,
-          subTitle: subTitle,
-          color: color,
-          onSyncClick: onSyncClick,
-          onBackClick: onBackClick,
-        ),
+        appBar:  context.deviceType()==ScreenType.mobile ? KChaptersEmptyTopAppBar(
+          title: widget.title,
+          subTitle: widget.subTitle,
+          color: widget.color,
+          onSyncClick: widget.onSyncClick,
+          onBackClick: widget.onBackClick,
+        ) : null,
         body: const SizedBox(
           width: double.maxFinite,
           height: double.maxFinite,

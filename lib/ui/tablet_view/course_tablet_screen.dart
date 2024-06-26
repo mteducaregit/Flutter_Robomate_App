@@ -1,6 +1,10 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
+import 'package:robomate/models/chapter_model.dart';
 import 'package:robomate/models/subject_list_model.dart';
 import 'package:robomate/routes/routes.dart';
 
@@ -15,6 +19,7 @@ import '../widgets/gamification_view.dart';
 class CourseTabletScreen extends BasePage {
   const CourseTabletScreen({super.key});
 
+
   @override
   State<CourseTabletScreen> createState() => _CourseTabletScreenState();
 }
@@ -27,6 +32,8 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
 
   List<Tab> _tabs = [];
   List<SubjectListModel> _listSubject = [];
+
+
   @override
   void initState() {
     getChapterList();
@@ -54,11 +61,11 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
     return BlocBuilder<CourseBloc, CourseState>(
         bloc: bloc,
         builder: (context, state) {
-          return Column(
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.max,
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: EdgeInsets.all(10),
                 color: HexColor.fromHex(
                     SessionManager.instance.selectedSubject?.subjectColor ??
                         ""),
@@ -69,11 +76,14 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
                 child: BlocBuilder<SubjectDetailsBloc, SubjectDetailsState>(
                     bloc: subBloc,
                     builder: (context, subState) {
-                      return TabBarView(
-                          controller: _tabController,
-                          children: _tabs.map((tab) {
-                            return subState.chapterList != null
-                                ? Column(
+                      return Row(
+                        children: [
+                          Expanded(flex: 2,
+                            child: TabBarView(
+                                controller: _tabController,
+                                children: _tabs.map((tab) {
+                                  return subState.chapterList != null
+                                      ? Column(
                                     children: [
                                       Container(
                                         height: 50,
@@ -164,13 +174,19 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
                                           .size16(),
                                     ),
                                   );
-                          }).toList());
+                                }).toList()),
+                          ),
+                          Expanded(flex: 3,child:VideoPlayScreen()),
+
+                        ],
+                      );
                     }),
               ),
             ],
           );
         });
   }
+
 
   PreferredSizeWidget _tabBarView() {
     return TabBar(
@@ -212,8 +228,8 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
               child: Text(
                 item.moduleDisplayName ?? "",
                 style:
-                    PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
-                        .size14(),
+                PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
+                    .size14(),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),

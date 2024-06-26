@@ -159,7 +159,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 // Background color
                 foregroundColor: Colors.white,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.0),
                 ),
@@ -238,7 +238,12 @@ class _AppDrawerState extends BaseState<AppDrawer> {
 
   void goToBookListPage(String? courseCode) {
     bookBloc.init().then((value) {
-      Navigator.of(context).pushNamed(Routes.bookListScreen);
+      if (context.deviceType() == ScreenType.mobile) {
+        Navigator.of(context).pushNamed(Routes.bookListScreen);
+      }else
+      {
+        Navigator.of(context).pushNamed(Routes.bookListTabletScreen);
+      }
     });
   }
 

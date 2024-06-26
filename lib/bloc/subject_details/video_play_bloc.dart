@@ -376,7 +376,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     {
 
     }
-     AppLogger.log(" fetchVideoPauseDuration  : $videoPosition");
     return videoPosition;
  }
   Future<Map<String, dynamic>?> decodeResponse(Response response) async {
@@ -685,6 +684,24 @@ else {
        }
      }
 
+  }
+
+  void clear() {
+    commit(state.copyWith(
+        status: VideoPlayStatus.invalid,
+        isLoading: true,
+        contentTypeCode:[],
+        avTotalLectureContent:[],
+        avLecture:[],
+        avLectureTest: [],
+        testIsLock: true,
+        authUrl: '',
+        playableUrl:'',
+        testSolutionIsLock:true,
+        isAddedInRevision: false,
+        vNoteList:[]
+
+    ));
   }
 
 

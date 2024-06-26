@@ -4,8 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
-import 'package:sprintf/sprintf.dart';
-
 import '../../bloc/book_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../models/book_list_model.dart';
@@ -14,7 +12,10 @@ import '../../routes/routes.dart';
 import '../widgets/custome_silver_delegate.dart';
 
 class BookOverViewScreen extends BasePage {
-  const BookOverViewScreen({super.key});
+
+  Books? bookItem;
+   List<Tocitem>? bookTocList;
+   BookOverViewScreen({super.key,  this.bookItem,this.bookTocList});
 
   @override
   State<BookOverViewScreen> createState() => _BookOverViewState();
@@ -37,9 +38,9 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final arg = context.arguments as Map;
-    bookItem = arg['bookItem'];
-    bookTocList = arg['bookTocList'];
+    final arg = context.arguments as Map?;
+    bookItem =  arg?['bookItem']?? widget.bookItem ;
+    bookTocList = arg?['bookTocList']?? widget.bookTocList;
     getDownloadBookFromFile(bookItem?.bookid, bookItem?.dburl);
     return BlocBuilder<BookBloc, BookState>(
         bloc: _bloc,
@@ -57,26 +58,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
               }
             },
             child: Scaffold(
-              appBar: AppBar(
-                shadowColor: darkPinkColor,
-                elevation: 0,
-                backgroundColor: darkPinkColor,
-                leading: IconButton(
-                  icon:
-                      const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-                  onPressed: () {
-                    bool value = state.isDownloading;
-                    if (!value) {
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                title: Text(
-                  "OverView",
-                  style: const PoppinsTextStyle.semiBold(color: Colors.white)
-                      .size16(),
-                ),
-              ),
+              appBar: context.deviceType()==ScreenType.mobile ?   appBar(state) : null,
               body: NestedScrollView(
                 controller: _scrollController,
                 headerSliverBuilder:
@@ -91,6 +73,8 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                       pinned: true,
                       floating: true,
                     ),
+
+
                   ];
                 },
                 body: ListView.builder(
@@ -104,7 +88,29 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           );
         });
   }
-
+  appBar(BookState state)
+  {
+     return  AppBar(
+       shadowColor: darkPinkColor,
+       elevation: 0,
+       backgroundColor: darkPinkColor,
+       leading: IconButton(
+         icon:
+         const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+         onPressed: () {
+           bool value = state.isDownloading;
+           if (!value) {
+             Navigator.pop(context);
+           }
+         },
+       ),
+       title: Text(
+         "OverView",
+         style: const PoppinsTextStyle.semiBold(color: Colors.white)
+             .size16(),
+       ),
+     );
+  }
   Widget buildHeader(BookState state) {
     return Stack(
       alignment: Alignment.centerLeft,
@@ -113,61 +119,66 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           blur: 7,
           blurColor: Colors.grey.shade500,
           child: Container(
-            height: 20.h,
+            height: context.deviceType()==ScreenType.mobile ? 20.h : 30.h,
             decoration: BoxDecoration(
                 image: DecorationImage(
-              image: NetworkImage("${bookItem?.baseurl}${bookItem?.thumbnail}"),
+              image: NetworkImage(
+
+                  "${bookItem?.baseurl}${bookItem?.thumbnail}"),
               fit: BoxFit.fill,
             )),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Hero(
-                flightShuttleBuilder: (
-                  flightContext,
-                  animation,
-                  flightDirection,
-                  fromHeroContext,
-                  toHeroContext,
-                ) {
-                  switch (flightDirection) {
-                    case HeroFlightDirection.push:
-                      return Material(
-                        color: Colors.transparent,
-                        child: ScaleTransition(
-                          scale: animation.drive(
-                            Tween<double>(
-                              begin: 0.0,
-                              end: 1.0,
-                            ).chain(
-                              CurveTween(
-                                curve: Curves.fastOutSlowIn,
+          padding:  EdgeInsets.symmetric(horizontal: 15),
+          child: Expanded(
+            flex: 1,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Hero(
+                  flightShuttleBuilder: (
+                    flightContext,
+                    animation,
+                    flightDirection,
+                    fromHeroContext,
+                    toHeroContext,
+                  ) {
+                    switch (flightDirection) {
+                      case HeroFlightDirection.push:
+                        return Material(
+                          color: Colors.transparent,
+                          child: ScaleTransition(
+                            scale: animation.drive(
+                              Tween<double>(
+                                begin: 0.0,
+                                end: 1.0,
+                              ).chain(
+                                CurveTween(
+                                  curve: Curves.fastOutSlowIn,
+                                ),
                               ),
                             ),
+                            child: toHeroContext.widget,
                           ),
-                          child: toHeroContext.widget,
-                        ),
-                      );
-                    case HeroFlightDirection.pop:
-                      return Material(
-                        color: Colors.transparent,
-                        child: fromHeroContext.widget,
-                      );
-                  }
-                },
-                tag: bookItem!.name.toString(),
-                transitionOnUserGestures: true,
-                child: state.isDownloading || !state.isFileAvailable!
-                    ? buildDisableDownload(state)
-                    : buildEnableDownload(),
-              ),
-              hSpace(2.h),
-              buildBookDetails()
-            ],
+                        );
+                      case HeroFlightDirection.pop:
+                        return Material(
+                          color: Colors.transparent,
+                          child: fromHeroContext.widget,
+                        );
+                    }
+                  },
+                  tag: bookItem!.name.toString(),
+                  transitionOnUserGestures: true,
+                  child: state.isDownloading || !state.isFileAvailable!
+                      ? buildDisableDownload(state)
+                      : buildEnableDownload(),
+                ),
+                hSpace(2.h),
+                buildBookDetails()
+              ],
+            ),
           ),
         )
       ],
@@ -326,52 +337,54 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   }
 
   Widget buildBookDetails() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 60.w,
-          child: Text(
-            bookItem!.name.toString(),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 2,
-            style: const PoppinsTextStyle.bold(color: Colors.white).size16(),
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 60.w,
+            child: Text(
+              bookItem!.name.toString(),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+              style: const PoppinsTextStyle.bold(color: Colors.white).size16(),
+            ),
           ),
-        ),
-        vSpace(1.h),
-        SizedBox(
-          width: 40.w,
-          child: Row(
-            children: [
-              Expanded(
-                child: LinearProgressIndicator(
-                  value: 0,
-                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.pink),
-                  color: Colors.pink,
-                  backgroundColor: Colors.pinkAccent.shade100,
-                  semanticsLabel: 'Linear progress indicator',
+          vSpace(1.h),
+          SizedBox(
+            width:  context.deviceType()==ScreenType.mobile   ?40.w: 20.w,
+            child: Row(
+              children: [
+                Expanded(
+                  child: LinearProgressIndicator(
+                    value: 0,
+                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.pink),
+                    color: Colors.pink,
+                    backgroundColor: Colors.pinkAccent.shade100,
+                    semanticsLabel: 'Linear progress indicator',
+                  ),
                 ),
-              ),
-              hSpace(2.w),
-              Text(
-                "${bookItem?.bookCompleteStatus ?? 0}%",
-                style:
-                    const PoppinsTextStyle.medium(color: Colors.grey).size14(),
-              )
-            ],
+                hSpace(2.w),
+                Text(
+                  "${bookItem?.bookCompleteStatus ?? 0}%",
+                  style:
+                      const PoppinsTextStyle.medium(color: Colors.grey).size14(),
+                )
+              ],
+            ),
           ),
-        ),
-        vSpace(1.h),
-        Text(
-          "${formattedTime(timeInSecond: bookItem?.totalTimeSpent ?? 0)}  (hh:mm:ss)",
-          style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
-        ),
-        vSpace(1.h),
-        Text(
-          "Pages ${bookItem?.totalpages.toString()}",
-          style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
-        )
-      ],
+          vSpace(1.h),
+          Text(
+            "${formattedTime(timeInSecond: bookItem?.totalTimeSpent ?? 0)}  (hh:mm:ss)",
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          ),
+          vSpace(1.h),
+          Text(
+            "Pages ${bookItem?.totalpages.toString()}",
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          )
+        ],
+      ),
     );
   }
 

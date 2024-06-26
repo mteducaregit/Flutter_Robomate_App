@@ -224,7 +224,12 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   void goToBookListPage(String? courseCode) {
     bookBloc.init().then((value) {
       if (value) {
-        Navigator.of(context).pushNamed(Routes.bookListScreen);
+        if (context.deviceType() == ScreenType.mobile) {
+          Navigator.of(context).pushNamed(Routes.bookListScreen);
+        }else
+          {
+            Navigator.of(context).pushNamed(Routes.bookListTabletScreen);
+          }
       }
     });
   }

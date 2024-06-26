@@ -1,6 +1,7 @@
 import 'package:robomate/ui/subject_details/community_screen.dart';
 import 'package:robomate/ui/subject_details/revision_screen.dart';
 import 'package:robomate/ui/subject_details/save_lecture_screen.dart';
+import 'package:robomate/ui/tablet_view/test_tablet_screen.dart';
 import 'package:robomate/ui/widgets/tab_item.dart';
 import 'package:collection/collection.dart';
 import 'package:robomate/ui/subject_details/test_screen.dart';
@@ -35,7 +36,7 @@ class _SubjectDetailTabletScreenState
 
   static final List<Widget> _widgetOptions = <Widget>[
     const CourseTabletScreen(),
-    const TestScreen(),
+    const TestTabletScreen(),
     const RevisionListScreen(),
     const SavedLectureScreen(),
     const CommunityScreen()

@@ -4,6 +4,7 @@ import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/subject_list_model.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:robomate/ui/subject_details/video_play_screen.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
@@ -314,13 +315,14 @@ class _CourseScreenState extends BaseState<CourseScreen>
         if (value) {
           await videoBloc.playOnlineVideo().then((value) async {
             await videoBloc.fetchVideoPauseDuration().then((position) async {
-
-              await Navigator.pushNamed(context, Routes.videoPlayScreen, arguments: {
-                'chapterModuleDisplayName': chapterModule?.moduleDisplayName,
-                'chapterCode': chapterModule?.moduleDisplayName,
-                'videoPosition': position,
-              });
-
+              if( context.deviceType()==ScreenType.mobile ) {
+                await Navigator.pushNamed(
+                    context, Routes.videoPlayScreen, arguments: {
+                  'chapterModuleDisplayName': chapterModule?.moduleDisplayName,
+                  'chapterCode': chapterModule?.moduleDisplayName,
+                  'videoPosition': position,
+                });
+              }
 
             });
           });

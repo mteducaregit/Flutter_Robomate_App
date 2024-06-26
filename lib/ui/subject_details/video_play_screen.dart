@@ -1,10 +1,6 @@
 import 'dart:io' show Platform;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/models/VNoteModel.dart';
@@ -19,7 +15,6 @@ import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../models/chapter_model.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
@@ -50,42 +45,54 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   ChewieController? _chewieController;
 
   String viewType = "videoplayer";
-  Map<String, dynamic>? creationParams;
   late HomeBloc homeBloc;
 
   bool _isVideoCompleted = false; // Add this flag
-
+  int i=0;
+   String _internalVideoUrl ='';
   @override
   void initState() {
+
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
       arg =   context.arguments as Map?;
-      initVideoController();
+     initVideoController();
     });
 
     super.initState();
   }
 
   @override
+  void deactivate() {
+    AppLogger.log("deactivate");
+    _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000);
+    _videoPlayerController?.removeListener(_onVideoPlayerChanged);
+    _videoPlayerController?.dispose();
+    _chewieController?.dispose();
+    super.deactivate();
+  }
+  @override
   void dispose() {
     _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000);
+
+    _bloc.clear();
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
     _chewieController?.dispose();
     super.dispose();
   }
-@override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-  }
+
   @override
   Widget build(BuildContext context) {
+
+
     return Scaffold(
-      appBar: buildAppBar(context, arg),
+      appBar:    context.deviceType()==ScreenType.mobile  ? buildAppBar(context, arg) :null,
       body: BlocBuilder<VideoPlayBloc, VideoPlayState>(
           bloc: _bloc,
           builder: (context, state) {
+
             return state.htmlUrl != null
                 ? state.isHtmlContentAvl == true
                 ? WebViewWidget(
@@ -106,37 +113,83 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
  buildOrientation(VideoPlayState state)
  {
-    return  OrientationBuilder(
-        builder: (BuildContext context, Orientation orientation) {
-          return Column(
-            mainAxisSize: MainAxisSize.max,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              buildVideoView(state),
-              Text(
-                "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
-                style:
-                const PoppinsTextStyle.medium(color: Colors.black)
-                    .size16(),
-              ),
-              state.isLoading == true
-                  ? const AppLoader()
-                  : buildBottomContainer(state),
-              const Divider(
-                color: Colors.black54,
-              ),
-              buildTestList(state),
-
-            ],
-          );
-        }
-    );
+   return state.playableUrl?.isNotEmpty==true ? buildOrientationBuilder(state) : buildEmpty();
  }
 
+  buildOrientationBuilder(VideoPlayState state)
+  {
+    if( context.deviceType()==ScreenType.tablet ) {
+
+      initVideoController();
+    }
+    return   OrientationBuilder(
+        builder: (BuildContext context, Orientation orientation) {
+          return  buildOrientationItem(state);
+        }
+    ) ;
+  }
+
+
+  buildOrientationItem(VideoPlayState state)
+  {
+     return Column(
+       mainAxisSize: MainAxisSize.max,
+       crossAxisAlignment: CrossAxisAlignment.start,
+       children: [
+         buildVideoView(state),
+         Text(
+           "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
+           style:
+           const PoppinsTextStyle.medium(color: Colors.black)
+               .size16(),
+         ),
+         state.isLoading == true
+             ? const AppLoader()
+             : buildBottomContainer(state),
+         const Divider(
+           color: Colors.black54,
+         ),
+         buildTestList(state)
+       ],
+     );
+  }
+ buildEmpty()
+ {
+    return   Container(
+      color: Colors.white70,
+      child: Column(
+        children: [
+          Expanded(
+              flex: 6,
+              child: Text("ß", style: TextStyle(fontFamily: "Robo",
+                  fontSize: 300,
+                  color: Colors.black45),)),
+          Flexible(
+            flex: 1,
+            child: Text(
+              "No Module Selected",
+              style:
+              const PoppinsTextStyle.medium(color: Colors.black45)
+                  .size14(),
+            ),
+          ),
+          Flexible(
+            flex: 1,
+            child: Text(
+              "Please select a chapter/module to view the lecture.",
+              style:
+              const PoppinsTextStyle.medium(color: Colors.black45)
+                  .size14(),
+            ),
+          )
+        ],
+      ),
+    );
+ }
  buildVideoView(VideoPlayState state)
  {
     return   SizedBox(
-        height: 28.5.h,
+        height:   context.deviceType()==ScreenType.mobile  ? 28.5.h : 32.h,
         width: 100.w,
         child:  _chewieController != null
             ? Chewie(
@@ -150,7 +203,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
  buildBottomContainer(VideoPlayState state)
  {
     return   Container(
-      height: 11.h,
+      height:  context.deviceType()==ScreenType.mobile  ? 11.h : 13.h,
       width: 100.w,
       margin: const EdgeInsets.symmetric(
           horizontal: 15, vertical: 10),
@@ -178,10 +231,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
               Text(
                 sprintf("View: %1\$s", [
                   state.viewText??0
-                  /* state.avLecture
-                                      ?.elementAtOrNull(0)
-                                      ?.contentAccessCount ??
-                                      "0"*/
                 ]),
                 style: const PoppinsTextStyle.medium()
                     .size14(),
@@ -189,12 +238,12 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             ],
           ),
           Row(
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Column(
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Container(
+                  SizedBox(
                       height: 45,
                       width: 35,
                       child: circularWithOutProgress()),
@@ -204,12 +253,14 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                     "Save\nOffline",
                     style:
                     const PoppinsTextStyle.medium()
-                        .size14(),
+                        .size12(),
                   ),
                 ],
               ),
-              hSpace(5.w),
+              hSpace(3.h),
               Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+
                 children: [
                   const Text(
                     "ĩ",
@@ -222,7 +273,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                   Text(
                     "Rate\nVideo",
                     style: PoppinsTextStyle.medium()
-                        .size14(),
+                        .size12(),
                   ),
                 ],
               )
@@ -561,47 +612,60 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   initVideoController() {
-    AVFileUrlOnline = _bloc.state.avFileUrlOnline;
-    String videoUrl = _bloc.state.playableUrl ?? "";
-    bool isHasToken = _bloc.state.isHasToken;
-    String authUrl = _bloc.state.authUrl ?? "";
-List<VNotesModel>? vNoteList=_bloc.state.vNoteList;
-    creationParams = {
-      "videoUrl": videoUrl,
-      "isHasToken": isHasToken,
-      "authUrl": authUrl,
-      "isBanner": false
-    };
 
 
-    _videoPlayerController = VideoPlayerController.networkUrl(
-      Uri.parse(videoUrl),
-      isHasToken: isHasToken,
-      authUrl: authUrl,
-    )
-      ..addListener(_onVideoPlayerChanged)
-      ..initialize().then((_) {
-      _chewieController = ChewieController(
-        videoPlayerController: _videoPlayerController!,
-        aspectRatio: 16 / 9,
-        autoPlay: false,
-        looping: true,
-        allowMuting: false,
-        allowedScreenSleep: false,
-        fullScreenByDefault: false,
-        showControls: true,
-        showRevision: true,
-          showFullScreenButton:true,
-        vNoteList:vNoteList??[]
-      );
-      setState(() {
-        _videoPlayerController?.seekTo(Duration (milliseconds :int.tryParse(arg?["videoPosition"].toString()??"1000")??3000));
-        _videoPlayerController?.play();
-        _videoPlayerController?.setLooping(false);
-      });
-    }, onError: (e) {
-      AppLogger.log("error--->${e.toString()}");
-    });
+
+ if(i<=0 ||  !(_internalVideoUrl.equalsIgnoreCase( _bloc.state.playableUrl))) {
+
+   AVFileUrlOnline = _bloc.state.avFileUrlOnline;
+   late String videoUrl;
+   late bool? isHasToken;
+   late String authUrl;
+   List<VNotesModel>? vNoteList = [];
+
+   videoUrl = _bloc.state.playableUrl ?? "";
+   isHasToken = _bloc.state.isHasToken;
+   authUrl = _bloc.state.authUrl ?? "";
+   vNoteList = _bloc.state.vNoteList;
+   _internalVideoUrl =videoUrl;
+    if(videoUrl.isNotEmpty)
+      {
+        ++i;
+      }
+
+   AppLogger.log("_videoPlayerController  url : ${videoUrl}");
+
+
+   _videoPlayerController = VideoPlayerController.networkUrl(
+     Uri.parse(videoUrl),
+     isHasToken: isHasToken,
+     authUrl: authUrl,
+   )
+     ..addListener(_onVideoPlayerChanged)
+     ..initialize().then((_) {
+       _chewieController = ChewieController(
+           videoPlayerController: _videoPlayerController!,
+           aspectRatio: 16 / 9,
+           autoPlay: false,
+           looping: true,
+           allowMuting: false,
+           allowedScreenSleep: false,
+           fullScreenByDefault: false,
+           showControls: true,
+           showRevision: true,
+           showFullScreenButton: true,
+           vNoteList: vNoteList ?? []
+       );
+       setState(() {
+         _videoPlayerController?.seekTo(Duration(milliseconds: int.tryParse(
+             arg?["videoPosition"].toString() ?? "1000") ?? 3000));
+         _videoPlayerController?.play();
+         _videoPlayerController?.setLooping(false);
+       });
+     }, onError: (e) {
+       AppLogger.log("error--->${e.toString()}");
+     });
+ }
   }
 
  void _onVideoPlayerChanged()
@@ -693,6 +757,7 @@ List<VNotesModel>? vNoteList=_bloc.state.vNoteList;
               AppLogger.log("handleAddNotes called");
               handleAddNotes(vNote,vNoteList,note);
             }
+
         }
     );
   }

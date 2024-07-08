@@ -120,6 +120,7 @@ class CourseDBTableColumn {
   static const String columnStudentConActSummaryId =
       "StudentContentActivitySummaryId";
 
+
   //column for EOMTestResultDetails, EOL, EOC Test result details
 
   static const String columnEOMTestResultDetailsId = "EOMTestResultDetailsId";

@@ -279,10 +279,6 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                   'videoPosition': position,
                 });
               }
-              else
-                {
-
-                }
             });
           });
         }

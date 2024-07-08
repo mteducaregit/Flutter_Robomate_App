@@ -84,6 +84,16 @@ flutter:
     - assets/images/livestate/
     - assets/images/radors/
     - assets/images/gif/
+    - assets/mt_template.css
+    - assets/mt_template_tablet.css
+    - assets/style.css
+    - assets/fonts/RENFREWN.ttf
+    - assets/fonts/AakritiRegular.ttf
+    - assets/fonts/AKRUTI_L.ttf
+    - assets/fonts/akrutidevnatrajnormal.ttf
+    - assets/MathJax/MathJax.js
+    - assets/appjs/jquery-2.2.0.min.js
+    - assets/fonts/Open Sans Light/OpenSans.ttf
 
   fonts:
     - family: Poppins

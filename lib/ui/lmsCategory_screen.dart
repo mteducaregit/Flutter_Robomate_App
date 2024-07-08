@@ -69,7 +69,7 @@ class _LMSCategoryScreenState extends BaseState<LMSCategoryScreen> {
                             Text(
                               "My Subscribed Course(s)",
                               style: const PoppinsTextStyle()
-                                  .size20()
+                                  .size16()
                                   .colorWhite(),
                             )
                           ],

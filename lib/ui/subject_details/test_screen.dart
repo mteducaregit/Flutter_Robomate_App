@@ -80,10 +80,10 @@ class _TestScreenState extends BaseState<TestScreen>
             ? Expanded(
                 child: ListView.builder(
                 padding: const EdgeInsets.only(top: 10),
-                itemCount: state.chapterModuleList.length,
+                itemCount: state.chapterModuleList?.length??0,
                 itemBuilder: (context, index) {
                   return buildChapterModuleItem(
-                      state.chapterModuleList.elementAt(index));
+                      state.chapterModuleList!.elementAt(index));
                 },
               ))
             : Expanded(

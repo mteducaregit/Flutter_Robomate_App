@@ -263,7 +263,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
       popupSubscriptionExpired();
     } else {
       if (connectivityResult == ConnectivityResult.none) {
-        AppMessage.errorMessage("Internet connection unavailable.");
+        goToDynamicTestListPage(state);
       } else {
         showLoader(context);
         await bloc.onSignInRequest().then((value) {
@@ -296,45 +296,8 @@ class _BottomContainerState extends BaseState<MenuContainer> {
     }
   }
 
-  goToDynamicTestListPage(HomeState state) async {
-    showLoader(context);
-    if (connectivityResult != ConnectivityResult.none) {
-      String? userCode = SessionManager.instance.userModel.userCode;
-      String? productCode = SessionManager.instance.selectedProduct.productCode;
-      String? date = pref.dynamicTestTileLastDownload ?? "";
-      var type = "";
-      if (userCode?.isNotEmpty ?? false) {
-        if (productCode?.isNotEmpty ?? false) {
-          if (userCode.toString().equalsIgnoreCase(productCode)) {
-            type = "course";
-          } else {
-            type = "product";
-          }
-        }
-      }
-
-      testBloc
-          .getDynamicTestTile(
-              userCode: userCode,
-              productCode: productCode,
-              type: type,
-              date: date)
-          .then((value) {
-        hideLoader(context);
-        if (value) {
-          Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
-        } else {
-          Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
-        }
-      });
-    } else {
-      hideLoader(context);
-      testBloc.getDynamicSubjectListFromDB();
-    }
-  }
 
   void popupSubscriptionExpired() {
-    final DateTime now = DateTime.now();
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
     final DateFormat formateDDMMMMYYYY = DateFormat("dd-MMMM-yyyy");
     String? title = "MySubscription";
@@ -375,6 +338,51 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   void handleRenewButton() {
     checkAndOpenStorePage(SessionManager.instance.selectedProduct);
   }
+
+  goToDynamicTestListPage(HomeState state) async {
+    showLoader(context);
+    if (connectivityResult != ConnectivityResult.none) {
+      String? userCode = SessionManager.instance.userModel.userCode;
+      String? productCode = SessionManager.instance.selectedProduct.productCode;
+      String? date = pref.dynamicTestTileLastDownload ?? "";
+      var type = "";
+      if (userCode?.isNotEmpty ?? false) {
+        if (productCode?.isNotEmpty ?? false) {
+          if (userCode.toString().equalsIgnoreCase(productCode)) {
+            type = "course";
+          } else {
+            type = "product";
+          }
+        }
+      }
+
+      await  testBloc
+          .getDynamicTestTile(
+          userCode: userCode,
+          productCode: productCode,
+          type: type,
+          date: date)
+          .then((value)  async{
+        hideLoader (context);
+        if(context.deviceType()==ScreenType.mobile) {
+          await     Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
+        }else
+        {
+          await     Navigator.of(context).pushNamed(Routes.dynamicTestListTabletScreen);
+        }
+      });
+    } else {
+      await testBloc.getDynamicSubjectListFromDB();
+      hideLoader(context);
+      if(context.deviceType()==ScreenType.mobile) {
+        Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
+      }else
+      {
+        Navigator.of(context).pushNamed(Routes.dynamicTestListTabletScreen);
+      }
+    }
+  }
+
 
   void goToSubscribedCourseScreen() {
     Navigator.pushNamed(context, Routes.subscribedCourseScreen);

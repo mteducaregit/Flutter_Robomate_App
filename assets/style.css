@@ -1,0 +1,291 @@
+@font-face {
+    font-family: 'Robo';
+    src:    url('fonts/Robo.eot?n4f15i');
+    src:    url('fonts/Robo.eot?n4f15i#iefix') format('embedded-opentype'),
+        url('fonts/Robo.ttf?n4f15i') format('truetype'),
+        url('fonts/Robo.woff?n4f15i') format('woff'),
+        url('fonts/Robo.svg?n4f15i#Robo') format('svg');
+    font-weight: normal;
+    font-style: normal;
+}
+
+[class^="icon-"], [class*=" icon-"] {
+    /* use !important to prevent issues with browser extensions that change fonts */
+    font-family: 'Robo' !important;
+    speak: none;
+    font-style: normal;
+    font-weight: normal;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
+
+    /* Better Font Rendering =========== */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-store:before {
+    content: "\15d";
+}
+.icon-pentool:before {
+    content: "\d1";
+}
+.icon-uploadyouranswer:before {
+    content: "\fd";
+}
+.icon-cameracapture:before {
+    content: "\e0";
+}
+.icon-submitanswer:before {
+    content: "\d6";
+}
+.icon-Assessmentpen:before {
+    content: "\5c";
+}
+.icon-adminsetting:before {
+    content: "\e3";
+}
+.icon-migration:before {
+    content: "\e4";
+}
+.icon-intialization:before {
+    content: "\e5";
+}
+.icon-videoplay:before {
+    content: "\51";
+}
+.icon-addnote:before {
+    content: "\58";
+}
+.icon-you:before {
+    content: "\59";
+}
+.icon-radiobtn_up:before {
+    content: "\f5";
+}
+.icon-radiobtn_down:before {
+    content: "\f4";
+}
+.icon-correctanswer:before {
+    content: "\d0";
+}
+.icon-wifi_error:before {
+    content: "\57";
+}
+.icon-solution_blub:before {
+    content: "\160";
+}
+.icon-normalscreen:before {
+    content: "\28";
+}
+.icon-fullscreen:before {
+    content: "\29";
+}
+.icon-play:before {
+    content: "\4c";
+}
+.icon-pause:before {
+    content: "\6b";
+}
+.icon-ratingstar_outline:before {
+    content: "\103";
+}
+.icon-generalscience:before {
+    content: "\10f";
+}
+.icon-generalEconomics:before {
+    content: "\c7";
+}
+.icon-APTITUDEMATHS:before {
+    content: "\1a6";
+}
+.icon-Political_Science_ico:before {
+    content: "\1a5";
+}
+.icon-geometry:before {
+    content: "\11c";
+}
+.icon-History_ico:before {
+    content: "\126";
+}
+.icon-Civics:before {
+    content: "\e1";
+}
+.icon-bookkeeping:before {
+    content: "\f9";
+}
+.icon-mats_stats_ico:before {
+    content: "\1d0";
+}
+.icon-mathematics:before {
+    content: "\107";
+}
+.icon-french_ico:before {
+    content: "\66";
+}
+.icon-chemistry_ico:before {
+    content: "\10c";
+}
+.icon-biology_ico:before {
+    content: "\181";
+}
+.icon-english:before {
+    content: "\c4";
+}
+.icon-hindi_ico:before {
+    content: "\125";
+}
+.icon-sanskriti_ico:before {
+    content: "\15c";
+}
+.icon-marathi_ico:before {
+    content: "\6d";
+}
+.icon-science_ico:before {
+    content: "\15a";
+}
+.icon-geography_ico:before {
+    content: "\123";
+}
+.icon-Economics_ico:before {
+    content: "\11a";
+}
+.icon-physics_ico:before {
+    content: "\1a4";
+}
+.icon-Algebra_ico:before {
+    content: "\100";
+}
+.icon-tickmark:before {
+    content: "\38";
+}
+.icon-info_question:before {
+    content: "\c6";
+}
+.icon-enrich:before {
+    content: "\c5";
+}
+.icon-duplicate:before {
+    content: "\ca";
+}
+.icon-addbook:before {
+    content: "\cf";
+}
+.icon-curriculum:before {
+    content: "\106";
+}
+.icon-mybook_empty:before {
+    content: "\4d";
+}
+.icon-Collaboration_empty:before {
+    content: "\43";
+}
+.icon-group_empty:before {
+    content: "\121";
+}
+.icon-Performance_empty:before {
+    content: "\120";
+}
+.icon-Settings:before {
+    content: "\e2";
+}
+.icon-fitheight:before {
+    content: "\7b";
+}
+.icon-fitwidth:before {
+    content: "\7d";
+}
+.icon-singlepage:before {
+    content: "\31";
+}
+.icon-twopage:before {
+    content: "\32";
+}
+.icon-delete:before {
+    content: "\d9";
+}
+.icon-share:before {
+    content: "\40";
+}
+.icon-paperset-01:before {
+    content: "\fc";
+}
+.icon-pdf:before {
+    content: "\fe";
+}
+.icon-Poweredbymteducare-01:before {
+    content: "\50";
+}
+.icon-dummypic:before {
+    content: "\71";
+}
+.icon-Robomatelogo_reverse:before {
+    content: "\52";
+}
+.icon-add:before {
+    content: "\2b";
+}
+.icon-assessment:before {
+    content: "\41";
+}
+.icon-audio:before {
+    content: "\61";
+}
+.icon-close:before {
+    content: "\78";
+}
+.icon-downarrow:before {
+    content: "\47";
+}
+.icon-uparrow:before {
+    content: "\48";
+}
+.icon-download:before {
+    content: "\44";
+}
+.icon-edit:before {
+    content: "\65";
+}
+.icon-unlock:before {
+    content: "\75";
+}
+.icon-lock:before {
+    content: "\6c";
+}
+.icon-note:before {
+    content: "\6e";
+}
+.icon-notification:before {
+    content: "\69";
+}
+.icon-leftarrow:before {
+    content: "\3c";
+}
+.icon-rightarrow:before {
+    content: "\3e";
+}
+.icon-mybag:before {
+    content: "\62";
+}
+.icon-scheduler:before {
+    content: "\64";
+}
+.icon-performance:before {
+    content: "\70";
+}
+.icon-collabration:before {
+    content: "\63";
+}
+.icon-group:before {
+    content: "\67";
+}
+.icon-search:before {
+    content: "\73";
+}
+.icon-sync:before {
+    content: "\53";
+}
+.icon-upload:before {
+    content: "\55";
+}
+

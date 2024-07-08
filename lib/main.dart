@@ -22,6 +22,7 @@ import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'bloc/performance_bloc.dart';
 import 'bloc/schedule_bloc.dart';
+import 'bloc/solution_popup_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
@@ -100,6 +101,9 @@ class MyApp extends StatelessWidget {
             ),
             BlocProvider<FilterBloc>(
               create: (BuildContext context) => FilterBloc(),
+            ),
+            BlocProvider<SolutionPopUpBloc>(
+              create: (BuildContext context) => SolutionPopUpBloc(),
             ),
             ...testBlocs,
           ],

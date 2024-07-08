@@ -1,9 +1,13 @@
 import 'dart:ffi';
 
+import 'dynamic_test_Individual_model.dart';
+
 class DynamicTestTileModel {
   List<TestTileModel>? testTile = [];
   DateTime? ludt;
-  DynamicTestTileModel({this.testTile, this.ludt});
+  DynamicTestIndividualModel? individualModel ;
+
+  DynamicTestTileModel({this.testTile, this.ludt, this.individualModel});
   factory DynamicTestTileModel.fromJson(Map<String, dynamic> json) =>
       DynamicTestTileModel(
         testTile: json["TestList"] == null
@@ -45,6 +49,7 @@ class TestTileModel {
   int? noOfAttempts;
   int? testPaperID;
   String? testCategoryId;
+   String? testCategoryCode;
   String? categoryName;
   String? paperCode;
   String? productCode;
@@ -67,6 +72,19 @@ class TestTileModel {
   bool? isRandom;
   bool? isShowDiagnosticReport;
   bool? isShowReport;
+  bool? isDownloadQuestions;
+String? testStatus;
+bool? isViewSolution;
+  String? viewSolution;
+  bool? isViewReport;
+  String? viewReport;
+  bool? isViewDiagnostic;
+  String? viewDiagnostic;
+  bool? isEmailDiagnostic;
+  String? emailDiagnostic;
+  bool? isDownloadDiagnostic;
+  String? downloadDiagnostic;
+
 
   TestTileModel(
       {this.onlineStudentAssignmentID,
@@ -99,6 +117,7 @@ class TestTileModel {
       this.noOfAttempts,
       this.testPaperID,
       this.testCategoryId,
+        this.testCategoryCode,
       this.categoryName,
       this.paperCode,
       this.productCode,
@@ -120,7 +139,20 @@ class TestTileModel {
       this.isShowQuestionInSinglePage,
       this.isRandom,
       this.isShowDiagnosticReport,
-      this.isShowReport});
+      this.isShowReport,
+        this.isDownloadQuestions,
+      this.testStatus,
+        this.isViewSolution,
+        this.viewSolution,
+        this.isViewReport,
+        this.viewReport,
+        this.isViewDiagnostic,
+        this.viewDiagnostic,
+        this.isEmailDiagnostic,
+        this.emailDiagnostic,
+        this.isDownloadDiagnostic,
+        this.downloadDiagnostic
+      });
 
   factory TestTileModel.fromJson(Map<String, dynamic> json) {
     return TestTileModel(
@@ -154,6 +186,7 @@ class TestTileModel {
         noOfAttempts: json['NoOfAttempt'],
         testPaperID: json['TestPaperId'],
         testCategoryId: json['TestCategoryId'].toString(),
+        testCategoryCode:json.containsKey("TestCategoryCode") ? json["TestCategoryCode"] :json['TestCategoryId'].toString(),
         categoryName: json['TestCategoryName'],
         paperCode: json['PaperId'].toString(),
         productCode: json['ProductCode'],
@@ -176,8 +209,23 @@ class TestTileModel {
         isShowQuestionInSinglePage: json['IsShowQuestionInSinglePage'],
         isRandom: json['IsQuestionRandomization'],
         isShowDiagnosticReport: json['IsShowDiagnosticReport'],
-        isShowReport: json['IsShowReport']);
+        isShowReport: json['IsShowReport'],
+        isDownloadQuestions:json["IsDownloadQuestions"],
+        testStatus:json["TestStatus"],
+        isViewSolution:json["IsViewSolution"],
+        viewSolution:json["ViewSolution"],
+        isViewReport:json["IsViewReport"],
+        viewReport:json["ViewReport"],
+        isViewDiagnostic: json["IsViewDiagnostic"],
+        viewDiagnostic:json["ViewDiagnostic"],
+      isEmailDiagnostic:json["IsEmailDiagnostic"],
+      emailDiagnostic: json["EmailDiagnostic"],
+      isDownloadDiagnostic: json["IsDownloadDiagnostic"],
+      downloadDiagnostic:json["DownloadDiagnostic"]
+
+    );
   }
+
   Map<String, dynamic> toJson() {
     return {
       'OnlineStudentAssignmentId': onlineStudentAssignmentID,
@@ -210,6 +258,7 @@ class TestTileModel {
       'NoOfAttempt': noOfAttempts,
       'TestPaperId': testPaperID,
       'TestCategoryId': testCategoryId,
+      'TestCategoryCode':testCategoryCode,
       'PaperId': paperCode,
       'ProductCode': productCode,
       'IsDemo': isDemo,
@@ -230,7 +279,19 @@ class TestTileModel {
       'IsShowQuestionInSinglePage': isShowQuestionInSinglePage,
       'IsQuestionRandomization': isRandom,
       'IsShowDiagnosticReport': isShowDiagnosticReport,
-      'IsShowReport': isShowReport
+      'IsShowReport': isShowReport,
+      'IsDownloadQuestions':isDownloadQuestions,
+      'TestStatus' : testStatus,
+      'IsViewSolution':isViewSolution,
+      "ViewSolution":viewSolution,
+      "IsViewReport":isViewReport,
+      "ViewReport":viewReport,
+      "IsViewDiagnostic":isViewDiagnostic,
+      "ViewDiagnostic":viewDiagnostic,
+      "IsEmailDiagnostic":isEmailDiagnostic,
+      "EmailDiagnostic":emailDiagnostic,
+      "IsDownloadDiagnostic":isDownloadDiagnostic,
+      "DownloadDiagnostic" : downloadDiagnostic
     };
   }
 }

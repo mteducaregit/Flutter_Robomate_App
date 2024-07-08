@@ -252,4 +252,28 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+
+  Future<Response> sendUserContentRatingDetails({String? userCode, String? productContentCode, String? rating}) async{
+    try {
+
+      return await dio.post(sprintf(Endpoints.sendContentRatingDetail, [userCode, productContentCode,rating]), data:"");
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+
+  }
+
+  Future<Response>  getUserContentRatingDetailsWithProductContentCode(String? productContentCode) async{
+    try {
+      return await dio
+          .get(sprintf(Endpoints.sendContentRatingDetailWithProductContentCode, [ productContentCode]));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+
+  }
 }

@@ -115,10 +115,9 @@ class FilterBloc extends BaseCubit<FilterState> {
         newState = newState.copyWith(selectedButton: 2);
         break;
       case DynamicTestFilter.CUSTOM:
-        newState = newState.copyWith(isAllChecked: false, selectedButton: 3);
+        newState = newState.copyWith(isAllChecked: false,isCustomChecked: true, selectedButton: 3);
         break;
     }
-
     commit(newState);
   }
 

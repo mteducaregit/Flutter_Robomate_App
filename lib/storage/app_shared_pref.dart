@@ -128,6 +128,10 @@ class AppSharedPref {
 
  final String _gamificationSession="gamificationSession";
   final String _gamificationEventSeq="gamificationEventSeq";
+  final String _isSolution="isSolution";
+  final String _testAttemptAPICalled="testAttemptAPICalled";
+
+
 
   final  String KEY_BANNER_LAST_DOWNLOAD_DATE = "pref_key_banner_last_download_date";
 
@@ -1321,5 +1325,30 @@ class AppSharedPref {
     }
     return 0;
   }
+  set isSolution(int? data) {
+    _saveToDisk(_isSolution, data);
+  }
+
+  int? get  isSolution{
+    var data = _getFromDisk(_isSolution);
+    if (data != null) {
+      return data;
+    }
+    return 0;
+  }
+
+
+  set testAttemptAPICalled(bool? data) {
+    _saveToDisk(_testAttemptAPICalled, data);
+  }
+
+  bool? get testAttemptAPICalled{
+    var data = _getFromDisk(_testAttemptAPICalled);
+    if (data != null) {
+      return data;
+    }
+    return false;
+  }
+
 
 }

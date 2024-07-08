@@ -31,6 +31,8 @@ import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../base_bloc.dart';
+import '../../helpers/app_common.dart';
+
 
 enum VideoPlayStatus {
   invalid,
@@ -59,6 +61,8 @@ class VideoPlayState {
   bool isAddedInRevision = false;
    int? viewText;
   List<VNotesModel>? vNoteList;
+   bool? showSampleRate=true;
+   String? overAllRating;
   VideoPlayState(
       {this.status = VideoPlayStatus.invalid,
       this.contentTypeCode,
@@ -78,7 +82,9 @@ class VideoPlayState {
       this.authUrl,
       this.isAddedInRevision = false,
       this.viewText,
-        this.vNoteList
+        this.vNoteList,
+        this.showSampleRate,
+         this.overAllRating
       });
 
   VideoPlayState copyWith(
@@ -100,7 +106,9 @@ class VideoPlayState {
       String? authUrl,
       bool? isAddedInRevision,
         int? viewText,
-        List<VNotesModel>? vNoteList
+        List<VNotesModel>? vNoteList,
+       bool?  showSampleRate,
+         String? overAllRating
       }) {
     return VideoPlayState(
         status: status ?? this.status,
@@ -122,7 +130,9 @@ class VideoPlayState {
         authUrl: authUrl ?? this.authUrl,
         isAddedInRevision: isAddedInRevision ?? this.isAddedInRevision,
         viewText: viewText ?? this.viewText,
-        vNoteList:vNoteList ?? this.vNoteList
+        vNoteList:vNoteList ?? this.vNoteList,
+        showSampleRate:showSampleRate ?? this.showSampleRate,
+        overAllRating:overAllRating ?? this.overAllRating
     );
   }
 
@@ -266,6 +276,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
       productContentCodeAV = avLecture.firstOrNull?.productContentCode;
       vNoteList=avLecture.firstOrNull?.vNoteList;
+ bool showSampleRate= isEmpty(  avLecture.firstOrNull?.myRating);
 
       commit(state.copyWith(
           status: VideoPlayStatus.valid,
@@ -275,6 +286,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           isHtmlContentAvl: isHtmlContentAvl,
           htmlUrl: htmlUrl,
           avLecture: tempAvLecture,
+          showSampleRate:showSampleRate ,
           avLectureTest: tempAvLectureTest,
       viewText: viewText,
         isAddedInRevision: avLecture.firstOrNull?.isRevisionAdded??false,
@@ -704,5 +716,55 @@ else {
     ));
   }
 
+   Future<void>  updateRatingInStudentContentActivitySummaryDetails(String rating) async{
+     await CourseDBHelper.updateRatingInStudentContentActivitySummaryDetails(userCode: SessionManager.instance.userModel.userCode ?? "", productCode: SessionManager.instance.selectedProduct.productCode??"" , productContentCode: productContentCodeAV??"", rating: rating);
+ try {
+   await  _homeRepository.sendUserContentRatingDetails(userCode:SessionManager.instance.userModel.userCode,productContentCode: productContentCodeAV,rating:rating  ).then((value) async{
+     await CourseDBHelper.updateSyncStatus(
+         CourseDBTableColumn.tableStudentConActSumDetails,
+         CourseDBTableColumn
+             .columnStudContActSummaryDetailsProductContentCode,
+         productContentCodeAV??"",
+         CourseDBTableColumn.columnStudentConActIndDetailsIsSync);
+      await getUserContentRatingDetailsWithProductContentCode(productContentCodeAV);
+   });
+
+ } catch(e)
+     {
+       await getUserContentRatingDetailsWithProductContentCode(productContentCodeAV);
+
+     }
+  }
+
+   Future<void>getUserContentRatingDetailsWithProductContentCode(String? productContentCodeAV)
+  async{
+    try {
+      await _homeRepository.getUserContentRatingDetailsWithProductContentCode(
+          productContentCodeAV).then((value) async{
+        var response =value.data.toString();
+
+        if(response.isNotEmpty &&  response.length>2 && response.contains("\""))
+        {
+          response=response.substring(1,response.length-1);
+        }
+
+        List<String> str= [];
+        str.add(productContentCodeAV??"");
+        str.add(response);
+
+        await CourseDBHelper.insertContentRatingDetails(str);
+
+
+        commit(
+            state.copyWith(status: VideoPlayStatus.valid,
+                showSampleRate : false,
+                overAllRating: response));
+
+      });
+    }catch(e)
+    {
+ AppLogger.log("error in getUserContentRatingDetailsWithProductContentCode  : ${e}");
+    }
+  }
 
 }

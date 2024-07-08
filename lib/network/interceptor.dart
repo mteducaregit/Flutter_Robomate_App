@@ -50,6 +50,10 @@ class AppInterceptors extends Interceptor {
     if (_pref.deviceCode != null) {
       options.headers.putIfAbsent('DeviceCode', () => _pref.deviceCode);
     }
+    if(_pref.testAttemptAPICalled==true)
+      {
+        options.headers.putIfAbsent('IsSolution', () => _pref.isSolution.toString());
+      }
     handler.next(
         options); // Pass the modified options to the next interceptor or the request
   }

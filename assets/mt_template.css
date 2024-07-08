@@ -1,0 +1,61 @@
+
+ input.css-checkbox[type="radio"] {
+            display: none !important;
+        }
+
+
+        input.css-checkbox[type="checkbox"] {
+            display: none !important;
+        }
+
+/*for Radio Button*/
+input.css-checkbox[type="radio"]:checked + label.css-label.cb0 {
+    background-image: url("images/radio_select-01.png");
+}
+
+
+label.css-label.cb0 {
+    -moz-user-select: none;
+    background-image: url("images/radio_up-01.png");
+    background-size: 18px 18px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    padding-left: 30px;
+	
+}
+
+    label.css-label.cb0.selectrdo {
+        -moz-user-select: none;
+        background-image: url("images/radio_rightanswer-01.png") !important;
+        background-repeat: no-repeat;
+        background-size: 18px 18px;
+        background-position: 0px 0px !important;
+        cursor: pointer;
+        padding-left: 30px;
+    }
+
+
+/*For Check Box*/
+
+input.css-checkbox[type="checkbox"]:checked + label.css-label.cb1 {
+    background-image: url("images/checkbox_select.png");
+}
+
+label.css-label.cb1 {
+    -moz-user-select: none;
+    background-image: url("images/checkbox_up.png");
+    background-size: 18px 18px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    padding-left: 30px;
+}
+
+    label.css-label.cb1.selectchk {
+        -moz-user-select: none;
+        background-image: url("images/radiobtns_rightanswer.png");
+        background-repeat: no-repeat;
+        background-size: 18px 18px;
+        background-position: 0px 0px !important;
+        cursor: pointer;
+        padding-left: 30px;
+    }

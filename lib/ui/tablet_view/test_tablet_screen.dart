@@ -84,10 +84,10 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
                   ? Expanded(
                       child: ListView.separated(
                       padding: const EdgeInsets.only(top: 10),
-                      itemCount: state.chapterModuleList.length,
+                      itemCount: state.chapterModuleList?.length??0,
                       itemBuilder: (context, index) {
                         return buildChapterModuleItem(
-                            state.chapterModuleList.elementAt(index));
+                            state.chapterModuleList!.elementAt(index));
                       }, separatorBuilder: (BuildContext context, int index) {
                         return const Divider(
                           thickness: 1.5,

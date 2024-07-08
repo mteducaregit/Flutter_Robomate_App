@@ -1,8 +1,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
-
+import 'package:path/path.dart' as path;
 import '../storage/app_shared_pref.dart';
 
 class Utils {
@@ -173,4 +174,72 @@ class Utils {
 
     return dates;
   }
+
+  static  bool isDeviceDateDiffer(DateTime startDate, DateTime endDate) {
+    bool isDiffer = false;
+    Duration difference = endDate.difference(startDate);
+
+    print('startDate : $startDate');
+    print('endDate : $endDate');
+    print('difference : ${difference.inMilliseconds}');
+
+    int secondsInMilli = 1000;
+    int minutesInMilli = secondsInMilli * 60;
+    int hoursInMilli = minutesInMilli * 60;
+    int daysInMilli = hoursInMilli * 24;
+
+    int elapsedDays = difference.inMilliseconds ~/ daysInMilli;
+    int remainingMillis = difference.inMilliseconds % daysInMilli;
+
+    int elapsedHours = remainingMillis ~/ hoursInMilli;
+    remainingMillis = remainingMillis % hoursInMilli;
+
+    int elapsedMinutes = remainingMillis ~/ minutesInMilli;
+    remainingMillis = remainingMillis % minutesInMilli;
+
+    int elapsedSeconds = remainingMillis ~/ secondsInMilli;
+
+    if (elapsedDays > 0 || elapsedHours.abs() > 2) {
+      isDiffer = true;
+    }
+
+    return isDiffer;
+  }
+
+   static Future<String> downloadFile(String stUrl, String fileName, String destnUrl, String authKey) async {
+    String result = "fail";
+    try {
+      Dio dio = Dio();
+
+      // Set authorization header if authKey is provided
+      if (authKey.isNotEmpty) {
+        dio.options.headers['Authorization'] = 'Bearer $authKey';
+      }
+
+      // Ensure the destination directory exists
+      Directory dir = Directory(destnUrl);
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+
+      // Define the output file path
+      String filePath = path.join(destnUrl, fileName);
+      File outputFile = File(filePath);
+
+      // Remove existing file if it exists
+      if (await outputFile.exists()) {
+        await outputFile.delete();
+      }
+
+      // Download the file
+      await dio.download(stUrl, filePath);
+
+      result = filePath;
+    } catch (e) {
+      print(e);
+    }
+    return result;
+  }
+
+
 }

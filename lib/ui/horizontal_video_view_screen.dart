@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/models/revision_model.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:video_player/video_player.dart';
 
@@ -11,6 +12,7 @@ import '../../helpers/app_common.dart';
 import '../bloc/subject_details/video_play_bloc.dart';
 import '../chewie_lib/src/chewie_player.dart';
 import '../helpers/app_message.dart';
+import '../klt/util/rate_dialog.dart';
 import '../utils/listener/video_click_listener.dart';
 
 class HorizontalVideoViewScreen extends BasePage {
@@ -72,6 +74,11 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
     if (_videoPlayerController?.value.isCompleted == true && !_isVideoCompleted) {
       AppLogger.log("_onVideoPlayerChanged is completed ");
       _bloc.setVideoCompleteData(_videoPlayerController?.value, widget.revisionItem?.chapterCode);
+      if(_bloc.state.viewText=="1")
+      {
+        handleRateVideo();
+      }
+
     }
     _isVideoCompleted=true;
   }
@@ -188,6 +195,21 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
       await  _bloc.handleVNoteItem(vNoteList, vNote, true, "upd");
 
     }
+  }
+
+  void handleRateVideo() {
+
+    AppMessage.showRatingDialog(context: context,shouldShow :true,selectedType:RateIconSelection.notSelected, onIconClick: (RateIconSelection select) {
+      final rating = switch(select){
+        RateIconSelection.notSelected => '0',
+        RateIconSelection.didNotHelpMe => '1',
+        RateIconSelection.canBeBetter => '2',
+        RateIconSelection.good => '3',
+        RateIconSelection.veryGood => '4',
+        RateIconSelection.lovingIt => '5',
+      };
+      _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
+    });
   }
 
 }

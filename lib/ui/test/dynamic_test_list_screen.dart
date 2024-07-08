@@ -6,7 +6,9 @@ import 'package:robomate/bloc/filter_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../models/dynamic_test_tile_model.dart';
 import '../../models/subject_list_model.dart';
+import '../widgets/dynamic_test_list_item_container.dart';
 
 class DynamicTestListScreen extends BasePage {
   const DynamicTestListScreen({super.key});
@@ -28,11 +30,15 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   List<SubjectListModel> _subjectList = [];
 
   final List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
+  late  FilterBloc  filterBloc;
 
   @override
   void initState() {
     _bloc = TestBloc();
-    _subjectList = _bloc.state.subjectList;
+    filterBloc = context.read<FilterBloc>();
+    filterBloc.createController();
+
+    _subjectList = _bloc.state.subjectList??[];
     _tabs = _subjectList.map((subject) {
       return Tab(
         child: Text(
@@ -45,6 +51,14 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
         TabController(length: _tabs.length, vsync: this, initialIndex: 0);
     _tabController?.addListener(_handleTabSelection);
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    filterBloc.fromDateController.dispose();
+    filterBloc.toDateController.dispose();
+    filterBloc.close();
+    super.dispose();
   }
 
   void _handleTabSelection() {
@@ -61,7 +75,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
       String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
       _bloc.getDynamicTestTileFromDB(
           _bloc.state.subjectList
-                  .elementAt(_tabController?.index ?? 0)
+                  ?.elementAt(_tabController?.index ?? 0)
                   .subjectCode ??
               "",
           fromDate,
@@ -79,8 +93,8 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
         builder: (context, state) {
           return Scaffold(
             appBar: appBar(state),
-            body: (state.subjectWiseTests?.length != null &&
-                    state.subjectWiseTests!.isNotEmpty)
+            body: (state.testTileList?.length != null &&
+                    state.testTileList!.isNotEmpty)
                 ? testList(state)
                 : emptyTestList(state),
             floatingActionButton: buildFilter(),
@@ -107,7 +121,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           ),
         ),
       ),
-      bottom: _bloc.state.subjectList.isNotEmpty
+      bottom: _bloc.state.subjectList?.isNotEmpty== true
           ? PreferredSize(
               preferredSize:
                   const Size.fromHeight(50), // Adjust the height as needed
@@ -223,29 +237,25 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   }
 
   Widget testList(TestState state) {
-    return Column(
-      children: [
-        Expanded(
-            flex: 15,
-            child: ListView.separated(
-                itemCount: state.subjectWiseTests?.length ?? 0,
-                itemBuilder: (context, index) {
-                  final test = state.subjectWiseTests?[index];
-                  return Text("${test?.testName}");
-                },
-                separatorBuilder: (BuildContext context, int index) {
-                  return const Divider(
-                    thickness: 1.5,
-                    color: Colors.black54,
-                  );
-                })),
-        const Expanded(flex: 1, child: Text("bottom "))
-      ],
-    );
+    return Expanded(
+        flex: 1,
+        child: ListView.separated(
+            itemCount:state.testTileList?.length ?? 0,
+            itemBuilder: (context, index) {
+              final test = state.testTileList?[index];
+              return  DynamicTestListItemContainer( testTile: test,testList:state.testTileList??[]);
+            },
+            separatorBuilder: (BuildContext context, int index) {
+              return const Divider(
+                thickness: 1.5,
+                color: Colors.black54,
+              );
+            }));
   }
 
   void handleFilterButton() {
     AppMessage.showTestFilterAlertDialog(context,
+        bloc: filterBloc,
         positiveButtonText: "Show",
         negativeButtonText: "Cancel", onTimePickerPressed: (bloc) {
       showTimePicker(bloc);

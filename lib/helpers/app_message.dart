@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,6 +22,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../bloc/base_bloc.dart';
 import '../bloc/filter_bloc.dart';
+import '../klt/util/rate_dialog.dart';
+import '../ui/widgets/information_dialog.dart';
 import '../ui/widgets/revision_add_layout_container.dart';
 import '../ui/widgets/test_option_radio.dart';
 import '../ui/widgets/vNote_dialog_view.dart';
@@ -266,14 +269,15 @@ class AppMessage {
 
   static void showTestFilterAlertDialog(
     BuildContext context, {
+        required FilterBloc bloc,
     String? positiveButtonText,
     String? negativeButtonText,
     Function? onPositivePressed,
     Function? onNegativePressed,
     required Function? Function(FilterBloc bloc) onTimePickerPressed,
   }) {
-    FilterBloc bloc = FilterBloc();
-    bloc.createController();
+
+  //  FilterBloc bloc = FilterBloc();
 
     Widget groupFirstCheckBox(FilterState state) {
       return Container(
@@ -973,4 +977,43 @@ class AppMessage {
        ));
          });
    }
+
+
+   static void showRatingDialog(
+      { required BuildContext context, required bool shouldShow,required RateIconSelection selectedType,
+        required Function? Function(RateIconSelection select) onIconClick,
+      }) {
+    shouldShow
+        ? showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => PopScope(
+          canPop: false,
+          child: KTRateDialog(
+            title: 'Rate this lecture by selecting an emotion',
+            onRateLaterClick: () {
+              Navigator.of(context).pop();
+            },
+            onIconClick: (RateIconSelection select) {
+              onIconClick(select);
+              Navigator.of(context).pop();
+            },
+            checkedType: selectedType,
+          ),
+        ))
+        : Navigator.of(context).pop();
+  }
+
+
+  static  Future<void> showInformationDialog(String? info, BuildContext context)
+  async{
+
+    await showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return  InformationDialog(info: info);
+
+        });
+  }
 }

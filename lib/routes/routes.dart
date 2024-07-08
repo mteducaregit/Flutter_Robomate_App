@@ -30,6 +30,7 @@ import '../ui/qr_scanner_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
 import '../ui/tablet_view/book_list_tablet_screen.dart';
+import '../ui/tablet_view/dynamic_test_list_tablet_screen.dart';
 import '../ui/tablet_view/subject_details_tablet_screen.dart';
 import '../ui/test/test_chapter_list_screen.dart';
 import '../ui/subject_details/video_play_screen.dart';
@@ -82,6 +83,7 @@ class Routes {
 
   static const String subjectDetailTabletScreen = "/SubjectDetailTabletScreen";
   static const String bookListTabletScreen = "/BookListTabletScreen";
+  static const String dynamicTestListTabletScreen = '/dynamicTestListTabletScreen';
 
 
 
@@ -131,5 +133,7 @@ class Routes {
     subjectDetailTabletScreen: (BuildContext context) =>
         const SubjectDetailTabletScreen(),
     bookListTabletScreen:(BuildContext context) =>  Intro(maskClosable: true, child: const BookListTabletScreen()),
+    dynamicTestListTabletScreen: (BuildContext context) =>
+        Intro(maskClosable: true, child: const DynamicTestListTabletScreen()),
   };
 }

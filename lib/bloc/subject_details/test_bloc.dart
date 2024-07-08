@@ -23,20 +23,20 @@ enum TestStatus {
 // State
 class TestState {
   TestStatus status;
-  List<TopicModel> topicList = [];
-  List<TestTileModel> testTileList = [];
-  List<ChapterModuleModel> chapterModuleList = [];
-  List<SubjectListModel> subjectList = [];
-  List<TestTileModel>? subjectWiseTests = [];
+  List<TopicModel>? topicList = [];
+  List<TestTileModel>? testTileList = [];
+  List<ChapterModuleModel>? chapterModuleList = [];
+  List<SubjectListModel>? subjectList = [];
+ // List<TestTileModel>? subjectWiseTests = [];
   final SubjectListModel? selectedSubject;
   bool? isSearchEnable = false;
   TestState(
       {this.status = TestStatus.invalid,
-      this.topicList = const [],
-      this.testTileList = const [],
-      this.chapterModuleList = const [],
-      this.subjectList = const [],
-      this.subjectWiseTests = const [],
+      this.topicList,
+      this.testTileList ,
+      this.chapterModuleList ,
+      this.subjectList ,
+   //   this.subjectWiseTests ,
       this.isSearchEnable = false,
       this.selectedSubject});
 
@@ -46,7 +46,7 @@ class TestState {
       List<TestTileModel>? testTileList,
       List<ChapterModuleModel>? chapterModuleList,
       List<SubjectListModel>? subjectList,
-      List<TestTileModel>? subjectWiseTests,
+    //  List<TestTileModel>? subjectWiseTests,
       SubjectListModel? selectedSubject,
       bool? isSearchEnable}) {
     return TestState(
@@ -55,7 +55,7 @@ class TestState {
         testTileList: testTileList ?? this.testTileList,
         chapterModuleList: chapterModuleList ?? this.chapterModuleList,
         subjectList: subjectList ?? this.subjectList,
-        subjectWiseTests: subjectWiseTests ?? this.subjectWiseTests,
+      //  subjectWiseTests: subjectWiseTests ?? this.subjectWiseTests,
         selectedSubject: selectedSubject ?? this.selectedSubject,
         isSearchEnable: isSearchEnable ?? this.isSearchEnable);
   }
@@ -188,7 +188,7 @@ class TestBloc extends BaseCubit<TestState> {
     try {
       await _testRepository
           .getDynamicTestTile(userCode, productCode, type, date)
-          .then((value) {
+          .then((value)  async{
         var isResponseEmpty = true;
         DynamicTestTileModel? dynamicTestTile =
             DynamicTestTileModel.fromJson(value.data);
@@ -201,20 +201,20 @@ class TestBloc extends BaseCubit<TestState> {
           pref.dynamicTestTileLastDownload = dynamicTestTile.ludt.toString();
         }
         if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
-          dynamicTestTile.testTile?.forEach((element) {
-            saveDynamicTestTile(element);
+          dynamicTestTile.testTile?.forEach((element)  async{
+           await  saveDynamicTestTile(element);
           });
         }
-        getDynamicSubjectListFromDB();
-        commit(state.copyWith(
+      await  getDynamicSubjectListFromDB();
+         commit(state.copyWith(
             status: TestStatus.valid, testTileList: dynamicTestTile.testTile));
 
         return true;
       });
-      return false;
     } catch (e) {
-      return false;
+      AppLogger.log(" error  in getDynamicTestTile : ${e}");
     }
+    return false;
   }
 
   saveDynamicTestTile(TestTileModel? testTile) async {
@@ -222,30 +222,36 @@ class TestBloc extends BaseCubit<TestState> {
   }
 
   Future<void> getDynamicSubjectListFromDB() async {
-    await TestDBHelper.getDynamicSubjectList(
-            productCode: SessionManager.instance.selectedProduct.productCode,
-            userCode: SessionManager.instance.userModel.userCode)
-        .then((value) {
-      String? filter = "1";
-      String? fromDate = pref.dynamicSelectFromDate;
-      String? toDate = pref.dynamicSelectFromDate;
-      try {
-        fromDate = formatter.format(formatter.parse(fromDate ?? ""));
+     try {
+       await TestDBHelper.getDynamicSubjectList(
+           productCode: SessionManager.instance.selectedProduct.productCode,
+           userCode: SessionManager.instance.userModel.userCode)
+           .then((value) async{
+         String? filter = "1";
+         String? fromDate = pref.dynamicSelectFromDate;
+         String? toDate = pref.dynamicSelectFromDate;
+         try {
+           fromDate = formatter.format(
+               formatter.parse(fromDate ?? DateTime.now().toString()));
 
-        DateTime date2 = formatter.parse(toDate ?? "");
-        DateTime tomorrow = date2.add(const Duration(days: 1));
-        toDate = formatter.format(tomorrow);
+           DateTime date2 = formatter.parse(
+               toDate ?? DateTime.now().toString());
+           DateTime tomorrow = date2.add(const Duration(days: 1));
+           toDate = formatter.format(tomorrow);
 
-        String? todayDate =
-            pref.appConfiguration?.config?.today.toString() ?? "";
+           String? todayDate =
+               pref.appConfiguration?.config?.today.toString() ?? "";
 
-        getDynamicTestTileFromDB(value?.first.subjectCode ?? "", fromDate,
-            toDate, filter, todayDate);
-      } on FormatException catch (e) {
-        print(e);
-      }
-      commit(state.copyWith(status: TestStatus.valid, subjectList: value));
-    });
+          await  getDynamicTestTileFromDB(value?.first.subjectCode ?? "", fromDate,
+               toDate, filter, todayDate);
+         } on FormatException catch (e) {
+           print("FormatException in  getDynamicSubjectListFromDB : ${e}");
+         }
+         commit(state.copyWith(status: TestStatus.valid, subjectList: value));
+       });
+     }catch(e) {
+      AppLogger.log(" error  in getDynamicSubjectListFromDB : ${e}");
+    }
   }
 
   Future<void> getDynamicTestTileFromDB(String subjectCode, String fromDate,
@@ -262,7 +268,9 @@ class TestBloc extends BaseCubit<TestState> {
             category: category,
             today: today)
         .then((value) {
-      commit(state.copyWith(status: TestStatus.valid, subjectWiseTests: value));
+      AppLogger.log("testTileList  in getDynamicTestTileFromDB : ${state.testTileList?.length}");
+
+      commit(state.copyWith(status: TestStatus.valid, testTileList: value));
     });
   }
 }

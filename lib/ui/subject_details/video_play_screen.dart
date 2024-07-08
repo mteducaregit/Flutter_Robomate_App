@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
+import 'package:robomate/utils/html_datas.dart';
 import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
@@ -15,6 +16,8 @@ import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../klt/features/structure/bloc/structure_bloc.dart';
+import '../../klt/util/rate_dialog.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
@@ -50,6 +53,12 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   bool _isVideoCompleted = false; // Add this flag
   int i=0;
    String _internalVideoUrl ='';
+
+  bool isEmpty(String? str) {
+    return str == null || str.isEmpty;
+  }
+
+
   @override
   void initState() {
 
@@ -100,7 +109,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                   ..loadRequest(Uri.parse(state.htmlUrl.toString())))
                 : WebViewWidget(
                 controller: webViewController
-                  ..loadHtmlString(loadHTMLData(
+                  ..loadHtmlString(HTMLDatas.loadHTMLData(
                     state.htmlUrl.toString(),
                     true,
                   )))
@@ -258,30 +267,80 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                 ],
               ),
               hSpace(3.h),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.start,
+              InkWell(
+                 onTap: ()
+                {
+                    handleRateVideo(myRating : state.overAllRating);
+                },
+                child: Column(
+                  children: [
+                  if(!(state.showSampleRate==true))
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: buildMyRating(state), // Replace YourWidget with your actual widget
+                      ),
+                    buildRatingContainer(state),
 
-                children: [
-                  const Text(
-                    "ĩ",
-                    style: TextStyle(
-                        fontFamily: 'Robo',
-                        fontSize: 30,
-                        color: Colors.black54),
-                  ),
-                  vSpace(0.3.h),
-                  Text(
-                    "Rate\nVideo",
-                    style: PoppinsTextStyle.medium()
-                        .size12(),
-                  ),
-                ],
+                  ],
+                )
+
+
+
               )
             ],
           ),
         ],
       ),
     );
+ }
+
+  buildRatingContainer(VideoPlayState state)
+  {
+     return Column(
+       mainAxisAlignment: MainAxisAlignment.start,
+       children: [
+      if( state.showSampleRate==true)
+     const Text(
+       "ĩ",
+       style: TextStyle(
+           fontFamily: 'Robo',
+           fontSize: 30,
+           color: Colors.black54),
+     )
+         else
+        buildVideoRatingText( state.overAllRating  ?? (state.avLecture?.elementAtOrNull(0)?.totalRating ??"3.2") ),
+
+         vSpace(0.3.h),
+         Text(
+           "Rate\nVideo",
+           style: PoppinsTextStyle.medium()
+               .size12(),
+         ),
+       ],
+     );
+  }
+
+   buildMyRating(VideoPlayState state)
+   {
+      int? rating = int.tryParse(state.overAllRating??"4");
+
+      String  myRatingIcon = switch(rating)
+          {
+       1=>"Ğ",
+      2=>"Ģ",
+      3=>"ĭ",
+      4=>"ī",
+      5=> "Ĩ",
+        _=>"ī"
+      };
+
+      return Text("${myRatingIcon}",style:TextStyle(fontFamily: "Robo",color: HexColor.fromHex("#76D046"),fontSize: 14) );
+   }
+
+ buildVideoRatingText(String text)
+ {
+    return  Text(text,style: PoppinsTextStyle.medium(color: HexColor.fromHex("#76D046")).size14());
  }
 
   buildTestList(VideoPlayState state)
@@ -524,92 +583,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     );
   }
 
-  String loadHTMLData(String data, bool screenTypeMobile) {
-    StringBuffer str = StringBuffer();
-    str.write('<!DOCTYPE html>');
-    str.write('<html>');
-    str.write('<head>');
-    str.write(
-        '<meta http-equiv="content-type" content="text/html; charset=UTF-8">');
-    if (screenTypeMobile) {
-      str.write(
-          '<link rel="stylesheet" href="file:///android_asset/mt_template.css" type="text/css" />');
-    } else {
-      str.write(
-          '<link rel="stylesheet" href="file:///android_asset/mt_template_tablet.css" type="text/css" />');
-    }
-    str.write(
-        '<link rel="stylesheet" href="file:///android_asset/style.css" type="text/css" />');
-    if (data.toLowerCase().contains("akrutidevnatraj") ||
-        data.toLowerCase().contains("akruti_marathi")) {
-      str.write('<style type="text/css">\n'
-          '@font-face {font-family:"Akruti";\n'
-          'src: url("file:///android_asset/fonts/AakritiRegular.ttf");}' +
-          '\n' +
-          '@font-face {font-family:"Akruti_Marathi";\n'
-              'src: url("file:///android_asset/fonts/AKRUTI_L.ttf");}' +
-          '\n' +
-          '@font-face {font-family:"akrutidevnatraj";' +
-          'src: url("file:///android_asset/fonts/akrutidevnatrajnormal.ttf");}' +
-          '\n');
-      str.write(applySymbolFont());
-      str.write('\n');
-      str.write('p {\n'
-          '    margin: 0 0 10px;\n'
-          '}\n');
-      str.write(
-          '#questionTemplateQuestion > table > tbody > tr:first-child > td:first-child {\n'
-              '            min-width: 30px;\n'
-              '        #questionTemplateQuestion > table > tbody > tr > td:last-child {\n'
-              '            min-width: 15px;\n'
-              '            text-align: left !important;\n'
-              '        }');
-      str.write('</style>');
-    }
-    // Replace "your_mathjax_delimeter" with your actual MathJax delimiter
-    String delimiter = "your_mathjax_delimiter";
-    if (data.contains(delimiter)) {
-      str.write(getMathJaxData(delimiter));
-    }
-    str.write(
-        '<script src="file:///android_asset/appjs/jquery-2.2.0.min.js"></script>');
-    str.write('</head>');
-    str.write('<body>');
-    str.write(data);
-    str.write('</body></html>');
-    return str.toString();
-  }
-
-  String applySymbolFont() {
-    String strReturn = "";
-    // Implement your symbol font logic here
-    strReturn = "@font-face {font-family:\"symbol\";" +
-        "src: url(\"file:///android_asset/fonts/symbol.ttf\");}\n";
-    strReturn = strReturn +
-        "@font-face {font-family:\"Renfrew\";" +
-        "src:url(\"file:///android_asset/fonts/RENFREWN.ttf\");}\n";
-    strReturn = strReturn +
-        "@font-face {font-family:\"Rupee Foradian\";" +
-        "src: url(\"file:///android_asset/fonts/Rupee_Foradian_0.ttf\");}";
-    return strReturn;
-  }
-
-  String getMathJaxData(String delimiter) {
-    StringBuffer str = StringBuffer();
-    str.write('<script type="text/x-mathjax-config">\n');
-    str.write('MathJax.Hub.Config({\n');
-    str.write(
-        'tex2jax: {inlineMath: [["$delimiter","$delimiter"],["\\\\(","\\\\)"]]},\n');
-    str.write('webFont: "STIX-Web",\n');
-    str.write('imageFont: null,\n');
-    str.write('MathMenu: { showRenderer: false },\n');
-    str.write('showMathMenu: false\n');
-    str.write('});\n');
-    str.write('</script>\n');
-    str.write(
-        '<script type="text/javascript" src="file:///android_asset/MathJax/MathJax.js?config=TeX-AMS_HTML-full"></script>\n');
-    return str.toString();
-  }
 
   initVideoController() {
 
@@ -670,9 +643,13 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
  void _onVideoPlayerChanged()
  {
-
    if (_videoPlayerController?.value.isCompleted == true && !_isVideoCompleted) {
      AppLogger.log("_onVideoPlayerChanged is completed ");
+
+     if(_bloc.state.viewText==0)
+     {
+       handleRateVideo();
+     }
      _bloc.setVideoCompleteData(_videoPlayerController?.value, arg?["chapterCode"] as String?);
      _isVideoCompleted = true;
    }
@@ -794,5 +771,33 @@ for( var vNoteItem in vNoteList)
 
   }
   }
+
+  void handleRateVideo({String? myRating}) {
+
+    RateIconSelection selectedType=switch(myRating){
+      '1'=> RateIconSelection.didNotHelpMe,
+      '2'=>RateIconSelection.canBeBetter,
+      '3' => RateIconSelection.good,
+      '4'=>  RateIconSelection.veryGood,
+      '5'=>  RateIconSelection.lovingIt,
+    _ => RateIconSelection.notSelected
+    };
+
+    AppMessage.showRatingDialog(context: context,shouldShow :true,selectedType:selectedType, onIconClick: (RateIconSelection select) {
+
+      final rating = switch(select){
+        RateIconSelection.notSelected => '0',
+        RateIconSelection.didNotHelpMe => '1',
+        RateIconSelection.canBeBetter => '2',
+        RateIconSelection.good => '3',
+        RateIconSelection.veryGood => '4',
+        RateIconSelection.lovingIt => '5',
+      };
+      _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
+    });
+  }
+
+
+
 
 }

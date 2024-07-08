@@ -65,6 +65,8 @@ class QuestionModel {
   String? questionTagId;
   int? maxAnswers;
   int? hasOptionalQuestion = 0;
+  String?  selectedOptionNo ;
+  String? userAnswerOrder;
 
   QuestionModel({
     this.questionCode,
@@ -132,6 +134,8 @@ class QuestionModel {
     this.maxAnswers,
     this.hasOptionalQuestion,
     this.isEncrypted,
+    this.selectedOptionNo,
+   this.userAnswerOrder
   });
 
   factory QuestionModel.fromJson(Map<String, dynamic> json) {
@@ -177,7 +181,7 @@ class QuestionModel {
           : json["EOMTestResultDetailsId"],
       isAnswerCorrect: json['IsAnsweredCorrect'],
       attemptedAns: json['AttemptedAnswer'],
-      questionDuration: json['QuestionDuration'],
+      questionDuration:  json.containsKey("QuestionDuration")  ? json['QuestionDuration'] : json['TimeSpent'],
       questionmarks: json['QuestionMarks'],
       questionMarksObtained: json['QuestionMarksObtained'],
       isAVSolnViewed: json['IsAVSolnViewed'],
@@ -233,6 +237,8 @@ class QuestionModel {
           ? 1
           : 0,
       isEncrypted: json['isEncrypted'],
+        selectedOptionNo:json["StudentAnswer"],
+        userAnswerOrder:json["AnswerSelected"]
     );
   }
 
@@ -298,6 +304,8 @@ class QuestionModel {
       'maxanswerallowed': maxAnswers,
       'hasoptionalquestions': hasOptionalQuestion,
       'isEncrypted': isEncrypted,
+      'selectedOptionNo':selectedOptionNo,
+      'AnswerSelected':userAnswerOrder
     };
   }
   factory QuestionModel.fromDbJson(Map<String, dynamic> json) {
@@ -333,13 +341,13 @@ class QuestionModel {
       endTime: json['EndTime'],
       isSync: json['IsSync'] == 1,
       isSkip: json['IsQuestionSkipped'] == 1,
-      isSubmit: json['mIsSubmit'] == 1,
+      isSubmit: json.containsKey("IsQuestonSubmitted")?json["IsQuestonSubmitted"]==1 :json['mIsSubmit'] == 1,
       userAnswerOptionOrder: json['AnswerOrderSeq'] ?? "",
       questionActivityID:json.containsKey('ObjTestResultDetailsId')?
       json['ObjTestResultDetailsId'] : json["EOMTestResultDetailsId"],
       isAnswerCorrect: json['IsAnsweredCorrect'] == 1,
       attemptedAns: json['AttemptedAnswer'],
-      questionDuration: json['QuestionDuration'],
+      questionDuration:  json.containsKey("TimeSpent")  ? json['TimeSpent'] : json['QuestionDuration'],
       questionmarks: json['QuestionMarks'],
       questionMarksObtained: json['QuestionMarksObtained'],
       isAVSolnViewed: json['IsAVSolnViewed'] == 1,
@@ -368,6 +376,9 @@ class QuestionModel {
       maxAnswers: json['maxanswerallowed'],
       hasOptionalQuestion: json['hasoptionalquestions'],
       isEncrypted: json['isEncrypted'] == 1,
+        selectedOptionNo:json["StudentAnswer"],
+        userAnswerOrder:json["AnswerSelected"],
+
     );
   }
   Map<String, dynamic> toDBJson() {
@@ -401,6 +412,8 @@ class QuestionModel {
       'MatchB': matchB,
       'MatchC': matchC,
       'Instructions': instructions,
+      'selectedOptionNo':selectedOptionNo,
+      'AnswerSelected':userAnswerOrder
     };
   }
 

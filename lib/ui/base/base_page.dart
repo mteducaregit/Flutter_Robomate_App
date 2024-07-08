@@ -40,6 +40,10 @@ abstract class BaseState<Page extends BasePage> extends State<Page> {
     super.dispose();
   }
 
+   bool   isEmpty(String? str) {
+    return str == null || str.isEmpty;
+  }
+
   Future<bool> _updateConnectionStatus() async {
     try {
       final List<InternetAddress> result =

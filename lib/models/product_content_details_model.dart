@@ -57,6 +57,7 @@ class ProductContentDetailModel {
   String? paperTotalMarks;
   String? contentAccessCount;
   String? totalRating;
+  String? myRating;
   String? isTextSolution;
   String? isAvSolution;
   String? questionPaperCode;
@@ -116,6 +117,7 @@ class ProductContentDetailModel {
     this.videoPlayedResumePosition,
     this.isRevisionAdded,
     this.totalRating,
+    this.myRating,
     this.isTextSolution,
     this.isAvSolution,
     this.questionPaperCode,
@@ -222,6 +224,7 @@ class ProductContentDetailModel {
     paperTotalMarks = json["PaperTotalMarks"];
     contentAccessCount = json["ContentAccessCount"];
     isDeleted = json["IsDeleted"];
+    myRating=json["Rating"];
     isQuestionUpdated = json["TestUpdateStatus"] == "1" ? true : false;
     isAvChanged = json["IsAvChanged"] == 1 ? true : false;
     videoDownloadStatus = json["ProductContentDownloadState"];
@@ -280,6 +283,7 @@ class ProductContentDetailModel {
     data["isdel"] = isDeleted;
     data["TestUpdateStatus"] = isQuestionUpdated;
     data["isavchanged"] = isAvChanged;
+    data["Rating"]=myRating ;
     return data;
   }
 
@@ -340,6 +344,7 @@ class ProductContentDetailModel {
         : false;
     isAvChanged = json["IsAvChanged"];
     totalRating= json["ProductContentTotalRating"];
+    myRating=json["Rating"];
     isTextSolution = json["IsTextSolution"];
     isAvSolution = json["IsAVSolution"];
     questionPaperCode= json["PaperQuestionCode"];
@@ -398,7 +403,8 @@ class ProductContentDetailModel {
       "ProductContentTotalRating": totalRating,
       "IsTextSolution": isTextSolution,
       "IsAVSolution": isAvSolution,
-      "PaperQuestionCode": questionPaperCode
+      "PaperQuestionCode": questionPaperCode,
+        "Rating":myRating
     };
   }
 }

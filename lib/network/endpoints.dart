@@ -107,6 +107,16 @@ class Endpoints {
 
   static const String sendUserGamification="lmsService/setGameData";
 
+   static const String  dynamicTestGetAttemptedTestData="DynamicTest/GetAttemptedTestData?UserCode=%1\$s&OnlineAssignTestID=%2\$s&IsFirst=%3\$s&IsLast=%4\$s";
+
+  static const String  dynamicTestQuestionDetails ="product/getDynamicTestQuestionDetails?testCode=%1\$s";
+  static const String  dynamicTestInfo="DynamicTest/getTestInfo?UserCode=%1\$s&OnlineStudentAssignmentID=%2\$s";
+  static const String dynamicTestReport="DynamicTest/GetReportData?UserCode=%1\$s&TestID=%2\$s&amp;OnlineAssignTestId=%3\$s&OnlineStudentAssignmentId=%4\$s&ReportType=%5\$s&Platform=Android";
+  static const String dynamicTestSubjectSolutionDetails ="product/getSubjectiveTestSolution?TestCode=%1\$s";
+  static const String submitDynamicTestDetails ="DynamicTest/SubmitTestDetails";
+
+  static const String sendContentRatingDetail ="coursecontent/setContentRating?userCode=%1\$s&productContentCode=%2\$s&rating=%3\$s";
+  static const String sendContentRatingDetailWithProductContentCode ="product/getContentRating?productContentCode=%1\$s";
   // klt
   static const String questionsUrl = "product/getTestQuestionDetails?testCode=";
   static const String postUserSyncConfig =

@@ -3129,14 +3129,58 @@ AppLogger.log(" error in getPerformanceParentData : ${e}");
     }
   }
 
-  static Future<void> updateRating(
+  static Future<void> updateRatingInStudentContentActivitySummaryDetails(
       {required String userCode,
       required String productCode,
       required String productContentCode,
       required String rating}) async {
+
+    CourseDBManager db = await CourseDBManager.getInstance();
+
     try {
-      // todo : rating setup when video feature is done
-      // updateRatingInStudentContentActivitySummaryDetails ( Android )
+      Map<String,dynamic> updateCV =
+      {
+        CourseDBTableColumn.columnStudContActSummaryDetailsRating:rating,
+        CourseDBTableColumn.columnStudContActSummaryDetailsIsRatingSync:0,
+      };
+
+      Map<String,dynamic> insertCV =
+      {
+        CourseDBTableColumn.columnStudContActSummaryDetailsRating:rating,
+        CourseDBTableColumn.columnStudContActSummaryDetailsIsRatingSync:0,
+        CourseDBTableColumn.columnStudContActSummaryDetailsStudentUserCode:userCode,
+        CourseDBTableColumn.columnStudContActSummaryDetailsCenterCode:"0",
+        CourseDBTableColumn.columnStudContActSummaryDetailsBatchCode:"0",
+        CourseDBTableColumn.columnStudContActSummaryDetailsProductCode:productCode,
+        CourseDBTableColumn.columnStudContActSummaryDetailsProductContentCode:productContentCode,
+        CourseDBTableColumn.columnStudContActSummaryDetailsSummaryId:Utils.getUniqueID(
+        userCode,
+            "ACT-ATTENDENCE-ID"),
+      };
+
+
+      String whereClause = "${CourseDBTableColumn.columnStudContActSummaryDetailsProductContentCode} ='${productContentCode}' AND ${CourseDBTableColumn.columnStudContActSummaryDetailsStudentUserCode} = '${userCode}';";
+
+      bool? isRecordExists = await _isRecordExists(
+        CourseDBTableColumn.tableStudentConActSumDetails,
+        columnName: CourseDBTableColumn.columnStudContActSummaryDetailsProductContentCode,
+        where: whereClause,
+      );
+
+      if (!isRecordExists) {
+        await db.insertWithConfig(
+          CourseDBTableColumn.tableStudentConActSumDetails,
+          insertCV,
+        );
+      } else {
+        await db.updateWithConfig(
+          CourseDBTableColumn.tableStudentConActSumDetails,
+          updateCV,
+          whereClause,
+        );
+      }
+
+
     } catch (e) {
       rethrow;
     }
@@ -3622,6 +3666,29 @@ if(content!=null) {
       AppLogger.log("error in getVNoteList : ${e}");
     }
     return null;
+  }
+
+  static Future<void> insertContentRatingDetails(List<String?> str) async{
+    CourseDBManager db = await CourseDBManager.getInstance();
+ try {
+
+   String whereClause = "${CourseDBTableColumn.columnProductContentCode} ='${str[0]}';";
+
+
+   Map<String,dynamic> cv={
+       "ProductContentTotalRating" :str[1]
+       };
+      await db.updateWithConfig(
+        CourseDBTableColumn.tableContentStructure,
+        cv,
+        whereClause,
+      );
+
+ }catch(e)
+    {
+
+    }
+
   }
 
 

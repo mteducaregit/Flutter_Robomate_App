@@ -1,0 +1,91 @@
+{
+  "Attendance": [
+    {
+      "MonthYear": "Sep,2017",
+      "data": [
+        {
+          "SubjectCode": "SB569546",
+          "SubjectName": "Physics",
+          "TotalLecture": 40,
+          "PresentLecture": 10,
+          "TotalTest": 40,
+          "PresentTest": 30
+        },
+        {
+          "SubjectCode": "SB55862324",
+          "SubjectName": "Chemistry",
+          "TotalLecture": 40,
+          "PresentLecture": 20,
+          "TotalTest": 40,
+          "PresentTest": 10
+        },
+        {
+          "SubjectCode": "SB56956353",
+          "SubjectName": "Maths",
+          "TotalLecture": 40,
+          "PresentLecture": 35,
+          "TotalTest": 40,
+          "PresentTest": 15
+        }
+      ]
+    },
+    {
+      "MonthYear": "Oct,2017",
+      "data": [
+        {
+          "SubjectCode": "SB515220",
+          "SubjectName": "Physics",
+          "TotalLecture": 40,
+          "PresentLecture": 30,
+          "TotalTest": 40,
+          "PresentTest": 10
+        },
+        {
+          "SubjectCode": "SB8654363",
+          "SubjectName": "Chemistry",
+          "TotalLecture": 40,
+          "PresentLecture": 30,
+          "TotalTest": 40,
+          "PresentTest": 20
+        },
+        {
+          "SubjectCode": "SB8543682",
+          "SubjectName": "Maths",
+          "TotalLecture": 40,
+          "PresentLecture": 30,
+          "TotalTest": 40,
+          "PresentTest": 10
+        }
+      ]
+    },
+    {
+      "MonthYear": "Nov,2017",
+      "data": [
+        {
+          "SubjectCode": "SB683254",
+          "SubjectName": "Physics",
+          "TotalLecture": 40,
+          "PresentLecture": 25,
+          "TotalTest": 40,
+          "PresentTest": 28
+        },
+        {
+          "SubjectCode": "SB825244",
+          "SubjectName": "Chemistry",
+          "TotalLecture": 40,
+          "PresentLecture": 39,
+          "TotalTest": 40,
+          "PresentTest": 27
+        },
+        {
+          "SubjectCode": "SB85435443",
+          "SubjectName": "Maths",
+          "TotalLecture": 40,
+          "PresentLecture": 29,
+          "TotalTest": 40,
+          "PresentTest": 19
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "GraphData": [
+    {
+      "TestPerformance": [
+        {
+          "SubjectCode": "SB02314",
+          "SubjectName": "Physics",
+          "SubjectColor": "#cf3795",
+          "Percentage": 60
+        },
+        {
+          "SubjectCode": "SB02356",
+          "SubjectName": "Chemistry",
+          "SubjectColor": "#2bad49",
+          "Percentage": 20
+        },
+        {
+          "SubjectCode": "SB02379",
+          "SubjectName": "Maths",
+          "SubjectColor": "#414da1",
+          "Percentage": 40
+        }
+      ]
+    },
+    {
+      "Comparision": [
+        {
+          "MonthYear": "Dec,2017",
+          "OverallPercentage": 40,
+          "MyPercentage": 20
+        },
+        {
+          "MonthYear": "Jan,2018",
+          "OverallPercentage": 60,
+          "MyPercentage": 10
+        },
+        {
+          "MonthYear": "Feb,2018",
+          "OverallPercentage": 80,
+          "MyPercentage": 60
+        }
+      ]
+    },
+    {
+      "AttendencePercentage": 60
+    },
+    {
+      "LastWeek": {
+        "ViewLectures": 0,
+        "AttemptTests": 0,
+        "TestsAccuracy": 0
+      }
+    },
+    {
+      "CurrentWeek": {
+        "ViewLectures": 0,
+        "AttemptTests": 0,
+        "TestsAccuracy": 0
+      }
+    }
+  ]
+}

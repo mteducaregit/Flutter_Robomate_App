@@ -1,6 +1,13 @@
 class RoboAssessDBTableColumn {
   static const int databaseVersion = 12;
 
+
+  static const String colAppVersion = "AppVersion";
+  static const String colDistributedDomainName = "DistributedDomainName";
+  static const String colDistributedPortNo = "DistributedPortNo";
+  static const String colCloudDomainName = "CloudDomainName";
+
+
   // Table info for student details
   static const String tableUserDetails = "UserDetails";
   static const String colUserDetailsCustomerCode = "CustomerCode";
@@ -40,6 +47,8 @@ class RoboAssessDBTableColumn {
   static const String colUserDetailsDeviceWifiMac = "DeviceWifiMac";
   static const String colUserDetailsAcademicYear = "AcademicYear";
   static const String colUserDetailsLoggedIn = "IsLoggedIn";
+  static const String colUserDetailsLastSyncDT = "LastSyncDT";
+  static const String colUserDetailsIsDeleted = "IsDeleted";
 
   // Table info for student product details
   static const String tableUserRoboassesProductDetails = "UserProductDetails";

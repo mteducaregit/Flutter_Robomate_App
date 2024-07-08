@@ -26,6 +26,7 @@ class CenterPlayButton extends StatefulWidget {
      this.speeds,
     this. selected,
     this.showRevision,
+     this.showVnote,
     required this.vNoteList
   }) : super(key: key);
 
@@ -40,7 +41,7 @@ class CenterPlayButton extends StatefulWidget {
   List<double>? speeds;
   double? selected ;
    bool? showRevision;
-
+bool? showVnote;
    List<VNotesModel> vNoteList=[];
   @override
   State<CenterPlayButton> createState() => _CenterPlayButtonState();
@@ -90,6 +91,7 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
                             const SizedBox(
                               width: 10,
                             ),
+                            if( widget.showVnote==true )
                             _buildAddNote(),
                             const SizedBox(
                               width: 10,

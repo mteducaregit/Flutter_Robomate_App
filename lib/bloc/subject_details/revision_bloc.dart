@@ -9,6 +9,7 @@ import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/request_content_model.dart';
 import '../../models/revision_model.dart';
 import '../../repository/home_repo.dart';
+import '../../utils/keys.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
 
@@ -126,7 +127,7 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
       if (response.data.containsKey("ApiData")) {
         try {
           String strEncResponse = response.data["ApiData"];
-          String key = "er48nsjPH7G593mj"; // Retrieve key from resources
+          String key =  Keys.adminTempKey; // Retrieve key from resources
           String? strIV;
           if (pref.userModel?.userCode == null ||
               (pref.userModel?.userCode?.length ?? 0) < 16) {

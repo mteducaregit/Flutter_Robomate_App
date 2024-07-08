@@ -120,6 +120,7 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
           allowedScreenSleep: false,
           fullScreenByDefault: true,
           showControls: true,
+            showVNote: true,
           showRevision: false, showFullScreenButton:false,
             vNoteList:vNoteList??[]
         );

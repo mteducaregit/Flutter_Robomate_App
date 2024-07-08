@@ -53,6 +53,19 @@ class MainActivity: FlutterActivity() {
                     } catch (e:Exception){
 
                     }
+                } else if(call.method == "nativeQREncryption")
+                {
+                    val data = call.argument<String?>("response")?:""
+                    val key = call.argument<String?>("key")?:""
+
+                    if (data != null  && key != null) {
+                        val objDec = encryption(data, key, key)
+                        result.success(objDec)
+                    } else {
+                        result.error("ARGUMENT_ERROR", "One or more arguments are null", null)
+                    }
+
+
                 }
                 else
                 {

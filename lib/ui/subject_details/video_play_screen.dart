@@ -613,6 +613,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
      Uri.parse(videoUrl),
      isHasToken: isHasToken,
      authUrl: authUrl,
+     subTitleUrl: ""
    )
      ..addListener(_onVideoPlayerChanged)
      ..initialize().then((_) {
@@ -626,6 +627,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
            fullScreenByDefault: false,
            showControls: true,
            showRevision: true,
+           showVNote: true,
            showFullScreenButton: true,
            vNoteList: vNoteList ?? []
        );

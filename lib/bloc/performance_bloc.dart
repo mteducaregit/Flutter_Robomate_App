@@ -30,7 +30,7 @@ class PerformanceState {
   PerformanceStatus status;
   List<SubjectListModel>? listSubject = [];
   double? maxChartY = 10.0;
-  bool? isPerformanceActive = true;
+  bool isPerformanceActive = true;
   List<ChapterModel>? chapterList;
   List<AttendanceSummaryModel>? attendanceList = [];
   List<ActivityChildModel>? activityChildList = [];
@@ -39,7 +39,7 @@ class PerformanceState {
       {this.status = PerformanceStatus.invalid,
       this.listSubject,
       this.maxChartY,
-      this.isPerformanceActive,
+      this.isPerformanceActive=true,
       this.chapterList,
       this.attendanceList,
       this.activityChildList});

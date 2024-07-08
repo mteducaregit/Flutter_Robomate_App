@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:app_settings/app_settings.dart';
 import 'package:archive/archive.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -32,6 +33,7 @@ import '../models/product_model.dart';
 import '../models/subject_list_model.dart';
 import '../repository/auth_repo.dart';
 import '../utils/course_db_table_column.dart';
+import '../utils/keys.dart';
 import 'base_bloc.dart';
 
 enum HomeStatus {
@@ -1316,4 +1318,16 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
     return subjectIsNotEmpty;
   }
+
+   Future<Response> accessContentUrl(String path)
+    async{
+      return await _homeRepository
+         .getAccessContentUrl(
+         "",
+         path);
+   }
+
+
+
+
 }

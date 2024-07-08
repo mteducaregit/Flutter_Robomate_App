@@ -28,6 +28,7 @@ import '../../storage/app_shared_pref.dart';
 import '../../ui/workmanager/work_manager_service.dart';
 import '../../utils/encryption_manager.dart';
 import '../../utils/enums/sub_scription_type.dart';
+import '../../utils/keys.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../base_bloc.dart';
@@ -396,7 +397,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       if (response.data.containsKey("ApiData")) {
         try {
           String strEncResponse = response.data["ApiData"];
-          String key = "er48nsjPH7G593mj"; // Retrieve key from resources
+          String key = Keys.adminTempKey; // Retrieve key from resources
           String? strIV;
           if (pref.userModel?.userCode == null ||
               (pref.userModel?.userCode?.length ?? 0) < 16) {

@@ -146,8 +146,7 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
                   children: _tabs.map((tab) {
                     AppLogger.log(
                         "isPerformanceActive : ${state.isPerformanceActive}");
-                    return state.isPerformanceActive == true ||
-                            state.isPerformanceActive == null
+                    return state.isPerformanceActive == true
                         ? PerformanceActiveContainer(
                             chapterList: state.chapterList ?? [],
                             subject: _listSubject

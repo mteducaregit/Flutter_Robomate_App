@@ -293,6 +293,7 @@ class ChewieController extends ChangeNotifier {
     this.hideControlsTimer = defaultHideControlsTimer,
     this.controlsSafeAreaMinimum = EdgeInsets.zero,
     this.showRevision,
+    this.showVNote,
    this. showFullScreenButton,
     this.vNoteList
   }) : assert(
@@ -343,6 +344,7 @@ class ChewieController extends ChangeNotifier {
     List<DeviceOrientation>? deviceOrientationsAfterFullScreen,
     Duration? progressIndicatorDelay,
     bool? showRevision,
+    bool? showVNote,
     List<VNotesModel>? vNoteList,
   bool? showFullScreenButton ,
     Widget Function(
@@ -401,6 +403,7 @@ class ChewieController extends ChangeNotifier {
       progressIndicatorDelay:
           progressIndicatorDelay ?? this.progressIndicatorDelay,
         showRevision:showRevision ??      this.showRevision,
+        showVNote: showVNote ?? this.showVNote,
         showFullScreenButton:showFullScreenButton ?? this.showFullScreenButton,
         vNoteList:vNoteList ?? this.vNoteList
     );
@@ -553,7 +556,9 @@ class ChewieController extends ChangeNotifier {
   final EdgeInsets controlsSafeAreaMinimum;
 
    bool? showRevision;
-   bool? showFullScreenButton;
+  bool? showVNote;
+
+  bool? showFullScreenButton;
    List<VNotesModel>? vNoteList;
 
   static ChewieController of(BuildContext context) {

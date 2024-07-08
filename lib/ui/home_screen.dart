@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/schedule_bloc.dart';
@@ -22,6 +24,7 @@ import '../helpers/app_message.dart';
 import '../models/product_model.dart';
 import '../models/subject_list_model.dart';
 import '../utils/enums/sub_scription_type.dart';
+import '../utils/keys.dart';
 import 'widgets/menu_container.dart';
 
 class HomeScreen extends BasePage {
@@ -38,6 +41,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
   List<BannerModel> _banners = [];
   bool isDataLoaded = false;
+  var platform = const MethodChannel("example.robomate/channel");
 
   @override
   void initState() {
@@ -101,11 +105,18 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                   height: 10,
                 ),
                 state.qrScannerEnabled
-                    ? FloatingActionButton(
-                        onPressed: () async {
-                          Navigator.of(context)
-                              .pushNamed(Routes.qrScannerScreen);
-                        },
+                    ?
+
+                FloatingActionButton(
+                        onPressed: ()  async{
+                          // Navigate to the QR scanner screen and wait for the result
+                          final result = await Navigator.pushNamed(context, Routes.qrScannerScreen);
+
+                          // Handle the returned QR code result
+                          if (result != null && result is String) {
+                            handleQRCodeReturn(result);
+                          }
+                         },
                         backgroundColor: Colors.green,
                         elevation: 10.0,
                         // Set the elevation
@@ -464,7 +475,102 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           arguments: {"pageViewValue": str, "position": 2});
     }
   }
+  Future<void> playInternalVideo(String keyData)
+  async{
 
+     try {
+       Map<String, dynamic> jsonObject = jsonDecode(
+           keyData);
+       var url = jsonObject["url"];
+
+       var key = Keys.qrScannerTempKey;
+       String? strDecJson = await callNativeQREncryption(url, key);
+
+       await _bloc.accessContentUrl(strDecJson ?? "").then((response) async {
+         try {
+           var datas = await decodeResponse(response);
+           var fileUrl = datas?["ContentUrl"];
+           var hasToken = datas?["hasToken"];
+           var subTitlePath = datas?["SubtitleUrl"];
+           var authorizationToken = '';
+
+           if (hasToken) {
+             authorizationToken =
+             "${pref.appConfiguration?.config?.apiRootUrl ??
+                 "https://roboapi.robomateplus.in/"}${sprintf(
+                 "ams/getkey?KID=%1\$s", [
+               strDecJson
+             ])}";
+           }
+
+           Map<String, dynamic> ar = {
+             "url": fileUrl,
+             "authUrl": authorizationToken,
+             "subTitleUrl": subTitlePath
+           };
+           goToQRVideoScreen(ar);
+         } catch (e) {
+           AppMessage.errorMessage("No Video Available");
+         }
+       });
+     }catch(e)
+    {
+      AppMessage.errorMessage("No Video Available");
+    }
+
+ }
+
+
+  Future<Map<String, dynamic>?> decodeResponse(Response response) async {
+    var encVal = response.headers["ENC"] != null ? true : false;
+    if (encVal) {
+      if (response.data.containsKey("ApiData")) {
+        try {
+          String strEncResponse = response.data["ApiData"];
+          String key = Keys.adminTempKey; // Retrieve key from resources
+          String? strIV;
+          if (pref.userModel?.userCode == null ||
+              (pref.userModel?.userCode?.length ?? 0) < 16) {
+            strIV = key;
+          } else {
+            strIV = pref.userModel?.userCode?.substring(0, 16);
+          }
+
+          var strDecResponse =
+          await callNativeEncryption(strEncResponse, strIV ?? "", key);
+          Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
+          return objDec;
+        } catch (e) {
+          return null;
+        }
+      }
+      return null;
+    }
+    return null;
+  }
+  Future<String?> callNativeQREncryption(
+      String response, String key) async {
+    try {
+      var arguments = {'response': response, 'key': key};
+      var v = await platform.invokeMethod("nativeQREncryption", arguments);
+      // {"response": response, "strIV": strIV, "key": key}
+      return v;
+    } catch (e) {
+    }
+    return null;
+  }
+
+  Future<String?> callNativeEncryption(
+      String response, String strIV, String key) async {
+    try {
+      var arguments = {'response': response, 'strIV': strIV, 'key': key};
+      var v = await platform.invokeMethod("nativeEncryption", arguments);
+      // {"response": response, "strIV": strIV, "key": key}
+      return v;
+    } catch (e) {
+    }
+    return null;
+  }
   void handleSyncActionBar() {
     if (isConnectionAvailable) {
       showLoader(context);
@@ -482,4 +588,79 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   void goToSynchronizePage() {
     Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
+
+  void goToQRVideoScreen(Map<String, dynamic> ar) {
+
+    Navigator.pushNamed(context, Routes.qrVideoScreen,arguments: ar);
+  }
+
+  void goToFullYoutubeVideoScreen(Map<String, dynamic>? arguments) {
+
+    Navigator.pushNamed(context, Routes.youtubeFullVideoScreen,arguments: arguments);
+
+  }
+
+  void handleQRCodeReturn(String? result) {
+
+    if ( !isEmpty(result)) {
+      try {
+        Map<String, dynamic> jsonObject = jsonDecode(
+            result!);
+
+        var type = jsonObject["type"];
+        var url = jsonObject["url"];
+        if (type.toString().equalsIgnoreCase("mp4")) {
+          Map<String, dynamic> arguments =
+          {
+            "url": url,
+            "isHasToken": false,
+            "authUrl": "",
+            "videoPosition": "0"
+          };
+
+          goToQRVideoScreen(arguments);
+        }
+        else if (type.toString().equalsIgnoreCase("youtube")) {
+          Map<String, dynamic>? arguments;
+          arguments?["videoId"] = url;
+
+          goToFullYoutubeVideoScreen(arguments);
+        } else {
+          playInternalVideo(result);
+        }
+      } catch (e) {
+        if (!isEmpty(result)) {
+          if (result!.contains("youtu.be")) {
+            String videoID = result.substring(result.lastIndexOf("/") + 1);
+            Map<String, dynamic> argument =
+            {
+              "videoId": videoID
+            };
+            goToFullYoutubeVideoScreen(argument);
+          }
+          else {
+            String keyData = "your/key/data/here"; // Replace with your actual key_data string
+            String pattern = r"(?<=watch\?v=|/videos/|embed\\/)[^#\&\?]*";
+            RegExp regExp = RegExp(pattern);
+            Match? match = regExp.firstMatch(keyData);
+
+            if (match != null) {
+              String youtubeId = match.group(0)!;
+              Map<String, dynamic> argument =
+              {
+                "videoId": youtubeId
+              };
+              goToFullYoutubeVideoScreen(argument);
+            }
+            else {
+              playInternalVideo(keyData);
+            }
+          }
+        }
+      }
+    }
+  }
+
+
+
 }

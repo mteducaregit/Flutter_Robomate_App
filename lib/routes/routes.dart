@@ -13,6 +13,7 @@ import 'package:robomate/ui/synchronize_screen.dart';
 import 'package:robomate/ui/test/dynamic_test_list_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
+import 'package:robomate/ui/youtube_videos/youtubeFullVideoScreen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
 import '../klt/features/answers/answers_screen.dart';
@@ -26,7 +27,8 @@ import '../ui/book/bookList_screen.dart';
 import '../ui/home_screen.dart';
 import '../ui/my_schedule_screen.dart';
 import '../ui/performance_screen.dart';
-import '../ui/qr_scanner_screen.dart';
+import '../ui/qr/qr_scanner_screen.dart';
+import '../ui/qr/qr_video_screen.dart';
 import '../ui/register_screen.dart';
 import '../ui/subcribed_courses_screen.dart';
 import '../ui/tablet_view/book_list_tablet_screen.dart';
@@ -61,6 +63,9 @@ class Routes {
   static const String qrScannerScreen = '/qrScannerScreen';
   static const String videoPlayScreen = '/videoPlayScreen';
   static const String dynamicTestListScreen = '/dynamicTestListScreen';
+
+  static const String qrVideoScreen = '/qrVideoPlayScreen';
+  static const String youtubeFullVideoScreen = '/YoutubeFullVideoScreen';
 
   // klt test module
   static const String testChapterListScreen = '/testChapterListScreen';
@@ -110,6 +115,9 @@ class Routes {
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const DynamicTestListScreen()),
+
+    qrVideoScreen:(BuildContext context) => const QRVideoScreen(),
+    youtubeFullVideoScreen:(BuildContext context) => const YoutubeFullVideoScreen(),
 
     // klt test module
     testChapterListScreen: (BuildContext context) =>

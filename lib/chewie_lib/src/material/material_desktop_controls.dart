@@ -371,6 +371,8 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
       controller: controller,
         speeds: chewieController.playbackSpeeds,
         selected: _latestValue.playbackSpeed,
+          showRevision: chewieController.showRevision,
+          showVnote:chewieController.showVNote,
         vNoteList:chewieController.vNoteList??[]
       ),
     );

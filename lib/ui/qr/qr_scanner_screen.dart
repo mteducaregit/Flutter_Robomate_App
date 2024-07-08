@@ -99,9 +99,11 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   void _onQRViewCreated(QRViewController controller) {
     this.controller = controller;
     controller.scannedDataStream.listen((scanData) {
-      setState(() {
+       Navigator.pop(context,scanData.code);
+
+     /* setState(() {
         result = scanData;
-      });
+      });*/
     });
   }
 }

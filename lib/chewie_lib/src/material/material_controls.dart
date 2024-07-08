@@ -414,6 +414,7 @@ class _MaterialControlsState extends State<MaterialControls>
         speeds: chewieController.playbackSpeeds,
         selected: _latestValue.playbackSpeed,
         showRevision:chewieController.showRevision ,
+        showVnote:chewieController.showVNote,
         vNoteList:chewieController.vNoteList??[] ,
       ),
     );

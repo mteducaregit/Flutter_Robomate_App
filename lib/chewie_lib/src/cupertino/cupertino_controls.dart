@@ -378,6 +378,7 @@ class _CupertinoControlsState extends State<CupertinoControls>
         speeds: chewieController.playbackSpeeds,
         selected: _latestValue.playbackSpeed,
         showRevision:chewieController.showRevision ,
+        showVnote:chewieController.showVNote,
         vNoteList:chewieController.vNoteList??[] ,
       ),
     );

@@ -29,6 +29,7 @@ import '../../ui/workmanager/work_manager_service.dart';
 import '../../utils/encryption_manager.dart';
 import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/keys.dart';
+import '../../utils/mtconstants.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../base_bloc.dart';
@@ -64,6 +65,7 @@ class VideoPlayState {
   List<VNotesModel>? vNoteList;
    bool? showSampleRate=true;
    String? overAllRating;
+   int? downloadStatus;
   VideoPlayState(
       {this.status = VideoPlayStatus.invalid,
       this.contentTypeCode,
@@ -85,7 +87,8 @@ class VideoPlayState {
       this.viewText,
         this.vNoteList,
         this.showSampleRate,
-         this.overAllRating
+         this.overAllRating,
+        this.downloadStatus
       });
 
   VideoPlayState copyWith(
@@ -109,7 +112,8 @@ class VideoPlayState {
         int? viewText,
         List<VNotesModel>? vNoteList,
        bool?  showSampleRate,
-         String? overAllRating
+         String? overAllRating,
+        int? downloadStatus
       }) {
     return VideoPlayState(
         status: status ?? this.status,
@@ -159,6 +163,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
   var mAVFileUrlOnline;
 
+  int? downloadStatus;
   final connectivityResult =   Connectivity().checkConnectivity();
 
   Future<String?> getProductDatabasePath() async {
@@ -278,7 +283,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       productContentCodeAV = avLecture.firstOrNull?.productContentCode;
       vNoteList=avLecture.firstOrNull?.vNoteList;
  bool showSampleRate= isEmpty(  avLecture.firstOrNull?.myRating);
-
+      downloadStatus= avLecture.firstOrNull?.videoDownloadStatus;
       commit(state.copyWith(
           status: VideoPlayStatus.valid,
           contentTypeCode: contentTypeCode,
@@ -291,7 +296,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           avLectureTest: tempAvLectureTest,
       viewText: viewText,
         isAddedInRevision: avLecture.firstOrNull?.isRevisionAdded??false,
-          vNoteList:vNoteList
+          vNoteList:vNoteList,
+          downloadStatus:downloadStatus
       ));
       return true;
     } catch (e) {

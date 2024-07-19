@@ -267,9 +267,57 @@ class HomeRepository extends BaseRepository {
 
   Future<Response>  getUserContentRatingDetailsWithProductContentCode(String? productContentCode) async{
     try {
-      return await dio
-          .get(sprintf(Endpoints.sendContentRatingDetailWithProductContentCode, [ productContentCode]));
+      return await dio.get(sprintf(Endpoints.sendContentRatingDetailWithProductContentCode, [ productContentCode]));
     } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+
+  }
+
+  Future<Response>  assignVideoDownloadStatus(
+  {required String? userCode,required String? productContentCode,required int appAction}) async{
+
+    try{
+ var deviceCode=pref.deviceCode;
+       Map<String,dynamic> data = {
+         "UserCode":userCode,
+         "AppAction" :appAction
+       };
+        if(!isEmpty(productContentCode)) {
+          data["ProductContentCode"] = productContentCode;
+        }
+ if(!isEmpty(deviceCode)) {
+   data["DeviceCode"] = deviceCode;
+ }
+
+      return await dio.post(Endpoints.contentDownloadStatus,data: data);
+
+    }on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+
+  }
+
+  Future<Response>  getVideoDownloadData(String? url, String? authUrl, String? location) async{
+    try{
+      Map<String,dynamic> data = {
+      };
+
+       if(!isEmpty(authUrl))
+         {
+           data["Authorization"]=authUrl;
+         }
+
+      return await dio.get("",options:Options(
+        headers: data,
+        responseType: ResponseType.bytes, // For InputStream equivalent
+      ) );
+
+    }on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;

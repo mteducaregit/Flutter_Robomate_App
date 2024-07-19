@@ -11,6 +11,11 @@ abstract class BaseRepository {
 
   AppSharedPref pref = AppSharedPref.instance;
 
+
+  bool   isEmpty(String? str) {
+    return str == null || str.isEmpty;
+  }
+
   Dio get dio {
     return _dio;
   }

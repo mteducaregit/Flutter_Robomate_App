@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:robomate/bloc/subject_details/video_download_bloc.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/html_datas.dart';
@@ -35,6 +36,8 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     with SingleTickerProviderStateMixin
     implements TestDisplayClickListener, VideoClickListener {
   late VideoPlayBloc _bloc;
+
+  VideoDownloadBloc videoDownloadBloc=VideoDownloadBloc();
   final connectivityResult = Connectivity().checkConnectivity();
 
   final DateFormat formateDMYH = DateFormat('dd MMM yyyy HH:mm:ss');
@@ -249,22 +252,28 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  SizedBox(
-                      height: 45,
-                      width: 35,
-                      child: circularWithOutProgress()),
-                  //circularProgressWithText(percentage: 10)),
-                  vSpace(0.3.h),
-                  Text(
-                    "Save\nOffline",
-                    style:
-                    const PoppinsTextStyle.medium()
-                        .size12(),
-                  ),
-                ],
+              InkWell(
+                onTap: ()
+                {
+                  handleVideoDownloading(myRating : state.overAllRating,downloadStatus:state.downloadStatus,AVFileUrlOffline:state.avFileUrlOffline ,  playableUrl: state.playableUrl );
+                },
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                        height: 45,
+                        width: 35,
+                        child: circularWithOutProgress()),
+                    //circularProgressWithText(percentage: 10)),
+                    vSpace(0.3.h),
+                    Text(
+                      "Save\nOffline",
+                      style:
+                      const PoppinsTextStyle.medium()
+                          .size12(),
+                    ),
+                  ],
+                ),
               ),
               hSpace(3.h),
               InkWell(
@@ -799,6 +808,28 @@ for( var vNoteItem in vNoteList)
     });
   }
 
+ Future<void> handleVideoDownloading({String? myRating, int? downloadStatus,String? AVFileUrlOffline ,String? playableUrl}) async{
+if(connectivityResult!=ConnectivityResult.none)
+  {
+
+    showYesOrNoAlertBox(downloadStatus,AVFileUrlOffline,playableUrl);
+
+  }
+else
+  {
+     AppMessage.errorMessage("Internet Connection Unavailable");
+  }
+
+  }
+
+
+ showYesOrNoAlertBox(int? downloadStatus,String? AVFileUrlOffline ,String? playableUrl)
+ {
+   AppMessage.showAlertDialog(context, title: "Download Information", content: "Do you want to save this video locally for offline viewing?\nUse of WiFi connection for video download is recommended.", positiveButtonText: "Yes",onPositivePressed:()
+   {
+     videoDownloadBloc.handleVideoDownload(downloadStatus:downloadStatus,productContentCodeAV:_bloc.productContentCodeAV,AVFileUrlOffline: AVFileUrlOffline,  playableUrl:playableUrl  );
+   });
+ }
 
 
 

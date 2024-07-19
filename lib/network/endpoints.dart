@@ -117,6 +117,8 @@ class Endpoints {
 
   static const String sendContentRatingDetail ="coursecontent/setContentRating?userCode=%1\$s&productContentCode=%2\$s&rating=%3\$s";
   static const String sendContentRatingDetailWithProductContentCode ="product/getContentRating?productContentCode=%1\$s";
+
+  static const String contentDownloadStatus="device/contentDownload";
   // klt
   static const String questionsUrl = "product/getTestQuestionDetails?testCode=";
   static const String postUserSyncConfig =

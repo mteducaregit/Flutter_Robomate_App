@@ -80,6 +80,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     final code = session.chapterCode;
     // tabs
     List<bool> tabs = await _getTabs(chapterCode: code);
+    AppLogger.debug(tag: "linn.chapters.bool", message: tabs);
     // 0 - module
     // 1 - lecture
     // 2 - chapter
@@ -160,9 +161,11 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       {required List<bool> availableTests,
       required String chapterCode,
       required Emitter<KTChaptersState> emitter}) async {
+    AppLogger.debug(
+        tag: "lee.bal.item.click.bloc",
+        message: "$availableTests : $chapterCode");
     String? batchCode = '0';
     String? centerCode = '0';
-
     final userCode = SessionManager.instance.userModel.userCode;
     final productCode = SessionManager.instance.selectedProduct.productCode;
 
@@ -212,7 +215,6 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
 
         emitter(state.updateModules(modules: modules));
       }
-
       if (availableTests.elementAtOrNull(1) == true) {
         // LECTURE
         // ContentTypeCode = 04
@@ -280,10 +282,30 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
             }
           }
         }
-
         emitter(state.updateChapters(chapters: chapters ?? []));
       }
+
+      List<TestType> tests = [];
+      for (var i = 0; i < availableTests.length; i++) {
+        if (availableTests[i]) {
+          if (i == 0) {
+            tests.add(TestType.module);
+          }
+          if (i == 1) {
+            tests.add(TestType.lecture);
+          }
+          if (i == 2) {
+            tests.add(TestType.chapter);
+          }
+        }
+      }
+
+      if (availableTests.contains(true)) {
+        emitter(state.updateState(state: ChaptersUiHasData()));
+      }
+      emitter(state.updateTabs(tests: tests));
     } catch (e) {
+      AppLogger.debug(tag: e.toString(), message: "lee.bal.ui.throw");
       rethrow;
     }
   }
@@ -435,7 +457,8 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     required ChaptersOneTimeBloc oneTimeBloc,
     required ProductContentDetailModel data,
   }) async {
-    AppLogger.debug(tag: "linn.chapters.onClickSolution", message: data.testCode);
+    AppLogger.debug(
+        tag: "linn.chapters.onClickSolution", message: data.testCode);
 
     TestModel? testModel =
         await repository.loadTestModelFromDb(testCode: data.testCode ?? "");

@@ -71,7 +71,7 @@ class TestListBloc extends BaseCubit<TestListState> {
     }
   }
 
-  Future<bool> checkAvailableTestForTab({required String? chapterCode}) async {
+  Future<List<bool>> checkAvailableTestForTab({required String? chapterCode}) async {
     try {
       final path = await getProductDatabasePath() ?? '';
       final name = '${SessionManager.instance.selectedProduct.productCode}.db';
@@ -88,12 +88,12 @@ class TestListBloc extends BaseCubit<TestListState> {
       if (testTabList.isNotEmpty) {
         await getTestList(
             availableTests: testTabList, chapterCode: chapterCode);
-        return true;
+        return testTabList;
       }
 
-      return false;
+      return [];
     } catch (e) {
-      return false;
+      return [];
     }
   }
 

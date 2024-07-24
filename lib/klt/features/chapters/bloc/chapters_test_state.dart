@@ -29,8 +29,8 @@ class KTChaptersState {
     required this.limit,
   });
 
-  factory KTChaptersState.initial() =>  KTChaptersState(
-    uiState: ChaptersUiLoading(),
+  factory KTChaptersState.initial() => KTChaptersState(
+        uiState: ChaptersUiLoading(),
         title: "",
         subTitle: '',
         color: '',
@@ -107,13 +107,24 @@ class KTChaptersState {
 
   KTChaptersState updateChapters(
           {required List<ProductContentDetailModel> chapters}) =>
-      copyWith(chapters: chapters);
+      copyWith(chapters: chapters
+      );
+
+  KTChaptersState updateState(
+      {required ChaptersUiState state}) =>
+      copyWith(uiState: state
+      );
+
+  KTChaptersState updateTabs(
+      {required List<TestType> tests}) =>
+      copyWith(tabs: tests
+      );
 }
 
 sealed class ChaptersUiState {}
 
- class ChaptersUiLoading extends ChaptersUiState {}
+class ChaptersUiLoading extends ChaptersUiState {}
 
- class ChaptersUiEmpty extends ChaptersUiState {}
+class ChaptersUiEmpty extends ChaptersUiState {}
 
- class ChaptersUiHasData extends ChaptersUiState {}
+class ChaptersUiHasData extends ChaptersUiState {}

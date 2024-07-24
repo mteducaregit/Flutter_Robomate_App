@@ -253,7 +253,9 @@ class _TestScreenState extends BaseState<TestScreen>
     await getChapterList();
   }
 
-  chapterModuleItemHandler() {}
+  chapterModuleItemHandler() {
+      AppLogger.debug(tag: "linn.mobile.chapter.click", message: "here");
+  }
 
   void _handleTabSelection() {
     SessionManager.instance.selectedSubject = SessionManager

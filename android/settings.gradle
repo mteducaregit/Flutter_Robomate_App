@@ -26,5 +26,5 @@ plugins {
     id "com.android.application" version "7.3.0" apply false
 }
 gradle.ext.androidxMediaModulePrefix = 'media-'
-apply from: file("C:\\Android Project\\robomate\\android\\media\\core_settings.gradle")
+apply from: file("/Users/kyawlinnthant/freelance/Robo+Flutter/android/media/core_settings.gradle") // replace with my own
 include ":app"

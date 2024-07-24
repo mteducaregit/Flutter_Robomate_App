@@ -6,6 +6,7 @@ import 'package:robomate/utils/session_manager.dart';
 import '../../bloc/subject_details/test_bloc.dart';
 import '../../bloc/subject_details/test_list_bloc.dart';
 import '../../helpers/app_message.dart';
+import '../../klt/features/chapters/bloc/chapters_test_bloc.dart';
 import '../../routes/routes.dart';
 
 class TestListItemContainer extends BasePage {
@@ -35,12 +36,11 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
     return BlocBuilder<TestBloc, TestState>(
         bloc: bloc,
         builder: (context, state) {
-
           final percentage = widget.chapter?.avPercentage ?? 0.0;
           final percentageText = percentage.toStringAsFixed(2);
 
           return Container(
-            padding: EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: InkWell(
               onTap: () {
                 chapterItemHandler(widget.chapter?.chapterCode);
@@ -58,11 +58,14 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
                             child: CircleAvatar(
                               radius: 10,
                               backgroundColor: Colors.white,
-                              backgroundImage: const AssetImage("assets/images/circular.png"),
+                              backgroundImage: const AssetImage(
+                                  "assets/images/circular.png"),
                               child: Center(
                                 child: Text(
                                   "C",
-                                  style: const PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                                  style: const PoppinsTextStyle.medium(
+                                          color: Colors.black54)
+                                      .size14(),
                                 ),
                               ),
                             ),
@@ -70,7 +73,7 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
                         ),
                       ),
                       Expanded(
-                          flex:9,
+                          flex: 9,
                           child: Text(
                             "${widget.chapter?.chapterDisplayName}",
                             style: const PoppinsTextStyle.semiBold(
@@ -155,11 +158,22 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
     testListBloc
         .checkAvailableTestForTab(chapterCode: chapterCode)
         .then((value) {
-      if (value) {
-        if( context.deviceType()==ScreenType.mobile ) {
-           goToTestChapterListScreen(chapterCode: chapterCode ?? "");
+      if (value.isNotEmpty) {
+        if (context.deviceType() == ScreenType.mobile) {
+          AppLogger.debug(
+              tag: "lee.bal.item.click.mobile",
+              message: "$value : $chapterCode");
+          goToTestChapterListScreen(chapterCode: chapterCode ?? "");
+        } else {
+          AppLogger.debug(
+              tag: "lee.bal.item.click.tablet",
+              message: "$value : $chapterCode");
+          BlocProvider.of<KTChaptersBloc>(context).add(
+            KTChaptersDataEvent(
+                chapterCode: chapterCode ?? '', availableTest: value),
+          );
         }
-        }
+      }
     });
   }
 

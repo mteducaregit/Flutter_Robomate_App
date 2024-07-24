@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:robomate/helpers/app_common.dart';
 
 import '../../../../models/product_content_details_model.dart';
-import '../../../../theme/themes.dart';
-import '../../../../ui/base/base_page.dart';
-import '../list/test_list.dart';
 import '../../../core/types/test_type.dart';
+import '../list/test_list.dart';
 import 'chapters_has_data_top_app_bar.dart';
 
 class KChaptersHasData extends BasePage {
@@ -56,14 +53,15 @@ class _KChaptersHasDataState extends BaseState<KChaptersHasData> {
     return DefaultTabController(
       length: widget.tabs.length,
       child: Scaffold(
-          appBar: context.deviceType()==ScreenType.mobile ? KChaptersHasDataTopAppBar(
+          appBar: KChaptersHasDataTopAppBar(
             title: widget.title,
             subTitle: widget.subTitle,
             color: widget.color,
             tabs: widget.tabs,
             onBackClick: widget.onBackClick,
             onSyncClick: widget.onSyncClick,
-          ) : null,
+            forMobile: context.deviceType() == ScreenType.mobile,
+          ),
           body: _tabBarView(
               tabs: widget.tabs,
               modules: widget.modules,
@@ -126,7 +124,6 @@ class _KChaptersHasDataState extends BaseState<KChaptersHasData> {
         .toList();
 
     return TabBarView(
-
       children: views,
     );
   }

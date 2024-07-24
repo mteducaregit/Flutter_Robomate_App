@@ -190,7 +190,7 @@ class _CenterPlayButtonState extends State<CenterPlayButton> {
  color: widget.selected==widget.speeds?[1] ?Colors.black87 :Colors.yellowAccent,
  width: 1.0,
  style: BorderStyle.solid)),
-                backgroundColor:WidgetStateProperty.resolveWith<Color>((states) {
+                backgroundColor:MaterialStateProperty.resolveWith<Color>((states) {
                   if ( widget.selected==widget.speeds?[1]) {
                     return Colors.yellowAccent;
                   }

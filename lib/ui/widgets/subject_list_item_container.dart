@@ -8,6 +8,7 @@ import '../../routes/routes.dart';
 
 class SubjectListItem extends BasePage {
   SubjectListModel? subject;
+
   SubjectListItem({Key? key, required this.subject}) : super(key: key);
 
   @override
@@ -17,18 +18,19 @@ class SubjectListItem extends BasePage {
 class _SubjectListItem extends BaseState<SubjectListItem> {
   Color? subjectColor = HexColor.fromHex("#478fcc");
 
- late  HomeBloc _bloc ;
-   @override
-  void initState() {
-     _bloc = context.read<HomeBloc>();
+  late HomeBloc _bloc;
 
-     super.initState();
+  @override
+  void initState() {
+    _bloc = context.read<HomeBloc>();
+
+    super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     subjectColor = HexColor.fromHex(widget.subject?.subjectColor ?? "#478fcc");
-    final percentage =    widget.subject?.percentage?? 0.0;
+    final percentage = widget.subject?.percentage ?? 0.0;
     final percentageText = percentage.toStringAsFixed(1);
     return Container(
       height: 20.h,
@@ -74,9 +76,8 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
                       hSpace(1.w),
                       Text(
                         "$percentageText %",
-                        style:
-                            const PoppinsTextStyle.medium(color: Colors.grey)
-                                .size14(),
+                        style: const PoppinsTextStyle.medium(color: Colors.grey)
+                            .size14(),
                       )
                     ],
                   ),
@@ -100,19 +101,19 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
     );
   }
 
- Future<void>  goToSubjectDetailsScreen(SubjectListModel? subject) async{
+  Future<void> goToSubjectDetailsScreen(SubjectListModel? subject) async {
     SessionManager.instance.selectedSubject = subject;
-     final  result;
+    final result;
     if (context.deviceType() == ScreenType.mobile) {
-      result=   await Navigator.pushNamed(context, Routes.subjectDetailScreen);
+      result = await Navigator.pushNamed(context, Routes.subjectDetailScreen);
     } else {
-      result=  await Navigator.pushNamed(context, Routes.subjectDetailTabletScreen);
+      result =
+          await Navigator.pushNamed(context, Routes.subjectDetailTabletScreen);
     }
 
-      setState(() {
-        _bloc.getSubjectList(
-            SessionManager.instance.selectedProduct.productCode ?? "");
-      });
-
+    setState(() {
+      _bloc.getSubjectList(
+          SessionManager.instance.selectedProduct.productCode ?? "");
+    });
   }
 }

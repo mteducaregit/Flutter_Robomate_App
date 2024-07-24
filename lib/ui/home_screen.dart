@@ -193,12 +193,12 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                       border: Border.all(
                         color: Colors.green,
                       ),
-                      borderRadius: BorderRadius.all(Radius.circular(20))),
+                      borderRadius: const BorderRadius.all(Radius.circular(20))),
                   child: Center(
                     child: Text(
                       state.syncCountValue ?? "",
                       style:
-                          PoppinsTextStyle.medium(color: Colors.white).size12(),
+                          const PoppinsTextStyle.medium(color: Colors.white).size12(),
                     ),
                   ),
                 ),
@@ -323,7 +323,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   }
 
   Widget buildSubjectList(HomeState state) {
-    return Container(
+    return SizedBox(
       height: 20.h,
       width: 100.w,
       child: ListView.builder(

@@ -1,13 +1,24 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../bloc/subject_details/course_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/test_bloc.dart';
-import '../../bloc/subject_details/test_list_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../klt/features/chapters/chapters_list_screen.dart';
+import '../../klt/features/answers/bloc/answer_bloc.dart';
+import '../../klt/features/answers/model/answer_model.dart';
+import '../../klt/features/chapters/bloc/chapters_test_bloc.dart';
+import '../../klt/features/chapters/event/chapters_one_time_bloc.dart';
+import '../../klt/features/chapters/widgets/chapters_empty.dart';
+import '../../klt/features/chapters/widgets/chapters_has_data.dart';
+import '../../klt/features/structure/bloc/structure_bloc.dart';
+import '../../klt/features/structure/event/structure_one_time_bloc.dart';
+import '../../klt/features/upload/bloc/upload_bloc.dart';
+import '../../klt/features/upload/model/upload_model.dart';
+import '../../klt/features/welcome/bloc/welcome_bloc.dart';
+import '../../klt/features/welcome/model/welcome_model.dart';
+import '../../klt/util/loading_dialog.dart';
 import '../../models/chapter_module_model.dart';
+import '../../models/product_content_details_model.dart';
 import '../../models/subject_list_model.dart';
 import '../../utils/session_manager.dart';
 import '../widgets/test_list_item_container.dart';
@@ -44,6 +55,10 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
     _tabController =
         TabController(length: _tabs.length, vsync: this, initialIndex: 0);
     _tabController?.addListener(_handleTabSelection);
+
+    BlocProvider.of<KTChaptersBloc>(context).add(
+      KTChaptersInitEvent(),
+    );
     super.initState();
   }
 
@@ -54,7 +69,9 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
           _listSubject.indexOf(SessionManager.instance.selectedSubject!));
     }
     return Scaffold(
-      appBar:    context.deviceType()==ScreenType.mobile  ? buildAppBar(context) :null,
+      appBar: context.deviceType() == ScreenType.mobile
+          ? buildAppBar(context)
+          : null,
       body: BlocBuilder<TestBloc, TestState>(
           bloc: bloc,
           builder: (context, state) {
@@ -73,10 +90,64 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
     );
   }
 
+  void _showSnackBar({required String message}) {
+    final scaffoldMessenger = ScaffoldMessenger.of(context);
+    scaffoldMessenger.showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _navigate(
+      {required String route, required Map<String, String>? arguments}) {
+    Navigator.of(context).pushNamed(route, arguments: arguments);
+  }
+
+  void _passWelcome({required KTWelcomeModel data, required String color}) {
+    BlocProvider.of<KTWelcomeBloc>(context).add(
+      KTWelcomePassDataEvent(data: data, color: color),
+    );
+  }
+
+  void _passStructure({required String color}) {
+    BlocProvider.of<KTStructureBloc>(context).add(
+      StructureLoadCodeEvent(
+          color: color,
+          oneTimeBloc: BlocProvider.of<StructureOneTimeBloc>(context)),
+    );
+  }
+
+  void _passUpload({required KTAnswerUploadModel data}) {
+    BlocProvider.of<KTAnswerUploadBloc>(context).add(
+      KTAnswerUploadPassDataEvent(data: data),
+    );
+  }
+
+  void _passAnswers({required KTAnswerModel data}) {
+    BlocProvider.of<KTAnswerBloc>(context).add(
+      KTAnswerSetDataEvent(model: data),
+    );
+  }
+
+  void _showLoadingDialog({required bool shouldShow}) {
+    shouldShow
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => const PopScope(
+                  canPop: false,
+                  child: KTLoadingDialog(title: "Please wait..."),
+                ))
+        : Navigator.of(context).pop();
+  }
+
   Widget buildChapterContainer(SubjectDetailsState subState, TestState state) {
     return Row(
       children: [
-        Expanded(flex: 2,
+        Expanded(
+          flex: 2,
           child: Column(
             children: [
               buildTextFormField(state),
@@ -84,11 +155,12 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
                   ? Expanded(
                       child: ListView.separated(
                       padding: const EdgeInsets.only(top: 10),
-                      itemCount: state.chapterModuleList?.length??0,
+                      itemCount: state.chapterModuleList?.length ?? 0,
                       itemBuilder: (context, index) {
                         return buildChapterModuleItem(
                             state.chapterModuleList!.elementAt(index));
-                      }, separatorBuilder: (BuildContext context, int index) {
+                      },
+                      separatorBuilder: (BuildContext context, int index) {
                         return const Divider(
                           thickness: 1.5,
                           color: Colors.black54,
@@ -102,18 +174,137 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
                         itemBuilder: (context, index) {
                           return TestListItemContainer(
                               chapter: subState.chapterList!.elementAt(index));
-                        }, separatorBuilder: (BuildContext context, int index) {
-                        return const Divider(
-                          thickness: 1.5,
-                          color: Colors.black54,
-                        );
-                      },
+                        },
+                        separatorBuilder: (BuildContext context, int index) {
+                          return const Divider(
+                            thickness: 1.5,
+                            color: Colors.black54,
+                          );
+                        },
                       ),
                     ),
             ],
           ),
         ),
-        Expanded(flex: 3,child:KTChaptersListScreen()),
+        Expanded(
+            flex: 3,
+            child: BlocListener<ChaptersOneTimeBloc, ChaptersOneTimeState>(
+              listener: (context, state) {
+                switch (state) {
+                  case ChapterOneTimeInitial():
+                    break;
+                  case ChapterOneTimeNavigate():
+                    _navigate(route: state.route, arguments: state.arguments);
+                    break;
+                  case ChapterOneTimeDialog():
+                    _showLoadingDialog(shouldShow: state.shouldShow);
+                    break;
+                  case ChapterOneTimeSnackBar():
+                    _showSnackBar(message: state.message);
+                    break;
+                  case ChapterOneTimePassWelcome():
+                    _passWelcome(data: state.model, color: state.color);
+                    break;
+                  case ChapterOneTimePassUpload():
+                    _passUpload(data: state.model);
+                    break;
+                  case ChaptersOneTimePassAnswers():
+                    _passAnswers(data: state.model);
+                    break;
+                  case ChaptersOneTimeStructure():
+                    _passStructure(color: state.color);
+                    break;
+                }
+              },
+              child: BlocBuilder<KTChaptersBloc, KTChaptersState>(
+                  builder: (BuildContext context, KTChaptersState state) {
+                AppLogger.debug(
+                    tag: state.uiState.toString(), message: "lee.bal.ui.state");
+                AppLogger.debug(
+                    tag: state.modules?.length.toString() ?? '',
+                    message: "lee.bal.ui.modules");
+                AppLogger.debug(
+                    tag: state.lectures?.length.toString() ?? '',
+                    message: "lee.bal.ui.lectures");
+                AppLogger.debug(
+                    tag: state.chapters?.length.toString() ?? '',
+                    message: "lee.bal.ui.chapters");
+                AppLogger.debug(
+                    tag: state.tabs.length.toString() ?? '',
+                    message: "lee.bal.ui.tabs");
+                return switch (state.uiState) {
+                  ChaptersUiLoading() =>
+                    const Center(child: CircularProgressIndicator()),
+                  ChaptersUiEmpty() => KChaptersEmptyScreen(
+                      title: state.title,
+                      subTitle: state.subTitle,
+                      color: state.color,
+                      onSyncClick: () {
+                        BlocProvider.of<KTChaptersBloc>(context).add(
+                          KTChaptersClickSyncEvent(
+                              oneTimeBloc: BlocProvider.of<ChaptersOneTimeBloc>(
+                                  context)),
+                        );
+                      },
+                      onBackClick: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ChaptersUiHasData() => KChaptersHasData(
+                      tabs: state.tabs,
+                      title: state.title,
+                      subTitle: state.subTitle,
+                      color: state.color,
+                      modules: state.modules ?? [],
+                      lectures: state.lectures ?? [],
+                      chapters: state.chapters ?? [],
+                      hasUnlocked: state.hasEnabled,
+                      isValidCourse: state.isValidCourse,
+                      limit: state.limit,
+                      isSubjectivePaperUploadEnabled:
+                          state.isSubjectivePaperUploadEnabled,
+                      onBackClick: () {
+                        // BlocProvider.of<SubjectDetailsBloc>(context).getChapterList();
+                        Navigator.pop(context);
+                      },
+                      onSyncClick: () {
+                        BlocProvider.of<KTChaptersBloc>(context).add(
+                          KTChaptersClickSyncEvent(
+                              oneTimeBloc: BlocProvider.of<ChaptersOneTimeBloc>(
+                                  context)),
+                        );
+                      },
+                      onClickFab: () {
+                        BlocProvider.of<KTChaptersBloc>(context).add(
+                          KTChaptersClickFabEvent(
+                              oneTimeBloc: BlocProvider.of<ChaptersOneTimeBloc>(
+                                  context)),
+                        );
+                      },
+                      onClickAttempt: (ProductContentDetailModel data) {
+                        AppLogger.debug(
+                            tag: "k.product.code.c",
+                            message: data.productContentCode);
+
+                        BlocProvider.of<KTChaptersBloc>(context).add(
+                          KTChaptersClickAttemptEvent(
+                              oneTimeBloc:
+                                  BlocProvider.of<ChaptersOneTimeBloc>(context),
+                              data: data),
+                        );
+                      },
+                      onClickSolution: (ProductContentDetailModel data) {
+                        BlocProvider.of<KTChaptersBloc>(context).add(
+                          KTChaptersClickSolutionEvent(
+                              oneTimeBloc:
+                                  BlocProvider.of<ChaptersOneTimeBloc>(context),
+                              data: data),
+                        );
+                      },
+                    ),
+                };
+              }),
+            )), // this is my code screen
       ],
     );
   }
@@ -271,7 +462,9 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
     await getChapterList();
   }
 
-  chapterModuleItemHandler() {}
+  chapterModuleItemHandler() {
+    //todo :
+  }
 
   void _handleTabSelection() {
     SessionManager.instance.selectedSubject = SessionManager

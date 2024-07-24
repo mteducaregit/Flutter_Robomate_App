@@ -7,6 +7,7 @@ class KChaptersHasDataTopAppBar extends StatelessWidget
   final String title;
   final String subTitle;
   final String color;
+  final bool forMobile;
   final List<TestType> tabs;
   final VoidCallback onBackClick;
   final VoidCallback onSyncClick;
@@ -17,6 +18,7 @@ class KChaptersHasDataTopAppBar extends StatelessWidget
       required this.subTitle,
       required this.color,
       required this.tabs,
+      required this.forMobile,
       required this.onBackClick,
       required this.onSyncClick});
 
@@ -24,7 +26,9 @@ class KChaptersHasDataTopAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     Color background = HexColor.fromHex(color);
 
-    return AppBar(
+    return forMobile ?
+
+      AppBar(
       shadowColor: background,
       elevation: 0,
       flexibleSpace: tabs.isNotEmpty
@@ -68,7 +72,8 @@ class KChaptersHasDataTopAppBar extends StatelessWidget
           ),
         )
       ],
-    );
+    ) :_tabBar(tabs: tabs);
+
   }
 
   List<Tab> _getTabsText({required List<TestType> tabs}) {

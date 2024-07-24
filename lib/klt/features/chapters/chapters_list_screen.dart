@@ -29,7 +29,6 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
     BlocProvider.of<KTChaptersBloc>(context).add(
       KTChaptersInitEvent(),
     );
-
     super.initState();
   }
 
@@ -88,7 +87,9 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ChaptersOneTimeBloc, ChaptersOneTimeState>(
+    return
+
+      BlocListener<ChaptersOneTimeBloc, ChaptersOneTimeState>(
       listener: (context, state) {
         switch (state) {
           case ChapterOneTimeInitial():

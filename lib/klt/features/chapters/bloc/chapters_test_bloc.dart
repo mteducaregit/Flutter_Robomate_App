@@ -170,6 +170,8 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
     final productCode = SessionManager.instance.selectedProduct.productCode;
 
     try {
+      emitter(state.updateState(state: ChaptersUiLoading()));
+
       CourseDBHelper.dbPath = await repository.getProductDbPath() ?? '';
       CourseDBHelper.dbName =
           '${SessionManager.instance.selectedProduct.productCode}.db';
@@ -300,11 +302,15 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
         }
       }
 
+
       if (availableTests.contains(true)) {
         emitter(state.updateState(state: ChaptersUiHasData()));
+      }else {
+        emitter(state.updateState(state: ChaptersUiEmpty()));
       }
       emitter(state.updateTabs(tests: tests));
     } catch (e) {
+      emitter(state.updateState(state: ChaptersUiEmpty()));
       AppLogger.debug(tag: e.toString(), message: "lee.bal.ui.throw");
       rethrow;
     }

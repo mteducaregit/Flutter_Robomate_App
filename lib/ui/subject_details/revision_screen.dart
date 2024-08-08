@@ -424,13 +424,31 @@ else
 
     Future<void>  loadUrl (RevisionModel? revisionItem)
     async  {
-     await bloc.getContentAccessUrl(revisionItem).then((response)
-  async  {
-  String fileUrl=response.message??"";
-  bool hasToken=response.hasToken??false;
-  AppLogger.log("handleRevisionItem getContentAccessUrl after ");
-  await goToVideoScreen(fileUrl,hasToken,revisionItem);
-});
+    await bloc.getVideoFlag().then((value)async{
+
+      if(value==true)
+        {
+          await bloc.getContentAccessUrl(revisionItem).then((response)
+          async  {
+            String fileUrl=response.message??"";
+            bool hasToken=response.hasToken??false;
+            AppLogger.log("handleRevisionItem getContentAccessUrl after ");
+            await goToVideoScreen(fileUrl,hasToken,revisionItem);
+          });
+        }else
+          {
+            await bloc.generateUrlWithAssetName(revisionItem?.productContentFileUrl ?? "",
+                revisionItem?.productContentCode ?? "").then((response)async{
+
+              String fileUrl=response?.message??"";
+              bool hasToken=response?.hasToken??false;
+              AppLogger.log("handleRevisionItem getContentAccessUrl after ");
+              await goToVideoScreen(fileUrl,hasToken,revisionItem);
+
+            });
+          }
+    });
+
      }
 
       goToVideoScreen(String fileUrl,bool hasToken,RevisionModel? revisionItem)

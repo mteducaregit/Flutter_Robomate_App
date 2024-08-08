@@ -1,38 +1,30 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/src/response.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/models/gamification_model.dart';
-import 'package:robomate/models/user_activity_test_details_model.dart';
+import 'package:robomate/network/endpoints.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/utils/course_db_table_column.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:video_player/video_player.dart';
-
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/revision_model.dart';
 import '../../models/user_activity_content_details_model.dart';
-import '../../repository/auth_repo.dart';
-import '../../storage/app_shared_pref.dart';
 import '../../ui/workmanager/work_manager_service.dart';
-import '../../utils/encryption_manager.dart';
-import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/keys.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../base_bloc.dart';
-import '../../helpers/app_common.dart';
 
 
 enum VideoPlayStatus {
@@ -150,6 +142,9 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   final DateFormat formatter = DateFormat('yyyy-MM-dd');
   final DateFormat YYYYMMDDHHMMSSformatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
+  String assetName="";
+  String? assetId;
+  String? locatorName;
 
 
   List<ProductContentDetailModel>? _avLecture;
@@ -316,23 +311,40 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
           AppMessage.errorMessage("Internet connection unavailable.");
         } else {
-          await _homeRepository
-              .getAccessContentUrl(
-                  _avLecture?.first.productContentFileUrl ?? "",
-                  productContentCodeAV ?? "")
-              .then((value) {
-            var mAVFileUrlOnline = value.data["ContentUrl"];
-            var mPlayableURL = value.data["ContentUrl"];
-            var mIsHasToken = value.data["hasToken"];
-            var SubtitleUrl = value.data["SubtitleUrl"];
+          try {
+            await _homeRepository.getVideoFlag().then((value) async{
+    bool isPythonFlag=value.data["VideoPalyerAPIFlag"].toString().contains("python");
+      if(isPythonFlag) {
+  await _homeRepository
+      .getAccessContentUrl(
+      _avLecture?.first.productContentFileUrl ?? "",
+      productContentCodeAV ?? "")
+      .then((value) async{
 
-            commit(state.copyWith(
-                avFileUrlOnline: mAVFileUrlOnline,
-                playableUrl: mPlayableURL,
-                isHasToken: mIsHasToken,
-                subtitleUrl: SubtitleUrl,
-                authUrl: authUrl));
-          });
+    var datas = await decodeResponse(value);
+
+    var mAVFileUrlOnline = datas?["ContentUrl"];
+    var mPlayableURL = datas?["ContentUrl"];
+    var mIsHasToken =datas?["hasToken"];
+    var SubtitleUrl = datas?["SubtitleUrl"];
+
+    commit(state.copyWith(
+        avFileUrlOnline: mAVFileUrlOnline,
+        playableUrl: mPlayableURL,
+        isHasToken: mIsHasToken,
+        subtitleUrl: SubtitleUrl,
+        authUrl: authUrl));
+  });
+} else
+  {
+ await generateUrlWithAssetName(_avLecture?.first.productContentFileUrl ?? "",
+    productContentCodeAV ?? "");
+  }
+            });
+          } catch(e) {
+      AppMessage.errorMessage("Unknown Error");
+          }
+
         }
       } else {
         // offline video play
@@ -344,24 +356,41 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
             AppMessage.errorMessage("Internet connection unavailable.");
           } else {
-            await _homeRepository
-                .getAccessContentUrl(
-                    _avLecture?.first.productContentFileUrl ?? "",
-                    productContentCodeAV ?? "")
-                .then((value) async {
-              var datas = await decodeResponse(value);
-              mAVFileUrlOnline = datas?["ContentUrl"];
-              var mPlayableURL = datas?["ContentUrl"];
-              var mIsHasToken = datas?["hasToken"];
-              var SubtitleUrl = datas?["SubtitleUrl"];
 
-              commit(state.copyWith(
-                  avFileUrlOnline: mAVFileUrlOnline,
-                  playableUrl: mPlayableURL,
-                  isHasToken: mIsHasToken,
-                  subtitleUrl: SubtitleUrl,
-                  authUrl: authUrl));
-            });
+
+            try {
+              await _homeRepository.getVideoFlag().then((value) async{
+                bool isPythonFlag=value.data["VideoPalyerAPIFlag"].toString().contains("python");
+                if(isPythonFlag) {
+                  await _homeRepository
+                      .getAccessContentUrl(
+                      _avLecture?.first.productContentFileUrl ?? "",
+                      productContentCodeAV ?? "")
+                      .then((value) async{
+                    var datas = await decodeResponse(value);
+                    var mAVFileUrlOnline = datas?["ContentUrl"];
+                    var mPlayableURL = datas?["ContentUrl"];
+                    var mIsHasToken = datas?["hasToken"];
+                    var SubtitleUrl = datas?["SubtitleUrl"];
+
+                    commit(state.copyWith(
+                        avFileUrlOnline: mAVFileUrlOnline,
+                        playableUrl: mPlayableURL,
+                        isHasToken: mIsHasToken,
+                        subtitleUrl: SubtitleUrl,
+                        authUrl: authUrl));
+                  });
+                } else
+                {
+                  await generateUrlWithAssetName(_avLecture?.first.productContentFileUrl ?? "",
+                      productContentCodeAV ?? "");
+                }
+              });
+            } catch(e)
+            {
+              AppMessage.errorMessage("Unknown Error");
+            }
+
           }
         }
       }
@@ -526,8 +555,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     commit(state.copyWith(isAddedInRevision: !isRemoveInRevision));
   }
 
-  Future<String?> callNativeEncryption(
-      String response, String strIV, String key) async {
+  Future<String?> callNativeEncryption(String response, String strIV, String key) async {
     try {
       var arguments = {'response': response, 'strIV': strIV, 'key': key};
       var v = await platform.invokeMethod("nativeEncryption", arguments);
@@ -550,8 +578,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   }
 
 
-   Future<void> updateVideoPauseStatus({int? videoTimePosition})
-    async{
+   Future<void> updateVideoPauseStatus({int? videoTimePosition}) async{
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
       '${SessionManager.instance.selectedProduct.productCode}.db';
@@ -564,8 +591,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     CourseDBHelper.dbName =
     '${SessionManager.instance.selectedProduct.productCode}.db';
 
- var total;
-    total= ((value?.position?.inMilliseconds??0) *100 / (value?.duration.inMilliseconds??1));
+ double total;
+    total= ((value?.position.inMilliseconds??0) *100 / (value?.duration.inMilliseconds??1));
 var  currentDurationInSecond = ((value?.duration.inMilliseconds??0)/1000 ).round();
 
 if(currentDurationInSecond>5)
@@ -597,7 +624,7 @@ if(currentDurationInSecond>5)
         batchCode: batchCode ?? "",
         centerCode: centerCode ?? "");
    updateVideoPauseStatus(videoTimePosition :0);
-    AppLogger.log("setVideoCompleteData total : ${total}") ;
+    AppLogger.log("setVideoCompleteData total : $total") ;
 
     await CourseDBHelper.insertStudentContentActivityIndividualDetails(userActivity,0);
 
@@ -610,7 +637,7 @@ if(currentDurationInSecond>5)
 else {
 
 
-   AppLogger.log("setVideoCompleteData total : ${total}") ;
+   AppLogger.log("setVideoCompleteData total : $total") ;
 
    if (accessCount == 0) {
      userActivity.accessDuration="";
@@ -636,7 +663,7 @@ else {
       }
 
      int? totalDurationInSecond=value?.duration.inSeconds;
-    uploadGamificationData(productContentCode:_avLecture?.first.productContentCode , moduleCode:_avLecture?.first.moduleCode ,chapterCode:chapterCode ,eventName:"Video",rating: 0,eventTotalTime: totalDurationInSecond, eventTimeSpent:0, testScore:"0", isShowAnimation:false);
+    await uploadGamificationData(productContentCode:_avLecture?.first.productContentCode , moduleCode:_avLecture?.first.moduleCode ,chapterCode:chapterCode ,eventName:"Video",rating: 0,eventTotalTime: totalDurationInSecond, eventTimeSpent:0, testScore:"0", isShowAnimation:false);
     commit(state.copyWith(viewText:viewText));
 
   }
@@ -737,8 +764,7 @@ else {
      }
   }
 
-   Future<void>getUserContentRatingDetailsWithProductContentCode(String? productContentCodeAV)
-  async{
+   Future<void>getUserContentRatingDetailsWithProductContentCode(String? productContentCodeAV) async{
     try {
       await _homeRepository.getUserContentRatingDetailsWithProductContentCode(
           productContentCodeAV).then((value) async{
@@ -767,5 +793,183 @@ else {
  AppLogger.log("error in getUserContentRatingDetailsWithProductContentCode  : ${e}");
     }
   }
+
+   Future<void>generateUrlWithAssetName(String path, String productContentCode) async{
+
+ try {
+   await _homeRepository.getMKIOAssetName(path, productContentCode).then((
+       value) async {
+      assetName = value.data["AssetName"];
+      assetId=assetName.substring(assetName.length - 5);
+      locatorName="${assetId}_stream_locator";
+
+      await getStreamLocator(assetName);
+   });
+ }catch(e)
+     {
+       AppMessage.errorMessage("Unknown Error");
+
+     }
+
+  }
+  Future<void> getStreamLocator(String assetName) async{
+     try {
+       await _homeRepository.getStreamLocator(assetName).then((value) async{
+         List<dynamic> streamingLocators = value.data['streamingLocators'];
+
+         if (streamingLocators.length > 0) {
+            await getRetrieveTracksForISMInternal(assetName);
+         } else {
+
+         }
+       });
+     }catch(e)
+    {
+      AppMessage.errorMessage("Unknown Error");
+    }
+  }
+
+ Future<void> getRetrieveTracksForISMInternal(String assetName)async {
+try {
+  await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
+// Accessing 'spec' object
+    Map<String, dynamic> specObject = value.data['spec'];
+
+// Parsing 'files'
+    List<dynamic> filesArray = specObject['files'];
+    List<String> filesNames = [];
+    for (var fileObject in filesArray) {
+      String fileName = fileObject['name'];
+      int fileSize = fileObject['size'];
+      filesNames.add(fileName);
+    }
+
+    bool hasismfile = false;
+    String filename = '';
+
+    for (int i = 0; i < filesNames.length - 1; i++) {
+      filename = filesNames[i];
+      if (filename.contains('.ism')) {
+        hasismfile = true;
+        break;
+      }
+    }
+    await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
+
+  });
+}catch(e)
+{
+  AppMessage.errorMessage("Unknown Error");
+}
+  }
+
+
+
+  Future<void> getRetrieveTracksForISM(String assetName)async {
+    try {
+      await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
+// Accessing 'spec' object
+        Map<String, dynamic> specObject = value.data['spec'];
+
+// Parsing 'files'
+        List<dynamic> filesArray = specObject['files'];
+        List<String> filesNames = [];
+        for (var fileObject in filesArray) {
+          String fileName = fileObject['name'];
+          int fileSize = fileObject['size'];
+          filesNames.add(fileName);
+        }
+
+        bool hasismfile = false;
+        String filename = '';
+
+        for (int i = 0; i < filesNames.length - 1; i++) {
+          filename = filesNames[i];
+          if (filename.contains('.ism')) {
+            hasismfile = true;
+            break;
+          }
+        }
+
+      await createLocator(assetName, locatorName,hasismfile);
+    //    await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
+
+      });
+    }catch(e)
+    {
+      AppMessage.errorMessage("Unknown Error");
+    }
+
+  }
+
+ Future<void> getMP4URLFromStreamLocator(String assetName ,String? locatorName, bool hasISMFile) async{
+    try {
+
+      await _homeRepository.getMP4URLFromStreamLocator(locatorName).then((value) async{
+String path="";
+
+if (hasISMFile == true) {
+  List<dynamic> streamingPathsArray = value.data['streamingPaths'];
+  if (streamingPathsArray.isNotEmpty) {
+    for (var streamingPathObject in streamingPathsArray) {
+      if (streamingPathObject['streamingProtocol'] == "Hls") {
+        List<dynamic> pathsArray = streamingPathObject['paths'];
+        for (var pathItem in pathsArray) {
+          path = pathItem as String; // Assuming path is a String
+        }
+      }
+    }
+  } else {
+    List<dynamic> downloadPathsArray = value.data['downloadPaths'];
+    path = downloadPathsArray[0] as String; // Assuming path is a String
+  }
+} else {
+  List<dynamic> downloadPathsArray = value.data['downloadPaths'];
+  path = downloadPathsArray[0] as String; // Assuming path is a String
+}
+
+
+if(isEmpty(path))
+  {
+  await createLocator(assetName,locatorName,false);
+  } else {
+var finalUrl =Endpoints.MKIOVideoUrl +path;
+
+    mAVFileUrlOnline = finalUrl ;
+    var mPlayableURL = finalUrl ;
+    var authUrl="";
+    var mIsHasToken = true;
+    var SubtitleUrl = "";
+
+    commit(state.copyWith(
+        avFileUrlOnline: mAVFileUrlOnline,
+        playableUrl: mPlayableURL,
+        isHasToken: mIsHasToken,
+        subtitleUrl: SubtitleUrl,
+        authUrl: authUrl));
+  }
+
+      });
+
+    }catch(e)
+    {
+      AppMessage.errorMessage("Unknown Error");
+    }
+  }
+
+   Future<void> createLocator(String assetName ,String? locatorName, bool hasISMFile) async{
+try{
+  await _homeRepository.createLocator(assetName,locatorName,hasISMFile).then((value)async{
+    var locatorName =value.data["name"];
+    await  getMP4URLFromStreamLocator(assetName,locatorName,hasISMFile);
+
+  });
+
+
+}catch(e)
+  {
+    AppMessage.errorMessage("Unknown Error");
+  }
+}
 
 }

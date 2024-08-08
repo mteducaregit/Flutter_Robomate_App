@@ -4,6 +4,12 @@ class Endpoints {
   Endpoints._();
 
   static String? baseUrl = dotenv.env['BASE_URL'];
+  static String mkioBaseUrl = dotenv.env['MKIO_BASE_URL'] ??"";
+  static String? MKIOVideoToken=dotenv.env['MKIO_VIDEO_TOKEN'];
+  static String? MKIOToken=dotenv.env['MKIO_TOKEN'];
+
+  static String MKIOVideoUrl=dotenv.env['MKIO_VIDEO_BASE_URL']??"";
+
 
   // receiveTimeout
   static const int receiveTimeout = 120;
@@ -117,6 +123,11 @@ class Endpoints {
 
   static const String sendContentRatingDetail ="coursecontent/setContentRating?userCode=%1\$s&productContentCode=%2\$s&rating=%3\$s";
   static const String sendContentRatingDetailWithProductContentCode ="product/getContentRating?productContentCode=%1\$s";
+  static const String mp4fromStreamLocator="%1\$s/streamingLocators/%2\$s/listPaths";
+  static const String courseContentVideoFlag="coursecontent/GetVideoPalyerAPIFlag";
+
+  static const String getMKIOAssetNameWithProductContentCode="coursecontent/GetMKIOAssetName?contentPath=%1\$s & pcCode=%2\$s";
+  static const String  getStreamLocator ="%1\$s/assets/%2\$s/listStreamingLocators";
   // klt
   static const String questionsUrl = "product/getTestQuestionDetails?testCode=";
   static const String postUserSyncConfig =

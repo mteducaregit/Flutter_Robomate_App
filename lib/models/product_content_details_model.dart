@@ -140,7 +140,7 @@ class ProductContentDetailModel {
     contentLocationName = json['ContentLocationName'];
     contentTypeCode = json['ContentTypeCode'];
     contentTypeName = json['ContentTypeName'];
-    productContentFileUrl = json['ProductContentFileUrl'];
+    productContentFileUrl =json.containsKey('productContentFileUrl') ?json['productContentFileUrl']:json['ProductContentFileUrl'];
     testCode = json['TestCode'];
     dimension1 = json["Dimension1"];
     dimension1Unit = json["Dimension1Unit"];
@@ -185,7 +185,7 @@ class ProductContentDetailModel {
     productCode = json["ProductCode"];
     productName = json["ProductName"];
     versionId = json["VersionId"];
-    productContentFileUrl = json["productContentFileUrl"];
+    productContentFileUrl =json.containsKey('productContentFileUrl') ?json['productContentFileUrl']:json['ProductContentFileUrl'];
     contentLocationCode = json["ContentLocationCode"];
     contentLocationName = json["ContentLocationName"];
     courseCode = json["CourseCode"];
@@ -297,7 +297,7 @@ class ProductContentDetailModel {
     productCode = json["ProductCode"];
     productName = json["ProductName"];
     versionId = json["VersionId"];
-    productContentFileUrl = json["productContentFileUrl"];
+    productContentFileUrl =json.containsKey('productContentFileUrl') ?json['productContentFileUrl']:json['ProductContentFileUrl'];
     contentLocationCode = json["ContentLocationCode"];
     contentLocationName = json["ContentLocationName"];
     courseCode = json["CourseCode"];

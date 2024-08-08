@@ -79,8 +79,4 @@ dependencies {
     implementation "androidx.media3:media3-exoplayer-hls:1.4.0"
     implementation "androidx.media3:media3-ui:1.4.0"
 
-/*    implementation(project(":media-lib-exoplayer"))
-    implementation(project(":media-lib-exoplayer-hls"))
-    implementation(project(":media-lib-exoplayer-dash"))
-    implementation(project(":media-lib-ui"))*/
 }

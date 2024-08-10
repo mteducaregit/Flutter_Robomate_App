@@ -11,6 +11,7 @@ import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/test_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../models/request_content_model.dart';
 import '../../models/revision_model.dart';
 import '../../models/subject_list_model.dart';
 import '../../utils/session_manager.dart';
@@ -424,30 +425,27 @@ else
 
     Future<void>  loadUrl (RevisionModel? revisionItem)
     async  {
-    await bloc.getVideoFlag().then((value)async{
-
-      if(value==true)
+      var  isPythonFlag =  await bloc.getVideoFlag();
+      if(isPythonFlag==true)
         {
           await bloc.getContentAccessUrl(revisionItem).then((response)
           async  {
             String fileUrl=response.message??"";
             bool hasToken=response.hasToken??false;
-            AppLogger.log("handleRevisionItem getContentAccessUrl after ");
             await goToVideoScreen(fileUrl,hasToken,revisionItem);
           });
         }else
           {
-            await bloc.generateUrlWithAssetName(revisionItem?.productContentFileUrl ?? "",
-                revisionItem?.productContentCode ?? "").then((response)async{
+            RequestContentModel? requestContentModel=  await bloc.generateUrlWithAssetName(revisionItem?.productContentFileUrl ?? "",
+                revisionItem?.productContentCode ?? "");
 
-              String fileUrl=response?.message??"";
-              bool hasToken=response?.hasToken??false;
-              AppLogger.log("handleRevisionItem getContentAccessUrl after ");
-              await goToVideoScreen(fileUrl,hasToken,revisionItem);
-
-            });
+            String fileUrl=requestContentModel?.message??"";
+            bool hasToken=requestContentModel?.hasToken??false;
+            if(!isEmpty(fileUrl)) {
+              await goToVideoScreen(fileUrl, hasToken, revisionItem);
+            }
           }
-    });
+
 
      }
 

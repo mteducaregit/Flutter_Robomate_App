@@ -118,7 +118,6 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
        requestContentModel.message=datas?["ContentUrl"];
        requestContentModel.hasToken=datas?["hasToken"];
        requestContentModel.subTitlePath=datas?["SubtitleUrl"];
-
      });
 
       return requestContentModel;
@@ -154,11 +153,10 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
     return null;
   }
 
- Future<bool?> getVideoFlag()
- async{
+ Future<bool?> getVideoFlag() async{
    try
        {
-          await _homeRepository.getVideoFlag().then((value) async{
+         return  await _homeRepository.getVideoFlag().then((value) async{
              bool isPythonFlag=value.data["VideoPalyerAPIFlag"].toString().contains("python");
              return isPythonFlag ;
           });
@@ -169,7 +167,7 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
   Future<RequestContentModel?>generateUrlWithAssetName(String path, String productContentCode) async{
 
     try {
-      await _homeRepository.getMKIOAssetName(path, productContentCode).then((
+      return   await _homeRepository.getMKIOAssetName(path, productContentCode).then((
           value) async {
         assetName = value.data["AssetName"];
         assetId=assetName.substring(assetName.length - 5);
@@ -182,16 +180,18 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
       AppMessage.errorMessage("Unknown Error");
 
     }
+    return null;
 
   }
   Future<RequestContentModel?> getStreamLocator(String assetName) async{
     try {
-      await _homeRepository.getStreamLocator(assetName).then((value) async{
+      return await _homeRepository.getStreamLocator(assetName).then((value) async{
         List<dynamic> streamingLocators = value.data['streamingLocators'];
 
         if (streamingLocators.length > 0) {
           return await getRetrieveTracksForISMInternal(assetName);
         } else {
+          return await getRetrieveTracksForISM(assetName);
 
         }
       });
@@ -199,11 +199,12 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
     {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null ;
   }
 
   Future<RequestContentModel?> getRetrieveTracksForISMInternal(String assetName)async {
     try {
-      await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
+     return  await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
 // Accessing 'spec' object
         Map<String, dynamic> specObject = value.data['spec'];
 
@@ -233,11 +234,12 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
     {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null ;
   }
 
 
 
-  Future<void> getRetrieveTracksForISM(String assetName)async {
+  Future<RequestContentModel?> getRetrieveTracksForISM(String assetName)async {
     try {
       await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
 // Accessing 'spec' object
@@ -278,7 +280,7 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
     try {
       RequestContentModel  requestContentModel =RequestContentModel();
 
-      await _homeRepository.getMP4URLFromStreamLocator(locatorName).then((value) async{
+      return  await _homeRepository.getMP4URLFromStreamLocator(locatorName).then((value) async{
         String path="";
 
         if (hasISMFile == true) {
@@ -304,7 +306,7 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
 
         if(isEmpty(path))
         {
-          await createLocator(assetName,locatorName,false);
+          return  await createLocator(assetName,locatorName,false);
         } else {
           var finalUrl =Endpoints.MKIOVideoUrl +path;
 
@@ -328,19 +330,19 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
     }
   }
 
-  Future<void> createLocator(String assetName ,String? locatorName, bool hasISMFile) async{
+  Future<RequestContentModel?> createLocator(String assetName ,String? locatorName, bool hasISMFile) async{
     try{
-      await _homeRepository.createLocator(assetName,locatorName,hasISMFile).then((value)async{
+      return   await _homeRepository.createLocator(assetName,locatorName,hasISMFile).then((value)async{
         var locatorName =value.data["name"];
-        await  getMP4URLFromStreamLocator(assetName,locatorName,hasISMFile);
+      return await  getMP4URLFromStreamLocator(assetName,locatorName,hasISMFile);
 
       });
-
 
     }catch(e)
     {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null ;
   }
 
   Future<String?> callNativeEncryption(

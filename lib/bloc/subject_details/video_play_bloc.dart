@@ -820,7 +820,7 @@ else {
          if (streamingLocators.length > 0) {
             await getRetrieveTracksForISMInternal(assetName);
          } else {
-
+           await  getRetrieveTracksForISM(assetName);
          }
        });
      }catch(e)

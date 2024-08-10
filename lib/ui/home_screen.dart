@@ -68,7 +68,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   bool lock = false;
   @override
   Widget build(BuildContext context) {
-    AppLogger.log("build change");
     return BlocBuilder<HomeBloc, HomeState>(
         bloc: _bloc,
         builder: (context, state) {
@@ -477,42 +476,49 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   }
   Future<void> playInternalVideo(String keyData)
   async{
-
      try {
        Map<String, dynamic> jsonObject = jsonDecode(
            keyData);
        var url = jsonObject["url"];
-
        var key = Keys.qrScannerTempKey;
        String? strDecJson = await callNativeQREncryption(url, key);
+      var  response =  await _bloc.getVideoFlag();
 
-       await _bloc.accessContentUrl(strDecJson ?? "").then((response) async {
-         try {
-           var datas = await decodeResponse(response);
-           var fileUrl = datas?["ContentUrl"];
-           var hasToken = datas?["hasToken"];
-           var subTitlePath = datas?["SubtitleUrl"];
-           var authorizationToken = '';
+          bool isPythonFlag=response.data["VideoPalyerAPIFlag"].toString().contains("python");
 
-           if (hasToken) {
-             authorizationToken =
-             "${pref.appConfiguration?.config?.apiRootUrl ??
-                 "https://roboapi.robomateplus.in/"}${sprintf(
-                 "ams/getkey?KID=%1\$s", [
-               strDecJson
-             ])}";
-           }
+    if(isPythonFlag)
+    {
+    await _bloc.accessContentUrl(strDecJson ?? "").then((response) async {
+      try {
+        var datas = await decodeResponse(response);
+        var fileUrl = datas?["ContentUrl"];
+        var hasToken = datas?["hasToken"];
+        var subTitlePath = datas?["SubtitleUrl"];
+        var authorizationToken = '';
 
-           Map<String, dynamic> ar = {
-             "url": fileUrl,
-             "authUrl": authorizationToken,
-             "subTitleUrl": subTitlePath
-           };
-           goToQRVideoScreen(ar);
-         } catch (e) {
-           AppMessage.errorMessage("No Video Available");
-         }
-       });
+        if (hasToken) {
+          authorizationToken =
+          "${pref.appConfiguration?.config?.apiRootUrl ??
+              "https://roboapi.robomateplus.in/"}${sprintf(
+              "ams/getkey?KID=%1\$s", [
+            strDecJson
+          ])}";
+        }
+
+        Map<String, dynamic> ar = {
+          "url": fileUrl,
+          "authUrl": authorizationToken,
+          "subTitleUrl": subTitlePath
+        };
+        goToQRVideoScreen(ar);
+      } catch (e) {
+        AppMessage.errorMessage("No Video Available");
+      }
+    });
+    }else {
+     await loadUrlWithAsset("",strDecJson ?? "");
+    }
+
      }catch(e)
     {
       AppMessage.errorMessage("No Video Available");
@@ -520,13 +526,30 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
  }
 
+   Future<void>loadUrlWithAsset(String path, String productContentCode)
+  async{
+    await _bloc.generateUrlWithAssetName(path,
+        productContentCode).then((response)async{
 
-  Future<Map<String, dynamic>?> decodeResponse(Response response) async {
-    var encVal = response.headers["ENC"] != null ? true : false;
+      String fileUrl=response?.message??"";
+      bool hasToken=response?.hasToken??false;
+      String authUrl=response?.token??"";
+      String subtitleUrl=response?.subTitlePath??"";
+
+      Map<String, dynamic> ar = {
+        "url": fileUrl,
+        "authUrl": authUrl,
+        "subTitleUrl": subtitleUrl
+      };
+      goToQRVideoScreen(ar);
+    });
+  }
+  Future<Map<String, dynamic>?> decodeResponse(Response? response) async {
+    var encVal = response?.headers["ENC"] != null ? true : false;
     if (encVal) {
-      if (response.data.containsKey("ApiData")) {
+      if (response?.data.containsKey("ApiData")) {
         try {
-          String strEncResponse = response.data["ApiData"];
+          String strEncResponse = response?.data["ApiData"];
           String key = Keys.adminTempKey; // Retrieve key from resources
           String? strIV;
           if (pref.userModel?.userCode == null ||

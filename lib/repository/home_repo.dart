@@ -199,7 +199,9 @@ class HomeRepository extends BaseRepository {
   Future<Response> getMKIOAssetName(
       String path, String productContentCode) async {
     try {
-        return await dio.get(Endpoints.mkioBaseUrl+sprintf(Endpoints.getMKIOAssetNameWithProductContentCode,
+
+
+        return await dio.get(sprintf(Endpoints.getMKIOAssetNameWithProductContentCode,
             [path, productContentCode]));
 
     } on DioException catch (error) {
@@ -219,7 +221,14 @@ class HomeRepository extends BaseRepository {
   }
  Future<Response> getStreamLocator(String assetName)  async{
     try {
-      return await dio.get("${Endpoints.mkioBaseUrl+sprintf(Endpoints.getStreamLocator, [ "mkio",assetName])}");
+      var header={
+        "authorization":"Bearer ${Endpoints.MKIOToken}"
+      };
+      return await mkDio.post("${sprintf(Endpoints.getStreamLocator, [ "mkio",assetName])}",
+          options: Options(
+              headers: header
+          )
+      );
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -311,7 +320,7 @@ class HomeRepository extends BaseRepository {
  var header={
    "x-mkio-token":Endpoints.MKIOToken
  };
-      return await dio.get(Endpoints.mkioBaseUrl+sprintf(Endpoints.sendContentRatingDetailWithProductContentCode, [ assetName]),
+      return await mkDio.get(sprintf(Endpoints.getRetriveFromISM, ["mkio", assetName]),
           options: Options(
               headers: header
           )
@@ -330,7 +339,7 @@ class HomeRepository extends BaseRepository {
       var header={
         "x-mkio-token":Endpoints.MKIOToken
       };
-      return await dio.post(  Endpoints.mkioBaseUrl +sprintf(Endpoints.mp4fromStreamLocator, [ locatorName]),
+      return await mkDio.post(sprintf(Endpoints.mp4fromStreamLocator, ["mkio" ,locatorName]),
           options: Options(
               headers: header
           )
@@ -348,7 +357,8 @@ class HomeRepository extends BaseRepository {
       var header={
         "authorization": "Bearer ${Endpoints.MKIOToken}"
       };
-      return await dio.put(  Endpoints.mkioBaseUrl +sprintf(Endpoints.mp4fromStreamLocator, [ locatorName]),
+
+      return await mkDio.put(sprintf(Endpoints.createStreamLocator, [ locatorName]),
        data:getLocatorBody(assetName,hasISMFile) ,
     options: Options(
     headers: header,

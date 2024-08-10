@@ -30,7 +30,9 @@ import '../models/book_list_model.dart';
 import '../models/chapter_activation_model.dart';
 import '../models/free_course_model.dart';
 import '../models/product_model.dart';
+import '../models/request_content_model.dart';
 import '../models/subject_list_model.dart';
+import '../network/endpoints.dart';
 import '../repository/auth_repo.dart';
 import '../utils/course_db_table_column.dart';
 import '../utils/keys.dart';
@@ -139,6 +141,10 @@ class HomeBloc extends BaseCubit<HomeState> {
   final DateTime now = DateTime.now();
   final DateFormat formatter = DateFormat('yyyy-MM-dd');
   final DateFormat formateYYYYMMDDHHMMSS = DateFormat('yyyy-MM-ddTHH:mm:ss');
+
+  String assetName="";
+  String? assetId;
+  String? locatorName;
 
   Future<BannerModelResponse?> getProductBanner() async {
     final productCode = SessionManager.instance.selectedProduct.productCode;
@@ -1319,14 +1325,204 @@ class HomeBloc extends BaseCubit<HomeState> {
     return subjectIsNotEmpty;
   }
 
-   Future<Response> accessContentUrl(String path)
+   Future<Response?> accessContentUrl(String path)
     async{
-      return await _homeRepository
-         .getAccessContentUrl(
-         "",
-         path);
+      try {
+        return await _homeRepository
+            .getAccessContentUrl(
+            "",
+            path);
+
+      } catch(e) {
+        AppMessage.errorMessage("Unknown Error");
+      }
+
+
+
    }
 
+ Future<Response> getVideoFlag() async{
+   return await _homeRepository.getVideoFlag();
+ }
+
+  Future<RequestContentModel?>generateUrlWithAssetName(String path, String productContentCode) async{
+
+    try {
+      return   await _homeRepository.getMKIOAssetName(path, productContentCode).then((
+          value) async {
+        assetName = value.data["AssetName"];
+        assetId=assetName.substring(assetName.length - 5);
+        locatorName="${assetId}_stream_locator";
+
+        return  await getStreamLocator(assetName);
+      });
+    }catch(e)
+    {
+      AppMessage.errorMessage("Unknown Error");
+
+    }
+    return null;
+
+  }
+  Future<RequestContentModel?> getStreamLocator(String assetName) async{
+    try {
+      return   await _homeRepository.getStreamLocator(assetName).then((value) async{
+        List<dynamic> streamingLocators = value.data['streamingLocators'];
+
+        if (streamingLocators.length > 0) {
+          return await getRetrieveTracksForISMInternal(assetName);
+        } else {
+          return await getRetrieveTracksForISM(assetName);
+
+        }
+      });
+    }catch(e)
+    {
+      AppMessage.errorMessage("Unknown Error");
+    }
+  }
+
+  Future<RequestContentModel?> getRetrieveTracksForISMInternal(String assetName)async {
+    try {
+      return    await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
+// Accessing 'spec' object
+        Map<String, dynamic> specObject = value.data['spec'];
+
+// Parsing 'files'
+        List<dynamic> filesArray = specObject['files'];
+        List<String> filesNames = [];
+        for (var fileObject in filesArray) {
+          String fileName = fileObject['name'];
+          int fileSize = fileObject['size'];
+          filesNames.add(fileName);
+        }
+
+        bool hasismfile = false;
+        String filename = '';
+
+        for (int i = 0; i < filesNames.length - 1; i++) {
+          filename = filesNames[i];
+          if (filename.contains('.ism')) {
+            hasismfile = true;
+            break;
+          }
+        }
+        return  await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
+
+      });
+    }catch(e)
+    {
+      AppMessage.errorMessage("Unknown Error");
+    }
+  }
+
+
+
+  Future<RequestContentModel?> getRetrieveTracksForISM(String assetName)async {
+    try {
+      await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
+// Accessing 'spec' object
+        Map<String, dynamic> specObject = value.data['spec'];
+
+// Parsing 'files'
+        List<dynamic> filesArray = specObject['files'];
+        List<String> filesNames = [];
+        for (var fileObject in filesArray) {
+          String fileName = fileObject['name'];
+          int fileSize = fileObject['size'];
+          filesNames.add(fileName);
+        }
+
+        bool hasismfile = false;
+        String filename = '';
+
+        for (int i = 0; i < filesNames.length - 1; i++) {
+          filename = filesNames[i];
+          if (filename.contains('.ism')) {
+            hasismfile = true;
+            break;
+          }
+        }
+
+        return   await createLocator(assetName, locatorName,hasismfile);
+        //    await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
+
+      });
+    }catch(e)
+    {
+      AppMessage.errorMessage("Unknown Error");
+    }
+
+  }
+
+  Future<RequestContentModel?> getMP4URLFromStreamLocator(String assetName ,String? locatorName, bool hasISMFile) async{
+    try {
+      RequestContentModel  requestContentModel =RequestContentModel();
+
+      return await _homeRepository.getMP4URLFromStreamLocator(locatorName).then((value) async{
+        String path="";
+
+        if (hasISMFile == true) {
+          List<dynamic> streamingPathsArray = value.data['streamingPaths'];
+          if (streamingPathsArray.isNotEmpty) {
+            for (var streamingPathObject in streamingPathsArray) {
+              if (streamingPathObject['streamingProtocol'] == "Hls") {
+                List<dynamic> pathsArray = streamingPathObject['paths'];
+                for (var pathItem in pathsArray) {
+                  path = pathItem as String; // Assuming path is a String
+                }
+              }
+            }
+          } else {
+            List<dynamic> downloadPathsArray = value.data['downloadPaths'];
+            path = downloadPathsArray[0] as String; // Assuming path is a String
+          }
+        } else {
+          List<dynamic> downloadPathsArray = value.data['downloadPaths'];
+          path = downloadPathsArray[0] as String; // Assuming path is a String
+        }
+
+
+        if(isEmpty(path))
+        {
+          await createLocator(assetName,locatorName,false);
+        } else {
+          var finalUrl =Endpoints.MKIOVideoUrl +path;
+
+          var mPlayableURL = finalUrl ;
+          var authUrl="";
+          var mIsHasToken = true;
+          var SubtitleUrl = "";
+          requestContentModel.message=mPlayableURL;
+          requestContentModel.hasToken=mIsHasToken;
+          requestContentModel.subTitlePath=SubtitleUrl;
+
+          return requestContentModel;
+
+        }
+
+      });
+
+    }catch(e)
+    {
+      AppMessage.errorMessage("Unknown Error");
+    }
+  }
+
+  Future<RequestContentModel?> createLocator(String assetName ,String? locatorName, bool hasISMFile) async{
+    try{
+    return   await _homeRepository.createLocator(assetName,locatorName,hasISMFile).then((value)async{
+        var locatorName =value.data["name"];
+     return    await  getMP4URLFromStreamLocator(assetName,locatorName,hasISMFile);
+
+      });
+
+
+    }catch(e)
+    {
+      AppMessage.errorMessage("Unknown Error");
+    }
+  }
 
 
 

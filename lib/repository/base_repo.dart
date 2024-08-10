@@ -8,6 +8,7 @@ import '../network/endpoints.dart';
 
 abstract class BaseRepository {
   late Dio _dio;
+  late Dio _mkDio;
 
   AppSharedPref pref = AppSharedPref.instance;
 
@@ -15,8 +16,13 @@ abstract class BaseRepository {
     return _dio;
   }
 
+  Dio get mkDio {
+    return _mkDio;
+  }
+
   BaseRepository() {
     _dio = initDio();
+    _mkDio = initMKDio();
     pref.initSetup();
   }
 
@@ -36,6 +42,21 @@ abstract class BaseRepository {
       ]);
   }
 
+
+  Dio initMKDio() {
+    return Dio()
+      ..options.baseUrl =Endpoints.mkioBaseUrl
+      ..options.headers = {'Content-Type': 'application/json; charset=utf-8'}
+      ..options.connectTimeout = const Duration(seconds: Endpoints.connectionTimeout)
+      ..options.receiveTimeout = const Duration(seconds: Endpoints.receiveTimeout)
+      ..interceptors.addAll([
+        LogInterceptor(
+            responseBody: kDebugMode,
+            responseHeader: false,
+            requestBody: kDebugMode,
+            logPrint: (s) => log(s.toString(), name: "DIO")),
+      ]);
+  }
   Future<Map<String, dynamic>> getDeviceInfo() async {
     // final advId = await AppHelper.instance.getAdvertisingId();
     return {

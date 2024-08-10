@@ -126,8 +126,12 @@ class Endpoints {
   static const String mp4fromStreamLocator="%1\$s/streamingLocators/%2\$s/listPaths";
   static const String courseContentVideoFlag="coursecontent/GetVideoPalyerAPIFlag";
 
-  static const String getMKIOAssetNameWithProductContentCode="coursecontent/GetMKIOAssetName?contentPath=%1\$s & pcCode=%2\$s";
+  static const String getMKIOAssetNameWithProductContentCode="coursecontent/GetMKIOAssetName?contentPath=%1\$s&pcCode=%2\$s";
   static const String  getStreamLocator ="%1\$s/assets/%2\$s/listStreamingLocators";
+  static const String  createStreamLocator ="%1\$s/streamingLocators/%2\$s";
+  static const String   getRetriveFromISM ="%1\$s/assets/%2\$s/storage";
+
+
   // klt
   static const String questionsUrl = "product/getTestQuestionDetails?testCode=";
   static const String postUserSyncConfig =

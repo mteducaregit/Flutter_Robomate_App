@@ -31,4 +31,9 @@ class ProfileBloc extends BaseCubit<ProfileState> {
       rethrow;
     }
   }
+
+  Future<void> uploadProfilePic(String base64data) async{
+
+      await _authRepository.uploadProfilePic(base64data);
+  }
 }

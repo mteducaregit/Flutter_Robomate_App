@@ -6,6 +6,15 @@ import 'package:pointycastle/export.dart';
 class EncryptionManager {
   static final EncryptionManager instance = EncryptionManager();
 
+  Uint8List? decodeBase64(String base64String) {
+    try {
+      String normalizedBase64 = base64.normalize(base64String);
+      return base64Decode(normalizedBase64);
+    } catch (e) {
+      print('Base64 decoding failed: $e');
+      return null;
+    }
+  }
   Uint8List encrypt(Uint8List data, String key, String strIV) {
     key = keyPadding(key);
     strIV = keyPadding(strIV);

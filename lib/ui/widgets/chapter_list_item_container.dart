@@ -268,22 +268,25 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
           .getContentTypeCode(modelCode: SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
           .then((value) async {
         if (value) {
-          await videoBloc.playOnlineVideo().then((value) async {
-            await videoBloc.fetchVideoPauseDuration().then((position) async {
-              if( context.deviceType()==ScreenType.mobile ) {
-                await Navigator.pushNamed(
-                    context, Routes.videoPlayScreen, arguments: {
-                  'chapterModuleDisplayName': widget.chapter
-                      ?.chapterDisplayName,
-                  'chapterCode': widget.chapter?.chapterCode,
-                  'videoPosition': position,
-                });
-              }
-            });
+          await Future.wait([
+            videoBloc.playOnlineVideo(context:context),
+            videoBloc.fetchVideoPauseDuration()
+          ]).then((result)async{
+            hideLoader(context);
+
+
+            if( context.deviceType()==ScreenType.mobile ) {
+              await Navigator.pushNamed(
+                  context, Routes.videoPlayScreen, arguments: {
+                'chapterModuleDisplayName': widget.chapter
+                    ?.chapterDisplayName,
+                'chapterCode': widget.chapter?.chapterCode,
+              });
+            }
           });
+
         }
       });
-      hideLoader(context);
     } catch (e) {
       hideLoader(context);
        AppMessage.errorMessage("$e");

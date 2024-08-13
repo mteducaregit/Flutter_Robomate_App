@@ -200,4 +200,28 @@ class AuthRepository extends BaseRepository {
       rethrow;
     }
   }
+
+  Future<Response> uploadProfilePic(String base64) async {
+    try {
+
+      String requestBody =getProfilePicJson(userCode:SessionManager.instance.userModel.userCode ,base64:base64 );
+
+      return await dio.post(Endpoints.uploadProfilePic,data: requestBody);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  String getProfilePicJson({ required String? userCode,required String? base64}) {
+
+    Map<String, dynamic> obj = {
+      'UserCode': userCode,
+      'ProfilePic': base64,
+    };
+
+    return jsonEncode(obj);
+  }
+
 }

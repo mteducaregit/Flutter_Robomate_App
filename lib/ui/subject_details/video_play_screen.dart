@@ -61,7 +61,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void initState() {
-
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
@@ -71,7 +70,12 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
     super.initState();
   }
+@override
+  void didUpdateWidget(covariant VideoPlayScreen oldWidget) {
+  AppLogger.log("didUpdateWidget");
 
+  super.didUpdateWidget(oldWidget);
+  }
   @override
   void deactivate() {
     AppLogger.log("deactivate");
@@ -81,10 +85,11 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     _chewieController?.dispose();
     super.deactivate();
   }
+
+
   @override
   void dispose() {
     _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000);
-
     _bloc.clear();
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
@@ -94,8 +99,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   Widget build(BuildContext context) {
-
-
     return Scaffold(
       appBar:    context.deviceType()==ScreenType.mobile  ? buildAppBar(context, arg) :null,
       body: BlocBuilder<VideoPlayBloc, VideoPlayState>(
@@ -128,7 +131,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   buildOrientationBuilder(VideoPlayState state)
   {
     if( context.deviceType()==ScreenType.tablet ) {
-
       initVideoController();
     }
     return   OrientationBuilder(
@@ -585,21 +587,32 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
 
   initVideoController() {
-
-
-
  if(i<=0 ||  !(_internalVideoUrl.equalsIgnoreCase( _bloc.state.playableUrl))) {
+
+   if(_videoPlayerController!=null) {
+     _videoPlayerController?.pause();
+     _bloc.updateVideoPauseStatus(
+         videoTimePosition: _videoPlayerController?.value.position
+             .inMilliseconds ?? 1000);
+     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
+     _videoPlayerController?.dispose();
+      if(_chewieController!=null) {
+        _chewieController?.dispose();
+      }
+   }
 
    AVFileUrlOnline = _bloc.state.avFileUrlOnline;
    late String videoUrl;
    late bool? isHasToken;
    late String authUrl;
    List<VNotesModel>? vNoteList = [];
-
+  int? videoPosition=0;
    videoUrl = _bloc.state.playableUrl ?? "";
    isHasToken = _bloc.state.isHasToken;
    authUrl = _bloc.state.authUrl ?? "";
    vNoteList = _bloc.state.vNoteList;
+   videoPosition=_bloc.state.videoPosition;
+
    _internalVideoUrl =videoUrl;
     if(videoUrl.isNotEmpty)
       {
@@ -632,8 +645,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
            vNoteList: vNoteList ?? []
        );
        setState(() {
-         _videoPlayerController?.seekTo(Duration(milliseconds: int.tryParse(
-             arg?["videoPosition"].toString() ?? "1000") ?? 3000));
+         _videoPlayerController?.seekTo(Duration(milliseconds:  videoPosition ?? 1000));
          _videoPlayerController?.play();
          _videoPlayerController?.setLooping(false);
        });

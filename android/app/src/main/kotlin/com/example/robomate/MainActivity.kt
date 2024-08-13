@@ -10,7 +10,6 @@ import org.json.JSONObject
 import android.media.MediaMetadataRetriever
 import android.os.Build
 
-
 class MainActivity: FlutterActivity() {
     private val CHANNEL = "example.robomate/channel"
 
@@ -28,15 +27,22 @@ class MainActivity: FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "nativeEncryption") {
 
-                    val data = call.argument<String?>("response")?:""
-                    val strIV = call.argument<String?>("strIV")?:""
-                    val key = call.argument<String?>("key")?:""
+                    val data = call.argument<String?>("response")
+                    val strIV = call.argument<String?>("strIV")
+                    val key = call.argument<String?>("key")
 
                     if (data != null && strIV != null && key != null) {
                         val objDec = encryption(data, strIV, key)
                         result.success(objDec)
-                    } else {
-                        result.error("ARGUMENT_ERROR", "One or more arguments are null", null)
+                    } else  {
+                        if(data != null)
+                        {
+                            val byteResponse: ByteArray = Base64.decode(data)
+                            result.success(byteResponse)
+                        }
+                        else {
+                            result.error("ARGUMENT_ERROR", "One or more arguments are null", null)
+                        }
                     }
                 } else if(call.method =="nativeThumFromVideo") {
                     try {

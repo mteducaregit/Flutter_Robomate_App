@@ -1,15 +1,19 @@
 import 'dart:io';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/profile_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_model.dart';
+import 'package:robomate/ui/widgets/ProfilePic.dart';
 import 'package:robomate/utils/session_manager.dart';
-
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/material.dart';
 import '../../helpers/app_message.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+
 
 class ProfileScreen extends BasePage {
   const ProfileScreen({super.key});
@@ -30,8 +34,11 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
 
   File? fileProfilePic;
 
+
   @override
   void initState() {
+
+
     tabController = TabController(length: 2, vsync: this);
     _sessionManager = SessionManager.instance;
     _userModel = _sessionManager.userModel;
@@ -61,7 +68,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
   Widget _header() {
     return SizedBox(
       width: 100.w,
-      height: MediaQuery.of(context).size.height * .2,
+      height: MediaQuery.of(context).size.height * .25,
       child: Row(
         children: [
           Expanded(
@@ -87,7 +94,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
               children: [
                 Text(
                   '${_userModel.firstName} ${_userModel.lastName}',
-                  style: const PoppinsTextStyle.semiBold().size18(),
+                  style: const PoppinsTextStyle.semiBold().size16(),
                 ),
                 vSpace(10),
                 const Text(
@@ -97,7 +104,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                   'XII-NEET AND AIIMS(2122) ',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const PoppinsTextStyle.semiBold().size18(),
+                  style: const PoppinsTextStyle.semiBold().size16(),
                 ),
                 vSpace(10),
                 const Text(
@@ -105,7 +112,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                 ),
                 Text(
                   'XII-NEET2122',
-                  style: const PoppinsTextStyle.semiBold().size18(),
+                  style: const PoppinsTextStyle.semiBold().size16(),
                 ),
               ],
             ),
@@ -117,12 +124,7 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
 
   Widget _profilePic({required String url}) {
     return fileProfilePic == null
-        ? CircleAvatar(
-            radius: 50,
-            backgroundImage: CachedNetworkImageProvider(
-              url,
-            ),
-          )
+        ? ProfilePic(url: url)
         : CircleAvatar(
             radius: 48,
             child: ClipOval(
@@ -386,6 +388,10 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                         await picker.pickImage(source: ImageSource.gallery);
                     if (image != null) {
                       fileProfilePic = File.fromUri(Uri.parse(image.path));
+                      var base64 =   await compressAndUploadProfilePic(fileProfilePic!.path);
+                      _userModel.profilePic=base64;
+                      _sessionManager.userModel.profilePic=base64;
+                      pref.userModel= _sessionManager.userModel;
                       setState(() {});
                     }
                   },
@@ -400,6 +406,10 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                         await picker.pickImage(source: ImageSource.camera);
                     if (photo != null) {
                       fileProfilePic = File.fromUri(Uri.parse(photo.path));
+                     var base64 =   await compressAndUploadProfilePic(fileProfilePic!.path);
+                      _userModel.profilePic=base64;
+                      _sessionManager.userModel.profilePic=base64;
+                      pref.userModel= _sessionManager.userModel;
                       setState(() {});
                     }
                   },
@@ -409,6 +419,9 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                   onTap: () {
                     Navigator.pop(context);
                     fileProfilePic = null;
+                    _userModel.profilePic=null;
+                    _sessionManager.userModel.profilePic=null;
+                    pref.userModel= _sessionManager.userModel;
                     setState(() {});
                   },
                   title: const Text('Clear Profile Picture'),
@@ -418,4 +431,33 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
           );
         });
   }
+
+
+  Future<String?> compressAndUploadProfilePic(String filePath) async {
+    try {
+      // Get the temporary directory
+      final tempDir = await getTemporaryDirectory();
+      final targetPath = '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
+
+      // Compress the image
+      XFile?  result = await FlutterImageCompress.compressAndGetFile(
+        filePath,
+        targetPath,
+        quality: 100,
+      );
+ if(result!=null) {
+   final compressedBytes = await result.readAsBytes();
+   final base64Data = base64Encode(compressedBytes);
+
+   await  _bloc.uploadProfilePic(base64Data);
+
+   return base64Data;
+ }
+    } catch (e) {
+      print('Error compressing and uploading profile pic: $e');
+      return null;
+    }
+  }
+
+
 }

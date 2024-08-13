@@ -35,6 +35,7 @@ import '../repository/sync_repo.dart';
 import '../utils/course_db_table_column.dart';
 import '../utils/encryption_manager.dart';
 import '../utils/enums/question_type.dart';
+import '../utils/mt_constants.dart';
 import '../utils/utils.dart';
 import 'base_bloc.dart';
 
@@ -1118,7 +1119,7 @@ class SyncBloc extends BaseCubit<SyncState> {
     String? lastModDate = pref.contentRestoreLastDownloadDate;
     bool responseIsEmpty = true;
     var url = sprintf(
-        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s",
+        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s",
         [
           SessionManager.instance.userModel.userCode,
           SessionManager.instance.selectedProduct.productCode
@@ -1127,7 +1128,7 @@ class SyncBloc extends BaseCubit<SyncState> {
     if (lastModDate?.isNotEmpty == true) {
       lastModDate = EncryptionManager.instance.encodeString(lastModDate ?? "");
       url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s&lutd=%3\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s&lutd=%3\$s",
           [
             SessionManager.instance.userModel.userCode,
             SessionManager.instance.selectedProduct.productCode,
@@ -1198,7 +1199,7 @@ class SyncBloc extends BaseCubit<SyncState> {
 
     String? lastModeDate = pref.studentActivityEOMRestoreLastDownloadDate;
     var url = sprintf(
-        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getTestDetails?TestType=%1\$s&userCode=%2\$s&productCode=%3\$s",
+        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getTestDetails?TestType=%1\$s&userCode=%2\$s&productCode=%3\$s",
         [
           "EOM",
           SessionManager.instance.userModel.userCode,
@@ -1210,7 +1211,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           EncryptionManager.instance.encodeString(lastModeDate ?? "");
 
       url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getTestDetails?TestType=%1\$s&amp;userCode=%2\$s&amp;productCode=%3\$s&amp;lutd=%4\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getTestDetails?TestType=%1\$s&amp;userCode=%2\$s&amp;productCode=%3\$s&amp;lutd=%4\$s",
           [
             "EOM",
             SessionManager.instance.userModel.userCode,
@@ -1243,7 +1244,7 @@ class SyncBloc extends BaseCubit<SyncState> {
 
     String? lastModeDate = pref.studentActivityEOLRestoreLastDownloadDate;
     var url = sprintf(
-        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getTestDetails?TestType=%1\$s&userCode=%2\$s&productCode=%3\$s",
+        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getTestDetails?TestType=%1\$s&userCode=%2\$s&productCode=%3\$s",
         [
           "EOL",
           SessionManager.instance.userModel.userCode,
@@ -1255,7 +1256,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           EncryptionManager.instance.encodeString(lastModeDate ?? "");
 
       url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getTestDetails?TestType=%1\$s&amp;userCode=%2\$s&amp;productCode=%3\$s&amp;lutd=%4\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getTestDetails?TestType=%1\$s&amp;userCode=%2\$s&amp;productCode=%3\$s&amp;lutd=%4\$s",
           [
             "EOL",
             SessionManager.instance.userModel.userCode,
@@ -1288,7 +1289,7 @@ class SyncBloc extends BaseCubit<SyncState> {
 
     String? lastModeDate = pref.studentActivityEOLRestoreLastDownloadDate;
     var url = sprintf(
-        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getTestDetails?TestType=%1\$s&userCode=%2\$s&productCode=%3\$s",
+        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getTestDetails?TestType=%1\$s&userCode=%2\$s&productCode=%3\$s",
         [
           "EOC",
           SessionManager.instance.userModel.userCode,
@@ -1300,7 +1301,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           EncryptionManager.instance.encodeString(lastModeDate ?? "");
 
       url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getTestDetails?TestType=%1\$s&amp;userCode=%2\$s&amp;productCode=%3\$s&amp;lutd=%4\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getTestDetails?TestType=%1\$s&amp;userCode=%2\$s&amp;productCode=%3\$s&amp;lutd=%4\$s",
           [
             "EOC",
             SessionManager.instance.userModel.userCode,
@@ -1594,7 +1595,7 @@ class SyncBloc extends BaseCubit<SyncState> {
       String? lastModeDate =
           pref.studentActivityAttendanceRestoreLastDownloadDate;
       var url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getAttendanceDetails?userCode=%1\$s&productCode=%2\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getAttendanceDetails?userCode=%1\$s&productCode=%2\$s",
           [
             SessionManager.instance.userModel.userCode,
             SessionManager.instance.selectedProduct.productCode
@@ -1605,7 +1606,7 @@ class SyncBloc extends BaseCubit<SyncState> {
             EncryptionManager.instance.encodeString(lastModeDate ?? "");
 
         url = sprintf(
-            "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getAttendanceDetails?userCode=%1\$s&productCode=%2\$s&lutd=%3\$s",
+            "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getAttendanceDetails?userCode=%1\$s&productCode=%2\$s&lutd=%3\$s",
             [
               SessionManager.instance.userModel.userCode,
               SessionManager.instance.selectedProduct.productCode,
@@ -1685,7 +1686,7 @@ class SyncBloc extends BaseCubit<SyncState> {
 
     String? lastModeDate = pref.studentActivityVNoteRestoreLastDownloadDate;
     var url = sprintf(
-        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getUserProductVnoteDetails?userCode=%1\$s&courseCode=%2\$s",
+        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getUserProductVnoteDetails?userCode=%1\$s&courseCode=%2\$s",
         [
           SessionManager.instance.userModel.userCode,
           SessionManager.instance.selectedProduct.courseCode
@@ -1696,7 +1697,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           EncryptionManager.instance.encodeString(lastModeDate ?? "");
 
       url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getUserProductVnoteDetails?userCode=%1\$s&courseCode=%2\$s&ludt=%3\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ??MtConstants.baseUrl}lmsService/getUserProductVnoteDetails?userCode=%1\$s&courseCode=%2\$s&ludt=%3\$s",
           [
             SessionManager.instance.userModel.userCode,
             SessionManager.instance.selectedProduct.courseCode,

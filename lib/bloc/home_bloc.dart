@@ -19,6 +19,7 @@ import 'package:robomate/models/live_stats_model.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/ui/workmanager/work_manager_service.dart';
 import 'package:robomate/utils/enums/sub_scription_type.dart';
+import 'package:robomate/utils/mt_constants.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
@@ -377,7 +378,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     bool isSuccess = false;
     try {
       var url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getUserProductSyncConfigDetails?userCode=%1\$s&productCode=%2\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ??MtConstants.baseUrl }lmsService/getUserProductSyncConfigDetails?userCode=%1\$s&productCode=%2\$s",
           [
             SessionManager.instance.userModel.userCode,
             SessionManager.instance.selectedProduct.productCode

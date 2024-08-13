@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/utils/mt_constants.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -88,7 +89,7 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
       String? lastModDate = pref.contentRestoreLastDownloadDate;
 
       var url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s",
           [
             SessionManager.instance.userModel.userCode,
             SessionManager.instance.selectedProduct.productCode
@@ -98,7 +99,7 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
         lastModDate =
             EncryptionManager.instance.encodeString(lastModDate ?? "");
         url = sprintf(
-            "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s&lutd=%3\$s",
+            "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s&lutd=%3\$s",
             [
               SessionManager.instance.userModel.userCode,
               SessionManager.instance.selectedProduct.productCode,
@@ -189,7 +190,7 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
     String? lastModDate = pref.contentRestoreLastDownloadDate;
     bool responseIsEmpty = true;
     var url = sprintf(
-        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s",
+        "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s",
         [
           SessionManager.instance.userModel.userCode,
           SessionManager.instance.selectedProduct.productCode
@@ -198,7 +199,7 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
     if (lastModDate?.isNotEmpty == true) {
       lastModDate = EncryptionManager.instance.encodeString(lastModDate ?? "");
       url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s&lutd=%3\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getContentAccessDetails?userCode=%1\$s&productCode=%2\$s&lutd=%3\$s",
           [
             SessionManager.instance.userModel.userCode,
             SessionManager.instance.selectedProduct.productCode,

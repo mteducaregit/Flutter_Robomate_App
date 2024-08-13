@@ -30,6 +30,7 @@ import '../ui/widgets/vNote_dialog_view.dart';
 import '../utils/enums/dynamic_test_filter.dart';
 import '../utils/enums/performance_test_filter.dart';
 import '../utils/extensions.dart';
+import '../utils/mt_constants.dart';
 import '../utils/session_manager.dart';
 import '../utils/utils.dart';
 import 'db_helper/course_db_helper.dart';
@@ -666,7 +667,7 @@ class AppMessage {
         }
         String baseUrl =
             SessionManager.instance.appConfigurationModel?.apiRootUrl ??
-                "https://roboapi.robomateplus.in/";
+                MtConstants.baseUrl;
         String url = sprintf(
             "${baseUrl}product/getLMSTestDetails?TestCode=%1\$s", [testCode]);
         bloc.getServiceData(url);

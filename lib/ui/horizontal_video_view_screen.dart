@@ -14,6 +14,7 @@ import '../chewie_lib/src/chewie_player.dart';
 import '../helpers/app_message.dart';
 import '../klt/util/rate_dialog.dart';
 import '../utils/listener/video_click_listener.dart';
+import '../utils/mt_constants.dart';
 
 class HorizontalVideoViewScreen extends BasePage {
   RevisionModel? revisionItem;
@@ -96,7 +97,7 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
     List<VNotesModel>? vNoteList=widget.revisionItem?.vNoteList;
 
     String authUrl =
-        "${pref.appConfiguration?.config?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}${sprintf("ams/getkey?KID=%1\$s", [
+        "${pref.appConfiguration?.config?.apiRootUrl ?? MtConstants.baseUrl}${sprintf("ams/getkey?KID=%1\$s", [
       widget.revisionItem?.productContentCode??""
     ])}";
 

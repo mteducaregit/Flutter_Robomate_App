@@ -130,7 +130,7 @@ class Endpoints {
   static const String  getStreamLocator ="%1\$s/assets/%2\$s/listStreamingLocators";
   static const String  createStreamLocator ="%1\$s/streamingLocators/%2\$s";
   static const String   getRetriveFromISM ="%1\$s/assets/%2\$s/storage";
-
+ static const String  uploadProfilePic="user/uploadProfilePic";
 
   // klt
   static const String questionsUrl = "product/getTestQuestionDetails?testCode=";

@@ -7,8 +7,10 @@ import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/chapter_model.dart';
 import 'package:robomate/models/subject_list_model.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:robomate/ui/tablet_view/video_play_tablet_screen.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
+import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../models/chapter_module_model.dart';
 import '../../utils/session_manager.dart';
@@ -29,15 +31,17 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
   SubjectDetailsBloc subBloc = SubjectDetailsBloc();
   CourseBloc bloc = CourseBloc();
   TabController? _tabController;
+  late VideoPlayBloc videoBloc;
 
   List<Tab> _tabs = [];
   List<SubjectListModel> _listSubject = [];
-
 
   @override
   void initState() {
     getChapterList();
     bloc.createController();
+    videoBloc = context.read<VideoPlayBloc>();
+
     _listSubject = SessionManager.instance.listSubject;
     _tabs = _listSubject.map((subject) {
       return Tab(
@@ -176,7 +180,7 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
                                   );
                                 }).toList()),
                           ),
-                          Expanded(flex: 3,child:VideoPlayScreen()),
+                          Expanded(flex: 3,child:VideoPlayTabletScreen()),
 
                         ],
                       );
@@ -210,7 +214,7 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
 
   Widget buildChapterModuleItem(ChapterModuleModel item) {
     return InkWell(
-      onTap: () => chapterModuleItemHandler,
+      onTap: () => chapterModuleItemHandler(item),
       child: Container(
         padding: const EdgeInsets.only(top: 10, right: 10, left: 20),
         child: Row(
@@ -240,7 +244,31 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
     );
   }
 
-  chapterModuleItemHandler() {}
+  chapterModuleItemHandler(ChapterModuleModel chapterModule) {
+    showLoader(context);
+    try {
+      SessionManager.instance.selectedChapterModule = chapterModule;
+      videoBloc
+          .getContentTypeCode(modelCode: SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
+          .then((value) async {
+        if (value) {
+        var response =   await Future.wait([
+              videoBloc.playOnlineVideo(context: context),
+            videoBloc.fetchVideoPauseDuration()
+          ]);
+
+        if(response.indexOf(1)!=null)
+          {
+            hideLoader(context);
+          }
+
+        }
+      });
+    } catch (e) {
+      hideLoader(context);
+      AppMessage.errorMessage("$e");
+    }
+  }
 
   Future<void> handleSearchDisable() async {
     await bloc.disableSearchItems();

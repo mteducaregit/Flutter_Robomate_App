@@ -5,6 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/src/response.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/models/gamification_model.dart';
@@ -22,6 +23,7 @@ import '../../models/revision_model.dart';
 import '../../models/user_activity_content_details_model.dart';
 import '../../ui/workmanager/work_manager_service.dart';
 import '../../utils/keys.dart';
+import '../../utils/mt_constants.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../base_bloc.dart';
@@ -54,8 +56,12 @@ class VideoPlayState {
   bool isAddedInRevision = false;
    int? viewText;
   List<VNotesModel>? vNoteList;
+  int? videoPosition=0;
+
    bool? showSampleRate=true;
    String? overAllRating;
+
+    bool? pauseVideo=false;
   VideoPlayState(
       {this.status = VideoPlayStatus.invalid,
       this.contentTypeCode,
@@ -69,6 +75,8 @@ class VideoPlayState {
       this.isHtmlContentAvl,
       this.avFileUrlOnline,
       this.playableUrl,
+         this.videoPosition,
+        this.pauseVideo,
       this.avFileUrlOffline,
       this.isHasToken = false,
       this.subtitleUrl,
@@ -93,6 +101,7 @@ class VideoPlayState {
       bool? isHtmlContentAvl,
       String? avFileUrlOnline,
       String? playableUrl,
+        int? videoPosition,
       String? avFileUrlOffline,
       bool? isHasToken,
       String? subtitleUrl,
@@ -101,7 +110,8 @@ class VideoPlayState {
         int? viewText,
         List<VNotesModel>? vNoteList,
        bool?  showSampleRate,
-         String? overAllRating
+        String? overAllRating,
+        bool? pauseVideo
       }) {
     return VideoPlayState(
         status: status ?? this.status,
@@ -117,6 +127,7 @@ class VideoPlayState {
         isHtmlContentAvl: isHtmlContentAvl ?? this.isHtmlContentAvl,
         avFileUrlOnline: avFileUrlOnline ?? this.avFileUrlOnline,
         playableUrl: playableUrl ?? this.playableUrl,
+        videoPosition:videoPosition ?? this.videoPosition,
         avFileUrlOffline: avFileUrlOffline ?? this.avFileUrlOffline,
         isHasToken: isHasToken ?? this.isHasToken,
         subtitleUrl: subtitleUrl ?? this.subtitleUrl,
@@ -125,7 +136,8 @@ class VideoPlayState {
         viewText: viewText ?? this.viewText,
         vNoteList:vNoteList ?? this.vNoteList,
         showSampleRate:showSampleRate ?? this.showSampleRate,
-        overAllRating:overAllRating ?? this.overAllRating
+        overAllRating:overAllRating ?? this.overAllRating,
+        pauseVideo: pauseVideo ?? this.pauseVideo
     );
   }
 
@@ -295,12 +307,15 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     }
   }
 
-  Future<bool> playOnlineVideo() async {
+  Future<bool> playOnlineVideo({BuildContext? context}) async {
     try {
       folderLocation = pref.sdcardLocation;
-
+      if( context?.deviceType()==ScreenType.tablet ) {
+        commit(state.copyWith(
+         pauseVideo: true));
+      }
       String authUrl =
-          "${pref.appConfiguration?.config?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}${sprintf("ams/getkey?KID=%1\$s", [
+          "${pref.appConfiguration?.config?.apiRootUrl ??MtConstants.baseUrl}${sprintf("ams/getkey?KID=%1\$s", [
             productContentCodeAV
           ])}";
 
@@ -308,7 +323,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           false) {
         if (connectivityResult == ConnectivityResult.none) {
           //player show error
-
           AppMessage.errorMessage("Internet connection unavailable.");
         } else {
           try {
@@ -333,7 +347,10 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         playableUrl: mPlayableURL,
         isHasToken: mIsHasToken,
         subtitleUrl: SubtitleUrl,
-        authUrl: authUrl));
+        authUrl: authUrl,
+        pauseVideo: false
+
+    ));
   });
 } else
   {
@@ -418,8 +435,13 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     {
 
     }
+    commit(state.copyWith(
+        videoPosition: videoPosition,
+
+  ));
     return videoPosition;
- }
+
+  }
   Future<Map<String, dynamic>?> decodeResponse(Response response) async {
     var encVal = response.headers["ENC"] != null ? true : false;
     if (encVal) {

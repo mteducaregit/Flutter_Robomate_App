@@ -313,19 +313,19 @@ class _CourseScreenState extends BaseState<CourseScreen>
           .getContentTypeCode(modelCode: SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
           .then((value) async {
         if (value) {
-          await videoBloc.playOnlineVideo().then((value) async {
-            await videoBloc.fetchVideoPauseDuration().then((position) async {
-              if( context.deviceType()==ScreenType.mobile ) {
-                await Navigator.pushNamed(
-                    context, Routes.videoPlayScreen, arguments: {
-                  'chapterModuleDisplayName': chapterModule?.moduleDisplayName,
-                  'chapterCode': chapterModule?.moduleDisplayName,
-                  'videoPosition': position,
-                });
-              }
-
-            });
+          await Future.wait([
+            videoBloc.playOnlineVideo(),
+            videoBloc.fetchVideoPauseDuration()
+          ]).then((result)async{
+            if( context.deviceType()==ScreenType.mobile ) {
+              await Navigator.pushNamed(
+                  context, Routes.videoPlayScreen, arguments: {
+                'chapterModuleDisplayName': chapterModule.moduleDisplayName,
+                'chapterCode': chapterModule.moduleDisplayName,
+              });
+            }
           });
+
         }
       });
       hideLoader(context);

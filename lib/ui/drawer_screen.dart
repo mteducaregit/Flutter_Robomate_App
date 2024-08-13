@@ -1,13 +1,19 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/models/user_model.dart';
+import 'package:robomate/ui/widgets/ProfilePic.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:share_plus/share_plus.dart';
 import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
 import '../routes/routes.dart';
+import 'package:dio/src/response.dart';
+import 'package:flutter/services.dart';
+import '../utils/encryption_manager.dart';
 
 class AppDrawer extends BasePage {
   const AppDrawer({Key? key}) : super(key: key);
@@ -173,13 +179,8 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     );
   }
 
-  Widget _profilePic({required String url}) {
-    return CircleAvatar(
-      radius: 50,
-      backgroundImage: CachedNetworkImageProvider(
-        url,
-      ),
-    );
+ Widget _profilePic({required String url}) {
+ return ProfilePic(url: url);
   }
 
   showLogoutAlert() {
@@ -275,4 +276,6 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       }
     }
   }
+
+
 }

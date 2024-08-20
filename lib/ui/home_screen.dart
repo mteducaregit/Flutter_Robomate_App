@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:robomate/bloc/schedule_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/banner_model.dart';
@@ -62,6 +63,17 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     _bloc.getContentRatingAndTestRanking(context);
 /*    SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);*/
+
+    InAppUpdate.checkForUpdate().then((info) {
+      if( info?.updateAvailability == UpdateAvailability.updateAvailable) {
+          InAppUpdate.performImmediateUpdate()
+              .catchError((e) {
+            return AppUpdateResult.inAppUpdateFailed;
+          });
+       }
+    }).catchError((e) {
+    });
+
     super.initState();
   }
 

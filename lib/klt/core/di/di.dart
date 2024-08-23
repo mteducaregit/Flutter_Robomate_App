@@ -13,6 +13,7 @@ import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 import 'package:robomate/klt/features/summary/event/summary_one_time_bloc.dart';
 import 'package:robomate/klt/repository/test_module_repo.dart';
 import 'package:robomate/klt/repository/test_module_repo_impl.dart';
+import 'package:robomate/network/authenticator.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
 import '../../../network/endpoints.dart';
@@ -47,7 +48,8 @@ Future<void> _initCore() async {
         const Duration(seconds: Endpoints.connectionTimeout)
     ..options.receiveTimeout = const Duration(seconds: Endpoints.receiveTimeout)
     ..interceptors.addAll([
-      AppInterceptors(),
+      Authenticator(),
+      // AppInterceptors(),
       LogInterceptor(
           responseBody: kDebugMode,
           responseHeader: false,

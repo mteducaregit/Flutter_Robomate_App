@@ -51,45 +51,49 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   late HomeBloc homeBloc;
 
   bool _isVideoCompleted = false; // Add this flag
-  int i=0;
-   String _internalVideoUrl ='';
+  int i = 0;
+  String _internalVideoUrl = '';
 
   bool isEmpty(String? str) {
     return str == null || str.isEmpty;
   }
-
 
   @override
   void initState() {
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
-      arg =   context.arguments as Map?;
-     initVideoController();
+      arg = context.arguments as Map?;
+      initVideoController();
     });
 
     super.initState();
   }
-@override
-  void didUpdateWidget(covariant VideoPlayScreen oldWidget) {
-  AppLogger.log("didUpdateWidget");
 
-  super.didUpdateWidget(oldWidget);
+  @override
+  void didUpdateWidget(covariant VideoPlayScreen oldWidget) {
+    AppLogger.log("didUpdateWidget");
+
+    super.didUpdateWidget(oldWidget);
   }
+
   @override
   void deactivate() {
     AppLogger.log("deactivate");
-    _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000);
+    _bloc.updateVideoPauseStatus(
+        videoTimePosition:
+            _videoPlayerController?.value.position.inMilliseconds ?? 1000);
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
     _chewieController?.dispose();
     super.deactivate();
   }
 
-
   @override
   void dispose() {
-    _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000);
+    _bloc.updateVideoPauseStatus(
+        videoTimePosition:
+            _videoPlayerController?.value.position.inMilliseconds ?? 1000);
     _bloc.clear();
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
@@ -100,88 +104,84 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar:    context.deviceType()==ScreenType.mobile  ? buildAppBar(context, arg) :null,
+      appBar: context.deviceType() == ScreenType.mobile
+          ? buildAppBar(context, arg)
+          : null,
       body: BlocBuilder<VideoPlayBloc, VideoPlayState>(
           bloc: _bloc,
           builder: (context, state) {
-
             return state.htmlUrl != null
                 ? state.isHtmlContentAvl == true
-                ? WebViewWidget(
-                controller: webViewController
-                  ..loadRequest(Uri.parse(state.htmlUrl.toString())))
-                : WebViewWidget(
-                controller: webViewController
-                  ..loadHtmlString(HTMLDatas.loadHTMLData(
-                    state.htmlUrl.toString(),
-                    true,
-                  )))
-                :    buildOrientation(state);
+                    ? WebViewWidget(
+                        controller: webViewController
+                          ..loadRequest(Uri.parse(state.htmlUrl.toString())))
+                    : WebViewWidget(
+                        controller: webViewController
+                          ..loadHtmlString(HTMLDatas.loadHTMLData(
+                            state.htmlUrl.toString(),
+                            true,
+                          )))
+                : buildOrientation(state);
           }),
       floatingActionButton: buildBuyNow(),
     );
   }
 
+  buildOrientation(VideoPlayState state) {
+    return state.playableUrl?.isNotEmpty == true
+        ? buildOrientationBuilder(state)
+        : buildEmpty();
+  }
 
- buildOrientation(VideoPlayState state)
- {
-   return state.playableUrl?.isNotEmpty==true ? buildOrientationBuilder(state) : buildEmpty();
- }
-
-  buildOrientationBuilder(VideoPlayState state)
-  {
-    if( context.deviceType()==ScreenType.tablet ) {
+  buildOrientationBuilder(VideoPlayState state) {
+    if (context.deviceType() == ScreenType.tablet) {
       initVideoController();
     }
-    return   OrientationBuilder(
+    return OrientationBuilder(
         builder: (BuildContext context, Orientation orientation) {
-          return  buildOrientationItem(state);
-        }
-    ) ;
+      return buildOrientationItem(state);
+    });
   }
 
-
-  buildOrientationItem(VideoPlayState state)
-  {
-     return Column(
-       mainAxisSize: MainAxisSize.max,
-       crossAxisAlignment: CrossAxisAlignment.start,
-       children: [
-         buildVideoView(state),
-         Text(
-           "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
-           style:
-           const PoppinsTextStyle.medium(color: Colors.black)
-               .size16(),
-         ),
-         state.isLoading == true
-             ? const AppLoader()
-             : buildBottomContainer(state),
-         const Divider(
-           color: Colors.black54,
-         ),
-         buildTestList(state)
-       ],
-     );
+  buildOrientationItem(VideoPlayState state) {
+    return Column(
+      mainAxisSize: MainAxisSize.max,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        buildVideoView(state),
+        Text(
+          "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
+          style: const PoppinsTextStyle.medium(color: Colors.black).size16(),
+        ),
+        state.isLoading == true
+            ? const AppLoader()
+            : buildBottomContainer(state),
+        const Divider(
+          color: Colors.black54,
+        ),
+        buildTestList(state)
+      ],
+    );
   }
- buildEmpty()
- {
-    return   Container(
+
+  buildEmpty() {
+    return Container(
       color: Colors.white70,
       child: Column(
         children: [
           Expanded(
               flex: 6,
-              child: Text("ß", style: TextStyle(fontFamily: "Robo",
-                  fontSize: 300,
-                  color: Colors.black45),)),
+              child: Text(
+                "ß",
+                style: TextStyle(
+                    fontFamily: "Robo", fontSize: 300, color: Colors.black45),
+              )),
           Flexible(
             flex: 1,
             child: Text(
               "No Module Selected",
               style:
-              const PoppinsTextStyle.medium(color: Colors.black45)
-                  .size14(),
+                  const PoppinsTextStyle.medium(color: Colors.black45).size14(),
             ),
           ),
           Flexible(
@@ -189,62 +189,53 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             child: Text(
               "Please select a chapter/module to view the lecture.",
               style:
-              const PoppinsTextStyle.medium(color: Colors.black45)
-                  .size14(),
+                  const PoppinsTextStyle.medium(color: Colors.black45).size14(),
             ),
           )
         ],
       ),
     );
- }
- buildVideoView(VideoPlayState state)
- {
-    return   SizedBox(
-        height:   context.deviceType()==ScreenType.mobile  ? 28.5.h : 32.h,
+  }
+
+  buildVideoView(VideoPlayState state) {
+    return SizedBox(
+        height: context.deviceType() == ScreenType.mobile ? 28.5.h : 32.h,
         width: 100.w,
-        child:  _chewieController != null
+        child: _chewieController != null
             ? Chewie(
-          controller: _chewieController!,
-          listener: this,
-        )
+                controller: _chewieController!,
+                listener: this,
+              )
             : Container(
-          color: Colors.black,
-        ));
- }
- buildBottomContainer(VideoPlayState state)
- {
-    return   Container(
-      height:  context.deviceType()==ScreenType.mobile  ? 11.h : 13.h,
+                color: Colors.black,
+              ));
+  }
+
+  buildBottomContainer(VideoPlayState state) {
+    return Container(
+      height: context.deviceType() == ScreenType.mobile ? 11.h : 13.h,
       width: 100.w,
-      margin: const EdgeInsets.symmetric(
-          horizontal: 15, vertical: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       child: Row(
-        mainAxisAlignment:
-        MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Column(
             mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
-                style:
-                const PoppinsTextStyle.medium().size14(),
+                style: const PoppinsTextStyle.medium().size14(),
               ),
               vSpace(0.5.h),
               Text(
                 "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
-                style:
-                PoppinsTextStyle.medium().size14(),
+                style: PoppinsTextStyle.medium().size14(),
               ),
               vSpace(0.5.h),
               Text(
-                sprintf("View: %1\$s", [
-                  state.viewText??0
-                ]),
-                style: const PoppinsTextStyle.medium()
-                    .size14(),
+                sprintf("View: %1\$s", [state.viewText ?? 0]),
+                style: const PoppinsTextStyle.medium().size14(),
               )
             ],
           ),
@@ -255,110 +246,99 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   SizedBox(
-                      height: 45,
-                      width: 35,
-                      child: circularWithOutProgress()),
+                      height: 45, width: 35, child: circularWithOutProgress()),
                   //circularProgressWithText(percentage: 10)),
                   vSpace(0.3.h),
                   Text(
                     "Save\nOffline",
-                    style:
-                    const PoppinsTextStyle.medium()
-                        .size12(),
+                    style: const PoppinsTextStyle.medium().size12(),
                   ),
                 ],
               ),
               hSpace(3.h),
               InkWell(
-                 onTap: ()
-                {
-                    handleRateVideo(myRating : state.overAllRating);
-                },
-                child: Column(
-                  children: [
-                  if(!(state.showSampleRate==true))
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: buildMyRating(state), // Replace YourWidget with your actual widget
-                      ),
-                    buildRatingContainer(state),
-
-                  ],
-                )
-
-
-
-              )
+                  onTap: () {
+                    handleRateVideo(myRating: state.overAllRating);
+                  },
+                  child: Column(
+                    children: [
+                      if (!(state.showSampleRate == true))
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          child: buildMyRating(
+                              state), // Replace YourWidget with your actual widget
+                        ),
+                      buildRatingContainer(state),
+                    ],
+                  ))
             ],
           ),
         ],
       ),
     );
- }
-
-  buildRatingContainer(VideoPlayState state)
-  {
-     return Column(
-       mainAxisAlignment: MainAxisAlignment.start,
-       children: [
-      if( state.showSampleRate==true)
-     const Text(
-       "ĩ",
-       style: TextStyle(
-           fontFamily: 'Robo',
-           fontSize: 30,
-           color: Colors.black54),
-     )
-         else
-        buildVideoRatingText( state.overAllRating  ?? (state.avLecture?.elementAtOrNull(0)?.totalRating ??"3.2") ),
-
-         vSpace(0.3.h),
-         Text(
-           "Rate\nVideo",
-           style: PoppinsTextStyle.medium()
-               .size12(),
-         ),
-       ],
-     );
   }
 
-   buildMyRating(VideoPlayState state)
-   {
-      int? rating = int.tryParse(state.overAllRating??"4");
-
-      String  myRatingIcon = switch(rating)
-          {
-       1=>"Ğ",
-      2=>"Ģ",
-      3=>"ĭ",
-      4=>"ī",
-      5=> "Ĩ",
-        _=>"ī"
-      };
-
-      return Text("${myRatingIcon}",style:TextStyle(fontFamily: "Robo",color: HexColor.fromHex("#76D046"),fontSize: 14) );
-   }
-
- buildVideoRatingText(String text)
- {
-    return  Text(text,style: PoppinsTextStyle.medium(color: HexColor.fromHex("#76D046")).size14());
- }
-
-  buildTestList(VideoPlayState state)
-  {
-     return      Expanded(
-       child: ListView.builder(
-           itemCount: state.avLectureTest?.length,
-           itemBuilder: (context, index) {
-             return TestItemContainer(
-               lectureTest:
-               state.avLectureTest?.elementAt(index),
-               listener: this,
-             );
-           }),
-     );
+  buildRatingContainer(VideoPlayState state) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        if (state.showSampleRate == true)
+          const Text(
+            "ĩ",
+            style: TextStyle(
+                fontFamily: 'Robo', fontSize: 30, color: Colors.black54),
+          )
+        else
+          buildVideoRatingText(state.overAllRating ??
+              (state.avLecture?.elementAtOrNull(0)?.totalRating ?? "3.2")),
+        vSpace(0.3.h),
+        Text(
+          "Rate\nVideo",
+          style: PoppinsTextStyle.medium().size12(),
+        ),
+      ],
+    );
   }
+
+  buildMyRating(VideoPlayState state) {
+    int? rating = int.tryParse(state.overAllRating ?? "4");
+
+    String myRatingIcon = switch (rating) {
+      1 => "Ğ",
+      2 => "Ģ",
+      3 => "ĭ",
+      4 => "ī",
+      5 => "Ĩ",
+      _ => "ī"
+    };
+
+    return Text("${myRatingIcon}",
+        style: TextStyle(
+            fontFamily: "Robo",
+            color: HexColor.fromHex("#76D046"),
+            fontSize: 14));
+  }
+
+  buildVideoRatingText(String text) {
+    return Text(text,
+        style: PoppinsTextStyle.medium(color: HexColor.fromHex("#76D046"))
+            .size14());
+  }
+
+  buildTestList(VideoPlayState state) {
+    return Expanded(
+      child: ListView.builder(
+          itemCount: state.avLectureTest?.length,
+          itemBuilder: (context, index) {
+            return TestItemContainer(
+              lectureTest: state.avLectureTest?.elementAt(index),
+              listener: this,
+            );
+          }),
+    );
+  }
+
   AppBar buildAppBar(BuildContext context, Map? arg) {
     return AppBar(
       shadowColor: HexColor.fromHex(
@@ -431,7 +411,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                     child: Text(
                       homeBloc.state.syncCountValue ?? "",
                       style:
-                      PoppinsTextStyle.medium(color: Colors.white).size12(),
+                          PoppinsTextStyle.medium(color: Colors.white).size12(),
                     ),
                   ),
                 ),
@@ -461,10 +441,10 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         ),
         const Center(
             child: Text(
-              "D",
-              style: TextStyle(
-                  fontFamily: 'Robo', fontSize: 30, color: Colors.black54),
-            )),
+          "D",
+          style: TextStyle(
+              fontFamily: 'Robo', fontSize: 30, color: Colors.black54),
+        )),
       ],
     );
   }
@@ -484,10 +464,10 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         ),
         const Center(
             child: Text(
-              "D",
-              style: TextStyle(
-                  fontFamily: 'Robo', fontSize: 20, color: Colors.black54),
-            )),
+          "D",
+          style: TextStyle(
+              fontFamily: 'Robo', fontSize: 20, color: Colors.black54),
+        )),
       ],
     );
   }
@@ -501,7 +481,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           onPressed: () => buyNowTapHandle(context),
           backgroundColor: redDarkColor,
           shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
           child: Text(
             "BuyNow",
             style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
@@ -585,89 +565,86 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     );
   }
 
-
   initVideoController() {
- if(i<=0 ||  !(_internalVideoUrl.equalsIgnoreCase( _bloc.state.playableUrl))) {
-
-   if(_videoPlayerController!=null) {
-     _videoPlayerController?.pause();
-     _bloc.updateVideoPauseStatus(
-         videoTimePosition: _videoPlayerController?.value.position
-             .inMilliseconds ?? 1000);
-     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
-     _videoPlayerController?.dispose();
-      if(_chewieController!=null) {
-        _chewieController?.dispose();
+    if (i <= 0 ||
+        !(_internalVideoUrl.equalsIgnoreCase(_bloc.state.playableUrl))) {
+      if (_videoPlayerController != null) {
+        _videoPlayerController?.pause();
+        _bloc.updateVideoPauseStatus(
+            videoTimePosition:
+                _videoPlayerController?.value.position.inMilliseconds ?? 1000);
+        _videoPlayerController?.removeListener(_onVideoPlayerChanged);
+        _videoPlayerController?.dispose();
+        if (_chewieController != null) {
+          _chewieController?.dispose();
+        }
       }
-   }
 
-   AVFileUrlOnline = _bloc.state.avFileUrlOnline;
-   late String videoUrl;
-   late bool? isHasToken;
-   late String authUrl;
-   List<VNotesModel>? vNoteList = [];
-  int? videoPosition=0;
-   videoUrl = _bloc.state.playableUrl ?? "";
-   isHasToken = _bloc.state.isHasToken;
-   authUrl = _bloc.state.authUrl ?? "";
-   vNoteList = _bloc.state.vNoteList;
-   videoPosition=_bloc.state.videoPosition;
+      AVFileUrlOnline = _bloc.state.avFileUrlOnline;
+      late String videoUrl;
+      late bool? isHasToken;
+      late String authUrl;
+      List<VNotesModel>? vNoteList = [];
+      int? videoPosition = 0;
+      videoUrl = _bloc.state.playableUrl ?? "";
+      isHasToken = _bloc.state.isHasToken;
+      authUrl = _bloc.state.authUrl ?? "";
+      vNoteList = _bloc.state.vNoteList;
+      videoPosition = _bloc.state.videoPosition;
 
-   _internalVideoUrl =videoUrl;
-    if(videoUrl.isNotEmpty)
-      {
+      _internalVideoUrl = videoUrl;
+      if (videoUrl.isNotEmpty) {
         ++i;
       }
 
-   AppLogger.log("_videoPlayerController  url : ${videoUrl}");
+      AppLogger.log("_videoPlayerController  url : ${videoUrl}");
 
-
-   _videoPlayerController = VideoPlayerController.networkUrl(
-     Uri.parse(videoUrl),
-     isHasToken: isHasToken,
-     authUrl: authUrl,
-     subTitleUrl: ""
-   )
-     ..addListener(_onVideoPlayerChanged)
-     ..initialize().then((_) {
-       _chewieController = ChewieController(
-           videoPlayerController: _videoPlayerController!,
-           aspectRatio: 16 / 9,
-           autoPlay: false,
-           looping: true,
-           allowMuting: false,
-           allowedScreenSleep: false,
-           fullScreenByDefault: false,
-           showControls: true,
-           showRevision: true,
-           showVNote: true,
-           showFullScreenButton: true,
-           vNoteList: vNoteList ?? []
-       );
-       setState(() {
-         _videoPlayerController?.seekTo(Duration(milliseconds:  videoPosition ?? 1000));
-         _videoPlayerController?.play();
-         _videoPlayerController?.setLooping(false);
-       });
-     }, onError: (e) {
-       AppLogger.log("error--->${e.toString()}");
-     });
- }
+      _videoPlayerController = VideoPlayerController.networkUrl(
+          Uri.parse(videoUrl),
+          isHasToken: isHasToken,
+          authUrl: authUrl,
+          subTitleUrl: "")
+        ..addListener(_onVideoPlayerChanged)
+        ..initialize().then((_) {
+          _chewieController = ChewieController(
+              videoPlayerController: _videoPlayerController!,
+              aspectRatio: 16 / 9,
+              autoPlay: false,
+              looping: true,
+              allowMuting: false,
+              allowedScreenSleep: false,
+              fullScreenByDefault: false,
+              showControls: true,
+              showRevision: true,
+              showVNote: true,
+              showFullScreenButton: true,
+              vNoteList: vNoteList ?? []);
+          setState(() {
+            _videoPlayerController
+                ?.seekTo(Duration(milliseconds: videoPosition ?? 1000));
+            _videoPlayerController?.play();
+            _videoPlayerController?.setLooping(false);
+          });
+        }, onError: (e) {
+          AppLogger.log("error--->${e.toString()}");
+        });
+    }
   }
 
- void _onVideoPlayerChanged()
- {
-   if (_videoPlayerController?.value.isCompleted == true && !_isVideoCompleted) {
-     AppLogger.log("_onVideoPlayerChanged is completed ");
+  void _onVideoPlayerChanged() {
+    if (_videoPlayerController?.value.isCompleted == true &&
+        !_isVideoCompleted) {
+      AppLogger.log("_onVideoPlayerChanged is completed ");
 
-     if(_bloc.state.viewText==0)
-     {
-       handleRateVideo();
-     }
-     _bloc.setVideoCompleteData(_videoPlayerController?.value, arg?["chapterCode"] as String?);
-     _isVideoCompleted = true;
-   }
- }
+      if (_bloc.state.viewText == 0) {
+        handleRateVideo();
+      }
+      _bloc.setVideoCompleteData(
+          _videoPlayerController?.value, arg?["chapterCode"] as String?);
+      _isVideoCompleted = true;
+    }
+  }
+
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
     goToTestWelcomeScreen();
@@ -722,96 +699,84 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   @override
-  void addVNoteClick(VNotesModel vNote,List<VNotesModel> vNoteList) {
-    showVNoteDialog(vNote,vNoteList);
+  void addVNoteClick(VNotesModel vNote, List<VNotesModel> vNoteList) {
+    showVNoteDialog(vNote, vNoteList);
   }
 
-  showVNoteDialog(VNotesModel vNote,List<VNotesModel> vNoteList)
-  {
+  showVNoteDialog(VNotesModel vNote, List<VNotesModel> vNoteList) {
     AppMessage.showVNoteDialog(
-      context:context,
-      vNote: vNote,
-        vNoteList:vNoteList,
-        onNegativePressed:()
-        {
-          handleCancelNotes(vNote,vNoteList);
+        context: context,
+        vNote: vNote,
+        vNoteList: vNoteList,
+        onNegativePressed: () {
+          handleCancelNotes(vNote, vNoteList);
         },
-        onPositivePressed:(isUpdate,note)
-        {
-          if(isUpdate)
-            {
-              AppLogger.log("handleAddNotes update");
-              handleUpdateNotes(vNote,vNoteList,note);
-            }
-          else
-            {
-              AppLogger.log("handleAddNotes called");
-              handleAddNotes(vNote,vNoteList,note);
-            }
-
-        }
-    );
-  }
-  Future<void> handleCancelNotes(VNotesModel vNote,List<VNotesModel> vNoteList)
-  async{
-    await  _bloc.handleVNoteItem(vNoteList, vNote, false, "");
+        onPositivePressed: (isUpdate, note) {
+          if (isUpdate) {
+            AppLogger.log("handleAddNotes update");
+            handleUpdateNotes(vNote, vNoteList, note);
+          } else {
+            AppLogger.log("handleAddNotes called");
+            handleAddNotes(vNote, vNoteList, note);
+          }
+        });
   }
 
-   Future<void> handleAddNotes(VNotesModel vNote,List<VNotesModel> vNoteList,String note) async{
-
-     vNote.createdDate=formateDMYH.format(DateTime.now());
-     vNote.noteText=note;
-     vNoteList.add(vNote);
-     vNote.mode="add";
-     if (connectivityResult != ConnectivityResult.none) {
-       vNote.isSynced= true;
-     }
-     AppLogger.log("handleVNoteItem add called");
-     await  _bloc.handleVNoteItem(vNoteList, vNote, true, "add");
-
-     }
-
-  Future<void>  handleUpdateNotes(VNotesModel vNote,List<VNotesModel> vNoteList,String note)
-  async {
-    vNote.createdDate=formateDMYH.format(DateTime.now())   ;
-    vNote.noteText=note;
-for( var vNoteItem in vNoteList)
-  {
-    vNoteItem.createdDate=vNote.createdDate;
-    vNote.mode="upd";
-    AppLogger.log("handleVNoteItem update called");
-
-    await  _bloc.handleVNoteItem(vNoteList, vNote, true, "upd");
-
+  Future<void> handleCancelNotes(
+      VNotesModel vNote, List<VNotesModel> vNoteList) async {
+    await _bloc.handleVNoteItem(vNoteList, vNote, false, "");
   }
+
+  Future<void> handleAddNotes(
+      VNotesModel vNote, List<VNotesModel> vNoteList, String note) async {
+    vNote.createdDate = formateDMYH.format(DateTime.now());
+    vNote.noteText = note;
+    vNoteList.add(vNote);
+    vNote.mode = "add";
+    if (connectivityResult != ConnectivityResult.none) {
+      vNote.isSynced = true;
+    }
+    AppLogger.log("handleVNoteItem add called");
+    await _bloc.handleVNoteItem(vNoteList, vNote, true, "add");
+  }
+
+  Future<void> handleUpdateNotes(
+      VNotesModel vNote, List<VNotesModel> vNoteList, String note) async {
+    vNote.createdDate = formateDMYH.format(DateTime.now());
+    vNote.noteText = note;
+    for (var vNoteItem in vNoteList) {
+      vNoteItem.createdDate = vNote.createdDate;
+      vNote.mode = "upd";
+      AppLogger.log("handleVNoteItem update called");
+
+      await _bloc.handleVNoteItem(vNoteList, vNote, true, "upd");
+    }
   }
 
   void handleRateVideo({String? myRating}) {
-
-    RateIconSelection selectedType=switch(myRating){
-      '1'=> RateIconSelection.didNotHelpMe,
-      '2'=>RateIconSelection.canBeBetter,
+    RateIconSelection selectedType = switch (myRating) {
+      '1' => RateIconSelection.didNotHelpMe,
+      '2' => RateIconSelection.canBeBetter,
       '3' => RateIconSelection.good,
-      '4'=>  RateIconSelection.veryGood,
-      '5'=>  RateIconSelection.lovingIt,
-    _ => RateIconSelection.notSelected
+      '4' => RateIconSelection.veryGood,
+      '5' => RateIconSelection.lovingIt,
+      _ => RateIconSelection.notSelected
     };
 
-    AppMessage.showRatingDialog(context: context,shouldShow :true,selectedType:selectedType, onIconClick: (RateIconSelection select) {
-
-      final rating = switch(select){
-        RateIconSelection.notSelected => '0',
-        RateIconSelection.didNotHelpMe => '1',
-        RateIconSelection.canBeBetter => '2',
-        RateIconSelection.good => '3',
-        RateIconSelection.veryGood => '4',
-        RateIconSelection.lovingIt => '5',
-      };
-      _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
-    });
+    AppMessage.showRatingDialog(
+        context: context,
+        shouldShow: true,
+        selectedType: selectedType,
+        onIconClick: (RateIconSelection select) {
+          final rating = switch (select) {
+            RateIconSelection.notSelected => '0',
+            RateIconSelection.didNotHelpMe => '1',
+            RateIconSelection.canBeBetter => '2',
+            RateIconSelection.good => '3',
+            RateIconSelection.veryGood => '4',
+            RateIconSelection.lovingIt => '5',
+          };
+          _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
+        });
   }
-
-
-
-
 }

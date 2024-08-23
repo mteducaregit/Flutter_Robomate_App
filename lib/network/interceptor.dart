@@ -1,10 +1,11 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
-import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
 import '../helpers/app_helper.dart';
 
+
+// Authenticator ( Retrofit )
 class AppInterceptors extends Interceptor {
   static final HttpErrorActions actions = HttpErrorActions();
   bool _networkStatus = true;
@@ -35,10 +36,11 @@ class AppInterceptors extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+
+    // adding some params to our request
     // getting token
     if (_pref.token != null) {
       options.headers.putIfAbsent('token', () => _pref.token);
-
     }
     //
     options.headers.putIfAbsent('AppCode', () => "LMS");
@@ -50,10 +52,10 @@ class AppInterceptors extends Interceptor {
     if (_pref.deviceCode != null) {
       options.headers.putIfAbsent('DeviceCode', () => _pref.deviceCode);
     }
-    if(_pref.testAttemptAPICalled==true)
-      {
-        options.headers.putIfAbsent('IsSolution', () => _pref.isSolution.toString());
-      }
+    if (_pref.testAttemptAPICalled == true) {
+      options.headers
+          .putIfAbsent('IsSolution', () => _pref.isSolution.toString());
+    }
     handler.next(
         options); // Pass the modified options to the next interceptor or the request
   }
@@ -62,10 +64,12 @@ class AppInterceptors extends Interceptor {
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     // This method is called when a response is received
     // You can modify the response here
-     if( response.headers.map.containsKey("Token")) {
-      String session="${response.headers.map["Token"]}_${DateTime.now().millisecondsSinceEpoch}";
-      _pref.gamificationSession=session;
-     }
+    //
+    if (response.headers.map.containsKey("Token")) {
+      String session =
+          "${response.headers.map["Token"]}_${DateTime.now().millisecondsSinceEpoch}";
+      _pref.gamificationSession = session;
+    }
     handler.next(
         response); // Pass the response to the next interceptor or the application code
   }
@@ -74,10 +78,15 @@ class AppInterceptors extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     // This method is called when an error occurs
     // handle unauthorized user or expired token.
+    // this is the problem
     if (err.response != null &&
-        err.response?.statusCode == 401 &&
-        err.response?.data["code"] == 600) {
+        err.response?.statusCode == 401 && // unauthorized 401 or 403 standard code error for authorization
+        err.response?.data["code"] == 600) { // business logic code
       actions.onUnAuthorize?.call(err);
+      // todo :
+      // update token, call api to refresh token
+      // authentication api again ( with pref. username and password - > Token from this and we will update Token in pref.
+      // then, we will continue request again.
     } else {
       handler.next(err);
     }

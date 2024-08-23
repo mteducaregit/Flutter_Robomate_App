@@ -1,9 +1,11 @@
 import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_logger.dart';
 import 'package:robomate/network/endpoints.dart';
 import 'package:robomate/utils/session_manager.dart';
+
 import '../models/register_user_model.dart';
 import '../network/app_exceptions.dart';
 import 'base_repo.dart';
@@ -14,12 +16,14 @@ class AuthRepository extends BaseRepository {
       final requestData = await getDeviceInfo();
       return await dio.post(Endpoints.deviceRegister, data: requestData);
     } on DioException catch (error) {
+      AppLogger.debug(tag: "linn.register.dio.error", message: error);
       if (error.response?.statusCode == 417) {
         // already same device code available. so ignoring the error
         return error.response;
       }
       //    throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
+      AppLogger.debug(tag: "linn.register.catch", message: e);
       rethrow;
     }
     return null;
@@ -42,6 +46,7 @@ class AuthRepository extends BaseRepository {
       String credentials = "$email:$password";
       Codec<String, String> stringToBase64 = utf8.fuse(base64);
       String encoded = stringToBase64.encode(credentials);
+      AppLogger.debug(tag: "woxa.first.login", message: encoded);
       return await dio.post(
         Endpoints.authenticate,
         options: Options(
@@ -203,10 +208,10 @@ class AuthRepository extends BaseRepository {
 
   Future<Response> uploadProfilePic(String base64) async {
     try {
+      String requestBody = getProfilePicJson(
+          userCode: SessionManager.instance.userModel.userCode, base64: base64);
 
-      String requestBody =getProfilePicJson(userCode:SessionManager.instance.userModel.userCode ,base64:base64 );
-
-      return await dio.post(Endpoints.uploadProfilePic,data: requestBody);
+      return await dio.post(Endpoints.uploadProfilePic, data: requestBody);
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -214,8 +219,8 @@ class AuthRepository extends BaseRepository {
     }
   }
 
-  String getProfilePicJson({ required String? userCode,required String? base64}) {
-
+  String getProfilePicJson(
+      {required String? userCode, required String? base64}) {
     Map<String, dynamic> obj = {
       'UserCode': userCode,
       'ProfilePic': base64,
@@ -223,5 +228,4 @@ class AuthRepository extends BaseRepository {
 
     return jsonEncode(obj);
   }
-
 }

@@ -95,6 +95,8 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future<void> requestDeviceRegistration() async {
     try {
       await _authRepository.requestDeviceRegistration().then((response) {
+
+        AppLogger.debug(tag: "linn.register.response", message: response);
         if (response != null) {
           //save device code to preference
           final code = response.data["DeviceCode"] ?? response.data["Error"];

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/network/interceptor.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
+import '../network/authenticator.dart';
 import '../network/endpoints.dart';
 
 abstract class BaseRepository {
@@ -33,7 +34,8 @@ abstract class BaseRepository {
       ..options.connectTimeout = const Duration(seconds: Endpoints.connectionTimeout)
       ..options.receiveTimeout = const Duration(seconds: Endpoints.receiveTimeout)
       ..interceptors.addAll([
-        AppInterceptors(),
+        Authenticator(),
+        // AppInterceptors(),
         LogInterceptor(
             responseBody: kDebugMode,
             responseHeader: false,

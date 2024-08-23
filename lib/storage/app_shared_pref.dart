@@ -130,8 +130,8 @@ class AppSharedPref {
   final String _gamificationEventSeq="gamificationEventSeq";
   final String _isSolution="isSolution";
   final String _testAttemptAPICalled="testAttemptAPICalled";
-
-
+  final String _sdCartLocationSet="sdCartLocationSet";
+  final String _productDBCopySuccessFull="productDBCopySuccessFull";
 
   final  String KEY_BANNER_LAST_DOWNLOAD_DATE = "pref_key_banner_last_download_date";
 
@@ -1350,5 +1350,35 @@ class AppSharedPref {
     return false;
   }
 
+
+set sdCartLocation(bool? data)
+{
+  _saveToDisk(_sdCartLocationSet, data);
+}
+
+
+  bool get sdCartLocation{
+    var data = _getFromDisk(_sdCartLocationSet);
+    if (data != null) {
+      return data;
+    }
+    return  false;
+
+  }
+
+  set productDBCopySuccessFull(bool? data)
+  {
+    _saveToDisk(_productDBCopySuccessFull, data);
+  }
+
+
+  bool get productDBCopySuccessFull{
+    var data = _getFromDisk(_productDBCopySuccessFull);
+    if (data != null) {
+      return data;
+    }
+    return  false;
+
+  }
 
 }

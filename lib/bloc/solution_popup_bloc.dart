@@ -946,7 +946,7 @@ else
 
        await getPdfFile(SessionManager.instance.userModel.userCode??"",  testTile?.onlineStudentAssignmentID??-1);
 
-       String msg= await Utils.downloadFile(strURL," ${testTile?.onlineStudentAssignmentID??-1}.pdf",destFile??"","");
+       String msg= await Utils.downloadFileWithAuth(strURL," ${testTile?.onlineStudentAssignmentID??-1}.pdf",destFile??"","");
 
        if(!(msg.equalsIgnoreCase("fail")))
          {

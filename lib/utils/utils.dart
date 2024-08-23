@@ -1,9 +1,11 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 import '../storage/app_shared_pref.dart';
 
 class Utils {
@@ -206,7 +208,7 @@ class Utils {
     return isDiffer;
   }
 
-   static Future<String> downloadFile(String stUrl, String fileName, String destnUrl, String authKey) async {
+   static Future<String> downloadFileWithAuth(String stUrl, String fileName, String destnUrl, String authKey) async {
     String result = "fail";
     try {
       Dio dio = Dio();
@@ -240,6 +242,131 @@ class Utils {
     }
     return result;
   }
+   static Future<String> downloadFile({ required String stUrl,required String destnUrl}) async {
+    String result = "fail";
+    try {
+      // Create Dio instance
+      Dio dio = Dio();
 
+      // Get the directory to save the file
+      Directory directory = Directory(destnUrl);
+      if (!await directory.exists()) {
+        await directory.create(recursive: true);
+      }
+
+      // Extract file name from the URL
+      String fileName = path.basename(stUrl);
+      String filePath = path.join(directory.path, fileName);
+
+      // Download the file using Dio
+      await dio.download(
+        stUrl,
+        filePath,
+        onReceiveProgress: (received, total) {
+          if (total != -1) {
+            print("Download progress: ${(received / total * 100).toStringAsFixed(0)}%");
+          }
+        },
+      );
+
+      result = filePath;
+    } catch (e) {
+      print("Error downloading file: $e");
+    }
+    return result;
+  }
+  static  Future<bool> copyFileFromSourceToDestn(String sPath, String dPath, bool isDeleteSourceDir) async {
+    try {
+      File sourceFile = File(sPath);
+      File destinationFile = File(dPath);
+
+      // Create the destination directory if it doesn't exist
+      if (!await destinationFile.parent.exists()) {
+        await destinationFile.parent.create(recursive: true);
+      }
+
+      // If the destination file exists, delete it
+      if (await destinationFile.exists()) {
+        await destinationFile.delete();
+      }
+
+      // Copy the source file to the destination
+      await sourceFile.copy(destinationFile.path);
+
+      // Optionally delete the source directory
+      if (isDeleteSourceDir) {
+        await deleteDir(Directory(sPath));
+      }
+
+      return true;
+    } catch (e) {
+      print("Error copying file: $e");
+      return false;
+    }
+  }
+  static Future<bool> unZipFile(File zipFile, String outputDir) async {
+    Directory extractTo = Directory(outputDir);
+
+    try {
+      // Delete the output directory if it exists
+      if (await extractTo.exists()) {
+        await deleteDir(extractTo);
+      }
+
+      // Create the output directory if it doesn't exist
+      if (!await extractTo.exists()) {
+        await extractTo.create(recursive: true);
+      }
+
+      // Read the zip file
+      List<int> bytes = await zipFile.readAsBytes();
+      Archive archive = ZipDecoder().decodeBytes(bytes);
+
+      // Extract the contents of the zip file to the output directory
+      for (ArchiveFile file in archive) {
+        String filePath = path.join(extractTo.path, file.name);
+
+        if (file.isFile) {
+          File outFile = File(filePath);
+          await outFile.create(recursive: true);
+          await outFile.writeAsBytes(file.content as List<int>);
+        } else {
+          Directory dir = Directory(filePath);
+          await dir.create(recursive: true);
+        }
+      }
+
+      // Delete the zip file after extraction
+      await zipFile.delete();
+      return true;
+    } catch (e) {
+
+      // Cleanup in case of error
+      await zipFile.delete();
+      if (await extractTo.exists()) {
+        await deleteDir(extractTo);
+      }
+      return false;
+    }
+  }
+
+  static Future<Directory?> getExternalFilesDir(String folderName) async {
+    Directory? externalDir = await getExternalStorageDirectory();
+   try {
+     if (folderName.isNotEmpty) {
+       return Directory(path.join(externalDir!.path, folderName));
+     } else {
+       return externalDir;
+     }
+   }catch(e)
+    {
+
+    }
+  }
+ static  Future<void> deleteDir(Directory dir) async {
+    if (await dir.exists()) {
+      await dir.delete(recursive: true);
+    }
+  }
 
 }

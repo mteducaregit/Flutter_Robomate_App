@@ -14,6 +14,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/db_helper/course_db_helper.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/course_model.dart';
+import 'package:robomate/models/course_path_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/live_stats_model.dart';
 import 'package:robomate/repository/home_repo.dart';
@@ -38,6 +39,8 @@ import '../repository/auth_repo.dart';
 import '../utils/course_db_table_column.dart';
 import '../utils/keys.dart';
 import 'base_bloc.dart';
+import 'package:path/path.dart' as path;
+
 
 enum HomeStatus {
   invalid,
@@ -459,9 +462,67 @@ class HomeBloc extends BaseCubit<HomeState> {
 
       return await _homeRepository.getCoursePath().then((value) async {
         AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
-        AppLogger.log("getCoursePath externalDir  path :$directory");
+        final coursePathModel = CoursePathModel.fromJson(value.data);
+
+
+        var result=false;
+        var coursePath =coursePathModel.courseDbPath;
+
+        if (!isEmpty(coursePath) && coursePath.toString().toLowerCase() != "na") {
+          Directory? externalDir = await getExternalStorageDirectory();
+          String destnUrl = externalDir != null
+              ? path.join(externalDir.path, "temp")
+              : "/temp"; // Default fallback if externalDir is null
+          String downloadMessage = await Utils.downloadFile(
+            stUrl: coursePath,
+            destnUrl: destnUrl,
+          );
+          if(!downloadMessage.equalsIgnoreCase("fail"))
+            {
+              if(!downloadMessage.contains("db"))
+                {
+              var dbPath = await getDatabasePath(coursePath);
+              result=  await Utils.copyFileFromSourceToDestn(downloadMessage ,dbPath,true);
+                }else {
+                    try {
+                      File zipFile = File(downloadMessage);
+                      Directory? externalDir = await Utils.getExternalFilesDir('unziptemp');
+                      if (! (await externalDir?.exists()==true)) {
+                        await externalDir?.create(recursive: true);
+                      }
+                      String unzipDirectory = externalDir!.path;
+                      if (await Utils.unZipFile(zipFile, unzipDirectory)) {
+                        String fileName = path.basename(coursePath).replaceAll(".zip", ".db");
+                        Directory appDocDir = await getApplicationDocumentsDirectory();
+                        String dbPath = path.join(appDocDir.path,'${SessionManager.instance.selectedProduct.productCode}.db');
+                        String sourceFilePath = path.join(unzipDirectory, SessionManager.instance.selectedProduct.productCode, fileName);
+                        result= await Utils.copyFileFromSourceToDestn(sourceFilePath, dbPath, true);
+
+                      } else {
+                        result= false;
+                      }
+                    } catch (e) {
+                      result= false;
+                    }
+
+
+
+                  }
+            }
+          if(result) {
+            pref.productDBCopySuccessFull = true;
+            pref.contentStructureLastDownloadDate = coursePathModel.lastUpdateTime;
+            pref.testLastDownloadDate = coursePathModel.lastUpdateTime;
+          }
+
+        }
+        else{
+          
+        }
+
+
         return await downloadCourse(
-          url: value.data['coursedbpath'],
+          url: coursePath,
           destinationFileName: directory,
         );
       });
@@ -469,6 +530,12 @@ class HomeBloc extends BaseCubit<HomeState> {
       rethrow;
     }
   }
+
+  Future<String> getDatabasePath(String courseCode) async {
+    Directory appDocDir = await getApplicationDocumentsDirectory();
+    return "${appDocDir.path}/$courseCode";
+  }
+
 
   Future<bool> downloadCourse({
     required String url,

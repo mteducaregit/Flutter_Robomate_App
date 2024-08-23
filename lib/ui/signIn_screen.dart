@@ -263,7 +263,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           pref.userEmail = _bloc.emailController.text.trim();
           pref.userPassword = _bloc.passwordController.text.trim();
 
-          if (pref.selectedProduct?.productCode?.isNotEmpty == true) {
+          if (!isEmpty(pref.selectedProduct?.productCode)) {
             pref.isLoggedIn = true;
             _homeBloc.checkProductDBExist().then((value) async {
               hideLoader(context);
@@ -275,7 +275,18 @@ class _SignInScreenState extends BaseState<SignInScreen> {
                         Routes.homeScreen, (r) => false);
                   }
                 });
+
               } else {
+                 if(pref.sdCartLocation)
+                   {
+
+                   }else
+                     {
+                       showCustomAlert();
+                     }
+
+
+
                 Navigator.of(context)
                     .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
               }
@@ -298,6 +309,101 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       // Handle the error here
     }
   }
+
+  showCustomAlert()
+ {
+    return showDialog(context: context, builder: (BuildContext context) {
+      return Container(
+     margin: EdgeInsets.symmetric(horizontal: 16.0), // Adjust margins as needed
+     padding: EdgeInsets.all(16.0), // Adjust padding as needed
+     decoration: BoxDecoration(
+       // Replace with your custom background decoration
+       borderRadius: BorderRadius.circular(8.0),
+       border: Border.all(color: Colors.black),
+     ),
+     child: Column(
+       crossAxisAlignment: CrossAxisAlignment.stretch,
+       mainAxisSize: MainAxisSize.min,
+       children: [
+         Row(
+           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+           children: [
+             Text(
+               'Message',
+               style: TextStyle(
+                 color: Colors.black,
+                 fontSize: 20.0, // Adjust text size as needed
+                 fontWeight: FontWeight.bold,
+               ),
+             ),
+             GestureDetector(
+               onTap: () {
+
+               },
+               child: Container(
+                 width: 40.0,
+                 height: 40.0,
+                 alignment: Alignment.center,
+                 child: Text(
+                   'X',
+                   style: TextStyle(
+                     color: Colors.black,
+                     fontSize: 20.0, // Adjust text size as needed
+                   ),
+                 ),
+               ),
+             ),
+           ],
+         ),
+         SizedBox(height: 16.0), // Adjust spacing as needed
+         Text(
+           'Message', // Replace with your message text
+           style: TextStyle(
+             color: Colors.black,
+             fontSize: 14.0, // Adjust text size as needed
+           ),
+         ),
+         SizedBox(height: 16.0), // Adjust spacing as needed
+         Row(
+           mainAxisAlignment: MainAxisAlignment.end,
+           children: [
+             TextButton(
+               onPressed: () {
+                 // Handle online button tap
+               },
+               child: Text(
+                 'Go Online', // Replace with your button text
+                 style: TextStyle(
+                   color: HexColor.fromHex("#E68E24"),
+                   // Replace with your button text color
+                   fontSize: 14.0, // Adjust text size as needed
+                 ),
+               ),
+             ),
+             SizedBox(width: 16.0), // Adjust spacing between buttons as needed
+             TextButton(
+               onPressed: () {
+                 // Handle offline button tap
+               },
+               child: Text(
+                 'Browse & Locate "sdcardloc.txt" in SDCard',
+                 // Replace with your button text
+                 style: TextStyle(
+                   color: HexColor.fromHex("#E68E24"),
+                   // Replace with your button text color
+                   fontSize: 14.0, // Adjust text size as needed
+                 ),
+               ),
+             ),
+           ],
+         ),
+       ],
+     ),
+   );
+ });
+ }
+
+
 
   void goToTermsAndConditions() {
     Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {

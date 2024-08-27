@@ -24,6 +24,7 @@ import '../bloc/home_bloc.dart';
 import '../helpers/app_message.dart';
 import '../models/product_model.dart';
 import '../models/subject_list_model.dart';
+import '../utils/base64_util.dart';
 import '../utils/enums/sub_scription_type.dart';
 import '../utils/keys.dart';
 import 'widgets/menu_container.dart';
@@ -46,7 +47,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
   @override
   void initState() {
-    AppLogger.log("initState");
     initBlocObserver()
       ..context = context
       ..addHandlers();
@@ -65,7 +65,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);*/
 
     InAppUpdate.checkForUpdate().then((info) {
-      if( info?.updateAvailability == UpdateAvailability.updateAvailable) {
+      if( info.updateAvailability == UpdateAvailability.updateAvailable) {
           InAppUpdate.performImmediateUpdate()
               .catchError((e) {
             return AppUpdateResult.inAppUpdateFailed;
@@ -486,6 +486,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           arguments: {"pageViewValue": str, "position": 2});
     }
   }
+
   Future<void> playInternalVideo(String keyData)
   async{
      try {
@@ -556,6 +557,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       goToQRVideoScreen(ar);
     });
   }
+
   Future<Map<String, dynamic>?> decodeResponse(Response? response) async {
     var encVal = response?.headers["ENC"] != null ? true : false;
     if (encVal) {
@@ -595,10 +597,14 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     return null;
   }
 
+
+  // todo : base64
   Future<String?> callNativeEncryption(
       String response, String strIV, String key) async {
     try {
       var arguments = {'response': response, 'strIV': strIV, 'key': key};
+      // the whole map ( JSON ) to base64 string.
+
       var v = await platform.invokeMethod("nativeEncryption", arguments);
       // {"response": response, "strIV": strIV, "key": key}
       return v;
@@ -606,6 +612,28 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     }
     return null;
   }
+
+  // todo : base64 problem.
+  Future<String?> _getTheWholeEncryption(String response, String strIV, String key) async {
+    try {
+      // Creating the arguments map
+      final arguments = {'response': response, 'strIV': strIV, 'key': key}; // json
+
+      // Convert the map to a JSON string
+      String jsonString = jsonEncode(arguments); // normal string
+
+      // Encode the JSON string to Base64
+      String base64Encoded = Base64Utils.encodeString(jsonString); // base64 string
+
+      // Return the Base64 encoded string
+      return base64Encoded;
+    } catch (e) {
+      print('Encryption error: $e');
+    }
+    return null;
+  }
+
+
   void handleSyncActionBar() {
     if (isConnectionAvailable) {
       showLoader(context);

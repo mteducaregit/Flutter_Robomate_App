@@ -1053,6 +1053,8 @@ if(question.sectionId!=0 && question.sectionName?.isNotEmpty==true)
     await db.rawQueryRows(query);
 
   }
+
+  // todo : base64
   static Future<String?> callNativeEncryption(
       String response, String strIV, String key) async {
     try {

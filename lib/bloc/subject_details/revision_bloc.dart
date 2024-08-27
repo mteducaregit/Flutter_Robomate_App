@@ -345,6 +345,8 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
     return null ;
   }
 
+
+  // todo : base64
   Future<String?> callNativeEncryption(
       String response, String strIV, String key) async {
     try {

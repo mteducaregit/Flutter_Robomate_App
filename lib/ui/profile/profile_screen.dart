@@ -14,7 +14,6 @@ import 'package:flutter/material.dart';
 import '../../helpers/app_message.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 
-
 class ProfileScreen extends BasePage {
   const ProfileScreen({super.key});
 
@@ -34,11 +33,8 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
 
   File? fileProfilePic;
 
-
   @override
   void initState() {
-
-
     tabController = TabController(length: 2, vsync: this);
     _sessionManager = SessionManager.instance;
     _userModel = _sessionManager.userModel;
@@ -371,13 +367,13 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
         context: context,
         builder: (context) {
           return AlertDialog(
-            title: Text(
+            /* title: Text(
               'Change Profile Picture',
               style: const PoppinsTextStyle.semiBold().copyWith(
                 color: Colors.grey,
                 fontSize: 16,
               ),
-            ),
+            ),*/
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -388,10 +384,11 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                         await picker.pickImage(source: ImageSource.gallery);
                     if (image != null) {
                       fileProfilePic = File.fromUri(Uri.parse(image.path));
-                      var base64 =   await compressAndUploadProfilePic(fileProfilePic!.path);
-                      _userModel.profilePic=base64;
-                      _sessionManager.userModel.profilePic=base64;
-                      pref.userModel= _sessionManager.userModel;
+                      final base64 = await compressAndUploadProfilePic(
+                          fileProfilePic!.path);
+                      _userModel.profilePic = base64;
+                      _sessionManager.userModel.profilePic = base64;
+                      pref.userModel = _sessionManager.userModel;
                       setState(() {});
                     }
                   },
@@ -406,10 +403,11 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                         await picker.pickImage(source: ImageSource.camera);
                     if (photo != null) {
                       fileProfilePic = File.fromUri(Uri.parse(photo.path));
-                     var base64 =   await compressAndUploadProfilePic(fileProfilePic!.path);
-                      _userModel.profilePic=base64;
-                      _sessionManager.userModel.profilePic=base64;
-                      pref.userModel= _sessionManager.userModel;
+                      var base64 = await compressAndUploadProfilePic(
+                          fileProfilePic!.path);
+                      _userModel.profilePic = base64;
+                      _sessionManager.userModel.profilePic = base64;
+                      pref.userModel = _sessionManager.userModel;
                       setState(() {});
                     }
                   },
@@ -419,9 +417,9 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                   onTap: () {
                     Navigator.pop(context);
                     fileProfilePic = null;
-                    _userModel.profilePic=null;
-                    _sessionManager.userModel.profilePic=null;
-                    pref.userModel= _sessionManager.userModel;
+                    _userModel.profilePic = null;
+                    _sessionManager.userModel.profilePic = null;
+                    pref.userModel = _sessionManager.userModel;
                     setState(() {});
                   },
                   title: const Text('Clear Profile Picture'),
@@ -432,32 +430,32 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
         });
   }
 
-
   Future<String?> compressAndUploadProfilePic(String filePath) async {
     try {
       // Get the temporary directory
       final tempDir = await getTemporaryDirectory();
-      final targetPath = '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final targetPath =
+          '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
 
       // Compress the image
-      XFile?  result = await FlutterImageCompress.compressAndGetFile(
+      XFile? result = await FlutterImageCompress.compressAndGetFile(
         filePath,
         targetPath,
         quality: 100,
       );
- if(result!=null) {
-   final compressedBytes = await result.readAsBytes();
-   final base64Data = base64Encode(compressedBytes);
+      if (result != null) {
+        final compressedBytes = await result.readAsBytes();
+        final base64Data = base64Encode(compressedBytes);
 
-   await  _bloc.uploadProfilePic(base64Data);
+        await _bloc.uploadProfilePic(base64Data);
 
-   return base64Data;
- }
+        return base64Data;
+      } else {
+        return null;
+      }
     } catch (e) {
       print('Error compressing and uploading profile pic: $e');
       return null;
     }
   }
-
-
 }

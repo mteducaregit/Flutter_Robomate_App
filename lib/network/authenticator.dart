@@ -16,9 +16,9 @@ class Authenticator extends Interceptor {
     ..options.baseUrl = Endpoints.baseUrl ?? ""
     ..options.headers = {'Content-Type': 'application/json; charset=utf-8'}
     ..options.connectTimeout =
-        const Duration(seconds: Endpoints.connectionTimeout)
+    const Duration(seconds: Endpoints.connectionTimeout)
     ..options.receiveTimeout =
-        const Duration(seconds: Endpoints.receiveTimeout);
+    const Duration(seconds: Endpoints.receiveTimeout);
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -161,10 +161,10 @@ class Authenticator extends Interceptor {
       final res = await _dio.post(
         Endpoints.authenticate,
         options: Options(headers: head
-            // headers: {
-            //   "Authorization": "Basic $encoded",
-            // },
-            ),
+          // headers: {
+          //   "Authorization": "Basic $encoded",
+          // },
+        ),
       );
 
       AppLogger.debug(tag: "woxa.login.res", message: res);

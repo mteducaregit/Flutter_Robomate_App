@@ -1104,6 +1104,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     subjectList = await CourseDBHelper.getSubjectListForCourse(productCode);
 
     SessionManager.instance.listSubject = subjectList ?? [];
+    AppLogger.debug(tag: "ranjith.1", message: subjectList.length);
     commit(state.copyWith(status: HomeStatus.valid, subjectList: subjectList));
   }
 

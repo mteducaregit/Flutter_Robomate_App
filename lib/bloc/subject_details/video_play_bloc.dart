@@ -577,6 +577,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     commit(state.copyWith(isAddedInRevision: !isRemoveInRevision));
   }
 
+  // todo : base64
   Future<String?> callNativeEncryption(String response, String strIV, String key) async {
     try {
       var arguments = {'response': response, 'strIV': strIV, 'key': key};

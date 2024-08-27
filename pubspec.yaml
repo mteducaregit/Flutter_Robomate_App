@@ -15,6 +15,15 @@ dependencies:
   flutter:
     sdk: flutter
 
+  encrypt: ^5.0.0
+  convert: ^3.0.0
+  firebase_core: ^2.8.0
+  firebase_analytics: ^10.8.6
+  firebase_crashlytics: ^3.4.15
+  firebase_dynamic_links: ^5.4.14
+  firebase_auth: ^4.17.5
+  firebase_messaging: ^14.7.16
+
   # di
   get_it: ^7.6.4
   # gauge

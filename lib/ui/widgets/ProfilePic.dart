@@ -1,17 +1,19 @@
+import 'dart:convert';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 
 import '../../helpers/app_common.dart';
+import '../../utils/base64_util.dart';
 
 class ProfilePic extends StatelessWidget {
   final String url;
 
   ProfilePic({required this.url});
-  var platform = const MethodChannel("example.robomate/channel");
 
   Future<Uint8List?> _getProfilePicBytes(String url) async {
     try {
-      return await callNativeEncryption(url);
+      return await _decodeToBase64(url);
     } catch (e) {
       print("Error fetching image bytes: $e");
       return null;
@@ -23,15 +25,18 @@ class ProfilePic extends StatelessWidget {
     return FutureBuilder<Uint8List?>(
       future: _getProfilePicBytes(url),
       builder: (BuildContext context, AsyncSnapshot<Uint8List?> snapshot) {
+        AppLogger.debug(tag: "mgmg.real", message: snapshot.data);
         if (snapshot.connectionState == ConnectionState.waiting) {
           return CircleAvatar(
             radius: 50,
-            backgroundImage: AssetImage('assets/placeholder.png'), // Placeholder while loading
+            backgroundImage: AssetImage(
+                'assets/placeholder.png'), // Placeholder while loading
           );
         } else if (snapshot.hasError) {
           return CircleAvatar(
             radius: 50,
-            backgroundImage: AssetImage('assets/error.png'), // Error placeholder
+            backgroundImage:
+                AssetImage('assets/error.png'), // Error placeholder
           );
         } else if (snapshot.hasData && snapshot.data != null) {
           return CircleAvatar(
@@ -48,14 +53,12 @@ class ProfilePic extends StatelessWidget {
     );
   }
 
-  Future<Uint8List?> callNativeEncryption(String url) async {
+  Future<Uint8List?> _decodeToBase64(String url) async {
     try {
-      var arguments = {'response': url,};
-      var v = await   platform.invokeMethod("nativeEncryption", arguments);
-      return v as Uint8List?;
+      final decodedAry = await Base64Utils.decodeBase64Image(url);
+      return decodedAry;
     } catch (e) {
-      AppLogger.log("error in  callNativeEncryption : -->"+e.toString());
+      return null;
     }
-    return null;
   }
 }

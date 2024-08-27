@@ -1,0 +1,347 @@
+{
+  "project_info": {
+    "project_number": "682514296619",
+    "firebase_url": "https://robomate-1110.firebaseio.com",
+    "project_id": "robomate-1110",
+    "storage_bucket": "robomate-1110.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:7f085b72e2d668d7",
+        "android_client_info": {
+          "package_name": "com.mteducare.mtrobomateplus"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-i357o6aht8eq1giii97tqrhgvs67bgod.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mteducare.mtrobomateplus",
+            "certificate_hash": "d979ee2e2c681e0b765a657a6b97600c96f3ae4f"
+          }
+        },
+        {
+          "client_id": "682514296619-spbp9u9638deq6pe6da274srq1e6h1c4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mteducare.mtrobomateplus",
+            "certificate_hash": "2c08c2c1134199650ae55883cf7a56be8fa5ee8d"
+          }
+        },
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:21b5878f8092502a",
+        "android_client_info": {
+          "package_name": "com.mteducare.mtservicelib"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:de6fa9bda48b8578",
+        "android_client_info": {
+          "package_name": "com.mteducare.robomate"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:ac2e88a14938984e",
+        "android_client_info": {
+          "package_name": "com.robomateplus.icai_ca_cpt_ipc"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:362c02f7e1651d8e",
+        "android_client_info": {
+          "package_name": "com.robomateplus.iit_jee_aiims"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:535c82bdc6b57a85",
+        "android_client_info": {
+          "package_name": "com.robomateplus.ka_pu_jee_neet_aiims"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:b53c5b69b2dbdc51",
+        "android_client_info": {
+          "package_name": "com.robomateplus.mh_hsc_ca_cpt"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:545c339e70bbaf6f",
+        "android_client_info": {
+          "package_name": "com.robomateplus.mh_hsc_jee_neet_aiims"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:6d488c5233470bf2",
+        "android_client_info": {
+          "package_name": "com.robomateplus.mh_ssc_iit_neet"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682514296619:android:74fd6dcc3116e593",
+        "android_client_info": {
+          "package_name": "com.robomateplus.neet_aiims_mbbs"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "682514296619-172nammtqg8bopmnloaeftmqkda1d02o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8"
+        },
+        {
+          "current_key": "AIzaSyD1xGzIgzIOSO1tAZbS9b7DRBdPYDrCPdc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

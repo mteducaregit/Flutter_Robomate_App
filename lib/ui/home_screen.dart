@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,23 +8,19 @@ import 'package:in_app_update/in_app_update.dart';
 import 'package:robomate/bloc/schedule_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/banner_model.dart';
-import 'package:robomate/models/book_list_model.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/ui/drawer_screen.dart';
-import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
-import 'package:robomate/ui/workmanager/work_manager_service.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../bloc/bloc_observer.dart';
+
 import '../bloc/home_bloc.dart';
 import '../helpers/app_message.dart';
 import '../models/product_model.dart';
-import '../models/subject_list_model.dart';
 import '../utils/base64_util.dart';
 import '../utils/enums/sub_scription_type.dart';
 import '../utils/keys.dart';
@@ -47,9 +44,9 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
   @override
   void initState() {
-    initBlocObserver()
-      ..context = context
-      ..addHandlers();
+    // initBlocObserver()
+    //   ..context = context
+    //   ..addHandlers();
 
     _bloc = context.read<HomeBloc>();
 
@@ -65,19 +62,18 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);*/
 
     InAppUpdate.checkForUpdate().then((info) {
-      if( info.updateAvailability == UpdateAvailability.updateAvailable) {
-          InAppUpdate.performImmediateUpdate()
-              .catchError((e) {
-            return AppUpdateResult.inAppUpdateFailed;
-          });
-       }
-    }).catchError((e) {
-    });
+      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
+        InAppUpdate.performImmediateUpdate().catchError((e) {
+          return AppUpdateResult.inAppUpdateFailed;
+        });
+      }
+    }).catchError((e) {});
 
     super.initState();
   }
 
   bool lock = false;
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HomeBloc, HomeState>(
@@ -116,18 +112,17 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                   height: 10,
                 ),
                 state.qrScannerEnabled
-                    ?
-
-                FloatingActionButton(
-                        onPressed: ()  async{
+                    ? FloatingActionButton(
+                        onPressed: () async {
                           // Navigate to the QR scanner screen and wait for the result
-                          final result = await Navigator.pushNamed(context, Routes.qrScannerScreen);
+                          final result = await Navigator.pushNamed(
+                              context, Routes.qrScannerScreen);
 
                           // Handle the returned QR code result
                           if (result != null && result is String) {
                             handleQRCodeReturn(result);
                           }
-                         },
+                        },
                         backgroundColor: Colors.green,
                         elevation: 10.0,
                         // Set the elevation
@@ -204,12 +199,13 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                       border: Border.all(
                         color: Colors.green,
                       ),
-                      borderRadius: const BorderRadius.all(Radius.circular(20))),
+                      borderRadius:
+                          const BorderRadius.all(Radius.circular(20))),
                   child: Center(
                     child: Text(
                       state.syncCountValue ?? "",
-                      style:
-                          const PoppinsTextStyle.medium(color: Colors.white).size12(),
+                      style: const PoppinsTextStyle.medium(color: Colors.white)
+                          .size12(),
                     ),
                   ),
                 ),
@@ -497,57 +493,52 @@ class _HomeScreenState extends BaseState<HomeScreen> {
        String? strDecJson =await Base64Utils.callDartEncryption(url, key ?? "", key);
       var  response =  await _bloc.getVideoFlag();
 
-          bool isPythonFlag=response.data["VideoPalyerAPIFlag"].toString().contains("python");
 
-    if(isPythonFlag)
-    {
-    await _bloc.accessContentUrl(strDecJson ?? "").then((response) async {
-      try {
-        var datas = await decodeResponse(response);
-        var fileUrl = datas?["ContentUrl"];
-        var hasToken = datas?["hasToken"];
-        var subTitlePath = datas?["SubtitleUrl"];
-        var authorizationToken = '';
+      bool isPythonFlag =
+          response.data["VideoPalyerAPIFlag"].toString().contains("python");
 
-        if (hasToken) {
-          authorizationToken =
-          "${pref.appConfiguration?.config?.apiRootUrl ??
-              "https://roboapi.robomateplus.in/"}${sprintf(
-              "ams/getkey?KID=%1\$s", [
-            strDecJson
-          ])}";
-        }
+      if (isPythonFlag) {
+        await _bloc.accessContentUrl(strDecJson ?? "").then((response) async {
+          try {
+            var datas = await decodeResponse(response);
+            var fileUrl = datas?["ContentUrl"];
+            var hasToken = datas?["hasToken"];
+            var subTitlePath = datas?["SubtitleUrl"];
+            var authorizationToken = '';
 
-        Map<String, dynamic> ar = {
-          "url": fileUrl,
-          "authUrl": authorizationToken,
-          "subTitleUrl": subTitlePath
-        };
-        goToQRVideoScreen(ar);
-      } catch (e) {
-        AppMessage.errorMessage("No Video Available");
+            if (hasToken) {
+              authorizationToken =
+                  "${pref.appConfiguration?.config?.apiRootUrl ?? "https://roboapi.robomateplus.in/"}${sprintf("ams/getkey?KID=%1\$s", [
+                    strDecJson
+                  ])}";
+            }
+
+            Map<String, dynamic> ar = {
+              "url": fileUrl,
+              "authUrl": authorizationToken,
+              "subTitleUrl": subTitlePath
+            };
+            goToQRVideoScreen(ar);
+          } catch (e) {
+            AppMessage.errorMessage("No Video Available");
+          }
+        });
+      } else {
+        await loadUrlWithAsset("", strDecJson ?? "");
       }
-    });
-    }else {
-     await loadUrlWithAsset("",strDecJson ?? "");
-    }
-
-     }catch(e)
-    {
+    } catch (e) {
       AppMessage.errorMessage("No Video Available");
     }
+  }
 
- }
-
-   Future<void>loadUrlWithAsset(String path, String productContentCode)
-  async{
-    await _bloc.generateUrlWithAssetName(path,
-        productContentCode).then((response)async{
-
-      String fileUrl=response?.message??"";
-      bool hasToken=response?.hasToken??false;
-      String authUrl=response?.token??"";
-      String subtitleUrl=response?.subTitlePath??"";
+  Future<void> loadUrlWithAsset(String path, String productContentCode) async {
+    await _bloc
+        .generateUrlWithAssetName(path, productContentCode)
+        .then((response) async {
+      String fileUrl = response?.message ?? "";
+      bool hasToken = response?.hasToken ?? false;
+      String authUrl = response?.token ?? "";
+      String subtitleUrl = response?.subTitlePath ?? "";
 
       Map<String, dynamic> ar = {
         "url": fileUrl,
@@ -572,7 +563,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           } else {
             strIV = pref.userModel?.userCode?.substring(0, 16);
           }
-
           var strDecResponse =await Base64Utils.callDartEncryption(strEncResponse, strIV ?? "", key);
           Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
           return objDec;
@@ -584,18 +574,16 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     }
     return null;
   }
-  Future<String?> callNativeQREncryption(
-      String response, String key) async {
+
+  Future<String?> callNativeQREncryption(String response, String key) async {
     try {
       var arguments = {'response': response, 'key': key};
       var v = await platform.invokeMethod("nativeQREncryption", arguments);
       // {"response": response, "strIV": strIV, "key": key}
       return v;
-    } catch (e) {
-    }
+    } catch (e) {}
     return null;
   }
-
 
   void handleSyncActionBar() {
     if (isConnectionAvailable) {
@@ -616,28 +604,23 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   }
 
   void goToQRVideoScreen(Map<String, dynamic> ar) {
-
-    Navigator.pushNamed(context, Routes.qrVideoScreen,arguments: ar);
+    Navigator.pushNamed(context, Routes.qrVideoScreen, arguments: ar);
   }
 
   void goToFullYoutubeVideoScreen(Map<String, dynamic>? arguments) {
-
-    Navigator.pushNamed(context, Routes.youtubeFullVideoScreen,arguments: arguments);
-
+    Navigator.pushNamed(context, Routes.youtubeFullVideoScreen,
+        arguments: arguments);
   }
 
   void handleQRCodeReturn(String? result) {
-
-    if ( !isEmpty(result)) {
+    if (!isEmpty(result)) {
       try {
-        Map<String, dynamic> jsonObject = jsonDecode(
-            result!);
+        Map<String, dynamic> jsonObject = jsonDecode(result!);
 
         var type = jsonObject["type"];
         var url = jsonObject["url"];
         if (type.toString().equalsIgnoreCase("mp4")) {
-          Map<String, dynamic> arguments =
-          {
+          Map<String, dynamic> arguments = {
             "url": url,
             "isHasToken": false,
             "authUrl": "",
@@ -645,8 +628,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           };
 
           goToQRVideoScreen(arguments);
-        }
-        else if (type.toString().equalsIgnoreCase("youtube")) {
+        } else if (type.toString().equalsIgnoreCase("youtube")) {
           Map<String, dynamic>? arguments;
           arguments?["videoId"] = url;
 
@@ -658,27 +640,20 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         if (!isEmpty(result)) {
           if (result!.contains("youtu.be")) {
             String videoID = result.substring(result.lastIndexOf("/") + 1);
-            Map<String, dynamic> argument =
-            {
-              "videoId": videoID
-            };
+            Map<String, dynamic> argument = {"videoId": videoID};
             goToFullYoutubeVideoScreen(argument);
-          }
-          else {
-            String keyData = "your/key/data/here"; // Replace with your actual key_data string
+          } else {
+            String keyData =
+                "your/key/data/here"; // Replace with your actual key_data string
             String pattern = r"(?<=watch\?v=|/videos/|embed\\/)[^#\&\?]*";
             RegExp regExp = RegExp(pattern);
             Match? match = regExp.firstMatch(keyData);
 
             if (match != null) {
               String youtubeId = match.group(0)!;
-              Map<String, dynamic> argument =
-              {
-                "videoId": youtubeId
-              };
+              Map<String, dynamic> argument = {"videoId": youtubeId};
               goToFullYoutubeVideoScreen(argument);
-            }
-            else {
+            } else {
               playInternalVideo(keyData);
             }
           }
@@ -686,7 +661,4 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       }
     }
   }
-
-
-
 }

@@ -2,7 +2,6 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:robomate/helpers/app_helper.dart';
-import 'package:robomate/network/interceptor.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import '../network/authenticator.dart';
 import '../network/endpoints.dart';
@@ -35,7 +34,6 @@ abstract class BaseRepository {
       ..options.receiveTimeout = const Duration(seconds: Endpoints.receiveTimeout)
       ..interceptors.addAll([
         Authenticator(),
-        // AppInterceptors(),
         LogInterceptor(
             responseBody: kDebugMode,
             responseHeader: false,

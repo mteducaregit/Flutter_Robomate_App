@@ -1,5 +1,4 @@
-package com.example.robomate
-
+package com.mteducare.mtrobomateplus
 
 import android.graphics.Bitmap
 import android.util.Log

@@ -1,4 +1,4 @@
-package com.example.robomate
+package com.mteducare.mtrobomateplus
 
 import android.content.Context
 import android.content.Intent

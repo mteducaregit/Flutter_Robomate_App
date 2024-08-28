@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -31,12 +32,12 @@ import 'klt/core/di/di.dart';
 void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    // await Firebase.initializeApp();
-    //
     try {
       await dotenv.load(fileName: ".env");
-    } catch (e) {}
-    //
+    } catch (e) {
+      // can't load .env
+    }
+    // todo : setupFirebase
     await SessionManager.instance.init();
     await AppHelper.instance.initSetup();
     await AppSharedPref.instance.initSetup();
@@ -44,15 +45,62 @@ void main() async {
     if (isSettingUp) {
       runApp(const MyApp());
     }
-/*    SystemChrome.setPreferredOrientations(
-            [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown])
-        .then((_) {
-      runApp(const MyApp());
-    });*/
   }, (Object error, StackTrace stack) {});
 }
 
+Future<void> setupFirebase() async {
+  await Firebase.initializeApp();
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+  // Request permissions on iOS
+  NotificationSettings settings = await messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  // Handle initial message if app is launched via notification
+  RemoteMessage? initialMessage =
+      await FirebaseMessaging.instance.getInitialMessage();
+  if (initialMessage != null) {
+    _handleDeepLink(initialMessage.data['deeplink']);
+  }
+
+  // Background messages handler
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    _handleDeepLink(message.data['deeplink']);
+  });
+}
+
+/*
+// example of JSON with FCM
+{
+  "to": "<FCM_TOKEN>",
+  "data": {
+    "deeplink": "yourapp://yourpath?param1=value1"
+  },
+  "notification": {
+    "title": "Test Notification",
+    "body": "This is a test notification with a deep link"
+  }
+}
+*/
+void _handleDeepLink(String? deepLink) {
+  if (deepLink != null) {
+    // Navigate to the specific screen based on the deep link
+    // Extract parameters from the deep link if necessary
+    // todo : we need to navigate to route.
+    Navigator.pushNamed(
+      MyApp.navigatorKey.currentContext!,
+      deepLink,
+    );
+  }
+}
+
 class MyApp extends StatelessWidget {
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
   const MyApp({super.key});
 
   @override
@@ -106,6 +154,7 @@ class MyApp extends StatelessWidget {
             ...testBlocs,
           ],
           child: MaterialApp(
+            navigatorKey: navigatorKey,
             debugShowCheckedModeBanner: false,
             title: 'Robomate+',
             routes: Routes.routes,

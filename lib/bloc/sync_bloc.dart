@@ -1112,7 +1112,7 @@ class SyncBloc extends BaseCubit<SyncState> {
   }
 
   handleRestoreMyData(BuildContext context) async {
-    setUserActivityContentData();
+   await   setUserActivityContentData();
   }
 
   setUserActivityContentData() async {
@@ -1171,7 +1171,7 @@ class SyncBloc extends BaseCubit<SyncState> {
       }
     });
     if (!responseIsEmpty) {
-      EOMtestContentRestore();
+      await   EOMtestContentRestore();
     } else {
       /*  String? lastModeDate = pref.contentRestoreLastDownloadDate;
       var url = sprintf(
@@ -1190,7 +1190,7 @@ class SyncBloc extends BaseCubit<SyncState> {
               lastModeDate
             ]);
       }*/
-      setUserActivityContentData();
+      await  setUserActivityContentData();
     }
   }
 
@@ -1491,7 +1491,6 @@ class SyncBloc extends BaseCubit<SyncState> {
       await _authRepository.getUserDetail().then((response) async {
         final userModel = UserModel.fromJson(response.data);
         bool isSuccess = await DBHelper.insertUserDetails(userModel);
-
         return isSuccess;
       });
     } catch (e) {
@@ -1708,7 +1707,6 @@ class SyncBloc extends BaseCubit<SyncState> {
       await setUserVNoteData(value.data).then((value) {
         if (!value) {
           AppMessage.successMessage("Your data has been successfully updated.");
-
           commit(state.copyWith(dlRestoreTick: true));
         } else {
           VNoteRestore();

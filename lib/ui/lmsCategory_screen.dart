@@ -6,6 +6,7 @@ import 'package:robomate/ui/widgets/dot_line_view.dart';
 import '../helpers/app_common.dart';
 import '../routes/routes.dart';
 import '../utils/session_manager.dart';
+import '../utils/utils.dart';
 
 class LMSCategoryScreen extends BasePage {
   const LMSCategoryScreen({super.key});
@@ -101,7 +102,7 @@ class _LMSCategoryScreenState extends BaseState<LMSCategoryScreen> {
   Widget buildCourseItem(CourseCategory courseCategory, int index) {
     return InkWell(
       onTap: () {
-        goToSubcribedCourse(index);
+        goToSubcribedCourse(index,courseCategory.name);
       },
       child: Container(
         padding: EdgeInsets.all(15),
@@ -130,7 +131,10 @@ class _LMSCategoryScreenState extends BaseState<LMSCategoryScreen> {
     );
   }
 
-  goToSubcribedCourse(int index) {
+  goToSubcribedCourse(int index,String? courseCategoryName) {
+    Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode,"category_name":courseCategoryName};
+    Utils.AFLogEvent("category_selected", eventValue);
+
     Navigator.pushNamed(context, Routes.subscribedCourseScreen,
         arguments: {'isFromLMSCategory': true, "position": index});
   }

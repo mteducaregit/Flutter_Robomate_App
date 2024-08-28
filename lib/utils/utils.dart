@@ -1,14 +1,28 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/helpers/af_helper.dart';
 import '../storage/app_shared_pref.dart';
 
 class Utils {
+  static Future<bool?> AFLogEvent(String eventName, Map eventValues) async {
+    bool? logResult;
+    try {
+      logResult = await AfHelper.instance.appsflyerSdk.logEvent(eventName, eventValues);
+    } catch (e) {
+      print("Failed to log event: $e");
+    }
+    return logResult;
+  }
+
   static Future<bool> copyBitmapToDestination(
       ui.Image image, String dPath) async {
     File destFile = File(dPath);
@@ -27,7 +41,23 @@ class Utils {
       }
     }
   }
+  static Future<bool> copyStringToDestination(
+      String image, String dPath) async {
+    File destFile = File(dPath);
 
+    if (await destFile.exists()) {
+      return true;
+    } else {
+      try {
+        final buffer = utf8.encode(image);
+        await destFile.writeAsBytes(buffer);
+        return true;
+      } catch (e) {
+        print('Error copying bitmap to destination: $e');
+        return false;
+      }
+    }
+  }
   static Future<String?> getTimeInFormatKMMA(String date) async {
     String time = '';
     try {
@@ -291,7 +321,7 @@ class Utils {
       }
 
       // Copy the source file to the destination
-      await sourceFile.copy(destinationFile.path);
+       sourceFile.copy(destinationFile.path);
 
       // Optionally delete the source directory
       if (isDeleteSourceDir) {
@@ -363,10 +393,16 @@ class Utils {
 
     }
   }
+
  static  Future<void> deleteDir(Directory dir) async {
     if (await dir.exists()) {
       await dir.delete(recursive: true);
     }
   }
+  static Future<String> initPackageInfo() async {
+    final info = await PackageInfo.fromPlatform();
+    var  appName = info.appName;
 
+     return appName;
+  }
 }

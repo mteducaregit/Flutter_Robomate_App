@@ -11,6 +11,7 @@ import '../../models/request_content_model.dart';
 import '../../models/revision_model.dart';
 import '../../network/endpoints.dart';
 import '../../repository/home_repo.dart';
+import '../../utils/base64_util.dart';
 import '../../utils/keys.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
@@ -140,8 +141,7 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
             strIV = pref.userModel?.userCode?.substring(0, 16);
           }
 
-          var strDecResponse =
-          await callNativeEncryption(strEncResponse, strIV ?? "", key);
+          var strDecResponse =await Base64Utils.callDartEncryption(strEncResponse, strIV ?? "", key);
           Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
           return objDec;
         } catch (e) {
@@ -343,20 +343,6 @@ class RevisionListBloc extends BaseCubit<RevisionListState> {
       AppMessage.errorMessage("Unknown Error");
     }
     return null ;
-  }
-
-
-  // todo : base64
-  Future<String?> callNativeEncryption(
-      String response, String strIV, String key) async {
-    try {
-      var arguments = {'response': response, 'strIV': strIV, 'key': key};
-      var v = await platform.invokeMethod("nativeEncryption", arguments);
-      // {"response": response, "strIV": strIV, "key": key}
-      return v;
-    } catch (e) {
-    }
-    return null;
   }
 
 

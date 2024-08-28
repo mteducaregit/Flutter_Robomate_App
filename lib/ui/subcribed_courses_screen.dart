@@ -1,14 +1,21 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/utils/session_manager.dart';
-
+import 'package:path/path.dart' as path;
+import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../helpers/app_message.dart';
 import '../models/course_model.dart';
 import '../models/product_model.dart';
 import '../routes/routes.dart';
+import '../utils/data_base_copy.dart';
+import '../utils/mt_constants.dart';
+import '../utils/utils.dart';
 
 class MySubscribedCourseScreen extends BasePage {
   MySubscribedCourseScreen({Key? key}) : super(key: key);
@@ -27,7 +34,8 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   List<CourseCategory> _listCourseCategory = [];
   ProductModel? selectedProduct;
   late HomeBloc _bloc = HomeBloc();
-
+  final SignInBloc _signInBloc  = SignInBloc();
+  String? appName;
   @override
   void initState() {
     _bloc = context.read<HomeBloc>();
@@ -43,6 +51,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     }).toList();
     _tabController = TabController(length: _tabs.length, vsync: this);
     _tabController?.addListener(_handleTabSelection);
+    Future.delayed(const Duration(milliseconds: 100)).then((value) async{
+      appName = await Utils.initPackageInfo();
+    });
     super.initState();
   }
 
@@ -150,6 +161,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           return GestureDetector(
             onTap: () {
               SessionManager.instance.selectedProduct = course;
+              storeAFEvents(course ,selectedProduct?.productName);
               saveCourseAndRefresh(course);
             },
             child: Container(
@@ -312,6 +324,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                               subscriptionType: 2);
                           SessionManager.instance.selectedProduct =
                               selectedProduct!;
+
+                          storeAFEvents(selectedProduct ,selectedProduct?.productName);
+
                           saveCourseAndRefresh(selectedProduct);
                         },
                       ),
@@ -340,8 +355,8 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     showLoader(context);
     _bloc.sendFreeCourseList().then((value) {
       if (value) {
-        _bloc.checkProductDBExist().then((value) {
-          if (!value) {
+        _bloc.checkProductDBExist(selectedProduct?.productCode).then((value) {
+          if (!(value==true)) {
             _bloc.getCoursePath().then((value) {
               if (value) {
                 hideLoader(context);
@@ -358,6 +373,109 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     }, onError: (error) {
       hideLoader(context);
       AppMessage.errorMessage(error);
+    });
+  }
+  Future doTask()async{
+    var productDatabaseName = SessionManager.instance.selectedProduct.productCode;
+    var productCode=SessionManager.instance.selectedProduct.productCode;
+    var userCode=SessionManager.instance.userModel.userCode;
+
+    var result='';
+ if(!isEmpty(productCode)) {
+   File dbFile = File(await _bloc.getDatabasePath(productDatabaseName ?? ""));
+   DataBaseCopy dbCopy = DataBaseCopy();
+   String? strFolderLocation = pref.sdcardLocation;
+   String encryptedPath = path.join(
+     strFolderLocation ?? "",
+     SessionManager.instance.selectedProduct.productCode,
+     SessionManager.instance.selectedProduct.courseName,
+   );
+
+
+   bool isDbFileCopied = pref.productDBCopySuccessFull;
+
+   if (!isDbFileCopied) {
+     if (await dbFile.exists()) {
+       await dbFile.delete();
+     }
+     if (encryptedPath.isNotEmpty && Directory(encryptedPath).existsSync()) {
+       String dbPath = path.dirname(dbFile.path);
+       bool isSuccess = await dbCopy.decryptDB(
+           path.basename(dbFile.path), encryptedPath, dbPath,
+           MtConstants.databasePassword);
+       if (isSuccess) {
+         pref.productDBCopySuccessFull = true;
+         result = path.join(encryptedPath, dbFile.path);
+       } else {
+         result = '';
+       }
+     }
+   } else {
+     if (!await dbFile.exists()) {
+       if (encryptedPath.isNotEmpty && Directory(encryptedPath).existsSync()) {
+         String dbPath = path.dirname(dbFile.path);
+         bool isSuccess = await dbCopy.decryptDB(
+             path.basename(dbFile.path), encryptedPath, dbPath,
+             MtConstants.databasePassword);
+         if (isSuccess) {
+           pref.productDBCopySuccessFull = true;
+           result = path.join(encryptedPath, dbFile.path);
+         } else {
+           result = 'success';
+         }
+       }
+     }
+   }
+ }
+
+
+   if (!isEmpty(result)) {
+      if(result.equalsIgnoreCase("success")) {
+        File file = File(result);
+        if (await file.exists()) {
+          DateTime lastModified = await file.lastModified();
+          String formattedDate = DateFormat('yyyy-MM-dd HH:mm:ss').format(
+              lastModified);
+
+          if (formattedDate.isNotEmpty) {
+            pref.contentStructureLastDownloadDate = formattedDate;
+            pref.testLastDownloadDate = formattedDate;
+          }
+        }
+      }
+
+      gotoHomeScreen();
+    /*  Navigator.of(context)
+          .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);*/
+   }else
+     {
+       if(pref.sdCartLocation)
+         {
+           await _bloc.getCoursePath().then((value) async{
+             if (value) {
+               _bloc.insertColumnInCourseDB();
+               await getAndSaveConfiguration();
+               gotoHomeScreen();
+             /*  Navigator.of(context).pushNamedAndRemoveUntil(
+                   Routes.homeScreen, (r) => false);*/
+             }
+           });
+         } else {
+             await  showSDCardAlert();
+           }
+     }
+
+
+  }
+
+  showSDCardAlert() async{
+    AppMessage.showSDCardAlert(context, appName??"RobomatePlus", ()
+    async{
+      handleOnlineVia();
+      Navigator.pop(context);
+    }, ()async{
+      await _openSDFilePicker();
+      Navigator.pop(context);
     });
   }
 
@@ -388,5 +506,72 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       hideLoader(context);
       AppMessage.errorMessage(error);
     });*/
+  }
+  Future< void> handleOnlineVia() async{
+    showLoader(context);
+    if( isConnectionAvailable)
+    {
+      await _bloc.getCoursePath().then((value) async{
+        if (value) {
+          hideLoader(context);
+          _bloc.insertColumnInCourseDB();
+          await getAndSaveConfiguration();
+
+          gotoHomeScreen();
+        /*  Navigator.of(context).pushNamedAndRemoveUntil(
+              Routes.homeScreen, (r) => false);*/
+        }
+      });
+    }else
+    {
+      hideLoader(context);
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+
+  }
+  Future<void> getAndSaveConfiguration() async {
+    showLoader(context);
+    try {
+      await _signInBloc.getConfiguration().then((value) {
+        hideLoader(context);
+      }, onError: (error) {
+        hideLoader(context);
+      });
+    }catch(e)
+    {
+      hideLoader(context);
+    }
+  }
+  Future<void> _openSDFilePicker() async {
+    String _filePath = '';
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['txt'],
+    );
+
+    if (result != null) {
+      _filePath = result.files.single.path!;
+
+      if (_filePath.contains(MtConstants.externalSDCardLocName)) {
+        String sdcardPath = '${_filePath.substring(0, _filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+
+        pref.sdcardLocation=sdcardPath;
+        pref.sdCartLocation =true;
+        AppMessage.successMessage("Your SD card path has been successfully updated.");
+      } else {
+        AppMessage.errorMessage("Unable to find sdcard location.");
+      }
+    } else {
+      AppMessage.errorMessage("Unable to find sdcard location.");
+
+    }
+  }
+
+  void storeAFEvents(ProductModel?  productModel, String? categoryName) {
+    Map eventValue = {"product_code" :productModel?.productCode,"product_name":productModel?.productName};
+    Utils.AFLogEvent("Product_view", eventValue);
+
+    Map courseAfEventValue = {"course_selected" :productModel?.courseName,"category_name":categoryName};
+    Utils.AFLogEvent("course_selected", courseAfEventValue);
   }
 }

@@ -71,6 +71,8 @@ class CourseDBTableColumn {
   static const columnHTMLContentProductCode = "ProductContentCode";
 
   static const columnProductContentCode = "ProductContentCode";
+  static const columnProductSubjectCode = "SubjectCode";
+
 
   static const String columnEolSubjectAnswerSheetId =
       "EOLSubjPaperCorrectionAnswersheetId";

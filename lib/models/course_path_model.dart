@@ -1,7 +1,7 @@
 class CoursePathModel {
-  final int code;
-  final String message;
-  final String courseDbPath;
+  final int? code;
+  final String? message;
+  final String? courseDbPath;
   final String? lastUpdateTime;
 
   CoursePathModel({

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,6 +12,7 @@ import 'package:robomate/bloc/class_schedule_bloc.dart';
 import 'package:robomate/bloc/filter_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
+import 'package:robomate/helpers/af_helper.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
@@ -40,6 +42,8 @@ void main() async {
     await SessionManager.instance.init();
     await AppHelper.instance.initSetup();
     await AppSharedPref.instance.initSetup();
+    await AfHelper.instance.initSetup();
+
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {
       runApp(const MyApp());
@@ -54,6 +58,7 @@ void main() async {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
 
   @override
   Widget build(BuildContext context) {

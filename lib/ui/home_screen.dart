@@ -494,7 +494,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
            keyData);
        var url = jsonObject["url"];
        var key = Keys.qrScannerTempKey;
-       String? strDecJson = await callNativeQREncryption(url, key);
+       String? strDecJson =await Base64Utils.callDartEncryption(url, key ?? "", key);
       var  response =  await _bloc.getVideoFlag();
 
           bool isPythonFlag=response.data["VideoPalyerAPIFlag"].toString().contains("python");
@@ -573,8 +573,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
             strIV = pref.userModel?.userCode?.substring(0, 16);
           }
 
-          var strDecResponse =
-          await callNativeEncryption(strEncResponse, strIV ?? "", key);
+          var strDecResponse =await Base64Utils.callDartEncryption(strEncResponse, strIV ?? "", key);
           Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
           return objDec;
         } catch (e) {
@@ -593,42 +592,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       // {"response": response, "strIV": strIV, "key": key}
       return v;
     } catch (e) {
-    }
-    return null;
-  }
-
-
-  // todo : base64
-  Future<String?> callNativeEncryption(
-      String response, String strIV, String key) async {
-    try {
-      var arguments = {'response': response, 'strIV': strIV, 'key': key};
-      // the whole map ( JSON ) to base64 string.
-
-      var v = await platform.invokeMethod("nativeEncryption", arguments);
-      // {"response": response, "strIV": strIV, "key": key}
-      return v;
-    } catch (e) {
-    }
-    return null;
-  }
-
-  // todo : base64 problem.
-  Future<String?> _getTheWholeEncryption(String response, String strIV, String key) async {
-    try {
-      // Creating the arguments map
-      final arguments = {'response': response, 'strIV': strIV, 'key': key}; // json
-
-      // Convert the map to a JSON string
-      String jsonString = jsonEncode(arguments); // normal string
-
-      // Encode the JSON string to Base64
-      String base64Encoded = Base64Utils.encodeString(jsonString); // base64 string
-
-      // Return the Base64 encoded string
-      return base64Encoded;
-    } catch (e) {
-      print('Encryption error: $e');
     }
     return null;
   }

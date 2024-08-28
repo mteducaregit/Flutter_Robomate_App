@@ -29,6 +29,26 @@ class DBHelper {
     }
   }
 
+ static  Future<bool> deleteUserinfo(String userCode) async {
+    bool isSuccessful = true;
+    DbManager db = await DbManager.getInstance();
+
+    try {
+      await db.delete(
+          DbManager.scheduleDatabaseName, // db name
+          DBTableColumn.tableUserDetails,
+          'UserCode = ?', [userCode] // query
+      );
+    } catch (e) {
+      isSuccessful = false;
+      print('Error deleting user info: $e');
+    } finally {
+      // If you have a custom method to close the database, call it here
+      // await closeDatabase();
+    }
+
+    return isSuccessful;
+  }
   static Future saveUserBatchDetails(List<UserBatchModel> listUserBatch) async {
     DbManager db = await DbManager.getInstance();
     for (var batchModel in listUserBatch) {
@@ -68,11 +88,7 @@ class DBHelper {
     }
 
     for (UserBatchModel updateBatch in bathList.updateList ?? []) {
-      bool batchIsAvailable = await _isRecordExists(
-          DBTableColumn.tableUserBatchDetails,
-          columnName: DBTableColumn.columnUserBatchDetailsBatchCode,
-          where:
-              "${DBTableColumn.columnUserBatchDetailsBatchCode} = '${updateBatch.batchCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsUserCode} = '${updateBatch.userCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsProductCode} = '${updateBatch.productCode ?? ""}'");
+      bool batchIsAvailable = await _isRecordExists(DBTableColumn.tableUserBatchDetails, columnName: DBTableColumn.columnUserBatchDetailsBatchCode, where: "${DBTableColumn.columnUserBatchDetailsBatchCode} = '${updateBatch.batchCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsUserCode} = '${updateBatch.userCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsProductCode} = '${updateBatch.productCode ?? ""}'");
       String whereClause =
           "${DBTableColumn.columnUserBatchDetailsBatchCode} = '${updateBatch.batchCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsUserCode} = '${updateBatch.userCode ?? ""}' AND ${DBTableColumn.columnUserBatchDetailsProductCode} = '${updateBatch.productCode ?? ""}'";
 
@@ -539,17 +555,60 @@ class DBHelper {
   static Future<bool> insertUserDetails(UserModel userDetails) async {
     DbManager db = await DbManager.getInstance();
 
-    int id = await db.insertWithConfig(
-          DbManager.scheduleDatabaseName,
-          DBTableColumn.tableUserDetails,
-          userDetails.toJson(),
-        ) ??
-        0;
+    int id=0;
+     try {
+       await deleteUserinfo(userDetails.userCode ?? "");
+       var whereClause = "UserCode= ${userDetails.userCode ?? ""}";
 
-    if (id > 0) {
-      return true;
+       bool userDetailsIsAvailable = await _isRecordExists(
+           DBTableColumn.tableUserDetails,
+           columnName: DBTableColumn.columnUserDetailsUserCode,
+           where: whereClause);
+       if (!userDetailsIsAvailable) {
+         id = await db.insertWithConfig(
+           DbManager.scheduleDatabaseName,
+           DBTableColumn.tableUserDetails,
+           userDetails.toDBJson(),
+         ) ??
+             0;
+       }
+       if (id > 0) {
+         return true;
+       }
+     }catch(e)
+    {
+
+    }
+    return false;
+  }
+
+  static Future<UserModel?> getUserDetails(String userName, String password) async{
+    DbManager db = await DbManager.getInstance();
+    UserModel? userModel =null ;
+
+ var query ="SELECT * FROM ${DBTableColumn.tableUserDetails} WHERE trim(lower(${DBTableColumn.columnUserDetailsLoginId})) = trim(lower('$userName'))";
+if(userName.isEmpty && password.isEmpty)
+  {
+    query="SELECT * FROM ${DBTableColumn.tableUserDetails}WHERE${DBTableColumn.columnUserDetailsLoginId}=${1}";
+  }
+    var content = await db.rawQueryAllRows(DbManager.scheduleDatabaseName,query);
+
+    if (content != null) {
+        userModel= UserModel.fromJson(content[0]);
     }
 
-    return false;
+    if(userModel!=null && userModel.userCode!=null )
+      {
+        await getUserProductDetails(userModel.userCode).then((value){
+         if(  value.length>0)
+           {
+             userModel?.productDetails=value;
+           }
+        });
+
+
+      }
+
+     return  userModel;
   }
 }

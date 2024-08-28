@@ -22,6 +22,7 @@ import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
+import '../../utils/utils.dart';
 import '../widgets/test_item_container.dart';
 
 class VideoPlayScreen extends BasePage {
@@ -66,6 +67,16 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       arg = context.arguments as Map?;
       initVideoController();
     });
+
+    Map eventValue = {
+      "Course_code" :SessionManager.instance.selectedProduct.courseCode,
+      "Course_came":SessionManager.instance.selectedProduct.courseCode,
+      "Subject_code":SessionManager.instance.selectedSubject?.subjectCode,
+      "Subject_name":SessionManager.instance.selectedSubject?.subjectName,
+      "Subject_display_name":SessionManager.instance.selectedSubject?.subjectDisplayName,
+      "video_view_count":_bloc.state.viewText
+    };
+    Utils.AFLogEvent("Course_Subject_video_view", eventValue);
 
     super.initState();
   }
@@ -647,10 +658,32 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
-    goToTestWelcomeScreen();
+    Map eventValue = {
+      "test_name" :model?.productContentDisplayName,
+    };
+if(isTest)
+  {
+    eventValue["Action_performed"]="test_started";
+  }else
+    {
+      eventValue["Action_performed"]="test_solution_viewed";
+      eventValue["solution_viewed"]="Yes";
+    }
+    Utils.AFLogEvent("Test_Assessment", eventValue);
+
+if(isTest)
+{
+  goToTestWelcomeScreen();
+}else
+  {
+    goToTestDisplayScreen();
+  }
   }
 
-  goToTestWelcomeScreen() {}
+  // todo:Linn  navigate to testWelcomeScreen
+  goToTestWelcomeScreen() {
+
+  }
 
   @override
   void revisionAddClick(bool isRemoveInRevision) {
@@ -778,5 +811,9 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           };
           _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
         });
+  }
+// todo:Linn  navigate to testDisplayScreen
+  void goToTestDisplayScreen() {
+
   }
 }

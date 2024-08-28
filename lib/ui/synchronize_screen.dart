@@ -99,6 +99,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                       ? " No data available"
                       : " Upload your activity data.",
                   iconData: pref.activityUploadDiff == 0 ? null : "U",
+                  isClickable: pref.activityUploadDiff == 0 ?null : true,
                   callBack: status.upActivityEnabled == true ||
                           pref.activityUploadDiff != 0
                       ? () {
@@ -121,6 +122,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                         ? " No data available"
                         : " You can upload lecture details",
                     iconData: pref.lectureUploadDiff == 0 ? null : "U",
+                    isClickable: pref.lectureUploadDiff == 0 ?null : true,
                     callBack: status.upAttendanceEnabled == true ||
                             pref.lectureUploadDiff != 0
                         ? () {
@@ -139,6 +141,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                       ? "No data available"
                       : "You can upload chapter test",
                   iconData: pref.testScoreUploadDiff == 0 ? null : "U",
+                  isClickable: pref.testScoreUploadDiff == 0 ?null : true,
                   callBack: status.upTestScoreEnabled == true ||
                           pref.testScoreUploadDiff != 0
                       ? () {
@@ -181,6 +184,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                           pref.contentStructureDownloadDiff == -1
                       ? "D"
                       : "",
+                  isClickable: (pref.contentStructureDownloadDiff ?? 0) > 0 ||
+                      pref.contentStructureDownloadDiff == -1
+                      ?true
+                      : false,
                   callBack: () {
                     if (((pref.contentStructureDownloadDiff ?? 0) > 0 ||
                         pref.contentStructureDownloadDiff == -1)) {
@@ -205,6 +212,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                             pref.lectureDownloadDiff == -1
                         ? "D"
                         : "",
+                    isClickable: (pref.lectureDownloadDiff ?? 0) > 0 ||
+                        pref.lectureDownloadDiff == -1
+                        ?true
+                        : false,
                     callBack: ((pref.lectureDownloadDiff ?? 0) > 0 ||
                             pref.lectureDownloadDiff == -1)
                         ? () {
@@ -226,6 +237,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                             pref.testDownloadDiff == -1
                         ? "D"
                         : "",
+                    isClickable: (pref.testDownloadDiff ?? 0) > 0 ||
+                        pref.testDownloadDiff == -1
+                        ?true
+                        : false,
                     callBack: ((pref.testDownloadDiff ?? 0) > 0 ||
                             pref.testDownloadDiff == -1)
                         ? () {
@@ -250,6 +265,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                             pref.testActivationDownloadDiff == -1
                         ? "D"
                         : "8",
+                    isClickable: (pref.testActivationDownloadDiff ?? 0) > 0 ||
+                        pref.testActivationDownloadDiff == -1
+                        ?true
+                        : false,
                     callBack: ((pref.testActivationDownloadDiff ?? 0) > 0 ||
                             pref.testActivationDownloadDiff == -1)
                         ? () {
@@ -275,6 +294,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                           pref.chapterActivationDownloadDiff == -1
                       ? "D"
                       : "8",
+                  isClickable: (pref.chapterActivationDownloadDiff ?? 0) > 0 ||
+                      pref.chapterActivationDownloadDiff == -1
+                      ?true
+                      : false,
                   callBack: ((pref.chapterActivationDownloadDiff ?? 0) > 0 ||
                           pref.chapterActivationDownloadDiff == -1)
                       ? () {
@@ -303,6 +326,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                   iconData: status.dlRestoreTick == true ? "D" : "8",
                   containerColor: Colors.green.shade800,
                   iconColor: Colors.white,
+                  isClickable: true,
                   callBack: () {
                     handleRestoreMyData();
                   }),
@@ -344,6 +368,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                     subTitle: status.updateTestActivationSubTitle ??
                         "Download your batch details",
                     iconData: status.dlBatchDetailsTick == true ? "8" : "D",
+                    isClickable: status.dlBatchDetailsTick == true ?true : false,
                     callBack: () {
                       handleBatchDetails(status);
                     }),
@@ -355,7 +380,8 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                 buildContainerItem(
                     title: "Product Details",
                     subTitle: "Download your product details.",
-                    iconData: status.dlBatchDetailsTick == true ? "8" : "D",
+                    iconData: status.dlProductDetailsTick == true ? "8" : "D",
+                    isClickable: status.dlProductDetailsTick == true ?true : false,
                     callBack: () {
                       handleUserProductDetails(status);
                     }),
@@ -363,6 +389,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                   title: "Profile Details",
                   subTitle: "Download your profile details",
                   iconData: status.dlUserDetailsTick == true ? "8" : "D",
+                  isClickable: status.dlUserDetailsTick == true ?true : false,
                   callBack: () {
                     handleUserDetails();
                   })
@@ -390,8 +417,9 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
       String? iconData,
       required VoidCallback? callBack,
       Color? containerColor,
+         bool? isClickable,
       Color? iconColor}) {
-    return InkWell(
+    return isClickable ==true ? InkWell(
       onTap: () => callBack != null ? callBack() : null,
       child: ListTile(
         title: Text(
@@ -417,7 +445,30 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
           ),
         ),
       ),
-    );
+    ) :ListTile(
+      title: Text(
+        title,
+        style: PoppinsTextStyle.medium().size14(),
+      ),
+      subtitle: Text(
+        subTitle,
+        style: PoppinsTextStyle.medium().size12(),
+      ),
+      trailing: Container(
+        width: 40,
+        height: 40,
+        color: containerColor ?? Colors.transparent,
+        child: Center(
+          child: Text(
+            iconData ?? "",
+            style: TextStyle(
+                fontFamily: "Robo",
+                color: iconColor ?? Colors.green.shade800,
+                fontSize: 25),
+          ),
+        ),
+      ),
+    ) ;
   }
 
   handleChapterTest(SyncState status) async {
@@ -515,7 +566,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
 
   handleRestoreMyData() async {
     showLoaderWithText(context, "Please wait while syncing your data...");
-    bloc.handleRestoreMyData(context).then((value) {
+  await  bloc.handleRestoreMyData(context).then((value) {
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");

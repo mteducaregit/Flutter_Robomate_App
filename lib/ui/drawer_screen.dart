@@ -14,6 +14,7 @@ import '../routes/routes.dart';
 import 'package:dio/src/response.dart';
 import 'package:flutter/services.dart';
 import '../utils/encryption_manager.dart';
+import '../utils/utils.dart';
 
 class AppDrawer extends BasePage {
   const AppDrawer({Key? key}) : super(key: key);
@@ -199,6 +200,8 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     await homeBloc.logout().then((value) {
       hideLoader(context);
       if (value) {
+        Map eventValue = {};
+        Utils.AFLogEvent("logout", eventValue);
         Navigator.pushNamedAndRemoveUntil(
             context, Routes.loginScreen, (r) => false);
       }

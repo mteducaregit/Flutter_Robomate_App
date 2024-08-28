@@ -53,29 +53,34 @@ class Base64Utils {
 
 
   // todo:
-  static String? encryption(String? data, String? strIV, String? key) {
-    if (data == null || strIV == null || key == null) return null;
-
+  static String? encryption(String datas, String? strIV, String? key) {
+    if (datas == null || strIV == null || key == null) return null;
+ var data ="";
     try {
+      // Decode the base64-encoded data
+      data=datas;
+    //  data=datas.replaceAll(RegExp(r'\s+'), '');
+    /*  while (data.length % 4 != 0) {
+        data += '=';
+      }*/
+
       // Decode the base64-encoded data
       final byteResponse = base64.decode(data);
 
       // Decrypt the data
-      final keyBytes = Key.fromUtf8(key);
-      final ivBytes = IV.fromUtf8(strIV);
+      final keyBytes = Key.fromUtf8(keyPadding(key));
+      final ivBytes = IV.fromUtf8(keyPadding(strIV));
+    //  IV.allZerosOfLength(16);
+
       final encrypter = Encrypter(AES(keyBytes, mode: AESMode.cbc));
 
-      final decryptedBytes =
-          encrypter.decryptBytes(Encrypted(byteResponse), iv: ivBytes);
+      final decryptedBytes = encrypter.decryptBytes(
+        Encrypted(byteResponse),
+        iv: ivBytes,
+      );
 
       // Convert decrypted bytes to a string
-      final strDecResponse = utf8.decode(decryptedBytes);
-
-      // Print the decrypted string (equivalent to Log.d in Kotlin)
-      print("strDec-->$strDecResponse");
-
-      // Parse the decrypted string as JSON if needed
-      final objDec = jsonDecode(strDecResponse);
+      final strDecResponse = utf8.decode(decryptedBytes, allowMalformed: true);
 
       return strDecResponse;
     } catch (e) {
@@ -84,7 +89,7 @@ class Base64Utils {
     }
   }
 
-  static Future<Uint8List?> callDartEncryption(String url, String key, String iv) async {
+  static Future<String?> callDartEncryption(String url,  String iv,String key) async {
     AppLogger.debug(tag: "linn.64.url", message: url);
     try {
       // Encrypt the URL (or any other string) using Dart code
@@ -92,7 +97,9 @@ class Base64Utils {
 
       if (encryptedData != null) {
         // Return the encrypted data as a Uint8List
-        return Uint8List.fromList(utf8.encode(encryptedData));
+        return encryptedData;
+
+          //Uint8List.fromList(utf8.encode(encryptedData));
       }
     } catch (e) {
       AppLogger.log("Error in callDartEncryption: -->" + e.toString());
@@ -112,6 +119,17 @@ class Base64Utils {
       AppLogger.log("Error in callUrlBase64: -->" + e.toString());
     }
     return null;
+  }
+  static String keyPadding(String isbnAndFilename) {
+    StringBuffer sb = StringBuffer(isbnAndFilename);
+    if (sb.length < 16) {
+      while (sb.length < 16) {
+        sb.write('0');
+      }
+      return sb.toString();
+    } else {
+      return sb.toString().substring(0, 16);
+    }
   }
 
 }

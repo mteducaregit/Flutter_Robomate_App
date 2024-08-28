@@ -132,6 +132,8 @@ class AppSharedPref {
   final String _testAttemptAPICalled="testAttemptAPICalled";
   final String _sdCartLocationSet="sdCartLocationSet";
   final String _productDBCopySuccessFull="productDBCopySuccessFull";
+  final String _isFirstOpen="isFirstOpen";
+
 
   final  String KEY_BANNER_LAST_DOWNLOAD_DATE = "pref_key_banner_last_download_date";
 
@@ -1380,5 +1382,18 @@ set sdCartLocation(bool? data)
     return  false;
 
   }
+  set isFirstOpen(bool? data)
+  {
+    _saveToDisk(_isFirstOpen, data);
+  }
 
+
+  bool get isFirstOpen{
+    var data = _getFromDisk(_isFirstOpen);
+    if (data != null) {
+      return data;
+    }
+    return  false;
+
+  }
 }

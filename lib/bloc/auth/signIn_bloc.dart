@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper/db_helper.dart';
 import 'package:robomate/models/product_model.dart';
@@ -153,9 +155,9 @@ class SignInBloc extends BaseCubit<SignInState> {
     }
   }
 
-  Future getUserDetails() async {
+  Future<UserModel?> getUserDetails() async {
     try {
-      await _authRepository.getUserDetail().then((response) {
+     return   await _authRepository.getUserDetail().then((response) {
         UserModel userModel = UserModel.fromJson(response.data);
         SessionManager.instance.userModel = userModel;
         pref.userModel = userModel;
@@ -291,4 +293,15 @@ class SignInBloc extends BaseCubit<SignInState> {
             _isTermAndCondition ? SignInStatus.valid : SignInStatus.invalid));
     AppLogger.log("isTermsAndCondition:  $_isTermAndCondition");
   }
+
+  Future<String> getDatabasePath(String dbName) async {
+    Directory appDocDir = await getApplicationDocumentsDirectory();
+    String dbPath = join(appDocDir.path, dbName);
+    return dbPath;
+  }
+
+   Future<UserModel?>getUserDetailsFromDB(String userName ,String password) async{
+    return await DBHelper.getUserDetails(userName,password);
+  }
+
 }

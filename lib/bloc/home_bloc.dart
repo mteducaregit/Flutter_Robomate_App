@@ -474,14 +474,14 @@ class HomeBloc extends BaseCubit<HomeState> {
               ? path.join(externalDir.path, "temp")
               : "/temp"; // Default fallback if externalDir is null
           String downloadMessage = await Utils.downloadFile(
-            stUrl: coursePath,
+            stUrl: coursePath??"",
             destnUrl: destnUrl,
           );
           if(!downloadMessage.equalsIgnoreCase("fail"))
             {
               if(!downloadMessage.contains("db"))
                 {
-              var dbPath = await getDatabasePath(coursePath);
+              var dbPath = await getDatabasePath(coursePath??"");
               result=  await Utils.copyFileFromSourceToDestn(downloadMessage ,dbPath,true);
                 }else {
                     try {
@@ -492,7 +492,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                       }
                       String unzipDirectory = externalDir!.path;
                       if (await Utils.unZipFile(zipFile, unzipDirectory)) {
-                        String fileName = path.basename(coursePath).replaceAll(".zip", ".db");
+                        String fileName = path.basename(coursePath??"").replaceAll(".zip", ".db");
                         Directory appDocDir = await getApplicationDocumentsDirectory();
                         String dbPath = path.join(appDocDir.path,'${SessionManager.instance.selectedProduct.productCode}.db');
                         String sourceFilePath = path.join(unzipDirectory, SessionManager.instance.selectedProduct.productCode, fileName);
@@ -504,9 +504,6 @@ class HomeBloc extends BaseCubit<HomeState> {
                     } catch (e) {
                       result= false;
                     }
-
-
-
                   }
             }
           if(result) {
@@ -516,13 +513,8 @@ class HomeBloc extends BaseCubit<HomeState> {
           }
 
         }
-        else{
-          
-        }
-
-
         return await downloadCourse(
-          url: coursePath,
+          url: coursePath??"",
           destinationFileName: directory,
         );
       });
@@ -616,10 +608,10 @@ class HomeBloc extends BaseCubit<HomeState> {
     }
   }
 
-  Future<bool> checkProductDBExist() async {
-    var isExistingPath = false;
+  Future<bool?> checkProductDBExist(String? productCode) async {
+    bool? isExistingPath = false;
 
-    try {
+/*    try {
       var directory = await getProductDatabasePath();
       if (directory != null) {
         AppLogger.log("checkProductDBExist directory: $directory");
@@ -628,7 +620,9 @@ class HomeBloc extends BaseCubit<HomeState> {
       }
     } catch (e) {
       AppLogger.log("Error in checkProductDBExist: $e");
-    }
+    }*/
+    isExistingPath = await CourseDBHelper.isContentStructureAvailable(productCode??"");
+
 
     return isExistingPath;
   }

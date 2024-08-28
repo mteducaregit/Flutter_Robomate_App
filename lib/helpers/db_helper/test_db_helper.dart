@@ -13,6 +13,7 @@ import '../../models/dynamic_test_question_details_model.dart';
 import '../../models/dynamic_test_summary_model.dart';
 import '../../models/subject_list_model.dart';
 import '../../storage/app_shared_pref.dart';
+import '../../utils/base64_util.dart';
 import '../../utils/enums/dynamic_test_filter.dart';
 import '../../utils/keys.dart';
 import '../../utils/roboassess_db_table_column.dart';
@@ -730,8 +731,8 @@ for(  int  i =0;i<questionList.length;i++)
               strIV = pref.userModel?.userCode?.substring(0, 16);
             }
             var strEncResponse = question.questionText.toString();
-            var strDecResponse = await callNativeEncryption(
-                strEncResponse, strIV ?? "", key);
+            var strDecResponse =await Base64Utils.callDartEncryption(strEncResponse, strIV ?? "", key);
+
             cv["QuestionText"] = strDecResponse;
             cv["isEncrypted"] = 1;
           }
@@ -1054,21 +1055,6 @@ if(question.sectionId!=0 && question.sectionName?.isNotEmpty==true)
 
   }
 
-  // todo : base64
-  static Future<String?> callNativeEncryption(
-      String response, String strIV, String key) async {
-    try {
-      var platform = const MethodChannel("example.robomate/channel");
-
-
-      var arguments = {'response': response, 'strIV': strIV, 'key': key};
-      var v = await platform.invokeMethod("nativeEncryption", arguments);
-      // {"response": response, "strIV": strIV, "key": key}
-      return v;
-    } catch (e) {
-    }
-    return null;
-  }
 
   static Future<void> updateIsDownloadQuestionState(int? onlineStudentAssignmentID) async{
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();

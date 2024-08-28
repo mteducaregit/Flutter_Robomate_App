@@ -4,6 +4,7 @@ import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/answers/widgets/answer_body.dart';
 import 'package:robomate/klt/features/answers/widgets/answer_top_bar.dart';
 
+import '../../../utils/utils.dart';
 import '../../util/prompt_dialog.dart';
 import '../chapters/bloc/chapters_test_bloc.dart';
 import 'bloc/answer_bloc.dart';
@@ -71,13 +72,28 @@ class KTAnswersOutputScreenState extends State<KTAnswersOutputScreen> {
               body: state.lastAttemptQuestions.isNotEmpty
                   ? AnswerBody(
                       onClickPdf: (String explanation) {
+                        Map eventValue = {
+                          "Action_performed" :"Action_performed",
+                          "test_name":state.data.testDisplayName,
+                          "Av_solution_clicked":"Yes"
+                        };
+                        Utils.AFLogEvent("Test_Assessment", eventValue);
+
                         BlocProvider.of<KTAnswerBloc>(context).add(
                             KTAnswerClickPdfEvent(
                                 oneTimeBloc:
                                     BlocProvider.of<AnswerOneTimeBloc>(context),
                                 content: explanation));
                       },
-                      onClickVideo: (String videoUrl) {},
+                      onClickVideo: (String videoUrl) {
+                        Map eventValue = {
+                          "Action_performed" :"Action_performed",
+                          "test_name":state.data.testDisplayName,
+                          "Av_solution_clicked":"Yes"
+                        };
+                        Utils.AFLogEvent("Test_Assessment", eventValue);
+
+                      },
                       showAnswer: state.showAnswer,
                       firstAttempts: state.firstAttemptQuestions,
                       currentIndex: state.currentIndex,

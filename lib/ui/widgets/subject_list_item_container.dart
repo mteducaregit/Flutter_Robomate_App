@@ -5,6 +5,7 @@ import 'package:robomate/utils/session_manager.dart';
 import '../../bloc/home_bloc.dart';
 import '../../models/subject_list_model.dart';
 import '../../routes/routes.dart';
+import '../../utils/utils.dart';
 
 class SubjectListItem extends BasePage {
   SubjectListModel? subject;
@@ -103,6 +104,9 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
 
   Future<void> goToSubjectDetailsScreen(SubjectListModel? subject) async {
     SessionManager.instance.selectedSubject = subject;
+    Map eventValue = {"af_content" :subject?.subjectDisplayName,"af_customer_user_id":pref.userModel?.userCode ,"af_content_id":subject?.subjectCode,"af_content_type":subject?.subjectDisplayName};
+    Utils.AFLogEvent("af_content_view", eventValue);
+
     final result;
     if (context.deviceType() == ScreenType.mobile) {
       result = await Navigator.pushNamed(context, Routes.subjectDetailScreen);

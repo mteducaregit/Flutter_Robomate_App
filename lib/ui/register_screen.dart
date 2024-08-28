@@ -10,6 +10,7 @@ import '../helpers/widgets/app_textfield.dart';
 import '../helpers/widgets/time_counter/timer_controller.dart';
 import '../helpers/widgets/time_counter/timer_count_down.dart';
 import '../routes/routes.dart';
+import '../utils/utils.dart';
 
 class RegisterScreen extends BasePage {
   const RegisterScreen({super.key});
@@ -350,11 +351,15 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
   }
 
   Future<void> handleVerifyAndRegister() async {
+    Map afEventValue = {"FullName" :bloc.userNameController?.text??"","Email_id":bloc.emailController?.text};
+    Utils.AFLogEvent("Signup_Mobile_Initiated", afEventValue);
     showLoader(context);
     await registerDevice();
     await userAuthByDeviceId();
     await bloc.generateOTP().then((value) async {
       hideLoader(context);
+        Map otpEventValue = {"user_email":bloc.emailController?.text};
+      Utils.AFLogEvent("otp_generated", otpEventValue);
       if (value) {
         showOTPDialog();
       }
@@ -386,11 +391,22 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
 
   handleVerifyOTP() async {
     showLoader(context);
+    Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+    Utils.AFLogEvent("af_login", eventValue);
+
     await bloc.verifyOTP().then((value) {
       hideLoader(context);
       bloc.registerUser().then((value) async {
         var singInSuccess = await bloc.onSignInRequest();
         if (singInSuccess) {
+          DateTime currentDate = DateTime.now();
+          int currentTimeMillis = currentDate.millisecondsSinceEpoch;
+
+          String currentTimeString = currentDate.toString();
+
+          Map eventValue = {"User_login_time" :currentTimeString};
+          Utils.AFLogEvent("af_complete_registration", eventValue);
+
           Future.wait([bloc.getUserDetails(), bloc.getAllLMSCourseList()])
               .then((results) => {
                     if (results.first && results.last)

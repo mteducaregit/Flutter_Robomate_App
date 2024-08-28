@@ -15,6 +15,7 @@ import 'package:robomate/utils/course_db_table_column.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:video_player/video_player.dart';
+import 'package:video_thumbnail/video_thumbnail.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
@@ -22,6 +23,7 @@ import '../../models/product_content_details_model.dart';
 import '../../models/revision_model.dart';
 import '../../models/user_activity_content_details_model.dart';
 import '../../ui/workmanager/work_manager_service.dart';
+import '../../utils/base64_util.dart';
 import '../../utils/keys.dart';
 import '../../utils/mt_constants.dart';
 import '../../utils/session_manager.dart';
@@ -46,6 +48,7 @@ class VideoPlayState {
   bool? testSolutionIsLock = false;
   bool? isHtmlContentAvl = false;
   String? htmlUrl;
+  bool? viewHTMLContainer=false;
 
   String? avFileUrlOnline;
   String? playableUrl;
@@ -73,6 +76,7 @@ class VideoPlayState {
       this.testSolutionIsLock,
       this.htmlUrl,
       this.isHtmlContentAvl,
+        this.viewHTMLContainer,
       this.avFileUrlOnline,
       this.playableUrl,
          this.videoPosition,
@@ -104,6 +108,7 @@ class VideoPlayState {
         int? videoPosition,
       String? avFileUrlOffline,
       bool? isHasToken,
+        bool? viewHTMLContainer,
       String? subtitleUrl,
       String? authUrl,
       bool? isAddedInRevision,
@@ -125,6 +130,7 @@ class VideoPlayState {
         testSolutionIsLock: testSolutionIsLock ?? this.testSolutionIsLock,
         htmlUrl: htmlUrl ?? this.htmlUrl,
         isHtmlContentAvl: isHtmlContentAvl ?? this.isHtmlContentAvl,
+        viewHTMLContainer:viewHTMLContainer ?? this.viewHTMLContainer,
         avFileUrlOnline: avFileUrlOnline ?? this.avFileUrlOnline,
         playableUrl: playableUrl ?? this.playableUrl,
         videoPosition:videoPosition ?? this.videoPosition,
@@ -158,7 +164,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   String? assetId;
   String? locatorName;
 
-
   List<ProductContentDetailModel>? _avLecture;
   String? productContentCodeAV;
   var platform = const MethodChannel("example.robomate/channel");
@@ -167,6 +172,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   var mAVFileUrlOnline;
 
   final connectivityResult =   Connectivity().checkConnectivity();
+  var isOnline=true;
 
   Future<String?> getProductDatabasePath() async {
     try {
@@ -227,7 +233,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       List<VNotesModel>? vNoteList=[];
       String? htmlUrl;
       for (var mContentTypeCode in contentTypeCode) {
-        if (mContentTypeCode.equalsIgnoreCase("11")) {
+        if (mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeHTML)) {
           avLecture = await CourseDBHelper.getContentList(
               modelCode,
               mContentTypeCode,
@@ -246,24 +252,27 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           }
           avTotalLectureContent.add(avLecture);
           break;
-        } else if (mContentTypeCode.equalsIgnoreCase("12")) {
+        } else if (mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeTestExternal)) {
+          isOnline=true;
           avLectureTest = await CourseDBHelper.getContentList(
               modelCode,
               mContentTypeCode,
               SessionManager.instance.userModel.userCode ?? "");
           break;
         } else {
-          if (mContentTypeCode.equalsIgnoreCase("01") ||
-              mContentTypeCode.equalsIgnoreCase("09") ||
-              mContentTypeCode.equalsIgnoreCase("10")) {
+
+          if (mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeAVLec) ||
+              mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeExternalLink) ||
+              mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeYoutubeLink)) {
+            isOnline=true;
             avLecture = await CourseDBHelper.getContentList(
                 modelCode,
                 mContentTypeCode,
                 SessionManager.instance.userModel.userCode ?? "");
 
-
             avTotalLectureContent.add(avLecture);
           } else {
+            isOnline=true;
             avLectureTest = await CourseDBHelper.getContentList(
                 modelCode,
                 mContentTypeCode,
@@ -274,6 +283,28 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       if (!isHtmlContentAvl) {
         avTotalLectureContent.add(avLectureTest);
       }
+
+if(avTotalLectureContent.length==1)
+  {
+    var tempAvLecture = avTotalLectureContent.elementAt(0);
+if(tempAvLecture?.elementAtOrNull(0)?.contentTypeCode?.equalsIgnoreCase(MtConstants.contentTypeCodeHTML)==true)
+  {
+    commit(state.copyWith(viewHTMLContainer:true));
+  }else if(tempAvLecture?.elementAtOrNull(0)?.contentTypeCode?.equalsIgnoreCase(MtConstants.contentTypeCodeTestExternal)==true)
+   {
+     commit(state.copyWith(viewHTMLContainer:false));
+if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
+  goToTestWelcomeScreen(tempAvLecture);
+}else{
+  AppMessage.errorMessage("Testnot available");
+}
+
+    }
+  }
+
+
+
+
       var tempAvLecture = avTotalLectureContent.elementAt(0);
       var tempAvLectureTest = avTotalLectureContent.elementAt(1);
 
@@ -319,7 +350,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
             productContentCodeAV
           ])}";
 
-      if (_avLecture?.first.contentTypeCode.toString().equalsIgnoreCase("09") ??
+      if (_avLecture?.first.contentTypeCode.toString().equalsIgnoreCase(MtConstants.contentTypeCodeExternalLink) ??
           false) {
         if (connectivityResult == ConnectivityResult.none) {
           //player show error
@@ -457,8 +488,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
             strIV = pref.userModel?.userCode?.substring(0, 16);
           }
 
-          var strDecResponse =
-              await callNativeEncryption(strEncResponse, strIV ?? "", key);
+          var strDecResponse =await Base64Utils.callDartEncryption(strEncResponse, strIV ?? "", key);
           Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
           return objDec;
         } catch (e) {
@@ -471,7 +501,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   }
 
   Future<String?> getDestinationFile(String imageName) async {
-    imageName = '$imageName.png';
+    imageName = '$imageName.webp';
     Directory? appFilesDir = await getExternalStorageDirectory();
     if (appFilesDir != null) {
       Directory plThumbnailDir = Directory('${appFilesDir.path}/PlThumbnail');
@@ -493,27 +523,40 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   }
 
   Future<bool> getCreatedThumbnailPath(String revisionName, isRemoveInRevision) async {
-    var bitMap;
+    var ui8List;
     var path;
     final connectivityResult = Connectivity().checkConnectivity();
 
     try {
       if (SessionManager.instance.selectedProduct.isOnline == true) {
         if (connectivityResult != ConnectivityResult.none) {
-          bitMap = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
+        //  ui8List = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
+          ui8List = await VideoThumbnail.thumbnailFile(
+              video: mAVFileUrlOnline ?? "",
+              imageFormat: ImageFormat.WEBP
+          );
         }
       } else {
         if (false) {
-          // write a sdcard function here.
+          // todo: write a sdcard function here.
           var relativeUrl = mAVFileUrlOnline?.replaceAll("\\.mp4", "\\.jpg");
           var mFolderLocation = folderLocation;
         } else {
-          bitMap = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
+ try {
+   ui8List = await VideoThumbnail.thumbnailFile(
+       video: "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4" ?? "",
+       imageFormat: ImageFormat.WEBP
+   );
+ }catch(e)
+    {
+      print(e);
+    }
+          //await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
         }
       }
-      if (bitMap != null) {
+      if (ui8List != null) {
         path = await getDestinationFile(productContentCodeAV ?? "");
-        await Utils.copyBitmapToDestination(bitMap, path);
+        await Utils.copyStringToDestination(ui8List, path);
       }
 
       RevisionModel revisionModel = RevisionModel();
@@ -575,18 +618,6 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         SessionManager.instance.userModel.userCode ?? "");
 
     commit(state.copyWith(isAddedInRevision: !isRemoveInRevision));
-  }
-
-  // todo : base64
-  Future<String?> callNativeEncryption(String response, String strIV, String key) async {
-    try {
-      var arguments = {'response': response, 'strIV': strIV, 'key': key};
-      var v = await platform.invokeMethod("nativeEncryption", arguments);
-      // {"response": response, "strIV": strIV, "key": key}
-      return v;
-    } catch (e) {
-    }
-    return null;
   }
 
   Future<String?> callNativeThumFromVideo(String videoPat) async {
@@ -994,5 +1025,9 @@ try{
     AppMessage.errorMessage("Unknown Error");
   }
 }
+// todo:Linn  navigate to testWelcomeScreen
+  void goToTestWelcomeScreen(List<ProductContentDetailModel> tempAvLecture) {
+
+  }
 
 }

@@ -39,7 +39,7 @@ class _RevisionItemContainerState extends BaseState<RevisionItemContainer> {
           height: 90,
           width: 150,
           child: FadeInImage(
-            image: CachedNetworkImageProvider(widget.revisionItem?.thumbPath ?? ""),
+            image: FileImage(File(widget.revisionItem?.thumbPath ?? "")),
             height: 50,
             width: 100,
             fit: BoxFit.cover,

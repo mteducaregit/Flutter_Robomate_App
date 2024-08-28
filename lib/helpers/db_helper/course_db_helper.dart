@@ -64,7 +64,16 @@ class CourseDBHelper {
     }
     return [];
   }
+ static Future<bool?> isContentStructureAvailable(String productCode)
+  async{
+    String whereClause = "${CourseDBTableColumn.columnProductSubjectCode} !=''";
 
+    return await _isRecordExists(
+      CourseDBTableColumn.tableContentStructure,
+      columnName: CourseDBTableColumn.columnProductSubjectCode,
+      where: whereClause,
+    );
+  }
   // todo : the old code doesn't contain percentage
   static Future<double> getPercentageCovered(
       {String? subjectCode, String? userCode}) async {
@@ -423,8 +432,7 @@ AppLogger.log("error in getContentTypeCode :${e}");
           'Status': chapter.isLock == true ? 1 : 0,
         };
 
-        String whereClause =
-            "chapter_code = '${chapter.chapterCode}' AND user_code = '$userCode' AND product_code = '$productCode'";
+        String whereClause = "chapter_code = '${chapter.chapterCode}' AND user_code = '$userCode' AND product_code = '$productCode'";
         bool? isRecordExists = await _isRecordExists(
           'chapter_activation',
           columnName: 'ChapterCode',

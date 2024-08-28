@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/subject_details/test_list_bloc.dart';
@@ -48,17 +49,15 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
   @override
   void initState() {
     bloc = context.read<TestListBloc>();
-    _initPackageInfo();
-    Future.delayed(const Duration(milliseconds: 100)).then((value) {
+
+    Future.delayed(const Duration(milliseconds: 100)).then((value) async{
       setupData();
+      appName = await Utils.initPackageInfo();
     });
     super.initState();
   }
 
-  Future<void> _initPackageInfo() async {
-    final info = await PackageInfo.fromPlatform();
-    appName = info.appName;
-  }
+
 
   @override
   Widget build(BuildContext context) {

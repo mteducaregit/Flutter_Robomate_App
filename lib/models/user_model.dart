@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:robomate/models/product_model.dart';
+
 UserModel userModelFromJson(String str) => UserModel.fromJson(json.decode(str));
 
 String userModelToJson(UserModel data) => json.encode(data.toJson());
@@ -31,7 +33,8 @@ class UserModel {
   double? paymentPending;
   int? institutionId;
   String? profilePic;
-
+   bool? isUAT ;
+  List<ProductModel>? productDetails;
   UserModel({
     this.userCode,
     this.customerCode,
@@ -59,6 +62,7 @@ class UserModel {
     this.paymentPending,
     this.institutionId,
     this.profilePic,
+    this.isUAT
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
@@ -90,6 +94,7 @@ class UserModel {
         paymentPending: json["PaymentPending"],
         institutionId: json["InstitutionId"],
         profilePic: json["ProfilePic"],
+      isUAT:json["IsUAT"]==1?true:false
       );
 
   Map<String, dynamic> toJson() => {
@@ -120,4 +125,34 @@ class UserModel {
         "InstitutionId": institutionId,
         "ProfilePic": profilePic,
       };
+
+  Map<String, dynamic> toDBJson() => {
+    "UserCode": userCode,
+    "CustomerCode": customerCode,
+    "CenterCode": centerCode,
+    "CenterName": centerName,
+    "UserName": userName,
+    "FirstName": firstName,
+    "MiddleName": middleName,
+    "LastName": lastName,
+    "EmailId": emailId,
+    "ContactNo1": contactNo1,
+    "ContactNo2": contactNo2,
+    "Address": address,
+    "Location": location,
+    "Pincode": pinCode,
+    "StateCode": stateCode,
+    "StateName": stateName,
+    "CountryCode": countryCode,
+    "CountryName": countryName,
+    "StudentCode": studentCode,
+    "SBEntryCode": sbEntryCode,
+    "DateOfAdmission": dateOfAdmission?.toIso8601String(),
+    "TotalFees": totalFees,
+    "PaymentMade": paymentMade,
+    "PaymentPending": paymentPending,
+    "InstitutionId": institutionId,
+    if( profilePic!=null)
+    "ProfilePic": profilePic,
+  };
 }

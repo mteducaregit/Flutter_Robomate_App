@@ -1,14 +1,24 @@
+import 'dart:io';
+import 'package:appsflyer_sdk/appsflyer_sdk.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:intl/intl.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:robomate/utils/mt_constants.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
+ import '../models/user_model.dart';
+import '../utils/data_base_copy.dart';
+import '../utils/session_manager.dart';
+import '../utils/utils.dart';
 
 class SignInScreen extends BasePage {
   const SignInScreen({Key? key}) : super(key: key);
@@ -21,19 +31,29 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   final SignInBloc _bloc = SignInBloc();
   final HomeBloc _homeBloc = HomeBloc();
   final WebViewController _webViewController = WebViewController();
-
+  String? appName;
   @override
   void initState() {
     super.initState();
     _bloc.createController();
     setupWebController();
     //
+    Future.delayed(const Duration(milliseconds: 100)).then((value) async{
+      appName = await Utils.initPackageInfo();
+    });
     if (pref.deviceCode == null) {
       //todo : delete later
       //  registerDevice();
       //  getAndSaveConfiguration();
       showTermsDialog();
     }
+
+    if(pref.isFirstOpen==true)
+      {
+        Map eventValue = {"first_open" :"first_open"};
+        Utils.AFLogEvent("first_open", eventValue);
+        pref.isFirstOpen=false;
+      }
     //getAndSaveConfiguration();
   }
 
@@ -140,6 +160,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           vSpace(5.h),
           ElevatedButton(
             onPressed: () {
+              Map eventValue = {};
+                Utils.AFLogEvent("registration_screen_open", eventValue);
               Navigator.of(context).pushNamed(Routes.registerScreen);
             },
             style: ElevatedButton.styleFrom(
@@ -228,11 +250,16 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   getAndSaveConfiguration() async {
     showLoader(context);
-    await _bloc.getConfiguration().then((value) {
+     try {
+       await _bloc.getConfiguration().then((value) {
+         hideLoader(context);
+       }, onError: (error) {
+         hideLoader(context);
+       });
+     }catch(e)
+    {
       hideLoader(context);
-    }, onError: (error) {
-      hideLoader(context);
-    });
+    }
   }
 
   Future<void> signInRequest() async {
@@ -248,51 +275,141 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     });
   }
 
+   Future doTask()async{
+    var productDatabaseName = SessionManager.instance.selectedProduct.productCode;
+     var productCode=SessionManager.instance.selectedProduct.productCode;
+     var userCode=SessionManager.instance.userModel.userCode;
+
+      var result='';
+    if(!isEmpty(productCode)) {
+      File dbFile = File(
+          await _bloc.getDatabasePath(productDatabaseName ?? ""));
+      DataBaseCopy dbCopy = DataBaseCopy();
+      String? strFolderLocation = pref.sdcardLocation;
+      String encryptedPath = path.join(
+        strFolderLocation ?? "",
+        SessionManager.instance.selectedProduct.productCode,
+        SessionManager.instance.selectedProduct.courseName,
+      );
+
+      bool isDbFileCopied = pref.productDBCopySuccessFull;
+
+      if (!isDbFileCopied) {
+        if (await dbFile.exists()) {
+          await dbFile.delete();
+        }
+        if (encryptedPath.isNotEmpty && Directory(encryptedPath).existsSync()) {
+          String dbPath = path.dirname(dbFile.path);
+          bool isSuccess = await dbCopy.decryptDB(
+              path.basename(dbFile.path), encryptedPath, dbPath,
+              MtConstants.databasePassword);
+          if (isSuccess) {
+            pref.productDBCopySuccessFull = true;
+            result = path.join(encryptedPath, dbFile.path);
+          } else {
+            result = '';
+          }
+        }
+      } else {
+        if (!await dbFile.exists()) {
+          if (encryptedPath.isNotEmpty &&
+              Directory(encryptedPath).existsSync()) {
+            String dbPath = path.dirname(dbFile.path);
+            bool isSuccess = await dbCopy.decryptDB(
+                path.basename(dbFile.path), encryptedPath, dbPath,
+                MtConstants.databasePassword);
+            if (isSuccess) {
+              pref.productDBCopySuccessFull = true;
+              result = path.join(encryptedPath, dbFile.path);
+            } else {
+              result = 'success';
+            }
+          }
+        }
+      }
+}
+
+      if (!isEmpty(result)) {
+        File file = File(result);
+        if (await file.exists()) {
+          DateTime lastModified = await file.lastModified();
+          String formattedDate = DateFormat('yyyy-MM-dd HH:mm:ss').format(
+              lastModified);
+
+          if (formattedDate.isNotEmpty) {
+            pref.contentStructureLastDownloadDate = formattedDate;
+            pref.testLastDownloadDate = formattedDate;
+          }
+        }
+      }
+
+
+
+    await  _homeBloc.checkProductDBExist(SessionManager.instance.selectedProduct.productCode).then((value) async {
+      hideLoader(context);
+      if ((value==true)) {
+        await _homeBloc.getCoursePath().then((value) async{
+          if (value) {
+            _homeBloc.insertColumnInCourseDB();
+            await getAndSaveConfiguration();
+            Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+            Utils.AFLogEvent("af_login", eventValue);
+
+            Navigator.of(context).pushNamedAndRemoveUntil(
+                Routes.homeScreen, (r) => false);
+          }
+        });
+      } else {
+        if(pref.sdCartLocation)
+        {
+          await   handleOnlineVia();
+          Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+          Utils.AFLogEvent("af_login", eventValue);
+          Navigator.of(context)
+              .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+        }else {
+          await  showSDCardAlert();
+        }
+      }
+    });
+
+
+   }
+
+
+
   Future getUserDetails() async {
     showLoader(context);
-    await _bloc.getUserDetails();
     try {
       await _bloc.getUserDetails().then((value) async {
-        Future.wait([
+    //  var userModel=   UserModel.fromJson(value);
+/*      var vo= await _bloc.getUserDetailsFromDB(_bloc.emailController.text.trim(),_bloc.passwordController.text.trim());
+if(vo!=null)
+  {
+    SessionManager.instance.userModel=vo;
+    pref.isUATProduct=vo.isUAT;
+  }*/
+        Directory? externalDir = await getExternalStorageDirectory();
+        Directory testDir = Directory('${externalDir?.path}/Test');
+        Utils.deleteDir(testDir);
+
+        await  Future.wait([
           _bloc.getUserBatchDetails(),
           _bloc.getUserProductDetails(),
           _bloc.getAllLMSCourseList(),
           _bloc.demoYoutubeVideo(),
-        ]).then((results) {
+        ]).then((results) async{
           // if (results.first && results.last) {
           pref.userEmail = _bloc.emailController.text.trim();
           pref.userPassword = _bloc.passwordController.text.trim();
 
           if (!isEmpty(pref.selectedProduct?.productCode)) {
             pref.isLoggedIn = true;
-            _homeBloc.checkProductDBExist().then((value) async {
-              hideLoader(context);
-              if (!value) {
-                await _homeBloc.getCoursePath().then((value) {
-                  if (value) {
-                    _homeBloc.insertColumnInCourseDB();
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                        Routes.homeScreen, (r) => false);
-                  }
-                });
-
-              } else {
-                 if(pref.sdCartLocation)
-                   {
-
-                   }else
-                     {
-                       showCustomAlert();
-                     }
-
-
-
-                Navigator.of(context)
-                    .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
-              }
-            });
+             await doTask();
           } else {
             hideLoader(context);
+            Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+            Utils.AFLogEvent("af_login", eventValue);
             Navigator.of(context).pushNamedAndRemoveUntil(
                 Routes.lmsCategoryScreen, (r) => false);
           }
@@ -306,101 +423,18 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       hideLoader(context);
       print('Error occurred: $error');
       AppMessage.errorMessage(error.toString());
-      // Handle the error here
     }
   }
 
-  showCustomAlert()
- {
-    return showDialog(context: context, builder: (BuildContext context) {
-      return Container(
-     margin: EdgeInsets.symmetric(horizontal: 16.0), // Adjust margins as needed
-     padding: EdgeInsets.all(16.0), // Adjust padding as needed
-     decoration: BoxDecoration(
-       // Replace with your custom background decoration
-       borderRadius: BorderRadius.circular(8.0),
-       border: Border.all(color: Colors.black),
-     ),
-     child: Column(
-       crossAxisAlignment: CrossAxisAlignment.stretch,
-       mainAxisSize: MainAxisSize.min,
-       children: [
-         Row(
-           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-           children: [
-             Text(
-               'Message',
-               style: TextStyle(
-                 color: Colors.black,
-                 fontSize: 20.0, // Adjust text size as needed
-                 fontWeight: FontWeight.bold,
-               ),
-             ),
-             GestureDetector(
-               onTap: () {
-
-               },
-               child: Container(
-                 width: 40.0,
-                 height: 40.0,
-                 alignment: Alignment.center,
-                 child: Text(
-                   'X',
-                   style: TextStyle(
-                     color: Colors.black,
-                     fontSize: 20.0, // Adjust text size as needed
-                   ),
-                 ),
-               ),
-             ),
-           ],
-         ),
-         SizedBox(height: 16.0), // Adjust spacing as needed
-         Text(
-           'Message', // Replace with your message text
-           style: TextStyle(
-             color: Colors.black,
-             fontSize: 14.0, // Adjust text size as needed
-           ),
-         ),
-         SizedBox(height: 16.0), // Adjust spacing as needed
-         Row(
-           mainAxisAlignment: MainAxisAlignment.end,
-           children: [
-             TextButton(
-               onPressed: () {
-                 // Handle online button tap
-               },
-               child: Text(
-                 'Go Online', // Replace with your button text
-                 style: TextStyle(
-                   color: HexColor.fromHex("#E68E24"),
-                   // Replace with your button text color
-                   fontSize: 14.0, // Adjust text size as needed
-                 ),
-               ),
-             ),
-             SizedBox(width: 16.0), // Adjust spacing between buttons as needed
-             TextButton(
-               onPressed: () {
-                 // Handle offline button tap
-               },
-               child: Text(
-                 'Browse & Locate "sdcardloc.txt" in SDCard',
-                 // Replace with your button text
-                 style: TextStyle(
-                   color: HexColor.fromHex("#E68E24"),
-                   // Replace with your button text color
-                   fontSize: 14.0, // Adjust text size as needed
-                 ),
-               ),
-             ),
-           ],
-         ),
-       ],
-     ),
-   );
- });
+  showSDCardAlert() async{
+    AppMessage.showSDCardAlert(context, appName??"RobomatePlus", ()
+        async{
+          handleOnlineVia();
+          Navigator.pop(context);
+        }, ()async{
+      await _openSDFilePicker();
+      Navigator.pop(context);
+    });
  }
 
 
@@ -446,5 +480,52 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             await getAndSaveConfiguration();
           });
     });
+  }
+
+  Future< void> handleOnlineVia() async{
+    showLoader(context);
+    if( isConnectionAvailable)
+      {
+        await _homeBloc.getCoursePath().then((value) async{
+          if (value) {
+            hideLoader(context);
+            _homeBloc.insertColumnInCourseDB();
+            await getAndSaveConfiguration();
+            Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+            Utils.AFLogEvent("af_login", eventValue);
+            Navigator.of(context).pushNamedAndRemoveUntil(
+                Routes.homeScreen, (r) => false);
+          }
+        });
+      }else
+        {
+          hideLoader(context);
+          AppMessage.errorMessage("Internet connection unavailable.");
+        }
+
+  }
+
+  Future<void> _openSDFilePicker() async {
+    String filePath = '';
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['txt'],
+    );
+    if (result != null) {
+        filePath = result.files.single.path!;
+
+      if (filePath.contains(MtConstants.externalSDCardLocName)) {
+        String sdcardPath = '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+
+        pref.sdcardLocation=sdcardPath;
+        pref.sdCartLocation =true;
+        AppMessage.successMessage("Your SD card path has been successfully updated.");
+      } else {
+        AppMessage.errorMessage("Unable to find sdcard location.");
+      }
+    } else {
+      AppMessage.errorMessage("Unable to find sdcard location.");
+
+    }
   }
 }

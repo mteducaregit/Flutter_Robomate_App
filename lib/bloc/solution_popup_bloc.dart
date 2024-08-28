@@ -20,6 +20,7 @@ import '../models/app_config_model.dart';
 import '../models/dynamic_test_activity_model.dart';
 import '../repository/auth_repo.dart';
 import '../repository/test_repo.dart';
+import '../routes/routes.dart';
 import 'base_bloc.dart';
 
 
@@ -1379,18 +1380,25 @@ if(isQuestionCorrect)
 
   Future<void> goToWebView(String url)  async{
     AppMessage.successMessage("goToWebView");
+    Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
+      'url': url,
+    });
+
   }
 
+  // todo:Linn  navigate to SolutionScreen
   Future<void> goToSolutionScreen(TestTileModel? testTile, String startedDeviceID) async{
 
     AppMessage.successMessage("goToSolutionScreen");
 
   }
+
+  // todo:Linn  navigate to testWelcomeScreen
   goToTestWelcomeScreen(TestTileModel? testTile)
   {
     AppMessage.successMessage("goToTestWelcomeScreen");
   }
-
+// todo:Linn  navigate to testOMRTestScreen
   void goToOMRTestScreen(TestTileModel? testTile) {
 
     AppMessage.successMessage("goToOMRTestScreen");

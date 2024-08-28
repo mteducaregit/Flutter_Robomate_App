@@ -49,7 +49,6 @@ Future<void> _initCore() async {
     ..options.receiveTimeout = const Duration(seconds: Endpoints.receiveTimeout)
     ..interceptors.addAll([
       Authenticator(),
-      // AppInterceptors(),
       LogInterceptor(
           responseBody: kDebugMode,
           responseHeader: false,

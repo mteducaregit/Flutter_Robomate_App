@@ -100,46 +100,52 @@ class KTSummaryScreenState extends State<KTSummaryScreen> {
           int attempts = state.data.numberOfAttempts;
           int wrongAns = state.data.wrongAnswerCounts;
           int skippedCount = state.data.skippedCount;
-
           return PopScope(
               canPop: false,
               //When false, blocks the current route from being popped.
               onPopInvoked: (didPop) {},
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: Column(children: [
-                  SummaryHeader(username: state.username),
-                  RadicalProgress(
-                    answers: rightAns,
-                    questions: questions,
-                    color: color,
-                  ),
-                  SummaryResultSection(
-                    questions: questions,
-                    attempts: attempts,
-                    rightAns: rightAns,
-                    wrongAns: wrongAns,
-                    skippedCount: skippedCount,
-                    spentTime: state.data.timeSpent,
-                  ),
-                  SummaryButtonSection(
-                    onCancel: () {
-                      BlocProvider.of<KTChaptersBloc>(context).add(
-                        KTChaptersRefreshDataEvent(),
-                      );
-                      Navigator.of(context).pop();
-                    },
-                    onView: () {
-                      BlocProvider.of<KTSummaryBloc>(context).add(
-                        KTSummaryClickViewEvent(
-                            oneTimeBloc:
-                                BlocProvider.of<SummaryOneTimeBloc>(context)),
-                      );
-                    },
-                    color: color,
-                    enabled: state.enabledViewSolution,
-                  )
-                ]),
+                child:
+                Expanded(
+                  flex: 1,
+                  child: Column(children: [
+                    SummaryHeader(username: state.username),
+                    Expanded(
+                      flex: 1,
+                      child: RadicalProgress(
+                        answers: rightAns,
+                        questions: questions,
+                        color: color,
+                      ),
+                    ),
+                    SummaryResultSection(
+                      questions: questions,
+                      attempts: attempts,
+                      rightAns: rightAns,
+                      wrongAns: wrongAns,
+                      skippedCount: skippedCount,
+                      spentTime: state.data.timeSpent,
+                    ),
+                    SummaryButtonSection(
+                      onCancel: () {
+                        BlocProvider.of<KTChaptersBloc>(context).add(
+                          KTChaptersRefreshDataEvent(),
+                        );
+                        Navigator.of(context).pop();
+                      },
+                      onView: () {
+                        BlocProvider.of<KTSummaryBloc>(context).add(
+                          KTSummaryClickViewEvent(
+                              oneTimeBloc:
+                                  BlocProvider.of<SummaryOneTimeBloc>(context)),
+                        );
+                      },
+                      color: color,
+                      enabled: state.enabledViewSolution,
+                    )
+                  ]),
+                ),
               ));
         },
       ),

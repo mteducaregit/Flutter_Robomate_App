@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "682514296619-d3mjvvcnhvf1d4q13mgmh7ns7ifctdc3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mteducare.mtrobomateplus",
+            "certificate_hash": "d32d592242d991224558f6717d3bc568297a67b8"
+          }
+        },
+        {
           "client_id": "682514296619-i357o6aht8eq1giii97tqrhgvs67bgod.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -49,6 +57,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }
@@ -81,6 +96,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }
@@ -113,6 +135,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }
@@ -145,6 +174,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }
@@ -177,6 +213,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }
@@ -209,6 +252,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }
@@ -241,6 +291,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }
@@ -273,6 +330,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }
@@ -305,6 +369,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }
@@ -337,6 +408,13 @@
             {
               "client_id": "682514296619-0ps0bvjvgrtm5iseuu3vo25m1rdokno0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mteducare.mtrobomateplus"
+              }
             }
           ]
         }

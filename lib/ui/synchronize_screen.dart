@@ -8,6 +8,7 @@ import 'package:robomate/utils/session_manager.dart';
 import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
 import '../helpers/db_helper/course_db_helper.dart';
+import '../utils/mt_constants.dart';
 
 class SynchronizeScreen extends BasePage {
   const SynchronizeScreen({super.key});
@@ -58,7 +59,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                   SizedBox(
                     height: 1.h,
                   ),
-                  //   buildSDCardContainer(status)
+                    buildSDCardContainer(status)
                 ],
               ),
             );
@@ -406,6 +407,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                 subTitle:
                     "Tap & Browse to \'sdcardloc.txt\' file available in your sdcard.",
                 iconData: "đ",
+                isClickable:true,
                 callBack: () {
                   handleSDCard();
                 })));
@@ -576,8 +578,25 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
 
   handleSDCard() async {
     //  OpenFile.open("/sdcard");
+    String filePath = '';
     FilePickerResult? result = await FilePicker.platform
         .pickFiles(type: FileType.custom, allowedExtensions: ['txt']);
+
+    if (result != null) {
+      filePath = result.files.single.path!;
+
+      if (filePath.contains(MtConstants.externalSDCardLocName)) {
+        String sdcardPath = '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+        pref.sdcardLocation=sdcardPath;
+        pref.sdCartLocation =true;
+        AppMessage.successMessage("Your SD card path has been successfully updated.");
+      } else {
+        AppMessage.errorMessage("Unable to find sdcard location.");
+      }
+    } else {
+      AppMessage.errorMessage("Unable to find sdcard location.");
+
+    }
   }
 
   handleMyActivity(SyncState status) async {

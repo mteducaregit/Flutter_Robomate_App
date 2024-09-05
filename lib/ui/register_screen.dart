@@ -351,15 +351,18 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
   }
 
   Future<void> handleVerifyAndRegister() async {
-    Map afEventValue = {"FullName" :bloc.userNameController?.text??"","Email_id":bloc.emailController?.text};
+    Map<String,dynamic> afEventValue = {"FullName" :bloc.userNameController?.text??"","Email_id":bloc.emailController?.text};
     Utils.AFLogEvent("Signup_Mobile_Initiated", afEventValue);
+    Utils.FALogEvent("Signup_Mobile_Initiated", afEventValue);
     showLoader(context);
     await registerDevice();
     await userAuthByDeviceId();
     await bloc.generateOTP().then((value) async {
       hideLoader(context);
-        Map otpEventValue = {"user_email":bloc.emailController?.text};
+      Map<String,dynamic> otpEventValue = {"user_email":bloc.emailController?.text};
       Utils.AFLogEvent("otp_generated", otpEventValue);
+      Utils.FALogEvent("otp_generated", otpEventValue);
+
       if (value) {
         showOTPDialog();
       }
@@ -391,8 +394,10 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
 
   handleVerifyOTP() async {
     showLoader(context);
-    Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+    Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
     Utils.AFLogEvent("af_login", eventValue);
+    Utils.FALogEvent("login", eventValue);
+
 
     await bloc.verifyOTP().then((value) {
       hideLoader(context);
@@ -404,8 +409,9 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
 
           String currentTimeString = currentDate.toString();
 
-          Map eventValue = {"User_login_time" :currentTimeString};
+          Map<String,dynamic> eventValue = {"User_login_time" :currentTimeString};
           Utils.AFLogEvent("af_complete_registration", eventValue);
+          Utils.FALogEvent("complete_registration", eventValue);
 
           Future.wait([bloc.getUserDetails(), bloc.getAllLMSCourseList()])
               .then((results) => {

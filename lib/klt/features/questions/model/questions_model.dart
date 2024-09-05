@@ -88,7 +88,7 @@ class KTQuestionsModel {
           questionCode: questionCode,
           duration: data.duration,
           testCode: data.testCode,
-          noOfQuestion: data.noOfQuestion,
+          noOfQuestion: data.noOfQuestion??0,
           totalMarks: totalMarks,
           testTypeCode: data.testTypeCode,
           isAvSolution: isAvSolution,

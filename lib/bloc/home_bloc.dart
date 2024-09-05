@@ -1136,13 +1136,15 @@ class HomeBloc extends BaseCubit<HomeState> {
         pref.chapterActivationLastDownloadDate = chapterActivation.ludt;
 
         if (chapterList.isNotEmpty) {
-          CourseDBHelper.manipulateChapterActivation(
+         await  CourseDBHelper.manipulateChapterActivation(
               chapterList,
               SessionManager.instance.userModel.userCode ?? "",
               SessionManager.instance.selectedProduct.productCode ?? "");
         }
       });
-    } catch (e) {}
+    } catch (e) {
+      AppLogger.log(e.toString());
+    }
   }
 
   Future<void> insertColumnInCourseDB() async {

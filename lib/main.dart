@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
@@ -20,31 +22,37 @@ import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/signIn_screen.dart';
+import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
-
 import 'bloc/performance_bloc.dart';
 import 'bloc/schedule_bloc.dart';
 import 'bloc/solution_popup_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
+import 'fcm/notification_service.dart';
 import 'klt/core/bloc/test_blocs.dart';
 import 'klt/core/di/di.dart';
+import 'dart:convert';
+
+import 'models/notification_model.dart';
+
+
 
 void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+
     try {
       await dotenv.load(fileName: ".env");
     } catch (e) {
       // can't load .env
     }
-    // todo : setupFirebase
     await SessionManager.instance.init();
     await AppHelper.instance.initSetup();
     await AppSharedPref.instance.initSetup();
     await AfHelper.instance.initSetup();
-
+    await setupFirebase();
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {
       runApp(const MyApp());
@@ -52,28 +60,65 @@ void main() async {
   }, (Object error, StackTrace stack) {});
 }
 
-Future<void> setupFirebase() async {
-  await Firebase.initializeApp();
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-  // Request permissions on iOS
-  NotificationSettings settings = await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
-
-  // Handle initial message if app is launched via notification
-  RemoteMessage? initialMessage =
-      await FirebaseMessaging.instance.getInitialMessage();
-  if (initialMessage != null) {
-    _handleDeepLink(initialMessage.data['deeplink']);
+void notificationTapBackground(NotificationResponse notificationResponse) {
+  print('notification(${notificationResponse.id}) action tapped: '
+      '${notificationResponse.actionId} with'
+      ' payload: ${notificationResponse.payload}');
+  if (notificationResponse.input?.isNotEmpty ?? false) {
+    print(
+        'notification action tapped with input: ${notificationResponse.input}');
   }
+}
+Future<void> setupFirebase() async {
+   try {
 
-  // Background messages handler
-  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-    _handleDeepLink(message.data['deeplink']);
-  });
+     await Firebase.initializeApp( options: FirebaseOptions(
+       apiKey: "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8",
+       appId: "1:682514296619:android:7f085b72e2d668d7",
+       messagingSenderId: "682514296619",
+       projectId: "robomate-1110",
+     ),);
+
+       FirebaseMessaging messaging =  FirebaseMessaging.instance;
+     FirebaseMessaging.instance.getToken().then((value) {
+       String? token = value;
+       AppLogger.log("token: ${token}");
+     });
+     // Request permissions on iOS
+     NotificationSettings settings = await messaging.requestPermission(
+       alert: true,
+       badge: true,
+       sound: true,
+     );
+
+  // Initialize FlutterLocalNotificationsPlugin
+/*  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+  FlutterLocalNotificationsPlugin();
+  const AndroidInitializationSettings initializationSettingsAndroid =
+  AndroidInitializationSettings("assets/icons/ic_notification_launcher.png");
+  const InitializationSettings initializationSettings =
+  InitializationSettings(android: initializationSettingsAndroid);
+  await flutterLocalNotificationsPlugin.initialize(initializationSettings);*/
+
+     RemoteMessage? initialMessage =
+     await FirebaseMessaging.instance.getInitialMessage();
+
+     if (initialMessage != null) {
+       handleFirebaseMessage(initialMessage);
+     }
+     print('User granted permission: ${settings.authorizationStatus}');
+
+     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+       handleFirebaseMessage(message);
+     });
+     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+       handleFirebaseMessage(message);
+     });
+   }catch(e)
+  {
+    AppLogger.log(e.toString());
+  }
 }
 
 /*
@@ -89,15 +134,72 @@ Future<void> setupFirebase() async {
   }
 }
 */
-void _handleDeepLink(String? deepLink) {
+/*void _handleDeepLink(String? deepLink) {
   if (deepLink != null) {
     // Navigate to the specific screen based on the deep link
     // Extract parameters from the deep link if necessary
-    // todo : we need to navigate to route.
-    Navigator.pushNamed(
-      MyApp.navigatorKey.currentContext!,
-      deepLink,
-    );
+ try{
+    Uri? url = Uri.tryParse(deepLink);
+    takeActionAccordingToNotificationData(url);
+ }catch(e)
+  {
+
+  }
+
+  }
+}*/
+
+Future<void> handleFirebaseMessage(RemoteMessage message) async {
+  AppLogger.log(message.notification?.title??"");
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+  FlutterLocalNotificationsPlugin();
+  final notificationService = NotificationService(flutterLocalNotificationsPlugin);
+
+  if (message.data.isNotEmpty) {
+    if (message.data.containsKey("af-uinstall-tracking")) {
+      return;
+    }
+
+    String strCustomNotificationData = "";
+    message.data.forEach((key, value) {
+      if (key == "data") {
+        strCustomNotificationData = value;
+      }
+    });
+
+    if (strCustomNotificationData.isNotEmpty) {
+      final data = json.decode(strCustomNotificationData);
+      final vo = NotificationModel.fromJson(data['data']);
+
+      switch (vo.type) {
+        case NotificationType.MARKETING :
+        case  NotificationType.DEEPLINK:
+        case  NotificationType.BANNER:
+          final title =data['Title'] ?? 'Robomate+';
+          final imageUrl =data['Image'] ?? '';
+          final msg =data['Message'] ?? '';
+          if (msg.isNotEmpty) {
+
+            final deeplinkData = "app://package_name?data=${json.encode(data)}";
+            if (imageUrl.isNotEmpty) {
+              notificationService.generatePictureStyleNotification(
+                title,
+                imageUrl,
+                msg,
+                deeplinkData,
+              );
+            } else {
+              notificationService.generateNotification(
+                title,
+                msg,
+                deeplinkData,
+              );
+            }
+          }
+          break;
+
+      }
+    }
   }
 }
 

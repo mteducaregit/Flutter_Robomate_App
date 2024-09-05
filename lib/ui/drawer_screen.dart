@@ -200,8 +200,9 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     await homeBloc.logout().then((value) {
       hideLoader(context);
       if (value) {
-        Map eventValue = {};
+        Map<String,dynamic> eventValue = {};
         Utils.AFLogEvent("logout", eventValue);
+        Utils.FALogEvent("logout", eventValue);
         Navigator.pushNamedAndRemoveUntil(
             context, Routes.loginScreen, (r) => false);
       }

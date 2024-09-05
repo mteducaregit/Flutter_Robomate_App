@@ -33,14 +33,18 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     _bloc = context.read<BookBloc>();
     _scrollController = ScrollController();
     valueNotifier = ValueNotifier(0.0);
+    Future.delayed(const Duration(milliseconds: 100)).then((value) {
+      final arg = context.arguments as Map?;
+      bookItem =  arg?['bookItem']?? widget.bookItem ;
+      bookTocList = arg?['bookTocList']?? widget.bookTocList;
+    });
+
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    final arg = context.arguments as Map?;
-    bookItem =  arg?['bookItem']?? widget.bookItem ;
-    bookTocList = arg?['bookTocList']?? widget.bookTocList;
+
     getDownloadBookFromFile(bookItem?.bookid, bookItem?.dburl);
     return BlocBuilder<BookBloc, BookState>(
         bloc: _bloc,
@@ -65,7 +69,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                     (BuildContext context, bool innerBoxIsScrolled) {
                   return <Widget>[
                     // User information section
-                    SliverToBoxAdapter(child: buildHeader(state)),
+                SliverToBoxAdapter(child: buildHeader(state)),
                     // Tap bar
                     SliverPersistentHeader(
                       delegate:
@@ -130,55 +134,52 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           ),
         ),
         Padding(
-          padding:  EdgeInsets.symmetric(horizontal: 15),
-          child: Expanded(
-            flex: 1,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Hero(
-                  flightShuttleBuilder: (
-                    flightContext,
-                    animation,
-                    flightDirection,
-                    fromHeroContext,
-                    toHeroContext,
-                  ) {
-                    switch (flightDirection) {
-                      case HeroFlightDirection.push:
-                        return Material(
-                          color: Colors.transparent,
-                          child: ScaleTransition(
-                            scale: animation.drive(
-                              Tween<double>(
-                                begin: 0.0,
-                                end: 1.0,
-                              ).chain(
-                                CurveTween(
-                                  curve: Curves.fastOutSlowIn,
-                                ),
+          padding:  const EdgeInsets.symmetric(horizontal: 15),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Hero(
+                flightShuttleBuilder: (
+                  flightContext,
+                  animation,
+                  flightDirection,
+                  fromHeroContext,
+                  toHeroContext,
+                ) {
+                  switch (flightDirection) {
+                    case HeroFlightDirection.push:
+                      return Material(
+                        color: Colors.transparent,
+                        child: ScaleTransition(
+                          scale: animation.drive(
+                            Tween<double>(
+                              begin: 0.0,
+                              end: 1.0,
+                            ).chain(
+                              CurveTween(
+                                curve: Curves.fastOutSlowIn,
                               ),
                             ),
-                            child: toHeroContext.widget,
                           ),
-                        );
-                      case HeroFlightDirection.pop:
-                        return Material(
-                          color: Colors.transparent,
-                          child: fromHeroContext.widget,
-                        );
-                    }
-                  },
-                  tag: bookItem!.name.toString(),
-                  transitionOnUserGestures: true,
-                  child: state.isDownloading || !state.isFileAvailable!
-                      ? buildDisableDownload(state)
-                      : buildEnableDownload(),
-                ),
-                hSpace(2.h),
-                buildBookDetails()
-              ],
-            ),
+                          child: toHeroContext.widget,
+                        ),
+                      );
+                    case HeroFlightDirection.pop:
+                      return Material(
+                        color: Colors.transparent,
+                        child: fromHeroContext.widget,
+                      );
+                  }
+                },
+                tag: bookItem!.name.toString(),
+                transitionOnUserGestures: true,
+                child: state.isDownloading || !state.isFileAvailable!
+                    ? buildDisableDownload(state)
+                    : buildEnableDownload(),
+              ),
+              hSpace(2.h),
+              buildBookDetails()
+            ],
           ),
         )
       ],

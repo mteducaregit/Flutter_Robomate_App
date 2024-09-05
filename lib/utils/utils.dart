@@ -10,10 +10,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/af_helper.dart';
+import 'package:robomate/helpers/fa_helper.dart';
 import '../storage/app_shared_pref.dart';
 
 class Utils {
-  static Future<bool?> AFLogEvent(String eventName, Map eventValues) async {
+  static Future<bool?> AFLogEvent(String eventName, Map<String,dynamic> eventValues) async {
     bool? logResult;
     try {
       logResult = await AfHelper.instance.appsflyerSdk.logEvent(eventName, eventValues);
@@ -22,6 +23,20 @@ class Utils {
     }
     return logResult;
   }
+  static Future<void> FALogEvent(String eventName, Map<String, dynamic> eventValues) async {
+    try {
+      FAHelper analyticsService = FAHelper();
+      await analyticsService.logEvent(
+        eventName,
+        eventValues,
+      );
+
+    } catch (e) {
+      print("Failed to log event: $e");
+    }
+  }
+
+
 
   static Future<bool> copyBitmapToDestination(
       ui.Image image, String dPath) async {

@@ -344,7 +344,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     setState(() {});
   }
 
-  void saveCourseAndRefresh(ProductModel? selectedProduct) {
+  void saveCourseAndRefresh(ProductModel? selectedProduct) async{
     //save selected course
     pref.selectedProduct = selectedProduct;
     pref.selectedCourseCode = selectedProduct?.courseCode;
@@ -352,28 +352,50 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     pref.productStartDate = selectedProduct?.validityStartDate.toString();
     pref.productEndDate = selectedProduct?.validityEndDate.toString();
 
-    showLoader(context);
-    _bloc.sendFreeCourseList().then((value) {
-      if (value) {
-        _bloc.checkProductDBExist(selectedProduct?.productCode).then((value) {
-          if (!(value==true)) {
-            _bloc.getCoursePath().then((value) {
+     if(!(selectedProduct?.isMonthlySubscription==true)) {
+        if(isConnectionAvailable==true) {
+          showLoader(context);
+
+
+            _bloc.sendFreeCourseList().then((value) async{
               if (value) {
-                hideLoader(context);
-                _bloc.insertColumnInCourseDB();
-                gotoHomeScreen();
+                if (pref.selectedProduct?.isOnline==true) {
+                  _bloc.checkProductDBExist(selectedProduct?.productCode).then((
+                      value) {
+                    if (!(value == true)) {
+                      _bloc.getCoursePath().then((value) {
+                        if (value) {
+                          hideLoader(context);
+                          _bloc.insertColumnInCourseDB();
+                          gotoHomeScreen();
+                        }
+                      });
+                    } else {
+                      hideLoader(context);
+                      gotoHomeScreen();
+                    }
+                  });
+                }else
+                {
+                  hideLoader(context);
+                  await  doTask();
+                }
+
               }
+            }, onError: (error) {
+              hideLoader(context);
+              AppMessage.errorMessage(error);
             });
-          } else {
-            hideLoader(context);
-            gotoHomeScreen();
+
+
+        }else
+          {
+            AppMessage.errorMessage("Internet connection unavailable.");
           }
-        });
-      }
-    }, onError: (error) {
-      hideLoader(context);
-      AppMessage.errorMessage(error);
-    });
+
+
+     }
+
   }
   Future doTask()async{
     var productDatabaseName = SessionManager.instance.selectedProduct.productCode;
@@ -447,8 +469,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       gotoHomeScreen();
     /*  Navigator.of(context)
           .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);*/
-   }else
-     {
+   }else {
        if(pref.sdCartLocation)
          {
            await _bloc.getCoursePath().then((value) async{
@@ -568,10 +589,13 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   void storeAFEvents(ProductModel?  productModel, String? categoryName) {
-    Map eventValue = {"product_code" :productModel?.productCode,"product_name":productModel?.productName};
+    Map<String,dynamic> eventValue = {"product_code" :productModel?.productCode,"product_name":productModel?.productName};
     Utils.AFLogEvent("Product_view", eventValue);
+    Utils.FALogEvent("Product_view", eventValue);
 
-    Map courseAfEventValue = {"course_selected" :productModel?.courseName,"category_name":categoryName};
+    Map<String,dynamic> courseAfEventValue = {"course_selected" :productModel?.courseName,"category_name":categoryName};
     Utils.AFLogEvent("course_selected", courseAfEventValue);
+    Utils.FALogEvent("course_selected", courseAfEventValue);
+
   }
 }

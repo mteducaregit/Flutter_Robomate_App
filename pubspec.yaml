@@ -3,7 +3,8 @@ description: "Robomate Flutter project."
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 2.4.6+1
+version: 2.4.8
+VersionCode:
 
 environment:
   sdk: '>=3.2.3 <4.0.0'
@@ -23,6 +24,7 @@ dependencies:
   firebase_dynamic_links: ^5.4.14
   firebase_auth: ^4.17.5
   firebase_messaging: ^14.7.16
+  flutter_local_notifications: ^17.2.2
 
   # di
   get_it: ^7.6.4

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -16,6 +17,8 @@ import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../helpers/db_helper/test_db_helper.dart';
 import '../klt/core/types/question_type.dart';
+import '../klt/features/welcome/bloc/welcome_bloc.dart';
+import '../klt/features/welcome/model/welcome_model.dart';
 import '../models/app_config_model.dart';
 import '../models/dynamic_test_activity_model.dart';
 import '../repository/auth_repo.dart';
@@ -1394,7 +1397,7 @@ if(isQuestionCorrect)
   }
 
   // todo:Linn  navigate to testWelcomeScreen
-  goToTestWelcomeScreen(TestTileModel? testTile)
+  goToTestWelcomeScreen(TestTileModel? model)
   {
     AppMessage.successMessage("goToTestWelcomeScreen");
   }

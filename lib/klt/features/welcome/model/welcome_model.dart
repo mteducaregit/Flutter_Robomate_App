@@ -11,10 +11,11 @@
 // i.putExtra("solutionStatus", vo.getSolutionStatus());
 // i.putExtra("isquestionChanged", vo.IsQuestionUpdated());
 
+import '../../../../models/dynamic_test_tile_model.dart';
 import '../../../../models/product_content_details_model.dart';
 
 class KTWelcomeModel {
-  final int noOfQuestion;
+  final int? noOfQuestion;
   final String testCategory;
   final String chapterCode;
   final String testDisplayName;
@@ -25,6 +26,9 @@ class KTWelcomeModel {
   final String testTypeCode;
   final String solutionStatus;
   final bool isQuestionChanged;
+  final int? attempts;
+  final String? questionCode;
+  final String? totalMarks;
 
   KTWelcomeModel({
     required this.noOfQuestion,
@@ -38,6 +42,9 @@ class KTWelcomeModel {
     required this.testTypeCode,
     required this.solutionStatus,
     required this.isQuestionChanged,
+      this.attempts,
+    this.questionCode,
+    this.totalMarks,
   });
 
   factory KTWelcomeModel.initial() => KTWelcomeModel(
@@ -52,6 +59,9 @@ class KTWelcomeModel {
         testTypeCode: '',
         solutionStatus: '',
         isQuestionChanged: false,
+       attempts:0,
+      questionCode:'',
+    totalMarks: ''
       );
 
   factory KTWelcomeModel.wrap(
@@ -69,7 +79,29 @@ class KTWelcomeModel {
       duration: durationInt,
       testTypeCode: data.contentTypeCode ?? '',
       solutionStatus: data.solutionStatus ?? '',
-      isQuestionChanged: data.isQuestionUpdated ?? false,
+      isQuestionChanged: data.isQuestionUpdated ?? false);
+  }
+
+  factory KTWelcomeModel.testTileWrap(
+      {required TestTileModel data, required String color}) {
+    int? noOfQuestionInt = int.tryParse(data.paperTotalQuestion ?? '0');
+    return KTWelcomeModel(
+        noOfQuestion: noOfQuestionInt,
+        testCategory: data.testCategoryName ?? '',
+        chapterCode: data.chapterCode ?? '',
+        testDisplayName: data.productContentDisplayName ?? '',
+        contentTypeCode: data.contentTypeCode ?? '',
+        testCode: data.testCode ?? '',
+        productContentCode:  '',
+        duration: data.paperTotalDuration??0,
+        testTypeCode: data.contentTypeCode ?? '',
+        solutionStatus: data.solutionStatus ?? '',
+        isQuestionChanged: data.isQuestionUpdated ?? false,
+        attempts:data.lastAttemptNumber??0,
+        questionCode: "",
+        totalMarks: data.paperTotalMarks,
+
+
     );
   }
 }

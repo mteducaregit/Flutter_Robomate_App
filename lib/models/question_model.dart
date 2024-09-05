@@ -412,11 +412,45 @@ class QuestionModel {
       'MatchB': matchB,
       'MatchC': matchC,
       'Instructions': instructions,
+    /*  'selectedOptionNo':selectedOptionNo,
+      'AnswerSelected':userAnswerOrder*/
+    };
+  }
+  Map<String, dynamic> toDBJsonWithOutAnswerSelected() {
+    return {
+      'QuestionCode': questionCode,
+      'QuestionText': questionText,
+      'QuestionType': questionType,
+      'QuestionLevel': questionLevel,
+      'Option1': option1,
+      'Option2': option2,
+      'Option3': option3,
+      'Option4': option4,
+      'Option5': option5,
+      'Option6': option6,
+      'RightAns': rightAns,
+      'WrongAns': wrongAns,
+      'SkipMarks': skipMarks,
+      'ParagraphCode': paragraphCode,
+      'ParagraphText': paragraphText,
+      'IsTextualExpl': isTextualExpl,
+      'IsAVExpl': isAVExpl,
+      'IsTATExpl': isTATExpl,
+      'AnswerText': answerText,
+      'Explanation': explanation,
+      'ProductContentCodeAV': productContentCodeAV,
+      'ProductContentCodeTAT': productContentCodeTAT,
+      'StartTime': startTime,
+      'EndTime': endTime,
+      'IsSync': isSync,
+      'MatchA': matchA,
+      'MatchB': matchB,
+      'MatchC': matchC,
+      'Instructions': instructions,
       'selectedOptionNo':selectedOptionNo,
       'AnswerSelected':userAnswerOrder
     };
   }
-
   setFIBValue(HashMap<int, int> mHashMapFIBValues) {
     hashMapFIBValues = mHashMapFIBValues;
   }

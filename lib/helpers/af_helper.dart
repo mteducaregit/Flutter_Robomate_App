@@ -11,11 +11,7 @@ class AfHelper
     initSetup() async{
        try {
          final AppsFlyerOptions options = AppsFlyerOptions(
-             afDevKey: dotenv.env["AF_DEV_KEY"]!,
-             appId: dotenv.env["AF_APP_ID"]!,
-             timeToWaitForATTUserAuthorization: 15,
-             manualStart: true,
-             showDebug: true);
+             afDevKey: dotenv.env["AF_DEV_KEY"]!);
          appsflyerSdk = AppsflyerSdk(options);
 
 

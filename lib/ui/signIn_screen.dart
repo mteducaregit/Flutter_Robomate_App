@@ -50,8 +50,9 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
     if(pref.isFirstOpen==true)
       {
-        Map eventValue = {"first_open" :"first_open"};
+        Map<String,dynamic> eventValue = {"first_open" :"first_open"};
         Utils.AFLogEvent("first_open", eventValue);
+        Utils.FALogEvent("first_open", eventValue);
         pref.isFirstOpen=false;
       }
     //getAndSaveConfiguration();
@@ -160,8 +161,10 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           vSpace(5.h),
           ElevatedButton(
             onPressed: () {
-              Map eventValue = {};
+              Map<String,dynamic> eventValue = {};
                 Utils.AFLogEvent("registration_screen_open", eventValue);
+              Utils.FALogEvent("registration_screen_open", eventValue);
+
               Navigator.of(context).pushNamed(Routes.registerScreen);
             },
             style: ElevatedButton.styleFrom(
@@ -344,7 +347,6 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       }
 
 
-
     await  _homeBloc.checkProductDBExist(SessionManager.instance.selectedProduct.productCode).then((value) async {
       hideLoader(context);
       if ((value==true)) {
@@ -352,9 +354,11 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           if (value) {
             _homeBloc.insertColumnInCourseDB();
             await getAndSaveConfiguration();
-            Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+            Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
             Utils.AFLogEvent("af_login", eventValue);
+            Utils.FALogEvent("login", eventValue);
 
+            pref.isLoggedIn = true;
             Navigator.of(context).pushNamedAndRemoveUntil(
                 Routes.homeScreen, (r) => false);
           }
@@ -363,8 +367,11 @@ class _SignInScreenState extends BaseState<SignInScreen> {
         if(pref.sdCartLocation)
         {
           await   handleOnlineVia();
-          Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+          Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
           Utils.AFLogEvent("af_login", eventValue);
+          Utils.FALogEvent("login", eventValue);
+
+          pref.isLoggedIn = true;
           Navigator.of(context)
               .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
         }else {
@@ -404,12 +411,13 @@ if(vo!=null)
           pref.userPassword = _bloc.passwordController.text.trim();
 
           if (!isEmpty(pref.selectedProduct?.productCode)) {
-            pref.isLoggedIn = true;
              await doTask();
           } else {
             hideLoader(context);
-            Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+            Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
             Utils.AFLogEvent("af_login", eventValue);
+            Utils.FALogEvent("login", eventValue);
+
             Navigator.of(context).pushNamedAndRemoveUntil(
                 Routes.lmsCategoryScreen, (r) => false);
           }
@@ -491,8 +499,11 @@ if(vo!=null)
             hideLoader(context);
             _homeBloc.insertColumnInCourseDB();
             await getAndSaveConfiguration();
-            Map eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+            Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
             Utils.AFLogEvent("af_login", eventValue);
+            Utils.FALogEvent("login", eventValue);
+
+            pref.isLoggedIn = true;
             Navigator.of(context).pushNamedAndRemoveUntil(
                 Routes.homeScreen, (r) => false);
           }

@@ -79,22 +79,29 @@ class CourseDBHelper {
       {String? subjectCode, String? userCode}) async {
     double percentCount = 0;
     CourseDBManager db = await CourseDBManager.getInstance();
+ try {
+   String query =
+       "select  SUM(CASE WHEN c.ContentTypeCode = '01'  or c.ContentTypeCode = '09'   or c.ContentTypeCode = '10'   or c.ContentTypeCode = '11' THEN 1 else 0 end) 'AV Lecture',  SUM( CASE WHEN c.ContentTypeCode = '02'  or c.ContentTypeCode = '04' or c.ContentTypeCode = '05'  or c.ContentTypeCode = '06' or c.ContentTypeCode = '12' THEN 1 else 0 end) 'EOM',  count(s.ProductContentCode) , count(t.ProductContentCode) from ContentStructure  c   left outer join StudentContentActivitySummaryDetails s on c.ProductContentCode = s.ProductContentCode and s.studentusercode = '$userCode' left outer join TestScoreSummaryDetails t on c.ProductContentCode =  t.ProductContentCode  and t.TestTotalMarks is not null  and t.studentusercode = '${userCode ??
+       ""}' where c.SubjectCode ='${subjectCode ??
+       ""}' and c.ContentTypeCode in('01','02','04','05','06','09','10','11','12') ";
 
-    String query =
-        "select  SUM(CASE WHEN c.ContentTypeCode = '01'  or c.ContentTypeCode = '09'   or c.ContentTypeCode = '10'   or c.ContentTypeCode = '11' THEN 1 else 0 end) 'AV Lecture',  SUM( CASE WHEN c.ContentTypeCode = '02'  or c.ContentTypeCode = '04' or c.ContentTypeCode = '05'  or c.ContentTypeCode = '06' or c.ContentTypeCode = '12' THEN 1 else 0 end) 'EOM',  count(s.ProductContentCode) , count(t.ProductContentCode) from ContentStructure  c   left outer join StudentContentActivitySummaryDetails s on c.ProductContentCode = s.ProductContentCode and s.studentusercode = '$userCode' left outer join TestScoreSummaryDetails t on c.ProductContentCode =  t.ProductContentCode  and t.TestTotalMarks is not null  and t.studentusercode = '${userCode ?? ""}' where c.SubjectCode ='${subjectCode ?? ""}' and c.ContentTypeCode in('01','02','04','05','06','09','10','11','12') ";
-
-    final contentList = await db.rawQueryRow(query);
-    if (contentList?.isNotEmpty == true) {
-      var content = contentList?.first;
-      int avCount = content?["AV Lecture"];
-      int testCount = content?["EOM"];
-      int avViwedCount = content?["count(s.ProductContentCode)"];
-      int textViewCount = content?["count(t.ProductContentCode)"];
-      double totalContents = avCount.toDouble() + testCount.toDouble();
-      double viewedCount = avViwedCount.toDouble() + textViewCount.toDouble();
-      percentCount = (viewedCount / totalContents) * 100;
+   final contentList = await db.rawQueryRow(query);
+   if (contentList?.isNotEmpty == true) {
+     var content = contentList?.first;
+     int? avCount = content?["AV Lecture"];
+     int? testCount = content?["EOM"];
+     int? avViwedCount = content?["count(s.ProductContentCode)"];
+     int? textViewCount = content?["count(t.ProductContentCode)"];
+     double totalContents = (avCount?.toDouble()??0+ (testCount?.toDouble()??0))??0;
+     double viewedCount =( avViwedCount?.toDouble()??0) +( textViewCount?.toDouble()??0);
+     percentCount = (viewedCount / totalContents) * 100;
+   }
+ }catch(e)
+    {
+      AppLogger.log(e.toString());
     }
     return percentCount;
+
   }
 
   static Future<List<ChapterModel>> getChapterList(
@@ -432,7 +439,7 @@ AppLogger.log("error in getContentTypeCode :${e}");
           'Status': chapter.isLock == true ? 1 : 0,
         };
 
-        String whereClause = "chapter_code = '${chapter.chapterCode}' AND user_code = '$userCode' AND product_code = '$productCode'";
+        String whereClause = "ChapterCode = '${chapter.chapterCode}' AND UserCode = '$userCode' AND ProductCode = '$productCode'";
         bool? isRecordExists = await _isRecordExists(
           'chapter_activation',
           columnName: 'ChapterCode',
@@ -452,7 +459,9 @@ AppLogger.log("error in getContentTypeCode :${e}");
           );
         }
       }
-    } catch (e) {}
+    } catch (e) {
+      AppLogger.log(e.toString());
+    }
   }
 
   static Future<bool> _isRecordExists(String table,

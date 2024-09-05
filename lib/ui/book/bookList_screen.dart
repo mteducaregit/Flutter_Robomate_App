@@ -490,6 +490,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
           "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
           [token, selectedProduct?.courseCode]);
     }
+    goToStorePage(url);
   }
 
   renew(ProductModel? selectedProduct) {

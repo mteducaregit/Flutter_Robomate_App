@@ -17,6 +17,8 @@ import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../klt/features/structure/bloc/structure_bloc.dart';
+import '../../klt/features/welcome/bloc/welcome_bloc.dart';
+import '../../klt/features/welcome/model/welcome_model.dart';
 import '../../klt/util/rate_dialog.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
@@ -68,7 +70,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       initVideoController();
     });
 
-    Map eventValue = {
+    Map<String,dynamic> eventValue = {
       "Course_code" :SessionManager.instance.selectedProduct.courseCode,
       "Course_came":SessionManager.instance.selectedProduct.courseCode,
       "Subject_code":SessionManager.instance.selectedSubject?.subjectCode,
@@ -77,6 +79,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       "video_view_count":_bloc.state.viewText
     };
     Utils.AFLogEvent("Course_Subject_video_view", eventValue);
+    Utils.FALogEvent("Course_Subject_video_view", eventValue);
 
     super.initState();
   }
@@ -210,7 +213,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   buildVideoView(VideoPlayState state) {
     return SizedBox(
-        height: context.deviceType() == ScreenType.mobile ? 28.5.h : 32.h,
+        height: context.deviceType() == ScreenType.mobile ? 25.5.h : 32.h,
         width: 100.w,
         child: _chewieController != null
             ? Chewie(
@@ -658,7 +661,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
-    Map eventValue = {
+    Map<String,dynamic> eventValue = {
       "test_name" :model?.productContentDisplayName,
     };
 if(isTest)
@@ -670,18 +673,37 @@ if(isTest)
       eventValue["solution_viewed"]="Yes";
     }
     Utils.AFLogEvent("Test_Assessment", eventValue);
+    Utils.FALogEvent("Test_Assessment", eventValue);
+
 
 if(isTest)
 {
-  goToTestWelcomeScreen();
+  goToTestWelcomeScreen(model);
 }else
   {
     goToTestDisplayScreen();
   }
   }
 
-  // todo:Linn  navigate to testWelcomeScreen
-  goToTestWelcomeScreen() {
+  goToTestWelcomeScreen(ProductContentDetailModel? model) {
+
+    BlocProvider.of<KTWelcomeBloc>(context).add(
+      KTWelcomePassDataEvent(data: KTWelcomeModel(
+        noOfQuestion: isEmpty(model?.dimension2Value)? int.tryParse(model?.dimension2Value??"0"):0,
+        testCategory: model?.testCategoryName??"N/A",
+        chapterCode: model?.chapterCode??"N/A",
+        testDisplayName: model?.productContentDisplayName??"N/A",
+        contentTypeCode: model?.contentTypeCode??"N/A",
+        testCode: model?.testCode??"N/A",
+        productContentCode: model?.productContentCode??"N/A",
+        duration:isEmpty(model?.dimension3Value)? int.parse(model?.dimension3Value??"0"):0,
+        testTypeCode:model?.contentTypeCode??"" ,
+        solutionStatus: model?.solutionStatus??"",
+        isQuestionChanged: model?.isQuestionUpdated??false
+
+      ), color: "#CC3644"),
+    );
+    Navigator.of(context).pushNamed(Routes.testWelcomeScreen, arguments: null);
 
   }
 

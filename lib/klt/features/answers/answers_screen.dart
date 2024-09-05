@@ -72,12 +72,13 @@ class KTAnswersOutputScreenState extends State<KTAnswersOutputScreen> {
               body: state.lastAttemptQuestions.isNotEmpty
                   ? AnswerBody(
                       onClickPdf: (String explanation) {
-                        Map eventValue = {
+                        Map<String,dynamic> eventValue = {
                           "Action_performed" :"Action_performed",
                           "test_name":state.data.testDisplayName,
                           "Av_solution_clicked":"Yes"
                         };
                         Utils.AFLogEvent("Test_Assessment", eventValue);
+                        Utils.FALogEvent("Test_Assessment", eventValue);
 
                         BlocProvider.of<KTAnswerBloc>(context).add(
                             KTAnswerClickPdfEvent(
@@ -86,12 +87,14 @@ class KTAnswersOutputScreenState extends State<KTAnswersOutputScreen> {
                                 content: explanation));
                       },
                       onClickVideo: (String videoUrl) {
-                        Map eventValue = {
+                        Map<String,dynamic> eventValue = {
                           "Action_performed" :"Action_performed",
                           "test_name":state.data.testDisplayName,
                           "Av_solution_clicked":"Yes"
                         };
                         Utils.AFLogEvent("Test_Assessment", eventValue);
+                        Utils.FALogEvent("Test_Assessment", eventValue);
+
 
                       },
                       showAnswer: state.showAnswer,

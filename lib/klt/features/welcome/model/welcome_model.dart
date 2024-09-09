@@ -82,26 +82,5 @@ class KTWelcomeModel {
       isQuestionChanged: data.isQuestionUpdated ?? false);
   }
 
-  factory KTWelcomeModel.testTileWrap(
-      {required TestTileModel data, required String color}) {
-    int? noOfQuestionInt = int.tryParse(data.paperTotalQuestion ?? '0');
-    return KTWelcomeModel(
-        noOfQuestion: noOfQuestionInt,
-        testCategory: data.testCategoryName ?? '',
-        chapterCode: data.chapterCode ?? '',
-        testDisplayName: data.productContentDisplayName ?? '',
-        contentTypeCode: data.contentTypeCode ?? '',
-        testCode: data.testCode ?? '',
-        productContentCode:  '',
-        duration: data.paperTotalDuration??0,
-        testTypeCode: data.contentTypeCode ?? '',
-        solutionStatus: data.solutionStatus ?? '',
-        isQuestionChanged: data.isQuestionUpdated ?? false,
-        attempts:data.lastAttemptNumber??0,
-        questionCode: "",
-        totalMarks: data.paperTotalMarks,
 
-
-    );
-  }
 }

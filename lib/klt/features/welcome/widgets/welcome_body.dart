@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_attempt_section.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_button_section.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_info_section.dart';
@@ -31,55 +32,61 @@ class WelcomeBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(10.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(
-            height: 12,
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 12, right: 12),
-            child: RichText(
-              text: TextSpan(
-                style: DefaultTextStyle.of(context).style,
-                children: [
-                  TextSpan(
-                    text: 'Type : ',
-                    style: const PoppinsTextStyle.medium().size18(),
+    return Flexible(
+      child: Padding(
+        padding: const EdgeInsets.all(10.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+             SizedBox(
+              height: AppHelper.instance.isTablet(context)?0:12,
+            ),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12, right: 12),
+                child: RichText(
+                  text: TextSpan(
+                    style: DefaultTextStyle.of(context).style,
+                    children: [
+                      TextSpan(
+                        text: 'Type : ',
+                        style: const PoppinsTextStyle.medium().size18(),
+                      ),
+                      TextSpan(
+                        text: category,
+                        style: const PoppinsTextStyle.bold().size18(),
+                      ),
+                    ],
                   ),
-                  TextSpan(
-                    text: category,
-                    style: const PoppinsTextStyle.bold().size18(),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
-          WelcomeQuestionSection(
-              noOfQuestion: noOfQuestion, duration: duration),
-          Padding(
-            padding: const EdgeInsets.only(left: 12, right: 12),
-            child: Text(
-              "Attempts",
-              style: const PoppinsTextStyle.bold().size18(),
+            WelcomeQuestionSection(
+                noOfQuestion: noOfQuestion, duration: duration),
+            Padding(
+              padding: const EdgeInsets.only(left: 12, right: 12),
+              child: Text(
+                "Attempts",
+                style: const PoppinsTextStyle.bold().size18(),
+              ),
             ),
-          ),
-          WelcomeAttemptSection(
-              bestAttempt: bestAttempt,
-              firstAttempt: firstAttempt,
-              lastAttempt: lastAttempt),
-          WelcomeInfoSection(appName: appName),
-          const SizedBox(
-            height: 24,
-          ),
-          WelcomeButtonSection(
-            onCancel: onCancel,
-            onStart: onStart,
-            color: color,
-          )
-        ],
+            WelcomeAttemptSection(
+                bestAttempt: bestAttempt,
+                firstAttempt: firstAttempt,
+                lastAttempt: lastAttempt),
+            WelcomeInfoSection(appName: appName),
+             SizedBox(
+              height:AppHelper.instance.isTablet(context) ? 12:24,
+            ),
+            Flexible(
+              child: WelcomeButtonSection(
+                onCancel: onCancel,
+                onStart: onStart,
+                color: color,
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

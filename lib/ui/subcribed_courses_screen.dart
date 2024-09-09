@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:path/path.dart' as path;
 import '../bloc/auth/signIn_bloc.dart';
@@ -179,25 +180,35 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      course.productName?.replaceAll("_", "") ?? "N/A",
-                      maxLines: 2,
-                      style: const PoppinsTextStyle.semiBold()
-                          .size15()
-                          .copyWith(color: brownColor),
+                    Flexible(
+                      flex: AppHelper.instance.isTablet(context)?1:2,
+                      fit:AppHelper.instance.isTablet(context)? FlexFit.tight:FlexFit.loose ,
+                      child: Text(
+                        course.productName?.replaceAll("_", "") ?? "N/A",
+                        maxLines: 2,
+                        style: const PoppinsTextStyle.semiBold()
+                            .size15()
+                            .copyWith(color: brownColor),
+                      ),
                     ),
-                    Text(
-                      course.getSubscriptionType() ?? "",
-                      style: const PoppinsTextStyle()
-                          .size14()
-                          .copyWith(color: brownColor),
-                    ),
-                    if (course.validityEndDate != null)
-                      Text(
-                        "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                    Flexible(
+                      fit:FlexFit.tight ,
+                      child: Text(
+                        course.getSubscriptionType() ?? "",
                         style: const PoppinsTextStyle()
                             .size14()
                             .copyWith(color: brownColor),
+                      ),
+                    ),
+                    if (course.validityEndDate != null)
+                      Flexible(
+                        fit:FlexFit.tight ,
+                        child: Text(
+                          "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                          style: const PoppinsTextStyle()
+                              .size14()
+                              .copyWith(color: brownColor),
+                        ),
                       ),
                   ],
                 ),

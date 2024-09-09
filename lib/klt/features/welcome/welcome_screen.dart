@@ -151,7 +151,7 @@ class KTWelcomeScreenState extends State<KTWelcomeScreen> {
           return Scaffold(
               appBar: WelcomeTopAppBar(color: state.color),
               body: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   WelcomeHeader(
                       name: state.data.testDisplayName, color: state.color),

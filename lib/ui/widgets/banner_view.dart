@@ -92,12 +92,11 @@ class _BannerViewState extends State<BannerView> {
   Widget buildImage(BannerModel bannerModel) {
     bool isUrl = bannerModel.bannerLink!.isStringURL();
     return Container(
-      width: MediaQuery.of(context).size.width,
       margin: const EdgeInsets.symmetric(horizontal: 0.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(0.0),
         image: DecorationImage(
-          fit: BoxFit.cover,
+          fit:  AppHelper.instance.isTablet(context) ? BoxFit.contain : BoxFit.cover,
           image: isUrl
               ? CachedNetworkImageProvider(bannerModel.bannerLink ?? "")
               : AssetImage(bannerModel.bannerLink ?? "") as ImageProvider,

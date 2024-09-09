@@ -217,6 +217,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   }
 
   void goToStorePage(String? url) {
+    AppLogger.log("url :${url}");
     Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }

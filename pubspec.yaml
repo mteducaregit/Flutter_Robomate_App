@@ -82,6 +82,7 @@ dependencies:
   in_app_update: ^4.2.3
   appsflyer_sdk: ^6.14.3
 
+
 dev_dependencies:
 #  flutter_test:
 #    sdk: flutter

@@ -16,6 +16,7 @@ class WelcomeHeader extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16.0),
       color: HexColor.fromHex("#553DB67A"),
+      width: MediaQuery.sizeOf(context).width,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

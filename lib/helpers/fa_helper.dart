@@ -1,5 +1,7 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 
+import 'fl_helper.dart';
+
 class FAHelper {
   final FirebaseAnalytics _firebaseAnalytics = FirebaseAnalytics.instance;
 

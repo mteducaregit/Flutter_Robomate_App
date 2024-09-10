@@ -18,4 +18,7 @@
 
     <string name="al_remove_title" translatable="false">Remove</string>
 
+
+    <string name="facebook_app_id" translatable="false">1129735058330265</string>
+    <string name="facebook_client_token">efb75252f3dac4b43de5be2e83ed2e2e</string>
 </resources>

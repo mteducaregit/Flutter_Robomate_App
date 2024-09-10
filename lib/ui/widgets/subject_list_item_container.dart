@@ -104,9 +104,12 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
 
   Future<void> goToSubjectDetailsScreen(SubjectListModel? subject) async {
     SessionManager.instance.selectedSubject = subject;
-    Map<String,dynamic> eventValue = {"af_content" :subject?.subjectDisplayName,"af_customer_user_id":pref.userModel?.userCode ,"af_content_id":subject?.subjectCode,"af_content_type":subject?.subjectDisplayName};
-    Utils.AFLogEvent("af_content_view", eventValue);
+    Map<String,dynamic> afEventValue = {"af_content" :subject?.subjectDisplayName,"af_customer_user_id":pref.userModel?.userCode ,"af_content_id":subject?.subjectCode,"af_content_type":subject?.subjectDisplayName};
+    Map<String,dynamic> eventValue = {"content" :subject?.subjectDisplayName,"customer_user_id":pref.userModel?.userCode ,"content_id":subject?.subjectCode,"content_type":subject?.subjectDisplayName};
+
+    Utils.AFLogEvent("af_content_view", afEventValue);
     Utils.FALogEvent("content_view", eventValue);
+    Utils.FLlogEvent("content_view", eventValue);
 
 
     final result;

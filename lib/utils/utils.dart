@@ -11,6 +11,7 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/af_helper.dart';
 import 'package:robomate/helpers/fa_helper.dart';
+import '../helpers/fl_helper.dart';
 import '../storage/app_shared_pref.dart';
 
 class Utils {
@@ -36,7 +37,45 @@ class Utils {
     }
   }
 
+  static Future<void> FLlogEvent(String eventName, Map<String, dynamic> eventValues) async {
+    try {
+      FLHelper flService = FLHelper();
+      await flService.logEvent(
+        eventName,
+        eventValues,
+      );
 
+    } catch (e) {
+      print("Failed to log event: $e");
+    }
+  }
+
+  static Future<void> FLlogAddToCart(String? id,double price, Map<String, dynamic> eventValues) async {
+    try {
+      FLHelper flService = FLHelper();
+      await flService.logAddToCart(
+        id??"",
+        price,
+        eventValues,
+      );
+
+    } catch (e) {
+      print("Failed to log event: $e");
+    }
+  }
+
+  static Future<void> FLlogPurchase(double amount, Map<String, dynamic> eventValues) async {
+    try {
+      FLHelper flService = FLHelper();
+      await flService.logPurchase(
+        amount,
+        eventValues,
+      );
+
+    } catch (e) {
+      print("Failed to log event: $e");
+    }
+  }
 
   static Future<bool> copyBitmapToDestination(
       ui.Image image, String dPath) async {

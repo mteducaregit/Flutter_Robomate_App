@@ -68,6 +68,30 @@ class _AppStoreState extends State<AppStoreScreen> {
        };
        Utils.AFLogEvent("af_add_to_cart",appsFlyerParams);
 
+       Map<String, dynamic> firebaseEventParams = {
+         'price': price,
+         'customer_user_id': SessionManager.instance.userModel.userCode,
+         'category_name': categoryName,
+         'course_selected': courseName,
+         'content_id': contentId,
+         'content_type': courseName,
+         'currency': currency,
+         'quantity': items.length,
+       };
+
+       Utils.FALogEvent("add_to_cart",firebaseEventParams);
+
+
+       Map<String, dynamic> facebookParams = {
+         'customer_user_id': SessionManager.instance.userModel.userCode,
+         'category_name': categoryName,
+         'course_selected': courseName,
+         'content_type': courseName,
+         'quantity': items.length,
+       };
+
+       Utils.FLlogAddToCart(contentId, price.toDouble(), facebookParams);
+
      }catch(e)
      {
        AppLogger.log( "error in  addToCart :"+e.toString());
@@ -169,6 +193,19 @@ class _AppStoreState extends State<AppStoreScreen> {
        };
 
        Utils.AFLogEvent("af_purchase", appsFlyerParams);
+
+
+       Map<String, dynamic>facebookParams = {
+         'transaction_id': transactionId,
+         'affiliation': 'Google store',
+         'tax': tax.toDouble(),
+         'shipping': shipping.toDouble(),
+         'coupon': coupon,
+       };
+
+       Utils.FLlogPurchase(price.toDouble(), facebookParams);
+
+
      }catch(e)
      {
        AppLogger.log( "error in  purchase :"+e.toString());

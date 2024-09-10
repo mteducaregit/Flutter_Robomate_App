@@ -79,6 +79,7 @@ class KTAnswersOutputScreenState extends State<KTAnswersOutputScreen> {
                         };
                         Utils.AFLogEvent("Test_Assessment", eventValue);
                         Utils.FALogEvent("Test_Assessment", eventValue);
+                        Utils.FLlogEvent("Test_Assessment", eventValue);
 
                         BlocProvider.of<KTAnswerBloc>(context).add(
                             KTAnswerClickPdfEvent(
@@ -92,8 +93,10 @@ class KTAnswersOutputScreenState extends State<KTAnswersOutputScreen> {
                           "test_name":state.data.testDisplayName,
                           "Av_solution_clicked":"Yes"
                         };
+
                         Utils.AFLogEvent("Test_Assessment", eventValue);
                         Utils.FALogEvent("Test_Assessment", eventValue);
+                        Utils.FLlogEvent("Test_Assessment", eventValue);
 
 
                       },

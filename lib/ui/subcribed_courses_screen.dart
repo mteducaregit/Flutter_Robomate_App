@@ -603,10 +603,13 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     Map<String,dynamic> eventValue = {"product_code" :productModel?.productCode,"product_name":productModel?.productName};
     Utils.AFLogEvent("Product_view", eventValue);
     Utils.FALogEvent("Product_view", eventValue);
+    Utils.FLlogEvent("Product_view", eventValue);
 
     Map<String,dynamic> courseAfEventValue = {"course_selected" :productModel?.courseName,"category_name":categoryName};
     Utils.AFLogEvent("course_selected", courseAfEventValue);
     Utils.FALogEvent("course_selected", courseAfEventValue);
+    Utils.FLlogEvent("course_selected", courseAfEventValue);
+
 
   }
 }

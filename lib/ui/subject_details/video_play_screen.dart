@@ -80,6 +80,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     };
     Utils.AFLogEvent("Course_Subject_video_view", eventValue);
     Utils.FALogEvent("Course_Subject_video_view", eventValue);
+    Utils.FLlogEvent("Course_Subject_video_view", eventValue);
 
     super.initState();
   }
@@ -674,6 +675,7 @@ if(isTest)
     }
     Utils.AFLogEvent("Test_Assessment", eventValue);
     Utils.FALogEvent("Test_Assessment", eventValue);
+    Utils.FLlogEvent("Test_Assessment", eventValue);
 
 
 if(isTest)

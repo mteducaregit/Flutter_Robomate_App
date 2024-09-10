@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 import '../bloc/auth/register_bloc.dart';
 import '../helpers/app_common.dart';
@@ -9,6 +10,7 @@ import '../helpers/app_helper.dart';
 import '../helpers/widgets/app_textfield.dart';
 import '../helpers/widgets/time_counter/timer_controller.dart';
 import '../helpers/widgets/time_counter/timer_count_down.dart';
+import '../location/LocationService.dart';
 import '../routes/routes.dart';
 import '../utils/utils.dart';
 
@@ -351,7 +353,9 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
   }
 
   Future<void> handleVerifyAndRegister() async {
-    Map<String,dynamic> afEventValue = {"FullName" :bloc.userNameController?.text??"","Email_id":bloc.emailController?.text};
+     var fullName=bloc.userNameController?.text??"";
+      var emailId=bloc.emailController?.text;
+    Map<String,dynamic> afEventValue = {"FullName" :"xx${fullName.substring(2)}","Email_id":"xxxx${emailId?.substring(4)}"};
     Utils.AFLogEvent("Signup_Mobile_Initiated", afEventValue);
     Utils.FALogEvent("Signup_Mobile_Initiated", afEventValue);
     showLoader(context);
@@ -359,7 +363,8 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
     await userAuthByDeviceId();
     await bloc.generateOTP().then((value) async {
       hideLoader(context);
-      Map<String,dynamic> otpEventValue = {"user_email":bloc.emailController?.text};
+
+      Map<String,dynamic> otpEventValue = {"user_email":"xxxx${emailId?.substring(4)}"};
       Utils.AFLogEvent("otp_generated", otpEventValue);
       Utils.FALogEvent("otp_generated", otpEventValue);
 
@@ -404,15 +409,53 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
       bloc.registerUser().then((value) async {
         var singInSuccess = await bloc.onSignInRequest();
         if (singInSuccess) {
-          DateTime currentDate = DateTime.now();
-          int currentTimeMillis = currentDate.millisecondsSinceEpoch;
+           try {
+             DateTime currentDate = DateTime.now();
+             int currentTimeMillis = currentDate.millisecondsSinceEpoch;
+          var mobileNumber=bloc.mobileNumberController.text;
+          var emailId=bloc.emailController.text;
+          var fullName=bloc.userNameController.text;
+             String currentTimeString = currentDate.toString();
+             LocationService lService = LocationService();
+             final List<Locale> systemLocales = WidgetsBinding.instance.window.locales;
+             String? countryCode = systemLocales.first.countryCode;
+             var cityName = lService.getLocation();
 
-          String currentTimeString = currentDate.toString();
+             Map<String, dynamic> afEventValue = {
+               "User_login_time": currentTimeString,
+             "FullName" :"xx${fullName.substring(2)}",
+             "Email_id":"xxxx${emailId?.substring(4)}",
+               "Country_Code":countryCode,
+               "Mobile_no":"xxxx${mobileNumber.substring(4)}",
+               "Promo_code":bloc.promoCodeController.text,
+               "OTP_verified": isEmpty(bloc.otpController.text)?"No":"Yes",
+               "User_login_time":currentTimeString,
+               "af_registration_method": "Mobile Number",
+               "af_city":cityName,
+               "af_customer_user_id":SessionManager.instance.userModel.userCode
+             };
 
-          Map<String,dynamic> eventValue = {"User_login_time" :currentTimeString};
-          Utils.AFLogEvent("af_complete_registration", eventValue);
-          Utils.FALogEvent("complete_registration", eventValue);
+             Map<String, dynamic> eventValue = {
+               "User_login_time": currentTimeString,
+               "FullName" :"xx${fullName.substring(2)}",
+               "Email_id":"xxxx${emailId?.substring(4)}",
+               "Country_Code":countryCode,
+               "Mobile_no":"xxxx${mobileNumber.substring(4)}",
+               "OTP_verified": isEmpty(bloc.otpController.text)?"No":"Yes",
+               "User_login_time":currentTimeString,
+               "registration_method": "Mobile Number",
+               "customer_user_id":SessionManager.instance.userModel.userCode
 
+        };
+
+             Utils.AFLogEvent("af_complete_registration", afEventValue);
+             Utils.FALogEvent("complete_registration", eventValue);
+             Utils.FLlogEvent("complete_registration", eventValue);
+
+           }catch(e)
+        {
+
+        }
           Future.wait([bloc.getUserDetails(), bloc.getAllLMSCourseList()])
               .then((results) => {
                     if (results.first && results.last)

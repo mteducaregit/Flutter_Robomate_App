@@ -132,9 +132,12 @@ class _LMSCategoryScreenState extends BaseState<LMSCategoryScreen> {
   }
 
   goToSubcribedCourse(int index,String? courseCategoryName) {
-    Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode,"category_name":courseCategoryName};
-    Utils.AFLogEvent("category_selected", eventValue);
+    Map<String,dynamic> afeventValue = {"af_customer_user_id" :pref.userModel?.userCode,"category_name":courseCategoryName};
+    Utils.AFLogEvent("category_selected", afeventValue);
+
+    Map<String,dynamic> eventValue = {"customer_user_id" :pref.userModel?.userCode,"category_name":courseCategoryName};
     Utils.FALogEvent("category_selected", eventValue);
+    Utils.FLlogEvent("category_selected", eventValue);
 
 
     Navigator.pushNamed(context, Routes.subscribedCourseScreen,

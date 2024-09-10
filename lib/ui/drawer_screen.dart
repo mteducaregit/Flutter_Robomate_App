@@ -203,6 +203,8 @@ class _AppDrawerState extends BaseState<AppDrawer> {
         Map<String,dynamic> eventValue = {};
         Utils.AFLogEvent("logout", eventValue);
         Utils.FALogEvent("logout", eventValue);
+        Utils.FLlogEvent("logout", eventValue);
+
         Navigator.pushNamedAndRemoveUntil(
             context, Routes.loginScreen, (r) => false);
       }

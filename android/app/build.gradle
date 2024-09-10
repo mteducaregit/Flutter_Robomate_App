@@ -58,6 +58,9 @@ android {
             keyAlias "robomateplus"
             keyPassword "robomateplus@asdf1234"
         }
+        debug {
+            storeFile file("debug.keystore")
+        }
     }
     buildTypes {
    /*     release {

@@ -53,6 +53,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
         Map<String,dynamic> eventValue = {"first_open" :"first_open"};
         Utils.AFLogEvent("first_open", eventValue);
         Utils.FALogEvent("first_open", eventValue);
+        Utils.FLlogEvent("first_open", eventValue);
+
         pref.isFirstOpen=false;
       }
     //getAndSaveConfiguration();
@@ -164,6 +166,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
               Map<String,dynamic> eventValue = {};
                 Utils.AFLogEvent("registration_screen_open", eventValue);
               Utils.FALogEvent("registration_screen_open", eventValue);
+              Utils.FLlogEvent("registration_screen_open", eventValue);
 
               Navigator.of(context).pushNamed(Routes.registerScreen);
             },
@@ -354,9 +357,12 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           if (value) {
             _homeBloc.insertColumnInCourseDB();
             await getAndSaveConfiguration();
-            Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
-            Utils.AFLogEvent("af_login", eventValue);
+            Map<String,dynamic> afEventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+            Map<String,dynamic> eventValue = {"customer_user_id" :pref.userModel?.userCode??""};
+
+            Utils.AFLogEvent("af_login", afEventValue);
             Utils.FALogEvent("login", eventValue);
+            Utils.FLlogEvent("login", eventValue);
 
             pref.isLoggedIn = true;
             Navigator.of(context).pushNamedAndRemoveUntil(
@@ -367,9 +373,12 @@ class _SignInScreenState extends BaseState<SignInScreen> {
         if(pref.sdCartLocation)
         {
           await   handleOnlineVia();
-          Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
-          Utils.AFLogEvent("af_login", eventValue);
+          Map<String,dynamic> afEventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+          Map<String,dynamic> eventValue = {"customer_user_id" :pref.userModel?.userCode??""};
+
+          Utils.AFLogEvent("af_login", afEventValue);
           Utils.FALogEvent("login", eventValue);
+          Utils.FLlogEvent("login", eventValue);
 
           pref.isLoggedIn = true;
           Navigator.of(context)
@@ -414,9 +423,12 @@ if(vo!=null)
              await doTask();
           } else {
             hideLoader(context);
-            Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
-            Utils.AFLogEvent("af_login", eventValue);
+            Map<String,dynamic> afEventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
+            Map<String,dynamic> eventValue = {"customer_user_id" :pref.userModel?.userCode??""};
+
+            Utils.AFLogEvent("af_login", afEventValue);
             Utils.FALogEvent("login", eventValue);
+            Utils.FLlogEvent("login", eventValue);
 
             Navigator.of(context).pushNamedAndRemoveUntil(
                 Routes.lmsCategoryScreen, (r) => false);
@@ -499,9 +511,12 @@ if(vo!=null)
             hideLoader(context);
             _homeBloc.insertColumnInCourseDB();
             await getAndSaveConfiguration();
+            Map<String,dynamic> afEventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
             Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
-            Utils.AFLogEvent("af_login", eventValue);
+
+            Utils.AFLogEvent("af_login", afEventValue);
             Utils.FALogEvent("login", eventValue);
+            Utils.FLlogEvent("login", eventValue);
 
             pref.isLoggedIn = true;
             Navigator.of(context).pushNamedAndRemoveUntil(

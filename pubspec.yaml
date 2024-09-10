@@ -19,12 +19,22 @@ dependencies:
   encrypt: 5.0.1
   convert: ^3.0.0
   firebase_core: ^2.8.0
-  firebase_analytics: ^10.8.6
+
   firebase_crashlytics: ^3.4.15
   firebase_dynamic_links: ^5.4.14
   firebase_auth: ^4.17.5
   firebase_messaging: ^14.7.16
   flutter_local_notifications: ^17.2.2
+
+  # Analytics
+  appsflyer_sdk: ^6.14.3
+  firebase_analytics: ^10.8.6
+  facebook_app_events: ^0.19.3
+
+  #Location
+  location: ^4.4.0
+  geocoding: ^2.0.5
+
 
   # di
   get_it: ^7.6.4
@@ -80,7 +90,6 @@ dependencies:
   fl_chart: ^0.68.0
   flutter_image_compress: ^2.3.0
   in_app_update: ^4.2.3
-  appsflyer_sdk: ^6.14.3
 
 
 dev_dependencies:

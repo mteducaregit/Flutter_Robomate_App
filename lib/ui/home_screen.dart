@@ -175,6 +175,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           ),
         ),
       ),
+      centerTitle:true,
       actions: [
         Stack(
           children: [
@@ -243,8 +244,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     final currentCourse = SessionManager.instance.selectedProduct;
     return InkWell(
       onTap: () async {
-        final result =
-            await Navigator.pushNamed(context, Routes.subscribedCourseScreen);
+        final result = await Navigator.pushNamed(context, Routes.subscribedCourseScreen);
         AppLogger.log("back navigation :$result");
         if (result != null && result == true) {
           setState(() {
@@ -486,11 +486,11 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   Future<void> playInternalVideo(String keyData)
   async{
      try {
-       Map<String, dynamic> jsonObject = jsonDecode(
+      /* Map<String, dynamic> jsonObject = jsonDecode(
            keyData);
-       var url = jsonObject["url"];
+       var url = jsonObject["url"];*/
        var key = Keys.qrScannerTempKey;
-       String? strDecJson =await Base64Utils.callDartEncryption(url, key ?? "", key);
+       String? strDecJson =await Base64Utils.callDartEncryption(keyData, key ?? "", key);
       var  response =  await _bloc.getVideoFlag();
 
 
@@ -498,7 +498,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           response.data["VideoPalyerAPIFlag"].toString().contains("python");
 
       if (isPythonFlag) {
-        await _bloc.accessContentUrl(strDecJson ?? "").then((response) async {
+        await _bloc.accessContentUrl(strDecJson ?? " ").then((response) async {
           try {
             var datas = await decodeResponse(response);
             var fileUrl = datas?["ContentUrl"];
@@ -643,8 +643,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
             Map<String, dynamic> argument = {"videoId": videoID};
             goToFullYoutubeVideoScreen(argument);
           } else {
-            String keyData =
-                "your/key/data/here"; // Replace with your actual key_data string
+            String keyData =result; // Replace with your actual key_data string
             String pattern = r"(?<=watch\?v=|/videos/|embed\\/)[^#\&\?]*";
             RegExp regExp = RegExp(pattern);
             Match? match = regExp.firstMatch(keyData);

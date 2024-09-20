@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/utils/session_manager.dart';
@@ -159,6 +160,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
         itemCount: _listProductModel.length,
         itemBuilder: (BuildContext context, int index) {
           final course = _listProductModel[index];
+          final backgroundColor=course.getSubscriptionType()=="Premium" ? lightYellow : course.getSubscriptionType()=="Trial Period" ? dynReportProgressBackColor :course.getSubscriptionType()=="Expried" ? dynQuestionText :lightYellow;
           return GestureDetector(
             onTap: () {
               SessionManager.instance.selectedProduct = course;
@@ -169,11 +171,11 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
               width: 70.w,
               margin: const EdgeInsets.symmetric(horizontal: 8.0),
               padding: const EdgeInsets.all(8.0),
-              decoration: const BoxDecoration(
+              decoration:  BoxDecoration(
                 borderRadius: BorderRadius.all(
                   Radius.circular(3),
                 ),
-                color: lightYellow,
+                color: backgroundColor,
               ),
               child: Center(
                 child: Column(
@@ -366,38 +368,27 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
      if(!(selectedProduct?.isMonthlySubscription==true)) {
         if(isConnectionAvailable==true) {
           showLoader(context);
-
-
-            _bloc.sendFreeCourseList().then((value) async{
-              if (value) {
-                if (pref.selectedProduct?.isOnline==true) {
-                  _bloc.checkProductDBExist(selectedProduct?.productCode).then((
-                      value) {
-                    if (!(value == true)) {
-                      _bloc.getCoursePath().then((value) {
-                        if (value) {
-                          hideLoader(context);
-                          _bloc.insertColumnInCourseDB();
-                          gotoHomeScreen();
-                        }
-                      });
-                    } else {
-                      hideLoader(context);
-                      gotoHomeScreen();
-                    }
-                  });
-                }else
-                {
-                  hideLoader(context);
-                  await  doTask();
-                }
-
+          if (!(pref.selectedProduct?.isOnline==false)) {
+            _bloc.checkProductDBExist(selectedProduct?.productCode).then((
+                value) {
+              if (!(value == true)) {
+                _bloc.getCoursePath().then((value) async{
+                  if (value) {
+                    hideLoader(context);
+                     await _bloc.insertColumnInCourseDB();
+                    gotoHomeScreen();
+                  }
+                });
+              } else {
+                hideLoader(context);
+                gotoHomeScreen();
               }
-            }, onError: (error) {
-              hideLoader(context);
-              AppMessage.errorMessage(error);
             });
-
+          }else
+          {
+            hideLoader(context);
+            await  doTask();
+          }
 
         }else
           {
@@ -408,12 +399,15 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
      }
 
   }
-  Future doTask()async{
+
+
+
+  Future<void> doTask()async{
     var productDatabaseName = SessionManager.instance.selectedProduct.productCode;
     var productCode=SessionManager.instance.selectedProduct.productCode;
     var userCode=SessionManager.instance.userModel.userCode;
 
-    var result='';
+    String? result='';
  if(!isEmpty(productCode)) {
    File dbFile = File(await _bloc.getDatabasePath(productDatabaseName ?? ""));
    DataBaseCopy dbCopy = DataBaseCopy();
@@ -427,25 +421,25 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
 
    bool isDbFileCopied = pref.productDBCopySuccessFull;
 
-   if (!isDbFileCopied) {
+   if (!(isDbFileCopied)) {
      if (await dbFile.exists()) {
        await dbFile.delete();
      }
-     if (encryptedPath.isNotEmpty && Directory(encryptedPath).existsSync()) {
+     if (encryptedPath.isNotEmpty ) {
        String dbPath = path.dirname(dbFile.path);
        bool isSuccess = await dbCopy.decryptDB(
            path.basename(dbFile.path), encryptedPath, dbPath,
            MtConstants.databasePassword);
-       if (isSuccess) {
+    if (isSuccess) {
          pref.productDBCopySuccessFull = true;
          result = path.join(encryptedPath, dbFile.path);
        } else {
-         result = '';
+         result = null;
        }
      }
    } else {
      if (!await dbFile.exists()) {
-       if (encryptedPath.isNotEmpty && Directory(encryptedPath).existsSync()) {
+       if (encryptedPath.isNotEmpty ) {
          String dbPath = path.dirname(dbFile.path);
          bool isSuccess = await dbCopy.decryptDB(
              path.basename(dbFile.path), encryptedPath, dbPath,
@@ -456,15 +450,20 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
          } else {
            result = 'success';
          }
+       }else {
+           result = 'success';
+         }
+     }else
+       {
+         result = 'success';
        }
-     }
    }
  }
 
 
    if (!isEmpty(result)) {
-      if(result.equalsIgnoreCase("success")) {
-        File file = File(result);
+      if(!(result?.equalsIgnoreCase("success")==true)) {
+        File file = File(result!);
         if (await file.exists()) {
           DateTime lastModified = await file.lastModified();
           String formattedDate = DateFormat('yyyy-MM-dd HH:mm:ss').format(

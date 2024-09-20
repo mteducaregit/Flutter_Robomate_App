@@ -29,14 +29,12 @@ class ProfilePic extends StatelessWidget {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return CircleAvatar(
             radius: 50,
-            backgroundImage: AssetImage(
-                'assets/placeholder.png'), // Placeholder while loading
+            backgroundImage: CachedNetworkImageProvider("")
           );
         } else if (snapshot.hasError) {
           return CircleAvatar(
             radius: 50,
-            backgroundImage:
-                AssetImage('assets/error.png'), // Error placeholder
+            backgroundImage: CachedNetworkImageProvider("")
           );
         } else if (snapshot.hasData && snapshot.data != null) {
           return CircleAvatar(

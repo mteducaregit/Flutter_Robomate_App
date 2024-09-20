@@ -24,7 +24,7 @@ class BookOverViewScreen extends BasePage {
 class _BookOverViewState extends BaseState<BookOverViewScreen> {
   late BookBloc _bloc;
   Books? bookItem;
-  late List<Tocitem> bookTocList;
+   List<Tocitem>? bookTocList;
   late ScrollController _scrollController;
   late ValueNotifier<double> valueNotifier;
 
@@ -82,9 +82,9 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                   ];
                 },
                 body: ListView.builder(
-                  itemCount: bookTocList.length,
+                  itemCount: bookTocList?.length,
                   itemBuilder: (context, index) {
-                    return buildTocItem(bookTocList.elementAt(index), index,state);
+                    return buildTocItem(bookTocList?.elementAt(index), index,state);
                   },
                 ),
               ),
@@ -171,9 +171,9 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                       );
                   }
                 },
-                tag: bookItem!.name.toString(),
+                tag: bookItem?.name.toString()??"n/a",
                 transitionOnUserGestures: true,
-                child: state.isDownloading || !state.isFileAvailable!
+                child: state.isDownloading || !(state.isFileAvailable??false)
                     ? buildDisableDownload(state)
                     : buildEnableDownload(),
               ),
@@ -215,9 +215,21 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(3),
                 child: InkWell(
-                  onTap: () {
-                    downloadStart(
-                        bookItem?.baseurl, bookItem?.dburl, bookItem?.bookid);
+                  onTap: () async{
+                     if(state.isDownloading==true) {
+                        var result= await  stopDownloading();
+                        if(result)
+                          {
+                            valueNotifier.dispose();
+                            valueNotifier = ValueNotifier(0.0);
+                          }
+                     }else
+                       {
+                         downloadStart(
+                             bookItem?.baseurl, bookItem?.dburl,
+                             bookItem?.bookid);
+
+                       }
                   },
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -229,7 +241,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                         mergeMode: true,
                         onGetText: (value) {
                           return state.status == BookStatus.valid &&
-                                  state.bookDownloadValue! > 0
+                              (state.bookDownloadValue??0) > 0
                               ? buildDownloadStart(value)
                               : buildDownloadStop();
                         },
@@ -237,7 +249,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                         backColor: Colors.black.withOpacity(0.2),
                       ),
                       state.status == BookStatus.valid &&
-                              state.bookDownloadValue! > 0
+                          (state.bookDownloadValue??0) > 0
                           ? Text(
                               "Is Downloading",
                               maxLines: 1,
@@ -263,7 +275,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
       elevation: 2,
       child: InkWell(
           onTap: () {
-            goToPdfReaderScreen(bookItem, context, bookTocList.elementAt(0));
+            goToPdfReaderScreen(bookItem, context, bookTocList?.elementAt(0));
           },
           child: FadeInImage(
             width: 25.w,
@@ -302,7 +314,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     );
   }
 
-  Widget buildTocItem(Tocitem tocItem, int index, BookState state) {
+  Widget buildTocItem(Tocitem? tocItem, int index, BookState state) {
     return InkWell(
       onTap: () {
         if(state.isFileAvailable==true) {
@@ -315,7 +327,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           Expanded(
             flex: 6,
             child: Text(
-              "$index  ${tocItem.title.toString()}",
+              "$index  ${tocItem?.title.toString()}",
               style: PoppinsTextStyle.medium(
                 color: Colors.grey.shade900,
               ).size14(),
@@ -323,12 +335,12 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           ),
           Expanded(
               flex: 1,
-              child: Text("${tocItem.completeStatus}%",
+              child: Text("${tocItem?.completeStatus}%",
                   style: PoppinsTextStyle.medium().size14())),
           Expanded(
             flex: 1,
             child: Text(
-              formattedTime(timeInSecond: tocItem.totalTimeSpent ?? 0),
+              formattedTime(timeInSecond: tocItem?.totalTimeSpent ?? 0),
               style: const PoppinsTextStyle.medium().size14(),
             ),
           )
@@ -345,7 +357,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           SizedBox(
             width: 60.w,
             child: Text(
-              bookItem!.name.toString(),
+              bookItem?.name.toString()??"n/a",
               overflow: TextOverflow.ellipsis,
               maxLines: 2,
               style: const PoppinsTextStyle.bold(color: Colors.white).size16(),
@@ -408,6 +420,9 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     }
   }
 
+  Future<bool> stopDownloading() async{
+    return  await _bloc.stopDownloading();
+  }
   getDownloadBookFromFile(String? fileName, String? zipFileName) {
     _bloc.getDownloadBookFromFile(fileName, zipFileName);
   }

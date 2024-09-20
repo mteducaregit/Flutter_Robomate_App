@@ -198,10 +198,10 @@ class _BottomContainerState extends BaseState<MenuContainer> {
               await bloc.onSignInRequest().then((value) {
                 if (value) {
                   bloc.getBookList().then((value) {
-                    if (value) {
+
                       hideLoader(context);
                       goToBookListPage(pref.selectedCourseCode);
-                    }
+
                   });
                 }
                 hideLoader(context);
@@ -224,14 +224,14 @@ class _BottomContainerState extends BaseState<MenuContainer> {
 
   void goToBookListPage(String? courseCode) {
     bookBloc.init().then((value) {
-      if (value) {
+   //   if (value) {
         if (context.deviceType() == ScreenType.mobile) {
           Navigator.of(context).pushNamed(Routes.bookListScreen);
         }else
           {
             Navigator.of(context).pushNamed(Routes.bookListTabletScreen);
           }
-      }
+     // }
     });
   }
 

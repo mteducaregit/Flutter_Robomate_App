@@ -358,7 +358,7 @@ class HomeBloc extends BaseCubit<HomeState> {
       if (kDebugMode) {
         AppLogger.log(e.toString());
       }
-      rethrow;
+      return false;
     }
   }
 
@@ -610,8 +610,7 @@ class HomeBloc extends BaseCubit<HomeState> {
 
   Future<bool?> checkProductDBExist(String? productCode) async {
     bool? isExistingPath = false;
-
-/*    try {
+    try {
       var directory = await getProductDatabasePath();
       if (directory != null) {
         AppLogger.log("checkProductDBExist directory: $directory");
@@ -620,7 +619,7 @@ class HomeBloc extends BaseCubit<HomeState> {
       }
     } catch (e) {
       AppLogger.log("Error in checkProductDBExist: $e");
-    }*/
+    }
     isExistingPath = await CourseDBHelper.isContentStructureAvailable(productCode??"");
 
 
@@ -1395,7 +1394,7 @@ class HomeBloc extends BaseCubit<HomeState> {
       try {
         return await _homeRepository
             .getAccessContentUrl(
-            "",
+            " ",
             path);
 
       } catch(e) {

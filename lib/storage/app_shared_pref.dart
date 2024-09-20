@@ -131,7 +131,7 @@ class AppSharedPref {
   final String _isSolution="isSolution";
   final String _testAttemptAPICalled="testAttemptAPICalled";
   final String _sdCartLocationSet="sdCartLocationSet";
-  final String _productDBCopySuccessFull="productDBCopySuccessFull";
+  final String _productDBCopySuccessFull="%1\$s_%2\$s_productDBCopySuccessFull";
   final String _isFirstOpen="isFirstOpen";
 
 
@@ -1370,12 +1370,17 @@ set sdCartLocation(bool? data)
 
   set productDBCopySuccessFull(bool? data)
   {
-    _saveToDisk(_productDBCopySuccessFull, data);
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf( _productDBCopySuccessFull, [courseCode, productCode]), data);
   }
 
 
   bool get productDBCopySuccessFull{
-    var data = _getFromDisk(_productDBCopySuccessFull);
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+
+    var data = _getFromDisk(sprintf( _productDBCopySuccessFull, [courseCode, productCode]));
     if (data != null) {
       return data;
     }

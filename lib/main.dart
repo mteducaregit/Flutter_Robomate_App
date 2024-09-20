@@ -57,7 +57,9 @@ void main() async {
     if (isSettingUp) {
       runApp(const MyApp());
     }
-  }, (Object error, StackTrace stack) {});
+  }, (Object error, StackTrace stack) {
+
+  });
 }
 
 

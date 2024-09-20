@@ -161,7 +161,7 @@ class ProductModel {
             : DateTime.parse(json["ValidityEndDate"]),
         installationMedia: json["InstallationMedia"],
         productPlatformCode: json["ProductPlatformCode"],
-        isOnline: json["IsOnline"],
+        isOnline: json["IsOnline"]=="true"? true:false,
         isAssessment: json["IsAssessment"],
         courseCode: json["CourseCode"],
         courseName: json["CourseName"],

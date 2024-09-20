@@ -23,7 +23,7 @@ class NotificationService {
       'com.mteducare.mtrobomateplus.notifications',
       'AppNotification',
       styleInformation: bigPictureStyleInformation,
-      largeIcon: const DrawableResourceAndroidBitmap('assets/icons/ic_launcher_robomate.png'),
+      largeIcon: const DrawableResourceAndroidBitmap('ic_launcher_robomate.png'),
     );
 
     final NotificationDetails platformChannelSpecifics =

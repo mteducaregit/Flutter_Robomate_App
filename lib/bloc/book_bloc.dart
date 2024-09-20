@@ -256,7 +256,23 @@ class BookBloc extends BaseCubit<BookState> {
       });
     }
   }
+Future<bool>   stopDownloading() async{
+     try {
+         _cancelToken?.cancel();
 
+       commit(state.copyWith(
+         status: BookStatus.valid,
+         isDownloading: false,
+         isFileAvailable: false,
+         bookDownloadValue: 0.0,
+       ));
+       return true;
+     }catch(e)
+  {
+    AppLogger.log(e.toString());
+     return true;
+  }
+}
   Future<String?> createBookDirectory(String bookWebId) async {
     try {
       // Get the external storage directory

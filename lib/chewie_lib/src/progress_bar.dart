@@ -168,91 +168,66 @@ class StaticProgressBar extends StatelessWidget {
   VideoClickListener listener;
 List<VNotesModel> vNoteList=[];
 
-  @override
-  Widget build(BuildContext context) {
-    return   LayoutBuilder(
-        builder: (context, constraints) {
-        return Stack(
-          children: [
-        Expanded(
-              child: Container(
-                height: MediaQuery.of(context).size.height,
-                width: MediaQuery.of(context).size.width,
-                color: Colors.transparent,
-                child: CustomPaint(
-                  painter: _ProgressBarPainter(
-                    value: value,
-                    draggableValue: latestDraggableOffset != null
-                        ? context.calcRelativePosition(
-                            value.duration,
-                            latestDraggableOffset!,
-                          )
-                        : null,
-                    colors: colors,
-                    barHeight: barHeight,
-                    handleHeight: handleHeight,
-                    drawShadow: drawShadow,
-                  ),
-                ),
-              ),
-            ),
+   @override
+   Widget build(BuildContext context) {
+     return LayoutBuilder(
+       builder: (context, constraints) {
+         return Stack(
+           children: [
+             Positioned.fill(
+               child: Container(
+                 color: Colors.transparent,
+                 child: CustomPaint(
+                   painter: _ProgressBarPainter(
+                     value: value,
+                     draggableValue: latestDraggableOffset != null
+                         ? context.calcRelativePosition(
+                       value.duration,
+                       latestDraggableOffset!,
+                     )
+                         : null,
+                     colors: colors,
+                     barHeight: barHeight,
+                     handleHeight: handleHeight,
+                     drawShadow: drawShadow,
+                   ),
+                 ),
+               ),
+             ),
 
-            ...vNoteList.map((vNote) {
-            /*   final positionSeconds= (vNote.position! * value.duration.inMilliseconds );
+             // Map through the vNoteList
+             ...vNoteList.map((vNote) {
+               // Calculate the left position of the vNote based on the duration
+               final position = (vNote.position ?? 0.0) * constraints.maxWidth;
 
-              final position = (vNote.position??5000) /  value.duration.inMilliseconds;*/
-              return Positioned(
-                left: ((vNote.position??0.1 * 100) * constraints.maxWidth) -6,
-                // position * constraints.maxWidth - 8,
-                bottom: 0,
-                child: InkWell(
-                  onTap: () {
-                    handleVNote(vNote);
-                  },
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    child: Text(
-                      "Ë",
-                      style: TextStyle(
-                        fontFamily: 'Robo',
-                        color: Colors.yellowAccent,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }),
+               return Positioned(
+                 left: position - 6,  // Adjust to properly align within your UI
+                 bottom: 0,
+                 child: InkWell(
+                   onTap: () {
+                     handleVNote(vNote);
+                   },
+                   child: Container(
+                     width: 40,
+                     height: 40,
+                     child: Text(
+                       "Ë",
+                       style: TextStyle(
+                         fontFamily: 'Robo',
+                         color: Colors.yellowAccent,
+                         fontSize: 20,
+                       ),
+                     ),
+                   ),
+                 ),
+               );
+             }).toList(),
+           ],
+         );
+       },
+     );
+   }
 
-       /*     Positioned(
-              left: (45 / value.duration.inSeconds) * constraints.maxWidth,
-              // position * constraints.maxWidth - 8,
-             bottom:3,
-              child: InkWell(
-                onTap: () {
-                  // Handle tap
-
-                },
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  child: Text(
-                    "Ë",
-                    style: TextStyle(
-                      fontFamily: 'Robo',
-                      color: Colors.yellowAccent,
-                      fontSize: 20,
-                    ),
-                  ),
-                ),
-              ),
-            )*/
-          ],
-        );
-      }
-    );
-  }
 
    handleVNote(VNotesModel vNote) async{
      controller.pause();

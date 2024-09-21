@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
@@ -95,6 +96,7 @@ class BookBloc extends BaseCubit<BookState> {
   bool get _isSearchBookValid => _searchBookValid;
 
   CancelToken? _cancelToken;
+  Completer<void>? _downloadCompleter;
 
   bool get _searchBookValid => searchController.text.isNotEmpty;
   validator() async {
@@ -224,55 +226,83 @@ class BookBloc extends BaseCubit<BookState> {
 
   downloading(String url, String? destinationFileNames,
       String destinationZipFileName) async {
-    // Cancel the ongoing download if it exists
-    _cancelToken?.cancel();
+     try {
+       if (_downloadCompleter != null) {
+         _downloadCompleter?.complete();
+       }
+     }catch(e)
+    {
+      AppLogger.log("Error during download: ${e.toString()}");
+    }
+        // Create a new Completer for the new download task
+        _downloadCompleter = Completer<void>();
+      _cancelToken=CancelToken();
+        double progress = 0;
+        String? file = await createBookDirectory(destinationZipFileName);
 
-    // Create a new CancelToken
-    _cancelToken = CancelToken();
-
-    double progress = 0;
-    String? file = await createBookDirectory(destinationZipFileName);
-
-    if (file != null) {
-      await _homeRepository.downloadTocBook(url, file, _cancelToken,
-          (received, total) {
-        if (total != -1) {
-          progress = (received / total * 100);
-          if (progress == 100) {
-            progressCompleted(file, destinationFileNames);
+        if (file != null) {
+          try {
+            await _homeRepository.downloadTocBook(url, file, _downloadCompleter,_cancelToken, (received, total) {
+              if (total != -1) {
+                progress = (received / total * 100);
+                if (progress == 100) {
+                  progressCompleted(file, destinationFileNames);
+                  commit(state.copyWith(
+                    status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
+                    isDownloading: false,
+                    bookDownloadValue: 0,
+                  ));
+                } else {
+                  if(_downloadCompleter?.isCompleted!=true)
+                  commit(state.copyWith(
+                    status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
+                    isDownloading: true,
+                    bookDownloadValue: progress,
+                  )); // Update progress value
+                }
+              }
+            });
+          } catch (e) {
             commit(state.copyWith(
-              status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
+              status: BookStatus.valid,
               isDownloading: false,
-              bookDownloadValue: 0,
+              isFileAvailable: false,
+              bookDownloadValue: 0.0,
             ));
-          } else {
-            commit(state.copyWith(
-              status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
-              isDownloading: true,
-              bookDownloadValue: progress,
-            )); // Update progress value
+
+            AppLogger.log("Error during download: ${e.toString()}");
           }
         }
-      });
+
+  }
+  // Stop the download task
+  Future<bool> stopDownloading() async {
+    try {
+      if (_downloadCompleter == null || _downloadCompleter!.isCompleted) {
+        AppLogger.log("Download is already canceled or not started.");
+        return false;
+      } else {
+        // Complete the completer to signal cancellation
+        _downloadCompleter?.complete();
+        _cancelToken?.cancel();
+
+        commit(state.copyWith(
+          status: BookStatus.valid,
+          isDownloading: false,
+          isFileAvailable: false,
+          bookDownloadValue: 0.0,
+        ));
+
+        AppLogger.log("Download canceled.");
+        return true;
+      }
+    } catch (e, stackTrace) {
+      AppLogger.log("Error during cancellation: ${e.toString()}");
+      AppLogger.log("StackTrace: $stackTrace");
+      return false;
     }
   }
-Future<bool>   stopDownloading() async{
-     try {
-         _cancelToken?.cancel();
 
-       commit(state.copyWith(
-         status: BookStatus.valid,
-         isDownloading: false,
-         isFileAvailable: false,
-         bookDownloadValue: 0.0,
-       ));
-       return true;
-     }catch(e)
-  {
-    AppLogger.log(e.toString());
-     return true;
-  }
-}
   Future<String?> createBookDirectory(String bookWebId) async {
     try {
       // Get the external storage directory

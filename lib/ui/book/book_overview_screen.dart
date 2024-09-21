@@ -218,11 +218,6 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                   onTap: () async{
                      if(state.isDownloading==true) {
                         var result= await  stopDownloading();
-                        if(result)
-                          {
-                            valueNotifier.dispose();
-                            valueNotifier = ValueNotifier(0.0);
-                          }
                      }else
                        {
                          downloadStart(
@@ -409,7 +404,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
     return "$minute : $second";
   }
 
-  downloadStart(String? baseUrl, String? bookWebid, String? fileName) async {
+  Future<void> downloadStart(String? baseUrl, String? bookWebid, String? fileName) async {
     var url = "$baseUrl$bookWebid";
     var status = await Permission.mediaLibrary.request();
 

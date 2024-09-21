@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -119,28 +120,36 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
-
   Future<Response> downloadTocBook(
-    String url,
-    String destinationFileName,
-    CancelToken? cancelToken,
-    ProgressCallback? progressCallback,
-  ) async {
+      String url,
+      String destinationFileName,
+      Completer<void>? completer,
+      CancelToken? cancelToken,
+      ProgressCallback? progressCallback,
+      ) async {
     try {
-      return await dio.download(url, destinationFileName,
-          cancelToken: cancelToken, onReceiveProgress: (received, total) {
-        if (total != -1) {
-          AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
-          progressCallback?.call(received, total);
-        }
-      });
+      return await dio.download(
+        url,
+        destinationFileName,
+          cancelToken:cancelToken,
+        onReceiveProgress: (received, total) async {
+          if (total != -1) {
+            AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
+            progressCallback?.call(received, total);
+
+            // Check if the completer has been completed (for cancellation)
+            if (completer != null && completer.isCompleted) {
+              throw Exception("Download canceled.");
+            }
+          }
+        },
+      );
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
   }
-
   Future<Response> downloadCourseDB(
     String url,
     String destinationFileName,

@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../helpers/app_logger.dart';
+import '../helpers/app_message.dart';
 import '../network/app_exceptions.dart';
 import '../network/endpoints.dart';
 import '../utils/session_manager.dart';
@@ -200,50 +201,48 @@ class HomeRepository extends BaseRepository {
         return await dio.get(sprintf(Endpoints.contentAccessUrl, [path]));
       }
     } on DioException catch (error) {
-      throw AppExceptions.fromDioError(error).errorMessage();
+      throw AppMessage.errorMessage(error.response?.data.toString() ?? "");
     } catch (e) {
       rethrow;
     }
   }
+
   Future<Response> getMKIOAssetName(
       String path, String productContentCode) async {
     try {
-
-
-        return await dio.get(sprintf(Endpoints.getMKIOAssetNameWithProductContentCode,
-            [path, productContentCode]));
-
+      return await dio.get(sprintf(
+          Endpoints.getMKIOAssetNameWithProductContentCode,
+          [path, productContentCode]));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
   }
+
   Future<Response> getVideoFlag() async {
     try {
-        return await dio.get(Endpoints.courseContentVideoFlag);
+      return await dio.get(Endpoints.courseContentVideoFlag);
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
   }
- Future<Response> getStreamLocator(String assetName)  async{
+
+  Future<Response> getStreamLocator(String assetName) async {
     try {
-      var header={
-        "authorization":"Bearer ${Endpoints.MKIOToken}"
-      };
-      return await mkDio.post("${sprintf(Endpoints.getStreamLocator, [ "mkio",assetName])}",
-          options: Options(
-              headers: header
-          )
-      );
+      var header = {"authorization": "Bearer ${Endpoints.MKIOToken}"};
+      return await mkDio.post(
+          "${sprintf(Endpoints.getStreamLocator, ["mkio", assetName])}",
+          options: Options(headers: header));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
   }
+
   Future<Response> sendFeedBack(String? featureRequest) async {
     try {
       return await dio.get(sprintf(Endpoints.feedback, [featureRequest]));
@@ -300,80 +299,70 @@ class HomeRepository extends BaseRepository {
     }
   }
 
-  Future<Response> sendUserContentRatingDetails({String? userCode, String? productContentCode, String? rating}) async{
+  Future<Response> sendUserContentRatingDetails(
+      {String? userCode, String? productContentCode, String? rating}) async {
     try {
-
-      return await dio.post(sprintf(Endpoints.sendContentRatingDetail, [userCode, productContentCode,rating]), data:"");
+      return await dio.post(
+          sprintf(Endpoints.sendContentRatingDetail,
+              [userCode, productContentCode, rating]),
+          data: "");
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
-
   }
 
-  Future<Response>  getUserContentRatingDetailsWithProductContentCode(String? productContentCode) async{
+  Future<Response> getUserContentRatingDetailsWithProductContentCode(
+      String? productContentCode) async {
     try {
-      return await dio
-          .get(sprintf(Endpoints.sendContentRatingDetailWithProductContentCode, [ productContentCode]));
+      return await dio.get(sprintf(
+          Endpoints.sendContentRatingDetailWithProductContentCode,
+          [productContentCode]));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
-
   }
 
-  Future<Response> getRetrieveTracksForISM(String assetName)  async{
+  Future<Response> getRetrieveTracksForISM(String assetName) async {
     try {
- var header={
-   "x-mkio-token":Endpoints.MKIOToken
- };
-      return await mkDio.get(sprintf(Endpoints.getRetriveFromISM, ["mkio", assetName]),
+      var header = {"x-mkio-token": Endpoints.MKIOToken};
+      return await mkDio.get(
+          sprintf(Endpoints.getRetriveFromISM, ["mkio", assetName]),
+          options: Options(headers: header));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getMP4URLFromStreamLocator(String? locatorName) async {
+    try {
+      var header = {"x-mkio-token": Endpoints.MKIOToken};
+      return await mkDio.post(
+          sprintf(Endpoints.mp4fromStreamLocator, ["mkio", locatorName]),
+          options: Options(headers: header));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> createLocator(
+      String assetName, String? locatorName, bool hasISMFile) async {
+    try {
+      var header = {"authorization": "Bearer ${Endpoints.MKIOToken}"};
+
+      return await mkDio.put(
+          sprintf(Endpoints.createStreamLocator, [locatorName]),
+          data: getLocatorBody(assetName, hasISMFile),
           options: Options(
-              headers: header
-          )
-      );
-    } on DioException catch (error) {
-      throw AppExceptions.fromDioError(error).errorMessage();
-    } catch (e) {
-      rethrow;
-    }
-
-  }
-
-  Future<Response>  getMP4URLFromStreamLocator(String? locatorName) async{
-
-    try {
-      var header={
-        "x-mkio-token":Endpoints.MKIOToken
-      };
-      return await mkDio.post(sprintf(Endpoints.mp4fromStreamLocator, ["mkio" ,locatorName]),
-          options: Options(
-              headers: header
-          )
-      );
-    } on DioException catch (error) {
-      throw AppExceptions.fromDioError(error).errorMessage();
-    } catch (e) {
-      rethrow;
-    }
-
-  }
-
-  Future<Response> createLocator(String assetName, String? locatorName, bool hasISMFile) async{
-    try{
-      var header={
-        "authorization": "Bearer ${Endpoints.MKIOToken}"
-      };
-
-      return await mkDio.put(sprintf(Endpoints.createStreamLocator, [ locatorName]),
-       data:getLocatorBody(assetName,hasISMFile) ,
-    options: Options(
-    headers: header,
-
-    )
-      );
+            headers: header,
+          ));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -381,32 +370,31 @@ class HomeRepository extends BaseRepository {
     }
   }
 
-  Future<Map<String, dynamic>> getLocatorBody(String assetName,bool hasISMFile) async {
+  Future<Map<String, dynamic>> getLocatorBody(
+      String assetName, bool hasISMFile) async {
     Map<String, dynamic> jsonObject = {};
     Map<String, dynamic> properties = {};
 
-    if(hasISMFile==true) {
-        {
-          properties= {
-            "streamingPolicyName": "Predefined_ClearKey",
-            "defaultContentKeyPolicyName": "ckp01",
-            "assetName": assetName,
-          };
-          jsonObject['properties'] = properties;
+    if (hasISMFile == true) {
+      {
+        properties = {
+          "streamingPolicyName": "Predefined_ClearKey",
+          "defaultContentKeyPolicyName": "ckp01",
+          "assetName": assetName,
+        };
+        jsonObject['properties'] = properties;
+      }
+      ;
+    } else {
+      properties = {
+        "streamingPolicyName": "Predefined_DownloadOnly",
+        "defaultContentKeyPolicyName": "ckp01",
+        "assetName": assetName,
+      };
 
-       };
-     }else
-       {
-         properties= {
-           "streamingPolicyName":"Predefined_DownloadOnly",
-           "defaultContentKeyPolicyName": "ckp01",
-           "assetName": assetName,
-         };
+      jsonObject['properties'] = properties;
+    }
 
-         jsonObject['properties'] = properties;
-       }
-
-    return  jsonObject;
+    return jsonObject;
   }
-
 }

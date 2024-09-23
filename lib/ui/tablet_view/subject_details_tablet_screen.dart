@@ -121,7 +121,7 @@ class _SubjectDetailTabletScreenState
           SessionManager.instance.selectedSubject?.subjectColor ?? ""),
       title: Row(
         children: [
-          Row(
+          /* Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: _items.map((item) {
               return Padding(
@@ -135,7 +135,33 @@ class _SubjectDetailTabletScreenState
                         color: _items.indexOf(item) == _selectedIndex
                             ? Colors.yellowAccent
                             : Colors.white,
-                      ).size16()),
+                      ).size12()),
+                ),
+              );
+            }).toList(),
+          ),*/
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: _items.map((item) {
+              var screenWidth = MediaQuery.of(context).size.width;
+              var orientation = MediaQuery.of(context).orientation;
+              bool isTablet = screenWidth >= 700;
+              double textSize =
+                  isTablet && orientation == Orientation.portrait ? 15.5 : 22;
+              return Padding(
+                padding: const EdgeInsets.all(5.0),
+                child: InkWell(
+                  onTap: () {
+                    _onItemTapped(_items.indexOf(item));
+                  },
+                  child: Text(
+                    item.title,
+                    style: PoppinsTextStyle.medium(
+                      color: _items.indexOf(item) == _selectedIndex
+                          ? Colors.yellowAccent
+                          : Colors.white,
+                    ).copyWith(fontSize: textSize),
+                  ),
                 ),
               );
             }).toList(),

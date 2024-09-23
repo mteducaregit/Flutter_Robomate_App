@@ -209,58 +209,60 @@ class AppMessage {
           child: Container(
             height: 250,
             padding: EdgeInsets.all(10),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Text(
-                      title,
-                      style: PoppinsTextStyle.medium().size18(),
-                    ),
-                    Spacer(),
-                    InkWell(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                      child: Text(
-                        iconText,
-                        style: TextStyle(fontFamily: 'Robo', fontSize: 20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Text(
+                        title,
+                        style: PoppinsTextStyle.medium().size18(),
                       ),
-                    )
-                  ],
-                ),
-                Text(
-                  content1 ?? "",
-                  style: PoppinsTextStyle.medium().size16(),
-                ),
-                Text(
-                  content2 ?? "",
-                  style: PoppinsTextStyle.medium().size16(),
-                ),
-                content3 != null
-                    ? Text(
-                        content3,
-                        style: PoppinsTextStyle.medium().size16(),
+                      Spacer(),
+                      InkWell(
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                        child: Text(
+                          iconText,
+                          style: TextStyle(fontFamily: 'Robo', fontSize: 20),
+                        ),
                       )
-                    : SizedBox(height: 0),
-                Center(
-                  child: MaterialButton(
-                      minWidth: 150,
-                      height: 50,
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        if (onPositivePressed != null) onPositivePressed();
-                      },
-                      child: Text(
-                        buttonText!,
-                        style: TextStyle(color: Colors.white),
-                      ),
-                      color: Colors.green),
-                )
-              ],
+                    ],
+                  ),
+                  Text(
+                    content1 ?? "",
+                    style: PoppinsTextStyle.medium().size16(),
+                  ),
+                  Text(
+                    content2 ?? "",
+                    style: PoppinsTextStyle.medium().size16(),
+                  ),
+                  content3 != null
+                      ? Text(
+                          content3,
+                          style: PoppinsTextStyle.medium().size16(),
+                        )
+                      : SizedBox(height: 0),
+                  Center(
+                    child: MaterialButton(
+                        minWidth: 150,
+                        height: 50,
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          if (onPositivePressed != null) onPositivePressed();
+                        },
+                        child: Text(
+                          buttonText!,
+                          style: TextStyle(color: Colors.white),
+                        ),
+                        color: Colors.green),
+                  )
+                ],
+              ),
             ),
           ),
         );
@@ -270,15 +272,14 @@ class AppMessage {
 
   static void showTestFilterAlertDialog(
     BuildContext context, {
-        required FilterBloc bloc,
+    required FilterBloc bloc,
     String? positiveButtonText,
     String? negativeButtonText,
     Function? onPositivePressed,
     Function? onNegativePressed,
     required Function? Function(FilterBloc bloc) onTimePickerPressed,
   }) {
-
-  //  FilterBloc bloc = FilterBloc();
+    //  FilterBloc bloc = FilterBloc();
 
     Widget groupFirstCheckBox(FilterState state) {
       return Container(
@@ -938,160 +939,162 @@ class AppMessage {
     );
   }
 
-   static void showVNoteDialog( {
-     required BuildContext context,
-     required VNotesModel vNote,
-   required List<VNotesModel> vNoteList,
-     required Function? Function(bool isUpdate,String note) onPositivePressed,
-     Function? onNegativePressed})
-   {
-     TextEditingController? contentController =TextEditingController();
+  static void showVNoteDialog(
+      {required BuildContext context,
+      required VNotesModel vNote,
+      required List<VNotesModel> vNoteList,
+      required Function? Function(bool isUpdate, String note) onPositivePressed,
+      Function? onNegativePressed}) {
+    TextEditingController? contentController = TextEditingController();
 
-     showDialog(
-         context: context,
-         builder: (BuildContext context) {
-       return PopScope(
-           child: AlertDialog(
-         content:VNoteDialogView(vNote:vNote,vNoteList:vNoteList,contentController:contentController),
-             actions: [
-               TextButton(
-                 onPressed: () {
-                   Navigator.of(context).pop();
-                   if (onNegativePressed != null) onNegativePressed();
-                 },
-                 child: Text("Cancel"),
-               ),
-               TextButton(
-                 onPressed: () {
-  if(contentController.text.isNotEmpty) {
-    Navigator.of(context).pop();
-    onPositivePressed(vNote.noteText?.isNotEmpty == true ? true : false,contentController.text.trim());
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return PopScope(
+              child: AlertDialog(
+            content: VNoteDialogView(
+                vNote: vNote,
+                vNoteList: vNoteList,
+                contentController: contentController),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  if (onNegativePressed != null) onNegativePressed();
+                },
+                child: Text("Cancel"),
+              ),
+              TextButton(
+                onPressed: () {
+                  if (contentController.text.isNotEmpty) {
+                    Navigator.of(context).pop();
+                    onPositivePressed(
+                        vNote.noteText?.isNotEmpty == true ? true : false,
+                        contentController.text.trim());
+                  } else {
+                    AppMessage.errorMessage("Please Enter Mandatory Fields.");
+                  }
+                },
+                child: Text(vNote.noteText?.isNotEmpty == true
+                    ? " Update Note"
+                    : "Add Note"),
+              ),
+            ],
+          ));
+        });
   }
-  else
-  {
-    AppMessage.errorMessage("Please Enter Mandatory Fields.");
-  }
-                 },
-                 child: Text( vNote.noteText?.isNotEmpty==true ? " Update Note" :"Add Note"),
-               ),
-             ],
-       ));
-         });
-   }
 
-
-   static void showRatingDialog(
-      { required BuildContext context, required bool shouldShow,required RateIconSelection selectedType,
-        required Function? Function(RateIconSelection select) onIconClick,
-      }) {
+  static void showRatingDialog({
+    required BuildContext context,
+    required bool shouldShow,
+    required RateIconSelection selectedType,
+    required Function? Function(RateIconSelection select) onIconClick,
+  }) {
     shouldShow
         ? showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => PopScope(
-          canPop: false,
-          child: KTRateDialog(
-            title: 'Rate this lecture by selecting an emotion',
-            onRateLaterClick: () {
-              Navigator.of(context).pop();
-            },
-            onIconClick: (RateIconSelection select) {
-              onIconClick(select);
-              Navigator.of(context).pop();
-            },
-            checkedType: selectedType,
-          ),
-        ))
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => PopScope(
+                  canPop: false,
+                  child: KTRateDialog(
+                    title: 'Rate this lecture by selecting an emotion',
+                    onRateLaterClick: () {
+                      Navigator.of(context).pop();
+                    },
+                    onIconClick: (RateIconSelection select) {
+                      onIconClick(select);
+                      Navigator.of(context).pop();
+                    },
+                    checkedType: selectedType,
+                  ),
+                ))
         : Navigator.of(context).pop();
   }
 
-
-  static  Future<void> showInformationDialog(String? info, BuildContext context)
-  async{
-
+  static Future<void> showInformationDialog(
+      String? info, BuildContext context) async {
     await showDialog(
         context: context,
         barrierDismissible: false,
         builder: (BuildContext context) {
-          return  InformationDialog(info: info);
-
+          return InformationDialog(info: info);
         });
   }
 
-
-  static showSDCardAlert (BuildContext context ,String appName ,Function? onlinePressed,
-      Function? sdCartPressed)
-  async{
-    return await showDialog(context: context, builder: (BuildContext context) {
-      return PopScope(
-          child: AlertDialog(
-              surfaceTintColor: Colors.white,
-              backgroundColor: Colors.white,
-              content: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  static showSDCardAlert(BuildContext context, String appName,
+      Function? onlinePressed, Function? sdCartPressed) async {
+    return await showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return PopScope(
+              child: AlertDialog(
+                  surfaceTintColor: Colors.white,
+                  backgroundColor: Colors.white,
+                  content: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                          'Message',
-                          style: PoppinsTextStyle.medium(fontSize: 12,color: Colors.black54)
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
-                        child: Container(
-                          width: 40.0,
-                          height: 40.0,
-                          alignment: Alignment.center,
-                          child: Text(
-                            'X',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 20.0, // Adjust text size as needed
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Message',
+                              style: PoppinsTextStyle.medium(
+                                  fontSize: 12, color: Colors.black54)),
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.pop(context);
+                            },
+                            child: Container(
+                              width: 40.0,
+                              height: 40.0,
+                              alignment: Alignment.center,
+                              child: Text(
+                                'X',
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 20.0, // Adjust text size as needed
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
+                      ),
+                      SizedBox(height: 16.0), // Adjust spacing as needed
+                      Text(
+                          '${appName} is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
+                          style: PoppinsTextStyle.medium(
+                              fontSize: 12, color: Colors.black87)),
+                      SizedBox(height: 16.0), // Adjust spacing as needed
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: () {
+                              if (onlinePressed != null) onlinePressed();
+                            },
+                            child: Text('Go Online',
+                                style: PoppinsTextStyle.medium(
+                                    fontSize: 14,
+                                    color: HexColor.fromHex("#E68E24"))),
+                          ),
+                          SizedBox(
+                              width:
+                                  16.0), // Adjust spacing between buttons as needed
+                          TextButton(
+                            onPressed: () async {
+                              if (sdCartPressed != null) sdCartPressed();
+                            },
+                            child: Text(
+                                'Browse & Locate "sdcardloc.txt" in SDCard',
+                                style: PoppinsTextStyle.medium(
+                                    fontSize: 14,
+                                    color: HexColor.fromHex("#E68E24"))),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                  SizedBox(height: 16.0), // Adjust spacing as needed
-                  Text(
-                      '${appName} is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
-                      style: PoppinsTextStyle.medium(fontSize: 12,color: Colors.black87)
-                  ),
-                  SizedBox(height: 16.0), // Adjust spacing as needed
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      TextButton(
-                        onPressed: () {
-                          if (onlinePressed != null) onlinePressed();
-                        },
-                        child: Text(
-                            'Go Online',
-                            style: PoppinsTextStyle.medium(fontSize: 14,color:HexColor.fromHex("#E68E24"))
-
-                        ),
-                      ),
-                      SizedBox(width: 16.0), // Adjust spacing between buttons as needed
-                      TextButton(
-                        onPressed: () async{
-                          if (sdCartPressed != null) sdCartPressed();
-                        },
-                        child: Text(
-                            'Browse & Locate "sdcardloc.txt" in SDCard',
-                            style: PoppinsTextStyle.medium(fontSize: 14,color:HexColor.fromHex("#E68E24"))
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              )));
-    });
+                  )));
+        });
   }
-
 }

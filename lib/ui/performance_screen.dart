@@ -40,10 +40,10 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
   late ScrollController scrollController;
   double maxChartY = 10.0;
   final List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
-   Color appBarColor=Colors.white;
+  Color appBarColor = Colors.white;
 
-    Color progressTextColor=Colors.yellowAccent;
-  Color attendanceTextColor=Colors.black87;
+  Color progressTextColor = Colors.yellowAccent;
+  Color attendanceTextColor = Colors.black87;
 
   @override
   void initState() {
@@ -77,7 +77,6 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
     final arg = context.arguments as Map?;
     maxChartY = arg?["maxChartY"];
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +207,13 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
             },
             child: Text(
               "Progress",
-              style: PoppinsTextStyle.medium(color: state.isPerformanceActive== null ?Colors.yellowAccent :state.isPerformanceActive== true ?  Colors.yellowAccent :Colors.black87).size16(),
+              style: PoppinsTextStyle.medium(
+                      color: state.isPerformanceActive == null
+                          ? Colors.yellowAccent
+                          : state.isPerformanceActive == true
+                              ? Colors.yellowAccent
+                              : Colors.black87)
+                  .size16(),
             ),
           ),
           SizedBox(
@@ -224,7 +229,11 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
                     bloc.onChangeProgress(false);
                 },
                 child: Text("Attendance",
-                    style: PoppinsTextStyle.medium(color : state.isPerformanceActive== false ? Colors.yellowAccent :Colors.black87).size16()))
+                    style: PoppinsTextStyle.medium(
+                            color: state.isPerformanceActive == false
+                                ? Colors.yellowAccent
+                                : Colors.black87)
+                        .size16()))
         ],
       ),
       centerTitle: true,
@@ -260,8 +269,8 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
 
   Widget buildBuyNow(BuildContext context) {
     return Container(
-        height: 60.0,
-        width: 60.0,
+        height: 80.0,
+        width: 80.0,
         color: Colors.transparent,
         child: FloatingActionButton(
             onPressed: () => buyNowTapHandle(context),
@@ -282,20 +291,22 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
       renew(context, SessionManager.instance.selectedProduct);
     }
   }
+
   _scrollListener() {
     if (scrollController.offset >= scrollController.position.maxScrollExtent &&
         !scrollController.position.outOfRange) {
       setState(() {
-        appBarColor=Colors.green.shade800;
+        appBarColor = Colors.green.shade800;
       });
     }
     if (scrollController.offset <= scrollController.position.minScrollExtent &&
         !scrollController.position.outOfRange) {
       setState(() {
-        appBarColor=Colors.white;
+        appBarColor = Colors.white;
       });
     }
   }
+
   checkAndOpenStorePage(BuildContext context, ProductModel? selectedProduct) {
     final appConfi = pref.appConfiguration;
     String? token = pref.token;

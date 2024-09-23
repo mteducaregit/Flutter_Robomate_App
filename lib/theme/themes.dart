@@ -57,8 +57,9 @@ const Color darkPinkColor = Color(0xffC11E54);
 
 Color calendarBackground = HexColor.fromHex("#909CB2");
 Color testTopBackground = HexColor.fromHex("#1BB899");
-Color dynReportProgressBackColor= HexColor.fromHex("#60bf86");
-Color dynQuestionText=HexColor.fromHex("#b8b8b7");
+Color dynReportProgressBackColor = HexColor.fromHex("#60bf86");
+Color dynQuestionText = HexColor.fromHex("#b8b8b7");
+
 class PoppinsTextStyle extends TextStyle {
   static const String family = "Poppins";
 

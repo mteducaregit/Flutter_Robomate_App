@@ -147,11 +147,13 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              "${widget.lectureTest?.productContentName}",
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const PoppinsTextStyle.bold().size14(),
+            Expanded(
+              child: Text(
+                "${widget.lectureTest?.productContentName}",
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const PoppinsTextStyle.bold().size14(),
+              ),
             ),
             InkWell(
               onTap: () => handlePlayButton(),
@@ -211,43 +213,45 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
   }
 
   Widget buildAttemptButton() {
-    return MaterialButton(
-      onPressed: () {
-        containerTapHandle();
-      },
-      color: HexColor.fromHex("#4E9975"),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text.rich(
-            overflow: TextOverflow.ellipsis,
-            TextSpan(
-                text: 'Attempt',
-                style:
-                    const PoppinsTextStyle.medium(color: Colors.white).size12(),
-                children: const <InlineSpan>[
-                  TextSpan(
-                    text: 'u',
-                    style: TextStyle(
-                        fontFamily: "Robo",
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold),
+    return Expanded(
+      child: MaterialButton(
+        onPressed: () {
+          containerTapHandle();
+        },
+        color: HexColor.fromHex("#4E9975"),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text.rich(
+              overflow: TextOverflow.ellipsis,
+              TextSpan(
+                  text: 'Attempt',
+                  style: const PoppinsTextStyle.medium(color: Colors.white)
+                      .size12(),
+                  children: const <InlineSpan>[
+                    TextSpan(
+                      text: 'u',
+                      style: TextStyle(
+                          fontFamily: "Robo",
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold),
+                    )
+                  ]),
+            ),
+            testLimit
+                ? SizedBox(
+                    width: 50,
+                    child: Text(
+                      testLimitText ?? "",
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const PoppinsTextStyle.medium(color: Colors.red)
+                          .size12(),
+                    ),
                   )
-                ]),
-          ),
-          testLimit
-              ? SizedBox(
-                  width: 50,
-                  child: Text(
-                    testLimitText ?? "",
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const PoppinsTextStyle.medium(color: Colors.red)
-                        .size12(),
-                  ),
-                )
-              : const SizedBox()
-        ],
+                : const SizedBox()
+          ],
+        ),
       ),
     );
   }

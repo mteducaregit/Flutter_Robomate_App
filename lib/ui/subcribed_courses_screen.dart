@@ -128,10 +128,10 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                                     .colorWhite(),
                               ),
                             ),
-                            if (_tabController != null) _tabBarView(),
+                            if (_tabController != null) Expanded(child: _tabBarView()),
                           ],
                         )
-                      : _tabBarView(),
+                      : Expanded(child: _tabBarView()),
                 ),
                 Expanded(child: buildBoardAndCourse()),
               ],

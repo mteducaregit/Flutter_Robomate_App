@@ -34,7 +34,7 @@ import 'fcm/notification_service.dart';
 import 'klt/core/bloc/test_blocs.dart';
 import 'klt/core/di/di.dart';
 import 'dart:convert';
-
+import 'package:device_info_plus/device_info_plus.dart';
 import 'models/notification_model.dart';
 
 
@@ -55,14 +55,39 @@ void main() async {
     await setupFirebase();
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {
-      runApp(const MyApp());
+
+    var tablet=await isTablet();
+    if(tablet)
+      {
+        SystemChrome.setPreferredOrientations(
+            [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft])
+            .then((_) {
+          runApp(const MyApp());
+        });
+      }else
+        {
+          SystemChrome.setPreferredOrientations(
+              [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown])
+              .then((_) {
+            runApp(const MyApp());
+          });
+        }
+
     }
   }, (Object error, StackTrace stack) {
 
   });
 }
 
-
+Future<bool> isTablet() async {
+  double screenWidth = WidgetsBinding.instance.window.physicalSize.width /
+      WidgetsBinding.instance.window.devicePixelRatio;
+  if (screenWidth > 600) {
+     return true;
+  } else {
+    return false;
+  }
+}
 void notificationTapBackground(NotificationResponse notificationResponse) {
   print('notification(${notificationResponse.id}) action tapped: '
       '${notificationResponse.actionId} with'

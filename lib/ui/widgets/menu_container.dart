@@ -1,6 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/performance_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
@@ -15,7 +16,8 @@ import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
 
 class MenuContainer extends BasePage {
-  const MenuContainer({super.key});
+    BuildContext mContext;
+   MenuContainer({super.key, required this.mContext});
 
   @override
   State<MenuContainer> createState() => _BottomContainerState();
@@ -30,9 +32,9 @@ class _BottomContainerState extends BaseState<MenuContainer> {
 
   @override
   void initState() {
-    bloc = context.read<HomeBloc>();
-    bookBloc = context.read<BookBloc>();
-    performanceBloc = context.read<PerformanceBloc>();
+    bloc =  widget.mContext.read<HomeBloc>();
+    bookBloc = widget.mContext.read<BookBloc>();
+    performanceBloc = widget.mContext.read<PerformanceBloc>();
     super.initState();
   }
 
@@ -50,7 +52,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
                   crossAxisCount: 2,
                   mainAxisSpacing: 2,
                   childAspectRatio: MediaQuery.sizeOf(context).width /
-                      (MediaQuery.sizeOf(context).height / 2.3)),
+                      (MediaQuery.sizeOf(context).height / 2.2)),
               scrollDirection: Axis.vertical,
               children: [
                 buildGridItem(
@@ -139,20 +141,26 @@ class _BottomContainerState extends BaseState<MenuContainer> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              icon,
-              style: TextStyle(
-                  fontFamily: "Robo", fontSize: 30, color: Colors.red.shade700),
+            Expanded(
+              child: Text(
+                icon,
+                style: TextStyle(
+                    fontFamily: "Robo", fontSize: 30, color: Colors.red.shade700),
+              ),
             ),
-            Text(
-              title,
-              style: PoppinsTextStyle.bold(color: Colors.red.shade700).size16(),
+            Expanded(
+              child: Text(
+                title,
+                style: PoppinsTextStyle.bold(color: Colors.red.shade700).size16(),
+              ),
             ),
-            Text(
-              description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const PoppinsTextStyle.medium().size12(),
+            Expanded(
+              child: Text(
+                description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const PoppinsTextStyle.medium().size12(),
+              ),
             )
           ],
         ),
@@ -194,20 +202,20 @@ class _BottomContainerState extends BaseState<MenuContainer> {
         } else {
           if (SessionManager.instance.userModel.userCode != null) {
             try {
-              showLoader(context);
+              showLoader(widget.mContext);
               await bloc.onSignInRequest().then((value) {
                 if (value) {
                   bloc.getBookList().then((value) {
 
-                      hideLoader(context);
+                      hideLoader(widget.mContext);
                       goToBookListPage(pref.selectedCourseCode);
 
                   });
                 }
-                hideLoader(context);
+                hideLoader(widget.mContext);
               });
             } catch (error) {
-              hideLoader(context);
+              hideLoader(widget.mContext);
               AppMessage.errorMessage(error.toString());
             }
           }
@@ -218,18 +226,18 @@ class _BottomContainerState extends BaseState<MenuContainer> {
 
   void goToStorePage(String? url) {
     AppLogger.log("url :${url}");
-    Navigator.of(context)
+    Navigator.of(widget.mContext)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
 
   void goToBookListPage(String? courseCode) {
     bookBloc.init().then((value) {
    //   if (value) {
-        if (context.deviceType() == ScreenType.mobile) {
-          Navigator.of(context).pushNamed(Routes.bookListScreen);
+        if (widget.mContext.deviceType() == ScreenType.mobile) {
+          Navigator.of(widget.mContext).pushNamed(Routes.bookListScreen);
         }else
           {
-            Navigator.of(context).pushNamed(Routes.bookListTabletScreen);
+            Navigator.of(widget.mContext).pushNamed(Routes.bookListTabletScreen);
           }
      // }
     });
@@ -258,15 +266,15 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   }
 
   handleTestContainer(HomeState state) async {
-    var isPortrait = MediaQuery.of(context).orientation == Orientation.portrait;
-
+    var isPortrait = MediaQuery.of(widget.mContext).orientation == Orientation.portrait;
     if (state.isSubscriptionExpired) {
       popupSubscriptionExpired();
     } else {
       if (connectivityResult == ConnectivityResult.none) {
-        goToDynamicTestListPage(state);
+        showLoader(widget.mContext);
+       await  goToDynamicTestListPage(state);
       } else {
-        showLoader(context);
+        showLoader(widget.mContext);
         await bloc.onSignInRequest().then((value) {
           if (value) {
             pref.testType = SwitchTest.DYNAMICTEST.getString;
@@ -287,11 +295,12 @@ class _BottomContainerState extends BaseState<MenuContainer> {
                             .instance.appConfigurationModel?.dynamicTestUrl ??
                         "http://roboassess.robomateplus.com/DynamicTest.aspx?Token=%1\$sCO=%2\$sPD=%3\$sAppId=%4\$s",
                     [token, courseCode, productCode, appId]);
+                hideLoader(widget.mContext);
                 goToStorePage(storeUrl);
               }
             }
           }
-          hideLoader(context);
+       //   hideLoader(widget.mContext);
         });
       }
     }
@@ -325,7 +334,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
       content1 = "Your trial videos and tests have expired.";
     }
     AppMessage.showMySubscriptionAlertDialog(
-      context,
+      widget.mContext,
       title: title,
       content1: content1,
       content2: content2,
@@ -341,7 +350,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   }
 
   goToDynamicTestListPage(HomeState state) async {
-    showLoader(context);
+   // showLoader(context);
     if (connectivityResult != ConnectivityResult.none) {
       String? userCode = SessionManager.instance.userModel.userCode;
       String? productCode = SessionManager.instance.selectedProduct.productCode;
@@ -364,33 +373,34 @@ class _BottomContainerState extends BaseState<MenuContainer> {
           type: type,
           date: date)
           .then((value)  async{
-        hideLoader (context);
-        if(context.deviceType()==ScreenType.mobile) {
-          await     Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
+        await  hideLoader (widget.mContext);
+        if(widget.mContext.deviceType()==ScreenType.mobile) {
+          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
         }else
         {
-          await     Navigator.of(context).pushNamed(Routes.dynamicTestListTabletScreen);
+          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
         }
       });
+
     } else {
       await testBloc.getDynamicSubjectListFromDB();
-      hideLoader(context);
-      if(context.deviceType()==ScreenType.mobile) {
-        Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
+      await   hideLoader(widget.mContext);
+      if(widget.mContext.deviceType()==ScreenType.mobile) {
+        Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
       }else
       {
-        Navigator.of(context).pushNamed(Routes.dynamicTestListTabletScreen);
+        Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
       }
     }
   }
 
 
   void goToSubscribedCourseScreen() {
-    Navigator.pushNamed(context, Routes.subscribedCourseScreen);
+    Navigator.pushNamed(widget.mContext, Routes.subscribedCourseScreen);
   }
 
   void goToPerformanceCourseScreen(double value) {
-    Navigator.pushNamed(context, Routes.performanceScreen,
+    Navigator.pushNamed(widget.mContext, Routes.performanceScreen,
         arguments: {"maxChartY": value});
   }
 }

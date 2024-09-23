@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/bloc/home_bloc.dart';
 
 import '../../bloc/subject_details/course_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
@@ -8,6 +9,7 @@ import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../models/chapter_module_model.dart';
 import '../../models/subject_list_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
 import '../widgets/test_list_item_container.dart';
 
@@ -23,6 +25,7 @@ class _TestScreenState extends BaseState<TestScreen>
   SubjectDetailsBloc subBloc = SubjectDetailsBloc();
   late TestBloc bloc;
   TabController? _tabController;
+   HomeBloc? homeBloc;
 
   List<Tab> _tabs = [];
   List<SubjectListModel> _listSubject = [];
@@ -30,6 +33,7 @@ class _TestScreenState extends BaseState<TestScreen>
   @override
   void initState() {
     bloc = context.read<TestBloc>();
+    homeBloc= context.read<HomeBloc>();
     getChapterList();
     bloc.createController();
     _listSubject = SessionManager.instance.listSubject;
@@ -174,7 +178,7 @@ class _TestScreenState extends BaseState<TestScreen>
         },
       ),
       actions: [
-        Padding(
+    /*    Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
             onTap: () {},
@@ -182,11 +186,14 @@ class _TestScreenState extends BaseState<TestScreen>
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),
-        ),
+        ),*/
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
-            onTap: () {},
+            onTap: () {
+
+              handleSyncActionBar();
+            },
             child: const Text("S",
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
@@ -273,5 +280,21 @@ class _TestScreenState extends BaseState<TestScreen>
       hideLoader(context);
       AppMessage.errorMessage(error);
     });
+  }
+  void handleSyncActionBar() {
+    if (isConnectionAvailable) {
+      showLoader(context);
+      homeBloc?.handleSyncActionBar().then((value) {
+        hideLoader(context);
+        if (value) {
+          goToSynchronizePage();
+        }
+      });
+    } else {
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+  }
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
 }

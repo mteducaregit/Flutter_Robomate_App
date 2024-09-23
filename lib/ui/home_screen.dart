@@ -220,6 +220,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   Widget homeContainer(HomeState state) {
     return SingleChildScrollView(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           buildCourseContainer(state),
           if (SessionManager.instance.selectedProduct.getSubscriptionType() ==
@@ -228,7 +229,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           if (_banners.isNotEmpty) BannerView(banners: _banners),
           vSpace(20),
           buildSubjectList(state),
-          const MenuContainer(),
+           MenuContainer(mContext: context,),
           vSpace(20),
           _bloc.state.tblistList.isNotEmpty
               ? const FreeCourseList()

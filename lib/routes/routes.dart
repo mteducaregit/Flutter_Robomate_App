@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
+import 'package:robomate/ui/app_setting_screen.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/class_schedule_screen.dart';
 import 'package:robomate/ui/forgotPassword_screen.dart';
@@ -89,6 +90,7 @@ class Routes {
   static const String subjectDetailTabletScreen = "/SubjectDetailTabletScreen";
   static const String bookListTabletScreen = "/BookListTabletScreen";
   static const String dynamicTestListTabletScreen = '/dynamicTestListTabletScreen';
+  static const String appSettingScreen = '/appSettingScreen';
 
 
 
@@ -143,5 +145,7 @@ class Routes {
     bookListTabletScreen:(BuildContext context) =>  Intro(maskClosable: true, child: const BookListTabletScreen()),
     dynamicTestListTabletScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const DynamicTestListTabletScreen()),
+    appSettingScreen: (BuildContext context) =>
+     AppSettingsScreen(),
   };
 }

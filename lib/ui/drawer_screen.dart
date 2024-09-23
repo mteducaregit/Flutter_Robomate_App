@@ -143,12 +143,17 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                   subject: "Share Robomate+");
             },
           ),
-     /*      RoboListTile(
-            leadingIcon: Icon(
+/*          RoboListTile(
+            leadingIcon: const Icon(
               Icons.settings_outlined,
             ),
-            title:Text('Content Settings'),
+            title: Text('Content Settings'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushNamed(context, Routes.appSettingScreen);
+            },
           ),*/
+
            RoboListTile(
             leadingIcon: Icon(
               Icons.read_more,
@@ -243,16 +248,19 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   Future<void> getBooks(HomeState state) async {
     if (SessionManager.instance.userModel.userCode != null) {
       try {
-        showLoader(context);
-        await homeBloc.onSignInRequest().then((value) {
-          if (value) {
-            homeBloc.getBookList().then((value) {
-             // if (value) {
+        if (state.isSubscriptionExpired) {
+          popupSubscriptionExpired();
+        } else {
+          showLoader(context);
+          await homeBloc.onSignInRequest().then((value) {
+            if (value) {
+              homeBloc.getBookList().then((value) {
+                // if (value) {
                 hideLoader(context);
                 goToBookListPage(pref.selectedCourseCode);
-             // }
-            });
-    /*        homeBloc
+                // }
+              });
+              /*        homeBloc
                 .getFreeCourseList(
                     SessionManager.instance.userModel.userCode.toString())
                 .then((value) {
@@ -260,9 +268,11 @@ class _AppDrawerState extends BaseState<AppDrawer> {
 
               }
             });*/
-          }
-          hideLoader(context);
-        });
+            }
+            hideLoader(context);
+          });
+        }
+
       } catch (error) {
         hideLoader(context);
         AppMessage.errorMessage(error.toString());

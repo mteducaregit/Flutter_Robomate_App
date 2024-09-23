@@ -1,8 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/home_bloc.dart';
+import '../../helpers/app_message.dart';
+import '../../models/product_model.dart';
 import '../../models/subject_list_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/utils.dart';
@@ -103,26 +107,89 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
   }
 
   Future<void> goToSubjectDetailsScreen(SubjectListModel? subject) async {
-    SessionManager.instance.selectedSubject = subject;
-    Map<String,dynamic> afEventValue = {"af_content" :subject?.subjectDisplayName,"af_customer_user_id":pref.userModel?.userCode ,"af_content_id":subject?.subjectCode,"af_content_type":subject?.subjectDisplayName};
-    Map<String,dynamic> eventValue = {"content" :subject?.subjectDisplayName,"customer_user_id":pref.userModel?.userCode ,"content_id":subject?.subjectCode,"content_type":subject?.subjectDisplayName};
-
-    Utils.AFLogEvent("af_content_view", afEventValue);
-    Utils.FALogEvent("content_view", eventValue);
-    Utils.FLlogEvent("content_view", eventValue);
-
-
-    final result;
-    if (context.deviceType() == ScreenType.mobile) {
-      result = await Navigator.pushNamed(context, Routes.subjectDetailScreen);
+    if (_bloc.state.isSubscriptionExpired) {
+      popupSubscriptionExpired();
     } else {
-      result =
-          await Navigator.pushNamed(context, Routes.subjectDetailTabletScreen);
-    }
+      final result;
+      SessionManager.instance.selectedSubject = subject;
+      Map<String,dynamic> afEventValue = {"af_content" :subject?.subjectDisplayName,"af_customer_user_id":pref.userModel?.userCode ,"af_content_id":subject?.subjectCode,"af_content_type":subject?.subjectDisplayName};
+      Map<String,dynamic> eventValue = {"content" :subject?.subjectDisplayName,"customer_user_id":pref.userModel?.userCode ,"content_id":subject?.subjectCode,"content_type":subject?.subjectDisplayName};
 
-    setState(() {
-      _bloc.getSubjectList(
-          SessionManager.instance.selectedProduct.productCode ?? "");
-    });
+      Utils.AFLogEvent("af_content_view", afEventValue);
+      Utils.FALogEvent("content_view", eventValue);
+      Utils.FLlogEvent("content_view", eventValue);
+
+      if (context.deviceType() == ScreenType.mobile) {
+        result = await Navigator.pushNamed(context, Routes.subjectDetailScreen);
+      } else {
+        result =
+        await Navigator.pushNamed(context, Routes.subjectDetailTabletScreen);
+      }
+
+      setState(() {
+
+         _bloc.getSubjectList(SessionManager.instance.selectedProduct.productCode ?? "");
+
+      });
+    }
+  }
+
+  void popupSubscriptionExpired() {
+    final DateFormat formatter = DateFormat('yyyy-MM-dd');
+    final DateFormat formateDDMMMMYYYY = DateFormat("dd-MMMM-yyyy");
+    String? title = "MySubscription";
+    String? content1;
+    String? content2 = "Please renew your subscription to access the course.";
+    String? iconText = "x";
+    String? content3;
+    String? buttonText = "Renew";
+    if (pref.courseValidityFilter != null &&
+        pref.courseValidityFilter.toString().equalsIgnoreCase("D")) {
+      if (pref.productStartDate != null && pref.productEndDate != null) {
+        try {
+          var startDate = formatter.parse(pref.productStartDate.toString());
+          var endDate = formatter.parse(pref.productEndDate.toString());
+
+          content1 = "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
+          content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
+        } catch (e) {}
+      } else {
+        content1 = "Your current subscription has expired.";
+      }
+    } else {
+      content1 = "Your trial videos and tests have expired.";
+    }
+    AppMessage.showMySubscriptionAlertDialog(
+      context,
+      title: title,
+      content1: content1,
+      content2: content2,
+      content3: content3,
+      buttonText: buttonText,
+      iconText: iconText,
+      onPositivePressed: handleRenewButton,
+    );
+  }
+  void handleRenewButton() {
+    checkAndOpenStorePage(SessionManager.instance.selectedProduct);
+  }
+  checkAndOpenStorePage(ProductModel? selectedProduct) {
+    final appConfi = pref.appConfiguration;
+    String? token = pref.token;
+    String? url = '';
+    if (appConfi?.config?.storeUrl?.isNotEmpty == true) {
+      url = sprintf(appConfi!.config!.storeUrl.toString(),
+          [token, selectedProduct?.courseCode]);
+    } else {
+      url = sprintf(
+          "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
+          [token, selectedProduct?.courseCode]);
+    }
+    goToStorePage(url);
+  }
+  void goToStorePage(String? url) {
+    AppLogger.log("url :${url}");
+    Navigator.of(context)
+        .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
 }

@@ -201,7 +201,7 @@ class TestBloc extends BaseCubit<TestState> {
           pref.dynamicTestTileLastDownload = dynamicTestTile.ludt.toString();
         }
         if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
-          dynamicTestTile.testTile?.forEach((element)  async{
+           dynamicTestTile.testTile?.forEach((element)  async{
            await  saveDynamicTestTile(element);
           });
         }

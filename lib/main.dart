@@ -56,22 +56,14 @@ void main() async {
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {
 
-    var tablet=await isTablet();
-    if(tablet)
-      {
-        SystemChrome.setPreferredOrientations(
-            [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft])
-            .then((_) {
-          runApp(const MyApp());
-        });
-      }else
-        {
-          SystemChrome.setPreferredOrientations(
-              [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown])
-              .then((_) {
-            runApp(const MyApp());
-          });
-        }
+      var tablet = await isTablet();
+      List<DeviceOrientation> orientations = tablet
+          ? [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]
+          : [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown];
+
+      SystemChrome.setPreferredOrientations(orientations).then((_) {
+        runApp(const MyApp());
+      });
 
     }
   }, (Object error, StackTrace stack) {

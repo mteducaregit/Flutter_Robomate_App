@@ -116,7 +116,8 @@ class Routes {
     qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
-        Intro(maskClosable: true, child: const DynamicTestListScreen()),
+    //const DynamicTestListScreen(),
+      Intro(maskClosable: true, child: const DynamicTestListScreen()),
 
     qrVideoScreen:(BuildContext context) => const QRVideoScreen(),
     youtubeFullVideoScreen:(BuildContext context) => const YoutubeFullVideoScreen(),

@@ -57,11 +57,14 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                         child: CircleAvatar(
                           radius: 10,
                           backgroundColor: Colors.white,
-                          backgroundImage: const AssetImage("assets/images/circular.png"),
+                          backgroundImage:
+                              const AssetImage("assets/images/circular.png"),
                           child: Center(
                             child: Text(
                               "C",
-                              style: const PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                              style: const PoppinsTextStyle.medium(
+                                      color: Colors.black54)
+                                  .size14(),
                             ),
                           ),
                         ),
@@ -72,7 +75,9 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                     flex: 9,
                     child: Text(
                       "${widget.chapter?.chapterDisplayName}",
-                      style: const PoppinsTextStyle.semiBold(color: Colors.black54).size16(),
+                      style:
+                          const PoppinsTextStyle.semiBold(color: Colors.black54)
+                              .size16(),
                     ),
                   ),
                 ],
@@ -85,16 +90,22 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                       child: LinearProgressIndicator(
                         value: percentage / 100,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          HexColor.fromHex(SessionManager.instance.selectedSubject?.subjectColor ?? ""),
+                          HexColor.fromHex(SessionManager
+                                  .instance.selectedSubject?.subjectColor ??
+                              ""),
                         ),
-                        backgroundColor: HexColor.fromHex(SessionManager.instance.selectedSubject?.subjectColor ?? "").withOpacity(0.3),
+                        backgroundColor: HexColor.fromHex(SessionManager
+                                    .instance.selectedSubject?.subjectColor ??
+                                "")
+                            .withOpacity(0.3),
                         semanticsLabel: 'Linear progress indicator',
                       ),
                     ),
                     hSpace(2.w),
                     Text(
                       "$percentageText%",
-                      style: const PoppinsTextStyle.medium(color: Colors.grey).size14(),
+                      style: const PoppinsTextStyle.medium(color: Colors.grey)
+                          .size14(),
                     ),
                   ],
                 ),
@@ -109,11 +120,15 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
             }
           },
           children: List.generate(
-            state.topicList.isNotEmpty ? state.topicList.length : widget.chapter?.chapterModuleList?.length ?? 0,
-                (index) {
+            state.topicList.isNotEmpty
+                ? state.topicList.length
+                : widget.chapter?.chapterModuleList?.length ?? 0,
+            (index) {
               return state.topicList.isNotEmpty
-                  ? buildChapterModuleItem(state.topicList.elementAt(index), index)
-                  : buildModule(widget.chapter?.chapterModuleList?.elementAt(index));
+                  ? buildChapterModuleItem(
+                      state.topicList.elementAt(index), index)
+                  : buildModule(
+                      widget.chapter?.chapterModuleList?.elementAt(index));
             },
           ),
         );
@@ -148,7 +163,11 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Text(
-              chapterModule?.contentCode == "11" ? "ρ" : chapterModule?.contentCode == "12" ? "A" : "j",
+              chapterModule?.contentCode == "11"
+                  ? "ρ"
+                  : chapterModule?.contentCode == "12"
+                      ? "A"
+                      : "j",
               style: TextStyle(
                 fontFamily: "Robo",
                 fontSize: 30,
@@ -159,7 +178,9 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
             Expanded(
               child: Text(
                 chapterModule?.moduleDisplayName ?? "",
-                style: PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c")).size14(),
+                style:
+                    PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
+                        .size14(),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -173,7 +194,6 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   Widget buildTopic(TopicModel topic) {
     return Container(
       margin: EdgeInsets.all(5),
-
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
@@ -186,11 +206,14 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                 child: CircleAvatar(
                   radius: 10,
                   backgroundColor: Colors.white,
-                  backgroundImage: const AssetImage("assets/images/circular.png"),
+                  backgroundImage:
+                      const AssetImage("assets/images/circular.png"),
                   child: Center(
                     child: Text(
                       "T",
-                      style: const PoppinsTextStyle.medium(color: Colors.black54).size15(),
+                      style:
+                          const PoppinsTextStyle.medium(color: Colors.black54)
+                              .size15(),
                     ),
                   ),
                 ),
@@ -200,8 +223,9 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
           Expanded(
             flex: 9,
             child: Text(
-              topic.topicDisplayName??"",
-              style: const PoppinsTextStyle.semiBold(color: Colors.blueGrey).size15(),
+              topic.topicDisplayName ?? "",
+              style: const PoppinsTextStyle.semiBold(color: Colors.blueGrey)
+                  .size15(),
             ),
           ),
         ],
@@ -226,11 +250,14 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                     child: CircleAvatar(
                       radius: 10,
                       backgroundColor: Colors.white,
-                      backgroundImage: const AssetImage("assets/images/circular.png"),
+                      backgroundImage:
+                          const AssetImage("assets/images/circular.png"),
                       child: Center(
                         child: Text(
                           "S",
-                          style: const PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                          style: const PoppinsTextStyle.medium(
+                                  color: Colors.black54)
+                              .size14(),
                         ),
                       ),
                     ),
@@ -241,7 +268,8 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                 flex: 9,
                 child: Text(
                   subTopic?.subTopicDisplayName ?? "",
-                  style:  const PoppinsTextStyle.semiBold(color: Colors.blueGrey).size15(),
+                  style: const PoppinsTextStyle.semiBold(color: Colors.blueGrey)
+                      .size15(),
                 ),
               ),
             ],
@@ -265,41 +293,43 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     try {
       SessionManager.instance.selectedChapterModule = chapterModule;
       videoBloc
-          .getContentTypeCode(modelCode: SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
+          .getContentTypeCode(
+              modelCode:
+                  SessionManager.instance.selectedChapterModule?.moduleCode ??
+                      "")
           .then((value) async {
         if (value) {
           await Future.wait([
-            videoBloc.playOnlineVideo(context:context),
+            videoBloc.playOnlineVideo(context: context),
             videoBloc.fetchVideoPauseDuration()
-          ]).then((result)async{
+          ]).then((result) async {
             hideLoader(context);
-
-
-            if( context.deviceType()==ScreenType.mobile ) {
-              await Navigator.pushNamed(
-                  context, Routes.videoPlayScreen, arguments: {
-                'chapterModuleDisplayName': widget.chapter
-                    ?.chapterDisplayName,
-                'chapterCode': widget.chapter?.chapterCode,
-              });
+            if (context.deviceType() == ScreenType.mobile) {
+              await Navigator.pushNamed(context, Routes.videoPlayScreen,
+                  arguments: {
+                    'chapterModuleDisplayName':
+                        widget.chapter?.chapterDisplayName,
+                    'chapterCode': widget.chapter?.chapterCode,
+                  });
             }
           });
-
         }
       });
     } catch (e) {
       hideLoader(context);
-       AppMessage.errorMessage("$e");
+      AppMessage.errorMessage("$e");
     }
   }
 
   void getModelList(String chapterCode) {
     showLoader(context);
-    bloc.getTopicList(
+    bloc
+        .getTopicList(
       chapterCode: chapterCode,
       subjectCode: SessionManager.instance.selectedSubject?.subjectCode ?? "",
       userCode: SessionManager.instance.userModel.userCode ?? "",
-    ).then((value) {
+    )
+        .then((value) {
       hideLoader(context);
     }, onError: (error) {
       hideLoader(context);
@@ -307,4 +337,3 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     });
   }
 }
-

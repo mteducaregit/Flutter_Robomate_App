@@ -81,7 +81,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         builder: (context, state) {
           return Scaffold(
             appBar: appBar(context, state),
-            drawer: const AppDrawer(),
+            drawer:  AppDrawer(mContext:context ,),
             body: isDataLoaded ? homeContainer(state) : Container(),
             floatingActionButton: Column(
               mainAxisAlignment: MainAxisAlignment.end,

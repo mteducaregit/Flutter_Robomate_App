@@ -30,13 +30,13 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   List<SubjectListModel> _subjectList = [];
 
   final List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
-  late  FilterBloc  filterBloc;
+    FilterBloc?  filterBloc;
 
   @override
   void initState() {
     _bloc = TestBloc();
-    filterBloc = context.read<FilterBloc>();
-    filterBloc.createController();
+    filterBloc = FilterBloc();
+    filterBloc?.createController();
 
     _subjectList = _bloc.state.subjectList??[];
     _tabs = _subjectList.map((subject) {
@@ -55,9 +55,11 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
 
   @override
   void dispose() {
-    filterBloc.fromDateController.dispose();
-    filterBloc.toDateController.dispose();
-    filterBloc.close();
+    AppLogger.log("dispose");
+    filterBloc?.fromDateController.dispose();
+    filterBloc?.toDateController.dispose();
+    filterBloc?.close();
+    Intro.of(context).dispose();
     super.dispose();
   }
 
@@ -97,7 +99,9 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
                     state.testTileList!.isNotEmpty)
                 ? testList(state)
                 : emptyTestList(state),
-            floatingActionButton: buildFilter(),
+            floatingActionButton:(state.testTileList?.length != null &&
+                state.testTileList!.isNotEmpty)
+                ? buildFilter():null,
           );
         });
   }
@@ -125,12 +129,14 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           ? PreferredSize(
               preferredSize:
                   const Size.fromHeight(50), // Adjust the height as needed
-              child: IntroStepBuilder(
+              child: /*_tabBarView("")*/
+              IntroStepBuilder(
                 order: 2,
+
                 overlayBuilder: (params) {
                   return buildHelperOverlay(params, _bloc.subjectListHelpText);
                 },
-                builder: (context, key) => _tabBarView(key),
+                builder: (context, key) =>  _tabBarView(""),
               ),
             )
           : const PreferredSize(
@@ -140,6 +146,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
               ),
             ),
       actions: [
+
         IconButton(
           icon: const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {
@@ -152,7 +159,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
 
   PreferredSizeWidget _tabBarView(key) {
     return TabBar(
-      key: key,
+    //  key: key,
       unselectedLabelStyle: const PoppinsTextStyle.regular()
           .size17()
           .copyWith(color: Colors.white),
@@ -209,13 +216,29 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
       height: 55.0,
       width: 55.0,
       color: Colors.transparent,
-      child: IntroStepBuilder(
+      child:
+    /*  FloatingActionButton(
+       //   key: key,
+        //  heroTag: "uniqueFilterButtonTag",
+          onPressed: () {
+            handleFilterButton();
+          },
+          backgroundColor: redDarkColor,
+          shape:
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+          child: const Text(
+            "ñ",
+            style: TextStyle(fontFamily: "Robo", fontSize: 16),
+          ))*/
+
+      IntroStepBuilder(
         order: 1,
         overlayBuilder: (params) {
           return buildHelperOverlay(params, _bloc.buyNowHelpText);
         },
         builder: (context, key) => FloatingActionButton(
             key: key,
+            heroTag: "uniqueFilterButtonTag",
             onPressed: () {
               handleFilterButton();
             },
@@ -255,7 +278,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
 
   void handleFilterButton() {
     AppMessage.showTestFilterAlertDialog(context,
-        bloc: filterBloc,
+        bloc: filterBloc!,
         positiveButtonText: "Show",
         negativeButtonText: "Cancel", onTimePickerPressed: (bloc) {
       showTimePicker(bloc);

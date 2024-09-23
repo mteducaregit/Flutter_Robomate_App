@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
 import 'package:dio/src/response.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -30,7 +31,6 @@ import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../base_bloc.dart';
 
-
 enum VideoPlayStatus {
   invalid,
   valid,
@@ -48,7 +48,7 @@ class VideoPlayState {
   bool? testSolutionIsLock = false;
   bool? isHtmlContentAvl = false;
   String? htmlUrl;
-  bool? viewHTMLContainer=false;
+  bool? viewHTMLContainer = false;
 
   String? avFileUrlOnline;
   String? playableUrl;
@@ -57,14 +57,14 @@ class VideoPlayState {
   String? subtitleUrl;
   String? authUrl;
   bool isAddedInRevision = false;
-   int? viewText;
+  int? viewText;
   List<VNotesModel>? vNoteList;
-  int? videoPosition=0;
+  int? videoPosition = 0;
 
-   bool? showSampleRate=true;
-   String? overAllRating;
+  bool? showSampleRate = true;
+  String? overAllRating;
 
-    bool? pauseVideo=false;
+  bool? pauseVideo = false;
   VideoPlayState(
       {this.status = VideoPlayStatus.invalid,
       this.contentTypeCode,
@@ -76,21 +76,20 @@ class VideoPlayState {
       this.testSolutionIsLock,
       this.htmlUrl,
       this.isHtmlContentAvl,
-        this.viewHTMLContainer,
+      this.viewHTMLContainer,
       this.avFileUrlOnline,
       this.playableUrl,
-         this.videoPosition,
-        this.pauseVideo,
+      this.videoPosition,
+      this.pauseVideo,
       this.avFileUrlOffline,
       this.isHasToken = false,
       this.subtitleUrl,
       this.authUrl,
       this.isAddedInRevision = false,
       this.viewText,
-        this.vNoteList,
-        this.showSampleRate,
-         this.overAllRating
-      });
+      this.vNoteList,
+      this.showSampleRate,
+      this.overAllRating});
 
   VideoPlayState copyWith(
       {VideoPlayStatus? status,
@@ -105,19 +104,18 @@ class VideoPlayState {
       bool? isHtmlContentAvl,
       String? avFileUrlOnline,
       String? playableUrl,
-        int? videoPosition,
+      int? videoPosition,
       String? avFileUrlOffline,
       bool? isHasToken,
-        bool? viewHTMLContainer,
+      bool? viewHTMLContainer,
       String? subtitleUrl,
       String? authUrl,
       bool? isAddedInRevision,
-        int? viewText,
-        List<VNotesModel>? vNoteList,
-       bool?  showSampleRate,
-        String? overAllRating,
-        bool? pauseVideo
-      }) {
+      int? viewText,
+      List<VNotesModel>? vNoteList,
+      bool? showSampleRate,
+      String? overAllRating,
+      bool? pauseVideo}) {
     return VideoPlayState(
         status: status ?? this.status,
         contentTypeCode: contentTypeCode ?? this.contentTypeCode,
@@ -130,21 +128,20 @@ class VideoPlayState {
         testSolutionIsLock: testSolutionIsLock ?? this.testSolutionIsLock,
         htmlUrl: htmlUrl ?? this.htmlUrl,
         isHtmlContentAvl: isHtmlContentAvl ?? this.isHtmlContentAvl,
-        viewHTMLContainer:viewHTMLContainer ?? this.viewHTMLContainer,
+        viewHTMLContainer: viewHTMLContainer ?? this.viewHTMLContainer,
         avFileUrlOnline: avFileUrlOnline ?? this.avFileUrlOnline,
         playableUrl: playableUrl ?? this.playableUrl,
-        videoPosition:videoPosition ?? this.videoPosition,
+        videoPosition: videoPosition ?? this.videoPosition,
         avFileUrlOffline: avFileUrlOffline ?? this.avFileUrlOffline,
         isHasToken: isHasToken ?? this.isHasToken,
         subtitleUrl: subtitleUrl ?? this.subtitleUrl,
         authUrl: authUrl ?? this.authUrl,
         isAddedInRevision: isAddedInRevision ?? this.isAddedInRevision,
         viewText: viewText ?? this.viewText,
-        vNoteList:vNoteList ?? this.vNoteList,
-        showSampleRate:showSampleRate ?? this.showSampleRate,
-        overAllRating:overAllRating ?? this.overAllRating,
-        pauseVideo: pauseVideo ?? this.pauseVideo
-    );
+        vNoteList: vNoteList ?? this.vNoteList,
+        showSampleRate: showSampleRate ?? this.showSampleRate,
+        overAllRating: overAllRating ?? this.overAllRating,
+        pauseVideo: pauseVideo ?? this.pauseVideo);
   }
 
   @override
@@ -160,7 +157,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   final DateFormat formatter = DateFormat('yyyy-MM-dd');
   final DateFormat YYYYMMDDHHMMSSformatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
-  String assetName="";
+  String assetName = "";
   String? assetId;
   String? locatorName;
 
@@ -171,8 +168,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
   var mAVFileUrlOnline;
 
-  final connectivityResult =   Connectivity().checkConnectivity();
-  var isOnline=true;
+  final connectivityResult = Connectivity().checkConnectivity();
+  var isOnline = true;
 
   Future<String?> getProductDatabasePath() async {
     try {
@@ -230,10 +227,11 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       List<ProductContentDetailModel> avLectureTest = [];
       List<List<ProductContentDetailModel>> avTotalLectureContent = [];
 
-      List<VNotesModel>? vNoteList=[];
+      List<VNotesModel>? vNoteList = [];
       String? htmlUrl;
       for (var mContentTypeCode in contentTypeCode) {
-        if (mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeHTML)) {
+        if (mContentTypeCode
+            .equalsIgnoreCase(MtConstants.contentTypeCodeHTML)) {
           avLecture = await CourseDBHelper.getContentList(
               modelCode,
               mContentTypeCode,
@@ -252,19 +250,22 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           }
           avTotalLectureContent.add(avLecture);
           break;
-        } else if (mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeTestExternal)) {
-          isOnline=true;
+        } else if (mContentTypeCode
+            .equalsIgnoreCase(MtConstants.contentTypeCodeTestExternal)) {
+          isOnline = true;
           avLectureTest = await CourseDBHelper.getContentList(
               modelCode,
               mContentTypeCode,
               SessionManager.instance.userModel.userCode ?? "");
           break;
         } else {
-
-          if (mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeAVLec) ||
-              mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeExternalLink) ||
-              mContentTypeCode.equalsIgnoreCase(MtConstants.contentTypeCodeYoutubeLink)) {
-            isOnline=true;
+          if (mContentTypeCode
+                  .equalsIgnoreCase(MtConstants.contentTypeCodeAVLec) ||
+              mContentTypeCode
+                  .equalsIgnoreCase(MtConstants.contentTypeCodeExternalLink) ||
+              mContentTypeCode
+                  .equalsIgnoreCase(MtConstants.contentTypeCodeYoutubeLink)) {
+            isOnline = true;
             avLecture = await CourseDBHelper.getContentList(
                 modelCode,
                 mContentTypeCode,
@@ -272,7 +273,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
             avTotalLectureContent.add(avLecture);
           } else {
-            isOnline=true;
+            isOnline = true;
             avLectureTest = await CourseDBHelper.getContentList(
                 modelCode,
                 mContentTypeCode,
@@ -284,38 +285,40 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         avTotalLectureContent.add(avLectureTest);
       }
 
-if(avTotalLectureContent.length==1)
-  {
-    var tempAvLecture = avTotalLectureContent.elementAt(0);
-if(tempAvLecture?.elementAtOrNull(0)?.contentTypeCode?.equalsIgnoreCase(MtConstants.contentTypeCodeHTML)==true)
-  {
-    commit(state.copyWith(viewHTMLContainer:true));
-  }else if(tempAvLecture?.elementAtOrNull(0)?.contentTypeCode?.equalsIgnoreCase(MtConstants.contentTypeCodeTestExternal)==true)
-   {
-     commit(state.copyWith(viewHTMLContainer:false));
-if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
-  goToTestWelcomeScreen(tempAvLecture);
-}else{
-  AppMessage.errorMessage("Testnot available");
-}
-
-    }
-  }
-
-
-
+      if (avTotalLectureContent.length == 1) {
+        var tempAvLecture = avTotalLectureContent.elementAt(0);
+        if (tempAvLecture
+                ?.elementAtOrNull(0)
+                ?.contentTypeCode
+                ?.equalsIgnoreCase(MtConstants.contentTypeCodeHTML) ==
+            true) {
+          commit(state.copyWith(viewHTMLContainer: true));
+        } else if (tempAvLecture
+                ?.elementAtOrNull(0)
+                ?.contentTypeCode
+                ?.equalsIgnoreCase(MtConstants.contentTypeCodeTestExternal) ==
+            true) {
+          commit(state.copyWith(viewHTMLContainer: false));
+          if (!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
+            goToTestWelcomeScreen(tempAvLecture);
+          } else {
+            AppMessage.errorMessage("Testnot available");
+          }
+        }
+      }
 
       var tempAvLecture = avTotalLectureContent.elementAt(0);
       var tempAvLectureTest = avTotalLectureContent.elementAt(1);
 
       _avLecture = avLecture;
 
-       int? viewText=0;
-      viewText=  int.tryParse(avLecture.firstOrNull?.contentAccessCount??"0")??0;
+      int? viewText = 0;
+      viewText =
+          int.tryParse(avLecture.firstOrNull?.contentAccessCount ?? "0") ?? 0;
 
       productContentCodeAV = avLecture.firstOrNull?.productContentCode;
-      vNoteList=avLecture.firstOrNull?.vNoteList;
- bool showSampleRate= isEmpty(  avLecture.firstOrNull?.myRating);
+      vNoteList = avLecture.firstOrNull?.vNoteList;
+      bool showSampleRate = isEmpty(avLecture.firstOrNull?.myRating);
 
       commit(state.copyWith(
           status: VideoPlayStatus.valid,
@@ -325,12 +328,11 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
           isHtmlContentAvl: isHtmlContentAvl,
           htmlUrl: htmlUrl,
           avLecture: tempAvLecture,
-          showSampleRate:showSampleRate ,
+          showSampleRate: showSampleRate,
           avLectureTest: tempAvLectureTest,
-      viewText: viewText,
-        isAddedInRevision: avLecture.firstOrNull?.isRevisionAdded??false,
-          vNoteList:vNoteList
-      ));
+          viewText: viewText,
+          isAddedInRevision: avLecture.firstOrNull?.isRevisionAdded ?? false,
+          vNoteList: vNoteList));
       return true;
     } catch (e) {
       AppMessage.errorMessage("$e");
@@ -341,58 +343,57 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
   Future<bool> playOnlineVideo({BuildContext? context}) async {
     try {
       folderLocation = pref.sdcardLocation;
-      if( context?.deviceType()==ScreenType.tablet ) {
-        commit(state.copyWith(
-         pauseVideo: true));
+      if (context?.deviceType() == ScreenType.tablet) {
+        commit(state.copyWith(pauseVideo: true));
       }
       String authUrl =
-          "${pref.appConfiguration?.config?.apiRootUrl ??MtConstants.baseUrl}${sprintf("ams/getkey?KID=%1\$s", [
+          "${pref.appConfiguration?.config?.apiRootUrl ?? MtConstants.baseUrl}${sprintf("ams/getkey?KID=%1\$s", [
             productContentCodeAV
           ])}";
 
-      if (_avLecture?.first.contentTypeCode.toString().equalsIgnoreCase(MtConstants.contentTypeCodeExternalLink) ??
+      if (_avLecture?.first.contentTypeCode
+              .toString()
+              .equalsIgnoreCase(MtConstants.contentTypeCodeExternalLink) ??
           false) {
         if (connectivityResult == ConnectivityResult.none) {
           //player show error
           AppMessage.errorMessage("Internet connection unavailable.");
         } else {
           try {
-            await _homeRepository.getVideoFlag().then((value) async{
-    bool isPythonFlag=value.data["VideoPalyerAPIFlag"].toString().contains("python");
-      if(isPythonFlag) {
-  await _homeRepository
-      .getAccessContentUrl(
-      _avLecture?.first.productContentFileUrl ?? "",
-      productContentCodeAV ?? "")
-      .then((value) async{
+            await _homeRepository.getVideoFlag().then((value) async {
+              bool isPythonFlag = value.data["VideoPalyerAPIFlag"]
+                  .toString()
+                  .contains("python");
+              if (isPythonFlag) {
+                await _homeRepository
+                    .getAccessContentUrl(
+                        _avLecture?.first.productContentFileUrl ?? "",
+                        productContentCodeAV ?? "")
+                    .then((value) async {
+                  var datas = await decodeResponse(value);
 
-    var datas = await decodeResponse(value);
+                  var mAVFileUrlOnline = datas?["ContentUrl"];
+                  var mPlayableURL = datas?["ContentUrl"];
+                  var mIsHasToken = datas?["hasToken"];
+                  var SubtitleUrl = datas?["SubtitleUrl"];
 
-    var mAVFileUrlOnline = datas?["ContentUrl"];
-    var mPlayableURL = datas?["ContentUrl"];
-    var mIsHasToken =datas?["hasToken"];
-    var SubtitleUrl = datas?["SubtitleUrl"];
-
-    commit(state.copyWith(
-        avFileUrlOnline: mAVFileUrlOnline,
-        playableUrl: mPlayableURL,
-        isHasToken: mIsHasToken,
-        subtitleUrl: SubtitleUrl,
-        authUrl: authUrl,
-        pauseVideo: false
-
-    ));
-  });
-} else
-  {
- await generateUrlWithAssetName(_avLecture?.first.productContentFileUrl ?? "",
-    productContentCodeAV ?? "");
-  }
+                  commit(state.copyWith(
+                      avFileUrlOnline: mAVFileUrlOnline,
+                      playableUrl: mPlayableURL,
+                      isHasToken: mIsHasToken,
+                      subtitleUrl: SubtitleUrl,
+                      authUrl: authUrl,
+                      pauseVideo: false));
+                });
+              } else {
+                await generateUrlWithAssetName(
+                    _avLecture?.first.productContentFileUrl ?? "",
+                    productContentCodeAV ?? "");
+              }
             });
-          } catch(e) {
-      AppMessage.errorMessage("Unknown Error");
+          } catch (e) {
+            AppMessage.errorMessage("Unknown Error");
           }
-
         }
       } else {
         // offline video play
@@ -404,23 +405,22 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
 
             AppMessage.errorMessage("Internet connection unavailable.");
           } else {
-
-
             try {
-              await _homeRepository.getVideoFlag().then((value) async{
-                bool isPythonFlag=value.data["VideoPalyerAPIFlag"].toString().contains("python");
-                if(isPythonFlag) {
+              await _homeRepository.getVideoFlag().then((value) async {
+                bool isPythonFlag = value.data["VideoPalyerAPIFlag"]
+                    .toString()
+                    .contains("python");
+                if (isPythonFlag) {
                   await _homeRepository
                       .getAccessContentUrl(
-                      _avLecture?.first.productContentFileUrl ?? "",
-                      productContentCodeAV ?? "")
-                      .then((value) async{
+                          _avLecture?.first.productContentFileUrl ?? "",
+                          productContentCodeAV ?? "")
+                      .then((value) async {
                     var datas = await decodeResponse(value);
                     var mAVFileUrlOnline = datas?["ContentUrl"];
                     var mPlayableURL = datas?["ContentUrl"];
                     var mIsHasToken = datas?["hasToken"];
                     var SubtitleUrl = datas?["SubtitleUrl"];
-
                     commit(state.copyWith(
                         avFileUrlOnline: mAVFileUrlOnline,
                         playableUrl: mPlayableURL,
@@ -428,17 +428,15 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
                         subtitleUrl: SubtitleUrl,
                         authUrl: authUrl));
                   });
-                } else
-                {
-                  await generateUrlWithAssetName(_avLecture?.first.productContentFileUrl ?? "",
+                } else {
+                  await generateUrlWithAssetName(
+                      _avLecture?.first.productContentFileUrl ?? "",
                       productContentCodeAV ?? "");
                 }
               });
-            } catch(e)
-            {
-              AppMessage.errorMessage("Unknown Error");
+            } catch (e) {
+              // AppMessage.errorMessage("${Response}");
             }
-
           }
         }
       }
@@ -449,30 +447,26 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
       return false;
     }
   }
- Future<int> fetchVideoPauseDuration()
-  async{
-    int videoPosition=0 ;
+
+  Future<int> fetchVideoPauseDuration() async {
+    int videoPosition = 0;
 
     try {
-     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
-     CourseDBHelper.dbName =
-     '${SessionManager.instance.selectedProduct.productCode}.db';
-     await CourseDBHelper.getVideoPauseDuration(
-         productContentCode: productContentCodeAV,
-     ).then((value) {
-       videoPosition = value;
-     });
-   }catch(e)
-    {
-
-    }
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+          '${SessionManager.instance.selectedProduct.productCode}.db';
+      await CourseDBHelper.getVideoPauseDuration(
+        productContentCode: productContentCodeAV,
+      ).then((value) {
+        videoPosition = value;
+      });
+    } catch (e) {}
     commit(state.copyWith(
-        videoPosition: videoPosition,
-
-  ));
+      videoPosition: videoPosition,
+    ));
     return videoPosition;
-
   }
+
   Future<Map<String, dynamic>?> decodeResponse(Response response) async {
     var encVal = response.headers["ENC"] != null ? true : false;
     if (encVal) {
@@ -488,7 +482,8 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
             strIV = pref.userModel?.userCode?.substring(0, 16);
           }
 
-          var strDecResponse =await Base64Utils.callDartEncryption(strEncResponse, strIV ?? "", key);
+          var strDecResponse = await Base64Utils.callDartEncryption(
+              strEncResponse, strIV ?? "", key);
           Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
           return objDec;
         } catch (e) {
@@ -522,7 +517,8 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
     }
   }
 
-  Future<bool> getCreatedThumbnailPath(String revisionName, isRemoveInRevision) async {
+  Future<bool> getCreatedThumbnailPath(
+      String revisionName, isRemoveInRevision) async {
     var ui8List;
     var path;
     final connectivityResult = Connectivity().checkConnectivity();
@@ -530,11 +526,9 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
     try {
       if (SessionManager.instance.selectedProduct.isOnline == true) {
         if (connectivityResult != ConnectivityResult.none) {
-        //  ui8List = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
+          //  ui8List = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
           ui8List = await VideoThumbnail.thumbnailFile(
-              video: mAVFileUrlOnline ?? "",
-              imageFormat: ImageFormat.WEBP
-          );
+              video: mAVFileUrlOnline ?? "", imageFormat: ImageFormat.WEBP);
         }
       } else {
         if (false) {
@@ -542,15 +536,15 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
           var relativeUrl = mAVFileUrlOnline?.replaceAll("\\.mp4", "\\.jpg");
           var mFolderLocation = folderLocation;
         } else {
- try {
-   ui8List = await VideoThumbnail.thumbnailFile(
-       video: "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4" ?? "",
-       imageFormat: ImageFormat.WEBP
-   );
- }catch(e)
-    {
-      print(e);
-    }
+          try {
+            ui8List = await VideoThumbnail.thumbnailFile(
+                video:
+                    "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4" ??
+                        "",
+                imageFormat: ImageFormat.WEBP);
+          } catch (e) {
+            print(e);
+          }
           //await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
         }
       }
@@ -626,302 +620,325 @@ if(!isEmpty(tempAvLecture.elementAtOrNull(0)?.testCode)) {
       var v = await platform.invokeMethod("nativeThumFromVideo", arguments);
       // {"response": response, "strIV": strIV, "key": key}
       return v;
-    } catch (e) {
-    }
+    } catch (e) {}
     return null;
   }
 
-
-   Future<void> updateVideoPauseStatus({int? videoTimePosition}) async{
-      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
-      CourseDBHelper.dbName =
-      '${SessionManager.instance.selectedProduct.productCode}.db';
-      await CourseDBHelper.updateVideoPauseStatus(productContentCode:productContentCodeAV??"" ,time:videoTimePosition ?? 1000 );
-
-    }
-
-  Future<void> setVideoCompleteData(VideoPlayerValue? value, String? chapterCode)  async{
+  Future<void> updateVideoPauseStatus({int? videoTimePosition}) async {
     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
     CourseDBHelper.dbName =
-    '${SessionManager.instance.selectedProduct.productCode}.db';
-
- double total;
-    total= ((value?.position.inMilliseconds??0) *100 / (value?.duration.inMilliseconds??1));
-var  currentDurationInSecond = ((value?.duration.inMilliseconds??0)/1000 ).round();
-
-if(currentDurationInSecond>5)
-  {
-    UserActivityContentDetailModel userActivity =UserActivityContentDetailModel();
-
-    userActivity.userCode=SessionManager.instance.userModel.userCode;
-    userActivity.userActivityIndividualID=Utils.getUniqueID(SessionManager.instance.userModel.userCode??"", "ACT-CONTENT-I-ID");
-    userActivity.accessDate=formatter.format(DateTime.now());
-
-    String batchCode = SessionManager.instance.listBatchModel.first.batchCode??"0";
-    String centerCode = SessionManager.instance.listBatchModel.first.centerCode??"0";
-    String batchCodeFromDB= pref.userLectureBatchCode??"";
-
-
-     if(batchCodeFromDB.isNotEmpty)
-       {
-         batchCode= batchCodeFromDB;
-       }
-    userActivity.centerCode=centerCode;
-    userActivity.batchCode=batchCode;
-    userActivity.accessDuration=currentDurationInSecond.toString();
-    userActivity.productContentCode=_avLecture?.first.productContentCode;
-    userActivity.productCode=SessionManager.instance.selectedProduct.productCode;
-
-    int? accessCount  = await CourseDBHelper.getStudentActivityAccessCount(
-        productContentCode: _avLecture?.first.productContentCode ?? "",
-        userCode: SessionManager.instance.userModel.userCode ?? "",
-        batchCode: batchCode ?? "",
-        centerCode: centerCode ?? "");
-   updateVideoPauseStatus(videoTimePosition :0);
-    AppLogger.log("setVideoCompleteData total : $total") ;
-
-    await CourseDBHelper.insertStudentContentActivityIndividualDetails(userActivity,0);
-
-    if(total>90) {
-  accessCount = accessCount + 1;
-
-  await CourseDBHelper.manipulateStudentContentActivitySummaryDetails(
-      userActivity, accessCount.toString(), "");
-}
-else {
-
-
-   AppLogger.log("setVideoCompleteData total : $total") ;
-
-   if (accessCount == 0) {
-     userActivity.accessDuration="";
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    await CourseDBHelper.updateVideoPauseStatus(
+        productContentCode: productContentCodeAV ?? "",
+        time: videoTimePosition ?? 1000);
   }
-   else
-     {
-       accessCount = accessCount + 1;
-       await CourseDBHelper.manipulateStudentContentActivitySummaryDetails(
-           userActivity, accessCount.toString(), "");
-     }
-}
-    int  viewText=accessCount;
-    if( connectivityResult!= ConnectivityResult.none )
-      {
-        if(SessionManager.instance.userModel.userCode?.isNotEmpty==true)
-          {
-            WorkManagerService.instance.handleActionUploadUserActivity(
-              productContentCode: _avLecture?.first.productContentCode??"",
-              productCode: SessionManager.instance.selectedProduct.productCode,
-              userCode: SessionManager.instance.userModel.userCode,
-            );
-          }
+
+  Future<void> setVideoCompleteData(
+      VideoPlayerValue? value, String? chapterCode) async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+
+    double total;
+    total = ((value?.position.inMilliseconds ?? 0) *
+        100 /
+        (value?.duration.inMilliseconds ?? 1));
+    var currentDurationInSecond =
+        ((value?.duration.inMilliseconds ?? 0) / 1000).round();
+
+    if (currentDurationInSecond > 5) {
+      UserActivityContentDetailModel userActivity =
+          UserActivityContentDetailModel();
+
+      userActivity.userCode = SessionManager.instance.userModel.userCode;
+      userActivity.userActivityIndividualID = Utils.getUniqueID(
+          SessionManager.instance.userModel.userCode ?? "", "ACT-CONTENT-I-ID");
+      userActivity.accessDate = formatter.format(DateTime.now());
+
+      String batchCode =
+          SessionManager.instance.listBatchModel.first.batchCode ?? "0";
+      String centerCode =
+          SessionManager.instance.listBatchModel.first.centerCode ?? "0";
+      String batchCodeFromDB = pref.userLectureBatchCode ?? "";
+
+      if (batchCodeFromDB.isNotEmpty) {
+        batchCode = batchCodeFromDB;
+      }
+      userActivity.centerCode = centerCode;
+      userActivity.batchCode = batchCode;
+      userActivity.accessDuration = currentDurationInSecond.toString();
+      userActivity.productContentCode = _avLecture?.first.productContentCode;
+      userActivity.productCode =
+          SessionManager.instance.selectedProduct.productCode;
+
+      int? accessCount = await CourseDBHelper.getStudentActivityAccessCount(
+          productContentCode: _avLecture?.first.productContentCode ?? "",
+          userCode: SessionManager.instance.userModel.userCode ?? "",
+          batchCode: batchCode ?? "",
+          centerCode: centerCode ?? "");
+      updateVideoPauseStatus(videoTimePosition: 0);
+      AppLogger.log("setVideoCompleteData total : $total");
+
+      await CourseDBHelper.insertStudentContentActivityIndividualDetails(
+          userActivity, 0);
+
+      if (total > 90) {
+        accessCount = accessCount + 1;
+
+        await CourseDBHelper.manipulateStudentContentActivitySummaryDetails(
+            userActivity, accessCount.toString(), "");
+      } else {
+        AppLogger.log("setVideoCompleteData total : $total");
+
+        if (accessCount == 0) {
+          userActivity.accessDuration = "";
+        } else {
+          accessCount = accessCount + 1;
+          await CourseDBHelper.manipulateStudentContentActivitySummaryDetails(
+              userActivity, accessCount.toString(), "");
+        }
+      }
+      int viewText = accessCount;
+      if (connectivityResult != ConnectivityResult.none) {
+        if (SessionManager.instance.userModel.userCode?.isNotEmpty == true) {
+          WorkManagerService.instance.handleActionUploadUserActivity(
+            productContentCode: _avLecture?.first.productContentCode ?? "",
+            productCode: SessionManager.instance.selectedProduct.productCode,
+            userCode: SessionManager.instance.userModel.userCode,
+          );
+        }
       }
 
-     int? totalDurationInSecond=value?.duration.inSeconds;
-    await uploadGamificationData(productContentCode:_avLecture?.first.productContentCode , moduleCode:_avLecture?.first.moduleCode ,chapterCode:chapterCode ,eventName:"Video",rating: 0,eventTotalTime: totalDurationInSecond, eventTimeSpent:0, testScore:"0", isShowAnimation:false);
-    commit(state.copyWith(viewText:viewText));
-
+      int? totalDurationInSecond = value?.duration.inSeconds;
+      await uploadGamificationData(
+          productContentCode: _avLecture?.first.productContentCode,
+          moduleCode: _avLecture?.first.moduleCode,
+          chapterCode: chapterCode,
+          eventName: "Video",
+          rating: 0,
+          eventTotalTime: totalDurationInSecond,
+          eventTimeSpent: 0,
+          testScore: "0",
+          isShowAnimation: false);
+      commit(state.copyWith(viewText: viewText));
+    }
   }
 
-  }
-  uploadGamificationData({ String? productContentCode ,String? moduleCode ,String? chapterCode ,String? eventName,  int? rating,  int? eventTotalTime,  int? eventTimeSpent,  String? testScore,  bool? isShowAnimation})
-  {
-    GamificationModel gamification=GamificationModel() ;
-   String? subjectCode =SessionManager.instance.selectedSubject?.subjectCode;
+  uploadGamificationData(
+      {String? productContentCode,
+      String? moduleCode,
+      String? chapterCode,
+      String? eventName,
+      int? rating,
+      int? eventTotalTime,
+      int? eventTimeSpent,
+      String? testScore,
+      bool? isShowAnimation}) {
+    GamificationModel gamification = GamificationModel();
+    String? subjectCode = SessionManager.instance.selectedSubject?.subjectCode;
 
-    gamification.userCode=SessionManager.instance.userModel.userCode;
-    gamification.productCode=SessionManager.instance.selectedProduct.productCode;
+    gamification.userCode = SessionManager.instance.userModel.userCode;
+    gamification.productCode =
+        SessionManager.instance.selectedProduct.productCode;
 
-    gamification.subjectCode=subjectCode;
-    gamification.chapterCode=chapterCode ;
-    gamification.moduleCode=moduleCode ;
-    gamification.productContentCode=productContentCode ;
-    gamification.sessionID=pref.gamificationSession ;
-    gamification.eventName=eventName;
+    gamification.subjectCode = subjectCode;
+    gamification.chapterCode = chapterCode;
+    gamification.moduleCode = moduleCode;
+    gamification.productContentCode = productContentCode;
+    gamification.sessionID = pref.gamificationSession;
+    gamification.eventName = eventName;
 
-    int event_seq=pref.gamificationEventSeq??0;
+    int event_seq = pref.gamificationEventSeq ?? 0;
 
-    gamification.eventSeq=event_seq;
-    gamification.createdDateTime= YYYYMMDDHHMMSSformatter.format(DateTime.now());
-    gamification.testScore=testScore;
-    gamification.rating=rating;
-    gamification.sessionTimeSpent=0;
-    gamification.eventTotalTime=eventTotalTime;
-    gamification.eventTimeSpent=eventTimeSpent;
-    gamification.isSynced=true;
+    gamification.eventSeq = event_seq;
+    gamification.createdDateTime =
+        YYYYMMDDHHMMSSformatter.format(DateTime.now());
+    gamification.testScore = testScore;
+    gamification.rating = rating;
+    gamification.sessionTimeSpent = 0;
+    gamification.eventTotalTime = eventTotalTime;
+    gamification.eventTimeSpent = eventTimeSpent;
+    gamification.isSynced = true;
 
     WorkManagerService.instance.handleActionGamification(gamification);
-
   }
 
-  Future<void> handleVNoteItem(List<VNotesModel> vNoteList,VNotesModel vNote,bool isChanged, String mode) async {
-    vNote.productContentCode=productContentCodeAV;
+  Future<void> handleVNoteItem(List<VNotesModel> vNoteList, VNotesModel vNote,
+      bool isChanged, String mode) async {
+    vNote.productContentCode = productContentCodeAV;
 
-     if(isChanged) {
-       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
-       CourseDBHelper.dbName =
-       '${SessionManager.instance.selectedProduct.productCode}.db';
+    if (isChanged) {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+          '${SessionManager.instance.selectedProduct.productCode}.db';
 
-       bool isDataAdded = await CourseDBHelper
-           .manipulateStudentVNoteActivityData(
-           vNote: vNote,
-           userCode: SessionManager.instance.userModel.userCode ?? "",
-           mode: mode);
+      bool isDataAdded =
+          await CourseDBHelper.manipulateStudentVNoteActivityData(
+              vNote: vNote,
+              userCode: SessionManager.instance.userModel.userCode ?? "",
+              mode: mode);
 
-       if (isDataAdded) {
-         if (connectivityResult != ConnectivityResult.none) {
-           await WorkManagerService.instance.handleActionVNoteUpload(
-             courseCode: SessionManager.instance.selectedProduct.courseCode,
-             productCode: productContentCodeAV,
-             userCode: SessionManager.instance.userModel.userCode,
-           );
-         }
-       }
-     }
-
+      if (isDataAdded) {
+        if (connectivityResult != ConnectivityResult.none) {
+          await WorkManagerService.instance.handleActionVNoteUpload(
+            courseCode: SessionManager.instance.selectedProduct.courseCode,
+            productCode: productContentCodeAV,
+            userCode: SessionManager.instance.userModel.userCode,
+          );
+        }
+      }
+    }
   }
 
   void clear() {
     commit(state.copyWith(
         status: VideoPlayStatus.invalid,
         isLoading: true,
-        contentTypeCode:[],
-        avTotalLectureContent:[],
-        avLecture:[],
+        contentTypeCode: [],
+        avTotalLectureContent: [],
+        avLecture: [],
         avLectureTest: [],
         testIsLock: true,
         authUrl: '',
-        playableUrl:'',
-        testSolutionIsLock:true,
+        playableUrl: '',
+        testSolutionIsLock: true,
         isAddedInRevision: false,
-        vNoteList:[]
-
-    ));
+        vNoteList: []));
   }
 
-   Future<void>  updateRatingInStudentContentActivitySummaryDetails(String rating) async{
-     await CourseDBHelper.updateRatingInStudentContentActivitySummaryDetails(userCode: SessionManager.instance.userModel.userCode ?? "", productCode: SessionManager.instance.selectedProduct.productCode??"" , productContentCode: productContentCodeAV??"", rating: rating);
- try {
-   await  _homeRepository.sendUserContentRatingDetails(userCode:SessionManager.instance.userModel.userCode,productContentCode: productContentCodeAV,rating:rating  ).then((value) async{
-     await CourseDBHelper.updateSyncStatus(
-         CourseDBTableColumn.tableStudentConActSumDetails,
-         CourseDBTableColumn
-             .columnStudContActSummaryDetailsProductContentCode,
-         productContentCodeAV??"",
-         CourseDBTableColumn.columnStudentConActIndDetailsIsSync);
-      await getUserContentRatingDetailsWithProductContentCode(productContentCodeAV);
-   });
-
- } catch(e)
-     {
-       await getUserContentRatingDetailsWithProductContentCode(productContentCodeAV);
-
-     }
-  }
-
-   Future<void>getUserContentRatingDetailsWithProductContentCode(String? productContentCodeAV) async{
+  Future<void> updateRatingInStudentContentActivitySummaryDetails(
+      String rating) async {
+    await CourseDBHelper.updateRatingInStudentContentActivitySummaryDetails(
+        userCode: SessionManager.instance.userModel.userCode ?? "",
+        productCode: SessionManager.instance.selectedProduct.productCode ?? "",
+        productContentCode: productContentCodeAV ?? "",
+        rating: rating);
     try {
-      await _homeRepository.getUserContentRatingDetailsWithProductContentCode(
-          productContentCodeAV).then((value) async{
-        var response =value.data.toString();
+      await _homeRepository
+          .sendUserContentRatingDetails(
+              userCode: SessionManager.instance.userModel.userCode,
+              productContentCode: productContentCodeAV,
+              rating: rating)
+          .then((value) async {
+        await CourseDBHelper.updateSyncStatus(
+            CourseDBTableColumn.tableStudentConActSumDetails,
+            CourseDBTableColumn
+                .columnStudContActSummaryDetailsProductContentCode,
+            productContentCodeAV ?? "",
+            CourseDBTableColumn.columnStudentConActIndDetailsIsSync);
+        await getUserContentRatingDetailsWithProductContentCode(
+            productContentCodeAV);
+      });
+    } catch (e) {
+      await getUserContentRatingDetailsWithProductContentCode(
+          productContentCodeAV);
+    }
+  }
 
-        if(response.isNotEmpty &&  response.length>2 && response.contains("\""))
-        {
-          response=response.substring(1,response.length-1);
+  Future<void> getUserContentRatingDetailsWithProductContentCode(
+      String? productContentCodeAV) async {
+    try {
+      await _homeRepository
+          .getUserContentRatingDetailsWithProductContentCode(
+              productContentCodeAV)
+          .then((value) async {
+        var response = value.data.toString();
+
+        if (response.isNotEmpty &&
+            response.length > 2 &&
+            response.contains("\"")) {
+          response = response.substring(1, response.length - 1);
         }
 
-        List<String> str= [];
-        str.add(productContentCodeAV??"");
+        List<String> str = [];
+        str.add(productContentCodeAV ?? "");
         str.add(response);
 
         await CourseDBHelper.insertContentRatingDetails(str);
 
-
-        commit(
-            state.copyWith(status: VideoPlayStatus.valid,
-                showSampleRate : false,
-                overAllRating: response));
-
+        commit(state.copyWith(
+            status: VideoPlayStatus.valid,
+            showSampleRate: false,
+            overAllRating: response));
       });
-    }catch(e)
-    {
- AppLogger.log("error in getUserContentRatingDetailsWithProductContentCode  : ${e}");
+    } catch (e) {
+      AppLogger.log(
+          "error in getUserContentRatingDetailsWithProductContentCode  : ${e}");
     }
   }
 
-   Future<void>generateUrlWithAssetName(String path, String productContentCode) async{
+  Future<void> generateUrlWithAssetName(
+      String path, String productContentCode) async {
+    try {
+      await _homeRepository
+          .getMKIOAssetName(path, productContentCode)
+          .then((value) async {
+        assetName = value.data["AssetName"];
+        assetId = assetName.substring(assetName.length - 5);
+        locatorName = "${assetId}_stream_locator";
 
- try {
-   await _homeRepository.getMKIOAssetName(path, productContentCode).then((
-       value) async {
-      assetName = value.data["AssetName"];
-      assetId=assetName.substring(assetName.length - 5);
-      locatorName="${assetId}_stream_locator";
-
-      await getStreamLocator(assetName);
-   });
- }catch(e)
-     {
-       AppMessage.errorMessage("Unknown Error");
-
-     }
-
-  }
-  Future<void> getStreamLocator(String assetName) async{
-     try {
-       await _homeRepository.getStreamLocator(assetName).then((value) async{
-         List<dynamic> streamingLocators = value.data['streamingLocators'];
-
-         if (streamingLocators.length > 0) {
-            await getRetrieveTracksForISMInternal(assetName);
-         } else {
-           await  getRetrieveTracksForISM(assetName);
-         }
-       });
-     }catch(e)
-    {
+        await getStreamLocator(assetName);
+      });
+    } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
   }
 
- Future<void> getRetrieveTracksForISMInternal(String assetName)async {
-try {
-  await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
-// Accessing 'spec' object
-    Map<String, dynamic> specObject = value.data['spec'];
+  Future<void> getStreamLocator(String assetName) async {
+    try {
+      await _homeRepository.getStreamLocator(assetName).then((value) async {
+        List<dynamic> streamingLocators = value.data['streamingLocators'];
 
-// Parsing 'files'
-    List<dynamic> filesArray = specObject['files'];
-    List<String> filesNames = [];
-    for (var fileObject in filesArray) {
-      String fileName = fileObject['name'];
-      int fileSize = fileObject['size'];
-      filesNames.add(fileName);
+        if (streamingLocators.length > 0) {
+          await getRetrieveTracksForISMInternal(assetName);
+        } else {
+          await getRetrieveTracksForISM(assetName);
+        }
+      });
+    } catch (e) {
+      AppMessage.errorMessage("Unknown Error");
     }
-
-    bool hasismfile = false;
-    String filename = '';
-
-    for (int i = 0; i < filesNames.length - 1; i++) {
-      filename = filesNames[i];
-      if (filename.contains('.ism')) {
-        hasismfile = true;
-        break;
-      }
-    }
-    await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
-
-  });
-}catch(e)
-{
-  AppMessage.errorMessage("Unknown Error");
-}
   }
 
-
-
-  Future<void> getRetrieveTracksForISM(String assetName)async {
+  Future<void> getRetrieveTracksForISMInternal(String assetName) async {
     try {
-      await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
+      await _homeRepository
+          .getRetrieveTracksForISM(assetName)
+          .then((value) async {
+// Accessing 'spec' object
+        Map<String, dynamic> specObject = value.data['spec'];
+
+// Parsing 'files'
+        List<dynamic> filesArray = specObject['files'];
+        List<String> filesNames = [];
+        for (var fileObject in filesArray) {
+          String fileName = fileObject['name'];
+          int fileSize = fileObject['size'];
+          filesNames.add(fileName);
+        }
+
+        bool hasismfile = false;
+        String filename = '';
+
+        for (int i = 0; i < filesNames.length - 1; i++) {
+          filename = filesNames[i];
+          if (filename.contains('.ism')) {
+            hasismfile = true;
+            break;
+          }
+        }
+        await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
+      });
+    } catch (e) {
+      AppMessage.errorMessage("Unknown Error");
+    }
+  }
+
+  Future<void> getRetrieveTracksForISM(String assetName) async {
+    try {
+      await _homeRepository
+          .getRetrieveTracksForISM(assetName)
+          .then((value) async {
 // Accessing 'spec' object
         Map<String, dynamic> specObject = value.data['spec'];
 
@@ -945,89 +962,80 @@ try {
           }
         }
 
-      await createLocator(assetName, locatorName,hasismfile);
-    //    await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
-
+        await createLocator(assetName, locatorName, hasismfile);
+        //    await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
       });
-    }catch(e)
-    {
+    } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
-
   }
 
- Future<void> getMP4URLFromStreamLocator(String assetName ,String? locatorName, bool hasISMFile) async{
+  Future<void> getMP4URLFromStreamLocator(
+      String assetName, String? locatorName, bool hasISMFile) async {
     try {
+      await _homeRepository
+          .getMP4URLFromStreamLocator(locatorName)
+          .then((value) async {
+        String path = "";
 
-      await _homeRepository.getMP4URLFromStreamLocator(locatorName).then((value) async{
-String path="";
-
-if (hasISMFile == true) {
-  List<dynamic> streamingPathsArray = value.data['streamingPaths'];
-  if (streamingPathsArray.isNotEmpty) {
-    for (var streamingPathObject in streamingPathsArray) {
-      if (streamingPathObject['streamingProtocol'] == "Hls") {
-        List<dynamic> pathsArray = streamingPathObject['paths'];
-        for (var pathItem in pathsArray) {
-          path = pathItem as String; // Assuming path is a String
+        if (hasISMFile == true) {
+          List<dynamic> streamingPathsArray = value.data['streamingPaths'];
+          if (streamingPathsArray.isNotEmpty) {
+            for (var streamingPathObject in streamingPathsArray) {
+              if (streamingPathObject['streamingProtocol'] == "Hls") {
+                List<dynamic> pathsArray = streamingPathObject['paths'];
+                for (var pathItem in pathsArray) {
+                  path = pathItem as String; // Assuming path is a String
+                }
+              }
+            }
+          } else {
+            List<dynamic> downloadPathsArray = value.data['downloadPaths'];
+            path = downloadPathsArray[0] as String; // Assuming path is a String
+          }
+        } else {
+          List<dynamic> downloadPathsArray = value.data['downloadPaths'];
+          path = downloadPathsArray[0] as String; // Assuming path is a String
         }
-      }
-    }
-  } else {
-    List<dynamic> downloadPathsArray = value.data['downloadPaths'];
-    path = downloadPathsArray[0] as String; // Assuming path is a String
-  }
-} else {
-  List<dynamic> downloadPathsArray = value.data['downloadPaths'];
-  path = downloadPathsArray[0] as String; // Assuming path is a String
-}
 
+        if (isEmpty(path)) {
+          await createLocator(assetName, locatorName, false);
+        } else {
+          var finalUrl = Endpoints.MKIOVideoUrl + path;
 
-if(isEmpty(path))
-  {
-  await createLocator(assetName,locatorName,false);
-  } else {
-var finalUrl =Endpoints.MKIOVideoUrl +path;
+          mAVFileUrlOnline = finalUrl;
+          var mPlayableURL = finalUrl;
+          var authUrl = "";
+          var mIsHasToken = true;
+          var SubtitleUrl = "";
 
-    mAVFileUrlOnline = finalUrl ;
-    var mPlayableURL = finalUrl ;
-    var authUrl="";
-    var mIsHasToken = true;
-    var SubtitleUrl = "";
-
-    commit(state.copyWith(
-        avFileUrlOnline: mAVFileUrlOnline,
-        playableUrl: mPlayableURL,
-        isHasToken: mIsHasToken,
-        subtitleUrl: SubtitleUrl,
-        authUrl: authUrl));
-  }
-
+          commit(state.copyWith(
+              avFileUrlOnline: mAVFileUrlOnline,
+              playableUrl: mPlayableURL,
+              isHasToken: mIsHasToken,
+              subtitleUrl: SubtitleUrl,
+              authUrl: authUrl));
+        }
       });
-
-    }catch(e)
-    {
+    } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
   }
 
-   Future<void> createLocator(String assetName ,String? locatorName, bool hasISMFile) async{
-try{
-  await _homeRepository.createLocator(assetName,locatorName,hasISMFile).then((value)async{
-    var locatorName =value.data["name"];
-    await  getMP4URLFromStreamLocator(assetName,locatorName,hasISMFile);
-
-  });
-
-
-}catch(e)
-  {
-    AppMessage.errorMessage("Unknown Error");
+  Future<void> createLocator(
+      String assetName, String? locatorName, bool hasISMFile) async {
+    try {
+      await _homeRepository
+          .createLocator(assetName, locatorName, hasISMFile)
+          .then((value) async {
+        var locatorName = value.data["name"];
+        await getMP4URLFromStreamLocator(assetName, locatorName, hasISMFile);
+      });
+    } catch (e) {
+      AppMessage.errorMessage("Unknown Error");
+    }
   }
-}
+
 // todo:Linn  navigate to testWelcomeScreen
-  void goToTestWelcomeScreen(List<ProductContentDetailModel> tempAvLecture) {
-
-  }
-
+  void goToTestWelcomeScreen(List<ProductContentDetailModel> tempAvLecture) {}
 }

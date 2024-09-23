@@ -16,10 +16,12 @@ class DynamicTestListTabletScreen extends BasePage {
   const DynamicTestListTabletScreen({super.key});
 
   @override
-  State<DynamicTestListTabletScreen> createState() => _DynamicTestListTabletScreenState();
+  State<DynamicTestListTabletScreen> createState() =>
+      _DynamicTestListTabletScreenState();
 }
 
-class _DynamicTestListTabletScreenState extends BaseState<DynamicTestListTabletScreen>
+class _DynamicTestListTabletScreenState
+    extends BaseState<DynamicTestListTabletScreen>
     with TickerProviderStateMixin {
   late TestBloc _bloc;
   bool rendered = false;
@@ -33,18 +35,17 @@ class _DynamicTestListTabletScreenState extends BaseState<DynamicTestListTabletS
 
   final List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
 
-  late  FilterBloc  filterBloc;
+  late FilterBloc filterBloc;
 
-   String  startToEndTextValue="";
+  String startToEndTextValue = "";
 
   @override
   void initState() {
     _bloc = TestBloc();
     filterBloc = context.read<FilterBloc>();
-   // filterBloc.createController();
+    // filterBloc.createController();
 
-
-    _subjectList = _bloc.state.subjectList??[];
+    _subjectList = _bloc.state.subjectList ?? [];
     _tabs = _subjectList.map((subject) {
       return Tab(
         child: Text(
@@ -58,14 +59,16 @@ class _DynamicTestListTabletScreenState extends BaseState<DynamicTestListTabletS
     _tabController?.addListener(_handleTabSelection);
     super.initState();
   }
- @override
-  void dispose() {
-   filterBloc.fromDateController.dispose();
-   filterBloc.toDateController.dispose();
 
-   filterBloc.close();
+  @override
+  void dispose() {
+    filterBloc.fromDateController.dispose();
+    filterBloc.toDateController.dispose();
+
+    filterBloc.close();
     super.dispose();
   }
+
   void _handleTabSelection() {
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
 
@@ -87,9 +90,9 @@ class _DynamicTestListTabletScreenState extends BaseState<DynamicTestListTabletS
           toDate,
           filter,
           todayDate);
-    } on FormatException catch (e) {
-    }
+    } on FormatException catch (e) {}
   }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TestBloc, TestState>(
@@ -97,81 +100,121 @@ class _DynamicTestListTabletScreenState extends BaseState<DynamicTestListTabletS
         builder: (context, state) {
           return Scaffold(
             appBar: appBar(state),
-            body:  Column(
+            body: Column(
               children: [
-                Container(
-                  height: 70,
-                  color: HexColor.fromHex("#e9e9ea"),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      Flexible(
-                          flex: 1,child: Text("Test Name",style: PoppinsTextStyle.medium(color:Colors.black54).size14())),
-                      Flexible(
-                          flex: 2,child: headerTitle())
-                    ],
-                  ),
+                Column(
+                  children: [
+                    /*Container(
+                      height: 70,
+                      color: HexColor.fromHex("#e9e9ea"),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          Flexible(
+                              flex: 1,
+                              child: Text("Test Name",
+                                  style: PoppinsTextStyle.medium(
+                                          color: Colors.black54)
+                                      .size14())),
+                          Flexible(flex: 3, child: headerTitle())
+                        ],
+                      ),
+                    ),*/
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Container(
+                        height: 70,
+                        color: HexColor.fromHex("#e9e9ea"),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            Container(
+                              width: MediaQuery.of(context).size.width * 0.2,
+                              child: Text(
+                                "Test Name",
+                                style: PoppinsTextStyle.medium(
+                                        color: Colors.black54)
+                                    .size14(),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            headerTitle(context),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                (state.testTileList?.isNotEmpty==true)
+                (state.testTileList?.isNotEmpty == true)
                     ? testList(state)
                     : emptyTestList(state),
               ],
             ),
-              persistentFooterButtons: <Widget>[
-                Container(
-                  height: 50,
-                  color: Colors.orange.shade200,
-                  child: BlocBuilder<FilterBloc, FilterState>(
-                      bloc: filterBloc,
-                      builder: (context, state) {
+            persistentFooterButtons: <Widget>[
+              Container(
+                height: 50,
+                color: Colors.orange.shade200,
+                child: BlocBuilder<FilterBloc, FilterState>(
+                    bloc: filterBloc,
+                    builder: (context, state) {
                       return Row(
                         children: [
-                          Text("Filter by: ",style: PoppinsTextStyle.medium(color: Colors.redAccent).size12()),
-                          SizedBox(width: 10,),
-
-                          buildFilterOptionText(text:"All",cancelPress:()
-                          {
-
-                          }),
-                          SizedBox(width: 10,),
-                          state.isAttemptedChecked==true ?
-                            buildFilterOptionText(text:"Attempted",cancelPress:()
-                                     {
-
-                                     }) :  SizedBox(width:0),
-                          SizedBox(width: 10,),
-                          state.isUnAttemptedChecked==true  ?
-                            buildFilterOptionText(text:"Unattempted",cancelPress:()
-                            {
-
-                            }) :  SizedBox(width:0),
-                          SizedBox(width: 10,),
-                         state.isObjectiveChecked==true ?
-                            buildFilterOptionText(text:"Objective",cancelPress:()
-                            {
-
-                            }) :  SizedBox(width:0),
-                          SizedBox(width: 10,),
-                          state.isSubjectiveChecked==true  ?
-                            buildFilterOptionText(text:"Subjective",cancelPress:()
-                            {
-
-                            }) :  SizedBox(width:0),
-                          SizedBox(width: 10,),
-                          state.isLast7DaysChecked==true  ?
-                            buildFilterOptionText(text:"Last Week",cancelPress:()
-                            {
-
-                            }) :  SizedBox(width:0),
-                          SizedBox(width: 10,),
-                          state.isCustomChecked==true  ?
-                          buildFilterOptionText(text:startToEndTextValue,cancelPress:(){}) : const SizedBox(width:0),
+                          Text("Filter by: ",
+                              style: PoppinsTextStyle.medium(
+                                      color: Colors.redAccent)
+                                  .size12()),
+                          SizedBox(
+                            width: 10,
+                          ),
+                          buildFilterOptionText(
+                              text: "All", cancelPress: () {}),
+                          SizedBox(
+                            width: 10,
+                          ),
+                          state.isAttemptedChecked == true
+                              ? buildFilterOptionText(
+                                  text: "Attempted", cancelPress: () {})
+                              : SizedBox(width: 0),
+                          SizedBox(
+                            width: 10,
+                          ),
+                          state.isUnAttemptedChecked == true
+                              ? buildFilterOptionText(
+                                  text: "Unattempted", cancelPress: () {})
+                              : SizedBox(width: 0),
+                          SizedBox(
+                            width: 10,
+                          ),
+                          state.isObjectiveChecked == true
+                              ? buildFilterOptionText(
+                                  text: "Objective", cancelPress: () {})
+                              : SizedBox(width: 0),
+                          SizedBox(
+                            width: 10,
+                          ),
+                          state.isSubjectiveChecked == true
+                              ? buildFilterOptionText(
+                                  text: "Subjective", cancelPress: () {})
+                              : SizedBox(width: 0),
+                          SizedBox(
+                            width: 10,
+                          ),
+                          state.isLast7DaysChecked == true
+                              ? buildFilterOptionText(
+                                  text: "Last Week", cancelPress: () {})
+                              : SizedBox(width: 0),
+                          SizedBox(
+                            width: 10,
+                          ),
+                          state.isCustomChecked == true
+                              ? buildFilterOptionText(
+                                  text: startToEndTextValue, cancelPress: () {})
+                              : const SizedBox(width: 0),
                         ],
                       );
-                    }
-                  ),
-                )
-                ],
+                    }),
+              )
+            ],
             floatingActionButton: buildFilter(),
           );
         });
@@ -196,7 +239,7 @@ class _DynamicTestListTabletScreenState extends BaseState<DynamicTestListTabletS
           ),
         ),
       ),
-      bottom: _bloc.state.subjectList?.isNotEmpty==true
+      bottom: _bloc.state.subjectList?.isNotEmpty == true
           ? PreferredSize(
               preferredSize:
                   const Size.fromHeight(50), // Adjust the height as needed
@@ -311,78 +354,214 @@ class _DynamicTestListTabletScreenState extends BaseState<DynamicTestListTabletS
     );
   }
 
-   Widget buildFilterOptionText( {String? text, required VoidCallback?  cancelPress})
-   {
-      return InkWell(
-        onTap: ()
-        {
-          cancelPress;
-        },
-        child:Row(
-          children: [
-            Text("${text}",style: PoppinsTextStyle.medium(color: Colors.redAccent).size12()),
-           SizedBox(width: 5,),
-            Text("ŀ",style:TextStyle(fontFamily: "Robo",color: Colors.redAccent)),
-
-          ],
-        ) ,
-      );
-   }
-
-
-   Widget headerTitle()
-   {
-      return Row(
+  Widget buildFilterOptionText(
+      {String? text, required VoidCallback? cancelPress}) {
+    return InkWell(
+      onTap: () {
+        cancelPress;
+      },
+      child: Row(
         children: [
-          Expanded(
-            flex: 1,
-            child: Row(
-              children: [
-                Expanded(
-                    flex: 1,child: Text("Total Questions",style: PoppinsTextStyle.medium(color: Colors.black54).size14(),)),
-                Expanded(
-                    flex: 1,child: Text("Max Marks",style: PoppinsTextStyle.medium(color: Colors.black54).size14(),)),
-                Expanded(
-                    flex: 1,child: Text("ATT/Max ATT",style: PoppinsTextStyle.medium(color: Colors.black54).size14(),)),
-                Expanded(
-                    flex: 1,child: Text("View Solution",style: PoppinsTextStyle.medium(color: Colors.black54).size14(),)),
-              ],
-            ),
+          Text("${text}",
+              style: PoppinsTextStyle.medium(color: Colors.redAccent).size12()),
+          SizedBox(
+            width: 5,
           ),
-          Expanded(
-              flex: 1,child: buildSolutionContainerTitle())
+          Text("ŀ",
+              style: TextStyle(fontFamily: "Robo", color: Colors.redAccent)),
         ],
-      );
-   }
+      ),
+    );
+  }
 
-    Widget buildSolutionContainerTitle()
-    {
-       return  Column(
-         children: [
-           Text("Report",style: PoppinsTextStyle.medium(color: Colors.black54).size14(),),
- Row(
-    mainAxisAlignment: MainAxisAlignment.spaceAround,
-   children: [
-     Expanded(
-         flex: 1,child: Text("View",style: PoppinsTextStyle.medium(color: Colors.black54).size14(),)),
-     Expanded(
-         flex: 1,child: Text("Details",style: PoppinsTextStyle.medium(color: Colors.black54).size14(),)),
-     Expanded(
-         flex: 1,child: Text("Email",style: PoppinsTextStyle.medium(color: Colors.black54).size14(),)),
-     Expanded(
-         flex: 1,child: Text("Download",style: PoppinsTextStyle.medium(color: Colors.black54).size14(),))
-   ],
- )
-         ],
-       );
-    }
+  Widget headerTitle(BuildContext context) {
+    return Row(
+      children: [
+        Row(
+          children: [
+            Container(
+              width: MediaQuery.of(context).size.width * 0.2,
+              child: Text(
+                "Total Questions",
+                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Container(
+              width: MediaQuery.of(context).size.width * 0.2,
+              child: Text(
+                "Max Marks",
+                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Container(
+              width: MediaQuery.of(context).size.width * 0.2,
+              child: Text(
+                "ATT/Max ATT",
+                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Container(
+              width: MediaQuery.of(context).size.width * 0.2,
+              child: Text(
+                "View Solution",
+                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        buildSolutionContainerTitle(context),
+      ],
+    );
+  }
+
+  Widget buildSolutionContainerTitle(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          "Report",
+          style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              width: MediaQuery.of(context).size.width * 0.2,
+              child: Text(
+                "View",
+                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Container(
+              width: MediaQuery.of(context).size.width * 0.2,
+              child: Text(
+                "Details",
+                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Container(
+              width: MediaQuery.of(context).size.width * 0.2,
+              child: Text(
+                "Email",
+                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Container(
+              width: MediaQuery.of(context).size.width * 0.2,
+              child: Text(
+                "Download",
+                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+  /* Widget headerTitle() {
+    return Row(
+      children: [
+        Expanded(
+          flex: 1,
+          child: Row(
+            children: [
+              Expanded(
+                  flex: 1,
+                  child: Text(
+                    "Total Questions",
+                    style:
+                        PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                  )),
+              Expanded(
+                  flex: 1,
+                  child: Text(
+                    "Max Marks",
+                    style:
+                        PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                  )),
+              Expanded(
+                  flex: 1,
+                  child: Text(
+                    "ATT/Max ATT",
+                    style:
+                        PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                  )),
+              Expanded(
+                  flex: 1,
+                  child: Text(
+                    "View Solution",
+                    style:
+                        PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                  )),
+            ],
+          ),
+        ),
+        Expanded(flex: 1, child: buildSolutionContainerTitle())
+      ],
+    );
+  }
+
+  Widget buildSolutionContainerTitle() {
+    return Column(
+      children: [
+        Text(
+          "Report",
+          style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+        ),
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              Expanded(
+                  flex: 1,
+                  child: Text(
+                    "View",
+                    style:
+                        PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                  )),
+              Expanded(
+                  flex: 1,
+                  child: Text(
+                    "Details",
+                    style:
+                        PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                  )),
+              Expanded(
+                  flex: 1,
+                  child: Text(
+                    "Email",
+                    style:
+                        PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                  )),
+              Expanded(
+                  flex: 1,
+                  child: Text(
+                    "Download",
+                    style:
+                        PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                  ))
+            ],
+          ),
+        )
+      ],
+    );
+  }*/
+
   Widget testList(TestState state) {
     return Expanded(
       child: ListView.separated(
           itemCount: state.testTileList?.length ?? 0,
           itemBuilder: (context, index) {
             final test = state.testTileList?[index];
-            return  DynamicTestListTabletItemContainer( testTile: test);
+            return DynamicTestListTabletItemContainer(testTile: test);
           },
           separatorBuilder: (BuildContext context, int index) {
             return const Divider(
@@ -394,12 +573,14 @@ class _DynamicTestListTabletScreenState extends BaseState<DynamicTestListTabletS
   }
 
   void handleFilterButton() {
-    AppMessage.showTestFilterAlertDialog(context,
-        bloc: filterBloc,
-        positiveButtonText: "Show",
-        negativeButtonText: "Cancel", onTimePickerPressed: (bloc) {
-      showTimePicker(bloc);
-    },
+    AppMessage.showTestFilterAlertDialog(
+      context,
+      bloc: filterBloc,
+      positiveButtonText: "Show",
+      negativeButtonText: "Cancel",
+      onTimePickerPressed: (bloc) {
+        showTimePicker(bloc);
+      },
     );
   }
 
@@ -433,8 +614,7 @@ class _DynamicTestListTabletScreenState extends BaseState<DynamicTestListTabletS
       valueText = '$startDate to $endDate';
       bloc.fromDateController.text = startDate;
       bloc.toDateController.text = endDate;
-      startToEndTextValue="${valueText}";
-
+      startToEndTextValue = "${valueText}";
     }
   }
 }

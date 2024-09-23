@@ -26,7 +26,8 @@ import '../utils/enums/switch_test.dart';
 import '../utils/utils.dart';
 
 class AppDrawer extends BasePage {
-  const AppDrawer({Key? key}) : super(key: key);
+  BuildContext mContext ;
+   AppDrawer({Key? key, required this.mContext}) : super(key: key);
 
   @override
   State<AppDrawer> createState() => _AppDrawerState();
@@ -413,11 +414,11 @@ class _AppDrawerState extends BaseState<AppDrawer> {
         await hideLoader (context);
         if(context.deviceType()==ScreenType.mobile) {
           Navigator.pop(context);
-          await     Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
+          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
         }else
         {
           Navigator.pop(context);
-          await     Navigator.of(context).pushNamed(Routes.dynamicTestListTabletScreen);
+          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
         }
       });
     } else {
@@ -425,11 +426,11 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       await  hideLoader(context);
       if(context.deviceType()==ScreenType.mobile) {
         Navigator.pop(context);
-        await  Navigator.of(context).pushNamed(Routes.dynamicTestListScreen);
+        await  Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
       }else
       {
         Navigator.pop(context);
-        await  Navigator.of(context).pushNamed(Routes.dynamicTestListTabletScreen);
+        await  Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
       }
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/answers/bloc/answer_bloc.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
 import 'package:robomate/klt/features/summary/event/summary_one_time_bloc.dart';
@@ -100,6 +101,10 @@ class KTSummaryScreenState extends State<KTSummaryScreen> {
           int attempts = state.data.numberOfAttempts;
           int wrongAns = state.data.wrongAnswerCounts;
           int skippedCount = state.data.skippedCount;
+
+          int realQuestionCount = questions == 0 ? rightAns+wrongAns : questions;
+
+          AppLogger.debug(tag: "linn.summary", message: "$rightAns : $questions");
           return PopScope(
               canPop: false,
               //When false, blocks the current route from being popped.
@@ -115,7 +120,7 @@ class KTSummaryScreenState extends State<KTSummaryScreen> {
                       flex: 1,
                       child: RadicalProgress(
                         answers: rightAns,
-                        questions: questions,
+                        questions: realQuestionCount,
                         color: color,
                       ),
                     ),

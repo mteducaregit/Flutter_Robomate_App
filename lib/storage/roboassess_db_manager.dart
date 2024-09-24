@@ -23,17 +23,16 @@ class RoboAssessDBManager {
   static const databaseName = "roboAssess.db";
 
   ///RoboAssess DB
-  static const dynamicTestTable = "dynamic_test";
 
 
   String createDynamicTestTableQuery = '''
-  CREATE TABLE IF NOT EXISTS $dynamicTestTable (
+  CREATE TABLE IF NOT EXISTS ${RoboAssessDBTableColumn.tableDynamicTest} (
     ${RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId} INTEGER,
     ${RoboAssessDBTableColumn.colDynamicTestTestId} TEXT,
     ${RoboAssessDBTableColumn.colDynamicTestOnlineAssignTestId} TEXT,
     ${RoboAssessDBTableColumn.colDynamicTestStudentUserCode} TEXT,
     ${RoboAssessDBTableColumn.colDynamicTestTestActualDuration} INTEGER,
-    ${RoboAssessDBTableColumn.colDynamicTestTestAttemptedDuration}INTEGER,
+    ${RoboAssessDBTableColumn.colDynamicTestTestAttemptedDuration} TEXT,
     ${RoboAssessDBTableColumn.colDynamicTestTestTotalMarks} TEXT,
     ${RoboAssessDBTableColumn.colDynamicTestMarksObtained} TEXT,
     ${RoboAssessDBTableColumn.colDynamicTestTotalQuestion} TEXT,

@@ -30,26 +30,28 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   List<SubjectListModel> _subjectList = [];
 
   final List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
-    FilterBloc?  filterBloc;
+    FilterBloc?  filterBloc ;
 
   @override
   void initState() {
-    _bloc = TestBloc();
-    filterBloc = FilterBloc();
+    _bloc = context.read<TestBloc>();
+    filterBloc =FilterBloc();
     filterBloc?.createController();
 
     _subjectList = _bloc.state.subjectList??[];
-    _tabs = _subjectList.map((subject) {
-      return Tab(
-        child: Text(
-          subject.subjectDisplayName?.trim() ?? "",
-        ),
-      );
-    }).toList();
 
-    _tabController =
-        TabController(length: _tabs.length, vsync: this, initialIndex: 0);
-    _tabController?.addListener(_handleTabSelection);
+      _tabs = _subjectList.map((subject) {
+        return Tab(
+          child: Text(
+            subject.subjectDisplayName?.trim() ?? "",
+          ),
+        );
+      }).toList();
+
+      _tabController =
+          TabController(length: _tabs.length, vsync: this, initialIndex: 0);
+      _tabController?.addListener(_handleTabSelection);
+
     super.initState();
   }
 
@@ -59,6 +61,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     filterBloc?.fromDateController.dispose();
     filterBloc?.toDateController.dispose();
     filterBloc?.close();
+    _bloc?.close();
     Intro.of(context).dispose();
     super.dispose();
   }

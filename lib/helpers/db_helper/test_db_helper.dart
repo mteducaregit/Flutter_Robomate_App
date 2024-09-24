@@ -37,13 +37,86 @@ class TestDBHelper {
     }
   }
 
-  static Future insertDynamicTestTile(TestTileModel testTile) async {
+  static Future insertDynamicTestTile({List<TestTileModel>? listOfTestTile}) async {
     try {
       RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
-      Map<String, dynamic> map = testTile.toJson();
-      await db.insert(RoboAssessDBManager.databaseName,
-          RoboAssessDBManager.dynamicTestTable, map, false);
+    for( TestTileModel testVo in listOfTestTile??[]) {
+  Map<String, dynamic> map = testVo.toDBJson();
+  Map<String, dynamic> cv = {
+    RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId: testVo.onlineStudentAssignmentID,
+    RoboAssessDBTableColumn.colDynamicTestTestId: testVo.testID,
+    RoboAssessDBTableColumn.colDynamicTestOnlineAssignTestId: testVo.onlineStudentAssignmentID,
+    RoboAssessDBTableColumn.colDynamicTestStudentUserCode: testVo.studentUserCode,
+    RoboAssessDBTableColumn.colDynamicTestTestActualDuration: testVo.paperTotalDuration,
+    RoboAssessDBTableColumn.colDynamicTestTestAttemptedDuration: testVo.testAttemptDuration,
+    RoboAssessDBTableColumn.colDynamicTestTestTotalMarks: testVo.paperTotalMarks,
+    RoboAssessDBTableColumn.colDynamicTestMarksObtained: testVo.obtainedMarks,
+    RoboAssessDBTableColumn.colDynamicTestTotalQuestion: testVo.paperTotalQuestion,
+    RoboAssessDBTableColumn.colDynamicTestSkipQuestionCount: testVo.skipQuestionCount,
+    RoboAssessDBTableColumn.colDynamicTestRightAnswerCount: testVo.rightAnswerCount,
+    RoboAssessDBTableColumn.colDynamicTestIncorrectAnswerCount: testVo.wrongAnswerCount,
+    RoboAssessDBTableColumn.colDynamicTestTestAttemptedDate: testVo.testAttemptDate,
+    RoboAssessDBTableColumn.colDynamicTestTestCompletedDate: testVo.testCompletedDate,
+    RoboAssessDBTableColumn.colDynamicTestTestCode: testVo.testCode,
+    RoboAssessDBTableColumn.colDynamicTestTestName: testVo.testName,
+    RoboAssessDBTableColumn.colDynamicTestAssignTestDescription: testVo.instructions,
+    RoboAssessDBTableColumn.colDynamicTestSubjectCode: testVo.subjectCode,
+    RoboAssessDBTableColumn.colDynamicTestSubjectName: testVo.subjectName,
+    RoboAssessDBTableColumn.colDynamicTestChapterCode: testVo.chapterCode,
+    RoboAssessDBTableColumn.colDynamicTestTestAssignStartDate: testVo.testAssignStartDate,
+    RoboAssessDBTableColumn.colDynamicTestStartDate: testVo.startDate,
+    RoboAssessDBTableColumn.colDynamicTestStartTime: testVo.startTime,
+    RoboAssessDBTableColumn.colDynamicTestTestAssignEndDate: testVo.testAssignSEndDate,
+    RoboAssessDBTableColumn.colDynamicTestEndDate: testVo.endDate,
+    RoboAssessDBTableColumn.colDynamicTestEndTime: testVo.endTime,
+    RoboAssessDBTableColumn.colDynamicTestNoOfAttempt: testVo.noOfAttempts,
+    RoboAssessDBTableColumn.colDynamicTestTestPaperId: testVo.testPaperID,
+    RoboAssessDBTableColumn.colDynamicTestTestCategoryId: testVo.testCategoryCode,
+    RoboAssessDBTableColumn.colDynamicTestTestCategoryName: testVo.categoryName,
+    RoboAssessDBTableColumn.colDynamicTestPaperId: testVo.paperCode,
+    RoboAssessDBTableColumn.colDynamicTestProductCode: testVo.productCode,
+    RoboAssessDBTableColumn.colDynamicTestIsDemo: testVo.isDemo==true ? 1 : 0,
+    RoboAssessDBTableColumn.colDynamicTestIsShowFeedback: testVo.showFeedback==true?1:0,
+    RoboAssessDBTableColumn.colDynamicTestIsShowSolutionImmediate: testVo.showSolutionImmediate==true?1:0,
+    RoboAssessDBTableColumn.colDynamicTestAppliedTemplate: testVo.appliedTemplate,
+    RoboAssessDBTableColumn.colDynamicTestIsShowSolutionAfterTest: testVo.showSolutionAfterTest==true?1:0,
+    RoboAssessDBTableColumn.colDynamicTestIsTestResume: testVo.isTestResume==true?1:0,
+    RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentPaperId: testVo.onlineStudentAssignmentPaperId,
+    RoboAssessDBTableColumn.colDynamicTestActive: testVo.isActive==true?1:0,
+    RoboAssessDBTableColumn.colDynamicTestLastAttemptNumber: testVo.lastAttemptNumber,
+    RoboAssessDBTableColumn.colDynamicTestSolutionActive: testVo.solutionActive==true?1:0,
+    RoboAssessDBTableColumn.colDynamicTestFirstAttempt: testVo.firstAttempt,
+    RoboAssessDBTableColumn.colDynamicTestLastAttempt: testVo.lastAttempt,
+    RoboAssessDBTableColumn.colDynamicTestBestAttempt: testVo.bestAttempt,
+    RoboAssessDBTableColumn.colDynamicTestIsDeleted: testVo.isDeleted==true?1:0,
+    RoboAssessDBTableColumn.colDynamicIsShowOmr: testVo.isShowEOMR,
+    RoboAssessDBTableColumn.colDynamicIsShowQuestionSinglePage:testVo.isShowQuestionInSinglePage ,
+    RoboAssessDBTableColumn.colDynamicIsQuestionRandom: testVo.isRandom==true ? 1 : 0,
+  };
+  String whereClause = "${RoboAssessDBTableColumn
+      .colDynamicTestOnlineStudentAssignmentId}= ${testVo
+      .onlineStudentAssignmentID}";
+  bool isAvailable = await _isRecordExists(
+      RoboAssessDBTableColumn.tableDynamicTest,
+      columnName: RoboAssessDBTableColumn
+          .colDynamicTestOnlineStudentAssignmentId,
+      where: whereClause);
+
+  if (!isAvailable) {
+    await db.insertWithConfig(
+      RoboAssessDBTableColumn.tableDynamicTest,
+      cv,
+    );
+  } else {
+    await db.updateWithConfig(
+      RoboAssessDBTableColumn.tableDynamicTest,
+      cv,
+      whereClause,
+    );
+  }
+}
     } catch (e) {
+AppLogger.log("error in insertDynamicTestTile"+e.toString());
     }
   }
 
@@ -1488,8 +1561,7 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
         RoboAssessDBTableColumn.colDynamicTestIndividualTestSubmitted :individualModel?.isTestSubmitted==1?true:false,
       };
 
-      String whereClause = "${RoboAssessDBTableColumn
-          .colDynamicTestIndividualDeviceUniqueId}= ${individualModel?.deviceUniqueID}";
+      String whereClause = "${RoboAssessDBTableColumn.colDynamicTestIndividualDeviceUniqueId}= ${individualModel?.deviceUniqueID}";
 
       await db.updateWithConfig(
         RoboAssessDBTableColumn.tableDynamicTestIndividualDetails,

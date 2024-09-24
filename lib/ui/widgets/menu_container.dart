@@ -34,6 +34,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   void initState() {
     bloc =  widget.mContext.read<HomeBloc>();
     bookBloc = widget.mContext.read<BookBloc>();
+    testBloc=widget.mContext.read<TestBloc>();
     performanceBloc = widget.mContext.read<PerformanceBloc>();
     super.initState();
   }

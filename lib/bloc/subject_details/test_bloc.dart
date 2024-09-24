@@ -200,12 +200,18 @@ class TestBloc extends BaseCubit<TestState> {
                 false)) {
           pref.dynamicTestTileLastDownload = dynamicTestTile.ludt.toString();
         }
-        if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
+ /*       if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
            dynamicTestTile.testTile?.forEach((element)  async{
            await  saveDynamicTestTile(element);
           });
-        }
-      await  getDynamicSubjectListFromDB();
+        }*/
+
+         if((dynamicTestTile.testTile?.length??0)>0)
+           {
+             await  insertDynamicTestTileData(dynamicTestTile?.testTile);
+           }
+
+          await  getDynamicSubjectListFromDB();
          commit(state.copyWith(
             status: TestStatus.valid, testTileList: dynamicTestTile.testTile));
 
@@ -217,10 +223,10 @@ class TestBloc extends BaseCubit<TestState> {
     return false;
   }
 
-  saveDynamicTestTile(TestTileModel? testTile) async {
-    await TestDBHelper.insertDynamicTestTile(testTile ?? TestTileModel());
-  }
 
+  Future<void> insertDynamicTestTileData(List<TestTileModel>? testTile) async{
+    await TestDBHelper.insertDynamicTestTile(listOfTestTile:testTile);
+  }
   Future<void> getDynamicSubjectListFromDB() async {
      try {
        await TestDBHelper.getDynamicSubjectList(

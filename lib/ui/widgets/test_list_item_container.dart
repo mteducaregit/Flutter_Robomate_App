@@ -21,13 +21,14 @@ class TestListItemContainer extends BasePage {
 
 class _TestListItemContainer extends BaseState<TestListItemContainer> {
   Color? subjectColor = HexColor.fromHex("#478fcc");
-  TestBloc bloc = TestBloc();
+  TestBloc? bloc ;
   int selected = 0;
   late TestListBloc testListBloc;
 
   @override
   void initState() {
     testListBloc = context.read<TestListBloc>();
+    bloc= context.read<TestBloc>();
     super.initState();
   }
 
@@ -179,8 +180,7 @@ class _TestListItemContainer extends BaseState<TestListItemContainer> {
 
   getModelList(String chapterCode) {
     showLoader(context);
-    bloc
-        .getModelList(
+    bloc?.getModelList(
             chapterCode: chapterCode,
             topicCode: "",
             subTopicCode: "",

@@ -181,9 +181,9 @@ class _DynamicTestListItemContainer extends BaseState<DynamicTestListItemContain
   Widget buildPlayContainer(TestTileModel? testTile)
   {
      return Container(
-       width: 10.w,
-       height:200,
-       margin: EdgeInsets.all(10),
+       width: 5.w,
+       height:150,
+       margin: EdgeInsets.only(right: 15),
        child: Column(
          mainAxisAlignment: MainAxisAlignment.spaceBetween,
          mainAxisSize: MainAxisSize.max,
@@ -194,7 +194,7 @@ class _DynamicTestListItemContainer extends BaseState<DynamicTestListItemContain
                onTap: (){
                 handlePlayContainer(testTile) ;
                },
-                 child: Text("Đ",style: TextStyle(fontFamily: "Robo",fontSize: 40),)
+                 child: Text("Đ",style: TextStyle(fontFamily: "Robo",fontSize: 30),)
              ),
            ),
 
@@ -253,7 +253,7 @@ handleSubmitClick(testTile);
    String noOfAttempt=totalTestAttemptCount.toString();
    if(totalTestAttemptCount==0)
      {
-       noOfAttempt="&#8734;";
+       noOfAttempt="∞";
      }
   return   IntrinsicHeight(
     child: Row(

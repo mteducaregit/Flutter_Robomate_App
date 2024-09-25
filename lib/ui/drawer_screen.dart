@@ -100,9 +100,19 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               Icons.list,
             ),
             title:Text( 'Courses' ),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushNamed(context, Routes.subscribedCourseScreen);
+            onTap: () async{
+            var result= await  Navigator.pushNamed(context, Routes.subscribedCourseScreen);
+              if (result != null && result == true) {
+                setState(() {
+                  homeBloc.getContentRatingAndTestRanking(context);
+                  homeBloc.getSubjectList(
+                      SessionManager.instance.selectedProduct.productCode ?? "");
+                });
+                Navigator.pop(context);
+              }else
+                {
+                  Navigator.pop(context);
+                }
             }
           ),
           RoboListTile(

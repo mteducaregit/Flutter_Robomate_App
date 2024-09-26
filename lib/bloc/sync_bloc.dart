@@ -792,6 +792,7 @@ class SyncBloc extends BaseCubit<SyncState> {
               courseCode: SessionManager.instance.selectedProduct.courseCode)
           .then((value) {
         setUserLectureDetails(value.data);
+        AppMessage.successMessage("Your data has been successfully updated.");
         setDownloadIcon();
         return true;
       });
@@ -1112,7 +1113,7 @@ class SyncBloc extends BaseCubit<SyncState> {
   }
 
   handleRestoreMyData(BuildContext context) async {
-   await   setUserActivityContentData();
+    await setUserActivityContentData();
   }
 
   setUserActivityContentData() async {
@@ -1155,7 +1156,8 @@ class SyncBloc extends BaseCubit<SyncState> {
           CourseDBHelper.dbName =
               '${SessionManager.instance.selectedProduct.productCode}.db';
           bool isUpdated = await CourseDBHelper
-              .insertStudentContentActivityIndividualDetails(contentActivity,1);
+              .insertStudentContentActivityIndividualDetails(
+                  contentActivity, 1);
           int accessCount = await CourseDBHelper.getStudentActivityAccessCount(
               productContentCode: contentActivity.productContentCode ?? "",
               userCode: SessionManager.instance.userModel.userCode ?? "",
@@ -1171,7 +1173,7 @@ class SyncBloc extends BaseCubit<SyncState> {
       }
     });
     if (!responseIsEmpty) {
-      await   EOMtestContentRestore();
+      await EOMtestContentRestore();
     } else {
       /*  String? lastModeDate = pref.contentRestoreLastDownloadDate;
       var url = sprintf(
@@ -1190,7 +1192,7 @@ class SyncBloc extends BaseCubit<SyncState> {
               lastModeDate
             ]);
       }*/
-      await  setUserActivityContentData();
+      await setUserActivityContentData();
     }
   }
 
@@ -1696,7 +1698,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           EncryptionManager.instance.encodeString(lastModeDate ?? "");
 
       url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ??MtConstants.baseUrl}lmsService/getUserProductVnoteDetails?userCode=%1\$s&courseCode=%2\$s&ludt=%3\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getUserProductVnoteDetails?userCode=%1\$s&courseCode=%2\$s&ludt=%3\$s",
           [
             SessionManager.instance.userModel.userCode,
             SessionManager.instance.selectedProduct.courseCode,

@@ -15,7 +15,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
- import '../models/user_model.dart';
+import '../models/user_model.dart';
 import '../utils/data_base_copy.dart';
 import '../utils/session_manager.dart';
 import '../utils/utils.dart';
@@ -38,7 +38,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     _bloc.createController();
     setupWebController();
     //
-    Future.delayed(const Duration(milliseconds: 100)).then((value) async{
+    Future.delayed(const Duration(milliseconds: 100)).then((value) async {
       appName = await Utils.initPackageInfo();
     });
     if (pref.deviceCode == null) {
@@ -48,15 +48,14 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       showTermsDialog();
     }
 
-    if(pref.isFirstOpen==true)
-      {
-        Map<String,dynamic> eventValue = {"first_open" :"first_open"};
-        Utils.AFLogEvent("first_open", eventValue);
-        Utils.FALogEvent("first_open", eventValue);
-        Utils.FLlogEvent("first_open", eventValue);
+    if (pref.isFirstOpen == true) {
+      Map<String, dynamic> eventValue = {"first_open": "first_open"};
+      Utils.AFLogEvent("first_open", eventValue);
+      Utils.FALogEvent("first_open", eventValue);
+      Utils.FLlogEvent("first_open", eventValue);
 
-        pref.isFirstOpen=false;
-      }
+      pref.isFirstOpen = false;
+    }
     //getAndSaveConfiguration();
   }
 
@@ -69,11 +68,13 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           builder: (context, state) {
             return Stack(
               children: [
-                Column(
-                  children: [
-                    buildTopWidget(state),
-                    buildBottomWidget(),
-                  ],
+                SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      buildTopWidget(state),
+                      buildBottomWidget(),
+                    ],
+                  ),
                 ),
                 buildLoginButton(state),
               ],
@@ -163,8 +164,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           vSpace(5.h),
           ElevatedButton(
             onPressed: () {
-              Map<String,dynamic> eventValue = {};
-                Utils.AFLogEvent("registration_screen_open", eventValue);
+              Map<String, dynamic> eventValue = {};
+              Utils.AFLogEvent("registration_screen_open", eventValue);
               Utils.FALogEvent("registration_screen_open", eventValue);
               Utils.FLlogEvent("registration_screen_open", eventValue);
 
@@ -256,14 +257,13 @@ class _SignInScreenState extends BaseState<SignInScreen> {
 
   getAndSaveConfiguration() async {
     showLoader(context);
-     try {
-       await _bloc.getConfiguration().then((value) {
-         hideLoader(context);
-       }, onError: (error) {
-         hideLoader(context);
-       });
-     }catch(e)
-    {
+    try {
+      await _bloc.getConfiguration().then((value) {
+        hideLoader(context);
+      }, onError: (error) {
+        hideLoader(context);
+      });
+    } catch (e) {
       hideLoader(context);
     }
   }
@@ -281,15 +281,16 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     });
   }
 
-   Future doTask()async{
-    var productDatabaseName = SessionManager.instance.selectedProduct.productCode;
-     var productCode=SessionManager.instance.selectedProduct.productCode;
-     var userCode=SessionManager.instance.userModel.userCode;
+  Future doTask() async {
+    var productDatabaseName =
+        SessionManager.instance.selectedProduct.productCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var userCode = SessionManager.instance.userModel.userCode;
 
-      var result='';
-    if(!isEmpty(productCode)) {
-      File dbFile = File(
-          await _bloc.getDatabasePath(productDatabaseName ?? ""));
+    var result = '';
+    if (!isEmpty(productCode)) {
+      File dbFile =
+          File(await _bloc.getDatabasePath(productDatabaseName ?? ""));
       DataBaseCopy dbCopy = DataBaseCopy();
       String? strFolderLocation = pref.sdcardLocation;
       String encryptedPath = path.join(
@@ -306,9 +307,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
         }
         if (encryptedPath.isNotEmpty && Directory(encryptedPath).existsSync()) {
           String dbPath = path.dirname(dbFile.path);
-          bool isSuccess = await dbCopy.decryptDB(
-              path.basename(dbFile.path), encryptedPath, dbPath,
-              MtConstants.databasePassword);
+          bool isSuccess = await dbCopy.decryptDB(path.basename(dbFile.path),
+              encryptedPath, dbPath, MtConstants.databasePassword);
           if (isSuccess) {
             pref.productDBCopySuccessFull = true;
             result = path.join(encryptedPath, dbFile.path);
@@ -321,9 +321,8 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           if (encryptedPath.isNotEmpty &&
               Directory(encryptedPath).existsSync()) {
             String dbPath = path.dirname(dbFile.path);
-            bool isSuccess = await dbCopy.decryptDB(
-                path.basename(dbFile.path), encryptedPath, dbPath,
-                MtConstants.databasePassword);
+            bool isSuccess = await dbCopy.decryptDB(path.basename(dbFile.path),
+                encryptedPath, dbPath, MtConstants.databasePassword);
             if (isSuccess) {
               pref.productDBCopySuccessFull = true;
               result = path.join(encryptedPath, dbFile.path);
@@ -333,48 +332,57 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           }
         }
       }
-}
+    }
 
-      if (!isEmpty(result)) {
-        File file = File(result);
-        if (await file.exists()) {
-          DateTime lastModified = await file.lastModified();
-          String formattedDate = DateFormat('yyyy-MM-dd HH:mm:ss').format(
-              lastModified);
+    if (!isEmpty(result)) {
+      File file = File(result);
+      if (await file.exists()) {
+        DateTime lastModified = await file.lastModified();
+        String formattedDate =
+            DateFormat('yyyy-MM-dd HH:mm:ss').format(lastModified);
 
-          if (formattedDate.isNotEmpty) {
-            pref.contentStructureLastDownloadDate = formattedDate;
-            pref.testLastDownloadDate = formattedDate;
-          }
+        if (formattedDate.isNotEmpty) {
+          pref.contentStructureLastDownloadDate = formattedDate;
+          pref.testLastDownloadDate = formattedDate;
         }
       }
+    }
 
-
-    await  _homeBloc.checkProductDBExist(SessionManager.instance.selectedProduct.productCode).then((value) async {
+    await _homeBloc
+        .checkProductDBExist(
+            SessionManager.instance.selectedProduct.productCode)
+        .then((value) async {
       hideLoader(context);
-      if ((value==true)) {
-        await _homeBloc.getCoursePath().then((value) async{
+      if ((value == true)) {
+        await _homeBloc.getCoursePath().then((value) async {
           if (value) {
             _homeBloc.insertColumnInCourseDB();
             await getAndSaveConfiguration();
-            Map<String,dynamic> afEventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
-            Map<String,dynamic> eventValue = {"customer_user_id" :pref.userModel?.userCode??""};
+            Map<String, dynamic> afEventValue = {
+              "af_customer_user_id": pref.userModel?.userCode ?? ""
+            };
+            Map<String, dynamic> eventValue = {
+              "customer_user_id": pref.userModel?.userCode ?? ""
+            };
 
             Utils.AFLogEvent("af_login", afEventValue);
             Utils.FALogEvent("login", eventValue);
             Utils.FLlogEvent("login", eventValue);
 
             pref.isLoggedIn = true;
-            Navigator.of(context).pushNamedAndRemoveUntil(
-                Routes.homeScreen, (r) => false);
+            Navigator.of(context)
+                .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
           }
         });
       } else {
-        if(pref.sdCartLocation)
-        {
-          await   handleOnlineVia();
-          Map<String,dynamic> afEventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
-          Map<String,dynamic> eventValue = {"customer_user_id" :pref.userModel?.userCode??""};
+        if (pref.sdCartLocation) {
+          await handleOnlineVia();
+          Map<String, dynamic> afEventValue = {
+            "af_customer_user_id": pref.userModel?.userCode ?? ""
+          };
+          Map<String, dynamic> eventValue = {
+            "customer_user_id": pref.userModel?.userCode ?? ""
+          };
 
           Utils.AFLogEvent("af_login", afEventValue);
           Utils.FALogEvent("login", eventValue);
@@ -383,22 +391,18 @@ class _SignInScreenState extends BaseState<SignInScreen> {
           pref.isLoggedIn = true;
           Navigator.of(context)
               .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
-        }else {
-          await  showSDCardAlert();
+        } else {
+          await showSDCardAlert();
         }
       }
     });
-
-
-   }
-
-
+  }
 
   Future getUserDetails() async {
     showLoader(context);
     try {
       await _bloc.getUserDetails().then((value) async {
-    //  var userModel=   UserModel.fromJson(value);
+        //  var userModel=   UserModel.fromJson(value);
 /*      var vo= await _bloc.getUserDetailsFromDB(_bloc.emailController.text.trim(),_bloc.passwordController.text.trim());
 if(vo!=null)
   {
@@ -409,22 +413,26 @@ if(vo!=null)
         Directory testDir = Directory('${externalDir?.path}/Test');
         Utils.deleteDir(testDir);
 
-        await  Future.wait([
+        await Future.wait([
           _bloc.getUserBatchDetails(),
           _bloc.getUserProductDetails(),
           _bloc.getAllLMSCourseList(),
           _bloc.demoYoutubeVideo(),
-        ]).then((results) async{
+        ]).then((results) async {
           // if (results.first && results.last) {
           pref.userEmail = _bloc.emailController.text.trim();
           pref.userPassword = _bloc.passwordController.text.trim();
 
           if (!isEmpty(pref.selectedProduct?.productCode)) {
-             await doTask();
+            await doTask();
           } else {
             hideLoader(context);
-            Map<String,dynamic> afEventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
-            Map<String,dynamic> eventValue = {"customer_user_id" :pref.userModel?.userCode??""};
+            Map<String, dynamic> afEventValue = {
+              "af_customer_user_id": pref.userModel?.userCode ?? ""
+            };
+            Map<String, dynamic> eventValue = {
+              "customer_user_id": pref.userModel?.userCode ?? ""
+            };
 
             Utils.AFLogEvent("af_login", afEventValue);
             Utils.FALogEvent("login", eventValue);
@@ -446,18 +454,15 @@ if(vo!=null)
     }
   }
 
-  showSDCardAlert() async{
-    AppMessage.showSDCardAlert(context, appName??"RobomatePlus", ()
-        async{
-          handleOnlineVia();
-          Navigator.pop(context);
-        }, ()async{
+  showSDCardAlert() async {
+    AppMessage.showSDCardAlert(context, appName ?? "RobomatePlus", () async {
+      handleOnlineVia();
+      Navigator.pop(context);
+    }, () async {
       await _openSDFilePicker();
       Navigator.pop(context);
     });
- }
-
-
+  }
 
   void goToTermsAndConditions() {
     Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
@@ -502,33 +507,34 @@ if(vo!=null)
     });
   }
 
-  Future< void> handleOnlineVia() async{
+  Future<void> handleOnlineVia() async {
     showLoader(context);
-    if( isConnectionAvailable)
-      {
-        await _homeBloc.getCoursePath().then((value) async{
-          if (value) {
-            hideLoader(context);
-            _homeBloc.insertColumnInCourseDB();
-            await getAndSaveConfiguration();
-            Map<String,dynamic> afEventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
-            Map<String,dynamic> eventValue = {"af_customer_user_id" :pref.userModel?.userCode??""};
-
-            Utils.AFLogEvent("af_login", afEventValue);
-            Utils.FALogEvent("login", eventValue);
-            Utils.FLlogEvent("login", eventValue);
-
-            pref.isLoggedIn = true;
-            Navigator.of(context).pushNamedAndRemoveUntil(
-                Routes.homeScreen, (r) => false);
-          }
-        });
-      }else
-        {
+    if (isConnectionAvailable) {
+      await _homeBloc.getCoursePath().then((value) async {
+        if (value) {
           hideLoader(context);
-          AppMessage.errorMessage("Internet connection unavailable.");
-        }
+          _homeBloc.insertColumnInCourseDB();
+          await getAndSaveConfiguration();
+          Map<String, dynamic> afEventValue = {
+            "af_customer_user_id": pref.userModel?.userCode ?? ""
+          };
+          Map<String, dynamic> eventValue = {
+            "af_customer_user_id": pref.userModel?.userCode ?? ""
+          };
 
+          Utils.AFLogEvent("af_login", afEventValue);
+          Utils.FALogEvent("login", eventValue);
+          Utils.FLlogEvent("login", eventValue);
+
+          pref.isLoggedIn = true;
+          Navigator.of(context)
+              .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+        }
+      });
+    } else {
+      hideLoader(context);
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
   }
 
   Future<void> _openSDFilePicker() async {
@@ -538,20 +544,21 @@ if(vo!=null)
       allowedExtensions: ['txt'],
     );
     if (result != null) {
-        filePath = result.files.single.path!;
+      filePath = result.files.single.path!;
 
       if (filePath.contains(MtConstants.externalSDCardLocName)) {
-        String sdcardPath = '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+        String sdcardPath =
+            '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
 
-        pref.sdcardLocation=sdcardPath;
-        pref.sdCartLocation =true;
-        AppMessage.successMessage("Your SD card path has been successfully updated.");
+        pref.sdcardLocation = sdcardPath;
+        pref.sdCartLocation = true;
+        AppMessage.successMessage(
+            "Your SD card path has been successfully updated.");
       } else {
         AppMessage.errorMessage("Unable to find sdcard location.");
       }
     } else {
       AppMessage.errorMessage("Unable to find sdcard location.");
-
     }
   }
 }

@@ -176,58 +176,59 @@ class _PerformanceActiveContainerState
   }
 
   Widget buildExpandedTileHeader(int index) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(widget.chapterList.elementAt(index).chapterDisplayName ?? "A"),
-          Row(
-            children: [
-              Expanded(
-                child: LinearProgressIndicator(
-                  value: ((widget.chapterList
-                              .elementAt(index)
-                              .avPercentage
-                              ?.toDouble() ??
-                          0.0) /
-                      100),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                      HexColor.fromHex("#32b879")),
-                  color: HexColor.fromHex("#32b879"),
-                  backgroundColor: Colors.grey,
-                  semanticsLabel: 'Linear progress indicator',
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.chapterList.elementAt(index).chapterDisplayName ?? "A"),
+        Row(
+          children: [
+            Expanded(
+              child: LinearProgressIndicator(
+                value: ((widget.chapterList
+                            .elementAt(index)
+                            .avPercentage
+                            ?.toDouble() ??
+                        0.0) /
+                    100),
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(HexColor.fromHex("#32b879")),
+                color: HexColor.fromHex("#32b879"),
+                backgroundColor: Colors.grey,
+                semanticsLabel: 'Linear progress indicator',
               ),
-              hSpace(2.w),
-              Text(
-                  widget.chapterList.elementAt(index).avPercentage?.toStringAsFixed(2) ?? "0.0"),
-            ],
-          ),
-          hSpace(2.h),
-          Row(
-            children: [
-              Expanded(
-                child: LinearProgressIndicator(
-                  value: ((widget.chapterList
-                              .elementAt(index)
-                              .testPercentage
-                              ?.toDouble() ??
-                          0.0) /
-                      100),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                      HexColor.fromHex("#178fc8")),
-                  color: HexColor.fromHex("#178fc8"),
-                  backgroundColor: Colors.grey,
-                  semanticsLabel: 'Linear progress indicator',
-                ),
+            ),
+            hSpace(2.w),
+            Text(widget.chapterList
+                    .elementAt(index)
+                    .avPercentage
+                    ?.toStringAsFixed(2) ??
+                "0.0"),
+          ],
+        ),
+        hSpace(2.h),
+        Row(
+          children: [
+            Expanded(
+              child: LinearProgressIndicator(
+                value: ((widget.chapterList
+                            .elementAt(index)
+                            .testPercentage
+                            ?.toDouble() ??
+                        0.0) /
+                    100),
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(HexColor.fromHex("#178fc8")),
+                color: HexColor.fromHex("#178fc8"),
+                backgroundColor: Colors.grey,
+                semanticsLabel: 'Linear progress indicator',
               ),
-              hSpace(2.w),
-              Text(
-                  "${widget.chapterList.elementAt(index).testPercentage?.toDouble() ?? 0.0}"),
-            ],
-          ),
-        ],
-      ),
+            ),
+            hSpace(2.w),
+            Text(
+                "${widget.chapterList.elementAt(index).testPercentage?.toDouble() ?? 0.0}"),
+          ],
+        ),
+      ],
     );
   }
 

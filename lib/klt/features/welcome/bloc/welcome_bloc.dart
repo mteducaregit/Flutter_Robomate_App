@@ -144,18 +144,29 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
 */
 
   Future<void> _onClickStart({required WelcomeOneTimeBloc oneTimeBloc}) async {
+
+    AppLogger.debug(tag: "lee.lar.click.start", message: "$oneTimeBloc");
+
     final connection = await (Connectivity().checkConnectivity());
     bool hasConnection = connection != ConnectivityResult.none;
+
     final code = state.questionCode;
+
+
+    AppLogger.debug(tag: "lee.lar.state.code", message: code);
 
     List<QuestionModel> questions =
         await repository.loadQuestionsFromDb(questionCode: code);
+
+    AppLogger.debug(tag: "lee.lar.db.questions", message: questions.length);
+    AppLogger.debug(tag: "lee.lar.state.question.change", message: state.data.isQuestionChanged);
 
     if (questions.isNotEmpty) {
       if (state.data.isQuestionChanged) {
         if (hasConnection) {
           // show will update
           oneTimeBloc.add(WelcomeOneTimeWillUpdateEvent(shouldShow: true));
+
         } else {
           // not available
           oneTimeBloc.add(WelcomeOneTimeNotAvailableEvent(shouldShow: true));
@@ -171,6 +182,7 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
                 isAvSolution: state.avSolution,
                 isTestSolution: state.textSolution,
                 attempt: state.attemptCount)));
+
         oneTimeBloc.add(WelcomeOneTimeNavigateEvent(
             route: Routes.testQuestionsScreen, arguments: null));
       }

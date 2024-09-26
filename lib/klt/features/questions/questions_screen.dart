@@ -23,7 +23,9 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
   @override
   void initState() {
     final questionBloc = BlocProvider.of<KTQuestionsBloc>(context);
+    // todo : if duration is 0 ,application will navigate to Summary.
     int stateTotalSecond = questionBloc.state.data.duration * 60;
+
     BlocProvider.of<TimerCubit>(context).start(
       totalSecond: stateTotalSecond,
       onTimeUp: () {

@@ -516,6 +516,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
       CourseDBHelper.dbPath = path;
       CourseDBHelper.dbName = name;
 
+      // todo : debug database data.
       List<bool> dbTestTabs =
           await CourseDBHelper.getTestTabStatus(chapterCode);
 

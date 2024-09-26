@@ -479,6 +479,7 @@ AppLogger.log("error in getContentTypeCode :${e}");
     }
   }
 
+  // todo : available test in TabView test screen. ( debug for sure )
   static Future<List<bool>> getTestTabStatus(String chapterCode) async {
     //In Android
     // module = "ChapterCode='" + chapterCode + "' and ContentTypeCode = '02' and IsDeleted ='0'"

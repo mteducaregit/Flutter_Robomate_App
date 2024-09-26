@@ -42,6 +42,7 @@ class StructureBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        //todo ;
         const StructureVideoSection(),
         StructureTitleSection(
           chapterName: title,

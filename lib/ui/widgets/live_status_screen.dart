@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
@@ -60,7 +61,8 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
         cancelTimer();
       }
     });
-    Future.delayed(const Duration(milliseconds: 500), () {
+    arrangeIconsInCircle();
+    /*  Future.delayed(const Duration(milliseconds: 500), () {
       positionalLogos.add(const Positioned(
         top: 50,
         left: 50,
@@ -72,7 +74,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
     });
     Future.delayed(const Duration(milliseconds: 100), () {
       positionalLogos.add(const Positioned(
-        top: 100,
+        top: 50,
         right: 20,
         child: Text(
           "j",
@@ -89,7 +91,7 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
           style: TextStyle(fontFamily: 'Robo', fontSize: 40),
         ),
       ));
-    });
+    });*/
     Future.delayed(const Duration(seconds: 2), () async {
       await _bloc.getLiveStats().then((value) {
         isRadarCompleted = true;
@@ -124,21 +126,23 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
               color: Colors.transparent,
             ),
             padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                vSpace(20),
-                Text(
-                  "Live Status",
-                  style:
-                      const PoppinsTextStyle.bold(color: Colors.green).size20(),
-                ),
-                vSpace(2.h),
-                isRadarCompleted
-                    ? liveStatsData()
-                    : buildRadarWidget(positionalLogos)
-              ],
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  vSpace(20),
+                  Text(
+                    "Live Status",
+                    style: const PoppinsTextStyle.bold(color: Colors.green)
+                        .size20(),
+                  ),
+                  vSpace(2.h),
+                  isRadarCompleted
+                      ? liveStatsData()
+                      : buildRadarWidget(positionalLogos)
+                ],
+              ),
             ),
           ),
         ),
@@ -308,5 +312,37 @@ class _LiveStatusScreenState extends BaseState<LiveStatusScreen> {
         children: [Image.asset(radar[radarCurrentIndex]), ...positionalLogo],
       ),
     );
+  }
+
+  void arrangeIconsInCircle() {
+    List<String> icons = ["Ů", "j", "A"];
+    double radius = 100;
+    double centerX = 150;
+    double centerY = 150;
+
+    double topAngle = -pi / 2;
+    double leftAngle = pi;
+    double bottomRightAngle = pi / 4;
+
+    List<double> angles = [topAngle, leftAngle, bottomRightAngle];
+
+    for (int i = 0; i < icons.length; i++) {
+      double angle = angles[i];
+      double x = centerX + radius * cos(angle) - 20;
+      double y = centerY + radius * sin(angle) - 20;
+
+      Future.delayed(Duration(milliseconds: 500 * (i + 1)), () {
+        setState(() {
+          positionalLogos.add(Positioned(
+            top: y,
+            left: x,
+            child: Text(
+              icons[i],
+              style: const TextStyle(fontFamily: 'Robo', fontSize: 40),
+            ),
+          ));
+        });
+      });
+    }
   }
 }

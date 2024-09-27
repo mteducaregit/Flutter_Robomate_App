@@ -59,7 +59,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                   SizedBox(
                     height: 1.h,
                   ),
-                    buildSDCardContainer(status)
+                  buildSDCardContainer(status)
                 ],
               ),
             );
@@ -100,7 +100,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                       ? " No data available"
                       : " Upload your activity data.",
                   iconData: pref.activityUploadDiff == 0 ? null : "U",
-                  isClickable: pref.activityUploadDiff == 0 ?null : true,
+                  isClickable: pref.activityUploadDiff == 0 ? null : true,
                   callBack: status.upActivityEnabled == true ||
                           pref.activityUploadDiff != 0
                       ? () {
@@ -123,7 +123,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                         ? " No data available"
                         : " You can upload lecture details",
                     iconData: pref.lectureUploadDiff == 0 ? null : "U",
-                    isClickable: pref.lectureUploadDiff == 0 ?null : true,
+                    isClickable: pref.lectureUploadDiff == 0 ? null : true,
                     callBack: status.upAttendanceEnabled == true ||
                             pref.lectureUploadDiff != 0
                         ? () {
@@ -142,7 +142,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                       ? "No data available"
                       : "You can upload chapter test",
                   iconData: pref.testScoreUploadDiff == 0 ? null : "U",
-                  isClickable: pref.testScoreUploadDiff == 0 ?null : true,
+                  isClickable: pref.testScoreUploadDiff == 0 ? null : true,
                   callBack: status.upTestScoreEnabled == true ||
                           pref.testScoreUploadDiff != 0
                       ? () {
@@ -184,10 +184,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                   iconData: (pref.contentStructureDownloadDiff ?? 0) > 0 ||
                           pref.contentStructureDownloadDiff == -1
                       ? "D"
-                      : "",
+                      : "8",
                   isClickable: (pref.contentStructureDownloadDiff ?? 0) > 0 ||
-                      pref.contentStructureDownloadDiff == -1
-                      ?true
+                          pref.contentStructureDownloadDiff == -1
+                      ? true
                       : false,
                   callBack: () {
                     if (((pref.contentStructureDownloadDiff ?? 0) > 0 ||
@@ -212,10 +212,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                     iconData: (pref.lectureDownloadDiff ?? 0) > 0 ||
                             pref.lectureDownloadDiff == -1
                         ? "D"
-                        : "",
+                        : "8",
                     isClickable: (pref.lectureDownloadDiff ?? 0) > 0 ||
-                        pref.lectureDownloadDiff == -1
-                        ?true
+                            pref.lectureDownloadDiff == -1
+                        ? true
                         : false,
                     callBack: ((pref.lectureDownloadDiff ?? 0) > 0 ||
                             pref.lectureDownloadDiff == -1)
@@ -237,10 +237,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                     iconData: (pref.testDownloadDiff ?? 0) > 0 ||
                             pref.testDownloadDiff == -1
                         ? "D"
-                        : "",
+                        : "8",
                     isClickable: (pref.testDownloadDiff ?? 0) > 0 ||
-                        pref.testDownloadDiff == -1
-                        ?true
+                            pref.testDownloadDiff == -1
+                        ? true
                         : false,
                     callBack: ((pref.testDownloadDiff ?? 0) > 0 ||
                             pref.testDownloadDiff == -1)
@@ -267,8 +267,8 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                         ? "D"
                         : "8",
                     isClickable: (pref.testActivationDownloadDiff ?? 0) > 0 ||
-                        pref.testActivationDownloadDiff == -1
-                        ?true
+                            pref.testActivationDownloadDiff == -1
+                        ? true
                         : false,
                     callBack: ((pref.testActivationDownloadDiff ?? 0) > 0 ||
                             pref.testActivationDownloadDiff == -1)
@@ -296,8 +296,8 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                       ? "D"
                       : "8",
                   isClickable: (pref.chapterActivationDownloadDiff ?? 0) > 0 ||
-                      pref.chapterActivationDownloadDiff == -1
-                      ?true
+                          pref.chapterActivationDownloadDiff == -1
+                      ? true
                       : false,
                   callBack: ((pref.chapterActivationDownloadDiff ?? 0) > 0 ||
                           pref.chapterActivationDownloadDiff == -1)
@@ -369,7 +369,8 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                     subTitle: status.updateTestActivationSubTitle ??
                         "Download your batch details",
                     iconData: status.dlBatchDetailsTick == true ? "8" : "D",
-                    isClickable: status.dlBatchDetailsTick == true ?true : false,
+                    isClickable:
+                        status.dlBatchDetailsTick == true ? true : false,
                     callBack: () {
                       handleBatchDetails(status);
                     }),
@@ -382,7 +383,8 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                     title: "Product Details",
                     subTitle: "Download your product details.",
                     iconData: status.dlProductDetailsTick == true ? "8" : "D",
-                    isClickable: status.dlProductDetailsTick == true ?true : false,
+                    isClickable:
+                        status.dlProductDetailsTick == true ? true : false,
                     callBack: () {
                       handleUserProductDetails(status);
                     }),
@@ -390,7 +392,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                   title: "Profile Details",
                   subTitle: "Download your profile details",
                   iconData: status.dlUserDetailsTick == true ? "8" : "D",
-                  isClickable: status.dlUserDetailsTick == true ?true : false,
+                  isClickable: status.dlUserDetailsTick == true ? true : false,
                   callBack: () {
                     handleUserDetails();
                   })
@@ -407,7 +409,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                 subTitle:
                     "Tap & Browse to \'sdcardloc.txt\' file available in your sdcard.",
                 iconData: "đ",
-                isClickable:true,
+                isClickable: true,
                 callBack: () {
                   handleSDCard();
                 })));
@@ -419,58 +421,60 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
       String? iconData,
       required VoidCallback? callBack,
       Color? containerColor,
-         bool? isClickable,
+      bool? isClickable,
       Color? iconColor}) {
-    return isClickable ==true ? InkWell(
-      onTap: () => callBack != null ? callBack() : null,
-      child: ListTile(
-        title: Text(
-          title,
-          style: PoppinsTextStyle.medium().size14(),
-        ),
-        subtitle: Text(
-          subTitle,
-          style: PoppinsTextStyle.medium().size12(),
-        ),
-        trailing: Container(
-          width: 40,
-          height: 40,
-          color: containerColor ?? Colors.transparent,
-          child: Center(
-            child: Text(
-              iconData ?? "",
-              style: TextStyle(
-                  fontFamily: "Robo",
-                  color: iconColor ?? Colors.green.shade800,
-                  fontSize: 25),
+    return isClickable == true
+        ? InkWell(
+            onTap: () => callBack != null ? callBack() : null,
+            child: ListTile(
+              title: Text(
+                title,
+                style: PoppinsTextStyle.medium().size14(),
+              ),
+              subtitle: Text(
+                subTitle,
+                style: PoppinsTextStyle.medium().size12(),
+              ),
+              trailing: Container(
+                width: 40,
+                height: 40,
+                color: containerColor ?? Colors.transparent,
+                child: Center(
+                  child: Text(
+                    iconData ?? "",
+                    style: TextStyle(
+                        fontFamily: "Robo",
+                        color: iconColor ?? Colors.green.shade800,
+                        fontSize: 25),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
-    ) :ListTile(
-      title: Text(
-        title,
-        style: PoppinsTextStyle.medium().size14(),
-      ),
-      subtitle: Text(
-        subTitle,
-        style: PoppinsTextStyle.medium().size12(),
-      ),
-      trailing: Container(
-        width: 40,
-        height: 40,
-        color: containerColor ?? Colors.transparent,
-        child: Center(
-          child: Text(
-            iconData ?? "",
-            style: TextStyle(
-                fontFamily: "Robo",
-                color: iconColor ?? Colors.green.shade800,
-                fontSize: 25),
-          ),
-        ),
-      ),
-    ) ;
+          )
+        : ListTile(
+            title: Text(
+              title,
+              style: PoppinsTextStyle.medium().size14(),
+            ),
+            subtitle: Text(
+              subTitle,
+              style: PoppinsTextStyle.medium().size12(),
+            ),
+            trailing: Container(
+              width: 40,
+              height: 40,
+              color: containerColor ?? Colors.transparent,
+              child: Center(
+                child: Text(
+                  iconData ?? "",
+                  style: TextStyle(
+                      fontFamily: "Robo",
+                      color: iconColor ?? Colors.green.shade800,
+                      fontSize: 25),
+                ),
+              ),
+            ),
+          );
   }
 
   handleChapterTest(SyncState status) async {
@@ -506,6 +510,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   handleUpdateTest(SyncState status) async {
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleUpdateTest().then((value) {
+      AppMessage.successMessage("Your data has been successfully updated.");
       hideLoader(context);
       if (value) {
         bloc.getVersionUpdate().then((value) {
@@ -559,16 +564,17 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   handleChapterLock() async {
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleChapterLock().then((value) {
+      AppMessage.successMessage("Your data has been successfully updated.");
       hideLoader(context);
-      if (value) {
+      /*if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
-      }
+      }*/
     });
   }
 
   handleRestoreMyData() async {
     showLoaderWithText(context, "Please wait while syncing your data...");
-  await  bloc.handleRestoreMyData(context).then((value) {
+    await bloc.handleRestoreMyData(context).then((value) {
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
@@ -586,16 +592,17 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
       filePath = result.files.single.path!;
 
       if (filePath.contains(MtConstants.externalSDCardLocName)) {
-        String sdcardPath = '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
-        pref.sdcardLocation=sdcardPath;
-        pref.sdCartLocation =true;
-        AppMessage.successMessage("Your SD card path has been successfully updated.");
+        String sdcardPath =
+            '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+        pref.sdcardLocation = sdcardPath;
+        pref.sdCartLocation = true;
+        AppMessage.successMessage(
+            "Your SD card path has been successfully updated.");
       } else {
         AppMessage.errorMessage("Unable to find sdcard location.");
       }
     } else {
       AppMessage.errorMessage("Unable to find sdcard location.");
-
     }
   }
 

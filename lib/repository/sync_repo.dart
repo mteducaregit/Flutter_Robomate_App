@@ -6,6 +6,7 @@ import 'package:robomate/models/user_activity_content_details_model.dart';
 import 'package:robomate/models/user_activity_test_details_model.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '../helpers/app_message.dart';
 import '../models/VNoteModel.dart';
 import '../models/user_activity_lecture_details_model.dart';
 import '../network/app_exceptions.dart';
@@ -112,7 +113,9 @@ class SyncRepository extends BaseRepository {
           : await dio.get(
               sprintf(Endpoints.userLectureSchedule, [userCode, courseCode]));
     } on DioException catch (error) {
-      throw AppExceptions.fromDioError(error).errorMessage();
+      final errorMessage = error.response!.data['Error'];
+      throw AppMessage.errorMessage(errorMessage);
+      //throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
@@ -148,16 +151,14 @@ class SyncRepository extends BaseRepository {
     return jsonEncode(obj);
   }
 
-  Future<Response> uploadUserGamificationData(GamificationModel model)  async{
-     try {
-       final requestData =model.toJson();
-       return  await dio.post(Endpoints.sendUserGamification,data: requestData);
-
-     } on DioException catch (error) {
-       throw AppExceptions.fromDioError(error).errorMessage();
-     } catch (e) {
-       rethrow;
-     }
-
-   }
+  Future<Response> uploadUserGamificationData(GamificationModel model) async {
+    try {
+      final requestData = model.toJson();
+      return await dio.post(Endpoints.sendUserGamification, data: requestData);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

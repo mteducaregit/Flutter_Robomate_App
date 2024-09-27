@@ -146,6 +146,8 @@ extension TextStyleExt on TextStyle {
 
   TextStyle size12() => copyWith(fontSize: 12.sp);
 
+  TextStyle size13() => copyWith(fontSize: 13.sp);
+
   TextStyle size14() => copyWith(fontSize: 14.sp);
 
   TextStyle size15() => copyWith(fontSize: 15.sp);

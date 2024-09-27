@@ -278,12 +278,8 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                   child: Column(
                     children: [
                       if (!(state.showSampleRate == true))
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: buildMyRating(
-                              state), // Replace YourWidget with your actual widget
-                        ),
+                        buildMyRating(
+                            state),
                       buildRatingContainer(state),
                     ],
                   ))

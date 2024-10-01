@@ -283,31 +283,36 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                         SessionManager.instance.selectedProduct.productCode) ==
                 false)
               Opacity(
-                opacity: ((pref.chapterActivationDownloadDiff ?? 0) > 0 ||
-                        pref.chapterActivationDownloadDiff == -1)
-                    ? 1
-                    : 0.5,
-                child: buildContainerItem(
-                  title: "Chapter Activation",
-                  subTitle: status.updateChapterActivationSubTitle ??
-                      "Your Teacher has unlocked new chapter.",
-                  iconData: (pref.chapterActivationDownloadDiff ?? 0) > 0 ||
-                          pref.chapterActivationDownloadDiff == -1
-                      ? "D"
-                      : "8",
-                  isClickable: (pref.chapterActivationDownloadDiff ?? 0) > 0 ||
-                          pref.chapterActivationDownloadDiff == -1
-                      ? true
-                      : false,
-                  callBack: ((pref.chapterActivationDownloadDiff ?? 0) > 0 ||
+                  opacity: ((pref.chapterActivationDownloadDiff ?? 0) > 0 ||
                           pref.chapterActivationDownloadDiff == -1)
-                      ? () {
-                          AppLogger.log("handleChapterLock");
-                          handleChapterLock();
-                        }
-                      : null,
-                ),
-              ),
+                      ? 1
+                      : 0.5,
+                  child: buildContainerItem(
+                    title: "Chapter Activation",
+                    subTitle: status.updateChapterActivationSubTitle ??
+                        "Your Teacher has unlocked new chapter.",
+                    iconData: (pref.chapterActivationDownloadDiff ?? 0) > 0 ||
+                            pref.chapterActivationDownloadDiff == -1
+                        ? "D"
+                        : "8",
+                    isClickable:
+                        (pref.chapterActivationDownloadDiff ?? 0) > 0 ||
+                                pref.chapterActivationDownloadDiff == -1
+                            ? true
+                            : false,
+                    callBack: ((pref.chapterActivationDownloadDiff ?? 0) > 0 ||
+                            pref.chapterActivationDownloadDiff == -1)
+                        ? () {
+                            AppLogger.log(
+                                "chapterActivationDownloadDiff: ${pref.chapterActivationDownloadDiff}");
+                            AppLogger.log(
+                                "updateChapterActivationSubTitle: ${status.updateChapterActivationSubTitle}");
+
+                            AppLogger.log("handleChapterLock");
+                            handleChapterLock();
+                          }
+                        : null,
+                  )),
           ],
         ),
       ),
@@ -564,6 +569,9 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   handleChapterLock() async {
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleChapterLock().then((value) {
+      setState(() {
+        pref.chapterActivationDownloadDiff = 0;
+      });
       AppMessage.successMessage("Your data has been successfully updated.");
       hideLoader(context);
       /*if (value) {

@@ -60,15 +60,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     _bloc.getContentRatingAndTestRanking(context);
 /*    SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);*/
-
-    InAppUpdate.checkForUpdate().then((info) {
-      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
-        InAppUpdate.performImmediateUpdate().catchError((e) {
-          return AppUpdateResult.inAppUpdateFailed;
-        });
-      }
-    }).catchError((e) {});
-    _bloc.fetchActivityData();
+    updateCheck();
     super.initState();
   }
 
@@ -81,7 +73,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         builder: (context, state) {
           return Scaffold(
             appBar: appBar(context, state),
-            drawer:  AppDrawer(mContext:context ,),
+            drawer: const AppDrawer(),
             body: isDataLoaded ? homeContainer(state) : Container(),
             floatingActionButton: Column(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -175,7 +167,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           ),
         ),
       ),
-      centerTitle:true,
+      centerTitle: true,
       actions: [
         Stack(
           children: [
@@ -220,7 +212,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   Widget homeContainer(HomeState state) {
     return SingleChildScrollView(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           buildCourseContainer(state),
           if (SessionManager.instance.selectedProduct.getSubscriptionType() ==
@@ -229,7 +220,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           if (_banners.isNotEmpty) BannerView(banners: _banners),
           vSpace(20),
           buildSubjectList(state),
-           MenuContainer(mContext: context,),
+          const MenuContainer(),
           vSpace(20),
           _bloc.state.tblistList.isNotEmpty
               ? const FreeCourseList()
@@ -245,12 +236,12 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     final currentCourse = SessionManager.instance.selectedProduct;
     return InkWell(
       onTap: () async {
-        final result = await Navigator.pushNamed(context, Routes.subscribedCourseScreen);
+        final result =
+            await Navigator.pushNamed(context, Routes.subscribedCourseScreen);
         AppLogger.log("back navigation :$result");
         if (result != null && result == true) {
           setState(() {
             _bloc.getContentRatingAndTestRanking(context);
-            _bloc.fetchActivityData();
             productDownload();
             checkDatabaseVersion();
           });
@@ -485,16 +476,15 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     }
   }
 
-  Future<void> playInternalVideo(String keyData)
-  async{
-     try {
+  Future<void> playInternalVideo(String keyData) async {
+    try {
       /* Map<String, dynamic> jsonObject = jsonDecode(
            keyData);
        var url = jsonObject["url"];*/
-       var key = Keys.qrScannerTempKey;
-       String? strDecJson =await Base64Utils.callDartEncryption(keyData, key ?? "", key);
-      var  response =  await _bloc.getVideoFlag();
-
+      var key = Keys.qrScannerTempKey;
+      String? strDecJson =
+          await Base64Utils.callDartEncryption(keyData, key ?? "", key);
+      var response = await _bloc.getVideoFlag();
 
       bool isPythonFlag =
           response.data["VideoPalyerAPIFlag"].toString().contains("python");
@@ -565,7 +555,8 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           } else {
             strIV = pref.userModel?.userCode?.substring(0, 16);
           }
-          var strDecResponse =await Base64Utils.callDartEncryption(strEncResponse, strIV ?? "", key);
+          var strDecResponse = await Base64Utils.callDartEncryption(
+              strEncResponse, strIV ?? "", key);
           Map<String, dynamic> objDec = json.decode(strDecResponse ?? "");
           return objDec;
         } catch (e) {
@@ -645,7 +636,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
             Map<String, dynamic> argument = {"videoId": videoID};
             goToFullYoutubeVideoScreen(argument);
           } else {
-            String keyData =result; // Replace with your actual key_data string
+            String keyData = result; // Replace with your actual key_data string
             String pattern = r"(?<=watch\?v=|/videos/|embed\\/)[^#\&\?]*";
             RegExp regExp = RegExp(pattern);
             Match? match = regExp.firstMatch(keyData);
@@ -661,5 +652,49 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         }
       }
     }
+  }
+
+  Future<void> updateCheck() async {
+    try {
+      final info = await InAppUpdate.checkForUpdate();
+      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
+        if (info.immediateUpdateAllowed) {
+          await InAppUpdate.performImmediateUpdate().then((result) {
+            if (result == AppUpdateResult.userDeniedUpdate) {
+              _showUpdateDeniedDialog(context);
+            } else if (result == AppUpdateResult.inAppUpdateFailed) {
+              _showUpdateDeniedDialog(context);
+            }
+          }).catchError((e) {
+            _showUpdateDeniedDialog(context);
+          });
+        }
+      }
+    } catch (e) {
+      print("Failed to check for updates: ${e.toString()}");
+      _showUpdateDeniedDialog(context);
+    }
+  }
+
+  void _showUpdateDeniedDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Update Required'),
+          content: const Text(
+              'The update was denied. Please update the app to continue using it.'),
+          actions: [
+            TextButton(
+              child: const Text('OK'),
+              onPressed: () {
+                updateCheck();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 }

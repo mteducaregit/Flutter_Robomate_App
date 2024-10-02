@@ -30,39 +30,34 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   List<SubjectListModel> _subjectList = [];
 
   final List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
-    FilterBloc?  filterBloc ;
+  late  FilterBloc  filterBloc;
 
   @override
   void initState() {
-    _bloc = context.read<TestBloc>();
-    filterBloc =FilterBloc();
-    filterBloc?.createController();
+    _bloc = TestBloc();
+    filterBloc = context.read<FilterBloc>();
+    filterBloc.createController();
 
     _subjectList = _bloc.state.subjectList??[];
+    _tabs = _subjectList.map((subject) {
+      return Tab(
+        child: Text(
+          subject.subjectDisplayName?.trim() ?? "",
+        ),
+      );
+    }).toList();
 
-      _tabs = _subjectList.map((subject) {
-        return Tab(
-          child: Text(
-            subject.subjectDisplayName?.trim() ?? "",
-          ),
-        );
-      }).toList();
-
-      _tabController =
-          TabController(length: _tabs.length, vsync: this, initialIndex: 0);
-      _tabController?.addListener(_handleTabSelection);
-
+    _tabController =
+        TabController(length: _tabs.length, vsync: this, initialIndex: 0);
+    _tabController?.addListener(_handleTabSelection);
     super.initState();
   }
 
   @override
   void dispose() {
-    AppLogger.log("dispose");
-    filterBloc?.fromDateController.dispose();
-    filterBloc?.toDateController.dispose();
-    filterBloc?.close();
-    _bloc?.close();
-    Intro.of(context).dispose();
+    filterBloc.fromDateController.dispose();
+    filterBloc.toDateController.dispose();
+    filterBloc.close();
     super.dispose();
   }
 
@@ -102,9 +97,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
                     state.testTileList!.isNotEmpty)
                 ? testList(state)
                 : emptyTestList(state),
-            floatingActionButton:(state.testTileList?.length != null &&
-                state.testTileList!.isNotEmpty)
-                ? buildFilter():null,
+            floatingActionButton: buildFilter(),
           );
         });
   }
@@ -132,14 +125,12 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           ? PreferredSize(
               preferredSize:
                   const Size.fromHeight(50), // Adjust the height as needed
-              child: /*_tabBarView("")*/
-              IntroStepBuilder(
+              child: IntroStepBuilder(
                 order: 2,
-
                 overlayBuilder: (params) {
                   return buildHelperOverlay(params, _bloc.subjectListHelpText);
                 },
-                builder: (context, key) =>  _tabBarView(""),
+                builder: (context, key) => _tabBarView(key),
               ),
             )
           : const PreferredSize(
@@ -149,7 +140,6 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
               ),
             ),
       actions: [
-
         IconButton(
           icon: const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {
@@ -162,7 +152,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
 
   PreferredSizeWidget _tabBarView(key) {
     return TabBar(
-    //  key: key,
+      key: key,
       unselectedLabelStyle: const PoppinsTextStyle.regular()
           .size17()
           .copyWith(color: Colors.white),
@@ -219,29 +209,13 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
       height: 55.0,
       width: 55.0,
       color: Colors.transparent,
-      child:
-    /*  FloatingActionButton(
-       //   key: key,
-        //  heroTag: "uniqueFilterButtonTag",
-          onPressed: () {
-            handleFilterButton();
-          },
-          backgroundColor: redDarkColor,
-          shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
-          child: const Text(
-            "ñ",
-            style: TextStyle(fontFamily: "Robo", fontSize: 16),
-          ))*/
-
-      IntroStepBuilder(
+      child: IntroStepBuilder(
         order: 1,
         overlayBuilder: (params) {
           return buildHelperOverlay(params, _bloc.buyNowHelpText);
         },
         builder: (context, key) => FloatingActionButton(
             key: key,
-            heroTag: "uniqueFilterButtonTag",
             onPressed: () {
               handleFilterButton();
             },
@@ -281,7 +255,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
 
   void handleFilterButton() {
     AppMessage.showTestFilterAlertDialog(context,
-        bloc: filterBloc!,
+        bloc: filterBloc,
         positiveButtonText: "Show",
         negativeButtonText: "Cancel", onTimePickerPressed: (bloc) {
       showTimePicker(bloc);

@@ -3,6 +3,7 @@ import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
@@ -57,6 +58,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       pref.isFirstOpen = false;
     }
     //getAndSaveConfiguration();
+    updateCheck();
   }
 
   @override
@@ -560,5 +562,49 @@ if(vo!=null)
     } else {
       AppMessage.errorMessage("Unable to find sdcard location.");
     }
+  }
+
+  Future<void> updateCheck() async {
+    try {
+      final info = await InAppUpdate.checkForUpdate();
+      if (info.updateAvailability == UpdateAvailability.updateAvailable) {
+        if (info.immediateUpdateAllowed) {
+          await InAppUpdate.performImmediateUpdate().then((result) {
+            if (result == AppUpdateResult.userDeniedUpdate) {
+              _showUpdateDeniedDialog(context);
+            } else if (result == AppUpdateResult.inAppUpdateFailed) {
+              _showUpdateDeniedDialog(context);
+            }
+          }).catchError((e) {
+            _showUpdateDeniedDialog(context);
+          });
+        }
+      }
+    } catch (e) {
+      print("Failed to check for updates: ${e.toString()}");
+      _showUpdateDeniedDialog(context);
+    }
+  }
+
+  void _showUpdateDeniedDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Update Required'),
+          content: const Text(
+              'The update was denied. Please update the app to continue using it.'),
+          actions: [
+            TextButton(
+              child: const Text('OK'),
+              onPressed: () {
+                updateCheck();
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 }

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sprintf/sprintf.dart';
 import 'dart:convert';
 
+import '../models/course_model.dart';
 import '../models/product_model.dart';
 
 class AppSharedPref {
@@ -14,6 +15,8 @@ class AppSharedPref {
   final String _config = "config";
   final String _userModel = "userModel";
   final String _selectedProduct = "selectedProduct";
+  final String _selectedCourseCategory = "selectedCourseCategory";
+
   final String _userEmail = "userEmail";
   final String _userPassword = "userPassword";
   final String _selectedCourseName = "selectedCourseName";
@@ -133,6 +136,9 @@ class AppSharedPref {
   final String _sdCartLocationSet="sdCartLocationSet";
   final String _productDBCopySuccessFull="%1\$s_%2\$s_productDBCopySuccessFull";
   final String _isFirstOpen="isFirstOpen";
+
+  final String _isProductSubScripted = "%1\$s_%2\$s_productExpire";
+
 
 
   final  String KEY_BANNER_LAST_DOWNLOAD_DATE = "pref_key_banner_last_download_date";
@@ -1400,5 +1406,41 @@ set sdCartLocation(bool? data)
     }
     return  false;
 
+  }
+
+  set isProductSubScripted(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(sprintf(_isProductSubScripted, [courseCode, productCode]), data);
+  }
+
+  bool? get isProductSubScripted {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isProductSubScripted, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set selectedCourseCategory(CourseCategory? response) {
+    if (response != null) {
+      Map<String, dynamic> data = response.toJson();
+      String encodedMap = json.encode(data);
+      _saveToDisk(_selectedCourseCategory, encodedMap);
+    }
+  }
+
+  CourseCategory? get selectedCourseCategory {
+    var data = _getFromDisk(_selectedCourseCategory);
+    if (data != null) {
+      Map<String, dynamic> decodedMap = json.decode(data);
+      CourseCategory selectedProduct = CourseCategory.fromJson(decodedMap);
+      return selectedProduct;
+    }
+    return null;
   }
 }

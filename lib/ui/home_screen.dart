@@ -68,7 +68,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         });
       }
     }).catchError((e) {});
-
+    _bloc.fetchActivityData();
     super.initState();
   }
 
@@ -250,6 +250,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         if (result != null && result == true) {
           setState(() {
             _bloc.getContentRatingAndTestRanking(context);
+            _bloc.fetchActivityData();
             productDownload();
             checkDatabaseVersion();
           });

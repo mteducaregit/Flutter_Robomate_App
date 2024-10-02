@@ -9,6 +9,7 @@ import '../../helpers/app_common.dart';
 import '../../models/book_list_model.dart';
 import '../../models/book_toc_model.dart';
 import '../../routes/routes.dart';
+import '../../utils/utils.dart';
 import '../widgets/custome_silver_delegate.dart';
 
 class BookOverViewScreen extends BasePage {
@@ -444,6 +445,17 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   goToPdfScreen(
       String? pdfPath, String pdfPassword, Books? bookItem, Tocitem? tocItem) {
+
+    var emailId = pref.userEmail;
+
+    Map<String, dynamic> p2eventValue = {
+      "af_customer_user_id": pref.userModel?.userCode,
+      "user_email": "xxxx${emailId?.substring(4)}",
+      "book_name_selected": bookItem?.displayname,
+    };
+    Utils.FALogEvent("book_selected", p2eventValue);
+    Utils.AFLogEvent("book_selected", p2eventValue);
+
     Navigator.pushNamed(context, Routes.pdfReaderScreen, arguments: {
       "pdfPath": pdfPath,
       "pdfPassword": pdfPassword,

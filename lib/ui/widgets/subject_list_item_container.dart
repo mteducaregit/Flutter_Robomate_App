@@ -111,14 +111,42 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
       popupSubscriptionExpired();
     } else {
       final result;
-      SessionManager.instance.selectedSubject = subject;
-      Map<String,dynamic> afEventValue = {"af_content" :subject?.subjectDisplayName,"af_customer_user_id":pref.userModel?.userCode ,"af_content_id":subject?.subjectCode,"af_content_type":subject?.subjectDisplayName};
-      Map<String,dynamic> eventValue = {"content" :subject?.subjectDisplayName,"customer_user_id":pref.userModel?.userCode ,"content_id":subject?.subjectCode,"content_type":subject?.subjectDisplayName};
+       try {
+         var emailId = pref.userEmail;
 
-      Utils.AFLogEvent("af_content_view", afEventValue);
-      Utils.FALogEvent("content_view", eventValue);
-      Utils.FLlogEvent("content_view", eventValue);
 
+         SessionManager.instance.selectedSubject = subject;
+         Map<String, dynamic> afEventValue = {
+           "af_content": subject?.subjectDisplayName,
+           "af_customer_user_id": pref.userModel?.userCode,
+           "af_content_id": subject?.subjectCode,
+           "af_content_type": subject?.subjectDisplayName
+         };
+         Map<String, dynamic> eventValue = {
+           "content": subject?.subjectDisplayName,
+           "customer_user_id": pref.userModel?.userCode,
+           "content_id": subject?.subjectCode,
+           "content_type": subject?.subjectDisplayName
+         };
+         Map<String, dynamic> p2eventValue = {
+           "af_customer_user_id": pref.userModel?.userCode,
+           "user_email": "xxxx${emailId?.substring(4)}",
+           "category_name": pref.selectedCourseCategory?.name,
+           "course_selected": pref.selectedProduct?.courseDisplayName,
+           "subject_name": subject?.subjectDisplayName,
+           "action_performed":"subject viewed"
+         };
+         Utils.AFLogEvent("topic_browsed", p2eventValue);
+
+
+
+         Utils.AFLogEvent("af_content_view", afEventValue);
+         Utils.FALogEvent("content_view", eventValue);
+         Utils.FLlogEvent("content_view", eventValue);
+       }catch(e)
+    {
+
+    }
       if (context.deviceType() == ScreenType.mobile) {
         result = await Navigator.pushNamed(context, Routes.subjectDetailScreen);
       } else {

@@ -513,7 +513,6 @@ AppLogger.log("error in getContentTypeCode :${e}");
     return testStatusList;
   }
 
-  // todo : this query is not properly worked when inserting user choice to DB
   static Future<List<ProductContentDetailModel>?> getContentChapterWiseTestList(
       {required String userCode,
       required String productCode,
@@ -557,7 +556,12 @@ AppLogger.log("error in getContentTypeCode :${e}");
         // Module m
         // TestScoreSummaryDetails t
         // Test te
-      }
+      } else if(contentTypeCode.isNotEmpty &&
+          contentTypeCode.equalsIgnoreCase("04"))
+        {
+           query = " SELECT distinct c.*,t.TestStatus,t.SolutionStatus, te.PaperTotalMarks,t.TestAttemptedCount  FROM ContentStructure c  left outer join (select  ProductContentCode,TestStatus, SolutionStatus, sum(TestAttemptedCount)  'TestAttemptedCount' from TestScoreSummaryDetails  where  StudentuserCode = '$userCode' and CenterCode = '$centerCode' and BatchCode = '$batchCode' group by ProductContentCode  ) t on c.ProductContentCode =  t.ProductContentCode  left outer join Test te on te.TestCode = c.TestCode  WHERE c.ChapterCode='$chapterCode' and c.ContentTypeCode in ('$contentTypeCode') and c.IsDeleted ='0'";
+
+        }
 
       final content = await db.rawQueryAllRows(query);
       if (content != null) {
@@ -3708,6 +3712,57 @@ if(content!=null) {
     }
 
   }
+
+  static  Future<void> insertTestActivationData({List<List<String?>>? testList, String? userCode, String? productCode,String? uniquId}) async {
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    try {
+      String whereCondition = "${CourseDBTableColumn.columnTestSummaryTestProductCode} = '${testList?[0]}' AND ${CourseDBTableColumn.columnTestSummaryTestStudentUserCode} = '$userCode' AND ${CourseDBTableColumn.columnTestSummaryTestCenterCode} = '${testList?[6]}' AND ${CourseDBTableColumn.columnTestSummaryTestBatchCode} = '${testList?[5]}'";
+      for (var str in testList??[]) {
+        bool recordExists = await _isRecordExists(
+          CourseDBTableColumn.tableTestSummaryDetails,
+          columnName:  CourseDBTableColumn.columnTestSummaryTestProductCode,
+          where: whereCondition ,
+        );
+
+        Map<String, dynamic> insertValues = {};
+        if (recordExists) {
+          // Update
+          insertValues[CourseDBTableColumn.columnTestSummaryTestStatus] = str[1];
+          insertValues[CourseDBTableColumn.columnTestSummarySolutionStatus] = str[2];
+          await db.updateWithConfig(
+              CourseDBTableColumn.tableTestSummaryDetails,
+            insertValues,
+              whereCondition
+          );
+        } else {
+          // Insert
+          String query = "SELECT ContentTypeCode, TestCode, ProductCode FROM ContentStructure WHERE ProductContentCode = '${str[0]}'";
+          List<Map<String, dynamic>>? result = await db.rawQueryAllRows(query);
+          if (result?.isNotEmpty==true) {
+            insertValues[ CourseDBTableColumn.columnTestSummaryTestId] = uniquId;
+            insertValues[CourseDBTableColumn.columnTestSummaryTestProductContentCode] = str[0];
+            insertValues[CourseDBTableColumn.columnTestSummaryTestStudentUserCode] = userCode;
+            insertValues[CourseDBTableColumn.columnTestSummaryTestTestTypeCode] = result?[0]["ContentTypeCode"];
+            insertValues[CourseDBTableColumn.columnTestSummaryTestCenterCode] = str[6];
+            insertValues[CourseDBTableColumn.columnTestSummaryTestBatchCode] = str[5];
+            insertValues[CourseDBTableColumn.columnTestSummaryTestProductCode] = productCode;
+            insertValues[CourseDBTableColumn.columnTestSummaryTestTestCode] = result?[0]['TestCode'];
+            insertValues[CourseDBTableColumn.columnTestSummaryTestStatus] = str[1];
+            insertValues[CourseDBTableColumn.columnTestSummarySolutionStatus] = str[2];
+            await db.insertWithConfig(
+              CourseDBTableColumn.tableTestSummaryDetails,
+              insertValues,
+            );
+          }
+        }
+      }
+    } catch (e) {
+      print('Error: $e');
+    } finally {
+    }
+  }
+
 
 
 

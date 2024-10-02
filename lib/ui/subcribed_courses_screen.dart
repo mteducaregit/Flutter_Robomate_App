@@ -513,6 +513,25 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   gotoHomeScreen() async {
     if (widget.isFromLMSCategory) {
       pref.isLoggedIn = true;
+
+      try {
+        if (pref.isProductSubScripted == true) {
+          var emailId = pref.userEmail;
+
+          Map<String, dynamic> eventValue = {
+            "af_customer_user_id": pref.userModel?.userCode,
+            "user_email": "xxxx${emailId?.substring(4)}",
+            "category_name": pref.selectedCourseCategory?.name,
+            "course_selected": pref.selectedProduct?.courseDisplayName
+          };
+          Utils.AFLogEvent("trial_period_enrolled", eventValue);
+          Utils.FALogEvent("trial_period_enrolled", eventValue);
+        }
+      }catch(e)
+      {
+
+      }
+
       Navigator.pushNamedAndRemoveUntil(
           context, Routes.homeScreen, (route) => false);
     } else {

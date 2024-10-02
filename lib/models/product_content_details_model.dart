@@ -128,7 +128,9 @@ class ProductContentDetailModel {
 
     productContentCode = json['ProductContentCode'];
     productContentName = json['ProductContentName'];
-    productContentDisplayName = json['ProductContentDisplayName'];
+    productContentDisplayName =json.containsKey("ModuleDisplayName")
+        ? json["ModuleDisplayName"]
+        : json["ProductContentDisplayName"];
     productContentDescription = json['ProductContentDescription'];
     courseCode = json['CourseCode'];
     subjectCode = json['SubjectCode'];

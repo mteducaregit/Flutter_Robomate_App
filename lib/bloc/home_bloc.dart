@@ -646,6 +646,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<void> getContentRatingAndTestRanking(BuildContext context) async {
     try {
       isSubscriptionExpired = false;
+      pref.isProductSubScripted=false;
       subscriptionRemaining = "Freemium";
       final connectivityResult = await (Connectivity().checkConnectivity());
       if (connectivityResult != ConnectivityResult.none) {
@@ -682,6 +683,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                       else
                         {
                           isSubscriptionExpired = true,
+    pref.isProductSubScripted=true,
                           subscriptionRemaining =
                               "Your subscription has Expired."
                         }
@@ -700,6 +702,7 @@ class HomeBloc extends BaseCubit<HomeState> {
           }
         } else {
           takeActionAccordingToNotificationData();
+          pref.isProductSubScripted=false;
           commit(state.copyWith(
               status: HomeStatus.valid,
               subscribeButton: false,
@@ -755,6 +758,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                       else
                         {
                           isSubscriptionExpired = true,
+                          pref.isProductSubScripted=true,
                           subscriptionRemaining =
                               "Your subscription has Expired."
                         }
@@ -772,6 +776,24 @@ class HomeBloc extends BaseCubit<HomeState> {
           }
         }
       }
+       try {
+         if (pref.isProductSubScripted == true) {
+           var emailId = pref.userEmail;
+
+           Map<String, dynamic> eventValue = {
+             "af_customer_user_id": pref.userModel?.userCode,
+             "user_email": "xxxx${emailId?.substring(4)}",
+             "category_name": pref.selectedCourseCategory?.name,
+             "course_selected": pref.selectedProduct?.courseDisplayName
+           };
+           Utils.AFLogEvent("trial_period_expired", eventValue);
+           Utils.FALogEvent("trial_period_expired", eventValue);
+         }
+       }catch(e)
+    {
+
+    }
+
     } catch (e) {
       if (kDebugMode) {
         AppLogger.log(e.toString());
@@ -922,6 +944,7 @@ class HomeBloc extends BaseCubit<HomeState> {
               subscriptionRemaining = "Trial period ends today.";
             } else {
               isSubscriptionExpired = true;
+              pref.isProductSubScripted=true;
               subscriptionRemaining = "Trial period has expired.";
             }
           }
@@ -931,11 +954,13 @@ class HomeBloc extends BaseCubit<HomeState> {
         subscribeButton = true;
         if (videoViewCount > 0 || testViewCount > 0) {
           isSubscriptionExpired = false;
+          pref.isProductSubScripted=true;
           subscriptionRemaining = sprintf(
               "Trial videos (%1\$s) \n Tests (%2\$s) remaining",
               [videoViewCount, testViewCount]);
         } else {
           isSubscriptionExpired = true;
+          pref.isProductSubScripted=true;
           subscriptionRemaining = "Your trial videos and tests have expired.";
         }
       }
@@ -991,6 +1016,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                 subscriptionRemaining = "Your subscription ends today.";
               } else {
                 isSubscriptionExpired = true;
+                pref.isProductSubScripted=true;
                 pref.productStartDate = formatter.format(date);
                 pref.productEndDate = formatter.format(startDate);
                 subscriptionRemaining = "Your subscription has Expired.";
@@ -1006,11 +1032,13 @@ class HomeBloc extends BaseCubit<HomeState> {
       } else {
         if (videoViewCount > 0 || testViewCount > 0) {
           isSubscriptionExpired = false;
+          pref.isProductSubScripted=false;
           subscriptionRemaining = sprintf(
               "Trial videos (%1\$s) \n Tests (%2\$s) remaining",
               [videoViewCount, testViewCount]);
         } else {
           isSubscriptionExpired = true;
+          pref.isProductSubScripted=true;
           subscriptionRemaining = "Your trial videos and tests have expired.";
         }
       }
@@ -1061,6 +1089,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                 subscriptionRemaining = "Your subscription ends today.";
               } else {
                 isSubscriptionExpired = true;
+                pref.isProductSubScripted=true;
                 pref.productStartDate = formatter.format(startdate);
                 pref.productEndDate = formatter.format(date);
                 subscriptionRemaining = "Your subscription has Expired.";
@@ -1075,11 +1104,13 @@ class HomeBloc extends BaseCubit<HomeState> {
       } else {
         if (videoViewCount > 0 || testViewCount > 0) {
           isSubscriptionExpired = false;
+          pref.isProductSubScripted=true;
           subscriptionRemaining = sprintf(
               "Trial videos (%1\$s) \n Tests (%2\$s) remaining",
               [videoViewCount, testViewCount]);
         } else {
           isSubscriptionExpired = true;
+          pref.isProductSubScripted=true;
           subscriptionRemaining = "Your trial videos and tests have expired.";
         }
       }
@@ -1281,15 +1312,6 @@ class HomeBloc extends BaseCubit<HomeState> {
         userCode: SessionManager.instance.userModel.userCode,
       );
     }
-
-    if (isUserTestActivationDownload) {
-      WorkManagerService.instance.handleActionDownloadLectureSchedule(
-        courseCode: SessionManager.instance.selectedProduct.courseCode,
-        productCode: SessionManager.instance.selectedProduct.productCode,
-        userCode: SessionManager.instance.userModel.userCode,
-      );
-    }
-
     if (isUserLectureScheduleDownload) {
       WorkManagerService.instance.handleActionDownloadTest(
         courseCode: SessionManager.instance.selectedProduct.courseCode,
@@ -1297,6 +1319,15 @@ class HomeBloc extends BaseCubit<HomeState> {
         userCode: SessionManager.instance.userModel.userCode,
       );
     }
+    if (isUserTestActivationDownload) {
+      WorkManagerService.instance.handleActionTestActivation(
+        courseCode: SessionManager.instance.selectedProduct.courseCode,
+        productCode: SessionManager.instance.selectedProduct.productCode,
+        userCode: SessionManager.instance.userModel.userCode,
+      );
+    }
+
+
   }
 
   void takeActionAccordingToNotificationData() {}

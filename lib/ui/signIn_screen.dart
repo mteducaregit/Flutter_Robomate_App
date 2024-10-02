@@ -455,7 +455,7 @@ if(vo!=null)
   }
 
   showSDCardAlert() async {
-    AppMessage.showSDCardAlert(context, appName ?? "RobomatePlus", () async {
+    AppMessage.showSDCardAlertWithOutCancel(context, appName ?? "RobomatePlus", () async {
       handleOnlineVia();
       Navigator.pop(context);
     }, () async {

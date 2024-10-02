@@ -220,6 +220,42 @@ class WebView(mContext: Context, context: Context, creationParams: Map<String?, 
              }
         }
 
+
+        @JavascriptInterface
+        fun PaymentFailure(
+            CONTENT_ID: Array<String?>?,
+            CONTENT_TYPE: Array<String?>?,
+            user_email: String?,
+            error_type: String?,
+            error_message: String?,
+            category_name: String?,
+            course_selected: Array<String?>?
+        ) {
+            try {
+
+
+                // Ensure that the methodChannel is not null
+                if (methodChannel != null) {
+                    (mcontext as Activity).runOnUiThread {
+                        methodChannel?.invokeMethod(
+                            "gatewayFailure",
+                            mapOf(
+                                "contentIds" to CONTENT_ID?.toList(),
+                                "contentTypes" to CONTENT_TYPE?.toList(),
+                                "categoryName" to category_name,
+                                "courseSelected" to course_selected?.toList(),
+                                "userEmail" to user_email,
+                                "errorType" to error_type,
+                                "errorMessage" to error_message
+                            )
+                        );
+                    }
+                }
+
+            } catch (e: java.lang.Exception) {
+            }
+        }
+
     }
 
 }

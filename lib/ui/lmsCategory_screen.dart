@@ -102,6 +102,7 @@ class _LMSCategoryScreenState extends BaseState<LMSCategoryScreen> {
   Widget buildCourseItem(CourseCategory courseCategory, int index) {
     return InkWell(
       onTap: () {
+        pref.selectedCourseCategory=courseCategory;
         goToSubcribedCourse(index,courseCategory.name);
       },
       child: Container(

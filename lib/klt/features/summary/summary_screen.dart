@@ -112,45 +112,42 @@ class KTSummaryScreenState extends State<KTSummaryScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child:
-                Expanded(
-                  flex: 1,
-                  child: Column(children: [
-                    SummaryHeader(username: state.username),
-                    Expanded(
-                      flex: 1,
-                      child: RadicalProgress(
-                        answers: rightAns,
-                        questions: realQuestionCount,
-                        color: color,
-                      ),
-                    ),
-                    SummaryResultSection(
-                      questions: questions,
-                      attempts: attempts,
-                      rightAns: rightAns,
-                      wrongAns: wrongAns,
-                      skippedCount: skippedCount,
-                      spentTime: state.data.timeSpent,
-                    ),
-                    SummaryButtonSection(
-                      onCancel: () {
-                        BlocProvider.of<KTChaptersBloc>(context).add(
-                          KTChaptersRefreshDataEvent(),
-                        );
-                        Navigator.of(context).pop();
-                      },
-                      onView: () {
-                        BlocProvider.of<KTSummaryBloc>(context).add(
-                          KTSummaryClickViewEvent(
-                              oneTimeBloc:
-                                  BlocProvider.of<SummaryOneTimeBloc>(context)),
-                        );
-                      },
+                Column(children: [
+                  SummaryHeader(username: state.username),
+                  Expanded(
+                    flex: 1,
+                    child: RadicalProgress(
+                      answers: rightAns,
+                      questions: realQuestionCount,
                       color: color,
-                      enabled: state.enabledViewSolution,
-                    )
-                  ]),
-                ),
+                    ),
+                  ),
+                  SummaryResultSection(
+                    questions: questions,
+                    attempts: attempts,
+                    rightAns: rightAns,
+                    wrongAns: wrongAns,
+                    skippedCount: skippedCount,
+                    spentTime: state.data.timeSpent,
+                  ),
+                  SummaryButtonSection(
+                    onCancel: () {
+                      BlocProvider.of<KTChaptersBloc>(context).add(
+                        KTChaptersRefreshDataEvent(),
+                      );
+                      Navigator.of(context).pop();
+                    },
+                    onView: () {
+                      BlocProvider.of<KTSummaryBloc>(context).add(
+                        KTSummaryClickViewEvent(
+                            oneTimeBloc:
+                                BlocProvider.of<SummaryOneTimeBloc>(context)),
+                      );
+                    },
+                    color: color,
+                    enabled: state.enabledViewSolution,
+                  )
+                ]),
               ));
         },
       ),

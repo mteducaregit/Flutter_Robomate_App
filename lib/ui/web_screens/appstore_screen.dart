@@ -4,14 +4,14 @@ import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import '../../helpers/app_common.dart';
 
-class AppStoreScreen extends StatefulWidget {
+class AppStoreScreen extends BasePage {
   const AppStoreScreen({super.key});
 
   @override
   State<AppStoreScreen> createState() => _AppStoreState();
 }
 
-class _AppStoreState extends State<AppStoreScreen> {
+class _AppStoreState extends BaseState<AppStoreScreen> {
  // WebViewController webViewController = WebViewController();
    String viewType = 'native-view';
    static const  MethodChannel _channel = MethodChannel('example.robomate/channel');
@@ -166,6 +166,7 @@ class _AppStoreState extends State<AppStoreScreen> {
          'tax': tax.toDouble(),
          'shipping': shipping.toDouble(),
          'coupon': coupon,
+         'isFlutterApp':true
        };
 
        List<Map<String, dynamic>> cardBundle = [];
@@ -190,6 +191,7 @@ class _AppStoreState extends State<AppStoreScreen> {
          'af_receipt_id': receiptId,
          'af_currency': currency,
          'af_revenue': price,
+         'isFlutterApp':true
        };
 
        Utils.AFLogEvent("af_purchase", appsFlyerParams);
@@ -201,6 +203,7 @@ class _AppStoreState extends State<AppStoreScreen> {
          'tax': tax.toDouble(),
          'shipping': shipping.toDouble(),
          'coupon': coupon,
+         'isFlutterApp':true
        };
 
        Utils.FLlogPurchase(price.toDouble(), facebookParams);
@@ -211,6 +214,38 @@ class _AppStoreState extends State<AppStoreScreen> {
        AppLogger.log( "error in  purchase :"+e.toString());
 
      }
+   }
+
+   case "gatewayFailure" :{
+     try {
+
+       Map failureData = call.arguments as Map;
+       List<String>? contentIds = List<String>.from(failureData['contentIds']);
+       List<String>? contentTypes = List<String>.from(failureData['contentTypes']);
+       List<String>? categoryName = failureData['categoryName'];
+       String courseSelected=failureData['courseSelected'];
+       var emailId =failureData['userEmail'];
+       String errorType=failureData['errorType'];
+       String errorMessage=failureData['errorMessage'];
+
+       Map<String, dynamic> afParameters = {
+         'af_content_id': contentIds,
+         'af_customer_user_id': SessionManager.instance.userModel.userCode,
+         'af_content_type': contentTypes,
+         "user_email": "xxxx${emailId?.substring(4)}",
+         'error_type': errorType,
+         'error_message': errorMessage,
+         'category_name': categoryName,
+         'course_selected': courseSelected,
+       };
+       Utils.FALogEvent("gateway_failure", afParameters);
+       Utils.AFLogEvent("gateway_failure", afParameters);
+
+     }catch(e)
+ {
+   AppLogger.log( "error in  gatewayFailure :"+e.toString());
+
+ }
    }
    break;
 

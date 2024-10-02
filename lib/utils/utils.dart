@@ -18,7 +18,7 @@ class Utils {
   static Future<bool?> AFLogEvent(String eventName, Map<String,dynamic> eventValues) async {
     bool? logResult;
     try {
-      logResult = await AfHelper.instance.appsflyerSdk.logEvent(eventName, eventValues);
+      logResult = await AfHelper.instance.appsflyerSdk.logEvent("${eventName}_flutter", eventValues);
     } catch (e) {
       print("Failed to log event: $e");
     }
@@ -28,7 +28,7 @@ class Utils {
     try {
       FAHelper analyticsService = FAHelper();
       await analyticsService.logEvent(
-        eventName,
+        "${eventName}_flutter",
         eventValues,
       );
 
@@ -41,7 +41,7 @@ class Utils {
     try {
       FLHelper flService = FLHelper();
       await flService.logEvent(
-        eventName,
+        "${eventName}_flutter",
         eventValues,
       );
 

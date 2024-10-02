@@ -149,7 +149,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
           children: [
             Expanded(
               child: Text(
-                "${widget.lectureTest?.productContentName}",
+                "${widget.lectureTest?.productContentDisplayName}",
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const PoppinsTextStyle.bold().size14(),

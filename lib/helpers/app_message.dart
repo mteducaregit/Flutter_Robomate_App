@@ -1097,4 +1097,63 @@ class AppMessage {
                   )));
         });
   }
+  static showSDCardAlertWithOutCancel(BuildContext context, String appName,
+      Function? onlinePressed, Function? sdCartPressed) async {
+    return await showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return PopScope(
+              child: AlertDialog(
+                  surfaceTintColor: Colors.white,
+                  backgroundColor: Colors.white,
+                  content: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Message',
+                              style: PoppinsTextStyle.medium(
+                                  fontSize: 12, color: Colors.black54)),
+                        ],
+                      ),
+                      SizedBox(height: 16.0), // Adjust spacing as needed
+                      Text(
+                          '${appName} is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
+                          style: PoppinsTextStyle.medium(
+                              fontSize: 12, color: Colors.black87)),
+                      SizedBox(height: 16.0), // Adjust spacing as needed
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: () {
+                              if (onlinePressed != null) onlinePressed();
+                            },
+                            child: Text('Go Online',
+                                style: PoppinsTextStyle.medium(
+                                    fontSize: 14,
+                                    color: HexColor.fromHex("#E68E24"))),
+                          ),
+                          SizedBox(
+                              width:
+                              16.0), // Adjust spacing between buttons as needed
+                          TextButton(
+                            onPressed: () async {
+                              if (sdCartPressed != null) sdCartPressed();
+                            },
+                            child: Text(
+                                'Browse & Locate "sdcardloc.txt" in SDCard',
+                                style: PoppinsTextStyle.medium(
+                                    fontSize: 14,
+                                    color: HexColor.fromHex("#E68E24"))),
+                          ),
+                        ],
+                      ),
+                    ],
+                  )));
+        });
+  }
 }

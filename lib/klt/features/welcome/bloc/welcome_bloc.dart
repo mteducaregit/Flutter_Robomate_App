@@ -8,6 +8,7 @@ import 'package:robomate/models/test_model.dart';
 import '../../../../helpers/app_logger.dart';
 import '../../../../routes/routes.dart';
 import '../../../../storage/app_shared_pref.dart';
+import '../../../../utils/utils.dart';
 import '../../../repository/test_module_repo.dart';
 import '../event/welcome_one_time_bloc.dart';
 import '../model/welcome_model.dart';
@@ -17,6 +18,7 @@ part 'welcome_state.dart';
 
 class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
   TestModuleRepository repository;
+  AppSharedPref pref = AppSharedPref.instance;
 
   KTWelcomeBloc({required this.repository}) : super(KTWelcomeState.initial()) {
     on<KTWelcomeEvent>((event, emit) async {
@@ -183,6 +185,24 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
                 isTestSolution: state.textSolution,
                 attempt: state.attemptCount)));
 
+         try {
+           var emailId = pref.userEmail;
+           Map<String, dynamic> p2eventValue = {
+             "af_customer_user_id": pref.userModel?.userCode,
+             "user_email": "xxxx${emailId?.substring(4)}",
+             "category_name": pref.selectedCourseCategory?.name,
+             "course_selected": pref.selectedProduct?.courseDisplayName,
+             "test_name": state?.data.testDisplayName,
+             "action_performed": state.textSolution ?"test_solution_viewed":"test_started"
+           };
+
+          Utils.FALogEvent("test_taken", p2eventValue);
+          Utils.AFLogEvent("test_taken", p2eventValue);
+
+         }catch(e)
+    {
+
+    }
         oneTimeBloc.add(WelcomeOneTimeNavigateEvent(
             route: Routes.testQuestionsScreen, arguments: null));
       }
@@ -219,6 +239,26 @@ class KTWelcomeBloc extends Bloc<KTWelcomeEvent, KTWelcomeState> {
               isAvSolution: state.avSolution,
               isTestSolution: state.textSolution,
               attempt: state.attemptCount)));
+
+      try {
+        var emailId = pref.userEmail;
+        Map<String, dynamic> p2eventValue = {
+          "af_customer_user_id": pref.userModel?.userCode,
+          "user_email": "xxxx${emailId?.substring(4)}",
+          "category_name": pref.selectedCourseCategory?.name,
+          "course_selected": pref.selectedProduct?.courseDisplayName,
+          "test_name": state?.data.testDisplayName,
+          "action_performed": state.textSolution ?"test_solution_viewed":"test_started"
+        };
+
+        Utils.FALogEvent("test_taken", p2eventValue);
+        Utils.AFLogEvent("test_taken", p2eventValue);
+
+      }catch(e)
+      {
+
+      }
+
       oneTimeBloc.add(WelcomeOneTimeNavigateEvent(
           route: Routes.testQuestionsScreen, arguments: null));
     } else {

@@ -72,12 +72,23 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
     Map<String,dynamic> eventValue = {
       "Course_code" :SessionManager.instance.selectedProduct.courseCode,
-      "Course_came":SessionManager.instance.selectedProduct.courseCode,
+      "Course_name":SessionManager.instance.selectedProduct.courseCode,
       "Subject_code":SessionManager.instance.selectedSubject?.subjectCode,
       "Subject_name":SessionManager.instance.selectedSubject?.subjectName,
       "Subject_display_name":SessionManager.instance.selectedSubject?.subjectDisplayName,
       "video_view_count":_bloc.state.viewText
     };
+    var emailId = pref.userEmail;
+    Map<String, dynamic> p2eventValue = {
+      "af_customer_user_id": pref.userModel?.userCode,
+      "user_email": "xxxx${emailId?.substring(4)}",
+      "course_code" :SessionManager.instance.selectedProduct.courseCode,
+      "subject_code":SessionManager.instance.selectedSubject?.subjectCode,
+      "subject_name":SessionManager.instance.selectedSubject?.subjectName,
+    };
+    Utils.AFLogEvent("video_selected_for_view", p2eventValue);
+
+
     Utils.AFLogEvent("Course_Subject_video_view", eventValue);
     Utils.FALogEvent("Course_Subject_video_view", eventValue);
     Utils.FLlogEvent("Course_Subject_video_view", eventValue);
@@ -672,8 +683,6 @@ if(isTest)
     Utils.AFLogEvent("Test_Assessment", eventValue);
     Utils.FALogEvent("Test_Assessment", eventValue);
     Utils.FLlogEvent("Test_Assessment", eventValue);
-
-
 if(isTest)
 {
   goToTestWelcomeScreen(model);
@@ -687,14 +696,14 @@ if(isTest)
 
     BlocProvider.of<KTWelcomeBloc>(context).add(
       KTWelcomePassDataEvent(data: KTWelcomeModel(
-        noOfQuestion: isEmpty(model?.dimension2Value)? int.tryParse(model?.dimension2Value??"0"):0,
+        noOfQuestion: !isEmpty(model?.dimension2Value)? int.tryParse(model?.dimension2Value??"0"):0,
         testCategory: model?.testCategoryName??"N/A",
         chapterCode: model?.chapterCode??"N/A",
         testDisplayName: model?.productContentDisplayName??"N/A",
         contentTypeCode: model?.contentTypeCode??"N/A",
         testCode: model?.testCode??"N/A",
         productContentCode: model?.productContentCode??"N/A",
-        duration:isEmpty(model?.dimension3Value)? int.parse(model?.dimension3Value??"0"):0,
+        duration:!isEmpty(model?.dimension3Value)? int.parse(model?.dimension3Value??"0"):0,
         testTypeCode:model?.contentTypeCode??"" ,
         solutionStatus: model?.solutionStatus??"",
         isQuestionChanged: model?.isQuestionUpdated??false

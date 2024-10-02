@@ -417,78 +417,100 @@ class WorkManagerService {
       CourseDBHelper.dbName =
           '${SessionManager.instance.selectedProduct.productCode}.db';
 
-      syncRepository
+     await  syncRepository
           .getTestActivation(
               date: pref.testActivationLastDownloadDate,
               userCode: SessionManager.instance.userModel.userCode,
               courseCode: SessionManager.instance.selectedProduct.courseCode)
-          .then((value) {
-        setUserTestActivationDetails(value.data);
+          .then((value)  async{
+      var testList=  await setUserTestActivationDetails(value.data);
+      if(testList.length>0)
+        {
+           var uniqueId=getUniqueID(SessionManager.instance.userModel.userCode,"ACT-TEST-S-ID");
+         await CourseDBHelper.insertTestActivationData(testList:  testList,userCode: SessionManager.instance.userModel.userCode,productCode:SessionManager.instance.selectedProduct.productCode,uniquId:uniqueId  );
+        }
       });
     } catch (e) {
       print(e);
     }
   }
-
-  setUserLectureDetails(data) async {
+  setUserLectureDetails(Map<String,dynamic>? data) async {
     List<LectureModel> lectureList = [];
-
-    List<LectureModel> addLectureList = List<LectureModel>.from(
-        data["add"].map((x) => LectureModel.fromJson(x)));
-    lectureList.addAll(addLectureList);
-    List<LectureModel> updLectureList = List<LectureModel>.from(
-        data["upd"].map((x) => LectureModel.fromJson(x)));
-    lectureList.addAll(updLectureList);
-
-    List<String> deleteList = data['del'].map((x) => x.toString());
-
-    for (String testCode in deleteList) {
-      await CourseDBHelper.deleteCustomLectureDetails(testCode);
-      await CourseDBHelper.deleteLectureDetails(testCode);
+    if(data?.containsKey("add")==true) {
+      List<LectureModel> addLectureList = List<LectureModel>.from(
+          data?["add"].map((x) => LectureModel.fromJson(x)));
+      lectureList.addAll(addLectureList);
     }
-    List<LessonPlanModel> lesson = List<LessonPlanModel>.from(
-        data["CustomLP"].map((x) => LessonPlanModel.fromJson(x)));
-
-    if (data['lud'].toString().isNotEmpty) {
-      pref.lectureLastDownloadDate = data['lud'];
+    if(data?.containsKey("upd")==true) {
+      List<LectureModel> updLectureList = List<LectureModel>.from(
+          data!["upd"].map((x) => LectureModel.fromJson(x)));
+      lectureList.addAll(updLectureList);
     }
-    CourseDBHelper.insertUserLectureDetails(lectureList, lesson);
-    pref.lectureDownloadDiff = 0;
+    if(data?.containsKey("del")==true) {
+      List<String> deleteList = data!['del'].map((x) => x.toString());
+
+      for (String testCode in deleteList) {
+        await CourseDBHelper.deleteCustomLectureDetails(testCode);
+        await CourseDBHelper.deleteLectureDetails(testCode);
+      }
+    }
+    if(data?.containsKey("lud")==true) {
+      if (data!['lud']
+          .toString()
+          .isNotEmpty) {
+        pref.lectureLastDownloadDate = data['lud'];
+      }
+    }
+    if(data?.containsKey("CustomLP")==true) {
+      List<LessonPlanModel>  lesson = List<LessonPlanModel>.from(
+          data!["CustomLP"].map((x) => LessonPlanModel.fromJson(x)));
+ CourseDBHelper.insertUserLectureDetails(lectureList, lesson);
+ pref.lectureDownloadDiff = 0;
+    }
+
+
   }
 
-  setUserTestActivationDetails(data) async {
-    List<String?> testList = [];
-    for (var testActivation in data["add"]) {
-      List<String?> stringList = [];
-      stringList[0] = testActivation["ProductContentCode"];
-      stringList[1] = testActivation["TestStatus"];
-      stringList[2] = testActivation["SolutionStatus"];
-      List<String?>? names =
-          await CourseDBHelper.getSubjectNameOfTest(stringList[0] ?? "");
-      stringList[3] = names != null ? names[0] ?? "" : "";
-      stringList[4] = names != null ? names[1] ?? "" : "";
-      stringList[5] = testActivation["BatchCode"];
-      stringList[6] = testActivation["CenterCode"];
-      testList.addAll(stringList);
+  Future<List<List<String?>>> setUserTestActivationDetails(Map<String,dynamic>? data) async {
+    List<List<String?>> testList = [];
+    if(data?.containsKey("add")==true) {
+      for (var testActivation in data?["add"]) {
+        List<String?> stringList = [];
+        stringList.add(testActivation["ProductContentCode"]);
+        stringList.add(testActivation["TestStatus"]);
+        stringList.add(testActivation["SolutionStatus"]);
+        List<String?>? names =
+        await CourseDBHelper.getSubjectNameOfTest(stringList[0] ?? "");
+        stringList.add(names != null ? names[0] ?? "" : "");
+        stringList.add(names != null ? names[1] ?? "" : "");
+        stringList.add(testActivation["BatchCode"]);
+        stringList.add(testActivation["CenterCode"]);
+        testList.add(stringList);
+      }
     }
-
-    for (var testActivation in data["upd"]) {
-      List<String?> stringList = [];
-      stringList[0] = testActivation["ProductContentCode"];
-      stringList[1] = testActivation["TestStatus"];
-      stringList[2] = testActivation["SolutionStatus"];
-      List<String?>? names =
-          await CourseDBHelper.getSubjectNameOfTest(stringList[0] ?? "");
-      stringList[3] = names != null ? names[0] ?? "" : "";
-      stringList[4] = names != null ? names[1] ?? "" : "";
-      stringList[5] = testActivation["BatchCode"];
-      stringList[6] = testActivation["CenterCode"];
-      testList.addAll(stringList);
+if(data?.containsKey("upd")==true) {
+  for (var testActivation in data?["upd"]) {
+    List<String?> stringUpdList = [];
+    stringUpdList.add(testActivation["ProductContentCode"]);
+    stringUpdList.add(testActivation["TestStatus"]);
+    stringUpdList.add(testActivation["SolutionStatus"]);
+    List<String?>? names =
+    await CourseDBHelper.getSubjectNameOfTest(stringUpdList[0] ?? "");
+    stringUpdList.add(names != null ? names[0] ?? "" : "");
+    stringUpdList.add(names != null ? names[1] ?? "" : "");
+    stringUpdList.add(testActivation["BatchCode"]);
+    stringUpdList.add(testActivation["CenterCode"]);
+    testList.add(stringUpdList);
+  }
+}
+    if(data?.containsKey("lud")==true) {
+      if (data!['lud']
+          .toString()
+          .isNotEmpty) {
+        pref.testActivationLastDownloadDate = data['lud'];
+      }
     }
-
-    if (data['lud'].toString().isNotEmpty) {
-      pref.testActivationLastDownloadDate = data['lud'];
-    }
+    return testList;
   }
 
   setUserTestQuestionData(Response value) async {
@@ -732,4 +754,8 @@ Future<String?> getAppDatabasePath() async {
     AppLogger.log(e.toString());
     return null;
   }
+}
+
+String getUniqueID(String? userCode, String? option) {
+  return '$option-$userCode-${DateTime.now().millisecondsSinceEpoch}';
 }

@@ -101,7 +101,7 @@ class KTestListItem extends StatelessWidget {
       required VoidCallback onPlayClick,
       required Color color}) {
     String title =
-        data.productContentDisplayName ?? data.productContentName ?? "";
+        data.productContentDisplayName ?? data.productContentDisplayName ?? "";
 
     return Container(
         padding: const EdgeInsets.all(5),

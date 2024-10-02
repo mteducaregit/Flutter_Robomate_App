@@ -103,7 +103,7 @@ class _KChaptersHasDataState extends BaseState<KChaptersHasData> {
                   hasUnlocked: widget.hasUnlocked,
                   isValidCourse: widget.isValidCourse,
                   limit: widget.limit,
-                  enabled: false,
+                  enabled: true,
                   isSubjectivePaperUploadEnabled:
                       widget.isSubjectivePaperUploadEnabled,
                   onClickAttempt: widget.onClickAttempt,
@@ -114,7 +114,7 @@ class _KChaptersHasDataState extends BaseState<KChaptersHasData> {
                   hasUnlocked: widget.hasUnlocked,
                   isValidCourse: widget.isValidCourse,
                   limit: widget.limit,
-                  enabled: false,
+                  enabled: true,
                   isSubjectivePaperUploadEnabled:
                       widget.isSubjectivePaperUploadEnabled,
                   onClickAttempt: widget.onClickAttempt,

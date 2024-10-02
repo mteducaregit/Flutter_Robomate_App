@@ -17,11 +17,14 @@ import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../klt/features/structure/bloc/structure_bloc.dart';
+import '../../klt/features/welcome/bloc/welcome_bloc.dart';
+import '../../klt/features/welcome/model/welcome_model.dart';
 import '../../klt/util/rate_dialog.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
+import '../../utils/utils.dart';
 import '../widgets/test_item_container.dart';
 
 class VideoPlayTabletScreen extends BasePage {
@@ -63,6 +66,28 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
       arg =   context.arguments as Map?;
      initVideoController();
     });
+    Map<String,dynamic> eventValue = {
+      "Course_code" :SessionManager.instance.selectedProduct.courseCode,
+      "Course_name":SessionManager.instance.selectedProduct.courseCode,
+      "Subject_code":SessionManager.instance.selectedSubject?.subjectCode,
+      "Subject_name":SessionManager.instance.selectedSubject?.subjectName,
+      "Subject_display_name":SessionManager.instance.selectedSubject?.subjectDisplayName,
+      "video_view_count":_bloc.state.viewText
+    };
+    var emailId = pref.userEmail;
+    Map<String, dynamic> p2eventValue = {
+      "af_customer_user_id": pref.userModel?.userCode,
+      "user_email": "xxxx${emailId?.substring(4)}",
+      "course_code" :SessionManager.instance.selectedProduct.courseCode,
+      "subject_code":SessionManager.instance.selectedSubject?.subjectCode,
+      "subject_name":SessionManager.instance.selectedSubject?.subjectName,
+    };
+    Utils.AFLogEvent("video_selected_for_view", p2eventValue);
+
+
+    Utils.AFLogEvent("Course_Subject_video_view", eventValue);
+    Utils.FALogEvent("Course_Subject_video_view", eventValue);
+    Utils.FLlogEvent("Course_Subject_video_view", eventValue);
 
     super.initState();
   }
@@ -576,10 +601,52 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
  }
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
-    goToTestWelcomeScreen();
+    Map<String,dynamic> eventValue = {
+      "test_name" :model?.productContentDisplayName,
+    };
+    if(isTest)
+    {
+      eventValue["Action_performed"]="test_started";
+    }else
+    {
+      eventValue["Action_performed"]="test_solution_viewed";
+      eventValue["solution_viewed"]="Yes";
+    }
+
+    Utils.AFLogEvent("Test_Assessment", eventValue);
+    Utils.FALogEvent("Test_Assessment", eventValue);
+    Utils.FLlogEvent("Test_Assessment", eventValue);
+
+    if(isTest)
+    {
+      goToTestWelcomeScreen(model);
+    }else
+    {
+      goToTestDisplayScreen();
+    }
   }
 
-  goToTestWelcomeScreen() {}
+  goToTestWelcomeScreen(ProductContentDetailModel? model) {
+
+    BlocProvider.of<KTWelcomeBloc>(context).add(
+      KTWelcomePassDataEvent(data: KTWelcomeModel(
+          noOfQuestion: !isEmpty(model?.dimension2Value)? int.tryParse(model?.dimension2Value??"0"):0,
+          testCategory: model?.testCategoryName??"N/A",
+          chapterCode: model?.chapterCode??"N/A",
+          testDisplayName: model?.productContentDisplayName??"N/A",
+          contentTypeCode: model?.contentTypeCode??"N/A",
+          testCode: model?.testCode??"N/A",
+          productContentCode: model?.productContentCode??"N/A",
+          duration:!isEmpty(model?.dimension3Value)? int.parse(model?.dimension3Value??"0"):0,
+          testTypeCode: model?.contentTypeCode??"" ,
+          solutionStatus: model?.solutionStatus??"",
+          isQuestionChanged: model?.isQuestionUpdated??false
+
+      ), color: "#CC3644"),
+    );
+
+    Navigator.of(context).pushNamed(Routes.testWelcomeScreen, arguments: null);
+  }
 
   @override
   void revisionAddClick(bool isRemoveInRevision) {
@@ -716,6 +783,8 @@ for( var vNoteItem in vNoteList)
       _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
     });
   }
+
+  void goToTestDisplayScreen() {}
 
 
 

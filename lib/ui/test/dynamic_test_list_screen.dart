@@ -97,7 +97,9 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
                     state.testTileList!.isNotEmpty)
                 ? testList(state)
                 : emptyTestList(state),
-            floatingActionButton: buildFilter(),
+            floatingActionButton: (state.testTileList?.length != null &&
+                state.testTileList!.isNotEmpty)
+                ?buildFilter():null,
           );
         });
   }

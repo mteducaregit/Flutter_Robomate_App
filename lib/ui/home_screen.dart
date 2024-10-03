@@ -73,7 +73,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         builder: (context, state) {
           return Scaffold(
             appBar: appBar(context, state),
-            drawer: const AppDrawer(),
+            drawer:  AppDrawer(mContext: context),
             body: isDataLoaded ? homeContainer(state) : Container(),
             floatingActionButton: Column(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -220,7 +220,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           if (_banners.isNotEmpty) BannerView(banners: _banners),
           vSpace(20),
           buildSubjectList(state),
-          const MenuContainer(),
+           MenuContainer(mContext: context),
           vSpace(20),
           _bloc.state.tblistList.isNotEmpty
               ? const FreeCourseList()
@@ -682,12 +682,12 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Update Required'),
+          title: const Text('Update Available'),
           content: const Text(
-              'The update was denied. Please update the app to continue using it.'),
+              'To continue to use the Robomate+ app, you must update your app to the latest version'),
           actions: [
             TextButton(
-              child: const Text('OK'),
+              child: const Text('Update'),
               onPressed: () {
                 updateCheck();
               },

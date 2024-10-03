@@ -592,12 +592,12 @@ if(vo!=null)
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Update Required'),
+          title: const Text('Update Available'),
           content: const Text(
-              'The update was denied. Please update the app to continue using it.'),
+              'To continue to use the Robomate+ app, you must update your app to the latest version'),
           actions: [
             TextButton(
-              child: const Text('OK'),
+              child: const Text('Update'),
               onPressed: () {
                 updateCheck();
               },
@@ -607,4 +607,5 @@ if(vo!=null)
       },
     );
   }
+
 }

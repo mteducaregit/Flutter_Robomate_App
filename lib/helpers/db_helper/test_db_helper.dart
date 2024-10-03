@@ -220,7 +220,7 @@ AppLogger.log("error in insertDynamicTestTile"+e.toString());
     var subjectWiseTest = await db.rawQueryRows(query);
     if (subjectWiseTest != null) {
         return List<TestTileModel>.from(
-            subjectWiseTest.map((x) => TestTileModel.fromJson(x)));
+            subjectWiseTest.map((x) => TestTileModel.fromMap(x)));
     }
     }catch(e)
     {

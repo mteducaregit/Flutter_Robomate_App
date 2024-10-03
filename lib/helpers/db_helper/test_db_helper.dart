@@ -175,7 +175,9 @@ AppLogger.log("error in insertDynamicTestTile"+e.toString());
       toDate,
       category,
       today}) async {
+
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
+    try {
     String categoryFilter = "";
     if (category.contains(DynamicTestFilter.ALL.getString) ||
         category.isEmpty) {
@@ -208,7 +210,7 @@ AppLogger.log("error in insertDynamicTestTile"+e.toString());
     }
 
     String dateFilter = "";
-    if (fromDate.isNotEmpty && toDate.isNotEmpty) {
+    if (!isEmpty(fromDate) && !isEmpty(toDate)) {
       dateFilter =
           "((TestAssignStartDate between '$fromDate' and '$toDate') OR (TestAssignEndDate between '$fromDate' and '$toDate')) AND ";
     }
@@ -217,8 +219,12 @@ AppLogger.log("error in insertDynamicTestTile"+e.toString());
         "select * from (  select test1.* from (  SELECT * FROM DynamicTestDetails  where TestAssignEndDate >= '$today' and NoOfAttempt <> LastAttemptNumber order by TestAssignEndDate DESC) as test1  union all  select test2.* from (  SELECT * FROM DynamicTestDetails  where TestAssignEndDate >= '$today' and NoOfAttempt = LastAttemptNumber order by TestAssignEndDate DESC) as test2  union all  select test3.* from (  SELECT * FROM DynamicTestDetails   where TestAssignEndDate <= '$today' order by TestAssignStartDate DESC ) as test3)  WHERE $categoryFilter$dateFilter${RoboAssessDBTableColumn.colDynamicTestStudentUserCode} =  '$userCode' AND ${RoboAssessDBTableColumn.colDynamicTestSubjectCode} =  '$subjectCode' AND ${RoboAssessDBTableColumn.colDynamicTestProductCode} =  '$productCode' AND ${RoboAssessDBTableColumn.colDynamicTestIsDeleted} = 0 ";
     var subjectWiseTest = await db.rawQueryRows(query);
     if (subjectWiseTest != null) {
-      return List<TestTileModel>.from(
-          subjectWiseTest.map((x) => TestTileModel.fromJson(x)));
+        return List<TestTileModel>.from(
+            subjectWiseTest.map((x) => TestTileModel.fromJson(x)));
+    }
+    }catch(e)
+    {
+
     }
     return [];
   }

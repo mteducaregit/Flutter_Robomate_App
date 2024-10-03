@@ -666,13 +666,13 @@ class _HomeScreenState extends BaseState<HomeScreen> {
               _showUpdateDeniedDialog(context);
             }
           }).catchError((e) {
-            _showUpdateDeniedDialog(context);
+        //    _showUpdateDeniedDialog(context);
           });
         }
       }
     } catch (e) {
       print("Failed to check for updates: ${e.toString()}");
-      _showUpdateDeniedDialog(context);
+    //  _showUpdateDeniedDialog(context);
     }
   }
 

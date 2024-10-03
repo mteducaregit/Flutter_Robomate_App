@@ -360,9 +360,9 @@ class _BottomContainerState extends BaseState<MenuContainer> {
       if (userCode?.isNotEmpty ?? false) {
         if (productCode?.isNotEmpty ?? false) {
           if (userCode.toString().equalsIgnoreCase(productCode)) {
-            type = "course";
+            type = "c";
           } else {
-            type = "product";
+            type = "p";
           }
         }
       }

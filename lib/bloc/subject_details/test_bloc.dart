@@ -210,10 +210,10 @@ class TestBloc extends BaseCubit<TestState> {
            {
              await  insertDynamicTestTileData(dynamicTestTile?.testTile);
            }
-
-          await  getDynamicSubjectListFromDB();
-         commit(state.copyWith(
+        commit(state.copyWith(
             status: TestStatus.valid, testTileList: dynamicTestTile.testTile));
+          await  getDynamicSubjectListFromDB();
+
 
         return true;
       });
@@ -237,19 +237,33 @@ class TestBloc extends BaseCubit<TestState> {
          String? fromDate = pref.dynamicSelectFromDate;
          String? toDate = pref.dynamicSelectFromDate;
          try {
-           fromDate = formatter.format(
-               formatter.parse(fromDate ?? DateTime.now().toString()));
+           try{
+           fromDate =  isEmpty(fromDate)? "":formatter.format(
+               formatter.parse(fromDate!));
 
            DateTime date2 = formatter.parse(
                toDate ?? DateTime.now().toString());
            DateTime tomorrow = date2.add(const Duration(days: 1));
            toDate = formatter.format(tomorrow);
+         }
+         catch(e){
+           fromDate="";
+           toDate="";
 
-           String? todayDate =
-               pref.appConfiguration?.config?.today.toString() ?? "";
+         }
+           String? todayDate ;
+ try {
+   DateTime now = DateTime.now();
+   String formattedDate = DateFormat('yyyy-MM-dd HH:mm:ss').format(now);
+   todayDate=formattedDate;
+ }catch(e)
+         {
+           todayDate=pref.appConfiguration?.config?.today.toString() ?? "";
+         }
 
           await  getDynamicTestTileFromDB(value?.first.subjectCode ?? "", fromDate,
                toDate, filter, todayDate);
+
          } on FormatException catch (e) {
            print("FormatException in  getDynamicSubjectListFromDB : ${e}");
          }

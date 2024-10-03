@@ -34,7 +34,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
 
   @override
   void initState() {
-    _bloc = TestBloc();
+    _bloc =  context.read<TestBloc>();
     filterBloc = context.read<FilterBloc>();
     filterBloc.createController();
 
@@ -57,7 +57,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   void dispose() {
     filterBloc.fromDateController.dispose();
     filterBloc.toDateController.dispose();
-    filterBloc.close();
+ //   filterBloc.close();
     super.dispose();
   }
 

@@ -30,15 +30,15 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   List<SubjectListModel> _subjectList = [];
 
   final List<DateTime?> _rangeDatePickerWithActionButtonsWithValue = [];
-  late  FilterBloc  filterBloc;
+  late FilterBloc filterBloc;
 
   @override
   void initState() {
-    _bloc =  context.read<TestBloc>();
+    _bloc = context.read<TestBloc>();
     filterBloc = context.read<FilterBloc>();
     filterBloc.createController();
 
-    _subjectList = _bloc.state.subjectList??[];
+    _subjectList = _bloc.state.subjectList ?? [];
     _tabs = _subjectList.map((subject) {
       return Tab(
         child: Text(
@@ -57,7 +57,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   void dispose() {
     filterBloc.fromDateController.dispose();
     filterBloc.toDateController.dispose();
- //   filterBloc.close();
+    //   filterBloc.close();
     super.dispose();
   }
 
@@ -82,8 +82,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           toDate,
           filter,
           todayDate);
-    } on FormatException catch (e) {
-    }
+    } on FormatException catch (e) {}
   }
 
   @override
@@ -98,8 +97,9 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
                 ? testList(state)
                 : emptyTestList(state),
             floatingActionButton: (state.testTileList?.length != null &&
-                state.testTileList!.isNotEmpty)
-                ?buildFilter():null,
+                    state.testTileList!.isNotEmpty)
+                ? buildFilter()
+                : null,
           );
         });
   }
@@ -123,7 +123,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           ),
         ),
       ),
-      bottom: _bloc.state.subjectList?.isNotEmpty== true
+      bottom: _bloc.state.subjectList?.isNotEmpty == true
           ? PreferredSize(
               preferredSize:
                   const Size.fromHeight(50), // Adjust the height as needed
@@ -239,20 +239,19 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   }
 
   Widget testList(TestState state) {
-    return Expanded(
-        flex: 1,
-        child: ListView.separated(
-            itemCount:state.testTileList?.length ?? 0,
-            itemBuilder: (context, index) {
-              final test = state.testTileList?[index];
-              return  DynamicTestListItemContainer( testTile: test,testList:state.testTileList??[]);
-            },
-            separatorBuilder: (BuildContext context, int index) {
-              return const Divider(
-                thickness: 1.5,
-                color: Colors.black54,
-              );
-            }));
+    return ListView.separated(
+        itemCount: state.testTileList?.length ?? 0,
+        itemBuilder: (context, index) {
+          final test = state.testTileList?[index];
+          return DynamicTestListItemContainer(
+              testTile: test, testList: state.testTileList ?? []);
+        },
+        separatorBuilder: (BuildContext context, int index) {
+          return const Divider(
+            thickness: 1.5,
+            color: Colors.black54,
+          );
+        });
   }
 
   void handleFilterButton() {

@@ -23,6 +23,7 @@ import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/revision_model.dart';
+import '../../models/test_model.dart';
 import '../../models/user_activity_content_details_model.dart';
 import '../../ui/workmanager/work_manager_service.dart';
 import '../../utils/base64_util.dart';
@@ -1036,7 +1037,20 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       AppMessage.errorMessage("Unknown Error");
     }
   }
+  Future<TestModel?> getTestCodeWiseTestList(
+      ProductContentDetailModel? model, bool isTest) async {
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+      '${SessionManager.instance.selectedProduct.productCode}.db';
 
+      TestModel? test =
+      await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
+      return test;
+    } catch (e) {
+      return null;
+    }
+  }
 // todo:Linn  navigate to testWelcomeScreen
   void goToTestWelcomeScreen(List<ProductContentDetailModel> tempAvLecture) {}
 }

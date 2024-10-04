@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/html_datas.dart';
@@ -12,16 +13,25 @@ import 'package:sprintf/sprintf.dart';
 import 'package:video_player/video_player.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../bloc/home_bloc.dart';
+import '../../bloc/subject_details/test_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../klt/features/answers/bloc/answer_bloc.dart';
+import '../../klt/features/answers/model/answer_model.dart';
+import '../../klt/features/chapters/event/chapters_one_time_bloc.dart';
 import '../../klt/features/structure/bloc/structure_bloc.dart';
+import '../../klt/features/structure/event/structure_one_time_bloc.dart';
+import '../../klt/features/summary/event/summary_one_time_bloc.dart';
+import '../../klt/features/summary/model/summary_model.dart';
 import '../../klt/features/welcome/bloc/welcome_bloc.dart';
+import '../../klt/features/welcome/event/welcome_one_time_bloc.dart';
 import '../../klt/features/welcome/model/welcome_model.dart';
 import '../../klt/util/rate_dialog.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
+import '../../models/test_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
@@ -668,7 +678,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   @override
-  void testClick(ProductContentDetailModel? model, bool isTest) {
+  void testClick(ProductContentDetailModel? model, bool isTest) async{
     Map<String,dynamic> eventValue = {
       "test_name" :model?.productContentDisplayName,
     };
@@ -688,7 +698,19 @@ if(isTest)
   goToTestWelcomeScreen(model);
 }else
   {
-    goToTestDisplayScreen();
+    TestModel? test = await _bloc.getTestCodeWiseTestList(model, isTest);
+
+    if(!isEmpty(test?.paperQuestionCode)) {
+       if(model?.testAttemptCount!=null && model?.testAttemptCount!=0 ) {
+         goToTestDisplayScreen(model,test );
+       }else
+         {
+           AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+
+         }
+     }else{
+       AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+     }
   }
   }
 
@@ -709,7 +731,6 @@ if(isTest)
         testTypeCode:model?.contentTypeCode??"" ,
         solutionStatus: model?.solutionStatus??"",
         isQuestionChanged: model?.isQuestionUpdated??false
-
       ), color: "#CC3644"),
     );
 
@@ -845,7 +866,20 @@ if(isTest)
         });
   }
 // todo:Linn  navigate to testDisplayScreen
-  void goToTestDisplayScreen() {
+  void goToTestDisplayScreen(ProductContentDetailModel? model,TestModel? test) {
+    if(_videoPlayerController!=null) {
+      _videoPlayerController?.pause();
+    }
+
+
+    KTAnswerModel answerModel =
+    KTAnswerModel.wrapFromChapter(test: test??TestModel(), product: model??ProductContentDetailModel());
+
+    BlocProvider.of<KTAnswerBloc>(context).add(
+      KTAnswerSetDataEvent(model: answerModel),
+    );
+
+    Navigator.of(context).pushNamed(Routes.testAnswersScreen, arguments: null);
 
   }
 }

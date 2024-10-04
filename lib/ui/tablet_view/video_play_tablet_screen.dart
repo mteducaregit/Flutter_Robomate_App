@@ -16,12 +16,15 @@ import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../klt/features/answers/bloc/answer_bloc.dart';
+import '../../klt/features/answers/model/answer_model.dart';
 import '../../klt/features/structure/bloc/structure_bloc.dart';
 import '../../klt/features/welcome/bloc/welcome_bloc.dart';
 import '../../klt/features/welcome/model/welcome_model.dart';
 import '../../klt/util/rate_dialog.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
+import '../../models/test_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
@@ -600,7 +603,7 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
    }
  }
   @override
-  void testClick(ProductContentDetailModel? model, bool isTest) {
+  void testClick(ProductContentDetailModel? model, bool isTest) async{
     Map<String,dynamic> eventValue = {
       "test_name" :model?.productContentDisplayName,
     };
@@ -622,7 +625,20 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
       goToTestWelcomeScreen(model);
     }else
     {
-      goToTestDisplayScreen();
+
+      TestModel? test = await _bloc.getTestCodeWiseTestList(model, isTest);
+
+      if(!isEmpty(test?.paperQuestionCode)) {
+        if(model?.testAttemptCount!=null && model?.testAttemptCount!=0 ) {
+          goToTestDisplayScreen(model,test );
+        }else
+        {
+          AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+
+        }
+      }else{
+        AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+      }
     }
   }
 
@@ -786,7 +802,21 @@ for( var vNoteItem in vNoteList)
     });
   }
 
-  void goToTestDisplayScreen() {}
+  void goToTestDisplayScreen(ProductContentDetailModel? model,TestModel? test) {
+    if(_videoPlayerController!=null) {
+      _videoPlayerController?.pause();
+    }
+
+
+    KTAnswerModel answerModel =
+    KTAnswerModel.wrapFromChapter(test: test??TestModel(), product: model??ProductContentDetailModel());
+
+    BlocProvider.of<KTAnswerBloc>(context).add(
+      KTAnswerSetDataEvent(model: answerModel),
+    );
+
+    Navigator.of(context).pushNamed(Routes.testAnswersScreen, arguments: null);
+  }
 
 
 

@@ -173,7 +173,7 @@ class ProductContentDetailModel {
     // isStantdardTest = json['IsStantdardTest'].toString(); //todo
     // isDeleted = json['IsDeleted'].toString(); //todo
     // totalRating = json['ProductContentTotalRating']; // todo
-    // isAvChanged = json['ProductContentAVChanged'] == 1; //todo
+    isAvChanged =json.containsKey('ProductContentAVChanged')? json['ProductContentAVChanged'] == 1?true:false:false; //todo
     // videoDownloadStatus = json['ProductContentDownloadState']; //todo
     // videoPlayedResumePosition = json['ProductContentVidPlayResumePos']; // todo
     // videoPlayedResumeWindow = json['ProductContentVidPlayResumeWindow']; // todo

@@ -15,6 +15,7 @@ import '../models/chapter_model.dart';
 import '../models/demo_video_model.dart';
 import '../models/product_content_details_model.dart';
 import '../models/subject_list_model.dart';
+import '../models/test_model.dart';
 import '../models/user_activity_content_details_model.dart';
 import '../repository/home_repo.dart';
 import '../utils/encryption_manager.dart';
@@ -351,7 +352,20 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
         activityChild?.testCode ?? "",
         SessionManager.instance.userModel.userCode ?? "");
   }
+  Future<TestModel?> getTestCodeWiseTestList(
+      ProductContentDetailModel? model) async {
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+      '${SessionManager.instance.selectedProduct.productCode}.db';
 
+      TestModel? test =
+      await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
+      return test;
+    } catch (e) {
+      return null;
+    }
+  }
   void onChangeProgress(bool value) {
     var isPerformance = value;
     commit(state.copyWith(isPerformance: isPerformance));

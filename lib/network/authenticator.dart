@@ -83,8 +83,13 @@ class Authenticator extends Interceptor {
   }
 
   bool _shouldRefreshToken(DioException err) {
-    return err.response?.statusCode == 401 &&
-        err.response?.data["ErrorCode"] == "600";
+    try {
+      return err.response?.statusCode == 401 &&
+          err.response?.data["ErrorCode"] == "600";
+    }catch(e)
+    {
+      return false;
+    }
   }
 
   void _addToQueue(DioException err, ErrorInterceptorHandler handler) {

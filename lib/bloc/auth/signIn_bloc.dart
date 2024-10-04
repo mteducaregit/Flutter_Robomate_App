@@ -150,7 +150,6 @@ class SignInBloc extends BaseCubit<SignInState> {
         return true;
       });
     } catch (e) {
-      AppMessage.errorMessage(e.toString());
       rethrow;
     }
   }

@@ -693,7 +693,9 @@ if(isTest)
   }
 
   goToTestWelcomeScreen(ProductContentDetailModel? model) {
-
+    if(_videoPlayerController!=null) {
+      _videoPlayerController?.pause();
+    }
     BlocProvider.of<KTWelcomeBloc>(context).add(
       KTWelcomePassDataEvent(data: KTWelcomeModel(
         noOfQuestion: !isEmpty(model?.dimension2Value)? int.tryParse(model?.dimension2Value??"0"):0,

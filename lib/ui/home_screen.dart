@@ -347,6 +347,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           _bloc.getAllLMSCourseList(),
           _bloc.getChapterActivation(),
         ]);
+        hideLoader(context);
         _banners = responses[0].banner ?? [];
         if (responses[2].banner != null && responses[2]!.banner!.isNotEmpty) {
           _banners = responses[2].banner ?? [];
@@ -356,9 +357,10 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         setState(() {
           isDataLoaded = true;
         });
-        if (mounted) hideLoader(context);
       } catch (e) {
-        if (mounted) hideLoader(context);
+       // if (mounted) {
+          hideLoader(context);
+      //  }
         AppLogger.log(e.toString());
       }
     });

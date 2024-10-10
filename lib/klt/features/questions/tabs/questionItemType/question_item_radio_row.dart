@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 
-import '../../../../theme/themes.dart';
+import '../../../../../theme/themes.dart';
 
-class QuestionItemRow extends StatelessWidget {
+class QuestionItemRadioRow extends StatelessWidget {
   final String question;
   final bool isChecked;
   final Function(bool) onCheckedChanged;
   final String title;
 
-  const QuestionItemRow(
+  const QuestionItemRadioRow(
       {super.key,
       required this.isChecked,
       required this.title,

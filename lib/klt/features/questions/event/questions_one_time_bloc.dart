@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/klt/features/summary/model/summary_model.dart';
 
 import '../../../../helpers/app_logger.dart';
+import '../../../../models/question_model.dart';
 
 part 'questions_one_time_event.dart';
 part 'questions_one_time_state.dart';
@@ -29,6 +30,15 @@ class QuestionsOneTimeBloc
           break;
         case QuestionsOneTimePassSummaryEvent():
           emit(QuestionsOneTimePassSummary(model: event.model));
+          break;
+        case QuestionsOneTimeFIBDialogEvent():
+          emit(QuestionsOneTimeFIBDialog(shouldShow: event.shouldShow,index: event.index));
+          break;
+        case QuestionsOneTimeMatchColumnDialogEvent():
+          emit(QuestionsOneTimeMatchColumnDialog(shouldShow: event.shouldShow,index: event.index));
+          break;
+        case QuestionsOneTimeOrderDialogEvent():
+          emit(QuestionsOneTimeOrderDialog(shouldShow: event.shouldShow,index: event.index,model: event.model));
           break;
       }
     });

@@ -55,3 +55,21 @@ final class KTQuestionsSaveResultsEvent extends KTQuestionsEvent {
   });
 }
 
+final class KTQuestionsSelectFIBDialogEvent extends KTQuestionsEvent {
+  final QuestionsOneTimeBloc oneTimeBloc;
+  final int index;
+  KTQuestionsSelectFIBDialogEvent({required this.oneTimeBloc,required this.index});
+}
+final class KTQuestionsSelectMatchColumnDialogEvent extends KTQuestionsEvent {
+  final QuestionsOneTimeBloc oneTimeBloc;
+  final int index;
+  KTQuestionsSelectMatchColumnDialogEvent({required this.oneTimeBloc,required this.index});
+}
+
+final class KTQuestionsSelectOrderDialogEvent extends KTQuestionsEvent {
+  final QuestionsOneTimeBloc oneTimeBloc;
+  final int index;
+  final QuestionModel question;
+  KTQuestionsSelectOrderDialogEvent({required this.oneTimeBloc,required this.index, required this.question});
+}
+

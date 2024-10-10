@@ -1,12 +1,12 @@
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/klt/features/answers/widgets/answers_item_row.dart';
+import 'package:robomate/klt/features/answers/widgets/answers_item_text_row.dart';
 import 'package:robomate/models/question_model.dart';
 
-class AnswersInputSection extends StatelessWidget {
+class AnswersOrderInputSection extends StatelessWidget {
   final QuestionModel model;
 
-  const AnswersInputSection({super.key, required this.model});
+  const AnswersOrderInputSection({super.key, required this.model});
 
   @override
   Widget build(BuildContext context) {
@@ -38,47 +38,54 @@ class AnswersInputSection extends StatelessWidget {
             ),
           ),
           if (model.option1?.isNotEmpty ?? false)
-            AnswersItemRow(
-              question: model.option1 ?? "option one",
-              title: 'A',
+            AnswersItemTextRow(
+              question: "--- ${model.option1}",
+              title: '1.',
               isUserSelected: isCheckedOption1,
               isCorrectedAnswer: isCorrectedAnswer1,
             ),
           if (model.option2?.isNotEmpty ?? false)
-            AnswersItemRow(
-              question: model.option2 ?? "option two",
-              title: 'B',
+            AnswersItemTextRow(
+              question:"--- ${model.option2}",
+              title: '2.',
               isUserSelected: isCheckedOption2,
               isCorrectedAnswer: isCorrectedAnswer2,
             ),
           if (model.option3?.isNotEmpty ?? false)
-            AnswersItemRow(
-              question: model.option3 ?? "option three",
-              title: 'C',
+            AnswersItemTextRow(
+              question: "--- ${model.option3}",
+              title: '3.',
               isUserSelected: isCheckedOption3,
               isCorrectedAnswer: isCorrectedAnswer3,
             ),
           if (model.option4?.isNotEmpty ?? false)
-            AnswersItemRow(
-              question: model.option4 ?? "option four",
-              title: 'D',
+            AnswersItemTextRow(
+              question: "--- ${model.option4}",
+              title: '4.',
               isUserSelected: isCheckedOption4,
               isCorrectedAnswer: isCorrectedAnswer4,
             ),
           if (model.option5?.isNotEmpty ?? false)
-            AnswersItemRow(
-              question: model.option5 ?? "option five",
-              title: 'E',
+            AnswersItemTextRow(
+              question: "--- ${model.option5}",
+              title: '5.',
               isUserSelected: isCheckedOption5,
               isCorrectedAnswer: isCorrectedAnswer5,
             ),
           if (model.option6?.isNotEmpty ?? false)
-            AnswersItemRow(
-              question: model.option6 ?? "option six",
-              title: 'F',
+            AnswersItemTextRow(
+              question: "--- ${model.option6}",
+              title: '6.',
               isUserSelected: isCheckedOption6,
               isCorrectedAnswer: isCorrectedAnswer6,
             ),
+              SizedBox(height: 20,),
+          AnswersItemTextRow(
+            question: model.userSelectedOption??"Skipped",
+            title: '',
+            isUserSelected: true,
+            isCorrectedAnswer: isCorrectedAnswer6,
+          ),
         ],
       ),
     );

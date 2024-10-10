@@ -13,6 +13,7 @@ class QuestionsHasDataScreen extends StatelessWidget {
   final Function(int) onSkip;
   final Function(int) onNext;
   final Function(String, int) onSelectedAnswer;
+  final Function(int) onSelectedAnswerDialog;
 
   const QuestionsHasDataScreen({
     super.key,
@@ -23,6 +24,7 @@ class QuestionsHasDataScreen extends StatelessWidget {
     required this.currentIndex,
     required this.onTabItem,
     required this.onSelectedAnswer,
+    required this.onSelectedAnswerDialog
   });
 
   @override
@@ -44,6 +46,7 @@ class QuestionsHasDataScreen extends StatelessWidget {
           currentIndex: currentIndex,
           onTabItem: onTabItem,
           onSelectedAnswer: onSelectedAnswer,
+                onSelectedAnswerDialog:onSelectedAnswerDialog
         )),
         QuestionsBottomSection(
           onSkip: () {

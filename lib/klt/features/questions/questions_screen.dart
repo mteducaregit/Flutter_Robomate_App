@@ -7,8 +7,12 @@ import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 import 'package:robomate/klt/features/summary/model/summary_model.dart';
 import 'package:robomate/klt/features/welcome/bloc/welcome_bloc.dart';
 
+import '../../../models/question_model.dart';
+import '../../core/types/question_type.dart';
 import '../../util/confirm_dialog.dart';
+import '../../util/fib_dialog.dart';
 import '../../util/loading_dialog.dart';
+import '../../util/order_dialog.dart';
 import 'bloc/questions_bloc.dart';
 import 'event/questions_one_time_bloc.dart';
 
@@ -113,6 +117,91 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
     );
   }
 
+   void _showFIBDialog({required bool shouldShow, required int index})
+   {
+     shouldShow
+         ? showDialog(
+         context: context,
+         barrierDismissible: false,
+         builder: (context) => KTFIBDialog(
+           title: 'Your Answer',
+           onCancel: () {
+             Navigator.of(context).pop();
+           },
+           onSubmit: (value) {
+             AppLogger.log("submit value : ${value}");
+             BlocProvider.of<KTQuestionsBloc>(context).add(
+                 KTQuestionsSetUserSelectedAnswerEvent(
+                     index: index,
+                     userSelectedAnswer: value));
+
+             Navigator.of(context).pop();
+           },
+           cancelText: "Cancel",
+           submitText: "Submit",
+         ))
+
+
+         : Navigator.of(context).pop();
+   }
+
+  void _showMatchColumnDialog({required bool shouldShow, required int index})
+  {
+    shouldShow
+        ? showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => KTFIBDialog(
+          title: 'Your Answer',
+          onCancel: () {
+            Navigator.of(context).pop();
+          },
+          onSubmit: (value) {
+            AppLogger.log("submit value : ${value}");
+            BlocProvider.of<KTQuestionsBloc>(context).add(
+                KTQuestionsSetUserSelectedAnswerEvent(
+                    index: index,
+                    userSelectedAnswer: value));
+
+            Navigator.of(context).pop();
+          },
+          cancelText: "Cancel",
+          submitText: "Submit",
+        ))
+
+
+        : Navigator.of(context).pop();
+  }
+  void _showOrderDialog({required bool shouldShow, required int index, required QuestionModel question})
+  {
+    shouldShow
+        ? showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => KTOrderDialog(
+          title: 'Your Answer',
+          question: question,
+          onCancel: () {
+            Navigator.of(context).pop();
+          },
+          onSubmit: (value) {
+            AppLogger.log("submit value before : ${value}");
+           String strlnt=value.join(",");
+            AppLogger.log("submit value after : ${strlnt}");
+
+            BlocProvider.of<KTQuestionsBloc>(context).add(
+                KTQuestionsSetUserSelectedAnswerEvent(
+                    index: index,
+                    userSelectedAnswer: strlnt));
+            Navigator.of(context).pop();
+          },
+          cancelText: "Cancel",
+          submitText: "Submit",
+        ))
+
+
+        : Navigator.of(context).pop();
+  }
   @override
   Widget build(BuildContext context) {
     return BlocListener<QuestionsOneTimeBloc, QuestionsOneTimeState>(
@@ -136,6 +225,15 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
             break;
           case QuestionsOneTimePassSummary():
             _passSummary(data: state.model);
+            break;
+          case QuestionsOneTimeFIBDialog():
+            _showFIBDialog(shouldShow: state.shouldShow,index: state.index);
+            break;
+          case QuestionsOneTimeMatchColumnDialog():
+            _showMatchColumnDialog(shouldShow: state.shouldShow,index: state.index);
+            break;
+          case QuestionsOneTimeOrderDialog():
+            _showOrderDialog(shouldShow: state.shouldShow,index: state.index,question: state.model);
             break;
         }
       },
@@ -197,7 +295,41 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                               KTQuestionsSetUserSelectedAnswerEvent(
                                   index: index,
                                   userSelectedAnswer: selectedAnswer));
-                        },
+
+                        }, onSelectedAnswerDialog: ( indexValue) {
+                      QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasData).questions[state.currentIndex].questionType ?? '');
+                      switch (type) {
+                        case QuestionType.singleChoice:
+                          break;
+                        case QuestionType.multipleChoice:
+                          break;
+                        case QuestionType.matchColumn:
+                          BlocProvider.of<KTQuestionsBloc>(context)
+                              .add(KTQuestionsSelectMatchColumnDialogEvent( oneTimeBloc:
+                          BlocProvider.of<QuestionsOneTimeBloc>(
+                              context),index: indexValue
+                          ));
+                          break;
+                        case QuestionType.booleanChoice:
+                          break;
+                        case QuestionType.fib:
+                          BlocProvider.of<KTQuestionsBloc>(context)
+                              .add(KTQuestionsSelectFIBDialogEvent( oneTimeBloc:
+                          BlocProvider.of<QuestionsOneTimeBloc>(
+                              context),index: indexValue
+                          ));
+                          break;
+                        case QuestionType.order:
+                          BlocProvider.of<KTQuestionsBloc>(context)
+                              .add(KTQuestionsSelectOrderDialogEvent( oneTimeBloc:
+                          BlocProvider.of<QuestionsOneTimeBloc>(
+                              context),index: indexValue,question: (state.uiState as QuestionsUiHasData).questions[state.currentIndex]
+                          ));
+                          break;
+                      }
+
+
+                    },
                       )
                   }));
         },

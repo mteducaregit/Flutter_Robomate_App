@@ -1,12 +1,12 @@
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:robomate/helpers/app_common.dart';
 
-class AnswersItemRow extends StatelessWidget {
+class AnswersItemTextRow extends StatelessWidget {
   final String question;
   final String title;
   final bool isUserSelected, isCorrectedAnswer;
 
-  const AnswersItemRow(
+  const AnswersItemTextRow(
       {super.key,
       required this.isUserSelected,
       required this.isCorrectedAnswer,
@@ -16,7 +16,7 @@ class AnswersItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 24.0, right: 24.0),
+      padding: const EdgeInsets.all( 10.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -29,7 +29,7 @@ class AnswersItemRow extends StatelessWidget {
             ),
           ),
           Text(title),
-          checkboxWidget(),
+          SizedBox(width: 20),
           Expanded(
             child: HtmlWidget(
               question,

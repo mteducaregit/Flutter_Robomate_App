@@ -37,3 +37,22 @@ final class QuestionsOneTimeSnack extends QuestionsOneTimeState {
 
   QuestionsOneTimeSnack({required this.message});
 }
+
+final class QuestionsOneTimeFIBDialog extends QuestionsOneTimeState {
+  final bool shouldShow;
+final int index;
+  QuestionsOneTimeFIBDialog({required this.shouldShow, required this.index});
+}
+
+final class QuestionsOneTimeMatchColumnDialog extends QuestionsOneTimeState {
+  final bool shouldShow;
+  final int index;
+  QuestionsOneTimeMatchColumnDialog({required this.shouldShow, required this.index});
+}
+
+final class QuestionsOneTimeOrderDialog extends QuestionsOneTimeState {
+  final bool shouldShow;
+  final int index;
+  final  QuestionModel model;
+  QuestionsOneTimeOrderDialog({required this.shouldShow, required this.index, required this.model});
+}

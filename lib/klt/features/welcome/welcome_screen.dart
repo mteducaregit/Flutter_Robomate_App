@@ -9,6 +9,8 @@ import 'package:robomate/klt/features/welcome/widgets/welcome_top_app_bar.dart';
 import 'package:robomate/klt/util/confirm_dialog.dart';
 import 'package:robomate/klt/util/prompt_dialog.dart';
 
+import '../../../bloc/subject_details/video_play_bloc.dart';
+import '../../../utils/session_manager.dart';
 import '../../util/loading_dialog.dart';
 import 'bloc/welcome_bloc.dart';
 import 'event/welcome_one_time_bloc.dart';

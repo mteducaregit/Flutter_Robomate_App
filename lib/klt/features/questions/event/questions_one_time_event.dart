@@ -36,3 +36,29 @@ final class QuestionsOneTimeSnackEvent extends QuestionsOneTimeEvent {
 
   QuestionsOneTimeSnackEvent({required this.message});
 }
+final class QuestionsOneTimeFIBDialogEvent extends QuestionsOneTimeEvent {
+  final bool shouldShow;
+final int index;
+  QuestionsOneTimeFIBDialogEvent({
+    required this.shouldShow,
+     required this.index
+  });
+}
+final class QuestionsOneTimeMatchColumnDialogEvent extends QuestionsOneTimeEvent {
+  final bool shouldShow;
+  final int index;
+  QuestionsOneTimeMatchColumnDialogEvent({
+    required this.shouldShow,
+    required this.index
+  });
+}
+final class QuestionsOneTimeOrderDialogEvent extends QuestionsOneTimeEvent {
+  final bool shouldShow;
+  final int index;
+  QuestionModel model ;
+  QuestionsOneTimeOrderDialogEvent({
+    required this.shouldShow,
+    required this.index,
+    required this.model
+  });
+}

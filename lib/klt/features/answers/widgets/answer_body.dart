@@ -80,6 +80,7 @@ class AnswerBody extends StatelessWidget {
             _replaceAnswerValue(oldValue: current.userSelectedOption ?? '');
         break;
       case QuestionType.fib:
+        answer=current.userSelectedOption ??'';
         break;
       case QuestionType.order:
         answer =
@@ -130,6 +131,7 @@ class AnswerBody extends StatelessWidget {
         answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
         break;
       case QuestionType.fib:
+        answer= current.answerText ??'' ;
         break;
       case QuestionType.order:
         answer = _replaceAnswerValue(oldValue: current.answerText ?? '');

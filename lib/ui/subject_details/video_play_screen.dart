@@ -80,21 +80,22 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       initVideoController();
     });
 
-    Map<String,dynamic> eventValue = {
-      "Course_code" :SessionManager.instance.selectedProduct.courseCode,
-      "Course_name":SessionManager.instance.selectedProduct.courseCode,
-      "Subject_code":SessionManager.instance.selectedSubject?.subjectCode,
-      "Subject_name":SessionManager.instance.selectedSubject?.subjectName,
-      "Subject_display_name":SessionManager.instance.selectedSubject?.subjectDisplayName,
-      "video_view_count":_bloc.state.viewText
+    Map<String, dynamic> eventValue = {
+      "Course_code": SessionManager.instance.selectedProduct.courseCode,
+      "Course_name": SessionManager.instance.selectedProduct.courseCode,
+      "Subject_code": SessionManager.instance.selectedSubject?.subjectCode,
+      "Subject_name": SessionManager.instance.selectedSubject?.subjectName,
+      "Subject_display_name":
+          SessionManager.instance.selectedSubject?.subjectDisplayName,
+      "video_view_count": _bloc.state.viewText
     };
     var emailId = pref.userEmail;
     Map<String, dynamic> p2eventValue = {
       "af_customer_user_id": pref.userModel?.userCode,
       "user_email": "xxxx${emailId?.substring(4)}",
-      "course_code" :SessionManager.instance.selectedProduct.courseCode,
-      "subject_code":SessionManager.instance.selectedSubject?.subjectCode,
-      "subject_name":SessionManager.instance.selectedSubject?.subjectName,
+      "course_code": SessionManager.instance.selectedProduct.courseCode,
+      "subject_code": SessionManager.instance.selectedSubject?.subjectCode,
+      "subject_name": SessionManager.instance.selectedSubject?.subjectName,
     };
     Utils.AFLogEvent("video_selected_for_view", p2eventValue);
 
@@ -298,9 +299,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                   },
                   child: Column(
                     children: [
-                      if (!(state.showSampleRate == true))
-                        buildMyRating(
-                            state),
+                      if (!(state.showSampleRate == true)) buildMyRating(state),
                       buildRatingContainer(state),
                     ],
                   ))
@@ -678,7 +677,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   @override
-  void testClick(ProductContentDetailModel? model, bool isTest) async{
+  void testClick(ProductContentDetailModel? model, bool isTest) {
     Map<String,dynamic> eventValue = {
       "test_name" :model?.productContentDisplayName,
     };
@@ -693,6 +692,12 @@ if(isTest)
     Utils.AFLogEvent("Test_Assessment", eventValue);
     Utils.FALogEvent("Test_Assessment", eventValue);
     Utils.FLlogEvent("Test_Assessment", eventValue);
+    if (isTest) {
+      _videoPlayerController?.pause();
+      goToTestWelcomeScreen(model);
+    } else {
+      goToTestDisplayScreen();
+    }
 if(isTest)
 {
   goToTestWelcomeScreen(model);

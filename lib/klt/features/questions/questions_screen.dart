@@ -24,6 +24,9 @@ class KTQuestionsInputScreen extends StatefulWidget {
 }
 
 class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
+List<String?> selectedOption=[];
+
+int prevIndex=0;
   @override
   void initState() {
     final questionBloc = BlocProvider.of<KTQuestionsBloc>(context);
@@ -291,10 +294,56 @@ class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
                               KTQuestionsTabIndexEvent(index: tabbedIndex));
                         },
                         onSelectedAnswer: (String selectedAnswer, int index) {
-                          BlocProvider.of<KTQuestionsBloc>(context).add(
-                              KTQuestionsSetUserSelectedAnswerEvent(
-                                  index: index,
-                                  userSelectedAnswer: selectedAnswer));
+                          QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasData).questions[state.currentIndex].questionType ?? '');
+                          switch (type) {
+                            case QuestionType.singleChoice:
+                            case QuestionType.matchColumn:
+                            case QuestionType.booleanChoice:
+                            case QuestionType.fib:
+                            case QuestionType.order:
+                            BlocProvider.of<KTQuestionsBloc>(context).add(
+                                KTQuestionsSetUserSelectedAnswerEvent(
+                                    index: index,
+                                    userSelectedAnswer: selectedAnswer));
+                            break;
+                            case QuestionType.multipleChoice:
+
+                              if(index==prevIndex) {
+                                if (selectedOption.contains(selectedAnswer) ==
+                                    true) {
+                                  selectedOption.remove(selectedAnswer);
+                                } else {
+                                  selectedOption.add(selectedAnswer);
+                                }
+                                selectedOption.sort();
+                              }else
+                                {
+                                  selectedOption.clear();
+                                  selectedOption.addAll( (state.uiState as QuestionsUiHasData).questions[state.currentIndex].userSelectedOption!.split(","));
+
+                                  if (selectedOption.contains(selectedAnswer) ==
+                                      true) {
+                                    selectedOption.remove(selectedAnswer);
+                                  } else {
+                                    selectedOption.add(selectedAnswer);
+                                  }
+                                  selectedOption.sort();
+                                  prevIndex=index;
+                                }
+                              var strOption = selectedOption.join(",");
+                              BlocProvider.of<KTQuestionsBloc>(context).add(
+                                  KTQuestionsSetUserSelectedAnswerEvent(
+                                      index: index,
+                                      userSelectedAnswer: strOption));
+                              break;
+                            default:
+                              BlocProvider.of<KTQuestionsBloc>(context).add(
+                                  KTQuestionsSetUserSelectedAnswerEvent(
+                                      index: index,
+                                      userSelectedAnswer: selectedAnswer));
+                              break;
+                          }
+
 
                         }, onSelectedAnswerDialog: ( indexValue) {
                       QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasData).questions[state.currentIndex].questionType ?? '');

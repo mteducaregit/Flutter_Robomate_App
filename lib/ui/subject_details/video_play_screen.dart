@@ -67,15 +67,11 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   int i = 0;
   String _internalVideoUrl = '';
 
-  bool isEmpty(String? str) {
-    return str == null || str.isEmpty;
-  }
-
   @override
   void initState() {
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
-    Future.delayed(const Duration(milliseconds: 100)).then((value) {
+    Future.delayed(const Duration(milliseconds: 10)).then((value) {
       arg = context.arguments as Map?;
       initVideoController();
     });
@@ -677,7 +673,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   @override
-  void testClick(ProductContentDetailModel? model, bool isTest) {
+  void testClick(ProductContentDetailModel? model, bool isTest) async{
     Map<String,dynamic> eventValue = {
       "test_name" :model?.productContentDisplayName,
     };
@@ -692,14 +688,9 @@ if(isTest)
     Utils.AFLogEvent("Test_Assessment", eventValue);
     Utils.FALogEvent("Test_Assessment", eventValue);
     Utils.FLlogEvent("Test_Assessment", eventValue);
-    if (isTest) {
-      _videoPlayerController?.pause();
-      goToTestWelcomeScreen(model);
-    } else {
-      goToTestDisplayScreen();
-    }
 if(isTest)
 {
+  _videoPlayerController?.pause();
   goToTestWelcomeScreen(model);
 }else
   {
@@ -720,9 +711,7 @@ if(isTest)
   }
 
   goToTestWelcomeScreen(ProductContentDetailModel? model) {
-   // if(_videoPlayerController!=null) {
-      _videoPlayerController?.pause();
-  //  }
+
     BlocProvider.of<KTWelcomeBloc>(context).add(
       KTWelcomePassDataEvent(data: KTWelcomeModel(
         noOfQuestion: !isEmpty(model?.dimension2Value)? int.tryParse(model?.dimension2Value??"0"):0,

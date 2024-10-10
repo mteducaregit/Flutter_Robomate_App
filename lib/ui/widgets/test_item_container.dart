@@ -368,7 +368,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
             buildTestDetailColumn(title: "Mark", value: totalMark),
             buildTestDetailColumn(
                 title: "Attempt",
-                value: int.tryParse(widget.lectureTest?.testAttemptCount.toString()??"0").toString() ?? "0"),
+                value: (int.tryParse(widget.lectureTest?.testAttemptCount.toString()??"0") ?? "0").toString()),
           ],
         ),
       ),

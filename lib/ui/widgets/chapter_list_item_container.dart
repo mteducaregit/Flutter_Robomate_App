@@ -305,8 +305,6 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
           ]).then((result) async {
             hideLoader(context);
             if (context.deviceType() == ScreenType.mobile) {
-
-
               await Navigator.pushNamed(context, Routes.videoPlayScreen,
                   arguments: {
                     'chapterModuleDisplayName':

@@ -42,6 +42,13 @@ final class KTQuestionsSetUserSelectedAnswerEvent extends KTQuestionsEvent {
       {required this.index, required this.userSelectedAnswer});
 }
 
+final class KTQuestionsSetUserSelectedMultiAnswerEvent extends KTQuestionsEvent {
+  final int index;
+  final String? userSelectedAnswer;
+
+  KTQuestionsSetUserSelectedMultiAnswerEvent(
+      {required this.index, required this.userSelectedAnswer});
+}
 
 final class KTQuestionsSaveResultsEvent extends KTQuestionsEvent {
   final QuestionsOneTimeBloc questionOneTime;

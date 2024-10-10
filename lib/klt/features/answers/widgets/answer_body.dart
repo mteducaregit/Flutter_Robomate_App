@@ -76,15 +76,13 @@ class AnswerBody extends StatelessWidget {
         answer = getFormattedCorrectOption(current.userSelectedOption ?? "");
         break;
       case QuestionType.booleanChoice:
-        answer =
-            _replaceAnswerValue(oldValue: current.userSelectedOption ?? '');
+        answer = _replaceBooleanAnswerValue(oldValue: current.userSelectedOption ?? '');
         break;
       case QuestionType.fib:
         answer=current.userSelectedOption ??'';
         break;
       case QuestionType.order:
-        answer =
-            _replaceAnswerValue(oldValue: current.userSelectedOption ?? '');
+        answer =current.userSelectedOption ??'' ;
         break;
     }
     bool isSkipped = current.isSkip ?? false;
@@ -128,13 +126,13 @@ class AnswerBody extends StatelessWidget {
         answer = getFormattedCorrectOption(current.answerText ?? "");
         break;
       case QuestionType.booleanChoice:
-        answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
+        answer = _replaceBooleanAnswerValue(oldValue: current.answerText ?? '');
         break;
       case QuestionType.fib:
         answer= current.answerText ??'' ;
         break;
       case QuestionType.order:
-        answer = _replaceAnswerValue(oldValue: current.answerText ?? '');
+        answer =current.answerText ??"";
         break;
     }
     return answer;
@@ -160,6 +158,18 @@ class AnswerBody extends StatelessWidget {
         break;
       case '6':
         newValue = 'F';
+        break;
+    }
+    return newValue;
+  }
+  String _replaceBooleanAnswerValue({required String oldValue}) {
+    String newValue = '';
+    switch (oldValue.toLowerCase()) {
+      case 'true':
+        newValue = 'A';
+        break;
+      case 'false':
+        newValue = 'B';
         break;
     }
     return newValue;

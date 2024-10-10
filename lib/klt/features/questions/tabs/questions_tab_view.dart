@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:robomate/klt/features/questions/tabs/testType/questions_boolean_input_section.dart';
 import 'package:robomate/klt/features/questions/tabs/testType/questions_fib_input_section.dart';
 import 'package:robomate/klt/features/questions/tabs/testType/questions_match_column_input_section.dart';
+import 'package:robomate/klt/features/questions/tabs/testType/questions_multiple_input_section.dart';
 import 'package:robomate/klt/features/questions/tabs/testType/questions_order_input_section.dart';
 import 'package:robomate/klt/features/questions/tabs/testType/questions_single_input_section.dart';
 import 'package:robomate/klt/features/questions/tabs/tabview.dart';
@@ -17,7 +18,7 @@ class QuestionsTabAndPagerView extends StatelessWidget {
   final Function(String, int) onSelectedAnswer;
   final Function(int) onSelectedAnswerDialog;
 
-  const QuestionsTabAndPagerView(
+   QuestionsTabAndPagerView(
       {super.key,
       required this.questions,
       required this.currentIndex,
@@ -46,7 +47,7 @@ class QuestionsTabAndPagerView extends StatelessWidget {
    {
              switch (type) {
       case QuestionType.singleChoice:
-        return QuestionsSingleInputSection(
+        return QuestionsMultipleInputSection(
           model: questions[currentIndex],
           onSelectedAnswer: (String answer) {
             onSelectedAnswer(answer, currentIndex);
@@ -54,7 +55,7 @@ class QuestionsTabAndPagerView extends StatelessWidget {
         ) ;
 
       case QuestionType.multipleChoice:
-        return QuestionsSingleInputSection(
+        return QuestionsMultipleInputSection(
           model: questions[currentIndex],
           onSelectedAnswer: (String answer) {
             onSelectedAnswer(answer, currentIndex);

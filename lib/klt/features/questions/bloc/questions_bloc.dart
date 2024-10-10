@@ -72,6 +72,13 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         case KTQuestionsSelectOrderDialogEvent():
           await _showOrderDialog(oneTimeBloc: event.oneTimeBloc,index: event.index, question: event.question);
           break;
+        case KTQuestionsSetUserSelectedMultiAnswerEvent():
+          await _selectAnswer(
+            emitter: emit,
+            index: event.index,
+            userSelectedAnswer: event.userSelectedAnswer,
+          );
+          break;
       }
     });
   }

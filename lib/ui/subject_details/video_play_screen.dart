@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -41,7 +42,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   final connectivityResult = Connectivity().checkConnectivity();
 
   final DateFormat formateDMYH = DateFormat('dd MMM yyyy HH:mm:ss');
-
+  Timer? _timer;
   String? AVFileUrlOnline;
   WebViewController webViewController = WebViewController();
   String? avFileUrlOffline;
@@ -124,6 +125,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
     _chewieController?.dispose();
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -680,6 +682,11 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     Utils.FALogEvent("Test_Assessment", eventValue);
     Utils.FLlogEvent("Test_Assessment", eventValue);
     if (isTest) {
+      startPauseVideoEverySecond();
+      Future.delayed(const Duration(seconds: 10)).then((value) {
+        print("timer is stoped");
+        _timer?.cancel();
+      });
       _videoPlayerController?.pause();
       goToTestWelcomeScreen(model);
     } else {
@@ -842,4 +849,11 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
 // todo:Linn  navigate to testDisplayScreen
   void goToTestDisplayScreen() {}
+
+  startPauseVideoEverySecond() {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      _videoPlayerController?.pause();
+      print("video is paused");
+    });
+  }
 }

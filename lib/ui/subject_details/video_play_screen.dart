@@ -70,24 +70,24 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       initVideoController();
     });
 
-    Map<String,dynamic> eventValue = {
-      "Course_code" :SessionManager.instance.selectedProduct.courseCode,
-      "Course_name":SessionManager.instance.selectedProduct.courseCode,
-      "Subject_code":SessionManager.instance.selectedSubject?.subjectCode,
-      "Subject_name":SessionManager.instance.selectedSubject?.subjectName,
-      "Subject_display_name":SessionManager.instance.selectedSubject?.subjectDisplayName,
-      "video_view_count":_bloc.state.viewText
+    Map<String, dynamic> eventValue = {
+      "Course_code": SessionManager.instance.selectedProduct.courseCode,
+      "Course_name": SessionManager.instance.selectedProduct.courseCode,
+      "Subject_code": SessionManager.instance.selectedSubject?.subjectCode,
+      "Subject_name": SessionManager.instance.selectedSubject?.subjectName,
+      "Subject_display_name":
+          SessionManager.instance.selectedSubject?.subjectDisplayName,
+      "video_view_count": _bloc.state.viewText
     };
     var emailId = pref.userEmail;
     Map<String, dynamic> p2eventValue = {
       "af_customer_user_id": pref.userModel?.userCode,
       "user_email": "xxxx${emailId?.substring(4)}",
-      "course_code" :SessionManager.instance.selectedProduct.courseCode,
-      "subject_code":SessionManager.instance.selectedSubject?.subjectCode,
-      "subject_name":SessionManager.instance.selectedSubject?.subjectName,
+      "course_code": SessionManager.instance.selectedProduct.courseCode,
+      "subject_code": SessionManager.instance.selectedSubject?.subjectCode,
+      "subject_name": SessionManager.instance.selectedSubject?.subjectName,
     };
     Utils.AFLogEvent("video_selected_for_view", p2eventValue);
-
 
     Utils.AFLogEvent("Course_Subject_video_view", eventValue);
     Utils.FALogEvent("Course_Subject_video_view", eventValue);
@@ -288,9 +288,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                   },
                   child: Column(
                     children: [
-                      if (!(state.showSampleRate == true))
-                        buildMyRating(
-                            state),
+                      if (!(state.showSampleRate == true)) buildMyRating(state),
                       buildRatingContainer(state),
                     ],
                   ))
@@ -669,50 +667,49 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) {
-    Map<String,dynamic> eventValue = {
-      "test_name" :model?.productContentDisplayName,
+    Map<String, dynamic> eventValue = {
+      "test_name": model?.productContentDisplayName,
     };
-if(isTest)
-  {
-    eventValue["Action_performed"]="test_started";
-  }else
-    {
-      eventValue["Action_performed"]="test_solution_viewed";
-      eventValue["solution_viewed"]="Yes";
+    if (isTest) {
+      eventValue["Action_performed"] = "test_started";
+    } else {
+      eventValue["Action_performed"] = "test_solution_viewed";
+      eventValue["solution_viewed"] = "Yes";
     }
     Utils.AFLogEvent("Test_Assessment", eventValue);
     Utils.FALogEvent("Test_Assessment", eventValue);
     Utils.FLlogEvent("Test_Assessment", eventValue);
-if(isTest)
-{
-  goToTestWelcomeScreen(model);
-}else
-  {
-    goToTestDisplayScreen();
-  }
+    if (isTest) {
+      _videoPlayerController?.pause();
+      goToTestWelcomeScreen(model);
+    } else {
+      goToTestDisplayScreen();
+    }
   }
 
   goToTestWelcomeScreen(ProductContentDetailModel? model) {
-
     BlocProvider.of<KTWelcomeBloc>(context).add(
-      KTWelcomePassDataEvent(data: KTWelcomeModel(
-        noOfQuestion: !isEmpty(model?.dimension2Value)? int.tryParse(model?.dimension2Value??"0"):0,
-        testCategory: model?.testCategoryName??"N/A",
-        chapterCode: model?.chapterCode??"N/A",
-        testDisplayName: model?.productContentDisplayName??"N/A",
-        contentTypeCode: model?.contentTypeCode??"N/A",
-        testCode: model?.testCode??"N/A",
-        productContentCode: model?.productContentCode??"N/A",
-        duration:!isEmpty(model?.dimension3Value)? int.parse(model?.dimension3Value??"0"):0,
-        testTypeCode:model?.contentTypeCode??"" ,
-        solutionStatus: model?.solutionStatus??"",
-        isQuestionChanged: model?.isQuestionUpdated??false
-
-      ), color: "#CC3644"),
+      KTWelcomePassDataEvent(
+          data: KTWelcomeModel(
+              noOfQuestion: !isEmpty(model?.dimension2Value)
+                  ? int.tryParse(model?.dimension2Value ?? "0")
+                  : 0,
+              testCategory: model?.testCategoryName ?? "N/A",
+              chapterCode: model?.chapterCode ?? "N/A",
+              testDisplayName: model?.productContentDisplayName ?? "N/A",
+              contentTypeCode: model?.contentTypeCode ?? "N/A",
+              testCode: model?.testCode ?? "N/A",
+              productContentCode: model?.productContentCode ?? "N/A",
+              duration: !isEmpty(model?.dimension3Value)
+                  ? int.parse(model?.dimension3Value ?? "0")
+                  : 0,
+              testTypeCode: model?.contentTypeCode ?? "",
+              solutionStatus: model?.solutionStatus ?? "",
+              isQuestionChanged: model?.isQuestionUpdated ?? false),
+          color: "#CC3644"),
     );
 
     Navigator.of(context).pushNamed(Routes.testWelcomeScreen, arguments: null);
-
   }
 
   @override
@@ -842,8 +839,7 @@ if(isTest)
           _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
         });
   }
-// todo:Linn  navigate to testDisplayScreen
-  void goToTestDisplayScreen() {
 
-  }
+// todo:Linn  navigate to testDisplayScreen
+  void goToTestDisplayScreen() {}
 }

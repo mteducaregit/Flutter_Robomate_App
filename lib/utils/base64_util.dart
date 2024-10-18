@@ -30,7 +30,7 @@ class Base64Utils {
   static Future<Uint8List?> decodeBase64Image(String base64String) async {
     try {
       // Print the Base64 string to verify it's correct
-      AppLogger.debug(tag: "k.Base64 String", message:  base64String);
+      // AppLogger.debug(tag: "k.Base64 String", message: base64String);
       // Remove any potential whitespace or line breaks
       base64String = base64String.replaceAll(RegExp(r'\s+'), '');
 
@@ -42,7 +42,7 @@ class Base64Utils {
       // Decode the Base64 string to a byte array
       Uint8List decodedData = base64Decode(base64String);
       // Print the decoded byte array to ensure it's not null
-      AppLogger.debug(tag: "k.Decoded byte array:", message:  decodedData);
+      // AppLogger.debug(tag: "k.Decoded byte array:", message:  decodedData);
 
       return decodedData;
     } catch (e) {
@@ -51,16 +51,15 @@ class Base64Utils {
     }
   }
 
-
   // todo:
   static String? encryption(String datas, String? strIV, String? key) {
-    if (datas == null || strIV == null || key == null) return null;
- var data ="";
+    if (strIV == null || key == null) return null;
+    var data = "";
     try {
       // Decode the base64-encoded data
-      data=datas;
-    //  data=datas.replaceAll(RegExp(r'\s+'), '');
-    /*  while (data.length % 4 != 0) {
+      data = datas;
+      //  data=datas.replaceAll(RegExp(r'\s+'), '');
+      /*  while (data.length % 4 != 0) {
         data += '=';
       }*/
 
@@ -70,7 +69,7 @@ class Base64Utils {
       // Decrypt the data
       final keyBytes = Key.fromUtf8(keyPadding(key));
       final ivBytes = IV.fromUtf8(keyPadding(strIV));
-    //  IV.allZerosOfLength(16);
+      //  IV.allZerosOfLength(16);
 
       final encrypter = Encrypter(AES(keyBytes, mode: AESMode.cbc));
 
@@ -89,8 +88,9 @@ class Base64Utils {
     }
   }
 
-  static Future<String?> callDartEncryption(String url,  String iv,String key) async {
-    AppLogger.debug(tag: "linn.64.url", message: url);
+  static Future<String?> callDartEncryption(
+      String url, String iv, String key) async {
+    // AppLogger.debug(tag: "linn.64.url", message: url);
     try {
       // Encrypt the URL (or any other string) using Dart code
       final encryptedData = encryption(url, iv, key);
@@ -99,16 +99,16 @@ class Base64Utils {
         // Return the encrypted data as a Uint8List
         return encryptedData;
 
-          //Uint8List.fromList(utf8.encode(encryptedData));
+        //Uint8List.fromList(utf8.encode(encryptedData));
       }
     } catch (e) {
-      AppLogger.log("Error in callDartEncryption: -->" + e.toString());
+      AppLogger.log("Error in callDartEncryption: -->$e");
     }
     return null;
   }
 
   static Future<Uint8List?> callUrlBase64(String url) async {
-    AppLogger.debug(tag: "linn.64.url", message: url);
+    // AppLogger.debug(tag: "linn.64.url", message: url);
     try {
       // Encode the URL to Base64
       final encodedUrl = base64.encode(utf8.encode(url));
@@ -116,10 +116,11 @@ class Base64Utils {
       // Return the encoded URL as a Uint8List
       return Uint8List.fromList(utf8.encode(encodedUrl));
     } catch (e) {
-      AppLogger.log("Error in callUrlBase64: -->" + e.toString());
+      AppLogger.log("Error in callUrlBase64: -->$e");
     }
     return null;
   }
+
   static String keyPadding(String isbnAndFilename) {
     StringBuffer sb = StringBuffer(isbnAndFilename);
     if (sb.length < 16) {
@@ -131,5 +132,4 @@ class Base64Utils {
       return sb.toString().substring(0, 16);
     }
   }
-
 }

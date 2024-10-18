@@ -1,17 +1,16 @@
-import 'dart:convert';
-import 'dart:typed_data';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
+import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/ui/widgets/ProfilePic.dart';
 import 'package:robomate/ui/widgets/about_us_dialog.dart';
 import 'package:robomate/ui/widgets/robo_list_tile.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sprintf/sprintf.dart';
 import '../bloc/schedule_bloc.dart';
 import '../bloc/subject_details/test_bloc.dart';
@@ -19,15 +18,12 @@ import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
 import '../models/product_model.dart';
 import '../routes/routes.dart';
-import 'package:dio/src/response.dart';
-import 'package:flutter/services.dart';
-import '../utils/encryption_manager.dart';
 import '../utils/enums/switch_test.dart';
 import '../utils/utils.dart';
 
 class AppDrawer extends BasePage {
-  BuildContext mContext ;
-   AppDrawer({Key? key, required this.mContext}) : super(key: key);
+  BuildContext mContext;
+  AppDrawer({Key? key, required this.mContext}) : super(key: key);
 
   @override
   State<AppDrawer> createState() => _AppDrawerState();
@@ -38,17 +34,17 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   late BookBloc bookBloc;
   late ScheduleBloc scheduleBloc;
 
-  late UserModel _userModel;
+  // UserModel? _userModel;
   TestBloc testBloc = TestBloc();
   final connectivityResult = Connectivity().checkConnectivity();
 
   @override
   void initState() {
-    scheduleBloc = context.read<ScheduleBloc>();
-    homeBloc = context.read<HomeBloc>();
-    bookBloc = context.read<BookBloc>();
-    _userModel = SessionManager.instance.userModel;
     super.initState();
+    scheduleBloc = context.read<ScheduleBloc>();
+    homeBloc = HomeBloc();
+    bookBloc = context.read<BookBloc>();
+    // _userModel = SessionManager.instance.userModel;
   }
 
   @override
@@ -56,97 +52,131 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     return Drawer(
       child: Column(
         children: [
-          Container(
-            width: 100.h,
-            color: primaryColor,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                vSpace(
-                  5.h,
-                ),
-                _profilePic(url: _userModel.profilePic ?? ''),
-                vSpace(
-                  1.h,
-                ),
-                Text(
-                  "${_userModel.firstName ?? ""} ${_userModel.lastName ?? ""} ",
-                  style:
-                      const PoppinsTextStyle.semiBold().size16().colorWhite(),
-                ),
-                Text(
-                  'CLASS',
-                  style: const PoppinsTextStyle.light().size12().colorWhite(),
-                ),
-                vSpace(
-                  2.h,
-                ),
-              ],
-            ),
+          BlocBuilder<UserDetailsCubit, UserDetailsCubitState>(
+            builder: (context, state) {
+              if (state is UserData) {
+                UserModel userModel = state.userModel;
+                return Container(
+                  width: 100.h,
+                  color: primaryColor,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      vSpace(5.h),
+                      _profilePic(url: userModel.profilePic ?? ""),
+                      vSpace(1.h),
+                      Text(
+                        "${userModel.firstName ?? ""} ${userModel.lastName ?? ""} ",
+                        style: const PoppinsTextStyle.semiBold()
+                            .size16()
+                            .colorWhite(),
+                      ),
+                      Text(
+                        'CLASS',
+                        style: const PoppinsTextStyle.light()
+                            .size12()
+                            .colorWhite(),
+                      ),
+                      vSpace(2.h),
+                    ],
+                  ),
+                );
+              } else {
+                return Skeletonizer(
+                  child: Container(
+                    width: 100.h,
+                    color: primaryColor,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        vSpace(5.h),
+                        const CircleAvatar(
+                          radius: 50,
+                          backgroundImage:
+                              AssetImage("assets/images/book_placeholder.png"),
+                        ),
+                        vSpace(1.h),
+                        Text(
+                          "-",
+                          style: const PoppinsTextStyle.semiBold()
+                              .size16()
+                              .colorWhite(),
+                        ),
+                        Text(
+                          'CLASS',
+                          style: const PoppinsTextStyle.light()
+                              .size12()
+                              .colorWhite(),
+                        ),
+                        vSpace(2.h),
+                      ],
+                    ),
+                  ),
+                );
+              }
+            },
           ),
-
           RoboListTile(
             leadingIcon: const Icon(
               Icons.person_outline,
             ),
-            title:Text('My Profile'),
+            title: const Text('My Profile'),
             onTap: () {
               Navigator.pop(context);
               Navigator.of(context).pushNamed(Routes.profileScreen);
             },
           ),
           RoboListTile(
-              leadingIcon: Icon(
-              Icons.list,
-            ),
-            title:Text( 'Courses' ),
-            onTap: () async{
-            var result= await  Navigator.pushNamed(context, Routes.subscribedCourseScreen);
-              if (result != null && result == true) {
-                setState(() {
-                  homeBloc.getContentRatingAndTestRanking(context);
-                  homeBloc.getSubjectList(
-                      SessionManager.instance.selectedProduct.productCode ?? "");
-                });
-                Navigator.pop(context);
-              }else
-                {
+              leadingIcon: const Icon(
+                Icons.list,
+              ),
+              title: const Text('Courses'),
+              onTap: () async {
+                var result = await Navigator.pushNamed(
+                    context, Routes.subscribedCourseScreen);
+                if (result != null && result == true) {
+                  setState(() {
+                    homeBloc.getContentRatingAndTestRanking(context);
+                    homeBloc.getSubjectList(
+                        SessionManager.instance.selectedProduct.productCode ??
+                            "");
+                  });
+                  Navigator.pop(context);
+                } else {
                   Navigator.pop(context);
                 }
-            }
-          ),
+              }),
           RoboListTile(
-               leadingIcon: Icon(
-              Icons.my_library_books_outlined,
-            ),
-            title:Text('Test'),
+              leadingIcon: const Icon(
+                Icons.my_library_books_outlined,
+              ),
+              title: const Text('Test'),
               onTap: () {
                 handleTestContainer(homeBloc.state);
-              }
-          ), RoboListTile(
-              leadingIcon: Icon(
-                Icons.menu_book_sharp,
-              ),
-              title:Text( 'Books'),
-              onTap: () {
-                getBooks(homeBloc.state);
-              },
-            ),
+              }),
           RoboListTile(
-              leadingIcon: Icon(
+            leadingIcon: const Icon(
+              Icons.menu_book_sharp,
+            ),
+            title: const Text('Books'),
+            onTap: () {
+              getBooks(homeBloc.state);
+            },
+          ),
+          RoboListTile(
+              leadingIcon: const Icon(
                 Icons.cloud_sync,
               ),
-              title: Text('Sync Course Data'),
+              title: const Text('Sync Course Data'),
               onTap: () {
                 handleSynchronize();
                 goToSynchronizePage();
-              }
-            ),
+              }),
           RoboListTile(
             leadingIcon: const Icon(
               Icons.share,
             ),
-            title: Text('Share This App'),
+            title: const Text('Share This App'),
             onTap: () {
               Navigator.pop(context);
               Share.share(
@@ -154,30 +184,29 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                   subject: "Share Robomate+");
             },
           ),
-/*          RoboListTile(
+          // RoboListTile(
+          //   leadingIcon: const Icon(
+          //     Icons.settings_outlined,
+          //   ),
+          //   title: const Text('Content Settings'),
+          //   onTap: () {
+          //     Navigator.pop(context);
+          //     Navigator.pushNamed(context, Routes.appSettingScreen);
+          //   },
+          // ),
+          RoboListTile(
             leadingIcon: const Icon(
-              Icons.settings_outlined,
-            ),
-            title: Text('Content Settings'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushNamed(context, Routes.appSettingScreen);
-            },
-          ),*/
-
-           RoboListTile(
-            leadingIcon: Icon(
               Icons.read_more,
             ),
-            title: Text('About Robomate+'),
-             onTap: (){
-               showDialog(
-                 context: context,
-                 builder: (BuildContext context) {
-                   return AboutUsDialog();
-                 },
-               );
-             },
+            title: const Text('About Robomate+'),
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return AboutUsDialog();
+                },
+              );
+            },
           ),
           const Spacer(),
           RoboListTile(
@@ -208,7 +237,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 // Background color
                 foregroundColor: Colors.white,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.0),
                 ),
@@ -222,8 +251,8 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     );
   }
 
- Widget _profilePic({required String url}) {
- return ProfilePic(url: url);
+  Widget _profilePic({required String url}) {
+    return ProfilePic(url: url);
   }
 
   showLogoutAlert() {
@@ -242,7 +271,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     await homeBloc.logout().then((value) {
       hideLoader(context);
       if (value) {
-        Map<String,dynamic> eventValue = {};
+        Map<String, dynamic> eventValue = {};
         Utils.AFLogEvent("logout", eventValue);
         Utils.FALogEvent("logout", eventValue);
         Utils.FLlogEvent("logout", eventValue);
@@ -283,7 +312,6 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             hideLoader(context);
           });
         }
-
       } catch (error) {
         hideLoader(context);
         AppMessage.errorMessage(error.toString());
@@ -295,8 +323,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     bookBloc.init().then((value) {
       if (context.deviceType() == ScreenType.mobile) {
         Navigator.of(context).pushNamed(Routes.bookListScreen);
-      }else
-      {
+      } else {
         Navigator.of(context).pushNamed(Routes.bookListTabletScreen);
       }
     });
@@ -312,6 +339,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       'title': 'Privacy Policy'
     });
   }
+
   goToMySchedulePage() async {
     if (!(SessionManager.instance.selectedProduct.isOnline ?? true)) {
       showLoader(context);
@@ -324,11 +352,11 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       });
     } else {
       List<String> str = [
-        "images/groups_concept_small.png@Study Groups@Your subscription provides read only access to Study Groups." +
+        "images/groups_concept_small.png@Study Groups@Your subscription provides read only access to Study Groups."
             "Upgrade to Premium version to get complete access.",
         "images/performance_concept_small.png@Performance Reports@It provides detailed Topic/Chapter/Subject wise performance along with rankings.  ",
         "images/schedule_concept_small.png@Time Table@It provides Day & Subject wise study schedule prepared by experienced teachers",
-        "images/test_concept_small.png@Various Tests@These short tests evaluates your preparedness on each topic/subject and " +
+        "images/test_concept_small.png@Various Tests@These short tests evaluates your preparedness on each topic/subject and "
             "provides detailed insights."
       ];
 
@@ -362,20 +390,20 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       popupSubscriptionExpired();
     } else {
       if (connectivityResult == ConnectivityResult.none) {
-        await  goToDynamicTestListPage(state);
+        await goToDynamicTestListPage(state);
       } else {
         showLoader(context);
-        await homeBloc.onSignInRequest().then((value) async{
+        await homeBloc.onSignInRequest().then((value) async {
           if (value) {
             pref.testType = SwitchTest.DYNAMICTEST.getString;
 
             if (pref.isTestNative == true) {
-              await  goToDynamicTestListPage(state);
+              await goToDynamicTestListPage(state);
             } else {
               if (isPortrait) {
-                await   goToDynamicTestListPage(state);
+                await goToDynamicTestListPage(state);
               } else {
-          await hideLoader(context);
+                await hideLoader(context);
                 var token = pref.token;
                 var courseCode =
                     SessionManager.instance.selectedProduct.courseCode ?? "0";
@@ -384,21 +412,20 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 var appId = "1";
                 var storeUrl = sprintf(
                     SessionManager
-                        .instance.appConfigurationModel?.dynamicTestUrl ??
+                            .instance.appConfigurationModel?.dynamicTestUrl ??
                         "http://roboassess.robomateplus.com/DynamicTest.aspx?Token=%1\$sCO=%2\$sPD=%3\$sAppId=%4\$s",
                     [token, courseCode, productCode, appId]);
-               Navigator.pop(context);
-                await   goToStorePage(storeUrl);
+                Navigator.pop(context);
+                await goToStorePage(storeUrl);
               }
             }
           }
-
         });
       }
     }
   }
-  Future<void>  goToDynamicTestListPage(HomeState state) async {
 
+  Future<void> goToDynamicTestListPage(HomeState state) async {
     if (connectivityResult != ConnectivityResult.none) {
       String? userCode = SessionManager.instance.userModel.userCode;
       String? productCode = SessionManager.instance.selectedProduct.productCode;
@@ -414,37 +441,38 @@ class _AppDrawerState extends BaseState<AppDrawer> {
         }
       }
 
-      await  testBloc
+      await testBloc
           .getDynamicTestTile(
-          userCode: userCode,
-          productCode: productCode,
-          type: type,
-          date: date)
-          .then((value)  async{
-        await hideLoader (context);
-        if(context.deviceType()==ScreenType.mobile) {
+              userCode: userCode,
+              productCode: productCode,
+              type: type,
+              date: date)
+          .then((value) async {
+        await hideLoader(context);
+        if (context.deviceType() == ScreenType.mobile) {
           Navigator.pop(context);
-          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
-        }else
-        {
+          await Navigator.of(widget.mContext)
+              .pushNamed(Routes.dynamicTestListScreen);
+        } else {
           Navigator.pop(context);
-          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
+          await Navigator.of(widget.mContext)
+              .pushNamed(Routes.dynamicTestListTabletScreen);
         }
       });
     } else {
       await testBloc.getDynamicSubjectListFromDB();
-      await  hideLoader(context);
-      if(context.deviceType()==ScreenType.mobile) {
+      await hideLoader(context);
+      if (context.deviceType() == ScreenType.mobile) {
         Navigator.pop(context);
-        await  Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
-      }else
-      {
+        await Navigator.of(widget.mContext)
+            .pushNamed(Routes.dynamicTestListScreen);
+      } else {
         Navigator.pop(context);
-        await  Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
+        await Navigator.of(widget.mContext)
+            .pushNamed(Routes.dynamicTestListTabletScreen);
       }
     }
   }
-
 
   void popupSubscriptionExpired() {
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
@@ -463,7 +491,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
           var endDate = formatter.parse(pref.productEndDate.toString());
 
           content1 =
-          "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
+              "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
           content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
         } catch (e) {}
       } else {
@@ -483,9 +511,11 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       onPositivePressed: handleRenewButton,
     );
   }
+
   void handleRenewButton() {
     checkAndOpenStorePage(SessionManager.instance.selectedProduct);
   }
+
   checkAndOpenStorePage(ProductModel? selectedProduct) {
     final appConfi = pref.appConfiguration;
     String? token = pref.token;
@@ -516,11 +546,9 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     goToStorePage(url);
   }
 
-
- Future<void> goToStorePage(String? url) async{
-    AppLogger.log("url :${url}");
-     await Navigator.of(context)
+  Future<void> goToStorePage(String? url) async {
+    AppLogger.log("url :$url");
+    await Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
-
 }

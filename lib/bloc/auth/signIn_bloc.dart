@@ -1,6 +1,6 @@
+import 'dart:developer';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -12,10 +12,8 @@ import 'package:robomate/repository/auth_repo.dart';
 
 import '../../helpers/app_common.dart';
 import '../../models/app_config_model.dart';
-import 'package:robomate/repository/auth_repo.dart';
 import '../../models/course_model.dart';
 import '../../models/demo_video_model.dart';
-import '../../network/app_exceptions.dart';
 import '../../repository/home_repo.dart';
 import '../../utils/session_manager.dart';
 import '../base_bloc.dart';
@@ -97,7 +95,6 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future<void> requestDeviceRegistration() async {
     try {
       await _authRepository.requestDeviceRegistration().then((response) {
-
         AppLogger.debug(tag: "linn.register.response", message: response);
         if (response != null) {
           //save device code to preference
@@ -113,7 +110,8 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future getConfiguration() async {
     try {
       await _authRepository.getConfigurations().then((response) {
-        AppConfigurationResponse appConfigurationResponse = AppConfigurationResponse.fromJson(response.data);
+        AppConfigurationResponse appConfigurationResponse =
+            AppConfigurationResponse.fromJson(response.data);
         final config = appConfigurationResponse.config;
         SessionManager.instance.appConfigurationModel =
             appConfigurationResponse.config;
@@ -128,7 +126,6 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future getAllLMSCourseList() async {
     try {
       return await _authRepository.getAllLMSCourseList().then((response) {
-
         final categoryResponse = CourseCategoryResponse.fromJson(response.data);
         final add = categoryResponse.add ?? [];
         SessionManager.instance.listCourseCategory = add;
@@ -156,10 +153,11 @@ class SignInBloc extends BaseCubit<SignInState> {
 
   Future<UserModel?> getUserDetails() async {
     try {
-     return   await _authRepository.getUserDetail().then((response) {
+      return await _authRepository.getUserDetail().then((response) {
         UserModel userModel = UserModel.fromJson(response.data);
         SessionManager.instance.userModel = userModel;
         pref.userModel = userModel;
+        return null;
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -170,10 +168,10 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future<bool> getUserBatchDetails() async {
     try {
       return await _authRepository.getUserBatchDetails().then((response) async {
-
-        UserBatchModelResponse userBatchResponse = UserBatchModelResponse.fromJson(response.data);
+        UserBatchModelResponse userBatchResponse =
+            UserBatchModelResponse.fromJson(response.data);
         List<UserBatchModel> add = userBatchResponse.addList ?? [];
-        List<UserBatchModel> update  = userBatchResponse.updateList ?? [];
+        List<UserBatchModel> update = userBatchResponse.updateList ?? [];
 
         List<UserBatchModel> listBatchModels = [];
         listBatchModels.addAll(add);
@@ -196,7 +194,8 @@ class SignInBloc extends BaseCubit<SignInState> {
       return await _authRepository
           .getUserProductDetails()
           .then((response) async {
-        ProductModelResponse productResponse = ProductModelResponse.fromJson(response.data);
+        ProductModelResponse productResponse =
+            ProductModelResponse.fromJson(response.data);
         final isUatUser = productResponse.isUatUser;
         final add = productResponse.addList ?? [];
         final update = productResponse.updateList ?? [];
@@ -273,7 +272,6 @@ class SignInBloc extends BaseCubit<SignInState> {
   }
 
   saveUserDetails(List<UserBatchModel> listBatchModel) async {
-
     final userCode = SessionManager.instance.userModel.userCode;
     await DBHelper.deleteAllUserBatch(userCode);
     await DBHelper.saveUserBatchDetails(listBatchModel);
@@ -299,8 +297,8 @@ class SignInBloc extends BaseCubit<SignInState> {
     return dbPath;
   }
 
-   Future<UserModel?>getUserDetailsFromDB(String userName ,String password) async{
-    return await DBHelper.getUserDetails(userName,password);
+  Future<UserModel?> getUserDetailsFromDB(
+      String userName, String password) async {
+    return await DBHelper.getUserDetails(userName, password);
   }
-
 }

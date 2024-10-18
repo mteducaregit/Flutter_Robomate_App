@@ -73,7 +73,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         builder: (context, state) {
           return Scaffold(
             appBar: appBar(context, state),
-            drawer:  AppDrawer(mContext: context),
+            drawer: AppDrawer(mContext: context),
             body: isDataLoaded ? homeContainer(state) : Container(),
             floatingActionButton: Column(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -220,7 +220,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           if (_banners.isNotEmpty) BannerView(banners: _banners),
           vSpace(20),
           buildSubjectList(state),
-           MenuContainer(mContext: context),
+          MenuContainer(mContext: context),
           vSpace(20),
           _bloc.state.tblistList.isNotEmpty
               ? const FreeCourseList()
@@ -264,7 +264,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                           color: brownColor),
                     ),
                     title: Text(
-                      currentCourse?.productName ?? "",
+                      currentCourse.productName ?? "",
                       style: const PoppinsTextStyle.medium()
                           .size15()
                           .copyWith(color: brownColor),
@@ -302,7 +302,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     return Container(
       height: 50,
       width: 100.w,
-      padding: EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: InkWell(
         onTap: () => goToMySchedulePage(),
         child: Row(
@@ -310,9 +310,10 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           children: [
             Text(
               "Schedule",
-              style: PoppinsTextStyle.medium(color: Colors.blueAccent).size16(),
+              style: const PoppinsTextStyle.medium(color: Colors.blueAccent)
+                  .size16(),
             ),
-            Text(
+            const Text(
               ">",
               style: TextStyle(fontFamily: "Robo"),
             ),
@@ -358,9 +359,9 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           isDataLoaded = true;
         });
       } catch (e) {
-       // if (mounted) {
-          hideLoader(context);
-      //  }
+        // if (mounted) {
+        hideLoader(context);
+        //  }
         AppLogger.log(e.toString());
       }
     });
@@ -465,11 +466,11 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       });
     } else {
       List<String> str = [
-        "images/groups_concept_small.png@Study Groups@Your subscription provides read only access to Study Groups." +
+        "images/groups_concept_small.png@Study Groups@Your subscription provides read only access to Study Groups."
             "Upgrade to Premium version to get complete access.",
         "images/performance_concept_small.png@Performance Reports@It provides detailed Topic/Chapter/Subject wise performance along with rankings.  ",
         "images/schedule_concept_small.png@Time Table@It provides Day & Subject wise study schedule prepared by experienced teachers",
-        "images/test_concept_small.png@Various Tests@These short tests evaluates your preparedness on each topic/subject and " +
+        "images/test_concept_small.png@Various Tests@These short tests evaluates your preparedness on each topic/subject and "
             "provides detailed insights."
       ];
 
@@ -668,13 +669,13 @@ class _HomeScreenState extends BaseState<HomeScreen> {
               _showUpdateDeniedDialog(context);
             }
           }).catchError((e) {
-        //    _showUpdateDeniedDialog(context);
+            //    _showUpdateDeniedDialog(context);
           });
         }
       }
     } catch (e) {
       print("Failed to check for updates: ${e.toString()}");
-    //  _showUpdateDeniedDialog(context);
+      //  _showUpdateDeniedDialog(context);
     }
   }
 

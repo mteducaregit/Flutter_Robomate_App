@@ -63,7 +63,7 @@ class AuthRepository extends BaseRepository {
   }
 
   Future<Response> userAuthByDeviceId({required String deviceCode}) async {
-    var url = "${Endpoints.userAuthenticationByDeviceId}${deviceCode}";
+    var url = "${Endpoints.userAuthenticationByDeviceId}$deviceCode";
     try {
       return await dio.post(
         url,

@@ -37,10 +37,8 @@ import '../models/subject_list_model.dart';
 import '../network/endpoints.dart';
 import '../repository/auth_repo.dart';
 import '../utils/course_db_table_column.dart';
-import '../utils/keys.dart';
 import 'base_bloc.dart';
 import 'package:path/path.dart' as path;
-
 
 enum HomeStatus {
   invalid,
@@ -146,7 +144,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   final DateFormat formatter = DateFormat('yyyy-MM-dd');
   final DateFormat formateYYYYMMDDHHMMSS = DateFormat('yyyy-MM-ddTHH:mm:ss');
 
-  String assetName="";
+  String assetName = "";
   String? assetId;
   String? locatorName;
 
@@ -270,9 +268,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     SessionManager.instance.listProductModel = listProductModel;
     SessionManager.instance.listBatchModel = listBatchModel;
     if (listProductModel.isNotEmpty) {
-      if (SessionManager.instance.selectedProduct == null) {
-        SessionManager.instance.selectedProduct = listProductModel.first;
-      }
+      SessionManager.instance.selectedProduct ??= listProductModel.first;
     }
   }
 
@@ -381,7 +377,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     bool isSuccess = false;
     try {
       var url = sprintf(
-          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ??MtConstants.baseUrl }lmsService/getUserProductSyncConfigDetails?userCode=%1\$s&productCode=%2\$s",
+          "${SessionManager.instance.appConfigurationModel?.apiRootUrl ?? MtConstants.baseUrl}lmsService/getUserProductSyncConfigDetails?userCode=%1\$s&productCode=%2\$s",
           [
             SessionManager.instance.userModel.userCode,
             SessionManager.instance.selectedProduct.productCode
@@ -464,57 +460,63 @@ class HomeBloc extends BaseCubit<HomeState> {
         AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
         final coursePathModel = CoursePathModel.fromJson(value.data);
 
+        var result = false;
+        var coursePath = coursePathModel.courseDbPath;
 
-        var result=false;
-        var coursePath =coursePathModel.courseDbPath;
-
-        if (!isEmpty(coursePath) && coursePath.toString().toLowerCase() != "na") {
+        if (!isEmpty(coursePath) &&
+            coursePath.toString().toLowerCase() != "na") {
           Directory? externalDir = await getExternalStorageDirectory();
           String destnUrl = externalDir != null
               ? path.join(externalDir.path, "temp")
               : "/temp"; // Default fallback if externalDir is null
           String downloadMessage = await Utils.downloadFile(
-            stUrl: coursePath??"",
+            stUrl: coursePath ?? "",
             destnUrl: destnUrl,
           );
-          if(!downloadMessage.equalsIgnoreCase("fail"))
-            {
-              if(!downloadMessage.contains("db"))
-                {
-              var dbPath = await getDatabasePath(coursePath??"");
-              result=  await Utils.copyFileFromSourceToDestn(downloadMessage ,dbPath,true);
-                }else {
-                    try {
-                      File zipFile = File(downloadMessage);
-                      Directory? externalDir = await Utils.getExternalFilesDir('unziptemp');
-                      if (! (await externalDir?.exists()==true)) {
-                        await externalDir?.create(recursive: true);
-                      }
-                      String unzipDirectory = externalDir!.path;
-                      if (await Utils.unZipFile(zipFile, unzipDirectory)) {
-                        String fileName = path.basename(coursePath??"").replaceAll(".zip", ".db");
-                        Directory appDocDir = await getApplicationDocumentsDirectory();
-                        String dbPath = path.join(appDocDir.path,'${SessionManager.instance.selectedProduct.productCode}.db');
-                        String sourceFilePath = path.join(unzipDirectory, SessionManager.instance.selectedProduct.productCode, fileName);
-                        result= await Utils.copyFileFromSourceToDestn(sourceFilePath, dbPath, true);
-
-                      } else {
-                        result= false;
-                      }
-                    } catch (e) {
-                      result= false;
-                    }
-                  }
+          if (!downloadMessage.equalsIgnoreCase("fail")) {
+            if (!downloadMessage.contains("db")) {
+              var dbPath = await getDatabasePath(coursePath ?? "");
+              result = await Utils.copyFileFromSourceToDestn(
+                  downloadMessage, dbPath, true);
+            } else {
+              try {
+                File zipFile = File(downloadMessage);
+                Directory? externalDir =
+                    await Utils.getExternalFilesDir('unziptemp');
+                if (!(await externalDir?.exists() == true)) {
+                  await externalDir?.create(recursive: true);
+                }
+                String unzipDirectory = externalDir!.path;
+                if (await Utils.unZipFile(zipFile, unzipDirectory)) {
+                  String fileName =
+                      path.basename(coursePath ?? "").replaceAll(".zip", ".db");
+                  Directory appDocDir =
+                      await getApplicationDocumentsDirectory();
+                  String dbPath = path.join(appDocDir.path,
+                      '${SessionManager.instance.selectedProduct.productCode}.db');
+                  String sourceFilePath = path.join(
+                      unzipDirectory,
+                      SessionManager.instance.selectedProduct.productCode,
+                      fileName);
+                  result = await Utils.copyFileFromSourceToDestn(
+                      sourceFilePath, dbPath, true);
+                } else {
+                  result = false;
+                }
+              } catch (e) {
+                result = false;
+              }
             }
-          if(result) {
+          }
+          if (result) {
             pref.productDBCopySuccessFull = true;
-            pref.contentStructureLastDownloadDate = coursePathModel.lastUpdateTime;
+            pref.contentStructureLastDownloadDate =
+                coursePathModel.lastUpdateTime;
             pref.testLastDownloadDate = coursePathModel.lastUpdateTime;
           }
-
         }
         return await downloadCourse(
-          url: coursePath??"",
+          url: coursePath ?? "",
           destinationFileName: directory,
         );
       });
@@ -527,7 +529,6 @@ class HomeBloc extends BaseCubit<HomeState> {
     Directory appDocDir = await getApplicationDocumentsDirectory();
     return "${appDocDir.path}/$courseCode";
   }
-
 
   Future<bool> downloadCourse({
     required String url,
@@ -559,7 +560,7 @@ class HomeBloc extends BaseCubit<HomeState> {
       // Wait for the completer to complete and return its result
       return await completer.future;
     } catch (e) {
-      AppLogger.log('Error downloading course: ${e}');
+      AppLogger.log('Error downloading course: $e');
       // Rethrow the error to be handled elsewhere.
       rethrow;
     }
@@ -593,19 +594,19 @@ class HomeBloc extends BaseCubit<HomeState> {
   }
 
   Future<String?> getProductDatabasePath() async {
-    try {
-      String? externalDir = await getDatabasesPath();
-      if (Platform.isIOS) {
-        externalDir = (await getApplicationSupportDirectory()).path;
-      }
-      String directory =
-          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
-      AppLogger.log("getProductDatabasePath directory:$directory");
-      return directory;
-    } catch (e) {
-      AppLogger.log(e.toString());
-      return null;
+    // try {
+    String? externalDir = await getDatabasesPath();
+    if (Platform.isIOS) {
+      externalDir = (await getApplicationSupportDirectory()).path;
     }
+    String directory =
+        "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
+    AppLogger.log("getProductDatabasePath directory:$directory");
+    return directory;
+    // } catch (e) {
+    //   AppLogger.log(e.toString());
+    //   return null;
+    // }
   }
 
   Future<bool?> checkProductDBExist(String? productCode) async {
@@ -620,8 +621,8 @@ class HomeBloc extends BaseCubit<HomeState> {
     } catch (e) {
       AppLogger.log("Error in checkProductDBExist: $e");
     }
-    isExistingPath = await CourseDBHelper.isContentStructureAvailable(productCode??"");
-
+    isExistingPath =
+        await CourseDBHelper.isContentStructureAvailable(productCode ?? "");
 
     return isExistingPath;
   }
@@ -646,7 +647,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<void> getContentRatingAndTestRanking(BuildContext context) async {
     try {
       isSubscriptionExpired = false;
-      pref.isProductSubScripted=false;
+      pref.isProductSubScripted = false;
       subscriptionRemaining = "Freemium";
       final connectivityResult = await (Connectivity().checkConnectivity());
       if (connectivityResult != ConnectivityResult.none) {
@@ -683,17 +684,20 @@ class HomeBloc extends BaseCubit<HomeState> {
                       else
                         {
                           isSubscriptionExpired = true,
-    pref.isProductSubScripted=true,
+                          pref.isProductSubScripted = true,
                           subscriptionRemaining =
                               "Your subscription has Expired."
                         }
                     };
               pref.subscribeButtonText = subscribeButtonText;
-              commit(state.copyWith(
+              commit(
+                state.copyWith(
                   status: HomeStatus.valid,
                   subscribeButton: subscribeButton,
                   subscriptionRemaining: subscriptionRemaining,
-                  isSubscriptionExpired: isSubscriptionExpired));
+                  isSubscriptionExpired: isSubscriptionExpired,
+                ),
+              );
             } catch (e) {
               if (kDebugMode) {
                 AppLogger.log(e.toString());
@@ -702,7 +706,7 @@ class HomeBloc extends BaseCubit<HomeState> {
           }
         } else {
           takeActionAccordingToNotificationData();
-          pref.isProductSubScripted=false;
+          pref.isProductSubScripted = false;
           commit(state.copyWith(
               status: HomeStatus.valid,
               subscribeButton: false,
@@ -758,7 +762,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                       else
                         {
                           isSubscriptionExpired = true,
-                          pref.isProductSubScripted=true,
+                          pref.isProductSubScripted = true,
                           subscriptionRemaining =
                               "Your subscription has Expired."
                         }
@@ -776,24 +780,20 @@ class HomeBloc extends BaseCubit<HomeState> {
           }
         }
       }
-       try {
-         if (pref.isProductSubScripted == true) {
-           var emailId = pref.userEmail;
+      try {
+        if (pref.isProductSubScripted == true) {
+          var emailId = pref.userEmail;
 
-           Map<String, dynamic> eventValue = {
-             "af_customer_user_id": pref.userModel?.userCode,
-             "user_email": "xxxx${emailId?.substring(4)}",
-             "category_name": pref.selectedCourseCategory?.name,
-             "course_selected": pref.selectedProduct?.courseDisplayName
-           };
-           Utils.AFLogEvent("trial_period_expired", eventValue);
-           Utils.FALogEvent("trial_period_expired", eventValue);
-         }
-       }catch(e)
-    {
-
-    }
-
+          Map<String, dynamic> eventValue = {
+            "af_customer_user_id": pref.userModel?.userCode,
+            "user_email": "xxxx${emailId?.substring(4)}",
+            "category_name": pref.selectedCourseCategory?.name,
+            "course_selected": pref.selectedProduct?.courseDisplayName
+          };
+          Utils.AFLogEvent("trial_period_expired", eventValue);
+          Utils.FALogEvent("trial_period_expired", eventValue);
+        }
+      } catch (e) {}
     } catch (e) {
       if (kDebugMode) {
         AppLogger.log(e.toString());
@@ -944,7 +944,7 @@ class HomeBloc extends BaseCubit<HomeState> {
               subscriptionRemaining = "Trial period ends today.";
             } else {
               isSubscriptionExpired = true;
-              pref.isProductSubScripted=true;
+              pref.isProductSubScripted = true;
               subscriptionRemaining = "Trial period has expired.";
             }
           }
@@ -954,13 +954,13 @@ class HomeBloc extends BaseCubit<HomeState> {
         subscribeButton = true;
         if (videoViewCount > 0 || testViewCount > 0) {
           isSubscriptionExpired = false;
-          pref.isProductSubScripted=true;
+          pref.isProductSubScripted = true;
           subscriptionRemaining = sprintf(
               "Trial videos (%1\$s) \n Tests (%2\$s) remaining",
               [videoViewCount, testViewCount]);
         } else {
           isSubscriptionExpired = true;
-          pref.isProductSubScripted=true;
+          pref.isProductSubScripted = true;
           subscriptionRemaining = "Your trial videos and tests have expired.";
         }
       }
@@ -1016,7 +1016,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                 subscriptionRemaining = "Your subscription ends today.";
               } else {
                 isSubscriptionExpired = true;
-                pref.isProductSubScripted=true;
+                pref.isProductSubScripted = true;
                 pref.productStartDate = formatter.format(date);
                 pref.productEndDate = formatter.format(startDate);
                 subscriptionRemaining = "Your subscription has Expired.";
@@ -1032,13 +1032,13 @@ class HomeBloc extends BaseCubit<HomeState> {
       } else {
         if (videoViewCount > 0 || testViewCount > 0) {
           isSubscriptionExpired = false;
-          pref.isProductSubScripted=false;
+          pref.isProductSubScripted = false;
           subscriptionRemaining = sprintf(
               "Trial videos (%1\$s) \n Tests (%2\$s) remaining",
               [videoViewCount, testViewCount]);
         } else {
           isSubscriptionExpired = true;
-          pref.isProductSubScripted=true;
+          pref.isProductSubScripted = true;
           subscriptionRemaining = "Your trial videos and tests have expired.";
         }
       }
@@ -1089,7 +1089,7 @@ class HomeBloc extends BaseCubit<HomeState> {
                 subscriptionRemaining = "Your subscription ends today.";
               } else {
                 isSubscriptionExpired = true;
-                pref.isProductSubScripted=true;
+                pref.isProductSubScripted = true;
                 pref.productStartDate = formatter.format(startdate);
                 pref.productEndDate = formatter.format(date);
                 subscriptionRemaining = "Your subscription has Expired.";
@@ -1104,13 +1104,13 @@ class HomeBloc extends BaseCubit<HomeState> {
       } else {
         if (videoViewCount > 0 || testViewCount > 0) {
           isSubscriptionExpired = false;
-          pref.isProductSubScripted=true;
+          pref.isProductSubScripted = true;
           subscriptionRemaining = sprintf(
               "Trial videos (%1\$s) \n Tests (%2\$s) remaining",
               [videoViewCount, testViewCount]);
         } else {
           isSubscriptionExpired = true;
-          pref.isProductSubScripted=true;
+          pref.isProductSubScripted = true;
           subscriptionRemaining = "Your trial videos and tests have expired.";
         }
       }
@@ -1166,7 +1166,7 @@ class HomeBloc extends BaseCubit<HomeState> {
         pref.chapterActivationLastDownloadDate = chapterActivation.ludt;
 
         if (chapterList.isNotEmpty) {
-         await  CourseDBHelper.manipulateChapterActivation(
+          await CourseDBHelper.manipulateChapterActivation(
               chapterList,
               SessionManager.instance.userModel.userCode ?? "",
               SessionManager.instance.selectedProduct.productCode ?? "");
@@ -1326,8 +1326,6 @@ class HomeBloc extends BaseCubit<HomeState> {
         userCode: SessionManager.instance.userModel.userCode,
       );
     }
-
-
   }
 
   void takeActionAccordingToNotificationData() {}
@@ -1367,8 +1365,10 @@ class HomeBloc extends BaseCubit<HomeState> {
             syncIsVisible = false;
           }
 
-          commit(state.copyWith(
-              syncCountIsVisible: syncIsVisible, syncCountValue: syncValue));
+          commit(
+            state.copyWith(
+                syncCountIsVisible: syncIsVisible, syncCountValue: syncValue),
+          );
         }
       });
     } else {
@@ -1387,8 +1387,12 @@ class HomeBloc extends BaseCubit<HomeState> {
           userCode: SessionManager.instance.userModel.userCode,
         );
       }
-      commit(state.copyWith(
-          syncCountIsVisible: syncIsVisible, syncCountValue: syncValue));
+      commit(
+        state.copyWith(
+          syncCountIsVisible: syncIsVisible,
+          syncCountValue: syncValue,
+        ),
+      );
     }
   }
 
@@ -1420,66 +1424,62 @@ class HomeBloc extends BaseCubit<HomeState> {
     return subjectIsNotEmpty;
   }
 
-   Future<Response?> accessContentUrl(String path)
-    async{
-      try {
-        return await _homeRepository
-            .getAccessContentUrl(
-            " ",
-            path);
-
-      } catch(e) {
-        AppMessage.errorMessage("Unknown Error");
-      }
-
-
-
-   }
-
- Future<Response> getVideoFlag() async{
-   return await _homeRepository.getVideoFlag();
- }
-
-  Future<RequestContentModel?>generateUrlWithAssetName(String path, String productContentCode) async{
-
+  Future<Response?> accessContentUrl(String path) async {
     try {
-      return   await _homeRepository.getMKIOAssetName(path, productContentCode).then((
-          value) async {
-        assetName = value.data["AssetName"];
-        assetId=assetName.substring(assetName.length - 5);
-        locatorName="${assetId}_stream_locator";
-
-        return  await getStreamLocator(assetName);
-      });
-    }catch(e)
-    {
+      return await _homeRepository.getAccessContentUrl(" ", path);
+    } catch (e) {
       AppMessage.errorMessage("Unknown Error");
-
     }
     return null;
-
   }
-  Future<RequestContentModel?> getStreamLocator(String assetName) async{
+
+  Future<Response> getVideoFlag() async {
+    return await _homeRepository.getVideoFlag();
+  }
+
+  Future<RequestContentModel?> generateUrlWithAssetName(
+      String path, String productContentCode) async {
     try {
-      return   await _homeRepository.getStreamLocator(assetName).then((value) async{
+      return await _homeRepository
+          .getMKIOAssetName(path, productContentCode)
+          .then((value) async {
+        assetName = value.data["AssetName"];
+        assetId = assetName.substring(assetName.length - 5);
+        locatorName = "${assetId}_stream_locator";
+
+        return await getStreamLocator(assetName);
+      });
+    } catch (e) {
+      AppMessage.errorMessage("Unknown Error");
+    }
+    return null;
+  }
+
+  Future<RequestContentModel?> getStreamLocator(String assetName) async {
+    try {
+      return await _homeRepository
+          .getStreamLocator(assetName)
+          .then((value) async {
         List<dynamic> streamingLocators = value.data['streamingLocators'];
 
-        if (streamingLocators.length > 0) {
+        if (streamingLocators.isNotEmpty) {
           return await getRetrieveTracksForISMInternal(assetName);
         } else {
           return await getRetrieveTracksForISM(assetName);
-
         }
       });
-    }catch(e)
-    {
+    } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
 
-  Future<RequestContentModel?> getRetrieveTracksForISMInternal(String assetName)async {
+  Future<RequestContentModel?> getRetrieveTracksForISMInternal(
+      String assetName) async {
     try {
-      return    await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
+      return await _homeRepository
+          .getRetrieveTracksForISM(assetName)
+          .then((value) async {
 // Accessing 'spec' object
         Map<String, dynamic> specObject = value.data['spec'];
 
@@ -1502,20 +1502,20 @@ class HomeBloc extends BaseCubit<HomeState> {
             break;
           }
         }
-        return  await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
-
+        return await getMP4URLFromStreamLocator(
+            assetName, locatorName, hasismfile);
       });
-    }catch(e)
-    {
+    } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
 
-
-
-  Future<RequestContentModel?> getRetrieveTracksForISM(String assetName)async {
+  Future<RequestContentModel?> getRetrieveTracksForISM(String assetName) async {
     try {
-      await _homeRepository.getRetrieveTracksForISM(assetName).then((value) async {
+      await _homeRepository
+          .getRetrieveTracksForISM(assetName)
+          .then((value) async {
 // Accessing 'spec' object
         Map<String, dynamic> specObject = value.data['spec'];
 
@@ -1539,23 +1539,24 @@ class HomeBloc extends BaseCubit<HomeState> {
           }
         }
 
-        return   await createLocator(assetName, locatorName,hasismfile);
+        return await createLocator(assetName, locatorName, hasismfile);
         //    await getMP4URLFromStreamLocator(assetName, locatorName, hasismfile);
-
       });
-    }catch(e)
-    {
+    } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
-
+    return null;
   }
 
-  Future<RequestContentModel?> getMP4URLFromStreamLocator(String assetName ,String? locatorName, bool hasISMFile) async{
+  Future<RequestContentModel?> getMP4URLFromStreamLocator(
+      String assetName, String? locatorName, bool hasISMFile) async {
     try {
-      RequestContentModel  requestContentModel =RequestContentModel();
+      RequestContentModel requestContentModel = RequestContentModel();
 
-      return await _homeRepository.getMP4URLFromStreamLocator(locatorName).then((value) async{
-        String path="";
+      return await _homeRepository
+          .getMP4URLFromStreamLocator(locatorName)
+          .then((value) async {
+        String path = "";
 
         if (hasISMFile == true) {
           List<dynamic> streamingPathsArray = value.data['streamingPaths'];
@@ -1577,48 +1578,42 @@ class HomeBloc extends BaseCubit<HomeState> {
           path = downloadPathsArray[0] as String; // Assuming path is a String
         }
 
-
-        if(isEmpty(path))
-        {
-          await createLocator(assetName,locatorName,false);
+        if (isEmpty(path)) {
+          await createLocator(assetName, locatorName, false);
         } else {
-          var finalUrl =Endpoints.MKIOVideoUrl +path;
+          var finalUrl = Endpoints.MKIOVideoUrl + path;
 
-          var mPlayableURL = finalUrl ;
-          var authUrl="";
+          var mPlayableURL = finalUrl;
+          var authUrl = "";
           var mIsHasToken = true;
           var SubtitleUrl = "";
-          requestContentModel.message=mPlayableURL;
-          requestContentModel.hasToken=mIsHasToken;
-          requestContentModel.subTitlePath=SubtitleUrl;
+          requestContentModel.message = mPlayableURL;
+          requestContentModel.hasToken = mIsHasToken;
+          requestContentModel.subTitlePath = SubtitleUrl;
 
           return requestContentModel;
-
         }
-
+        return null;
       });
-
-    }catch(e)
-    {
+    } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
 
-  Future<RequestContentModel?> createLocator(String assetName ,String? locatorName, bool hasISMFile) async{
-    try{
-    return   await _homeRepository.createLocator(assetName,locatorName,hasISMFile).then((value)async{
-        var locatorName =value.data["name"];
-     return    await  getMP4URLFromStreamLocator(assetName,locatorName,hasISMFile);
-
+  Future<RequestContentModel?> createLocator(
+      String assetName, String? locatorName, bool hasISMFile) async {
+    try {
+      return await _homeRepository
+          .createLocator(assetName, locatorName, hasISMFile)
+          .then((value) async {
+        var locatorName = value.data["name"];
+        return await getMP4URLFromStreamLocator(
+            assetName, locatorName, hasISMFile);
       });
-
-
-    }catch(e)
-    {
+    } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
-
-
-
 }

@@ -710,7 +710,19 @@ if(data?.containsKey("upd")==true) {
           '${SessionManager.instance.selectedProduct.productCode}.db';
       await CourseDBHelper.manipulateTestQuestionData(questionList);
     }
+
+    if(questionImageList.isNotEmpty)
+    {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+      '${SessionManager.instance.selectedProduct.productCode}.db';
+      await CourseDBHelper.manipulateQuestionImageData(questionImageList);
+    }
+
   }
+
+
+
   Future<void> handleActionGamification(GamificationModel model)
   async{
      try {

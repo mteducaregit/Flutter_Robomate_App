@@ -35,7 +35,7 @@ class QuestionsOneTimeBloc
           emit(QuestionsOneTimeFIBDialog(shouldShow: event.shouldShow,index: event.index));
           break;
         case QuestionsOneTimeMatchColumnDialogEvent():
-          emit(QuestionsOneTimeMatchColumnDialog(shouldShow: event.shouldShow,index: event.index));
+          emit(QuestionsOneTimeMatchColumnDialog(shouldShow: event.shouldShow,index: event.index,initAnswer: event.initAnswer));
           break;
         case QuestionsOneTimeOrderDialogEvent():
           emit(QuestionsOneTimeOrderDialog(shouldShow: event.shouldShow,index: event.index,model: event.model));

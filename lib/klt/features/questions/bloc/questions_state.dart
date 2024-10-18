@@ -6,13 +6,14 @@ class KTQuestionsState {
   final String subjectDisplayName;
   final String subjectColor;
   final QuestionUiState uiState;
-
+  final bool? isRefresh;
   KTQuestionsState({
     required this.data,
     required this.currentIndex,
     required this.subjectDisplayName,
     required this.subjectColor,
     required this.uiState,
+    this.isRefresh
   });
 
   factory KTQuestionsState.initial() => KTQuestionsState(
@@ -29,6 +30,7 @@ class KTQuestionsState {
     String? subjectDisplayName,
     String? subjectColor,
     QuestionUiState? uiState,
+    bool? isRefresh
   }) =>
       KTQuestionsState(
         data: data ?? this.data,
@@ -36,6 +38,7 @@ class KTQuestionsState {
         subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
         subjectColor: subjectColor ?? this.subjectColor,
         uiState: uiState ?? this.uiState,
+          isRefresh:isRefresh
       );
 
   KTQuestionsState setSubject({required String name, required String color}) =>
@@ -51,6 +54,10 @@ class KTQuestionsState {
   KTQuestionsState setState({required QuestionUiState state}) =>
       copyWith(
         uiState: state
+      );
+  KTQuestionsState setRefresh({required bool isRefresh}) =>
+      copyWith(
+          isRefresh: isRefresh
       );
 
   KTQuestionsState setAnswer(

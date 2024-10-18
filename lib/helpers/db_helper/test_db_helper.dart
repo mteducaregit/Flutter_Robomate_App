@@ -1081,7 +1081,7 @@ if(question.sectionId!=0 && question.sectionName?.isNotEmpty==true)
    }
 
 
-  static  Future<void> manipulateQuestionImageData(List<QuestionImageModel> questionImageList) async{
+  static  Future<void> manipulateQuestionImageDataRoboAssess(List<QuestionImageModel> questionImageList) async{
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
 
     for ( var questionImage  in questionImageList)

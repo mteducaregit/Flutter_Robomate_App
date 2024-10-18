@@ -539,7 +539,7 @@ List<QuestionImageModel> questionImageList=[];
 
     if(questionImageList.length>0)
       {
-        await TestDBHelper.manipulateQuestionImageData(questionImageList);
+        await TestDBHelper.manipulateQuestionImageDataRoboAssess(questionImageList);
       }
 
      return pdfUrl ;

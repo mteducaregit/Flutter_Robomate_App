@@ -12,6 +12,7 @@ import '../../core/types/question_type.dart';
 import '../../util/confirm_dialog.dart';
 import '../../util/fib_dialog.dart';
 import '../../util/loading_dialog.dart';
+import '../../util/match_column_dialog.dart';
 import '../../util/order_dialog.dart';
 import 'bloc/questions_bloc.dart';
 import 'event/questions_one_time_bloc.dart';
@@ -137,6 +138,8 @@ int prevIndex=0;
                  KTQuestionsSetUserSelectedAnswerEvent(
                      index: index,
                      userSelectedAnswer: value));
+             BlocProvider.of<KTQuestionsBloc>(context).add(
+                 KTQuestionsLoadRefreshEvent());
 
              Navigator.of(context).pop();
            },
@@ -148,25 +151,27 @@ int prevIndex=0;
          : Navigator.of(context).pop();
    }
 
-  void _showMatchColumnDialog({required bool shouldShow, required int index})
+  void _showMatchColumnDialog({required bool shouldShow, required int index , required String initAnswer})
   {
     shouldShow
         ? showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => KTFIBDialog(
+        builder: (context) => KTMatchColumnDialog(
+          initAnswer:initAnswer ,
           title: 'Your Answer',
           onCancel: () {
             Navigator.of(context).pop();
           },
           onSubmit: (value) {
-            AppLogger.log("submit value : ${value}");
             BlocProvider.of<KTQuestionsBloc>(context).add(
                 KTQuestionsSetUserSelectedAnswerEvent(
                     index: index,
                     userSelectedAnswer: value));
-
+            BlocProvider.of<KTQuestionsBloc>(context).add(
+                KTQuestionsLoadRefreshEvent());
             Navigator.of(context).pop();
+
           },
           cancelText: "Cancel",
           submitText: "Submit",
@@ -196,6 +201,8 @@ int prevIndex=0;
                 KTQuestionsSetUserSelectedAnswerEvent(
                     index: index,
                     userSelectedAnswer: strlnt));
+            BlocProvider.of<KTQuestionsBloc>(context).add(
+                KTQuestionsLoadRefreshEvent());
             Navigator.of(context).pop();
           },
           cancelText: "Cancel",
@@ -205,7 +212,7 @@ int prevIndex=0;
 
         : Navigator.of(context).pop();
   }
-  @override
+@override
   Widget build(BuildContext context) {
     return BlocListener<QuestionsOneTimeBloc, QuestionsOneTimeState>(
       listener: (context, state) {
@@ -233,7 +240,7 @@ int prevIndex=0;
             _showFIBDialog(shouldShow: state.shouldShow,index: state.index);
             break;
           case QuestionsOneTimeMatchColumnDialog():
-            _showMatchColumnDialog(shouldShow: state.shouldShow,index: state.index);
+            _showMatchColumnDialog(shouldShow: state.shouldShow,index: state.index,initAnswer: state.initAnswer);
             break;
           case QuestionsOneTimeOrderDialog():
             _showOrderDialog(shouldShow: state.shouldShow,index: state.index,question: state.model);
@@ -271,6 +278,7 @@ int prevIndex=0;
                       ),
                     ),
                     QuestionsUiHasData() => QuestionsHasDataScreen(
+                      isRefresh:state.isRefresh ,
                         onSkip: (int index) {
                           BlocProvider.of<KTQuestionsBloc>(context)
                               .add(KTQuestionsSetSkipAnswerEvent());
@@ -308,7 +316,7 @@ int prevIndex=0;
                             break;
                             case QuestionType.multipleChoice:
 
-                              if(index==prevIndex) {
+                              if(index!=prevIndex) {
                                 if (selectedOption.contains(selectedAnswer) ==
                                     true) {
                                   selectedOption.remove(selectedAnswer);
@@ -318,6 +326,7 @@ int prevIndex=0;
                                 selectedOption.sort();
                               }else
                                 {
+                                  prevIndex=index;
                                   selectedOption.clear();
                                   selectedOption.addAll( (state.uiState as QuestionsUiHasData).questions[state.currentIndex].userSelectedOption!.split(","));
 
@@ -328,7 +337,7 @@ int prevIndex=0;
                                     selectedOption.add(selectedAnswer);
                                   }
                                   selectedOption.sort();
-                                  prevIndex=index;
+
                                 }
                               var strOption = selectedOption.join(",");
                               BlocProvider.of<KTQuestionsBloc>(context).add(
@@ -345,7 +354,7 @@ int prevIndex=0;
                           }
 
 
-                        }, onSelectedAnswerDialog: ( indexValue) {
+                        }, onSelectedAnswerDialog: (answer, indexValue) {
                       QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasData).questions[state.currentIndex].questionType ?? '');
                       switch (type) {
                         case QuestionType.singleChoice:
@@ -356,7 +365,8 @@ int prevIndex=0;
                           BlocProvider.of<KTQuestionsBloc>(context)
                               .add(KTQuestionsSelectMatchColumnDialogEvent( oneTimeBloc:
                           BlocProvider.of<QuestionsOneTimeBloc>(
-                              context),index: indexValue
+                              context),index: indexValue,
+                            initAnswer: answer
                           ));
                           break;
                         case QuestionType.booleanChoice:

@@ -33,6 +33,7 @@ final class KTQuestionsClickEndEvent extends KTQuestionsEvent {
 }
 
 final class KTQuestionsLoadQuestionsFromDbEvent extends KTQuestionsEvent {}
+final class KTQuestionsLoadRefreshEvent extends KTQuestionsEvent {}
 
 final class KTQuestionsSetUserSelectedAnswerEvent extends KTQuestionsEvent {
   final int index;
@@ -69,8 +70,9 @@ final class KTQuestionsSelectFIBDialogEvent extends KTQuestionsEvent {
 }
 final class KTQuestionsSelectMatchColumnDialogEvent extends KTQuestionsEvent {
   final QuestionsOneTimeBloc oneTimeBloc;
+  final String initAnswer;
   final int index;
-  KTQuestionsSelectMatchColumnDialogEvent({required this.oneTimeBloc,required this.index});
+  KTQuestionsSelectMatchColumnDialogEvent({required this.oneTimeBloc,required this.initAnswer,required this.index});
 }
 
 final class KTQuestionsSelectOrderDialogEvent extends KTQuestionsEvent {

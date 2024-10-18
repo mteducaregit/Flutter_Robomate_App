@@ -25,6 +25,7 @@ import '../../models/activity_child_model.dart';
 import '../../models/attandance_summary_model.dart';
 import '../../models/chapter_model.dart';
 import '../../models/lesson_plan_model.dart';
+import '../../models/questiom_image_model.dart';
 import '../../models/question_model.dart';
 import '../../models/subject_list_model.dart';
 import '../../models/subjective_answer_sheet_model.dart';
@@ -441,19 +442,19 @@ AppLogger.log("error in getContentTypeCode :${e}");
 
         String whereClause = "ChapterCode = '${chapter.chapterCode}' AND UserCode = '$userCode' AND ProductCode = '$productCode'";
         bool? isRecordExists = await _isRecordExists(
-          'chapter_activation',
+          CourseDBManager.chapterActivationTable,
           columnName: 'ChapterCode',
           where: whereClause,
         );
 
         if (!isRecordExists) {
           await db.insertWithConfig(
-            'chapter_activation',
+            CourseDBManager.chapterActivationTable,
             cv,
           );
         } else {
           await db.updateWithConfig(
-            'chapter_activation',
+            CourseDBManager.chapterActivationTable,
             cv,
             whereClause,
           );
@@ -1413,20 +1414,25 @@ AppLogger.log("searchDataInRevisionList : ${content}");
   static insertContentStructure(LMSModel model) async {
     CourseDBManager db = await CourseDBManager.getInstance();
     try {
-      handleContentStructure(model, db);
-      handleSubjectTable(model, db);
-      handelChapter(model, db);
-      handleTopic(model, db);
-      handleSubTopic(model, db);
-      handleModule(model, db);
-      handleLessonPlan(model, db);
-    } catch (e) {}
+      Future.wait([
+       handleContentStructure(model, db),
+        handleSubjectTable(model, db),
+         handelChapter(model, db),
+        handleTopic(model, db),
+         handleSubTopic(model, db),
+         handleModule(model, db),
+        handleLessonPlan(model, db)
+      ]);
+
+    } catch (e) {
+      AppLogger.log(e.toString());
+    }
   }
 
-  static handleContentStructure(LMSModel model, CourseDBManager db) async {
+  static Future<void> handleContentStructure(LMSModel model, CourseDBManager db) async {
     for (ProductContentDetailModel addContentStructure
         in model.addContentStructure?.productContentDetail ?? []) {
-      Map<String, dynamic> cv = addContentStructure.toMap();
+      Map<String, dynamic> cv = addContentStructure.toCSInsertMap();
 
       bool contentTableAvailable = await _isRecordExists(
           CourseDBTableColumn.tableContentStructure,
@@ -1478,7 +1484,7 @@ AppLogger.log("searchDataInRevisionList : ${content}");
     }
   }
 
-  static handleSubjectTable(LMSModel model, CourseDBManager db) async {
+  static Future<void> handleSubjectTable(LMSModel model, CourseDBManager db) async {
     for (SubjectListModel addSubject
         in model.addContentStructure?.subject ?? []) {
       Map<String, dynamic> cv = addSubject.toJson();
@@ -1490,10 +1496,10 @@ AppLogger.log("searchDataInRevisionList : ${content}");
               "${CourseDBTableColumn.columnSubjectCode} = '${addSubject.subjectCode ?? ""}'");
 
       if (!contentTableAvailable) {
-        cv.update("IsNew", (value) => "1");
+        cv["IsNew"] = "1";
         db.insertWithConfig(CourseDBTableColumn.tableSubject, cv);
       } else {
-        cv.update("IsNew", (value) => "0");
+        cv["IsNew"] = "0";
         db.updateWithConfig(CourseDBTableColumn.tableSubject, cv,
             "${CourseDBTableColumn.columnSubjectCode} = '${addSubject.subjectCode ?? ""}'");
       }
@@ -1510,10 +1516,10 @@ AppLogger.log("searchDataInRevisionList : ${content}");
               "${CourseDBTableColumn.columnSubjectCode} = '${updateSubject.subjectCode ?? ""}'");
 
       if (!contentTableAvailable) {
-        cv.update("IsNew", (value) => "1");
+        cv["IsNew"] = "1";
         db.insertWithConfig(CourseDBTableColumn.tableSubject, cv);
       } else {
-        cv.update("IsNew", (value) => "0");
+        cv["IsNew"] = "0";
         db.updateWithConfig(CourseDBTableColumn.tableSubject, cv,
             "${CourseDBTableColumn.columnSubjectCode} = '${updateSubject.subjectCode ?? ""}'");
       }
@@ -1532,7 +1538,7 @@ AppLogger.log("searchDataInRevisionList : ${content}");
     }
   }
 
-  static handelChapter(LMSModel model, CourseDBManager db) async {
+  static Future<void> handelChapter(LMSModel model, CourseDBManager db) async {
     for (ChapterModel addchapter in model.addContentStructure?.chapter ?? []) {
       Map<String, dynamic> cv = addchapter.toJson();
       cv["IsDeleted"] = "0";
@@ -1543,10 +1549,8 @@ AppLogger.log("searchDataInRevisionList : ${content}");
               "${CourseDBTableColumn.columnChapterCode} = '${addchapter.chapterCode ?? ""}'");
 
       if (!contentTableAvailable) {
-        cv["IsNew"] = "1";
         db.insertWithConfig(CourseDBTableColumn.tableChapter, cv);
       } else {
-        cv["IsNew"] = "0";
         db.updateWithConfig(CourseDBTableColumn.tableChapter, cv,
             "${CourseDBTableColumn.columnChapterCode} = '${addchapter.chapterCode ?? ""}'");
       }
@@ -1563,10 +1567,8 @@ AppLogger.log("searchDataInRevisionList : ${content}");
               "${CourseDBTableColumn.columnChapterCode} = '${updateChapter.chapterCode ?? ""}'");
 
       if (!contentTableAvailable) {
-        cv.update("IsNew", (value) => "1");
         db.insertWithConfig(CourseDBTableColumn.tableChapter, cv);
       } else {
-        cv.update("IsNew", (value) => "0");
         db.updateWithConfig(CourseDBTableColumn.tableChapter, cv,
             "${CourseDBTableColumn.columnChapterCode} = '${updateChapter.chapterCode ?? ""}'");
       }
@@ -1585,7 +1587,7 @@ AppLogger.log("searchDataInRevisionList : ${content}");
     }
   }
 
-  static handleTopic(LMSModel model, CourseDBManager db) async {
+  static Future<void> handleTopic(LMSModel model, CourseDBManager db) async {
     for (TopicModel addTopic in model.addContentStructure?.topic ?? []) {
       Map<String, dynamic> cv = addTopic.toJson();
       cv["IsDeleted"] = "0";
@@ -1615,10 +1617,10 @@ AppLogger.log("searchDataInRevisionList : ${content}");
               "${CourseDBTableColumn.columnTopicCode} = '${updateTopic.topicCode ?? ""}'");
 
       if (!contentTableAvailable) {
-        cv.update("IsNew", (value) => "1");
+        cv["IsNew"] = "1";
         db.insertWithConfig(CourseDBTableColumn.tableTopic, cv);
       } else {
-        cv.update("IsNew", (value) => "0");
+        cv["IsNew"] = "0";
         db.updateWithConfig(CourseDBTableColumn.tableTopic, cv,
             "${CourseDBTableColumn.columnTopicCode} = '${updateTopic.topicCode ?? ""}'");
       }
@@ -1636,7 +1638,7 @@ AppLogger.log("searchDataInRevisionList : ${content}");
     }
   }
 
-  static handleSubTopic(LMSModel model, CourseDBManager db) async {
+  static Future<void> handleSubTopic(LMSModel model, CourseDBManager db) async {
     for (SubTopicModel addSubTopic
         in model.addContentStructure?.subTopic ?? []) {
       Map<String, dynamic> cv = addSubTopic.toJson();
@@ -1668,10 +1670,10 @@ AppLogger.log("searchDataInRevisionList : ${content}");
               "${CourseDBTableColumn.columnSubTopicCode} = '${updateSubTopic.subTopicCode}'");
 
       if (!contentTableAvailable) {
-        cv.update("IsNew", (value) => "1");
+        cv["IsNew"] = "1";
         db.insertWithConfig(CourseDBTableColumn.tableSubTopic, cv);
       } else {
-        cv.update("IsNew", (value) => "0");
+        cv["IsNew"] = "0";
         db.updateWithConfig(CourseDBTableColumn.tableSubTopic, cv,
             "${CourseDBTableColumn.columnSubTopicCode} = '${updateSubTopic.subTopicCode}'");
       }
@@ -1690,7 +1692,7 @@ AppLogger.log("searchDataInRevisionList : ${content}");
     }
   }
 
-  static handleModule(LMSModel model, CourseDBManager db) async {
+  static Future<void> handleModule(LMSModel model, CourseDBManager db) async {
     for (ChapterModuleModel addModule
         in model.addContentStructure?.module ?? []) {
       Map<String, dynamic> cv = addModule.toJson();
@@ -1722,10 +1724,10 @@ AppLogger.log("searchDataInRevisionList : ${content}");
               "${CourseDBTableColumn.columnModuleCode} = '${updateModule.moduleCode ?? ""}'");
 
       if (!contentTableAvailable) {
-        cv.update("IsNew", (value) => "1");
+        cv["IsNew"] = "1";
         db.insertWithConfig(CourseDBTableColumn.tableModule, cv);
       } else {
-        cv.update("IsNew", (value) => "0");
+        cv["IsNew"] = "0";
         db.updateWithConfig(CourseDBTableColumn.tableModule, cv,
             "${CourseDBTableColumn.columnModuleCode} = '${updateModule.moduleCode ?? ""}'");
       }
@@ -1744,7 +1746,7 @@ AppLogger.log("searchDataInRevisionList : ${content}");
     }
   }
 
-  static handleLessonPlan(LMSModel model, CourseDBManager db) async {
+  static Future<void> handleLessonPlan(LMSModel model, CourseDBManager db) async {
     for (LessonPlanModel addLessonPlan
         in model.addContentStructure?.lessonPlan ?? []) {
       Map<String, dynamic> cv = addLessonPlan.toJson();
@@ -1776,10 +1778,10 @@ AppLogger.log("searchDataInRevisionList : ${content}");
               "${CourseDBTableColumn.columnLessonPlanCode} = '${updateLessonPlan.lessonPlanCode ?? ""}'");
 
       if (!contentTableAvailable) {
-        cv.update("IsNew", (value) => "1");
+        cv["IsNew"] = "1";
         db.insertWithConfig(CourseDBTableColumn.tableLessonPlan, cv);
       } else {
-        cv.update("IsNew", (value) => "0");
+        cv["IsNew"] = "0";
         db.updateWithConfig(CourseDBTableColumn.tableLessonPlan, cv,
             "${CourseDBTableColumn.columnLessonPlanCode} = '${updateLessonPlan.lessonPlanCode ?? ""}'");
       }
@@ -2479,23 +2481,65 @@ AppLogger.log("error in insertStudentContentActivityIndividualDetails :${e}");
 
         bool dbIsAvailable = await _isRecordExists(
             CourseDBTableColumn.tableQuestion,
-            columnName: CourseDBTableColumn.columnTestPaperQuestionCode,
+            columnName: CourseDBTableColumn.columnQuestionCode,
             where: whereClause);
 
         if (!dbIsAvailable) {
           await db.insertWithConfig(
-            CourseDBTableColumn.tableVNote,
+            CourseDBTableColumn.tableQuestion,
             question.toDBJson(),
           );
         } else {
           await db.updateWithConfig(
-            CourseDBTableColumn.tableVNote,
+            CourseDBTableColumn.tableQuestion,
             question.toDBJson(),
             whereClause,
           );
         }
       }
     } catch (e) {}
+  }
+  static  Future<void> manipulateQuestionImageData(List<QuestionImageModel> questionImageList) async{
+    CourseDBManager db = await CourseDBManager.getInstance();
+
+    for ( var questionImage  in questionImageList)
+    {
+      try {
+        Map<String, dynamic> cv =
+        {
+          "QuestionCode": questionImage.questionCode,
+          "ImageName": questionImage.imageName,
+          "DataUri": questionImage.imageDataUri
+        };
+
+        String whereClause = "${CourseDBTableColumn
+            .columnQuestionImageCode}= ${questionImage
+            .questionCode} AND ${CourseDBTableColumn
+            .columnQuestionImageName}= ${questionImage.imageName}   ";
+
+        bool isAvailable = await _isRecordExists(
+            CourseDBTableColumn.tableQuestionImage,
+            columnName: CourseDBTableColumn.columnQuestionImageCode,
+            where: whereClause);
+
+        if (!isAvailable) {
+          await db.insertWithConfig(
+            CourseDBTableColumn.tableQuestionImage,
+            cv,
+          );
+        } else {
+          await db.updateWithConfig(
+            CourseDBTableColumn.tableQuestionImage,
+            cv,
+            whereClause,
+          );
+        }
+      }catch(e)
+      {
+
+      }
+    }
+
   }
 
   static Future<List<SubjectListModel>?> getSubjectList(
@@ -2892,12 +2936,119 @@ AppLogger.log(" error in getPerformanceParentData : ${e}");
       String query =
           "select * from ${CourseDBTableColumn.tableQuestion} where QuestionCode in ( $questionCode )";
 
-      final content = await db.rawQueryAllRows(distinctQuery);
+      final contentList = await db.rawQueryAllRows(distinctQuery);
+      List<QuestionModel>? questionList=[];
 
-      if (content != null) {
-        final questions = List<QuestionModel>.from(
-            content.map((x) => QuestionModel.fromDbJson(x)));
-        return questions;
+      if (contentList != null) {
+        for(var content in contentList)
+          {
+            QuestionModel model =QuestionModel();
+            model.questionCode=content["QuestionCode"];
+            model.questionText=content["QuestionText"];
+            model.questionType=content["QuestionType"];
+            model.option1=content["Option1"];
+            model.option2=content["Option2"];
+            model.option3=content["Option3"];
+            model.option4=content["Option4"];
+            model.option5=content["Option5"];
+            model.option6=content["Option6"];
+            model.answerText=content["AnswerText"];
+            model.rightAns=content["RightAns"];
+            model.wrongAns=content["WrongAns"];
+            model.skipMarks=content["SkipMarks"];
+            model.productContentCodeAV=content["ProductContentCodeAV"];
+            model.startTime=content["StartTime"];
+            model.endTime=content["EndTime"];
+            model.explanation=content["Explanation"];
+            model.paragraphText=content["ParagraphText"];
+            model.instructions=content["Instructions"];
+            model.matchA=content["MatchA"];
+            model.matchB=content["MatchB"];
+            model.matchC=content["MatchC"];
+            model.isTextualExpl=content["IsTextualExpl"]==1 ?true :false;
+
+            String queryQuestionImage = " SELECT ImageName, DataUri FROM ${CourseDBTableColumn.tableQuestionImage} WHERE ${CourseDBTableColumn.columnQuestionImageCode} = '${model.questionCode}'";
+
+            final imageContentList = await db.rawQueryAllRows(queryQuestionImage);
+            if (imageContentList != null) {
+              for (var imageContent in imageContentList) {
+                String imageName = imageContent['ImageName']??"";
+                String dataUri = imageContent['DataUri']??"";
+
+                if (model.paragraphText != null && model.paragraphText!.contains(imageName??"")) {
+                  var  seperateIt = dataUri.split("\"");
+                  try {
+                    String generateIt = model.paragraphText!.replaceAll(
+                        imageName, seperateIt[1]);
+                    model.paragraphText = generateIt;
+                  }catch(e)
+    {
+      AppLogger.log("error in paragraphText --> ${e.toString()}");
+    }
+                }
+                if (model.questionText != null && model.questionText!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.questionText!.replaceAll(imageName, seperateIt[1]);
+                  model.questionText = generateIt;
+                }
+
+                if (model.option1 != null && model.option1!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.option1!.replaceAll(imageName, seperateIt[1]);
+                  model.option1 = generateIt;
+                }
+                if (model.option2 != null && model.option2!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.option2!.replaceAll(imageName, seperateIt[1]);
+                  model.option2 = generateIt;
+                }
+                if (model.option3 != null && model.option3!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.option3!.replaceAll(imageName, seperateIt[1]);
+                  model.option3 = generateIt;
+                }
+                if (model.option4 != null && model.option4!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.option4!.replaceAll(imageName, seperateIt[1]);
+                  model.option4 = generateIt;
+                }
+                if (model.option5 != null && model.option5!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.option5!.replaceAll(imageName, seperateIt[1]);
+                  model.option5 = generateIt;
+                }
+                if (model.option6 != null && model.option6!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.option6!.replaceAll(imageName, seperateIt[1]);
+                  model.option6 = generateIt;
+                }
+                if (model.explanation != null && model.explanation!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.explanation!.replaceAll(imageName, seperateIt[1]);
+                  model.explanation = generateIt;
+                }
+                if (model.matchA != null && model.matchA!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.matchA!.replaceAll(imageName, seperateIt[1]);
+                  model.matchA = generateIt;
+                }
+                if (model.matchB != null && model.matchB!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.matchB!.replaceAll(imageName, seperateIt[1]);
+                  model.matchB = generateIt;
+                }
+                if (model.matchC != null && model.matchC!.contains(imageName)) {
+                  var  seperateIt = dataUri.split("\"");
+                  String generateIt = model.matchC!.replaceAll(imageName, seperateIt[1]);
+                  model.matchC = generateIt;
+                }
+              }
+            }
+
+            questionList.add(model);
+          }
+
+        return questionList;
       } else {
         return null;
       }

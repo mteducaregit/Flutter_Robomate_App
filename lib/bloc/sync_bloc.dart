@@ -658,53 +658,53 @@ class SyncBloc extends BaseCubit<SyncState> {
     for (var data in value.data["add"]) {
       TestModel test = TestModel();
 
-      test.testTypeCode = data["TestTypeCode"];
-      test.subjectiveTestHtml = data["SubjectiveTestHtml"];
-      test.isPPTSolution = data["IsPPTSolution"];
-      test.paperQuestionCode = data["PaperQuestionCode"];
-      test.testName = data["TestName"];
-      test.paperTotalMarks = data["PaperTotalMarks"];
-      test.paperName = data["PaperName"];
-      test.testCode = data["TestCode"];
-      test.testDirections = data["TestDirections"];
-      test.paperTotalQuestion = data["PaperTotalQuestion"];
-      test.testTypeName = data["TestTypeName"];
-      test.isAVSolution = data["IsAVSolution"];
-      test.isTextSolution = data["IsTextSolution"];
-      test.paperTotalDuration = data["PaperTotalDuration"];
-      test.instructions = data["Instructions"];
-      test.difficultyLevel = data["DifficultyLevel"];
-      test.testCategoryCode = data["TestCategoryCode"];
-      test.pQMarks = data["PQMarks"];
-      test.paperCode = data["PaperCode"];
-      test.isQuestionUpdate = data["QuestionUpdate"];
+    test.testTypeCode = data["TestTypeCode"];
+    test.subjectiveTestHtml = data["SubjectiveTestHtml"];
+    test.isPPTSolution = data["IsPPTSolution"];
+    test.paperQuestionCode = data["PaperQuestionCode"];
+    test.testName = data["TestName"];
+    test.paperTotalMarks = data["PaperTotalMarks"].toString();
+    test.paperName = data["PaperName"];
+    test.testCode = data["TestCode"];
+    test.testDirections = data["TestDirections"];
+    test.paperTotalQuestion = data["PaperTotalQuestion"].toString();
+    test.testTypeName = data["TestTypeName"];
+    test.isAVSolution = data["IsAVSolution"];
+    test.isTextSolution = data["IsTextSolution"];
+    test.paperTotalDuration =int.tryParse( data["PaperTotalDuration"]??"0");
+    test.instructions = data["Instructions"];
+    test.difficultyLevel = data["DifficultyLevel"];
+    test.testCategoryCode = data["TestCategoryCode"];
+    test.pQMarks = data["PQMarks"];
+    test.paperCode = data["PaperCode"];
+    test.isQuestionUpdate = data["QuestionUpdate"];
 
-      testList.add(test);
-    }
+    testList.add(test);
+  }
 
-    for (var data in value.data["upd"]) {
-      TestModel test = TestModel();
+  for (var data in value.data["upd"]) {
+    TestModel test = TestModel();
 
-      test.testTypeCode = data["TestTypeCode"];
-      test.subjectiveTestHtml = data["SubjectiveTestHtml"];
-      test.isPPTSolution = data["IsPPTSolution"];
-      test.paperQuestionCode = data["PaperQuestionCode"];
-      test.testName = data["TestName"];
-      test.paperTotalMarks = data["PaperTotalMarks"];
-      test.paperName = data["PaperName"];
-      test.testCode = data["TestCode"];
-      test.testDirections = data["TestDirections"];
-      test.paperTotalQuestion = data["PaperTotalQuestion"];
-      test.testTypeName = data["TestTypeName"];
-      test.isAVSolution = data["IsAVSolution"];
-      test.isTextSolution = data["IsTextSolution"];
-      test.paperTotalDuration = data["PaperTotalDuration"];
-      test.instructions = data["Instructions"];
-      test.difficultyLevel = data["DifficultyLevel"];
-      test.testCategoryCode = data["TestCategoryCode"];
-      test.pQMarks = data["PQMarks"];
-      test.paperCode = data["PaperCode"];
-      test.isQuestionUpdate = data["QuestionUpdate"];
+    test.testTypeCode = data["TestTypeCode"];
+    test.subjectiveTestHtml = data["SubjectiveTestHtml"];
+    test.isPPTSolution = data["IsPPTSolution"];
+    test.paperQuestionCode = data["PaperQuestionCode"];
+    test.testName = data["TestName"];
+    test.paperTotalMarks = data["PaperTotalMarks"].toString();
+    test.paperName = data["PaperName"];
+    test.testCode = data["TestCode"];
+    test.testDirections = data["TestDirections"];
+    test.paperTotalQuestion = data["PaperTotalQuestion"].toString();
+    test.testTypeName = data["TestTypeName"];
+    test.isAVSolution = data["IsAVSolution"];
+    test.isTextSolution = data["IsTextSolution"];
+    test.paperTotalDuration =int.tryParse( data["PaperTotalDuration"]??"0");
+    test.instructions = data["Instructions"];
+    test.difficultyLevel = data["DifficultyLevel"];
+    test.testCategoryCode = data["TestCategoryCode"];
+    test.pQMarks = data["PQMarks"];
+    test.paperCode = data["PaperCode"];
+    test.isQuestionUpdate = data["QuestionUpdate"];
 
       testList.add(test);
     }
@@ -731,7 +731,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           userCode: SessionManager.instance.userModel.userCode,
           productCode: SessionManager.instance.selectedProduct.productCode);
     }
-    if (!(SessionManager.instance.selectedProduct.isOnline == false)) {
+    if (!(SessionManager.instance.selectedProduct.isOnline == true)) {
       for (int i = 0; i < testList.length; i++) {
         try {
           await syncRepository
@@ -899,13 +899,14 @@ class SyncBloc extends BaseCubit<SyncState> {
         question.hasOptionalQuestion =
             addObjQuestion["HasOptionalQuestions"] ?? false == true ? 1 : 0;
         question.maxAnswers = addObjQuestion["MaxAnswerallow"];
+        question.questionId = addObjQuestion["QuestionID"];
         question.paperQuestionId = addObjQuestion["PaperQuestionID"];
-        question.wrongAns = addObjQuestion["IncorrectMark"];
-        question.rightAns = addObjQuestion["CorrectMark"];
+        question.wrongAns = addObjQuestion["IncorrectMark"].toString();
+        question.rightAns = addObjQuestion["CorrectMark"].toString();
         question.questionType = addObjQuestion["QuestionTypeCode"];
         var questionOption = addObjQuestion["Options"];
 
-        for (var objOption in questionOption["OptionItems"]) {
+        for (var objOption in questionOption["OptionItems"]??[]) {
           try {
             int? id = int.tryParse(objOption["Id"]);
             switch (id) {
@@ -935,9 +936,9 @@ class SyncBloc extends BaseCubit<SyncState> {
         question.questionText = addObjQuestion["QuestionText"];
         question.explanation = addObjQuestion["Explanation"];
         question.isAVExpl =
-            addObjQuestion["IsAVSolution"] == true ? true : false;
+            addObjQuestion["IsAVSolution"].toString().equalsIgnoreCase("true")  ? true : false;
         question.isTextualExpl =
-            addObjQuestion["IsTextSolution"] == true ? true : false;
+            addObjQuestion["IsTextSolution"].toString().equalsIgnoreCase("true")  ? true : false;
 
         if (question.questionType
             .toString()
@@ -962,17 +963,17 @@ class SyncBloc extends BaseCubit<SyncState> {
         question.matchA = addObjQuestion["ColumnA"];
         question.matchB = addObjQuestion["ColumnB"];
         question.matchC = addObjQuestion["ColumnC"];
-        question.sectionId = int.tryParse(addObjQuestion["PaperSectionID"]);
+        question.sectionId = addObjQuestion["PaperSectionID"];
         question.sectionName = addObjQuestion["SectionName"];
         question.sectionSequence = addObjQuestion["SectionSequence"];
-        question.questionNo = int.tryParse(addObjQuestion["QuestionNo"]);
-        question.paperId = int.tryParse(addObjQuestion["PaperID"]);
+        question.questionNo = addObjQuestion["QuestionNo"];
+        question.paperId = addObjQuestion["PaperID"];
         question.isFIBInteger =
             addObjQuestion["IsIntegerType"] == true ? true : false;
-        question.optionCount = int.tryParse(addObjQuestion["OptionCount"]);
-        question.columnACount = int.tryParse(addObjQuestion["ColumnACount"]);
-        question.columnBCount = int.tryParse(addObjQuestion["ColumnBCount"]);
-        question.columnCCount = int.tryParse(addObjQuestion["ColumnCCount"]);
+        question.optionCount = addObjQuestion["OptionCount"];
+        question.columnACount = addObjQuestion["ColumnACount"];
+        question.columnBCount = addObjQuestion["ColumnBCount"];
+        question.columnCCount = addObjQuestion["ColumnCCount"];
         questionList.add(question);
       }
 
@@ -1015,9 +1016,9 @@ class SyncBloc extends BaseCubit<SyncState> {
         question.questionText = updObjQuestion["QuestionText"];
         question.explanation = updObjQuestion["Explanation"];
         question.isAVExpl =
-            updObjQuestion["IsAVSolution"] == true ? true : false;
+            updObjQuestion["IsAVSolution"].toString().equalsIgnoreCase("true")  ? true : false;
         question.isTextualExpl =
-            updObjQuestion["IsTextSolution"] == true ? true : false;
+            updObjQuestion["IsTextSolution"].toString().equalsIgnoreCase("true")  ? true : false;
 
         question.answerText = updObjQuestion["Answer"];
 
@@ -1035,13 +1036,13 @@ class SyncBloc extends BaseCubit<SyncState> {
         question.matchB = updObjQuestion["MatchB"];
 
         question.matchC = updObjQuestion["ColumnC"];
-        question.sectionId = int.tryParse(updObjQuestion["PaperSectionID"]);
+        question.sectionId = updObjQuestion["PaperSectionID"];
         question.sectionName = updObjQuestion["SectionName"];
         question.sectionSequence = updObjQuestion["SectionSequence"];
-        question.questionNo = int.tryParse(updObjQuestion["QuestionNo"]);
-        question.paperId = int.tryParse(updObjQuestion["PaperID"]);
+        question.questionNo = updObjQuestion["QuestionNo"];
+        question.paperId = updObjQuestion["PaperID"];
         question.isFIBInteger =
-            updObjQuestion["IsIntegerType"] == true ? true : false;
+            updObjQuestion["IsIntegerType"].toString().equalsIgnoreCase("true")  ? true : false;
         questionList.add(question);
       }
 
@@ -1049,32 +1050,38 @@ class SyncBloc extends BaseCubit<SyncState> {
         {
 
         }*/
-      for (var imgAdd in value.data["qimgadd"] ?? []) {
-        String? questionCode;
-        questionCode = imgAdd["QuestionCode"];
-        for (var addImageObj in imgAdd["ImageList"]) {
-          QuestionImageModel questionImage = QuestionImageModel();
-          questionImage.questionCode = addImageObj["ImageName"];
-          if (addImageObj["DataUri"].toString().contains("base64")) {
-            questionImage.imageName = addImageObj["DataUri"];
-          }
-          questionImageList.add(questionImage);
-        }
-      }
 
-      for (var imgUpd in value.data["qimgupd"] ?? []) {
-        String? questionCode;
-        questionCode = imgUpd["QuestionCode"];
-        for (var updImageObj in imgUpd["ImageList"]) {
-          QuestionImageModel questionImage = QuestionImageModel();
-          questionImage.questionCode = updImageObj["ImageName"];
-          if (updImageObj["DataUri"].toString().contains("base64")) {
-            questionImage.imageName = updImageObj["DataUri"];
+        for (var imgAdd in value.data["qimgadd"] ?? []) {
+          String? questionCode = imgAdd["QuestionCode"];
+          for (var addImageObj in imgAdd["ImageList"]) {
+            QuestionImageModel questionImage = QuestionImageModel();
+            questionImage.questionCode = questionCode;
+            questionImage.imageName = addImageObj["ImageName"];
+            if (addImageObj["DataUri"].toString().contains("base64")) {
+              questionImage.imageDataUri = addImageObj["DataUri"];
+            }
+            questionImageList.add(questionImage);
           }
-          questionImageList.add(questionImage);
         }
+
+
+  for (var imgUpd in value.data["qimgupd"] ?? []) {
+    String? questionCode = imgUpd["QuestionCode"];
+    for (var updImageObj in imgUpd["ImageList"]) {
+      QuestionImageModel questionImage = QuestionImageModel();
+      questionImage.questionCode = questionCode;
+      questionImage.imageName = updImageObj["ImageName"];
+
+      if (updImageObj["DataUri"].toString().contains("base64")) {
+        questionImage.imageDataUri = updImageObj["DataUri"];
       }
-    } catch (e) {}
+      questionImageList.add(questionImage);
+    }
+
+}
+    } catch (e) {
+      AppLogger.log("error in setUserTestQuestionData --> ${e.toString()}");
+    }
 
     if (questionList.isNotEmpty) {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
@@ -1082,6 +1089,14 @@ class SyncBloc extends BaseCubit<SyncState> {
           '${SessionManager.instance.selectedProduct.productCode}.db';
       await CourseDBHelper.manipulateTestQuestionData(questionList);
     }
+
+    if(questionImageList.isNotEmpty)
+      {
+        CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+        CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+        await CourseDBHelper.manipulateQuestionImageData(questionImageList);
+      }
   }
 
   Future<bool> handleUpdateTestActivation() async {
@@ -1420,8 +1435,8 @@ class SyncBloc extends BaseCubit<SyncState> {
     return false;
   }
 
-  Future<List<String?>?> setUserTestActivationDetails(data) async {
-    List<String?>? testList = [];
+  Future<List<List<String?>?>?> setUserTestActivationDetails(data) async {
+    List<List<String?>?>? testList = [];
     for (var addTestActivation in data["add"]) {
       List<String?> stringList = List.filled(7, '');
       stringList[0] = addTestActivation["ProductContentCode"].toString();
@@ -1434,7 +1449,7 @@ class SyncBloc extends BaseCubit<SyncState> {
       stringList[4] = names != null && names.isNotEmpty ? names[1] ?? "" : "";
       stringList[5] = addTestActivation["BatchCode"].toString();
       stringList[6] = addTestActivation["CenterCode"].toString();
-      testList.addAll(stringList);
+      testList.add(stringList);
     }
 
     for (var updateTestActivation in data["upd"] ?? []) {
@@ -1448,7 +1463,7 @@ class SyncBloc extends BaseCubit<SyncState> {
       stringList[4] = names != null && names.isNotEmpty ? names[1] ?? "" : "";
       stringList[5] = updateTestActivation["BatchCode"].toString();
       stringList[6] = updateTestActivation["CenterCode"].toString();
-      testList.addAll(stringList);
+      testList.add(stringList);
     }
 
     if (data['lud'].toString().isNotEmpty) {

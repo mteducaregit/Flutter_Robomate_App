@@ -47,8 +47,10 @@ final int index;
 final class QuestionsOneTimeMatchColumnDialogEvent extends QuestionsOneTimeEvent {
   final bool shouldShow;
   final int index;
+  final String initAnswer;
   QuestionsOneTimeMatchColumnDialogEvent({
     required this.shouldShow,
+    required this.initAnswer,
     required this.index
   });
 }

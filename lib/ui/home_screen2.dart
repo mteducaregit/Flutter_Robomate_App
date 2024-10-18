@@ -3,14 +3,15 @@ import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
 import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
-import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/ui/drawer_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -25,7 +26,6 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     with WidgetsBindingObserver {
   HomeBloc _bloc = HomeBloc();
   late HomeScreenCubit _homeScreenCubit;
-  List<BannerModel> _banners = [];
 
   @override
   void initState() {
@@ -35,6 +35,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     WidgetsBinding.instance.addObserver(this);
     context.read<UserDetailsCubit>().getUserDetails();
     _homeScreenCubit.getProductBanner();
+    _homeScreenCubit.callSyncSettingService();
   }
 
   @override
@@ -66,19 +67,33 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                 return buildCourseContainer(state);
               },
             ),
-            BlocListener(
+            BlocBuilder(
               bloc: _homeScreenCubit,
-              // listenWhen: (prev, current) => prev is BannerPicsInitState,
-              listener: (context, state) {
+              buildWhen: (prev, current) => prev is BannerPicsInitState,
+              builder: (context, state) {
                 if (state is BannerPicsState) {
-                  setState(() {
-                    _banners = state.response.banner!;
-                  });
+                  return BannerView(banners: state.response.banner!);
+                } else {
+                  return Skeletonizer(
+                    enabled: true,
+                    child: Container(
+                      height: AppHelper.instance.isTablet(context) ? 33.h : 200,
+                      margin: const EdgeInsets.symmetric(horizontal: 0.0),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(0.0),
+                        image: DecorationImage(
+                          fit: AppHelper.instance.isTablet(context)
+                              ? BoxFit.contain
+                              : BoxFit.cover,
+                          image:
+                              const AssetImage("assets/images/ic_banner_1.jpeg")
+                                  as ImageProvider,
+                        ),
+                      ),
+                    ),
+                  );
                 }
               },
-              child: _banners.isNotEmpty
-                  ? BannerView(banners: _banners)
-                  : const SizedBox(height: 0),
             ),
           ],
         ),
@@ -121,60 +136,79 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       ),
       centerTitle: true,
       actions: [
-        Stack(
-          children: [
-            IconButton(
-                onPressed: () {
-                  handleSyncActionBar();
-                },
-                icon: const Icon(
-                  Icons.cloud_sync,
-                  color: Colors.white,
-                )),
-            // if (state.syncCountIsVisible)
-            Positioned(
-              top: 0,
-              right: 15,
-              child: Container(
-                // color: Colors.green,
-                width: 13,
-                height: 13,
-                decoration: BoxDecoration(
-                    color: Colors.green,
-                    border: Border.all(
-                      color: Colors.green,
+        BlocBuilder<HomeScreenCubit, HomeScreenState>(
+          bloc: _homeScreenCubit,
+          builder: (context, state) {
+            if (state is SyncDataState) {
+              return Stack(
+                children: [
+                  IconButton(
+                      onPressed: () {
+                        handleSyncActionBar();
+                      },
+                      icon: const Icon(
+                        Icons.cloud_sync,
+                        color: Colors.white,
+                      )),
+                  Positioned(
+                    top: 0,
+                    right: 15,
+                    child: Container(
+                      // color: Colors.green,
+                      width: 13,
+                      height: 13,
+                      decoration: BoxDecoration(
+                          color: Colors.green,
+                          border: Border.all(
+                            color: Colors.green,
+                          ),
+                          borderRadius:
+                              const BorderRadius.all(Radius.circular(20))),
+                      child: Center(
+                        child: Text(
+                          state.syncCount,
+                          style:
+                              const PoppinsTextStyle.medium(color: Colors.white)
+                                  .size12(),
+                        ),
+                      ),
                     ),
-                    borderRadius: const BorderRadius.all(Radius.circular(20))),
-                child: Center(
-                  child: Text(
-                    // state.syncCountValue ?? "",
-                    "2",
-                    style: const PoppinsTextStyle.medium(color: Colors.white)
-                        .size12(),
-                  ),
-                ),
-              ),
-            )
-          ],
+                  )
+                ],
+              );
+            }
+            return Stack(
+              children: [
+                IconButton(
+                    onPressed: () {
+                      handleSyncActionBar();
+                    },
+                    icon: const Icon(
+                      Icons.cloud_sync,
+                      color: Colors.white,
+                    )),
+              ],
+            );
+          },
         ),
       ],
     );
   }
 
   Widget buildCourseContainer(HomeScreenState state) {
-    // final currentCourse = SessionManager.instance.selectedProduct;
+    final currentCourse = SessionManager.instance.selectedProduct;
     return InkWell(
       onTap: () async {
-        // final result =
-        //     await Navigator.pushNamed(context, Routes.subscribedCourseScreen);
-        // AppLogger.log("back navigation :$result");
-        // if (result != null && result == true) {
-        //   setState(() {
-        //     // _bloc.getContentRatingAndTestRanking(context);
-        //     // productDownload();
-        //     // checkDatabaseVersion();
-        //   });
-        // }
+        final result =
+            await Navigator.pushNamed(context, Routes.subscribedCourseScreen);
+        AppLogger.log("back navigation :$result");
+        if (result != null && result == true) {
+          setState(() {
+            _bloc.getContentRatingAndTestRanking(context);
+            // productDownload();
+            // checkDatabaseVersion();
+          });
+        }
       },
       child: Container(
         color: lightYellow,
@@ -193,8 +227,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                     ),
                   ),
                   title: Text(
-                    // currentCourse.productName ?? "",
-                    "Product Name",
+                    currentCourse.productName ?? "",
                     style: const PoppinsTextStyle.medium().size15().copyWith(
                           color: brownColor,
                         ),

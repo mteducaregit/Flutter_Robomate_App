@@ -898,13 +898,16 @@ class HomeBloc extends BaseCubit<HomeState> {
         }
         pref.subscribeButtonText = subscribeButtonText;
 
-        commit(state.copyWith(
+        commit(
+          state.copyWith(
             status: HomeStatus.valid,
             subscribeButton: subscribeButton,
             subscribeButtonText: subscribeButtonText,
             subscriptionRemaining: subscriptionRemaining,
             isSubscriptionExpired: isSubscriptionExpired,
-            qrScannerEnabled: isQRScannerEnabled));
+            qrScannerEnabled: isQRScannerEnabled,
+          ),
+        );
       }
     } catch (e) {
       AppLogger.log("Error in checkAndChangeStartEndProductDate: $e");

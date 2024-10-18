@@ -1,3 +1,5 @@
+// ignore_for_file: constant_pattern_never_matches_value_type
+
 import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -20,7 +22,6 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
-import 'package:robomate/ui/home_screen.dart';
 import 'package:robomate/ui/home_screen2.dart';
 import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/enums/notification_type.dart';

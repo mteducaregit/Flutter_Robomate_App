@@ -15,3 +15,12 @@ class BannerPicsState extends HomeScreenState {
     required this.response,
   });
 }
+
+class SyncDataState extends HomeScreenState {
+  final bool syncIsVisible;
+  final String syncCount;
+  SyncDataState({
+    required this.syncIsVisible,
+    required this.syncCount,
+  });
+}

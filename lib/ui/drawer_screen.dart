@@ -1,3 +1,5 @@
+// ignore_for_file: must_be_immutable
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -83,6 +85,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 );
               } else {
                 return Skeletonizer(
+                  enabled: true,
                   child: Container(
                     width: 100.h,
                     color: primaryColor,

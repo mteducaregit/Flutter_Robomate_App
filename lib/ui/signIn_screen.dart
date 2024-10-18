@@ -299,7 +299,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     var productDatabaseName =
         SessionManager.instance.selectedProduct.productCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
-    var userCode = SessionManager.instance.userModel.userCode;
+    // var userCode = SessionManager.instance.userModel.userCode;
 
     var result = '';
     if (!isEmpty(productCode)) {

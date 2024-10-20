@@ -36,6 +36,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     context.read<UserDetailsCubit>().getUserDetails();
     _homeScreenCubit.getProductBanner();
     _homeScreenCubit.callSyncSettingService();
+    _homeScreenCubit.getContentRatingAndTestRanking(context);
   }
 
   @override
@@ -71,6 +72,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
               bloc: _homeScreenCubit,
               buildWhen: (prev, current) => prev is BannerPicsInitState,
               builder: (context, state) {
+                print(state);
                 if (state is BannerPicsState) {
                   return BannerView(banners: state.response.banner!);
                 } else {
@@ -136,21 +138,20 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       ),
       centerTitle: true,
       actions: [
-        BlocBuilder<HomeScreenCubit, HomeScreenState>(
-          bloc: _homeScreenCubit,
-          builder: (context, state) {
-            if (state is SyncDataState) {
-              return Stack(
-                children: [
-                  IconButton(
-                      onPressed: () {
-                        handleSyncActionBar();
-                      },
-                      icon: const Icon(
-                        Icons.cloud_sync,
-                        color: Colors.white,
-                      )),
-                  Positioned(
+        Stack(
+          children: [
+            IconButton(
+              onPressed: () => handleSyncActionBar(),
+              icon: const Icon(
+                Icons.cloud_sync,
+                color: Colors.white,
+              ),
+            ),
+            BlocBuilder<HomeScreenCubit, HomeScreenState>(
+              bloc: _homeScreenCubit,
+              builder: (context, state) {
+                if (state is SyncDataState) {
+                  return Positioned(
                     top: 0,
                     right: 15,
                     child: Container(
@@ -158,12 +159,14 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                       width: 13,
                       height: 13,
                       decoration: BoxDecoration(
+                        color: Colors.green,
+                        border: Border.all(
                           color: Colors.green,
-                          border: Border.all(
-                            color: Colors.green,
-                          ),
-                          borderRadius:
-                              const BorderRadius.all(Radius.circular(20))),
+                        ),
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(20),
+                        ),
+                      ),
                       child: Center(
                         child: Text(
                           state.syncCount,
@@ -173,23 +176,13 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                         ),
                       ),
                     ),
-                  )
-                ],
-              );
-            }
-            return Stack(
-              children: [
-                IconButton(
-                    onPressed: () {
-                      handleSyncActionBar();
-                    },
-                    icon: const Icon(
-                      Icons.cloud_sync,
-                      color: Colors.white,
-                    )),
-              ],
-            );
-          },
+                  );
+                } else {
+                  return const SizedBox.shrink();
+                }
+              },
+            )
+          ],
         ),
       ],
     );
@@ -197,71 +190,79 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
 
   Widget buildCourseContainer(HomeScreenState state) {
     final currentCourse = SessionManager.instance.selectedProduct;
-    return InkWell(
-      onTap: () async {
-        final result =
-            await Navigator.pushNamed(context, Routes.subscribedCourseScreen);
-        AppLogger.log("back navigation :$result");
-        if (result != null && result == true) {
-          setState(() {
-            _bloc.getContentRatingAndTestRanking(context);
-            // productDownload();
-            // checkDatabaseVersion();
-          });
-        }
-      },
-      child: Container(
-        color: lightYellow,
-        child: Row(
-          children: [
-            Expanded(
-              flex: 6,
-              child: ListTile(
-                  dense: true,
-                  leading: Text(
-                    "Ɣ",
-                    style: TextStyle(
-                      fontFamily: 'Robo',
-                      fontSize: 22.sp,
-                      color: brownColor,
-                    ),
-                  ),
-                  title: Text(
-                    currentCourse.productName ?? "",
-                    style: const PoppinsTextStyle.medium().size15().copyWith(
+    return BlocBuilder<HomeScreenCubit, HomeScreenState>(
+      bloc: _homeScreenCubit,
+      buildWhen: (prev, current) => prev is SubscriptionDetailsInitState,
+      builder: (context, state) {
+        print(state);
+        return InkWell(
+          onTap: () async {
+            final result = await Navigator.pushNamed(
+                context, Routes.subscribedCourseScreen);
+            // AppLogger.log("back navigation :$result");
+            if (result != null && result == true) {
+              setState(() {
+                // _bloc.getContentRatingAndTestRanking(context);
+                // productDownload();
+                // checkDatabaseVersion();
+              });
+            }
+          },
+          child: Container(
+            color: lightYellow,
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 6,
+                  child: ListTile(
+                      dense: true,
+                      leading: Text(
+                        "Ɣ",
+                        style: TextStyle(
+                          fontFamily: 'Robo',
+                          fontSize: 22.sp,
                           color: brownColor,
                         ),
-                  ),
-                  subtitle: Text(
-                    // "state.subscriptionRemaining" ?? "",
-                    "2 days" ?? "",
-                    style: const PoppinsTextStyle.light()
-                        .size14()
-                        .copyWith(color: brownColor),
-                  )),
-            ),
-            Expanded(
-              flex: 2,
-              // child: state.subscribeButton
-              child: true
-                  ? Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: OutlinedButton(
-                        onPressed: buyButtonHandled,
-                        child: Text(
-                          // "state.subscribeButtonText" ?? "N/A",
-                          "Buy" ?? "N/A",
-                          style: const PoppinsTextStyle.light()
-                              .size14()
-                              .copyWith(color: brownColor),
-                        ),
                       ),
-                    )
-                  : const SizedBox(),
-            )
-          ],
-        ),
-      ),
+                      title: Text(
+                        currentCourse.productName ?? "",
+                        style:
+                            const PoppinsTextStyle.medium().size15().copyWith(
+                                  color: brownColor,
+                                ),
+                      ),
+                      subtitle: Text(
+                        // "state.subscriptionRemaining" ?? "",
+                        "2 days" ?? "",
+                        style: const PoppinsTextStyle.light()
+                            .size14()
+                            .copyWith(color: brownColor),
+                      )),
+                ),
+                Expanded(
+                  flex: 2,
+                  // child: state.subscribeButton
+                  child: true
+                      ? Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: OutlinedButton(
+                            onPressed: buyButtonHandled,
+                            child: Text(
+                              // "state.subscribeButtonText" ?? "N/A",
+                              "Buy" ?? "N/A",
+                              style: const PoppinsTextStyle.light()
+                                  .size14()
+                                  .copyWith(color: brownColor),
+                            ),
+                          ),
+                        )
+                      : const SizedBox(),
+                )
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

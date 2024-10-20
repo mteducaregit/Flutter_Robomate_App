@@ -24,3 +24,20 @@ class SyncDataState extends HomeScreenState {
     required this.syncCount,
   });
 }
+
+class SubscriptionDetailsInitState extends HomeScreenState {}
+
+class SubscriptionDetailsState extends HomeScreenState {
+  bool subscribeButton;
+  String subscribeButtonText;
+  String? subscriptionRemaining;
+  bool isSubscriptionExpired;
+  bool qrScannerEnable;
+  SubscriptionDetailsState({
+    required this.subscribeButton,
+    required this.subscribeButtonText,
+    this.subscriptionRemaining,
+    required this.isSubscriptionExpired,
+    required this.qrScannerEnable,
+  });
+}

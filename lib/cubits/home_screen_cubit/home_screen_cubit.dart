@@ -1,5 +1,7 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/widgets.dart';
 import 'package:robomate/bloc/base_bloc.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper/course_db_helper.dart';
 import 'package:robomate/helpers/db_helper/db_helper.dart';
@@ -8,6 +10,7 @@ import 'package:robomate/models/product_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/ui/workmanager/work_manager_service.dart';
+import 'package:robomate/utils/content_rating_ranking.dart';
 import 'package:robomate/utils/helper_methods.dart';
 import 'package:robomate/utils/mt_constants.dart';
 import 'package:robomate/utils/session_manager.dart';
@@ -251,5 +254,21 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
       isSuccess = false;
     }
     return isSuccess;
+  }
+
+  Future<void> getContentRatingAndTestRanking(BuildContext context) async {
+    emit(SubscriptionDetailsInitState());
+    ContentRatingRanking contentRatingRanking = ContentRatingRanking(
+      pref: pref,
+      homeRepository: homeRepository,
+    );
+    emit(
+      SubscriptionDetailsState(
+        subscribeButton: contentRatingRanking.subscribeButton,
+        subscribeButtonText: contentRatingRanking.subscribeButtonText,
+        isSubscriptionExpired: contentRatingRanking.isSubscriptionExpired,
+        qrScannerEnable: contentRatingRanking.qrScannerEnable,
+      ),
+    );
   }
 }

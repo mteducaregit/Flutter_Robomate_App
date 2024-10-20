@@ -280,9 +280,9 @@ class _SignInScreenState extends BaseState<SignInScreen> {
         pref.userEmail = _bloc.emailController.text.trim();
         pref.userPassword = _bloc.passwordController.text.trim();
         context.read<UserDetailsCubit>();
-        // _bloc.getUserProductDetails();
         context.read<HomeScreenCubit>().getUserProductDetailsEvent();
         await showSDCardAlert();
+        // _bloc.getUserProductDetails();
         // Navigator.of(context).pushNamedAndRemoveUntil(
         //   Routes.homeScreen2,
         //   (r) => false,
@@ -486,25 +486,18 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     });
   }
 
-  setupWebController() {
-    _webViewController.enableZoom(false);
-    _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
-    _webViewController.setNavigationDelegate(
-      NavigationDelegate(
-        onPageStarted: (String url) {
-          showLoader(context);
-        },
-        onProgress: (int progress) {
-          showLoader(context);
-        },
-        onPageFinished: (String url) {
-          hideLoader(context);
-        },
-        onWebResourceError: (WebResourceError error) {
-          hideLoader(context);
-        },
-      ),
-    );
+  void setupWebController() {
+    _webViewController
+      ..enableZoom(false)
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) => showLoader(context),
+          onProgress: (_) => showLoader(context),
+          onPageFinished: (_) => hideLoader(context),
+          onWebResourceError: (_) => hideLoader(context),
+        ),
+      );
   }
 
   showTermsDialog() {

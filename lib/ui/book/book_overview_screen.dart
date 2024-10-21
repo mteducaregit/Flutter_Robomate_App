@@ -192,29 +192,31 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   }
 
   Widget buildDisableDownload(BookState state) {
+    bool isTablet = MediaQuery.of(context).size.width >= 600;
     return Material(
       elevation: 2,
       child: Stack(
         children: [
           Blur(
-              blur: 0.5,
-              blurColor: Colors.white54,
-              child: FadeInImage(
-                width: 25.w,
-                height: 17.h,
-                fit: BoxFit.fill,
-                image: CachedNetworkImageProvider(
-                    "${bookItem?.baseurl}${bookItem?.thumbnail}"),
-                placeholder: AssetImage("assets/images/book_placeholder.png"),
-                imageErrorBuilder: (context, error, stackTrace) {
-                  return Image.asset(
-                    'assets/images/book_placeholder.png',
-                    width: 25.w,
-                    height: 17.h,
-                    fit: BoxFit.fill,
-                  );
-                },
-              )),
+            blur: 0.5,
+            blurColor: Colors.white54,
+            child: FadeInImage(
+              width: 25.w,
+              height: 17.h,
+              fit: BoxFit.fill,
+              image: CachedNetworkImageProvider(
+                  "${bookItem?.baseurl}${bookItem?.thumbnail}"),
+              placeholder: AssetImage("assets/images/book_placeholder.png"),
+              imageErrorBuilder: (context, error, stackTrace) {
+                return Image.asset(
+                  'assets/images/book_placeholder.png',
+                  width: 25.w,
+                  height: 17.h,
+                  fit: BoxFit.fill,
+                );
+              },
+            ),
+          ),
           Positioned.fill(
             child: Center(
               child: Padding(
@@ -222,7 +224,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                 child: InkWell(
                   onTap: () async {
                     if (state.isDownloading == true) {
-                      var result = await stopDownloading();
+                      await stopDownloading();
                     } else {
                       downloadStart(
                           bookItem?.baseurl, bookItem?.dburl, bookItem?.bookid);
@@ -231,45 +233,62 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Center(
-                        child: SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.25,
-                          height: MediaQuery.of(context).size.width * 0.25,
-                          child: SimpleCircularProgressBar(
-                            valueNotifier: valueNotifier,
-                            progressStrokeWidth: 6,
-                            backStrokeWidth: 6,
-                            mergeMode: true,
-                            onGetText: (value) {
-                              return state.status == BookStatus.valid &&
-                                      (state.bookDownloadValue ?? 0) > 0
-                                  ? buildDownloadStart(value)
-                                  : buildDownloadStop();
-                            },
-                            progressColors: [Colors.green.shade700],
-                            backColor: Colors.black.withOpacity(0.2),
+                      if (isTablet)
+                        SimpleCircularProgressBar(
+                          valueNotifier: valueNotifier,
+                          progressStrokeWidth: 6,
+                          backStrokeWidth: 6,
+                          mergeMode: true,
+                          onGetText: (value) {
+                            return state.status == BookStatus.valid &&
+                                    (state.bookDownloadValue ?? 0) > 0
+                                ? buildDownloadStart(value)
+                                : buildDownloadStop();
+                          },
+                          progressColors: [Colors.green.shade700],
+                          backColor: Colors.black.withOpacity(0.2),
+                        )
+                      else
+                        Center(
+                          child: SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.25,
+                            height: MediaQuery.of(context).size.width * 0.25,
+                            child: SimpleCircularProgressBar(
+                              valueNotifier: valueNotifier,
+                              progressStrokeWidth: 6,
+                              backStrokeWidth: 6,
+                              mergeMode: true,
+                              onGetText: (value) {
+                                return state.status == BookStatus.valid &&
+                                        (state.bookDownloadValue ?? 0) > 0
+                                    ? buildDownloadStart(value)
+                                    : buildDownloadStop();
+                              },
+                              progressColors: [Colors.green.shade700],
+                              backColor: Colors.black.withOpacity(0.2),
+                            ),
                           ),
                         ),
-                      ),
-                      state.status == BookStatus.valid &&
-                              (state.bookDownloadValue ?? 0) > 0
-                          ? Flexible(
-                              child: Text(
-                                "Is Downloading",
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const PoppinsTextStyle.bold(
-                                        color: Colors.black54)
-                                    .size12(),
-                              ),
-                            )
-                          : const Spacer()
+                      if (state.status == BookStatus.valid &&
+                          (state.bookDownloadValue ?? 0) > 0)
+                        Flexible(
+                          child: Text(
+                            "Is Downloading",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const PoppinsTextStyle.bold(
+                                    color: Colors.black54)
+                                .size12(),
+                          ),
+                        )
+                      else
+                        const Spacer(),
                     ],
                   ),
                 ),
               ),
             ),
-          )
+          ),
         ],
       ),
     );
@@ -355,52 +374,55 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   }
 
   Widget buildBookDetails() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 60.w,
-          child: Text(
-            bookItem?.name.toString() ?? "n/a",
-            overflow: TextOverflow.ellipsis,
-            maxLines: 2,
-            style: const PoppinsTextStyle.bold(color: Colors.white).size16(),
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 60.w,
+            child: Text(
+              bookItem?.name.toString() ?? "n/a",
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+              style: const PoppinsTextStyle.bold(color: Colors.white).size16(),
+            ),
           ),
-        ),
-        vSpace(1.h),
-        SizedBox(
-          width: context.deviceType() == ScreenType.mobile ? 40.w : 20.w,
-          child: Row(
-            children: [
-              Expanded(
-                child: LinearProgressIndicator(
-                  value: 0,
-                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.pink),
-                  color: Colors.pink,
-                  backgroundColor: Colors.pinkAccent.shade100,
-                  semanticsLabel: 'Linear progress indicator',
+          vSpace(1.h),
+          SizedBox(
+            width: context.deviceType() == ScreenType.mobile ? 40.w : 20.w,
+            child: Row(
+              children: [
+                Expanded(
+                  child: LinearProgressIndicator(
+                    value: 0,
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Colors.pink),
+                    color: Colors.pink,
+                    backgroundColor: Colors.pinkAccent.shade100,
+                    semanticsLabel: 'Linear progress indicator',
+                  ),
                 ),
-              ),
-              hSpace(2.w),
-              Text(
-                "${bookItem?.bookCompleteStatus ?? 0}%",
-                style:
-                    const PoppinsTextStyle.medium(color: Colors.grey).size14(),
-              )
-            ],
+                hSpace(2.w),
+                Text(
+                  "${bookItem?.bookCompleteStatus ?? 0}%",
+                  style: const PoppinsTextStyle.medium(color: Colors.grey)
+                      .size14(),
+                )
+              ],
+            ),
           ),
-        ),
-        vSpace(1.h),
-        Text(
-          "${formattedTime(timeInSecond: bookItem?.totalTimeSpent ?? 0)}  (hh:mm:ss)",
-          style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
-        ),
-        vSpace(1.h),
-        Text(
-          "Pages ${bookItem?.totalpages.toString()}",
-          style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
-        )
-      ],
+          vSpace(1.h),
+          Text(
+            "${formattedTime(timeInSecond: bookItem?.totalTimeSpent ?? 0)}  (hh:mm:ss)",
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          ),
+          vSpace(1.h),
+          Text(
+            "Pages ${bookItem?.totalpages.toString()}",
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          )
+        ],
+      ),
     );
   }
 

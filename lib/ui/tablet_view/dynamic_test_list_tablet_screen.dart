@@ -130,12 +130,15 @@ class _DynamicTestListTabletScreenState
                           children: [
                             Container(
                               width: MediaQuery.of(context).size.width * 0.2,
-                              child: Text(
-                                "Test Name",
-                                style: PoppinsTextStyle.medium(
-                                        color: Colors.black54)
-                                    .size14(),
-                                overflow: TextOverflow.ellipsis,
+                              child: Padding(
+                                padding: const EdgeInsets.all(10.0),
+                                child: Text(
+                                  "Test Name",
+                                  style: PoppinsTextStyle.medium(
+                                          color: Colors.black54)
+                                      .size14(),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                             headerTitle(context),
@@ -147,7 +150,7 @@ class _DynamicTestListTabletScreenState
                 ),
                 (state.testTileList?.isNotEmpty == true)
                     ? testList(state)
-                    : emptyTestList(state),
+                    : Expanded(child: emptyTestList(state)),
               ],
             ),
             persistentFooterButtons: <Widget>[

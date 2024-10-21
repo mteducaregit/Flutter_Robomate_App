@@ -68,12 +68,13 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    tabletView();
     return BlocBuilder<HomeBloc, HomeState>(
         bloc: _bloc,
         builder: (context, state) {
           return Scaffold(
             appBar: appBar(context, state),
-            drawer:  AppDrawer(mContext: context),
+            drawer: AppDrawer(mContext: context),
             body: isDataLoaded ? homeContainer(state) : Container(),
             floatingActionButton: Column(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -220,7 +221,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           if (_banners.isNotEmpty) BannerView(banners: _banners),
           vSpace(20),
           buildSubjectList(state),
-           MenuContainer(mContext: context),
+          MenuContainer(mContext: context),
           vSpace(20),
           _bloc.state.tblistList.isNotEmpty
               ? const FreeCourseList()
@@ -666,13 +667,13 @@ class _HomeScreenState extends BaseState<HomeScreen> {
               _showUpdateDeniedDialog(context);
             }
           }).catchError((e) {
-        //    _showUpdateDeniedDialog(context);
+            //    _showUpdateDeniedDialog(context);
           });
         }
       }
     } catch (e) {
       print("Failed to check for updates: ${e.toString()}");
-    //  _showUpdateDeniedDialog(context);
+      //  _showUpdateDeniedDialog(context);
     }
   }
 
@@ -696,5 +697,20 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         );
       },
     );
+  }
+
+  void tabletView() {
+    final double deviceWidth = MediaQuery.of(context).size.width;
+    if (deviceWidth > 600) {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    } else {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
+    }
   }
 }

@@ -328,12 +328,14 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       height: 20.h,
       width: 100.w,
       child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          itemCount: state.subjectList?.length,
-          itemBuilder: (context, index) {
-            return SubjectListItem(
-                subject: state.subjectList?.elementAt(index));
-          }),
+        scrollDirection: Axis.horizontal,
+        itemCount: state.subjectList?.length,
+        itemBuilder: (context, index) {
+          return SubjectListItem(
+            subject: state.subjectList?.elementAt(index),
+          );
+        },
+      ),
     );
   }
 

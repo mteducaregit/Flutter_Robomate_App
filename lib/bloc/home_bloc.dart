@@ -221,10 +221,13 @@ class HomeBloc extends BaseCubit<HomeState> {
     AppLogger.log("getYoutubeTbcntList code:  $code");
     var tbcnt = await DBHelper.getYoutubeTbcntList(code!);
     AppLogger.log("getYoutubeTbcntList:  $tbcnt");
-    commit(state.copyWith(
+    commit(
+      state.copyWith(
         status: HomeStatus.valid,
         tbcntList: tbcnt,
-        selectedTbListIndex: index));
+        selectedTbListIndex: index,
+      ),
+    );
     AppLogger.log("getYoutubeTbcntList index :$index");
   }
 

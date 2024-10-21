@@ -1,12 +1,17 @@
+import 'dart:io';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/widgets.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/base_bloc.dart';
+import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper/course_db_helper.dart';
 import 'package:robomate/helpers/db_helper/db_helper.dart';
 import 'package:robomate/models/banner_model.dart';
+import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/product_model.dart';
+import 'package:robomate/models/subject_list_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/ui/workmanager/work_manager_service.dart';
@@ -16,6 +21,7 @@ import 'package:robomate/utils/mt_constants.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
+import 'package:sqflite/sqflite.dart';
 
 part 'home_screen_state.dart';
 
@@ -26,10 +32,21 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
   AuthRepository authRepository = AuthRepository();
   final connectivityResult = Connectivity().checkConnectivity();
 
+  loadDataFromDB(String userCode) async {
+    final listProductModel = await DBHelper.getUserProductDetails(userCode);
+    final listBatchModel = await DBHelper.getUserBatchDetails(userCode);
+    SessionManager.instance.listProductModel = listProductModel;
+    SessionManager.instance.listBatchModel = listBatchModel;
+    if (listProductModel.isNotEmpty) {
+      SessionManager.instance.selectedProduct ??= listProductModel.first;
+    }
+  }
+
   saveProductDetails(List<ProductModel> listProductModels) async {
     final userCode = SessionManager.instance.userModel.userCode;
     await DBHelper.deleteAllUserProduct(userCode);
     await DBHelper.saveUserProductDetails(listProductModels);
+    await loadDataFromDB(SessionManager.instance.userModel.userCode!);
   }
 
   void getUserProductDetailsEvent() async {
@@ -256,7 +273,7 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     return isSuccess;
   }
 
-  Future<void> getContentRatingAndTestRanking(BuildContext context) async {
+  void getContentRatingAndTestRanking(BuildContext context) async {
     emit(SubscriptionDetailsInitState());
     ContentRatingRanking contentRatingRanking = ContentRatingRanking(
       pref: pref,
@@ -270,5 +287,64 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
         qrScannerEnable: contentRatingRanking.qrScannerEnable,
       ),
     );
+  }
+
+  Future<String?> getProductDatabasePath() async {
+    // try {
+    String? externalDir = await getDatabasesPath();
+    if (Platform.isIOS) {
+      externalDir = (await getApplicationSupportDirectory()).path;
+    }
+    String directory =
+        "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
+    AppLogger.log("getProductDatabasePath directory:$directory");
+    return directory;
+    // } catch (e) {
+    //   AppLogger.log(e.toString());
+    //   return null;
+    // }
+  }
+
+  void getSubjectList() async {
+    emit(SubjectsListInitState());
+    var productCode = SessionManager.instance.selectedProduct.productCode ?? "";
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    List<SubjectListModel>? subjectList = [];
+
+    await CourseDBHelper.getSubjectListForCourse(productCode).then((val) {});
+    SessionManager.instance.listSubject = subjectList;
+    emit(
+      SubjectsListState(
+        status: HomeStatus.valid,
+        subjectList: subjectList,
+      ),
+    );
+  }
+
+  getYoutubeTbcntList(String? code) async {
+    List<Tbcnt> tbcnt = await DBHelper.getYoutubeTbcntList(code!);
+    emit(
+      FreeCourseListState(
+        status: HomeStatus.valid,
+        tbcntList: tbcnt,
+      ),
+    );
+  }
+
+  void getYoutubeTblstList() async {
+    emit(FreeCourseListInitState());
+    var tblst = await DBHelper.getYoutubeTblstList();
+    if (tblst.isNotEmpty) {
+      await getYoutubeTbcntList(tblst.first.code);
+    } else {
+      emit(
+        FreeCourseListState(
+          status: HomeStatus.valid,
+          tblistList: tblst,
+        ),
+      );
+    }
   }
 }

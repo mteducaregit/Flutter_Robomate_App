@@ -187,7 +187,7 @@ class AuthRepository extends BaseRepository {
       String updatedUrl =
           '${Endpoints.changePassword + oldPwd}&newPassword=$newPwd';
 
-      String requestBody = "";
+      // String requestBody = "";
       Map<String, String> headers = <String, String>{};
       headers["appversion"] = ''; // Utility.getAppVersion(mContext));
       String appId = '';

@@ -41,3 +41,28 @@ class SubscriptionDetailsState extends HomeScreenState {
     required this.qrScannerEnable,
   });
 }
+
+class SubjectsListInitState extends HomeScreenState {}
+
+class SubjectsListState extends HomeScreenState {
+  final HomeStatus status;
+  final List<SubjectListModel>? subjectList;
+
+  SubjectsListState({
+    required this.status,
+    this.subjectList,
+  });
+}
+
+class FreeCourseListInitState extends HomeScreenState {}
+
+class FreeCourseListState extends HomeScreenState {
+  HomeStatus? status;
+  List<Tblst>? tblistList;
+  List<Tbcnt>? tbcntList;
+  FreeCourseListState({
+    this.status,
+    this.tblistList,
+    this.tbcntList,
+  });
+}

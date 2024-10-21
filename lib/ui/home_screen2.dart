@@ -446,6 +446,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
             width: 100.w,
             child: (state.subjectList!.isEmpty)
                 ? const Card(
+                    elevation: 0,
+                    borderOnForeground: true,
                     margin: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                     child: Center(
                       child: Text("No Subjects"),

@@ -9,6 +9,7 @@ import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/helpers/db_helper/course_db_helper.dart';
 import 'package:robomate/helpers/db_helper/db_helper.dart';
 import 'package:robomate/models/banner_model.dart';
+import 'package:robomate/models/course_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/subject_list_model.dart';
@@ -40,6 +41,20 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     if (listProductModel.isNotEmpty) {
       SessionManager.instance.selectedProduct ??= listProductModel.first;
     }
+    getAllLMSCourseList();
+  }
+
+  Future getAllLMSCourseList() async {
+    try {
+      return await homeRepository.getAllLMSCourseList().then((response) {
+        final categoryResponse = CourseCategoryResponse.fromJson(response.data);
+        final add = categoryResponse.add ?? [];
+        SessionManager.instance.listCourseCategory = add;
+      });
+    } catch (e) {
+      AppMessage.errorMessage(e.toString());
+      rethrow;
+    }
   }
 
   saveProductDetails(List<ProductModel> listProductModels) async {
@@ -64,7 +79,7 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
 
         listProductModels.addAll(add);
         listProductModels.addAll(update);
-
+        await SessionManager.instance.init();
         SessionManager.instance.listProductModel = listProductModels;
         if (listProductModels.isNotEmpty) {
           pref.selectedProduct = listProductModels.first;

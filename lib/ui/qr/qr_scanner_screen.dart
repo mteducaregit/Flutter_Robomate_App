@@ -64,12 +64,14 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
               const SizedBox(
                 height: 20,
               ),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * .8,
-                height: MediaQuery.of(context).size.width * .8,
-                child: QRView(
-                  key: qrKey,
-                  onQRViewCreated: _onQRViewCreated,
+              Flexible(
+                child: SizedBox(
+                  width: MediaQuery.of(context).size.width * .8,
+                  height: MediaQuery.of(context).size.width * .8,
+                  child: QRView(
+                    key: qrKey,
+                    onQRViewCreated: _onQRViewCreated,
+                  ),
                 ),
               ),
               const SizedBox(
@@ -99,9 +101,9 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   void _onQRViewCreated(QRViewController controller) {
     this.controller = controller;
     controller.scannedDataStream.listen((scanData) {
-       Navigator.pop(context,scanData.code);
+      Navigator.pop(context, scanData.code);
 
-     /* setState(() {
+      /* setState(() {
         result = scanData;
       });*/
     });

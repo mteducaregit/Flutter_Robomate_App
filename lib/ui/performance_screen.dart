@@ -268,9 +268,11 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
   }
 
   Widget buildBuyNow(BuildContext context) {
+    var screenWidth = MediaQuery.of(context).size.width;
+    double buttonSize = screenWidth > 600 ? 90.0 : 80.0;
     return Container(
-        height: 80.0,
-        width: 80.0,
+        height: buttonSize,
+        width: buttonSize,
         color: Colors.transparent,
         child: FloatingActionButton(
             onPressed: () => buyNowTapHandle(context),
@@ -278,7 +280,7 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
             child: Text(
-              "BuyNow",
+              "Buy Now",
               style:
                   const PoppinsTextStyle.medium(color: Colors.white).size14(),
             )));

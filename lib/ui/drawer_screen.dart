@@ -26,8 +26,8 @@ import '../utils/enums/switch_test.dart';
 import '../utils/utils.dart';
 
 class AppDrawer extends BasePage {
-  BuildContext mContext ;
-   AppDrawer({Key? key, required this.mContext}) : super(key: key);
+  BuildContext mContext;
+  AppDrawer({Key? key, required this.mContext}) : super(key: key);
 
   @override
   State<AppDrawer> createState() => _AppDrawerState();
@@ -84,12 +84,11 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               ],
             ),
           ),
-
           RoboListTile(
             leadingIcon: const Icon(
               Icons.person_outline,
             ),
-            title:Text('My Profile'),
+            title: Text('My Profile'),
             onTap: () {
               Navigator.pop(context);
               Navigator.of(context).pushNamed(Routes.profileScreen);
@@ -97,41 +96,41 @@ class _AppDrawerState extends BaseState<AppDrawer> {
           ),
           RoboListTile(
               leadingIcon: Icon(
-              Icons.list,
-            ),
-            title:Text( 'Courses' ),
-            onTap: () async{
-            var result= await  Navigator.pushNamed(context, Routes.subscribedCourseScreen);
-              if (result != null && result == true) {
-                setState(() {
-                  homeBloc.getContentRatingAndTestRanking(context);
-                  homeBloc.getSubjectList(
-                      SessionManager.instance.selectedProduct.productCode ?? "");
-                });
-                Navigator.pop(context);
-              }else
-                {
+                Icons.list,
+              ),
+              title: Text('Courses'),
+              onTap: () async {
+                var result = await Navigator.pushNamed(
+                    context, Routes.subscribedCourseScreen);
+                if (result != null && result == true) {
+                  setState(() {
+                    homeBloc.getContentRatingAndTestRanking(context);
+                    homeBloc.getSubjectList(
+                        SessionManager.instance.selectedProduct.productCode ??
+                            "");
+                  });
+                  Navigator.pop(context);
+                } else {
                   Navigator.pop(context);
                 }
-            }
-          ),
+              }),
           RoboListTile(
-               leadingIcon: Icon(
-              Icons.my_library_books_outlined,
-            ),
-            title:Text('Test'),
+              leadingIcon: Icon(
+                Icons.my_library_books_outlined,
+              ),
+              title: Text('Test'),
               onTap: () {
                 handleTestContainer(homeBloc.state);
-              }
-          ), RoboListTile(
-              leadingIcon: Icon(
-                Icons.menu_book_sharp,
-              ),
-              title:Text( 'Books'),
-              onTap: () {
-                getBooks(homeBloc.state);
-              },
+              }),
+          RoboListTile(
+            leadingIcon: Icon(
+              Icons.menu_book_sharp,
             ),
+            title: Text('Books'),
+            onTap: () {
+              getBooks(homeBloc.state);
+            },
+          ),
           RoboListTile(
               leadingIcon: Icon(
                 Icons.cloud_sync,
@@ -140,8 +139,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               onTap: () {
                 handleSynchronize();
                 goToSynchronizePage();
-              }
-            ),
+              }),
           RoboListTile(
             leadingIcon: const Icon(
               Icons.share,
@@ -165,19 +163,19 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             },
           ),*/
 
-           RoboListTile(
+          RoboListTile(
             leadingIcon: Icon(
               Icons.read_more,
             ),
             title: Text('About Robomate+'),
-             onTap: (){
-               showDialog(
-                 context: context,
-                 builder: (BuildContext context) {
-                   return AboutUsDialog();
-                 },
-               );
-             },
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return AboutUsDialog();
+                },
+              );
+            },
           ),
           const Spacer(),
           RoboListTile(
@@ -195,7 +193,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             },
           ),
           Container(
-            width: 70.w,
+            width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: ElevatedButton(
               onPressed: () {
@@ -208,7 +206,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 // Background color
                 foregroundColor: Colors.white,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.0),
                 ),
@@ -216,14 +214,15 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               child: const Text("Logout"),
             ),
           ),
-          vSpace(10),
+          Spacer()
+          // vSpace(10),
         ],
       ),
     );
   }
 
- Widget _profilePic({required String url}) {
- return ProfilePic(url: url);
+  Widget _profilePic({required String url}) {
+    return ProfilePic(url: url);
   }
 
   showLogoutAlert() {
@@ -242,7 +241,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     await homeBloc.logout().then((value) {
       hideLoader(context);
       if (value) {
-        Map<String,dynamic> eventValue = {};
+        Map<String, dynamic> eventValue = {};
         Utils.AFLogEvent("logout", eventValue);
         Utils.FALogEvent("logout", eventValue);
         Utils.FLlogEvent("logout", eventValue);
@@ -283,7 +282,6 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             hideLoader(context);
           });
         }
-
       } catch (error) {
         hideLoader(context);
         AppMessage.errorMessage(error.toString());
@@ -295,8 +293,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     bookBloc.init().then((value) {
       if (context.deviceType() == ScreenType.mobile) {
         Navigator.of(context).pushNamed(Routes.bookListScreen);
-      }else
-      {
+      } else {
         Navigator.of(context).pushNamed(Routes.bookListTabletScreen);
       }
     });
@@ -312,6 +309,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       'title': 'Privacy Policy'
     });
   }
+
   goToMySchedulePage() async {
     if (!(SessionManager.instance.selectedProduct.isOnline ?? true)) {
       showLoader(context);
@@ -362,20 +360,20 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       popupSubscriptionExpired();
     } else {
       if (connectivityResult == ConnectivityResult.none) {
-        await  goToDynamicTestListPage(state);
+        await goToDynamicTestListPage(state);
       } else {
         showLoader(context);
-        await homeBloc.onSignInRequest().then((value) async{
+        await homeBloc.onSignInRequest().then((value) async {
           if (value) {
             pref.testType = SwitchTest.DYNAMICTEST.getString;
 
             if (pref.isTestNative == true) {
-              await  goToDynamicTestListPage(state);
+              await goToDynamicTestListPage(state);
             } else {
               if (isPortrait) {
-                await   goToDynamicTestListPage(state);
+                await goToDynamicTestListPage(state);
               } else {
-          await hideLoader(context);
+                await hideLoader(context);
                 var token = pref.token;
                 var courseCode =
                     SessionManager.instance.selectedProduct.courseCode ?? "0";
@@ -384,21 +382,20 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 var appId = "1";
                 var storeUrl = sprintf(
                     SessionManager
-                        .instance.appConfigurationModel?.dynamicTestUrl ??
+                            .instance.appConfigurationModel?.dynamicTestUrl ??
                         "http://roboassess.robomateplus.com/DynamicTest.aspx?Token=%1\$sCO=%2\$sPD=%3\$sAppId=%4\$s",
                     [token, courseCode, productCode, appId]);
-               Navigator.pop(context);
-                await   goToStorePage(storeUrl);
+                Navigator.pop(context);
+                await goToStorePage(storeUrl);
               }
             }
           }
-
         });
       }
     }
   }
-  Future<void>  goToDynamicTestListPage(HomeState state) async {
 
+  Future<void> goToDynamicTestListPage(HomeState state) async {
     if (connectivityResult != ConnectivityResult.none) {
       String? userCode = SessionManager.instance.userModel.userCode;
       String? productCode = SessionManager.instance.selectedProduct.productCode;
@@ -414,37 +411,38 @@ class _AppDrawerState extends BaseState<AppDrawer> {
         }
       }
 
-      await  testBloc
+      await testBloc
           .getDynamicTestTile(
-          userCode: userCode,
-          productCode: productCode,
-          type: type,
-          date: date)
-          .then((value)  async{
-        await hideLoader (context);
-        if(context.deviceType()==ScreenType.mobile) {
+              userCode: userCode,
+              productCode: productCode,
+              type: type,
+              date: date)
+          .then((value) async {
+        await hideLoader(context);
+        if (context.deviceType() == ScreenType.mobile) {
           Navigator.pop(context);
-          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
-        }else
-        {
+          await Navigator.of(widget.mContext)
+              .pushNamed(Routes.dynamicTestListScreen);
+        } else {
           Navigator.pop(context);
-          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
+          await Navigator.of(widget.mContext)
+              .pushNamed(Routes.dynamicTestListTabletScreen);
         }
       });
     } else {
       await testBloc.getDynamicSubjectListFromDB();
-      await  hideLoader(context);
-      if(context.deviceType()==ScreenType.mobile) {
+      await hideLoader(context);
+      if (context.deviceType() == ScreenType.mobile) {
         Navigator.pop(context);
-        await  Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
-      }else
-      {
+        await Navigator.of(widget.mContext)
+            .pushNamed(Routes.dynamicTestListScreen);
+      } else {
         Navigator.pop(context);
-        await  Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
+        await Navigator.of(widget.mContext)
+            .pushNamed(Routes.dynamicTestListTabletScreen);
       }
     }
   }
-
 
   void popupSubscriptionExpired() {
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
@@ -463,7 +461,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
           var endDate = formatter.parse(pref.productEndDate.toString());
 
           content1 =
-          "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
+              "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
           content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
         } catch (e) {}
       } else {
@@ -483,9 +481,11 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       onPositivePressed: handleRenewButton,
     );
   }
+
   void handleRenewButton() {
     checkAndOpenStorePage(SessionManager.instance.selectedProduct);
   }
+
   checkAndOpenStorePage(ProductModel? selectedProduct) {
     final appConfi = pref.appConfiguration;
     String? token = pref.token;
@@ -516,11 +516,9 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     goToStorePage(url);
   }
 
-
- Future<void> goToStorePage(String? url) async{
+  Future<void> goToStorePage(String? url) async {
     AppLogger.log("url :${url}");
-     await Navigator.of(context)
+    await Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }
-
 }

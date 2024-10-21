@@ -224,19 +224,22 @@ class _SubjectDetailTabletScreenState
 
   Widget buildBuyNow(BuildContext context) {
     return Container(
-        height: 80.0,
-        width: 80.0,
-        color: Colors.transparent,
-        child: FloatingActionButton(
-            onPressed: () => buyNowTapHandle(context),
-            backgroundColor: redDarkColor,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
-            child: Text(
-              "BuyNow",
-              style:
-                  const PoppinsTextStyle.medium(color: Colors.white).size14(),
-            )));
+      height: 90.0,
+      width: 90.0,
+      color: Colors.transparent,
+      child: FloatingActionButton(
+        onPressed: () => buyNowTapHandle(context),
+        backgroundColor: redDarkColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+        child: Center(
+          child: Text(
+            "Buy Now",
+            textAlign: TextAlign.center,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          ),
+        ),
+      ),
+    );
   }
 
   handleTestomania() {

@@ -649,6 +649,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           setState(() {
             _videoPlayerController
                 ?.seekTo(Duration(milliseconds: videoPosition ?? 1000));
+            _videoPlayerController?.play();
             _videoPlayerController?.setLooping(false);
           });
         }, onError: (e) {

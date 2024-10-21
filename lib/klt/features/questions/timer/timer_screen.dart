@@ -35,24 +35,34 @@ class TimerScreen extends StatelessWidget {
   Widget _item(
       {required double progress, required double all, required String text}) {
     return Center(
-        child: Stack(
-      alignment: Alignment.center,
-      children: [
-        SizedBox(
-          width: 40,
-          height: 40,
-          child: CircularProgressIndicator(
-            value: all == 0 ? 0 : progress / all,
-            strokeWidth: 4,
-            color: Colors.green,
-            backgroundColor: Colors.grey.withOpacity(0.7),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox(
+            width: 40,
+            height: 40,
+            child: CircularProgressIndicator(
+              value: all == 0 ? 0 : progress / all,
+              strokeWidth: 4,
+              color: Colors.green,
+              backgroundColor: Colors.grey.withOpacity(0.7),
+            ),
           ),
-        ),
-        Text(
-          text,
-          style: const PoppinsTextStyle.bold(color: Colors.white).size12(),
-        )
-      ],
-    ));
+          Center(
+            child: FittedBox(
+              child: Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

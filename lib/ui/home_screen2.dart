@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/schedule_bloc.dart';
 import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
-import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -15,6 +14,7 @@ import 'package:robomate/ui/drawer_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/menu_container.dart';
+import 'package:robomate/ui/widgets/progress_indicator.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/base64_util.dart';
@@ -34,8 +34,11 @@ class HomeScreen2 extends BasePage {
 
 class _HomeScreen2State extends BaseState<HomeScreen2>
     with WidgetsBindingObserver {
+  late ProgressDialog _progressDialog;
   HomeBloc _bloc = HomeBloc();
-  late HomeScreenCubit _homeScreenCubit;
+  late HomeScreenCubit _initialBloc;
+  late HomeScreenCubit courseContainerBloc;
+  late HomeScreenCubit _homeScreenCubit1;
   late HomeScreenCubit _homeScreenCubit2;
   late HomeScreenCubit _homeScreenCubit3;
   late HomeScreenCubit _homeScreenCubit4;
@@ -45,31 +48,41 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   @override
   void initState() {
     super.initState();
+    _progressDialog = ProgressDialog(context);
+
+    // blocs
     _bloc = context.read<HomeBloc>();
-    _homeScreenCubit = HomeScreenCubit();
+    scheduleBloc = ScheduleBloc();
+    _initialBloc = HomeScreenCubit();
+    courseContainerBloc = HomeScreenCubit();
+    _homeScreenCubit1 = HomeScreenCubit();
     _homeScreenCubit2 = HomeScreenCubit();
     _homeScreenCubit3 = HomeScreenCubit();
     _homeScreenCubit4 = HomeScreenCubit();
-    WidgetsBinding.instance.addObserver(this);
-    context.read<UserDetailsCubit>().getUserDetails();
+    _homeScreenCubit5 = HomeScreenCubit();
+    // WidgetsBinding.instance.addObserver(this);
 
-    _homeScreenCubit.callSyncSettingService();
+    // call events
+    _initialBloc.postLogin();
+    _homeScreenCubit1.callSyncSettingService();
     _homeScreenCubit2.getProductBanner();
-    _homeScreenCubit3.getContentRatingAndTestRanking(context);
+    courseContainerBloc.getContentRatingAndTestRanking(context);
     _homeScreenCubit4.getSubjectList();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      context.read<UserDetailsCubit>().getUserDetails();
-    }
+    _homeScreenCubit5.subscribeBanner();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _bloc.close();
+    scheduleBloc!.close();
+    _initialBloc.close();
+    courseContainerBloc.close();
+    _homeScreenCubit1.close();
+    _homeScreenCubit2.close();
+    _homeScreenCubit3.close();
+    _homeScreenCubit4.close();
+    _homeScreenCubit5.close();
     super.dispose();
   }
 
@@ -79,67 +92,70 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       resizeToAvoidBottomInset: false,
       appBar: appBar(context),
       drawer: AppDrawer(mContext: context),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            BlocBuilder<HomeScreenCubit, HomeScreenState>(
-              bloc: _homeScreenCubit,
-              builder: (context, state) {
-                return buildCourseContainer(state);
-              },
-            ),
-            if (SessionManager.instance.selectedProduct.getSubscriptionType() ==
-                SubScriptionType.MTCLASSROOM.getStringName)
-              buildSchedule(),
-            BlocBuilder(
-              bloc: _homeScreenCubit2,
-              builder: (context, state) {
-                if (state is BannerPicsState) {
-                  return BannerView(banners: state.response.banner!);
-                } else {
-                  return Skeletonizer(
-                    enabled: true,
-                    child: Container(
-                      height: AppHelper.instance.isTablet(context) ? 33.h : 200,
-                      margin: const EdgeInsets.symmetric(horizontal: 0.0),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(0.0),
-                        image: DecorationImage(
-                          fit: AppHelper.instance.isTablet(context)
-                              ? BoxFit.contain
-                              : BoxFit.cover,
-                          image:
-                              const AssetImage("assets/images/ic_banner_1.jpeg")
-                                  as ImageProvider,
+      body: BlocListener<HomeScreenCubit, HomeScreenState>(
+        bloc: _initialBloc,
+        listener: (context, state) {
+          print(state);
+        },
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              buildCourseContainer(),
+              if (SessionManager.instance.selectedProduct
+                      .getSubscriptionType() ==
+                  SubScriptionType.MTCLASSROOM.getStringName)
+                buildSchedule(),
+              BlocBuilder(
+                bloc: _homeScreenCubit2,
+                builder: (context, state) {
+                  if (state is BannerPicsState) {
+                    return BannerView(banners: state.response.banner!);
+                  } else {
+                    return Skeletonizer(
+                      enabled: true,
+                      child: Container(
+                        height:
+                            AppHelper.instance.isTablet(context) ? 33.h : 200,
+                        margin: const EdgeInsets.symmetric(horizontal: 0.0),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(0.0),
+                          image: DecorationImage(
+                            fit: AppHelper.instance.isTablet(context)
+                                ? BoxFit.contain
+                                : BoxFit.cover,
+                            image: const AssetImage(
+                                    "assets/images/ic_banner_1.jpeg")
+                                as ImageProvider,
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                }
-              },
-            ),
-            vSpace(20),
-            buildSubjectList(),
-            MenuContainer(mContext: context),
-            vSpace(20),
-            BlocBuilder<HomeScreenCubit, HomeScreenState>(
-              builder: (context, state) {
-                if (state is FreeCourseListState) {
-                  if (state.tbcntList != null &&
-                      state.tblistList != null &&
-                      state.tbcntList!.isNotEmpty &&
-                      state.tblistList!.isNotEmpty) {
-                    return const FreeCourseList();
+                    );
+                  }
+                },
+              ),
+              vSpace(20),
+              buildSubjectList(),
+              MenuContainer(mContext: context),
+              vSpace(20),
+              BlocBuilder<HomeScreenCubit, HomeScreenState>(
+                builder: (context, state) {
+                  if (state is FreeCourseListState) {
+                    if (state.tbcntList != null &&
+                        state.tblistList != null &&
+                        state.tbcntList!.isNotEmpty &&
+                        state.tblistList!.isNotEmpty) {
+                      return const FreeCourseList();
+                    } else {
+                      return const SizedBox.shrink();
+                    }
                   } else {
                     return const SizedBox.shrink();
                   }
-                } else {
-                  return const SizedBox.shrink();
-                }
-              },
-            ),
-            vSpace(60),
-          ],
+                },
+              ),
+              vSpace(60),
+            ],
+          ),
         ),
       ),
       floatingActionButton: Column(
@@ -252,7 +268,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
               ),
             ),
             BlocBuilder<HomeScreenCubit, HomeScreenState>(
-              bloc: _homeScreenCubit,
+              bloc: _homeScreenCubit1,
               builder: (context, state) {
                 if (state is SyncDataState) {
                   return Positioned(
@@ -292,12 +308,11 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     );
   }
 
-  Widget buildCourseContainer(HomeScreenState state) {
-    final currentCourse = SessionManager.instance.selectedProduct;
+  Widget buildCourseContainer() {
     return BlocBuilder<HomeScreenCubit, HomeScreenState>(
-      bloc: _homeScreenCubit3,
-      // buildWhen: (prev, current) => current is SubscriptionDetailsInitState,
+      bloc: courseContainerBloc,
       builder: (context, state) {
+        final currentCourse = SessionManager.instance.selectedProduct;
         if (state is SubscriptionDetailsState) {
           return InkWell(
             onTap: () async {
@@ -318,52 +333,54 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                   Expanded(
                     flex: 6,
                     child: ListTile(
-                        dense: true,
-                        leading: Text(
-                          "Ɣ",
-                          style: TextStyle(
-                            fontFamily: 'Robo',
-                            fontSize: 22.sp,
-                            color: brownColor,
+                      dense: true,
+                      leading: Text(
+                        "Ɣ",
+                        style: TextStyle(
+                          fontFamily: 'Robo',
+                          fontSize: 22.sp,
+                          color: brownColor,
+                        ),
+                      ),
+                      title: Text(
+                        currentCourse.courseName ?? "",
+                        style:
+                            const PoppinsTextStyle.medium().size15().copyWith(
+                                  color: brownColor,
+                                ),
+                      ),
+                      subtitle: (state.subscriptionRemaining != "")
+                          ? Text(
+                              state.subscriptionRemaining ?? "",
+                              style: const PoppinsTextStyle.light()
+                                  .size14()
+                                  .copyWith(color: brownColor),
+                            )
+                          : null,
+                    ),
+                  ),
+                  if (state.subscribeButton)
+                    Expanded(
+                      flex: 2,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: OutlinedButton(
+                          onPressed: buyButtonHandled,
+                          child: Text(
+                            state.subscribeButtonText,
+                            style: const PoppinsTextStyle.light()
+                                .size14()
+                                .copyWith(color: brownColor),
                           ),
                         ),
-                        title: Text(
-                          currentCourse.productName ?? "",
-                          style:
-                              const PoppinsTextStyle.medium().size15().copyWith(
-                                    color: brownColor,
-                                  ),
-                        ),
-                        subtitle: Text(
-                          state.subscriptionRemaining ?? "",
-                          style: const PoppinsTextStyle.light()
-                              .size14()
-                              .copyWith(color: brownColor),
-                        )),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: state.subscribeButton
-                        // child: true
-                        ? Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: OutlinedButton(
-                              onPressed: buyButtonHandled,
-                              child: Text(
-                                state.subscribeButtonText,
-                                style: const PoppinsTextStyle.light()
-                                    .size14()
-                                    .copyWith(color: brownColor),
-                              ),
-                            ),
-                          )
-                        : const SizedBox(),
-                  )
+                      ),
+                    )
                 ],
               ),
             ),
           );
         } else {
+          final currentCourse = SessionManager.instance.selectedProduct;
           return InkWell(
             onTap: () async {
               final result = await Navigator.pushNamed(
@@ -471,7 +488,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: 4,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.only(left: 10, right: 10, bottom: 10),
               separatorBuilder: (context, index) => const SizedBox(width: 5),
               itemBuilder: (context, index) {
                 return Skeletonizer(
@@ -480,7 +497,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                     height: AppHelper.instance.isTablet(context) ? 33.h : 200,
                     width: context.mediaQuery.size.width * 0.35,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(0.0),
+                      borderRadius: BorderRadius.circular(10),
                       image: DecorationImage(
                         fit: AppHelper.instance.isTablet(context)
                             ? BoxFit.contain
@@ -522,9 +539,9 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   // Methods
   goToMySchedulePage() async {
     if (!(SessionManager.instance.selectedProduct.isOnline ?? true)) {
-      showLoader(context);
+      _progressDialog.showAlertDialog();
       await scheduleBloc!.initData().then((value) {
-        hideLoader(context);
+        _progressDialog.dimissDialog();
         if (value) {
           Navigator.of(context).pushNamed(Routes.myScheduleScreen);
         }
@@ -561,9 +578,9 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
 
   void handleSyncActionBar() {
     if (isConnectionAvailable) {
-      showLoader(context);
+      _progressDialog.showAlertDialog();
       _bloc.handleSyncActionBar().then((value) {
-        hideLoader(context);
+        _progressDialog.dimissDialog();
         if (value) {
           Navigator.of(context).pushNamed(Routes.synchronizeScreen);
         }
@@ -676,7 +693,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
        var url = jsonObject["url"];*/
       var key = Keys.qrScannerTempKey;
       String? strDecJson =
-          await Base64Utils.callDartEncryption(keyData, key ?? "", key);
+          await Base64Utils.callDartEncryption(keyData, key, key);
       var response = await _bloc.getVideoFlag();
 
       bool isPythonFlag =
@@ -721,7 +738,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
         .generateUrlWithAssetName(path, productContentCode)
         .then((response) async {
       String fileUrl = response?.message ?? "";
-      bool hasToken = response?.hasToken ?? false;
+      // bool hasToken = response?.hasToken ?? false;
       String authUrl = response?.token ?? "";
       String subtitleUrl = response?.subTitlePath ?? "";
 

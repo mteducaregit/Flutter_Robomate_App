@@ -16,14 +16,13 @@ import 'package:robomate/bloc/filter_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
 import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
+import 'package:robomate/cubits/login/login_cubit.dart';
 import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
 import 'package:robomate/helpers/af_helper.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
-import 'package:robomate/ui/home_screen2.dart';
-import 'package:robomate/ui/signIn_screen.dart';
 import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'bloc/performance_bloc.dart';
@@ -272,12 +271,15 @@ class MyApp extends StatelessWidget {
               create: (BuildContext context) => SolutionPopUpBloc(),
             ),
             BlocProvider<UserDetailsCubit>(
-              create: (BuildContext context) =>
-                  UserDetailsCubit()..getUserDetails(),
+              create: (BuildContext context) => UserDetailsCubit()
+                ..getUserDetails()
+                ..getUserProductDetails(),
             ),
             BlocProvider<HomeScreenCubit>(
-              create: (BuildContext context) =>
-                  HomeScreenCubit()..getUserProductDetailsEvent(),
+              create: (BuildContext context) => HomeScreenCubit(),
+            ),
+            BlocProvider<LoginCubit>(
+              create: (BuildContext context) => LoginCubit(),
             ),
             ...testBlocs,
           ],
@@ -292,7 +294,8 @@ class MyApp extends StatelessWidget {
                 child: child!,
               );
             },
-            home: pref.isLoggedIn ? const HomeScreen2() : const SignInScreen(),
+            initialRoute:
+                pref.isLoggedIn ? Routes.homeScreen2 : Routes.loginScreen,
           ),
         ),
       );

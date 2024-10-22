@@ -17,8 +17,10 @@ import 'package:robomate/repository/auth_repo.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/ui/workmanager/work_manager_service.dart';
 import 'package:robomate/utils/content_rating_ranking.dart';
+import 'package:robomate/utils/enums/sub_scription_type.dart';
 import 'package:robomate/utils/helper_methods.dart';
 import 'package:robomate/utils/mt_constants.dart';
+import 'package:robomate/utils/post_login.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
@@ -39,7 +41,7 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     SessionManager.instance.listProductModel = listProductModel;
     SessionManager.instance.listBatchModel = listBatchModel;
     if (listProductModel.isNotEmpty) {
-      SessionManager.instance.selectedProduct ??= listProductModel.first;
+      SessionManager.instance.selectedProduct = listProductModel.first;
     }
     getAllLMSCourseList();
   }
@@ -65,67 +67,66 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
   }
 
   void getUserProductDetailsEvent() async {
-    try {
-      await authRepository.getUserProductDetails().then((response) async {
-        ProductModelResponse productResponse =
-            ProductModelResponse.fromJson(response.data);
+    // try {
+    await authRepository.getUserProductDetails().then((response) async {
+      ProductModelResponse productResponse =
+          ProductModelResponse.fromJson(response.data);
 
-        final isUatUser = productResponse.isUatUser;
-        final add = productResponse.addList ?? [];
-        final update = productResponse.updateList ?? [];
+      final isUatUser = productResponse.isUatUser;
+      final add = productResponse.addList ?? [];
+      final update = productResponse.updateList ?? [];
 
-        pref.isUATProduct = isUatUser;
-        List<ProductModel> listProductModels = [];
+      pref.isUATProduct = isUatUser;
+      List<ProductModel> listProductModels = [];
 
-        listProductModels.addAll(add);
-        listProductModels.addAll(update);
-        await SessionManager.instance.init();
-        SessionManager.instance.listProductModel = listProductModels;
-        if (listProductModels.isNotEmpty) {
-          pref.selectedProduct = listProductModels.first;
-          SessionManager.instance.selectedProduct = listProductModels.first;
-          pref.productStartDate =
-              pref.selectedProduct?.validityStartDate.toString();
-          pref.productEndDate =
-              pref.selectedProduct?.validityEndDate.toString();
+      listProductModels.addAll(add);
+      listProductModels.addAll(update);
+      // await SessionManager.instance.init();
+      SessionManager.instance.listProductModel = listProductModels;
+
+      if (listProductModels.isNotEmpty) {
+        pref.selectedProduct = listProductModels.first;
+        SessionManager.instance.selectedProduct = listProductModels.first;
+        pref.productStartDate =
+            pref.selectedProduct?.validityStartDate.toString();
+        pref.productEndDate = pref.selectedProduct?.validityEndDate.toString();
+      }
+
+      if (productResponse.addList != null) {
+        for (var addList in productResponse.addList ?? []) {
+          pref.isStoreEnabled = addList.isStoreEnabled ?? false;
+          pref.isGroupEnabled = addList.isGroupEnabled ?? false;
+          pref.lectureScheduleType =
+              addList.lectureScheduleType == 0 ? false : true;
+          pref.marketingAnalyticsAppsflyerEnabled =
+              addList.marketingAnalyticsAppsflyerEnabled;
+          pref.isShareShow = addList.isShareShow;
+          pref.isVideoSlowLoadingShow = addList.isVideoSlowLoadingShow;
+          pref.isTestNative = addList.isTestNative;
+          pref.isDynamicTestEnabled = addList.isDynamicTestEnabled;
+          pref.isBooksEnabled = addList.isBooksEnabled;
+          pref.isPerformanceEnabled = addList.isPerformanceEnabled;
+          pref.isSubjectivePaperUploadEnabled =
+              addList.isSubjectivePaperUploadEnabled;
+          pref.isMessageEnabled = addList.isMessageEnabled;
+          pref.isDownloadContentStructure = addList.isDownloadContentstructure;
+          pref.isDownloadTest = addList.isDownloadTest;
+          pref.isDownloadLecture = addList.isDownloadLecture;
+          pref.isDownloadTestActivation = addList.isDownloadTestActivation;
+          pref.isTestomaniaEnabled = false;
+          pref.isReferalShow = addList.isReferalShow;
+          pref.isQrScannerShow = addList.isQrScannerShow;
         }
-
-        if (productResponse.addList != null) {
-          for (var addList in productResponse.addList ?? []) {
-            pref.isStoreEnabled = addList.isStoreEnabled ?? false;
-            pref.isGroupEnabled = addList.isGroupEnabled ?? false;
-            pref.lectureScheduleType =
-                addList.lectureScheduleType == 0 ? false : true;
-            pref.marketingAnalyticsAppsflyerEnabled =
-                addList.marketingAnalyticsAppsflyerEnabled;
-            pref.isShareShow = addList.isShareShow;
-            pref.isVideoSlowLoadingShow = addList.isVideoSlowLoadingShow;
-            pref.isTestNative = addList.isTestNative;
-            pref.isDynamicTestEnabled = addList.isDynamicTestEnabled;
-            pref.isBooksEnabled = addList.isBooksEnabled;
-            pref.isPerformanceEnabled = addList.isPerformanceEnabled;
-            pref.isSubjectivePaperUploadEnabled =
-                addList.isSubjectivePaperUploadEnabled;
-            pref.isMessageEnabled = addList.isMessageEnabled;
-            pref.isDownloadContentStructure =
-                addList.isDownloadContentstructure;
-            pref.isDownloadTest = addList.isDownloadTest;
-            pref.isDownloadLecture = addList.isDownloadLecture;
-            pref.isDownloadTestActivation = addList.isDownloadTestActivation;
-            pref.isTestomaniaEnabled = false;
-            pref.isReferalShow = addList.isReferalShow;
-            pref.isQrScannerShow = addList.isQrScannerShow;
-          }
-        }
-        //save user product details to local db
-        await saveProductDetails(listProductModels);
-        emit(TopBannerState());
-      });
-      // emit(state);
-    } catch (e) {
-      AppMessage.errorMessage(e.toString());
-      rethrow;
-    }
+      }
+      //save user product details to local db
+      await saveProductDetails(listProductModels);
+      emit(TopBannerState());
+    });
+    // emit(state);
+    // } catch (e) {
+    //   AppMessage.errorMessage(e.toString());
+    //   rethrow;
+    // }
   }
 
   void getProductBanner() async {
@@ -294,8 +295,10 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
       pref: pref,
       homeRepository: homeRepository,
     );
+    await contentRatingRanking.getContentRatingAndTestRanking();
     emit(
       SubscriptionDetailsState(
+        courseName: contentRatingRanking.courseName,
         subscribeButton: contentRatingRanking.subscribeButton,
         subscribeButtonText: contentRatingRanking.subscribeButtonText,
         isSubscriptionExpired: contentRatingRanking.isSubscriptionExpired,
@@ -312,7 +315,6 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     }
     String directory =
         "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
-    AppLogger.log("getProductDatabasePath directory:$directory");
     return directory;
     // } catch (e) {
     //   AppLogger.log(e.toString());
@@ -326,9 +328,11 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
-    List<SubjectListModel>? subjectList = [];
+    List<SubjectListModel> subjectList = [];
 
-    await CourseDBHelper.getSubjectListForCourse(productCode).then((val) {});
+    await CourseDBHelper.getSubjectListForCourse(productCode).then((val) {
+      subjectList = val;
+    });
     SessionManager.instance.listSubject = subjectList;
     emit(
       SubjectsListState(
@@ -336,6 +340,15 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
         subjectList: subjectList,
       ),
     );
+  }
+
+  void subscribeBanner() async {
+    if (SessionManager.instance.selectedProduct.getSubscriptionType() ==
+        SubScriptionType.MTCLASSROOM.getStringName) {
+      emit(SubscribeBannerState(show: true));
+    } else {
+      emit(SubscribeBannerState(show: false));
+    }
   }
 
   getYoutubeTbcntList(String? code) async {
@@ -361,5 +374,12 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
         ),
       );
     }
+  }
+
+  void postLogin() async {
+    emit(PostLoginStarted());
+    PostLogin postLogin = PostLogin();
+    await postLogin.mainMethod();
+    emit(PostLoginCompleted());
   }
 }

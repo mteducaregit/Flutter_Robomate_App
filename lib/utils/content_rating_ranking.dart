@@ -23,6 +23,7 @@ import 'package:sqflite/sqflite.dart';
 class ContentRatingRanking {
   ContentRatingRanking({required this.pref, required this.homeRepository});
   bool subscribeButton = false;
+  String courseName = "-";
   String subscribeButtonText = "BUY";
   String? subscriptionRemaining = "Freemium";
   bool isSubscriptionExpired = false;
@@ -84,6 +85,9 @@ class ContentRatingRanking {
                     };
               pref.subscribeButtonText = subscribeButtonText;
 
+              if (pref.selectedProduct != null) {
+                courseName = pref.selectedProduct!.courseName!;
+              }
               status = HomeStatus.valid;
               subscribeButton = subscribeButton;
               subscriptionRemaining = subscriptionRemaining;

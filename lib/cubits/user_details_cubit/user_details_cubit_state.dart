@@ -11,3 +11,11 @@ class UserData extends UserDetailsCubitState {
     required this.userModel,
   });
 }
+
+class GetUserProductsInitState extends UserDetailsCubitState {}
+
+class GetUserProductsCompletedState extends UserDetailsCubitState {}
+
+class GetUserBatchsInitState extends UserDetailsCubitState {}
+
+class GetUserBatchsCompletedState extends UserDetailsCubitState {}

@@ -33,12 +33,14 @@ class SubscriptionDetailsState extends HomeScreenState {
   String? subscriptionRemaining;
   bool isSubscriptionExpired;
   bool qrScannerEnable;
+  String courseName;
   SubscriptionDetailsState({
     required this.subscribeButton,
     required this.subscribeButtonText,
     this.subscriptionRemaining,
     required this.isSubscriptionExpired,
     required this.qrScannerEnable,
+    required this.courseName,
   });
 }
 
@@ -66,3 +68,13 @@ class FreeCourseListState extends HomeScreenState {
     this.tbcntList,
   });
 }
+
+class SubscribeBannerState extends HomeScreenState {
+  final bool show;
+  SubscribeBannerState({
+    required this.show,
+  });
+}
+
+class PostLoginStarted extends HomeScreenState {}
+class PostLoginCompleted extends HomeScreenState {}

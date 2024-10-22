@@ -538,8 +538,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     required String destinationFileName,
   }) async {
     try {
-      var completer =
-          Completer<bool>(); // Completer to handle asynchronous result
+      var completer = Completer<bool>();
       String? externalDir = await getDatabasesPath();
       if (Platform.isIOS) {
         externalDir = (await getApplicationSupportDirectory()).path;

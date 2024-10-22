@@ -94,9 +94,8 @@ class SignInBloc extends BaseCubit<SignInState> {
   Future<void> requestDeviceRegistration() async {
     try {
       await _authRepository.requestDeviceRegistration().then((response) {
-        AppLogger.debug(tag: "linn.register.response", message: response);
+        // AppLogger.debug(tag: "linn.register.response", message: response);
         if (response != null) {
-          //save device code to preference
           final code = response.data["DeviceCode"] ?? response.data["Error"];
           pref.deviceCode = code;
         }
@@ -136,18 +135,18 @@ class SignInBloc extends BaseCubit<SignInState> {
   }
 
   Future<bool> onSignInRequest() async {
-    try {
-      return await _authRepository
-          .onSignInRequest(email: _username, password: _password)
-          .then((response) {
-        Map<String, List<String>> headers = response.headers.map;
-        pref.token = headers["token"]?.first;
-        AppLogger.log("Token : ${pref.token}");
-        return true;
-      });
-    } catch (e) {
-      rethrow;
-    }
+    // try {
+    return await _authRepository
+        .onSignInRequest(email: _username, password: _password)
+        .then((response) {
+      Map<String, List<String>> headers = response.headers.map;
+      pref.token = headers["token"]?.first;
+      AppLogger.log("Token : ${pref.token}");
+      return true;
+    });
+    // } catch (e) {
+    //   rethrow;
+    // }
   }
 
   Future<UserModel?> getUserDetails() async {
@@ -178,7 +177,6 @@ class SignInBloc extends BaseCubit<SignInState> {
 
         //save user batch details to local db
         await saveUserDetails(listBatchModels);
-        //
         SessionManager.instance.listBatchModel = listBatchModels;
         return true;
       });
@@ -204,8 +202,8 @@ class SignInBloc extends BaseCubit<SignInState> {
 
         listProductModels.addAll(add);
         listProductModels.addAll(update);
-
         SessionManager.instance.listProductModel = listProductModels;
+
         if (listProductModels.isNotEmpty) {
           pref.selectedProduct = listProductModels.first;
           SessionManager.instance.selectedProduct = listProductModels.first;

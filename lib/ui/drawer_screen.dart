@@ -46,6 +46,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     scheduleBloc = context.read<ScheduleBloc>();
     homeBloc = HomeBloc();
     bookBloc = context.read<BookBloc>();
+    context.read<UserDetailsCubit>().getUserDetails();
     // _userModel = SessionManager.instance.userModel;
   }
 

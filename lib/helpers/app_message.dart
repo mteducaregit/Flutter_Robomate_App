@@ -1,11 +1,13 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:robomate/bloc/sync_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/widgets/app_textfield.dart';
 import 'package:robomate/helpers/widgets/checkBox.dart';
 import 'package:robomate/models/VNoteModel.dart';
+import 'package:robomate/utils/enums/state_types.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -22,7 +24,7 @@ import '../utils/session_manager.dart';
 
 class AppMessage {
   static errorMessage(String message) {
-    AppLogger.log(message);
+    // AppLogger.log(message);
     showSimpleNotification(Text(message),
         leading: const Icon(Icons.warning_amber),
         background: Colors.red,
@@ -1088,60 +1090,118 @@ class AppMessage {
   static showSDCardAlertWithOutCancel(BuildContext context, String appName,
       Function? onlinePressed, Function? sdCartPressed) async {
     return await showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return PopScope(
-              child: AlertDialog(
-                  surfaceTintColor: Colors.white,
-                  backgroundColor: Colors.white,
-                  content: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Message',
-                              style: PoppinsTextStyle.medium(
-                                  fontSize: 12, color: Colors.black54)),
-                        ],
+      context: context,
+      builder: (BuildContext context) {
+        return PopScope(
+          child: AlertDialog(
+            surfaceTintColor: Colors.white,
+            backgroundColor: Colors.white,
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Message',
+                        style: PoppinsTextStyle.medium(
+                            fontSize: 12, color: Colors.black54)),
+                  ],
+                ),
+                const SizedBox(height: 16.0), // Adjust spacing as needed
+                Text(
+                  '$appName is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
+                  style: const PoppinsTextStyle.medium(
+                      fontSize: 12, color: Colors.black87),
+                ),
+                const SizedBox(height: 16.0), // Adjust spacing as needed
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        if (onlinePressed != null) onlinePressed();
+                      },
+                      child: Text(
+                        'Go Online',
+                        style: PoppinsTextStyle.medium(
+                          fontSize: 14,
+                          color: HexColor.fromHex("#E68E24"),
+                        ),
                       ),
-                      const SizedBox(height: 16.0), // Adjust spacing as needed
-                      Text(
-                          '$appName is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
-                          style: const PoppinsTextStyle.medium(
-                              fontSize: 12, color: Colors.black87)),
-                      const SizedBox(height: 16.0), // Adjust spacing as needed
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            onPressed: () {
-                              if (onlinePressed != null) onlinePressed();
-                            },
-                            child: Text('Go Online',
-                                style: PoppinsTextStyle.medium(
-                                    fontSize: 14,
-                                    color: HexColor.fromHex("#E68E24"))),
-                          ),
-                          const SizedBox(
-                              width:
-                                  16.0), // Adjust spacing between buttons as needed
-                          TextButton(
-                            onPressed: () async {
-                              if (sdCartPressed != null) sdCartPressed();
-                            },
-                            child: Text(
-                                'Browse & Locate "sdcardloc.txt" in SDCard',
-                                style: PoppinsTextStyle.medium(
-                                    fontSize: 14,
-                                    color: HexColor.fromHex("#E68E24"))),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(
+                        width:
+                            16.0), // Adjust spacing between buttons as needed
+                    TextButton(
+                      onPressed: () async {
+                        if (sdCartPressed != null) sdCartPressed();
+                      },
+                      child: Text(
+                        'Browse & Locate "sdcardloc.txt" in SDCard',
+                        style: PoppinsTextStyle.medium(
+                          fontSize: 14,
+                          color: HexColor.fromHex("#E68E24"),
+                        ),
                       ),
-                    ],
-                  )));
-        });
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  static Future showAlert(
+      {required BuildContext context, String? message, StateType? stateType}) {
+    IconData? showIcon;
+    Color iconColor = Colors.black;
+    if (stateType == StateType.success) {
+      showIcon = Icons.check_circle_outline_outlined;
+      iconColor = Colors.green;
+    } else if (stateType == StateType.warning) {
+      showIcon = Icons.warning_amber_outlined;
+      iconColor = Colors.orange;
+    } else {
+      showIcon = Icons.clear_rounded;
+      iconColor = Colors.red;
+    }
+    return showDialog(
+      barrierDismissible: true,
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          elevation: 10,
+          icon: (showIcon != null)
+              ? Icon(showIcon, size: 80, color: iconColor)
+              : SpinKitCircle(
+                  color: Colors.amber.shade700,
+                ),
+          title: (message != null) ? Text(message) : null,
+          titleTextStyle: Theme.of(context).textTheme.bodyLarge,
+          actionsAlignment: MainAxisAlignment.center,
+          actions: (stateType != StateType.loader)
+              ? [
+                  ElevatedButton(
+                    style: const ButtonStyle(
+                      backgroundColor: WidgetStatePropertyAll(Colors.black),
+                    ),
+                    child: const Text(
+                      "OK",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                  ),
+                ]
+              : null,
+        );
+      },
+    );
   }
 }

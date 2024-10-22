@@ -9,7 +9,7 @@ import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/pdf_reader/pdf_reader_screen.dart';
 import 'package:robomate/ui/show_premium_feature_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
-import 'package:robomate/ui/signIn_screen.dart';
+import 'package:robomate/ui/login_screen_renewed.dart';
 import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/synchronize_screen.dart';
 import 'package:robomate/ui/test/dynamic_test_list_screen.dart';
@@ -95,8 +95,7 @@ class Routes {
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
-    loginScreen: (BuildContext context) => const SignInScreen(),
-    homeScreen: (BuildContext context) => const HomeScreen(),
+    loginScreen: (BuildContext context) => const LoginScreen(),
     homeScreen2: (BuildContext context) => const HomeScreen2(),
     profileScreen: (BuildContext context) => const ProfileScreen(),
     webViewScreen: (BuildContext context) => const WebViewScreen(),

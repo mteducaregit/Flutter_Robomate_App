@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
+import 'package:robomate/klt/features/dynamic_welcome/dynamic_welcome_screen.dart';
 import 'package:robomate/ui/app_setting_screen.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/class_schedule_screen.dart';
@@ -19,6 +20,7 @@ import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
 import '../klt/features/answers/answers_screen.dart';
 import '../klt/features/chapters/chapters_list_screen.dart';
+import '../klt/features/dynamic_question/dynamic_questions_screen.dart';
 import '../klt/features/questions/questions_screen.dart';
 import '../klt/features/structure/structure_screen.dart';
 import '../klt/features/summary/summary_screen.dart';
@@ -92,6 +94,9 @@ class Routes {
   static const String dynamicTestListTabletScreen = '/dynamicTestListTabletScreen';
   static const String appSettingScreen = '/appSettingScreen';
 
+  //dynamic Test
+  static const String dynamicTestWelcomeScreen = '/dynamicTestWelcomeScreen';
+  static const String dynamicTestQuestionsScreen = '/dynamicTestQuestionsScreen';
 
 
   static final routes = <String, WidgetBuilder>{
@@ -148,5 +153,11 @@ class Routes {
         Intro(maskClosable: true, child: const DynamicTestListTabletScreen()),
     appSettingScreen: (BuildContext context) =>
      AppSettingsScreen(),
+
+    //dynamic Test
+
+    dynamicTestWelcomeScreen: (BuildContext context) => const KTDynamicWelcomeScreen(),
+    dynamicTestQuestionsScreen: (BuildContext context) =>
+    const KTDynamicQuestionsInputScreen(),
   };
 }

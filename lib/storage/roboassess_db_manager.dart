@@ -416,19 +416,7 @@ class RoboAssessDBManager {
     }
   }
 
-  Future<int?> insert(String dBName, String table, Map<String, dynamic> row,
-      bool isReplace) async {
-    try {
-      Database db = await database;
 
-      return await db.insert(table, row,
-          conflictAlgorithm: isReplace == true
-              ? ConflictAlgorithm.replace
-              : ConflictAlgorithm.fail);
-    } catch (e) {
-    }
-    return null;
-  }
 
   Future<List<Map<String, dynamic>>?> queryAllRows(
       String dBName, String table) async {

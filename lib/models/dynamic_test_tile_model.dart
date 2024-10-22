@@ -233,7 +233,7 @@ bool? isViewSolution;
         testID: json['TestId'].toString(),
         onlineAssignedTestId: json['OnlineAssignTestId'].toString(),
         studentUserCode: json['StudentUserCode'].toString(),
-        paperTotalDuration: json['TestActualDuration'] ~/ 60,
+        paperTotalDuration: json['TestActualDuration'],
         batchCode: json['BatchCode'],
         testAttemptDuration: json['TestAttemptedDuration'].toString(),
         paperTotalMarks: json['TestTotalMarks'].toString(),

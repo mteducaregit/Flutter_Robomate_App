@@ -41,7 +41,6 @@ class TestDBHelper {
     try {
       RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
     for( TestTileModel testVo in listOfTestTile??[]) {
-  Map<String, dynamic> map = testVo.toDBJson();
   Map<String, dynamic> cv = {
     RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId: testVo.onlineStudentAssignmentID,
     RoboAssessDBTableColumn.colDynamicTestTestId: testVo.testID,
@@ -1050,7 +1049,7 @@ for(  int  i =0;i<questionList.length;i++)
 
      return questionList;
    }
-   static  Future<List<QuestionModel>> getDynamicSectionList(int onlineAssignmentID)
+   static  Future<List<QuestionModel>> getDynamicSectionList(int? onlineAssignmentID)
    async{
      RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
      List<QuestionModel> questionList=[];
@@ -1064,10 +1063,10 @@ for(  int  i =0;i<questionList.length;i++)
         var content = contentList?[0];
         QuestionModel question=QuestionModel();
 
-        question.sectionId=content?["DynamicQueSectionID"];
-        question.sectionName=content?["DynamicQueSectionName"];
-        question.sectionSequence=content?["DynamicQueSectionSeq"];
-        question.questionNo=content?["DynamicQuestionNum"];
+        question.sectionId=content?[RoboAssessDBTableColumn.colDynamicQuestionSectionId];
+        question.sectionName=content?[RoboAssessDBTableColumn.colDynamicQuestionSectionName];
+        question.sectionSequence=content?[RoboAssessDBTableColumn.colDynamicQuestionSectionSeq];
+        question.questionNo=content?[RoboAssessDBTableColumn.colDynamicQuestionNumber];
 if(question.sectionId!=0 && question.sectionName?.isNotEmpty==true)
   {
     questionList.add(question);
@@ -1191,7 +1190,50 @@ if(question.sectionId!=0 && question.sectionName?.isNotEmpty==true)
     }
 
   }
+static Future<String>getSubjectivePaperData(String? onlineStudentAssignmentID)
+async{
+  String subjectivePaper = "";
+try {
+  RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
+  String query = "SELECT ${RoboAssessDBTableColumn
+      .colDynamicTestSubjectivePaperHtml} FROM ${RoboAssessDBTableColumn
+      .tableDynamicTest} WHERE ${RoboAssessDBTableColumn
+      .colDynamicTestOnlineStudentAssignmentId} = ${onlineStudentAssignmentID}";
 
+  var contentList = await db.rawQueryRows(query);
+  var content = contentList?.firstOrNull;
+  subjectivePaper = content?[0];
+}catch(e)
+  {
+
+  }
+
+  return subjectivePaper;
+}
+
+  static  Future<void>  insertSubjectivePaperData(String html, String? onlineStudentAssignmentID)
+  async{
+    RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
+    try{
+      Map<String,dynamic> cv={
+        RoboAssessDBTableColumn.colDynamicTestSubjectivePaperHtml:  html,
+
+      };
+
+
+      String whereClause = "${RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId}= ${onlineStudentAssignmentID}";
+
+      await db.updateWithConfig(
+        RoboAssessDBTableColumn.tableDynamicTest,
+        cv,
+        whereClause,
+      );
+
+    }catch(e)
+    {
+
+    }
+  }
   static  Future<String> getCompletedTestAssignmentPaperID(int? lastAttemptNumber, int? onlineStudentAssignmentID) async{
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
 

@@ -21,9 +21,15 @@ import '../../../network/interceptor.dart';
 import '../../features/answers/bloc/answer_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
+import '../../features/dynamic_question/bloc/dynamic_questions_bloc.dart';
+import '../../features/dynamic_question/event/dynamic_questions_one_time_bloc.dart';
+import '../../features/dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
+import '../../features/dynamic_welcome/event/dynamic_welcome_one_time_bloc.dart';
 import '../../features/upload/bloc/upload_bloc.dart';
 import '../../features/welcome/bloc/welcome_bloc.dart';
 import '../../features/welcome/event/welcome_one_time_bloc.dart';
+import '../../repository/roboassess_test_module_repository.dart';
+import '../../repository/roboassess_test_module_repository_impl.dart';
 
 final sl = GetIt.instance;
 
@@ -62,8 +68,8 @@ Future<void> _initCore() async {
 
 Future<void> _provideTestRepository() async {
   // repo
-  sl.registerSingleton<TestModuleRepository>(
-      TestModuleRepositoryImpl(dio: sl(), pref: sl()));
+  sl.registerSingleton<TestModuleRepository>(TestModuleRepositoryImpl(dio: sl(), pref: sl()));
+  sl.registerSingleton<RoboAssessTestModuleRepository>(RoboAssessTestModuleRepositoryImpl(dio: sl(), pref: sl()));
 }
 
 Future<void> _provideTestBloc() async {
@@ -91,4 +97,13 @@ Future<void> _provideTestBloc() async {
   sl.registerFactory<StructureOneTimeBloc>(() => StructureOneTimeBloc());
   // timer
   sl.registerFactory<TimerCubit>(() => TimerCubit());
+
+  // dynamic  welcome
+  sl.registerFactory<KTDynamicWelcomeBloc>(() => KTDynamicWelcomeBloc(repository: sl<RoboAssessTestModuleRepository>()));
+  sl.registerFactory<DynamicWelcomeOneTimeBloc>(() => DynamicWelcomeOneTimeBloc());
+
+  //  dynamic questions
+  sl.registerFactory<KTDynamicQuestionsBloc>(() => KTDynamicQuestionsBloc(repository: sl()));
+  sl.registerFactory<DynamicQuestionsOneTimeBloc>(() => DynamicQuestionsOneTimeBloc());
+
 }

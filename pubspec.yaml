@@ -90,7 +90,7 @@ dependencies:
   fl_chart: ^0.68.0
   flutter_image_compress: ^2.3.0
   in_app_update: ^4.2.3
-
+  skeletonizer: ^1.4.2
 
 dev_dependencies:
 #  flutter_test:

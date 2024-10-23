@@ -27,13 +27,11 @@ class _LoginScreenState extends BaseState<LoginScreen> {
   final WebViewController _webViewController = WebViewController();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
-  late ProgressDialog _progressDialog;
   bool loaderInProgress = false;
 
   @override
   void initState() {
     super.initState();
-    _progressDialog = ProgressDialog(context);
     setupWebController();
 
     Future.delayed(const Duration(milliseconds: 100)).then((value) async {
@@ -92,7 +90,7 @@ class _LoginScreenState extends BaseState<LoginScreen> {
 
           // login states
           if (state is LoginInitState) {
-            _progressDialog.showAlertDialog();
+            showLoader(context);
           }
           if (state is LoginResponeState) {
             await _loginCubit.getUserDetails();
@@ -100,13 +98,13 @@ class _LoginScreenState extends BaseState<LoginScreen> {
             context.read<UserDetailsCubit>().getUserProductDetails();
             context.read<UserDetailsCubit>().getUserBatchDetails();
 
-            _progressDialog.dimissDialog();
+          hideLoader(context);
             showSDCardAlert();
             // context.read<LoginCubit>().postLogin();
           }
 
           if (state is LoginResponeFailedState) {
-            _progressDialog.dimissDialog();
+            hideLoader(context);
             AppMessage.errorMessage(state.errorMessage);
           }
           // if (state is PostLoginStarted) {
@@ -350,14 +348,15 @@ class _LoginScreenState extends BaseState<LoginScreen> {
   }
 
   void handleOnlineVia() {
-    _progressDialog.showAlertDialog();
-    if (isConnectionAvailable) {
+    showLoader(context) ;
+if (isConnectionAvailable) {
+     hideLoader(context);
       Navigator.of(context).pushNamedAndRemoveUntil(
         Routes.homeScreen2,
         (r) => false,
       );
     } else {
-      _progressDialog.dimissDialog();
+      hideLoader(context);
       AppMessage.errorMessage("Internet connection unavailable.");
     }
   }

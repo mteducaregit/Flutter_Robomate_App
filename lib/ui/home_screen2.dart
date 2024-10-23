@@ -34,7 +34,6 @@ class HomeScreen2 extends BasePage {
 
 class _HomeScreen2State extends BaseState<HomeScreen2>
     with WidgetsBindingObserver {
-  late ProgressDialog _progressDialog;
   HomeBloc _bloc = HomeBloc();
   late HomeScreenCubit _initialBloc;
   late HomeScreenCubit courseContainerBloc;
@@ -48,11 +47,11 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   @override
   void initState() {
     super.initState();
-    _progressDialog = ProgressDialog(context);
 
     // blocs
     _bloc = context.read<HomeBloc>();
-    scheduleBloc = ScheduleBloc();
+    scheduleBloc = context.read<ScheduleBloc>();
+
     _initialBloc = HomeScreenCubit();
     courseContainerBloc = HomeScreenCubit();
     _homeScreenCubit1 = HomeScreenCubit();
@@ -321,6 +320,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
               if (result != null && result == true) {
                 setState(() {
                   _bloc.getContentRatingAndTestRanking(context);
+                  _homeScreenCubit4.getSubjectList();
                   // productDownload();
                   // checkDatabaseVersion();
                 });
@@ -539,9 +539,9 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   // Methods
   goToMySchedulePage() async {
     if (!(SessionManager.instance.selectedProduct.isOnline ?? true)) {
-      _progressDialog.showAlertDialog();
+      showLoader(context);
       await scheduleBloc!.initData().then((value) {
-        _progressDialog.dimissDialog();
+        hideLoader(context);
         if (value) {
           Navigator.of(context).pushNamed(Routes.myScheduleScreen);
         }
@@ -578,9 +578,9 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
 
   void handleSyncActionBar() {
     if (isConnectionAvailable) {
-      _progressDialog.showAlertDialog();
+      showLoader(context);
       _bloc.handleSyncActionBar().then((value) {
-        _progressDialog.dimissDialog();
+        hideLoader(context);
         if (value) {
           Navigator.of(context).pushNamed(Routes.synchronizeScreen);
         }

@@ -95,7 +95,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       body: BlocListener<HomeScreenCubit, HomeScreenState>(
         bloc: _initialBloc,
         listener: (context, state) {
-          print(state);
+          // print(state);
         },
         child: SingleChildScrollView(
           child: Column(
@@ -184,7 +184,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
           ),
           const SizedBox(height: 10),
           BlocBuilder<HomeScreenCubit, HomeScreenState>(
-            bloc: _homeScreenCubit3,
+            bloc: courseContainerBloc,
             builder: (context, state) {
               if (state is SubscriptionDetailsState) {
                 if (state.qrScannerEnable) {
@@ -343,7 +343,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                         ),
                       ),
                       title: Text(
-                        currentCourse.courseName ?? "",
+                        currentCourse.productName ?? "",
                         style:
                             const PoppinsTextStyle.medium().size15().copyWith(
                                   color: brownColor,

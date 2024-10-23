@@ -1,6 +1,8 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/base_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
@@ -289,22 +291,43 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     return isSuccess;
   }
 
+  Future<Map<String, dynamic>> initialiseData() async {
+    final DateTime now = DateTime.now();
+    final DateFormat formatter = DateFormat('yyyy-MM-dd');
+    pref.calenderSelectedDate = formatter.format(now);
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    SessionManager.instance.userModel = pref.userModel!;
+    if (SessionManager.instance.userModel.userCode != null) {
+      await loadDataFromDB(SessionManager.instance.userModel.userCode!);
+    }
+    return {
+      "status": HomeStatus.valid,
+      "isReferal": pref.isReferalShow ?? false,
+      "qrScannerEnabled": pref.isQrScannerShow ?? false,
+    };
+  }
+
   void getContentRatingAndTestRanking(BuildContext context) async {
     emit(SubscriptionDetailsInitState());
     ContentRatingRanking contentRatingRanking = ContentRatingRanking(
       pref: pref,
       homeRepository: homeRepository,
     );
-    await contentRatingRanking.getContentRatingAndTestRanking();
-    emit(
-      SubscriptionDetailsState(
-        courseName: contentRatingRanking.courseName,
-        subscribeButton: contentRatingRanking.subscribeButton,
-        subscribeButtonText: contentRatingRanking.subscribeButtonText,
-        isSubscriptionExpired: contentRatingRanking.isSubscriptionExpired,
-        qrScannerEnable: contentRatingRanking.qrScannerEnable,
-      ),
-    );
+    Map<String, dynamic> data = await initialiseData();
+    await contentRatingRanking.getContentRatingAndTestRanking().then((val) {
+      emit(
+        SubscriptionDetailsState(
+          courseName: contentRatingRanking.courseName,
+          subscribeButton: contentRatingRanking.subscribeButton,
+          subscribeButtonText: contentRatingRanking.subscribeButtonText,
+          isSubscriptionExpired: contentRatingRanking.isSubscriptionExpired,
+          qrScannerEnable: true,
+          subscriptionRemaining: contentRatingRanking.subscriptionRemaining,
+        ),
+      );
+    });
   }
 
   Future<String?> getProductDatabasePath() async {

@@ -40,7 +40,7 @@ class ContentRatingRanking {
     bool isSubscriptionExpired = false;
     String subscriptionRemaining = "Freemium";
     try {
-      isSubscriptionExpired = false;
+      this.isSubscriptionExpired = false;
       pref.isProductSubScripted = false;
       subscriptionRemaining = "Freemium";
       final connectivityResult = await (Connectivity().checkConnectivity());
@@ -65,21 +65,21 @@ class ContentRatingRanking {
               subscribeButton = true;
               difference > 1
                   ? (difference < 16
-                      ? subscriptionRemaining = sprintf(
+                      ? this.subscriptionRemaining = sprintf(
                           "Your subscription ends in  %1\$s days.",
                           [difference])
                       : subscribeButton = false)
                   : {
                       if (difference == 1)
                         {
-                          subscriptionRemaining =
+                          this.subscriptionRemaining =
                               "Your subscription ends today."
                         }
                       else
                         {
-                          isSubscriptionExpired = true,
+                          this.isSubscriptionExpired = true,
                           pref.isProductSubScripted = true,
-                          subscriptionRemaining =
+                          this.subscriptionRemaining =
                               "Your subscription has Expired."
                         }
                     };
@@ -90,8 +90,8 @@ class ContentRatingRanking {
               }
               status = HomeStatus.valid;
               subscribeButton = subscribeButton;
-              subscriptionRemaining = subscriptionRemaining;
-              isSubscriptionExpired = isSubscriptionExpired;
+              this.subscriptionRemaining = subscriptionRemaining;
+              this.isSubscriptionExpired = isSubscriptionExpired;
             } catch (e) {
               if (kDebugMode) {
                 AppLogger.log(e.toString());
@@ -104,8 +104,8 @@ class ContentRatingRanking {
 
           status = HomeStatus.valid;
           subscribeButton = false;
-          isSubscriptionExpired = false;
-          subscriptionRemaining =
+          this.isSubscriptionExpired = false;
+          this.subscriptionRemaining =
               SessionManager.instance.selectedProduct.getSubscriptionType()!;
         }
         bool? isReferal = SessionManager.instance.selectedProduct.productCode ==
@@ -144,29 +144,29 @@ class ContentRatingRanking {
               subscribeButton = true;
               difference > 1
                   ? (difference < 16
-                      ? subscriptionRemaining = sprintf(
+                      ? this.subscriptionRemaining = sprintf(
                           "Your subscription ends in  %1\$s days.",
                           [difference])
                       : subscribeButton = false)
                   : {
                       if (difference == 1)
                         {
-                          subscriptionRemaining =
+                          this.subscriptionRemaining =
                               "Your subscription ends today."
                         }
                       else
                         {
                           isSubscriptionExpired = true,
                           pref.isProductSubScripted = true,
-                          subscriptionRemaining =
+                          this.subscriptionRemaining =
                               "Your subscription has Expired."
                         }
                     };
 
               status = HomeStatus.valid;
               subscribeButton = subscribeButton;
-              subscriptionRemaining = subscriptionRemaining;
-              isSubscriptionExpired = isSubscriptionExpired;
+              this.subscriptionRemaining = subscriptionRemaining;
+              this.isSubscriptionExpired = isSubscriptionExpired;
             } catch (e) {
               if (kDebugMode) {
                 AppLogger.log(e.toString());
@@ -212,7 +212,6 @@ class ContentRatingRanking {
   }
 
   Future<void> checkAndChangeStartEndProductDate() async {
-    bool isQRScannerEnabled = false;
     var strFreeCourseData = pref.freeCourseListData;
     try {
       if (strFreeCourseData != null) {
@@ -258,9 +257,9 @@ class ContentRatingRanking {
               if (SessionManager.instance.selectedProduct.productCode ==
                   courseCode) {
                 if (isQrScannerShow) {
-                  isQRScannerEnabled = true;
+                  qrScannerEnable = true;
                 } else {
-                  isQRScannerEnabled = false;
+                  qrScannerEnable = false;
                 }
 
                 isFreemiumProduct = true;
@@ -310,7 +309,6 @@ class ContentRatingRanking {
         subscribeButtonText = subscribeButtonText;
         subscriptionRemaining = subscriptionRemaining;
         isSubscriptionExpired = isSubscriptionExpired;
-        qrScannerEnable = isQRScannerEnabled;
       }
     } catch (e) {
       AppLogger.log("Error in checkAndChangeStartEndProductDate: $e");

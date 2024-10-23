@@ -61,7 +61,7 @@ class _AnswersTabAndPagerViewState extends BaseState<AnswersTabAndPagerView> {
   }
 
   void _loadQuestionSolutionData() async{
-    String htmlContent =QuestionWeb.instance.loadQuestionSolutionData(widget.answerQuestion,   widget.answerQuestion[widget.currentIndex], context.deviceType() == ScreenType.tablet);
+    String htmlContent =QuestionWeb.instance.loadQuestionSolutionData(widget.answerQuestion,widget.answerQuestion[widget.currentIndex], context.deviceType() == ScreenType.tablet);
     _controller.loadHtmlString(htmlContent);
   }
   @override
@@ -80,7 +80,10 @@ class _AnswersTabAndPagerViewState extends BaseState<AnswersTabAndPagerView> {
             color: background,
             onTabItem: widget.onTabItem),
         Expanded(
-            child:WebViewWidget(controller: _controller)
+            child:Padding(
+              padding: const EdgeInsets.all(10.0),
+              child: WebViewWidget(controller: _controller),
+            )
            )
       ],
     );

@@ -86,5 +86,7 @@ abstract class RoboAssessTestModuleRepository {
 
   Future<String> getSubjectiveTest({required String testCode});
 
+   Future<List<QuestionModel>>getQuestionList( String? QuestionCode);
+
 
 }

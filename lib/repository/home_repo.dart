@@ -181,13 +181,13 @@ class HomeRepository extends BaseRepository {
       required String? productCode,
       required String? date}) async {
     try {
-    /*  if (!isEmpty(date) ) {
+      if (!isEmpty(date) ) {
         return await dio.get(sprintf(Endpoints.chapterActivationWithDate,
             [userCode, productCode, date]));
-      } else {*/
+      } else {
         return await dio
             .get(sprintf(Endpoints.chapterActivation, [userCode, productCode]));
-   // }
+    }
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

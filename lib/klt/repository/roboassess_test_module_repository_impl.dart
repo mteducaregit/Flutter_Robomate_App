@@ -465,4 +465,10 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
   Future<String> getSubjectiveTest({required String testCode}) async {
     return await CourseDBHelper.getSubjectiveTest(testCode: testCode);
   }
+
+  @override
+  Future<List<QuestionModel>> getQuestionList(String? QuestionCode) async{
+    return await TestDBHelper.getQuestionLists(questionCode: QuestionCode);
+  }
+
 }

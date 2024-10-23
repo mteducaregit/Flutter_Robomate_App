@@ -91,6 +91,8 @@ class RoboAssessDBTableColumn {
   static const String colDynamicQuestionExplanation = "Explanation";
   static const String colDynamicQuestionProductContentCodeAV =
       "ProductContentCodeAV";
+  static const String colDynamicQuestionProductContentCodeTAT =
+      "ProductContentCodeTAT";
   static const String colDynamicQuestionStartTime = "StartTime";
   static const String colDynamicQuestionEndTime = "EndTime";
   static const String colDynamicQuestionIsSync = "IsSync";

@@ -157,10 +157,18 @@ class KTDynamicWelcomeBloc extends Bloc<KTDynamicWelcomeEvent, KTDynamicWelcomeS
     bool hasConnection = connection != ConnectivityResult.none;
 
     final onlineAssignmentId = state.data.onlineStudentAssignmentId;
+     var questionList=await repository.getQuestionList(state.data.questionCode);
+
 // todo :implement the  launchTestScreen
 if( pref.testType?.equalsIgnoreCase(SwitchTest.NORMAL.name)==true)
   {
+if(hasConnection)
+  {
 
+  }else
+    {
+
+    }
   }
     AppLogger.debug(tag: "lee.lar.state.onlineAssignmentId", message: onlineAssignmentId);
 

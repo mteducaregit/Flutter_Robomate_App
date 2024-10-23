@@ -18,7 +18,6 @@ import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../klt/features/answers/bloc/answer_bloc.dart';
 import '../../klt/features/answers/model/answer_model.dart';
-import '../../klt/features/structure/bloc/structure_bloc.dart';
 import '../../klt/features/welcome/bloc/welcome_bloc.dart';
 import '../../klt/features/welcome/model/welcome_model.dart';
 import '../../klt/util/rate_dialog.dart';
@@ -29,6 +28,7 @@ import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../widgets/test_item_container.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 class VideoPlayTabletScreen extends BasePage {
   const VideoPlayTabletScreen({super.key});
@@ -69,6 +69,7 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
       arg =   context.arguments as Map?;
      initVideoController();
     });
+    _enableWakeLock();
     Map<String,dynamic> eventValue = {
       "Course_code" :SessionManager.instance.selectedProduct.courseCode,
       "Course_name":SessionManager.instance.selectedProduct.courseCode,
@@ -102,7 +103,21 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
     _chewieController?.dispose();
+    _disableWakeLock();
     super.dispose();
+  }
+
+  _enableWakeLock(){
+    try {
+      WakelockPlus.enable();
+    } catch (_) {
+    }
+  }
+  _disableWakeLock(){
+    try{
+      WakelockPlus.disable();
+    } catch (_) {
+    }
   }
 
   @override

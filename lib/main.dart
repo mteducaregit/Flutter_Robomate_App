@@ -1,6 +1,7 @@
 // ignore_for_file: constant_pattern_never_matches_value_type
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -25,6 +26,7 @@ import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
+
 import 'bloc/performance_bloc.dart';
 import 'bloc/schedule_bloc.dart';
 import 'bloc/solution_popup_bloc.dart';
@@ -34,7 +36,6 @@ import 'bloc/subject_details/video_play_bloc.dart';
 import 'fcm/notification_service.dart';
 import 'klt/core/bloc/test_blocs.dart';
 import 'klt/core/di/di.dart';
-import 'dart:convert';
 import 'models/notification_model.dart';
 
 void main() async {

@@ -15,63 +15,66 @@ import '../helpers/fl_helper.dart';
 import '../storage/app_shared_pref.dart';
 
 class Utils {
-  static Future<bool?> AFLogEvent(String eventName, Map<String,dynamic> eventValues) async {
+  static Future<bool?> AFLogEvent(
+      String eventName, Map<String, dynamic> eventValues) async {
     bool? logResult;
     try {
-      logResult = await AfHelper.instance.appsflyerSdk.logEvent("${eventName}_flutter", eventValues);
+      logResult = await AfHelper.instance.appsflyerSdk
+          .logEvent("${eventName}_flutter", eventValues);
     } catch (e) {
       print("Failed to log event: $e");
     }
     return logResult;
   }
-  static Future<void> FALogEvent(String eventName, Map<String, dynamic> eventValues) async {
+
+  static Future<void> FALogEvent(
+      String eventName, Map<String, dynamic> eventValues) async {
     try {
       FAHelper analyticsService = FAHelper();
       await analyticsService.logEvent(
         "${eventName}_flutter",
         eventValues,
       );
-
     } catch (e) {
       print("Failed to log event: $e");
     }
   }
 
-  static Future<void> FLlogEvent(String eventName, Map<String, dynamic> eventValues) async {
+  static Future<void> FLlogEvent(
+      String eventName, Map<String, dynamic> eventValues) async {
     try {
       FLHelper flService = FLHelper();
       await flService.logEvent(
         "${eventName}_flutter",
         eventValues,
       );
-
     } catch (e) {
       print("Failed to log event: $e");
     }
   }
 
-  static Future<void> FLlogAddToCart(String? id,double price, Map<String, dynamic> eventValues) async {
+  static Future<void> FLlogAddToCart(
+      String? id, double price, Map<String, dynamic> eventValues) async {
     try {
       FLHelper flService = FLHelper();
       await flService.logAddToCart(
-        id??"",
+        id ?? "",
         price,
         eventValues,
       );
-
     } catch (e) {
       print("Failed to log event: $e");
     }
   }
 
-  static Future<void> FLlogPurchase(double amount, Map<String, dynamic> eventValues) async {
+  static Future<void> FLlogPurchase(
+      double amount, Map<String, dynamic> eventValues) async {
     try {
       FLHelper flService = FLHelper();
       await flService.logPurchase(
         amount,
         eventValues,
       );
-
     } catch (e) {
       print("Failed to log event: $e");
     }
@@ -95,6 +98,7 @@ class Utils {
       }
     }
   }
+
   static Future<bool> copyStringToDestination(
       String image, String dPath) async {
     File destFile = File(dPath);
@@ -112,6 +116,7 @@ class Utils {
       }
     }
   }
+
   static Future<String?> getTimeInFormatKMMA(String date) async {
     String time = '';
     try {
@@ -255,13 +260,13 @@ class Utils {
 
     while (!currentDate.isAfter(dateTo)) {
       dates.add(dateFormat.format(currentDate));
-      currentDate = currentDate.add(Duration(days: 1));
+      currentDate = currentDate.add(const Duration(days: 1));
     }
 
     return dates;
   }
 
-  static  bool isDeviceDateDiffer(DateTime startDate, DateTime endDate) {
+  static bool isDeviceDateDiffer(DateTime startDate, DateTime endDate) {
     bool isDiffer = false;
     Duration difference = endDate.difference(startDate);
 
@@ -292,7 +297,8 @@ class Utils {
     return isDiffer;
   }
 
-   static Future<String> downloadFileWithAuth(String stUrl, String fileName, String destnUrl, String authKey) async {
+  static Future<String> downloadFileWithAuth(
+      String stUrl, String fileName, String destnUrl, String authKey) async {
     String result = "fail";
     try {
       Dio dio = Dio();
@@ -326,7 +332,9 @@ class Utils {
     }
     return result;
   }
-   static Future<String> downloadFile({ required String stUrl,required String destnUrl}) async {
+
+  static Future<String> downloadFile(
+      {required String stUrl, required String destnUrl}) async {
     String result = "fail";
     try {
       // Create Dio instance
@@ -348,7 +356,8 @@ class Utils {
         filePath,
         onReceiveProgress: (received, total) {
           if (total != -1) {
-            print("Download progress: ${(received / total * 100).toStringAsFixed(0)}%");
+            print(
+                "Download progress: ${(received / total * 100).toStringAsFixed(0)}%");
           }
         },
       );
@@ -359,7 +368,9 @@ class Utils {
     }
     return result;
   }
-  static  Future<bool> copyFileFromSourceToDestn(String sPath, String dPath, bool isDeleteSourceDir) async {
+
+  static Future<bool> copyFileFromSourceToDestn(
+      String sPath, String dPath, bool isDeleteSourceDir) async {
     try {
       File sourceFile = File(sPath);
       File destinationFile = File(dPath);
@@ -375,7 +386,7 @@ class Utils {
       }
 
       // Copy the source file to the destination
-       sourceFile.copy(destinationFile.path);
+      sourceFile.copy(destinationFile.path);
 
       // Optionally delete the source directory
       if (isDeleteSourceDir) {
@@ -388,6 +399,7 @@ class Utils {
       return false;
     }
   }
+
   static Future<bool> unZipFile(File zipFile, String outputDir) async {
     Directory extractTo = Directory(outputDir);
 
@@ -424,7 +436,6 @@ class Utils {
       await zipFile.delete();
       return true;
     } catch (e) {
-
       // Cleanup in case of error
       await zipFile.delete();
       if (await extractTo.exists()) {
@@ -436,27 +447,26 @@ class Utils {
 
   static Future<Directory?> getExternalFilesDir(String folderName) async {
     Directory? externalDir = await getExternalStorageDirectory();
-   try {
-     if (folderName.isNotEmpty) {
-       return Directory(path.join(externalDir!.path, folderName));
-     } else {
-       return externalDir;
-     }
-   }catch(e)
-    {
-
-    }
+    try {
+      if (folderName.isNotEmpty) {
+        return Directory(path.join(externalDir!.path, folderName));
+      } else {
+        return externalDir;
+      }
+    } catch (e) {}
+    return null;
   }
 
- static  Future<void> deleteDir(Directory dir) async {
+  static Future<void> deleteDir(Directory dir) async {
     if (await dir.exists()) {
       await dir.delete(recursive: true);
     }
   }
+
   static Future<String> initPackageInfo() async {
     final info = await PackageInfo.fromPlatform();
-    var  appName = info.appName;
+    var appName = info.appName;
 
-     return appName;
+    return appName;
   }
 }

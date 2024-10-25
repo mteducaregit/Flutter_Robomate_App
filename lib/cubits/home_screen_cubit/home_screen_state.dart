@@ -77,4 +77,52 @@ class SubscribeBannerState extends HomeScreenState {
 }
 
 class PostLoginStarted extends HomeScreenState {}
+
 class PostLoginCompleted extends HomeScreenState {}
+
+class DownloadInitiated extends HomeScreenState {}
+
+class DownloadProgress extends HomeScreenState {
+  final double progress;
+  DownloadProgress({
+    required this.progress,
+  });
+}
+
+class DownloadCompleted extends HomeScreenState {
+  String destinationFileName;
+  String directory;
+  DownloadCompleted({
+    required this.destinationFileName,
+    required this.directory,
+  });
+}
+
+class DownloadFailed extends HomeScreenState {
+  final String errorMessage;
+  DownloadFailed({
+    required this.errorMessage,
+  });
+}
+
+class UnzippingInitiated extends HomeScreenState {}
+
+class UnzippingCompleted extends HomeScreenState {}
+
+class GetCouresePathInitState extends HomeScreenState {}
+
+class GetCouresePathCompletedState extends HomeScreenState {
+  String coursePath;
+  String destinationFileName;
+  GetCouresePathCompletedState({
+    required this.coursePath,
+    required this.destinationFileName,
+  });
+}
+
+class GetCouresePathFailedState extends HomeScreenState {
+  final String errorMessage;
+  GetCouresePathFailedState({
+    required this.errorMessage,
+  });
+}

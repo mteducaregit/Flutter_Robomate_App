@@ -1,6 +1,7 @@
-import 'dart:developer';
+import 'dart:async';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,6 +13,7 @@ import 'package:robomate/helpers/db_helper/course_db_helper.dart';
 import 'package:robomate/helpers/db_helper/db_helper.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/models/course_model.dart';
+import 'package:robomate/models/course_path_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/subject_list_model.dart';
@@ -27,7 +29,7 @@ import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
-
+import 'package:path/path.dart' as path;
 part 'home_screen_state.dart';
 
 class HomeScreenCubit extends BaseCubit<HomeScreenState> {
@@ -315,7 +317,7 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
       pref: pref,
       homeRepository: homeRepository,
     );
-    Map<String, dynamic> data = await initialiseData();
+    await initialiseData();
     await contentRatingRanking.getContentRatingAndTestRanking().then((val) {
       emit(
         SubscriptionDetailsState(
@@ -404,5 +406,190 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     PostLogin postLogin = PostLogin();
     await postLogin.mainMethod();
     emit(PostLoginCompleted());
+  }
+
+  Future<void> getCoursePath() async {
+    emit(GetCouresePathInitState());
+    try {
+      final String? externalDir = await getUnZipTempDirectory();
+      String directory =
+          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.zip";
+
+      await homeRepository.getCoursePath().then((value) async {
+        // AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
+        final coursePathModel = CoursePathModel.fromJson(value.data);
+
+        var result = false;
+        var coursePath = coursePathModel.courseDbPath;
+
+        if (!isEmpty(coursePath) &&
+            coursePath.toString().toLowerCase() != "na") {
+          Directory? externalDir = await getExternalStorageDirectory();
+          String destnUrl = externalDir != null
+              ? path.join(externalDir.path, "temp")
+              : "/temp"; // Default fallback if externalDir is null
+          String downloadMessage = await Utils.downloadFile(
+            stUrl: coursePath ?? "",
+            destnUrl: destnUrl,
+          );
+          if (!downloadMessage.equalsIgnoreCase("fail")) {
+            if (!downloadMessage.contains("db")) {
+              var dbPath = await getDatabasePath(coursePath ?? "");
+              result = await Utils.copyFileFromSourceToDestn(
+                downloadMessage,
+                dbPath,
+                true,
+              );
+            } else {
+              try {
+                File zipFile = File(downloadMessage);
+                Directory? externalDir =
+                    await Utils.getExternalFilesDir('unziptemp');
+                if (!(await externalDir?.exists() == true)) {
+                  await externalDir?.create(recursive: true);
+                }
+                String unzipDirectory = externalDir!.path;
+                if (await Utils.unZipFile(zipFile, unzipDirectory)) {
+                  String fileName =
+                      path.basename(coursePath ?? "").replaceAll(".zip", ".db");
+                  Directory appDocDir =
+                      await getApplicationDocumentsDirectory();
+                  String dbPath = path.join(appDocDir.path,
+                      '${SessionManager.instance.selectedProduct.productCode}.db');
+                  String sourceFilePath = path.join(
+                      unzipDirectory,
+                      SessionManager.instance.selectedProduct.productCode,
+                      fileName);
+                  result = await Utils.copyFileFromSourceToDestn(
+                    sourceFilePath,
+                    dbPath,
+                    true,
+                  );
+                } else {
+                  result = false;
+                  emit(GetCouresePathFailedState(errorMessage: "Failed"));
+                }
+              } catch (e) {
+                result = false;
+                emit(GetCouresePathFailedState(errorMessage: e.toString()));
+              }
+            }
+          }
+          if (result) {
+            pref.productDBCopySuccessFull = true;
+            pref.contentStructureLastDownloadDate =
+                coursePathModel.lastUpdateTime;
+            pref.testLastDownloadDate = coursePathModel.lastUpdateTime;
+          }
+        }
+        emit(
+          GetCouresePathCompletedState(
+            coursePath: coursePath ?? "-",
+            destinationFileName: directory,
+          ),
+        );
+        //  await downloadCourse(
+        //   url: coursePath ?? "",
+        //   destinationFileName: directory,
+        // );
+      });
+    } catch (e) {
+      emit(GetCouresePathFailedState(errorMessage: e.toString()));
+    }
+  }
+
+  Future<String> getDatabasePath(String courseCode) async {
+    Directory appDocDir = await getApplicationDocumentsDirectory();
+    return "${appDocDir.path}/$courseCode";
+  }
+
+  Future<void> downloadCourse({
+    required String url,
+    required String destinationFileName,
+  }) async {
+    emit(DownloadInitiated());
+    try {
+      var completer = Completer<bool>();
+      String? externalDir = await getDatabasesPath();
+      if (Platform.isIOS) {
+        externalDir = (await getApplicationSupportDirectory()).path;
+      }
+      String directory = "$externalDir${Platform.pathSeparator}";
+      double progress = 0;
+
+      await homeRepository.downloadCourseDB(url, destinationFileName, (
+        received,
+        total,
+      ) async {
+        if (total != -1) {
+          progress = (received / total) * 100;
+          emit(DownloadProgress(progress: progress));
+          // AppLogger.log("${progress.toStringAsFixed(0)}%");
+          if (progress == 100) {
+            completer.complete(true);
+            //   await unzipAndDeleteFile(destinationFileName, directory),
+            // );
+            emit(
+              DownloadCompleted(
+                destinationFileName: destinationFileName,
+                directory: directory,
+              ),
+            );
+          }
+        }
+      });
+
+      await completer.future;
+    } catch (e) {
+      // AppLogger.log('Error downloading course: $e');
+      emit(DownloadFailed(errorMessage: "Download Failed"));
+      rethrow;
+    }
+  }
+
+  Future<void> unzipAndDeleteFile(
+      String zipFilePath, String extractToPath) async {
+    emit(UnzippingInitiated());
+    try {
+      final File zipFile = File(zipFilePath);
+      final bytes = await zipFile.readAsBytes();
+      final Archive archive = ZipDecoder().decodeBytes(bytes);
+
+      for (final ArchiveFile file in archive) {
+        final String filename = file.name;
+        if (file.isFile) {
+          final data = file.content as List<int>;
+          File('$extractToPath/$filename')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(data);
+        } else {
+          Directory('$extractToPath/$filename').create(recursive: true);
+        }
+      }
+
+      await zipFile.delete(); // Delete the zip file after extraction.
+      emit(UnzippingCompleted());
+      // return true;
+    } catch (e) {
+      emit(DownloadFailed(errorMessage: e.toString()));
+      // AppLogger.log('Error unzipping and deleting file: $e');
+      // return false;
+    }
+  }
+
+  Future<String?> getUnZipTempDirectory() async {
+    try {
+      Directory? externalDir = Platform.isAndroid
+          ? await getExternalStorageDirectory()
+          : await getApplicationSupportDirectory();
+
+      String directory =
+          "${externalDir?.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}";
+      AppLogger.log('getUnZipTempDirectory Path: $directory');
+      return directory;
+    } catch (e) {
+      AppLogger.log('Error creating getUnZipTempDirectory: $e');
+      rethrow;
+    }
   }
 }

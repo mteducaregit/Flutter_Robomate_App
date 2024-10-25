@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/db_helper/course_db_helper.dart';
@@ -25,6 +26,7 @@ import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
+
 import '../helpers/app_message.dart';
 import '../helpers/db_helper/db_helper.dart';
 import '../models/book_category_model.dart';
@@ -38,7 +40,6 @@ import '../network/endpoints.dart';
 import '../repository/auth_repo.dart';
 import '../utils/course_db_table_column.dart';
 import 'base_bloc.dart';
-import 'package:path/path.dart' as path;
 
 enum HomeStatus {
   invalid,
@@ -259,9 +260,10 @@ class HomeBloc extends BaseCubit<HomeState> {
       await loadDataFromDB(SessionManager.instance.userModel.userCode!);
     }
     commit(state.copyWith(
-        status: HomeStatus.valid,
-        isReferal: pref.isReferalShow ?? false,
-        qrScannerEnabled: pref.isQrScannerShow ?? false));
+      status: HomeStatus.valid,
+      isReferal: pref.isReferalShow ?? false,
+      qrScannerEnabled: pref.isQrScannerShow ?? false,
+    ));
   }
 
   //load data from DB

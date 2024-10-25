@@ -42,8 +42,9 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   late HomeScreenCubit _homeScreenCubit3;
   late HomeScreenCubit _homeScreenCubit4;
   late HomeScreenCubit _homeScreenCubit5;
+  late ProgressDialog _progressDialog;
   ScheduleBloc? scheduleBloc;
-
+  BuildContext? _dialogContext;
   @override
   void initState() {
     super.initState();
@@ -60,9 +61,10 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     _homeScreenCubit4 = HomeScreenCubit();
     _homeScreenCubit5 = HomeScreenCubit();
     // WidgetsBinding.instance.addObserver(this);
-
+    _progressDialog = ProgressDialog(context);
     // call events
     _initialBloc.postLogin();
+
     _homeScreenCubit1.callSyncSettingService();
     _homeScreenCubit2.getProductBanner();
     courseContainerBloc.getContentRatingAndTestRanking(context);
@@ -94,7 +96,43 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       body: BlocListener<HomeScreenCubit, HomeScreenState>(
         bloc: _initialBloc,
         listener: (context, state) {
-          // print(state);
+          AppLogger.debug(tag: "TAG", message: "STATE $state");
+          if (state is PostLoginCompleted) {
+            _homeScreenCubit1.getCoursePath();
+          }
+          if (state is GetCouresePathInitState) {
+            _progressDialog.showAlertDialog();
+          }
+          if (state is GetCouresePathCompletedState) {
+            _progressDialog.dimissDialog();
+            _homeScreenCubit1.downloadCourse(
+              url: state.coursePath,
+              destinationFileName: state.destinationFileName,
+            );
+          }
+          if (state is DownloadInitiated) {
+            _progressDialog.showAlertDialog();
+          }
+          if (state is DownloadProgress) {
+            _progressDialog.dimissDialog();
+            _dialogContext = context;
+            showProgressDialog(context, state.progress);
+          }
+          if (state is DownloadCompleted) {
+            closeProgressDialog();
+
+            _homeScreenCubit1.unzipAndDeleteFile(
+              state.destinationFileName,
+              state.directory,
+            );
+          }
+          if (state is UnzippingInitiated) {
+            _progressDialog.showAlertDialog(
+                message: "Please wait for a while, we're setting up!");
+          }
+          if (state is UnzippingCompleted) {
+            _progressDialog.dimissDialog();
+          }
         },
         child: SingleChildScrollView(
           child: Column(
@@ -312,6 +350,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       bloc: courseContainerBloc,
       builder: (context, state) {
         final currentCourse = SessionManager.instance.selectedProduct;
+        print(currentCourse.productName);
         if (state is SubscriptionDetailsState) {
           return InkWell(
             onTap: () async {
@@ -797,6 +836,47 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
           }
         }
       }
+    }
+  }
+
+  void showProgressDialog(BuildContext context, double progress) {
+    showDialog(
+      context: context,
+      barrierDismissible: false, // Prevent dismissing by tapping outside
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Downloading'),
+          content: Column(
+            mainAxisSize: MainAxisSize
+                .min, // Make dialog size just big enough for its content
+            children: [
+              SizedBox(
+                height: 20, // Height for progress indicator
+                child: LinearProgressIndicator(
+                  value: progress, // Value should be between 0.0 and 1.0
+                ),
+              ),
+              const SizedBox(height: 10), // Space between elements
+              Text('${(progress * 100).toStringAsFixed(0)}%'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close the dialog
+              },
+              child: const Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void closeProgressDialog() {
+    if (_dialogContext != null) {
+      Navigator.of(_dialogContext!).pop(); // Close the dialog
+      _dialogContext = null; // Reset the dialog context
     }
   }
 }

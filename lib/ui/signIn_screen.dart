@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -17,6 +18,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
+import '../models/user_model.dart';
 import '../utils/data_base_copy.dart';
 import '../utils/session_manager.dart';
 import '../utils/utils.dart';
@@ -33,7 +35,6 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   final HomeBloc _homeBloc = HomeBloc();
   final WebViewController _webViewController = WebViewController();
   String? appName;
-
   @override
   void initState() {
     super.initState();
@@ -299,7 +300,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     var productDatabaseName =
         SessionManager.instance.selectedProduct.productCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
-    // var userCode = SessionManager.instance.userModel.userCode;
+    var userCode = SessionManager.instance.userModel.userCode;
 
     var result = '';
     if (!isEmpty(productCode)) {
@@ -417,7 +418,12 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     try {
       await _bloc.getUserDetails().then((value) async {
         //  var userModel=   UserModel.fromJson(value);
-
+/*      var vo= await _bloc.getUserDetailsFromDB(_bloc.emailController.text.trim(),_bloc.passwordController.text.trim());
+if(vo!=null)
+  {
+    SessionManager.instance.userModel=vo;
+    pref.isUATProduct=vo.isUAT;
+  }*/
         Directory? externalDir = await getExternalStorageDirectory();
         Directory testDir = Directory('${externalDir?.path}/Test');
         Utils.deleteDir(testDir);
@@ -448,9 +454,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             Utils.FLlogEvent("login", eventValue);
 
             Navigator.of(context).pushNamedAndRemoveUntil(
-              Routes.lmsCategoryScreen,
-              (r) => false,
-            );
+                Routes.lmsCategoryScreen, (r) => false);
           }
           // }
         });
@@ -460,23 +464,20 @@ class _SignInScreenState extends BaseState<SignInScreen> {
       });
     } catch (error) {
       hideLoader(context);
+      print('Error occurred: $error');
       AppMessage.errorMessage(error.toString());
     }
   }
 
-  Future<void> showSDCardAlert() async {
-    AppMessage.showSDCardAlertWithOutCancel(
-      context,
-      appName ?? "RobomatePlus",
-      () async {
-        handleOnlineVia();
-        // Navigator.pop(context);
-      },
-      () async {
-        await _openSDFilePicker();
-        Navigator.pop(context);
-      },
-    );
+  showSDCardAlert() async {
+    AppMessage.showSDCardAlertWithOutCancel(context, appName ?? "RobomatePlus",
+        () async {
+      handleOnlineVia();
+      Navigator.pop(context);
+    }, () async {
+      await _openSDFilePicker();
+      Navigator.pop(context);
+    });
   }
 
   void goToTermsAndConditions() {
@@ -486,18 +487,25 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     });
   }
 
-  void setupWebController() {
-    _webViewController
-      ..enableZoom(false)
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageStarted: (_) => showLoader(context),
-          onProgress: (_) => showLoader(context),
-          onPageFinished: (_) => hideLoader(context),
-          onWebResourceError: (_) => hideLoader(context),
-        ),
-      );
+  setupWebController() {
+    _webViewController.enableZoom(false);
+    _webViewController.setJavaScriptMode(JavaScriptMode.unrestricted);
+    _webViewController.setNavigationDelegate(
+      NavigationDelegate(
+        onPageStarted: (String url) {
+          showLoader(context);
+        },
+        onProgress: (int progress) {
+          showLoader(context);
+        },
+        onPageFinished: (String url) {
+          hideLoader(context);
+        },
+        onWebResourceError: (WebResourceError error) {
+          hideLoader(context);
+        },
+      ),
+    );
   }
 
   showTermsDialog() {
@@ -518,30 +526,27 @@ class _SignInScreenState extends BaseState<SignInScreen> {
   Future<void> handleOnlineVia() async {
     showLoader(context);
     if (isConnectionAvailable) {
-      hideLoader(context);
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil(Routes.homeScreen2, (r) => false);
-      // await _homeBloc.getCoursePath().then((value) async {
-      //   if (value) {
-      //     hideLoader(context);
-      //     _homeBloc.insertColumnInCourseDB();
-      //     await getAndSaveConfiguration();
-      //     Map<String, dynamic> afEventValue = {
-      //       "af_customer_user_id": pref.userModel?.userCode ?? ""
-      //     };
-      //     Map<String, dynamic> eventValue = {
-      //       "af_customer_user_id": pref.userModel?.userCode ?? ""
-      //     };
+      await _homeBloc.getCoursePath().then((value) async {
+        if (value) {
+          hideLoader(context);
+          _homeBloc.insertColumnInCourseDB();
+          await getAndSaveConfiguration();
+          Map<String, dynamic> afEventValue = {
+            "af_customer_user_id": pref.userModel?.userCode ?? ""
+          };
+          Map<String, dynamic> eventValue = {
+            "af_customer_user_id": pref.userModel?.userCode ?? ""
+          };
 
-      //     Utils.AFLogEvent("af_login", afEventValue);
-      //     Utils.FALogEvent("login", eventValue);
-      //     Utils.FLlogEvent("login", eventValue);
+          Utils.AFLogEvent("af_login", afEventValue);
+          Utils.FALogEvent("login", eventValue);
+          Utils.FLlogEvent("login", eventValue);
 
-      //     pref.isLoggedIn = true;
-      //     Navigator.of(context)
-      //         .pushNamedAndRemoveUntil(Routes.homeScreen2, (r) => false);
-      //   }
-      // });
+          pref.isLoggedIn = true;
+          Navigator.of(context)
+              .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);
+        }
+      });
     } else {
       hideLoader(context);
       AppMessage.errorMessage("Internet connection unavailable.");

@@ -4,10 +4,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as path;
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/utils/session_manager.dart';
-import 'package:path/path.dart' as path;
+
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../helpers/app_message.dart';
@@ -37,6 +38,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   late HomeBloc _bloc = HomeBloc();
   final SignInBloc _signInBloc = SignInBloc();
   String? appName;
+
   @override
   void initState() {
     _bloc = context.read<HomeBloc>();
@@ -71,73 +73,74 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       }
     }
     return BlocBuilder<HomeBloc, HomeState>(
-        bloc: _bloc,
-        builder: (context, state) {
-          return Scaffold(
-            extendBodyBehindAppBar: true,
-            appBar: AppBar(
-              leading: IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
-                    color: Colors.white,
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  }),
-              title: Text(
-                widget.isFromLMSCategory
-                    ? "Please select a course below"
-                    : "My Subscribed Course(s)",
-                style: const PoppinsTextStyle().size18().colorWhite(),
-              ),
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              centerTitle: true,
-            ),
-            body: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Container(
-                  height: widget.isFromLMSCategory
-                      ? 20.h
-                      : _listProductModel.isEmpty
-                          ? 26.5.h
-                          : 50.h,
-                  padding: const EdgeInsets.only(top: 100, bottom: 0),
-                  decoration: const BoxDecoration(
-                      image: DecorationImage(
-                        image: AssetImage('assets/images/bg_curriculum.png'),
-                        fit: BoxFit.contain,
-                      ),
-                      color: redDarkColor),
-                  child: widget.isFromLMSCategory == false
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            _listProductModel.isNotEmpty
-                                ? buildProductListContainer()
-                                : const SizedBox(),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 20.0),
-                              child: Text(
-                                "Browse Other Course(s)",
-                                style: const PoppinsTextStyle()
-                                    .size17()
-                                    .colorWhite(),
-                              ),
-                            ),
-                            if (_tabController != null)
-                              Expanded(child: _tabBarView()),
-                          ],
-                        )
-                      : Expanded(child: _tabBarView()),
+      bloc: _bloc,
+      builder: (context, state) {
+        return Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(
+            leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.white,
                 ),
-                Expanded(child: buildBoardAndCourse()),
-              ],
+                onPressed: () {
+                  Navigator.pop(context);
+                }),
+            title: Text(
+              widget.isFromLMSCategory
+                  ? "Please select a course below"
+                  : "My Subscribed Course(s)",
+              style: const PoppinsTextStyle().size18().colorWhite(),
             ),
-          );
-        });
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: true,
+          ),
+          body: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Container(
+                height: widget.isFromLMSCategory
+                    ? 20.h
+                    : _listProductModel.isEmpty
+                        ? 26.5.h
+                        : 50.h,
+                padding: const EdgeInsets.only(top: 100, bottom: 0),
+                decoration: const BoxDecoration(
+                    image: DecorationImage(
+                      image: AssetImage('assets/images/bg_curriculum.png'),
+                      fit: BoxFit.contain,
+                    ),
+                    color: redDarkColor),
+                child: widget.isFromLMSCategory == false
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          _listProductModel.isNotEmpty
+                              ? buildProductListContainer()
+                              : const SizedBox(),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 20.0),
+                            child: Text(
+                              "Browse Other Course(s)",
+                              style: const PoppinsTextStyle()
+                                  .size17()
+                                  .colorWhite(),
+                            ),
+                          ),
+                          if (_tabController != null)
+                            Expanded(child: _tabBarView()),
+                        ],
+                      )
+                    : Expanded(child: _tabBarView()),
+              ),
+              Expanded(child: buildBoardAndCourse()),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Widget buildProductListContainer() {

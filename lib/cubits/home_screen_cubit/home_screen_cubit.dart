@@ -45,9 +45,9 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     final listBatchModel = await DBHelper.getUserBatchDetails(userCode);
     SessionManager.instance.listProductModel = listProductModel;
     SessionManager.instance.listBatchModel = listBatchModel;
-    if (listProductModel.isNotEmpty) {
-      SessionManager.instance.selectedProduct = listProductModel.first;
-    }
+    // if (listProductModel.isNotEmpty) {
+    //   SessionManager.instance.selectedProduct = listProductModel.first;
+    // }
     getAllLMSCourseList();
   }
 

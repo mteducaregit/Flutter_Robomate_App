@@ -46,7 +46,6 @@ class UserDetailsCubit extends BaseCubit<UserDetailsCubitState> {
 
       listProductModels.addAll(add);
       listProductModels.addAll(update);
-      print(listProductModels);
       SessionManager.instance.listProductModel = listProductModels;
 
       if (listProductModels.isNotEmpty) {

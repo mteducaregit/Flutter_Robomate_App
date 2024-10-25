@@ -7,7 +7,6 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
-import 'package:robomate/ui/widgets/progress_indicator.dart';
 import 'package:robomate/utils/mt_constants.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../helpers/widgets/app_textfield.dart';
@@ -98,7 +97,7 @@ class _LoginScreenState extends BaseState<LoginScreen> {
             context.read<UserDetailsCubit>().getUserProductDetails();
             context.read<UserDetailsCubit>().getUserBatchDetails();
 
-          hideLoader(context);
+            hideLoader(context);
             showSDCardAlert();
             // context.read<LoginCubit>().postLogin();
           }
@@ -348,9 +347,9 @@ class _LoginScreenState extends BaseState<LoginScreen> {
   }
 
   void handleOnlineVia() {
-    showLoader(context) ;
-if (isConnectionAvailable) {
-     hideLoader(context);
+    showLoader(context);
+    if (isConnectionAvailable) {
+      hideLoader(context);
       Navigator.of(context).pushNamedAndRemoveUntil(
         Routes.homeScreen2,
         (r) => false,

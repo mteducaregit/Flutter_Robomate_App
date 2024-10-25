@@ -68,7 +68,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     _homeScreenCubit1.callSyncSettingService();
     _homeScreenCubit2.getProductBanner();
     courseContainerBloc.getContentRatingAndTestRanking(context);
-    _homeScreenCubit4.getSubjectList();
+    // _homeScreenCubit4.getSubjectList();
     _homeScreenCubit5.subscribeBanner();
   }
 
@@ -96,42 +96,44 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       body: BlocListener<HomeScreenCubit, HomeScreenState>(
         bloc: _initialBloc,
         listener: (context, state) {
-          AppLogger.debug(tag: "TAG", message: "STATE $state");
+          print("STATE $state");
+          print("----------------------");
           if (state is PostLoginCompleted) {
-            _homeScreenCubit1.getCoursePath();
+            _initialBloc.getCoursePath();
           }
           if (state is GetCouresePathInitState) {
-            _progressDialog.showAlertDialog();
+            showLoader(context);
           }
           if (state is GetCouresePathCompletedState) {
-            _progressDialog.dimissDialog();
-            _homeScreenCubit1.downloadCourse(
+            hideLoader(context);
+            _initialBloc.downloadCourse(
               url: state.coursePath,
               destinationFileName: state.destinationFileName,
             );
           }
           if (state is DownloadInitiated) {
-            _progressDialog.showAlertDialog();
+            showLoader(context);
           }
           if (state is DownloadProgress) {
-            _progressDialog.dimissDialog();
+            hideLoader(context);
             _dialogContext = context;
             showProgressDialog(context, state.progress);
           }
           if (state is DownloadCompleted) {
             closeProgressDialog();
-
-            _homeScreenCubit1.unzipAndDeleteFile(
+            _initialBloc.unzipAndDeleteFile(
               state.destinationFileName,
               state.directory,
             );
           }
           if (state is UnzippingInitiated) {
             _progressDialog.showAlertDialog(
-                message: "Please wait for a while, we're setting up!");
+              message: "Please wait for a while, we're setting up!",
+            );
           }
           if (state is UnzippingCompleted) {
             _progressDialog.dimissDialog();
+            _homeScreenCubit4.getSubjectList();
           }
         },
         child: SingleChildScrollView(
@@ -350,7 +352,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       bloc: courseContainerBloc,
       builder: (context, state) {
         final currentCourse = SessionManager.instance.selectedProduct;
-        print(currentCourse.productName);
+
         if (state is SubscriptionDetailsState) {
           return InkWell(
             onTap: () async {

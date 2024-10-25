@@ -261,14 +261,22 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
           },
           builder: (context, key) => IconButton(
             key: key,
-            icon: const Icon(Icons.search, color: Colors.white),
+            icon: const Icon(
+              Icons.search,
+              color: Colors.white,
+              size: 25,
+            ),
             onPressed: () {
               _bloc.enableSearch(true);
             },
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.help_outline, color: Colors.white),
+          icon: const Text(
+            "ũ",
+            style: TextStyle(
+                fontFamily: "RoBo", color: Colors.white, fontSize: 25),
+          ), //const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {
             Intro.of(context).start();
           },
@@ -392,7 +400,11 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.help_outline, color: Colors.white),
+          icon: const Text(
+            "ũ",
+            style: TextStyle(
+                fontFamily: "RoBo", color: Colors.white, fontSize: 25),
+          ), //const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {},
         ),
       ],

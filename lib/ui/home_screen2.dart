@@ -45,6 +45,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   late ProgressDialog _progressDialog;
   ScheduleBloc? scheduleBloc;
   BuildContext? _dialogContext;
+  bool _isDialogOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -70,6 +72,18 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     courseContainerBloc.getContentRatingAndTestRanking(context);
     // _homeScreenCubit4.getSubjectList();
     _homeScreenCubit5.subscribeBanner();
+
+    _initialBloc.stream.listen((state) {
+      print("INIT $state");
+      if (state is DownloadProgress) {
+        _dialogContext = context;
+
+        if (!_isDialogOpen) {
+          _isDialogOpen = true;
+          showProgressDialog(context, state.progress);
+        }
+      }
+    });
   }
 
   @override
@@ -96,8 +110,6 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       body: BlocListener<HomeScreenCubit, HomeScreenState>(
         bloc: _initialBloc,
         listener: (context, state) {
-          print("STATE $state");
-          print("----------------------");
           if (state is PostLoginCompleted) {
             _initialBloc.getCoursePath();
           }
@@ -111,14 +123,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
               destinationFileName: state.destinationFileName,
             );
           }
-          if (state is DownloadInitiated) {
-            showLoader(context);
-          }
-          if (state is DownloadProgress) {
-            hideLoader(context);
-            _dialogContext = context;
-            showProgressDialog(context, state.progress);
-          }
+          
           if (state is DownloadCompleted) {
             closeProgressDialog();
             _initialBloc.unzipAndDeleteFile(
@@ -127,12 +132,10 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
             );
           }
           if (state is UnzippingInitiated) {
-            _progressDialog.showAlertDialog(
-              message: "Please wait for a while, we're setting up!",
-            );
+            showLoader(context);
           }
-          if (state is UnzippingCompleted) {
-            _progressDialog.dimissDialog();
+          if (state is UnzippingCompleted || state is AllSet) {
+            hideLoader(context);
             _homeScreenCubit4.getSubjectList();
           }
         },
@@ -563,10 +566,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
               itemBuilder: (context, index) {
                 return SizedBox(
                   width: context.mediaQuery.size.width * 0.35,
-                  child: const Card(
-                    child: Center(
-                      child: Text("No Item"),
-                    ),
+                  child: const Center(
+                    child: Text("No Item"),
                   ),
                 );
               },
@@ -844,32 +845,21 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   void showProgressDialog(BuildContext context, double progress) {
     showDialog(
       context: context,
-      barrierDismissible: false, // Prevent dismissing by tapping outside
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('Downloading'),
           content: Column(
-            mainAxisSize: MainAxisSize
-                .min, // Make dialog size just big enough for its content
+            mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(
-                height: 20, // Height for progress indicator
-                child: LinearProgressIndicator(
-                  value: progress, // Value should be between 0.0 and 1.0
-                ),
+              CircularProgressIndicator(
+                value: progress,
+                color: Colors.orange,
               ),
-              const SizedBox(height: 10), // Space between elements
-              Text('${(progress * 100).toStringAsFixed(0)}%'),
+              const SizedBox(height: 10),
+              Text("${progress.toStringAsFixed(0)}%"),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Close the dialog
-              },
-              child: const Text('Cancel'),
-            ),
-          ],
         );
       },
     );
@@ -877,8 +867,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
 
   void closeProgressDialog() {
     if (_dialogContext != null) {
-      Navigator.of(_dialogContext!).pop(); // Close the dialog
-      _dialogContext = null; // Reset the dialog context
+      Navigator.of(_dialogContext!).pop();
+      _dialogContext = null;
     }
   }
 }

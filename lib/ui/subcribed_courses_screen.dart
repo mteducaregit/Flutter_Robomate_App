@@ -295,8 +295,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   Widget buildBoardAndCourse() {
     return ListView.builder(
         padding: const EdgeInsets.only(top: 5),
-        itemCount:
-            _listCourseCategory[_tabController!.index].board?.length ?? 0,
+        itemCount: (_listCourseCategory.isNotEmpty)
+            ? _listCourseCategory[_tabController!.index].board?.length ?? 0
+            : 0,
         itemBuilder: (context, index) {
           final board =
               _listCourseCategory[_tabController!.index].board![index];

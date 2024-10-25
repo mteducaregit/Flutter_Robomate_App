@@ -84,6 +84,7 @@ class DownloadInitiated extends HomeScreenState {}
 
 class DownloadProgress extends HomeScreenState {
   final double progress;
+
   DownloadProgress({
     required this.progress,
   });
@@ -126,3 +127,5 @@ class GetCouresePathFailedState extends HomeScreenState {
     required this.errorMessage,
   });
 }
+
+class AllSet extends HomeScreenState {}

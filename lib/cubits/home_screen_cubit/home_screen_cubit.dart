@@ -37,6 +37,7 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
 
   HomeRepository homeRepository = HomeRepository();
   AuthRepository authRepository = AuthRepository();
+
   final connectivityResult = Connectivity().checkConnectivity();
 
   loadDataFromDB(String userCode) async {
@@ -410,91 +411,97 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
 
   Future<void> getCoursePath() async {
     emit(GetCouresePathInitState());
-    try {
-      final String? externalDir = await getUnZipTempDirectory();
-      String directory =
-          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.zip";
+    if (!pref.productDBCopySuccessFull) {
+      try {
+        final String? externalDir = await getUnZipTempDirectory();
+        String directory =
+            "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}.zip";
 
-      await homeRepository.getCoursePath().then((value) async {
-        // AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
-        final coursePathModel = CoursePathModel.fromJson(value.data);
+        await homeRepository.getCoursePath().then((value) async {
+          // AppLogger.log("getCoursePath :${value.data['coursedbpath']}");
+          final coursePathModel = CoursePathModel.fromJson(value.data);
 
-        var result = false;
-        var coursePath = coursePathModel.courseDbPath;
+          var result = false;
+          var coursePath = coursePathModel.courseDbPath;
 
-        if (!isEmpty(coursePath) &&
-            coursePath.toString().toLowerCase() != "na") {
-          Directory? externalDir = await getExternalStorageDirectory();
-          String destnUrl = externalDir != null
-              ? path.join(externalDir.path, "temp")
-              : "/temp"; // Default fallback if externalDir is null
-          String downloadMessage = await Utils.downloadFile(
-            stUrl: coursePath ?? "",
-            destnUrl: destnUrl,
-          );
-          if (!downloadMessage.equalsIgnoreCase("fail")) {
-            if (!downloadMessage.contains("db")) {
-              var dbPath = await getDatabasePath(coursePath ?? "");
-              result = await Utils.copyFileFromSourceToDestn(
-                downloadMessage,
-                dbPath,
-                true,
-              );
-            } else {
-              try {
-                File zipFile = File(downloadMessage);
-                Directory? externalDir =
-                    await Utils.getExternalFilesDir('unziptemp');
-                if (!(await externalDir?.exists() == true)) {
-                  await externalDir?.create(recursive: true);
-                }
-                String unzipDirectory = externalDir!.path;
-                if (await Utils.unZipFile(zipFile, unzipDirectory)) {
-                  String fileName =
-                      path.basename(coursePath ?? "").replaceAll(".zip", ".db");
-                  Directory appDocDir =
-                      await getApplicationDocumentsDirectory();
-                  String dbPath = path.join(appDocDir.path,
-                      '${SessionManager.instance.selectedProduct.productCode}.db');
-                  String sourceFilePath = path.join(
-                      unzipDirectory,
-                      SessionManager.instance.selectedProduct.productCode,
-                      fileName);
-                  result = await Utils.copyFileFromSourceToDestn(
-                    sourceFilePath,
-                    dbPath,
-                    true,
-                  );
-                } else {
+          if (!isEmpty(coursePath) &&
+              coursePath.toString().toLowerCase() != "na") {
+            Directory? externalDir = await getExternalStorageDirectory();
+            String destnUrl = externalDir != null
+                ? path.join(externalDir.path, "temp")
+                : "/temp"; // Default fallback if externalDir is null
+            String downloadMessage = await Utils.downloadFile(
+              stUrl: coursePath ?? "",
+              destnUrl: destnUrl,
+            );
+            if (!downloadMessage.equalsIgnoreCase("fail")) {
+              if (!downloadMessage.contains("db")) {
+                var dbPath = await getDatabasePath(coursePath ?? "");
+                result = await Utils.copyFileFromSourceToDestn(
+                  downloadMessage,
+                  dbPath,
+                  true,
+                );
+              } else {
+                try {
+                  File zipFile = File(downloadMessage);
+                  Directory? externalDir =
+                      await Utils.getExternalFilesDir('unziptemp');
+                  if (!(await externalDir?.exists() == true)) {
+                    await externalDir?.create(recursive: true);
+                  }
+                  String unzipDirectory = externalDir!.path;
+                  if (await Utils.unZipFile(zipFile, unzipDirectory)) {
+                    String fileName = path
+                        .basename(coursePath ?? "")
+                        .replaceAll(".zip", ".db");
+                    Directory appDocDir =
+                        await getApplicationDocumentsDirectory();
+                    String dbPath = path.join(appDocDir.path,
+                        '${SessionManager.instance.selectedProduct.productCode}.db');
+                    String sourceFilePath = path.join(
+                        unzipDirectory,
+                        SessionManager.instance.selectedProduct.productCode,
+                        fileName);
+                    result = await Utils.copyFileFromSourceToDestn(
+                      sourceFilePath,
+                      dbPath,
+                      true,
+                    );
+                  } else {
+                    result = false;
+                    emit(GetCouresePathFailedState(errorMessage: "Failed"));
+                  }
+                } catch (e) {
                   result = false;
-                  emit(GetCouresePathFailedState(errorMessage: "Failed"));
+                  emit(GetCouresePathFailedState(errorMessage: e.toString()));
                 }
-              } catch (e) {
-                result = false;
-                emit(GetCouresePathFailedState(errorMessage: e.toString()));
               }
             }
+            if (result) {
+              pref.productDBCopySuccessFull = true;
+              pref.contentStructureLastDownloadDate =
+                  coursePathModel.lastUpdateTime;
+              pref.testLastDownloadDate = coursePathModel.lastUpdateTime;
+            }
           }
-          if (result) {
-            pref.productDBCopySuccessFull = true;
-            pref.contentStructureLastDownloadDate =
-                coursePathModel.lastUpdateTime;
-            pref.testLastDownloadDate = coursePathModel.lastUpdateTime;
-          }
-        }
-        emit(
-          GetCouresePathCompletedState(
-            coursePath: coursePath ?? "-",
-            destinationFileName: directory,
-          ),
-        );
-        //  await downloadCourse(
-        //   url: coursePath ?? "",
-        //   destinationFileName: directory,
-        // );
-      });
-    } catch (e) {
-      emit(GetCouresePathFailedState(errorMessage: e.toString()));
+
+          emit(
+            GetCouresePathCompletedState(
+              coursePath: coursePath ?? "-",
+              destinationFileName: directory,
+            ),
+          );
+          //  await downloadCourse(
+          //   url: coursePath ?? "",
+          //   destinationFileName: directory,
+          // );
+        });
+      } catch (e) {
+        emit(GetCouresePathFailedState(errorMessage: e.toString()));
+      }
+    } else {
+      emit(AllSet());
     }
   }
 
@@ -523,7 +530,9 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
       ) async {
         if (total != -1) {
           progress = (received / total) * 100;
-          emit(DownloadProgress(progress: progress));
+          emit(DownloadProgress(
+            progress: progress,
+          ));
           // AppLogger.log("${progress.toStringAsFixed(0)}%");
           if (progress == 100) {
             completer.complete(true);

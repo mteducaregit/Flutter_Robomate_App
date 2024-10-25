@@ -53,12 +53,22 @@ class _CourseScreenState extends BaseState<CourseScreen>
     _tabController?.addListener(_handleTabSelection);
     super.initState();
   }
-
+@override
+  void dispose() {
+  _tabController?.dispose();
+    super.dispose();
+  }
   @override
   Widget build(BuildContext context) {
     if (_tabController != null) {
-      _tabController?.animateTo(
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!));
+      try {
+       var selectedSubject=SessionManager.instance.selectedSubject!;
+          _tabController?.animateTo(
+              _listSubject.indexOf(selectedSubject));
+        }catch(e)
+    {
+      AppLogger.log(e.toString());
+    }
     }
     return BlocBuilder<CourseBloc, CourseState>(
         bloc: bloc,

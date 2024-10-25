@@ -25,7 +25,8 @@ label.css-label.cb0 {
     height: 38px; /* Match height to the image size */
     line-height: 38px; /* Center the text vertically */
     vertical-align: middle;
-	
+	 font-size: 37px !important;
+
 }
 
     .radio-container {

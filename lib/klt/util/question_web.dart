@@ -68,7 +68,7 @@ class QuestionWeb{
         str.write("<h3>");
       }
       vo.questionText= vo.questionText?.replaceAll("\$\$", "\$#");
-      str.write("<div id=\"div1\" style=\"font-size: ${_getQuestionTextSize()};display:none;\">${vo.questionText}</div>");
+      str.write("<div id=\"div1\" style=\"font-size: ${_getQuestionTextSize()};font-size:${_getQuestionOptionTextSize()};\">${vo.questionText}</div>");
 
       if (isTablet) {
         str.write("</h3>");
@@ -168,7 +168,7 @@ class QuestionWeb{
       str.write("<h3>");
     }
     vo.questionText= vo.questionText?.replaceAll("\$\$", "\$#");
-    str.write("<div id=\"div1\" style=\"font-size: ${_getQuestionTextSize()};display:none;\">${vo.questionText}</div>");
+    str.write("<div id=\"div1\" style=\"font-size: ${_getQuestionTextSize()};font-size:${_getQuestionOptionTextSize()};\">${vo.questionText}</div>");
 
     if (isTablet) {
       str.write("</h3>");
@@ -694,42 +694,42 @@ class QuestionWeb{
       vo.option6= vo.option6?.replaceAll("\$\$", "\$#");
 
       if (!isEmpty( vo.option1)) {
-        str.write('<div id="div2" style="display:none">$strLabelTransparent'
+        str.write('<div id="div2" style="font-size:${_getQuestionOptionTextSize()}">$strLabelTransparent'
             '<label for="r1" style="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">1.  ---  ${vo.option1}</label></div>');
         str.write('<br>');
         strUserAnswerOrder += "1";
       }
 
       if (!isEmpty( vo.option2)) {
-        str.write('<div id="div3" style="display:none">$strLabelTransparent'
+        str.write('<div id="div3" style="font-size:${_getQuestionOptionTextSize()}">$strLabelTransparent'
             '<label for="r2" style="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">2.  ---  ${vo.option2}</label></div>');
         str.write('<br>');
         strUserAnswerOrder += "2";
       }
 
       if (!isEmpty( vo.option3)) {
-        str.write('<div id="div4" style="display:none">$strLabelTransparent'
+        str.write('<div id="div4" style="font-size:${_getQuestionOptionTextSize()}">$strLabelTransparent'
             '<label for="r3" style="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">3.  ---  ${vo.option3}</label></div>');
         str.write('<br>');
         strUserAnswerOrder += "3";
       }
 
       if (!isEmpty( vo.option4)) {
-        str.write('<div id="div5" style="display:none">$strLabelTransparent'
+        str.write('<div id="div5" style="font-size:${_getQuestionOptionTextSize()}">$strLabelTransparent'
             '<label for="r4" style="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">4.  ---  ${vo.option4}</label></div>');
         str.write('<br>');
         strUserAnswerOrder += "4";
       }
 
       if (!isEmpty( vo.option5)) {
-        str.write('<div id="div6" style="display:none">$strLabelTransparent'
+        str.write('<div id="div6" style="font-size:${_getQuestionOptionTextSize()}">$strLabelTransparent'
             '<label for="r5" style="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">5.  ---  ${vo.option5}</label></div>');
         str.write('<br>');
         strUserAnswerOrder += "5";
       }
 
       if (!isEmpty( vo.option6)) {
-        str.write('<div id="div7" style="display:none">$strLabelTransparent'
+        str.write('<div id="div7" style="font-size:${_getQuestionOptionTextSize()}">$strLabelTransparent'
             '<label for="r6" style="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">6.  ---  ${vo.option6}</label></div>');
         strUserAnswerOrder += "6";
       }
@@ -917,7 +917,7 @@ class QuestionWeb{
     vo.option5= vo.option5?.replaceAll("\$\$", "\$#");
     vo.option6= vo.option6?.replaceAll("\$\$", "\$#");
     if ( !isEmpty( vo.option1)) {
-      String strOption1 = "<div id=\"div2\" style=\"display:none\">$strIconLabelTransparent" +
+      String strOption1 = "<div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent" +
           "<input type=\"radio\" id =\"r1\" class=\"css-checkbox rb\" name=\"radioName\" value=\"1\" disabled=\"disabled\">";
       String strRadioLabel = "A." + "<label for =\"r1\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option1}</label></div>";
 
@@ -1031,7 +1031,7 @@ class QuestionWeb{
 
     StringBuffer str = StringBuffer();
 
-    String strOption1 = "<div id=\"div2\" style=\"display:none\">$strIconLabelTransparent"
+    String strOption1 = "<div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent"
         "<input type=\"radio\" id=\"r1\" class=\"css-checkbox rb\" name=\"radioName\" value=\"1\" disabled=\"disabled\">";
 
     String strRadioLabel = "<label for=\"r1\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">True</label></div>";
@@ -1084,27 +1084,27 @@ class QuestionWeb{
     String strLabelTransparent = "<label class=\"icon-\" style='vertical-align:center;font-size:${_getQuestionTextSize()};color:#ffffff'>Y</label>";
     StringBuffer str = StringBuffer();
     if ( !isEmpty(vo.option1)) {
-      str.write(" <div id=\"div2\" style=\"display:none\">$strLabelTransparent<label for=\"r1\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">1.  ---  ${vo.option1}</label></div>");
+      str.write(" <div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r1\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">1.  ---  ${vo.option1}</label></div>");
       str.write("<br>");
     }
     if ( !isEmpty(vo.option2)) {
-      str.write("<div id=\"div3\" style=\"display:none\">$strLabelTransparent<label for=\"r2\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">2.  ---  ${vo.option2}</label></div>");
+      str.write("<div id=\"div3\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r2\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">2.  ---  ${vo.option2}</label></div>");
       str.write("<br>");
     }
     if ( !isEmpty(vo.option3)) {
-      str.write("<div id=\"div4\" style=\"display:none\">$strLabelTransparent<label for=\"r3\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">3. ---  ${vo.option3}</label></div>");
+      str.write("<div id=\"div4\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r3\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">3. ---  ${vo.option3}</label></div>");
       str.write("<br>");
     }
     if ( !isEmpty(vo.option4)) {
-      str.write("<div id=\"div5\" style=\"display:none\">$strLabelTransparent<label for=\"r4\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">4. ---  ${vo.option4}</label></div>");
+      str.write("<div id=\"div5\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r4\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">4. ---  ${vo.option4}</label></div>");
       str.write("<br>");
     }
     if ( !isEmpty(vo.option5)) {
-      str.write("<div id=\"div6\" style=\"display:none\">$strLabelTransparent<label for=\"r5\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">5. ---  ${vo.option5}</label></div>");
+      str.write("<div id=\"div6\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r5\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">5. ---  ${vo.option5}</label></div>");
       str.write("<br>");
     }
     if ( !isEmpty(vo.option6)) {
-      str.write("<div id=\"div7\" style=\"display:none\">$strLabelTransparent<label for=\"r6\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">6.  ---  ${vo.option6}</label></div>");
+      str.write("<div id=\"div7\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r6\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">6.  ---  ${vo.option6}</label></div>");
       str.write("<br>");
     }
 

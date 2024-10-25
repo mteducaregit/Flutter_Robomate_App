@@ -90,7 +90,11 @@ dependencies:
   fl_chart: ^0.68.0
   flutter_image_compress: ^2.3.0
   in_app_update: ^4.2.3
+
   skeletonizer: ^1.4.2
+
+  gif_view: ^0.4.4
+
 
 dev_dependencies:
   #  flutter_test:
@@ -112,11 +116,11 @@ flutter:
     - assets/mt_template.css
     - assets/mt_template_tablet.css
     - assets/style.css
+    - assets/bootstrap.min.css
     - assets/fonts/RENFREWN.ttf
     - assets/fonts/AakritiRegular.ttf
     - assets/fonts/AKRUTI_L.ttf
     - assets/fonts/akrutidevnatrajnormal.ttf
-    - assets/MathJax/MathJax.js
     - assets/appjs/jquery-2.2.0.min.js
     - assets/fonts/Open Sans Light/OpenSans.ttf
 

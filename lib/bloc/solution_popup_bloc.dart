@@ -17,6 +17,8 @@ import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../helpers/db_helper/test_db_helper.dart';
 import '../klt/core/types/question_type.dart';
+import '../klt/features/dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
+import '../klt/features/dynamic_welcome/model/dynamic_welcome_model.dart';
 import '../klt/features/welcome/bloc/welcome_bloc.dart';
 import '../klt/features/welcome/model/welcome_model.dart';
 import '../models/app_config_model.dart';
@@ -61,6 +63,7 @@ class SolutionPopUpBloc extends BaseCubit<SolutionPopUpState> {
   final connectivityResult = Connectivity().checkConnectivity();
   final AuthRepository _authRepository = AuthRepository();
   DateFormat formatYYYYMMDD = DateFormat("yyyy-MM-dd HH:mm");
+  DateFormat formatYYYMMDDTHH = DateFormat("yyyy-MM-dd'T'HH:mm:ss");
 
   List<TestTileModel>? arrTestList ;
 
@@ -539,7 +542,7 @@ List<QuestionImageModel> questionImageList=[];
 
     if(questionImageList.length>0)
       {
-        await TestDBHelper.manipulateQuestionImageData(questionImageList);
+        await TestDBHelper.manipulateQuestionImageDataRoboAssess(questionImageList);
       }
 
      return pdfUrl ;
@@ -852,19 +855,18 @@ String generateSortedAnswer(String answer) {
         AppConfigurationResponse appConfigurationResponse = AppConfigurationResponse.fromJson(response.data);
         final config = appConfigurationResponse.config;
 
-if(config?.today!=null)
+     if(config?.today!=null)
   {
 
      try {
        DateFormat format1 = DateFormat("yyyy-MM-dd HH:mm:ss");
-       DateFormat format2 = DateFormat("yyyy-MM-dd'T'HH:mm:ss");
 
        DateTime currentDate = format1.parse(
            config?.today.toString() ?? DateTime.now().toString());
-       DateTime startDate = format2.parse(
+       DateTime startDate = formatYYYMMDDTHH.parse(
            testTile?.testAssignStartDate.toString() ??
                DateTime.now().toString());
-       DateTime endDate = format2.parse(
+       DateTime endDate = formatYYYMMDDTHH.parse(
            testTile?.testAssignSEndDate.toString() ??
                DateTime.now().toString());
        DateFormat formatMMMyyy = DateFormat("dd MMM yyyy HH:mm:ss");
@@ -874,8 +876,10 @@ if(config?.today!=null)
   {
     if( currentDate.isBefore(endDate))
         {
+     // todo: openSolutionScreen
+      await openSolutionScreen(testTile, true, "");
 
-        }
+    }
     else
       {
         hideLoader(context);
@@ -912,7 +916,11 @@ else
                    {
                    await   getDynamicTestOMRQuestionDetails(testTile);
 
-                   }
+                   }else
+                     {
+                       // todo:subjectivePaperCall
+                      await   subjectivePaperCall(testTile);
+                     }
                }
           }
   }
@@ -929,6 +937,37 @@ else
       rethrow;
     }
   }
+Future<void> subjectivePaperCall(TestTileModel? testTile)
+async{
+String subjectivePaperData=  await TestDBHelper.getSubjectivePaperData(testTile?.onlineStudentAssignmentPaperId);
+  if(subjectivePaperData.isEmpty)
+    {
+      if(connectivityResult!=ConnectivityResult.none){
+        await _testRepository.getDynamicSubjectiveTestHtml(testTile?.testCode).then((value)async{
+          Map<String,dynamic> content=value.data;
+try {
+  if (content.containsKey("SubjectiveTestHtml")) {
+    String data = content["SubjectiveTestHtml"];
+    await TestDBHelper.insertSubjectivePaperData(
+        data, testTile?.onlineStudentAssignmentPaperId);
+    await createAndShowHtmlPaper(data, testTile?.testName);
+  }
+}catch(e) { }
+
+        });
+      }else
+        {
+          AppMessage.errorMessage("Internet connection unavailable.");
+
+        }
+    }else
+      {
+        await createAndShowHtmlPaper(subjectivePaperData,testTile?.testName);
+
+      }
+
+}
+
 
    Future<void>getDynamicTestOMRQuestionDetails(TestTileModel? testTile)
   async{
@@ -1041,10 +1080,8 @@ else
 
    Future<void> submitFinishedTest(TestTileModel? testTile,bool isLaunchTestWelcomeScreen) async{
      bool isForceFulSubmit = false;
-     DateFormat formateDate = DateFormat("yyyy-MM-dd'T'HH:mm:ss");
-
       try {
-        if (formateDate.parse(testTile?.testAssignSEndDate ?? "").isBefore(
+        if (formatYYYMMDDTHH.parse(testTile?.testAssignSEndDate ?? "").isBefore(
             DateTime.now())) {
           if (testTile?.testStatus != null) {
             if (testTile?.testStatus?.isNotEmpty == true &&
@@ -1396,10 +1433,29 @@ if(isQuestionCorrect)
 
   }
 
-  // todo:Linn  navigate to testWelcomeScreen
-  goToTestWelcomeScreen(TestTileModel? model)
-  {
-    AppMessage.successMessage("goToTestWelcomeScreen");
+
+  goToTestWelcomeScreen(TestTileModel? model) async{
+
+      BlocProvider.of<KTDynamicWelcomeBloc>(context).add(
+      KTDynamicWelcomePassDataEvent(data: KTDynamicWelcomeModel(
+        questionCode: "",
+          duration:model?.paperTotalDuration??0,
+          noOfQuestion:int.tryParse(model?.paperTotalQuestion??"0")??0,
+          testCategory: model?.categoryName??"",
+          chapterCode: model?.chapterCode??"",
+          testDisplayName: model?.testName??"N/A",
+          contentTypeCode: "",
+          testCode: model?.testCode??"N/A",
+          productContentCode: "",
+          onlineStudentAssignmentId:model?.onlineStudentAssignmentID ,
+          testTypeCode:"" ,
+          solutionStatus:"",
+          isQuestionChanged:false
+      ), color: "#20b688"),
+    );
+
+    Navigator.of(context).pushNamed(Routes.dynamicTestWelcomeScreen, arguments: null);
+
   }
 // todo:Linn  navigate to testOMRTestScreen
   void goToOMRTestScreen(TestTileModel? testTile) {

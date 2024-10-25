@@ -321,7 +321,7 @@ class _DynamicTestListItemContainer
         .showMenuItem();
   }
 
-  void handlePlayContainer(TestTileModel? testTile) {
+  Future<void> handlePlayContainer(TestTileModel? testTile) async{
     try {
       var date = formateYYYYMMDDHHMMSS
           .parse(testTile?.testAssignSEndDate ?? DateTime.now().toString());
@@ -335,7 +335,7 @@ class _DynamicTestListItemContainer
                 (testTile?.noOfAttempts ?? 0))) {
           if (testTile?.testStatus == "started") {
             if (isConnectionAvailable == true) {
-              bloc.onTestClick(testTile);
+           await bloc.onTestClick(testTile);
             } else {
               AppMessage.errorMessage("Internet connection unavailable.");
             }
@@ -344,7 +344,7 @@ class _DynamicTestListItemContainer
           }
         } else {
           if (isConnectionAvailable == true) {
-            bloc.onTestClick(testTile);
+            await  bloc.onTestClick(testTile);
           } else {
             AppMessage.errorMessage("Internet connection unavailable.");
           }

@@ -11,6 +11,7 @@ import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:video_player/video_player.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../bloc/home_bloc.dart';
 import '../../bloc/subject_details/test_bloc.dart';
@@ -75,7 +76,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       arg = context.arguments as Map?;
       initVideoController();
     });
-
+    _enableWakeLock();
     Map<String, dynamic> eventValue = {
       "Course_code": SessionManager.instance.selectedProduct.courseCode,
       "Course_name": SessionManager.instance.selectedProduct.courseCode,
@@ -131,9 +132,23 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
     _chewieController?.dispose();
+    _disableWakeLock();
     super.dispose();
   }
 
+  _enableWakeLock(){
+    try {
+      WakelockPlus.enable();
+    } catch (_) {
+    }
+  }
+
+  _disableWakeLock(){
+    try{
+      WakelockPlus.disable();
+    } catch(_){
+  }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -649,6 +664,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           setState(() {
             _videoPlayerController
                 ?.seekTo(Duration(milliseconds: videoPosition ?? 1000));
+            _videoPlayerController?.play();
             _videoPlayerController?.setLooping(false);
           });
         }, onError: (e) {

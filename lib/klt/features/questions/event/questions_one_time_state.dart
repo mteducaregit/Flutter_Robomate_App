@@ -47,7 +47,8 @@ final int index;
 final class QuestionsOneTimeMatchColumnDialog extends QuestionsOneTimeState {
   final bool shouldShow;
   final int index;
-  QuestionsOneTimeMatchColumnDialog({required this.shouldShow, required this.index});
+  final String initAnswer;
+  QuestionsOneTimeMatchColumnDialog({required this.shouldShow, required this.index , required this.initAnswer});
 }
 
 final class QuestionsOneTimeOrderDialog extends QuestionsOneTimeState {

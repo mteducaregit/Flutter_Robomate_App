@@ -1,0 +1,19 @@
+{
+  "Banner": [
+    {
+      "BannerLink": "file:///android_asset/images/banner01.webp",
+      "LinkType": "image",
+      "Sequence": 1
+    },
+    {
+      "BannerLink": "file:///android_asset/images/banner02.webp",
+      "LinkType": "image",
+      "Sequence": 2
+    },
+    {
+      "BannerLink": "file:///android_asset/images/banner03.webp",
+      "LinkType": "image",
+      "Sequence": 3
+    }
+  ]
+}

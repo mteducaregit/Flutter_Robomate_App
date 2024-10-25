@@ -1,0 +1,16 @@
+{
+  "MessageTypeData": [
+    {
+      "MessageName": "Message",
+      "MessageCode": "1"
+    },
+    {
+      "MessageName": "Complaint(s)",
+      "MessageCode": "2"
+    },
+    {
+      "MessageName": "Suggestion(s)",
+      "MessageCode": "3"
+    }
+  ]
+}

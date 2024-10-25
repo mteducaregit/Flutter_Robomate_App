@@ -118,14 +118,31 @@ class TestRepository extends BaseRepository {
 
   Future<Response> getDynamicTestOMRQuestionDetails(String testCode) async {
     try {
-      return await dio.get(
-          sprintf(Endpoints.dynamicTestSubjectSolutionDetails, [testCode]));
+// <<<<<<< bug-fixing/loginapi
+//       return await dio.get(
+//           sprintf(Endpoints.dynamicTestSubjectSolutionDetails, [testCode]));
+// =======
+      return await dio.get(sprintf(Endpoints.dynamicTestOMRQuestionDetails,
+          [testCode]));
+// >>>>>>> development
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
   }
+  Future<Response> getDynamicSubjectiveTestHtml(String? testCode) async{
+
+    try {
+      return await dio.get(sprintf(Endpoints.dynamicTestSubjectPaperDetails,
+          [testCode]));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
 
   Future<Response> sendOMRDynamicTestDetails(
       {DynamicTestIndividualModel? individualTest,

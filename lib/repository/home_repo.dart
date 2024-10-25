@@ -11,6 +11,10 @@ import '../utils/session_manager.dart';
 import 'base_repo.dart';
 
 class HomeRepository extends BaseRepository {
+  bool   isEmpty(String? str) {
+    return str == null || str.isEmpty;
+  }
+
   Future<Response> logout() async {
     try {
       return await dio.post(Endpoints.logOut);
@@ -177,13 +181,13 @@ class HomeRepository extends BaseRepository {
       required String? productCode,
       required String? date}) async {
     try {
-      if (date?.isNotEmpty == true) {
+      if (!isEmpty(date) ) {
         return await dio.get(sprintf(Endpoints.chapterActivationWithDate,
             [userCode, productCode, date]));
       } else {
         return await dio
             .get(sprintf(Endpoints.chapterActivation, [userCode, productCode]));
-      }
+    }
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

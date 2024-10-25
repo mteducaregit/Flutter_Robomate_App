@@ -41,7 +41,6 @@ class TestDBHelper {
     try {
       RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
     for( TestTileModel testVo in listOfTestTile??[]) {
-  Map<String, dynamic> map = testVo.toDBJson();
   Map<String, dynamic> cv = {
     RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId: testVo.onlineStudentAssignmentID,
     RoboAssessDBTableColumn.colDynamicTestTestId: testVo.testID,
@@ -1050,7 +1049,7 @@ for(  int  i =0;i<questionList.length;i++)
 
      return questionList;
    }
-   static  Future<List<QuestionModel>> getDynamicSectionList(int onlineAssignmentID)
+   static  Future<List<QuestionModel>> getDynamicSectionList(int? onlineAssignmentID)
    async{
      RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
      List<QuestionModel> questionList=[];
@@ -1064,10 +1063,10 @@ for(  int  i =0;i<questionList.length;i++)
         var content = contentList?[0];
         QuestionModel question=QuestionModel();
 
-        question.sectionId=content?["DynamicQueSectionID"];
-        question.sectionName=content?["DynamicQueSectionName"];
-        question.sectionSequence=content?["DynamicQueSectionSeq"];
-        question.questionNo=content?["DynamicQuestionNum"];
+        question.sectionId=content?[RoboAssessDBTableColumn.colDynamicQuestionSectionId];
+        question.sectionName=content?[RoboAssessDBTableColumn.colDynamicQuestionSectionName];
+        question.sectionSequence=content?[RoboAssessDBTableColumn.colDynamicQuestionSectionSeq];
+        question.questionNo=content?[RoboAssessDBTableColumn.colDynamicQuestionNumber];
 if(question.sectionId!=0 && question.sectionName?.isNotEmpty==true)
   {
     questionList.add(question);
@@ -1081,7 +1080,7 @@ if(question.sectionId!=0 && question.sectionName?.isNotEmpty==true)
    }
 
 
-  static  Future<void> manipulateQuestionImageData(List<QuestionImageModel> questionImageList) async{
+  static  Future<void> manipulateQuestionImageDataRoboAssess(List<QuestionImageModel> questionImageList) async{
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
 
     for ( var questionImage  in questionImageList)
@@ -1191,7 +1190,50 @@ if(question.sectionId!=0 && question.sectionName?.isNotEmpty==true)
     }
 
   }
+static Future<String>getSubjectivePaperData(String? onlineStudentAssignmentID)
+async{
+  String subjectivePaper = "";
+try {
+  RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
+  String query = "SELECT ${RoboAssessDBTableColumn
+      .colDynamicTestSubjectivePaperHtml} FROM ${RoboAssessDBTableColumn
+      .tableDynamicTest} WHERE ${RoboAssessDBTableColumn
+      .colDynamicTestOnlineStudentAssignmentId} = ${onlineStudentAssignmentID}";
 
+  var contentList = await db.rawQueryRows(query);
+  var content = contentList?.firstOrNull;
+  subjectivePaper = content?[0];
+}catch(e)
+  {
+
+  }
+
+  return subjectivePaper;
+}
+
+  static  Future<void>  insertSubjectivePaperData(String html, String? onlineStudentAssignmentID)
+  async{
+    RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
+    try{
+      Map<String,dynamic> cv={
+        RoboAssessDBTableColumn.colDynamicTestSubjectivePaperHtml:  html,
+
+      };
+
+
+      String whereClause = "${RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId}= ${onlineStudentAssignmentID}";
+
+      await db.updateWithConfig(
+        RoboAssessDBTableColumn.tableDynamicTest,
+        cv,
+        whereClause,
+      );
+
+    }catch(e)
+    {
+
+    }
+  }
   static  Future<String> getCompletedTestAssignmentPaperID(int? lastAttemptNumber, int? onlineStudentAssignmentID) async{
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
 
@@ -1578,6 +1620,161 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
     {
 
     }
+  }
+  static Future<List<QuestionModel>> getQuestionLists({required String? questionCode}) async{
+    RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
+
+    List<QuestionModel> questionList=[];
+    try
+    {
+      String query = '''
+    SELECT DISTINCT
+      ${RoboAssessDBTableColumn.colDynamicQuestionCode},  ${RoboAssessDBTableColumn.colDynamicQuestionText}, ${RoboAssessDBTableColumn.colDynamicQuestionType}, 
+      ${RoboAssessDBTableColumn.colDynamicQuestionOption1}, ${RoboAssessDBTableColumn.colDynamicQuestionOption2}, ${RoboAssessDBTableColumn.colDynamicQuestionOption3}, 
+      ${RoboAssessDBTableColumn.colDynamicQuestionOption4}, ${RoboAssessDBTableColumn.colDynamicQuestionOption5}, ${RoboAssessDBTableColumn.colDynamicQuestionOption6}, 
+      ${RoboAssessDBTableColumn.colDynamicQuestionRightAns}, ${RoboAssessDBTableColumn.colDynamicQuestionWrongAns}, ${RoboAssessDBTableColumn.colDynamicQuestionSkipMarks}, 
+      ${RoboAssessDBTableColumn.colDynamicQuestionParagraphText}, ${RoboAssessDBTableColumn.colDynamicQuestionIsTextualExpl}, ${RoboAssessDBTableColumn.colDynamicQuestionIsAVExpl},
+      ${RoboAssessDBTableColumn.colDynamicQuestionAnswerText}, ${RoboAssessDBTableColumn.colDynamicQuestionExplanation}, 
+      ${RoboAssessDBTableColumn.colDynamicQuestionProductContentCodeAV}, ${RoboAssessDBTableColumn.colDynamicQuestionProductContentCodeTAT}, 
+      ${RoboAssessDBTableColumn.colDynamicQuestionStartTime},${RoboAssessDBTableColumn.colDynamicQuestionEndTime}, 
+      ${RoboAssessDBTableColumn.colDynamicQuestionInsturction}, ${RoboAssessDBTableColumn.colDynamicQuestionMatchA}, 
+       ${RoboAssessDBTableColumn.colDynamicQuestionMatchB},  ${RoboAssessDBTableColumn.colDynamicQuestionMatchC} 
+    FROM   ${RoboAssessDBTableColumn.tableDynamicQuestion} 
+    WHERE  ${RoboAssessDBTableColumn.colDynamicQuestionCode} IN ($questionCode)
+  ''';
+
+      final contentList = await db.rawQueryRows(query);
+      List<QuestionModel>? questionList=[];
+
+      if (contentList != null) {
+        for (var content in contentList) {
+          QuestionModel model = QuestionModel();
+          model.questionCode = content["QuestionCode"];
+          model.questionText = content["QuestionText"];
+          model.questionType = content["QuestionType"];
+          model.option1 = content["Option1"];
+          model.option2 = content["Option2"];
+          model.option3 = content["Option3"];
+          model.option4 = content["Option4"];
+          model.option5 = content["Option5"];
+          model.option6 = content["Option6"];
+          model.answerText = content["AnswerText"];
+          model.rightAns = content["RightAns"];
+          model.wrongAns = content["WrongAns"];
+          model.skipMarks = content["SkipMarks"];
+          model.productContentCodeAV = content["ProductContentCodeAV"];
+          model.startTime = content["StartTime"];
+          model.endTime = content["EndTime"];
+          model.explanation = content["Explanation"];
+          model.paragraphText = content["ParagraphText"];
+          model.instructions = content["Instructions"];
+          model.matchA = content["MatchA"];
+          model.matchB = content["MatchB"];
+          model.matchC = content["MatchC"];
+          model.isTextualExpl = content["IsTextualExpl"] == 1 ? true : false;
+
+          String queryQuestionImage = " SELECT ImageName, DataUri FROM ${RoboAssessDBTableColumn
+              .tableDynamicQuestionImage} WHERE ${RoboAssessDBTableColumn
+              .colDynamicQuestionImageCode} = '${model.questionCode}'";
+
+          final imageContentList = await db.rawQueryRows(queryQuestionImage);
+          if (imageContentList != null) {
+            for (var imageContent in imageContentList) {
+              String imageName = imageContent['ImageName'] ?? "";
+              String dataUri = imageContent['DataUri'] ?? "";
+
+              if (model.paragraphText != null &&
+                  model.paragraphText!.contains(imageName ?? "")) {
+                var seperateIt = dataUri.split("\"");
+                try {
+                  String generateIt = model.paragraphText!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.paragraphText = generateIt;
+                } catch (e) {
+                  AppLogger.log("error in paragraphText --> ${e.toString()}");
+                }
+              }
+              if (model.questionText != null &&
+                  model.questionText!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.questionText!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.questionText = generateIt;
+              }
+
+              if (model.option1 != null && model.option1!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.option1!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.option1 = generateIt;
+              }
+              if (model.option2 != null && model.option2!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.option2!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.option2 = generateIt;
+              }
+              if (model.option3 != null && model.option3!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.option3!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.option3 = generateIt;
+              }
+              if (model.option4 != null && model.option4!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.option4!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.option4 = generateIt;
+              }
+              if (model.option5 != null && model.option5!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.option5!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.option5 = generateIt;
+              }
+              if (model.option6 != null && model.option6!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.option6!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.option6 = generateIt;
+              }
+              if (model.explanation != null &&
+                  model.explanation!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.explanation!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.explanation = generateIt;
+              }
+              if (model.matchA != null && model.matchA!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.matchA!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.matchA = generateIt;
+              }
+              if (model.matchB != null && model.matchB!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.matchB!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.matchB = generateIt;
+              }
+              if (model.matchC != null && model.matchC!.contains(imageName)) {
+                var seperateIt = dataUri.split("\"");
+                String generateIt = model.matchC!.replaceAll(
+                    imageName, seperateIt[1]);
+                model.matchC = generateIt;
+              }
+            }
+          }
+
+          questionList.add(model);
+        }
+      }
+    }catch(e)
+    {
+
+    }
+
+    return questionList;
   }
 
 }

@@ -20,7 +20,9 @@ part 'questions_state.dart';
 
 class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
   final TestModuleRepository repository;
-
+  bool   isEmpty(String? str) {
+    return str == null || str.isEmpty;
+  }
   KTQuestionsBloc({required this.repository})
       : super(KTQuestionsState.initial()) {
     on<KTQuestionsEvent>((event, emit) async {
@@ -67,7 +69,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
           break;
 
         case KTQuestionsSelectMatchColumnDialogEvent():
-          await _showMatchColumnDialog(oneTimeBloc: event.oneTimeBloc,index: event.index);
+          await _showMatchColumnDialog(oneTimeBloc: event.oneTimeBloc,index: event.index,initAnswer: event.initAnswer);
           break;
         case KTQuestionsSelectOrderDialogEvent():
           await _showOrderDialog(oneTimeBloc: event.oneTimeBloc,index: event.index, question: event.question);
@@ -79,6 +81,9 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
             userSelectedAnswer: event.userSelectedAnswer,
           );
           break;
+        case KTQuestionsLoadRefreshEvent():
+          await _onPageRefresh(emitter: emit, isRefresh:true);
+          break;
       }
     });
   }
@@ -87,6 +92,10 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
       {required Emitter<KTQuestionsState> emitter}) async {
     final newPage = state.currentIndex + 1;
     emitter(state.updateCurrentPage(index: newPage));
+  }
+  Future<void> _onPageRefresh(
+      {required Emitter<KTQuestionsState> emitter , required bool isRefresh}) async {
+    emitter(state.setRefresh(isRefresh: isRefresh));
   }
 
   Future<void> _loadQuestionsFromDb(
@@ -169,10 +178,10 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         return   element.answerText?.trim() == element.userSelectedOption?.trim();
       case QuestionType.matchColumn:
         var rightOption=element.answerText?.trim();
-        if(element.selectedOptionNo?.isNotEmpty==true ||element.selectedOptionNo!=null )
+        if(!isEmpty(element.userSelectedOption))
           {
-             if((element.selectedOptionNo?.length??0>0)==true) {
-               var userAnswer = element.selectedOptionNo;
+             if((element.userSelectedOption?.length??0)>0) {
+               var userAnswer = element.userSelectedOption;
                List<String>? rightSeq = rightOption?.split(",");
                List<String>? userOption = userAnswer?.split(",");
                var isUserAnswerRight = false;
@@ -229,17 +238,23 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
 
         case QuestionType.matchColumn:
           double totalMark=0;
-         var rightAnswer= questionModel.answerText?.trim();
-         List<String>? invidividualOption =rightAnswer?.split(",");
-          double marksForIndividualColumn = (double.tryParse(questionModel.rightAns.toString())??0/(invidividualOption?.length??0)??0) ?? 0;
-          List<String>? individualOptionSelected = invidividualOption =questionModel?.selectedOptionNo?.split(",");
-          for( var i=0;i < (invidividualOption?.length?? 0);i++)
-            {
-              if(invidividualOption![i].equalsIgnoreCase(individualOptionSelected![i]))
-                {
-                  totalMark+=marksForIndividualColumn;
-                }
+          try {
+            var rightAnswer = questionModel.answerText?.trim();
+            List<String>? invidividualOption = rightAnswer?.split(",");
+            double marksForIndividualColumn = (double.tryParse(
+                questionModel.rightAns.toString()) ??
+                0 / (invidividualOption?.length ?? 0));
+            List<String>? individualOptionSelected = questionModel
+                ?.userSelectedOption?.split(",");
+            for (var i = 0; i < (invidividualOption?.length ?? 0); i++) {
+              if (invidividualOption![i].toString().equalsIgnoreCase(
+                  individualOptionSelected![i])) {
+                totalMark += marksForIndividualColumn;
+              }
             }
+          }catch(e){
+
+          }
           obtainedMark =totalMark;
           break;
 
@@ -353,9 +368,10 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
     index: index
     ));
   }
-  Future<void> _showMatchColumnDialog({required QuestionsOneTimeBloc oneTimeBloc,required int index}) async {
+  Future<void> _showMatchColumnDialog({required QuestionsOneTimeBloc oneTimeBloc,required String  initAnswer,required int index}) async {
     oneTimeBloc.add(QuestionsOneTimeMatchColumnDialogEvent(
         shouldShow: true,
+        initAnswer:initAnswer,
         index: index
     ));
   }

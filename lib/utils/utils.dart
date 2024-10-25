@@ -469,4 +469,77 @@ class Utils {
 
     return appName;
   }
+   static String getSelectedOptionInABC(int value) {
+    String strOption = "";
+    switch (value) {
+      case 1:
+        strOption = "A";
+        break;
+      case 2:
+        strOption = "B";
+        break;
+      case 3:
+        strOption = "C";
+        break;
+      case 4:
+        strOption = "D";
+        break;
+      case 5:
+        strOption = "E";
+        break;
+      case 6:
+        strOption = "F";
+        break;
+      case 7:
+        strOption = "G";
+        break;
+      case 8:
+        strOption = "H";
+        break;
+      case 9:
+        strOption = "I";
+        break;
+      case 10:
+        strOption = "J";
+        break;
+    }
+    return strOption;
+  }
+
+   static String getSelectedOptionInPQR(int value) {
+    String strOption = "";
+    switch (value) {
+      case 1:
+        strOption = "P";
+        break;
+      case 2:
+        strOption = "Q";
+        break;
+      case 3:
+        strOption = "R";
+        break;
+      case 4:
+        strOption = "S";
+        break;
+      case 5:
+        strOption = "T";
+        break;
+      case 6:
+        strOption = "U";
+        break;
+      case 7:
+        strOption = "V";
+        break;
+      case 8:
+        strOption = "W";
+        break;
+      case 9:
+        strOption = "X";
+        break;
+      case 10:
+        strOption = "Y";
+        break;
+    }
+    return strOption;
+  }
 }

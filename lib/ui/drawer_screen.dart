@@ -124,17 +124,22 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             leadingIcon: const Icon(
               Icons.person_outline,
             ),
-            title: const Text('My Profile'),
+
+            title: Text('My Profile'),
+
             onTap: () {
               Navigator.pop(context);
               Navigator.of(context).pushNamed(Routes.profileScreen);
             },
           ),
           RoboListTile(
+
               leadingIcon: const Icon(
                 Icons.list,
               ),
               title: const Text('Courses'),
+
+
               onTap: () async {
                 var result = await Navigator.pushNamed(
                     context, Routes.subscribedCourseScreen);
@@ -151,18 +156,22 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 }
               }),
           RoboListTile(
-              leadingIcon: const Icon(
+
+              leadingIcon: Icon(
                 Icons.my_library_books_outlined,
               ),
-              title: const Text('Test'),
+              title: Text('Test'),
+
               onTap: () {
                 handleTestContainer(homeBloc.state);
               }),
           RoboListTile(
-            leadingIcon: const Icon(
+
+            leadingIcon: Icon(
               Icons.menu_book_sharp,
             ),
-            title: const Text('Books'),
+            title: Text('Books'),
+
             onTap: () {
               getBooks(homeBloc.state);
             },
@@ -211,6 +220,23 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 },
               );
             },
+
+          ),*/
+
+          RoboListTile(
+            leadingIcon: Icon(
+              Icons.read_more,
+            ),
+            title: Text('About Robomate+'),
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return AboutUsDialog();
+                },
+              );
+            },
+
           ),
           const Spacer(),
           RoboListTile(
@@ -228,7 +254,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             },
           ),
           Container(
-            width: 70.w,
+            width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: ElevatedButton(
               onPressed: () {
@@ -249,7 +275,8 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               child: const Text("Logout"),
             ),
           ),
-          vSpace(10),
+          Spacer()
+          // vSpace(10),
         ],
       ),
     );
@@ -551,7 +578,9 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   }
 
   Future<void> goToStorePage(String? url) async {
-    AppLogger.log("url :$url");
+
+    AppLogger.log("url :${url}");
+
     await Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }

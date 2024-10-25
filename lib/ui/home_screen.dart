@@ -68,6 +68,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    tabletView();
     return BlocBuilder<HomeBloc, HomeState>(
         bloc: _bloc,
         builder: (context, state) {
@@ -340,7 +341,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
   }
 
   fetchData() async {
-    showLoader(context);
     await _bloc.initialiseData().then((value) async {
       try {
         List responses = await Future.wait([
@@ -350,7 +350,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           _bloc.getAllLMSCourseList(),
           _bloc.getChapterActivation(),
         ]);
-        hideLoader(context);
         _banners = responses[0].banner ?? [];
         if (responses[2].banner != null && responses[2]!.banner!.isNotEmpty) {
           _banners = responses[2].banner ?? [];
@@ -361,9 +360,10 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           isDataLoaded = true;
         });
       } catch (e) {
-        // if (mounted) {
-        hideLoader(context);
-        //  }
+
+       // if (mounted) {
+      //  }
+
         AppLogger.log(e.toString());
       }
     });
@@ -701,5 +701,20 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         );
       },
     );
+  }
+
+  void tabletView() {
+    final double deviceWidth = MediaQuery.of(context).size.width;
+    if (deviceWidth > 600) {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    } else {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
+    }
   }
 }

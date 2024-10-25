@@ -9,6 +9,10 @@ import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
+import '../../features/dynamic_question/bloc/dynamic_questions_bloc.dart';
+import '../../features/dynamic_question/event/dynamic_questions_one_time_bloc.dart';
+import '../../features/dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
+import '../../features/dynamic_welcome/event/dynamic_welcome_one_time_bloc.dart';
 import '../../features/questions/event/questions_one_time_bloc.dart';
 import '../../features/summary/event/summary_one_time_bloc.dart';
 import '../../features/upload/bloc/upload_bloc.dart';
@@ -39,4 +43,12 @@ List<BlocProvider> testBlocs = [
   BlocProvider<StructureOneTimeBloc>(create: (context) => sl()),
   // timer
   BlocProvider<TimerCubit>(create: (context) => sl()),
+
+  // dynamic Welcome
+  BlocProvider<KTDynamicWelcomeBloc>(create: (context) => sl()),
+  BlocProvider<DynamicWelcomeOneTimeBloc>(create: (context) => sl()),
+
+  //  dynamic questions
+  BlocProvider<KTDynamicQuestionsBloc>(create: (context) => sl()),
+  BlocProvider<DynamicQuestionsOneTimeBloc>(create: (context) => sl()),
 ];

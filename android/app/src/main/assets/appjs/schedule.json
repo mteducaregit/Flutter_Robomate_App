@@ -1,0 +1,160 @@
+{
+  "Schedule": [
+    {
+      "ScheduleDate": "2018-02-22",
+      "Status": "Absent",
+      "StatusCode": 0,
+      "data": [
+        {
+          "ScheduleCode": "LP201578654",
+          "SubjectCode": "SB201456",
+          "SubjectName": "Physics",
+          "TeacherCode": "TC1338425",
+          "TeacherName": "Ram Shastry",
+          "StartTime": "2018-02-22 12:30",
+          "StopTime": "2018-02-22 14:00",
+          "ScheduleType": "lecture",
+          "ChapterCode": "CH201456",
+          "ChapterName": "Scalars and vector formula",
+          "TestCategory": "",
+          "AttendanceStatus": "Absent",
+          "Reason": "Not feeling well"
+        },
+        {
+          "ScheduleCode": "T4535578654",
+          "SubjectCode": "SB201456",
+          "SubjectName": "Chemistry",
+          "TeacherCode": "TC1338425",
+          "TeacherName": "Ram Shastry",
+          "StartTime": "2018-02-22 12:30",
+          "StopTime": "2018-02-22 14:00",
+          "ScheduleType": "test",
+          "ChapterCode": "CH201456",
+          "ChapterName": "Scalars and vector formula",
+          "TestCategory": "Subjective",
+          "AttendanceStatus": "Absent",
+          "Reason": ""
+        },
+        {
+          "ScheduleCode": "T45385678654",
+          "SubjectCode": "SB201456",
+          "SubjectName": "Maths",
+          "TeacherCode": "TC1338425",
+          "TeacherName": "Ram Shastry",
+          "StartTime": "2018-02-22 12:30",
+          "StopTime": "2018-02-22 14:00",
+          "ScheduleType": "test",
+          "ChapterCode": "CH201456",
+          "ChapterName": "Scalars and vector formula",
+          "TestCategory": "Subjective",
+          "AttendanceStatus": "Absent",
+          "Reason": ""
+        }
+      ]
+    },
+    {
+      "ScheduleDate": "2018-02-24",
+      "Status": "PartialPresent",
+      "StatusCode": 2,
+      "data": [
+        {
+          "ScheduleCode": "L1234568",
+          "SubjectCode": "SB201456",
+          "SubjectName": "Physics",
+          "TeacherCode": "TC1338425",
+          "TeacherName": "Ram Shastry",
+          "StartTime": "2018-02-22 12:30",
+          "StopTime": "2018-02-22 14:00",
+          "ScheduleType": "lecture",
+          "ChapterCode": "CH201456",
+          "ChapterName": "Scalars and vector formula",
+          "TestCategory": "",
+          "AttendanceStatus": "Absent",
+          "Reason": ""
+        },
+        {
+          "ScheduleCode": "T5845168",
+          "SubjectCode": "SB201456",
+          "SubjectName": "Chemistry",
+          "TeacherCode": "TC1338425",
+          "TeacherName": "Ram Shastry",
+          "StartTime": "2018-02-22 12:30",
+          "StopTime": "2018-02-22 14:00",
+          "ScheduleType": "test",
+          "ChapterCode": "CH201456",
+          "ChapterName": "Scalars and vector formula",
+          "TestCategory": "Subjective",
+          "AttendanceStatus": "Absent",
+          "Reason": ""
+        },
+        {
+          "ScheduleCode": "T58853454",
+          "SubjectCode": "SB201456",
+          "SubjectName": "Maths",
+          "TeacherCode": "TC1338425",
+          "TeacherName": "Ram Shastry",
+          "StartTime": "2018-02-22 12:30",
+          "StopTime": "2018-02-22 14:00",
+          "ScheduleType": "test",
+          "ChapterCode": "CH201456",
+          "ChapterName": "Scalars and vector formula",
+          "TestCategory": "Subjective",
+          "AttendanceStatus": "Present",
+          "Reason": ""
+        }
+      ]
+    },
+    {
+      "ScheduleDate": "2018-02-26",
+      "Status": "Present",
+      "StatusCode": 1,
+      "data": [
+        {
+          "ScheduleCode": "LP864564",
+          "SubjectCode": "SB201456",
+          "SubjectName": "Physics",
+          "TeacherCode": "TC1338425",
+          "TeacherName": "Ram Shastry",
+          "StartTime": "2018-02-22 12:30",
+          "StopTime": "2018-02-22 14:00",
+          "ScheduleType": "lecture",
+          "ChapterCode": "CH201456",
+          "ChapterName": "Scalars and vector formula",
+          "TestCategory": "",
+          "AttendanceStatus": "Present",
+          "Reason": ""
+        },
+        {
+          "ScheduleCode": "T856554",
+          "SubjectCode": "SB201456",
+          "SubjectName": "Chemistry",
+          "TeacherCode": "TC1338425",
+          "TeacherName": "Ram Shastry",
+          "StartTime": "2018-02-22 12:30",
+          "StopTime": "2018-02-22 14:00",
+          "ScheduleType": "test",
+          "ChapterCode": "CH201456",
+          "ChapterName": "Scalars and vector formula",
+          "TestCategory": "Subjective",
+          "AttendanceStatus": "Present",
+          "Reason": ""
+        },
+        {
+          "ScheduleCode": "T5658425364",
+          "SubjectCode": "SB201456",
+          "SubjectName": "Maths",
+          "TeacherCode": "TC1338425",
+          "TeacherName": "Ram Shastry",
+          "StartTime": "2018-02-22 12:30",
+          "StopTime": "2018-02-22 14:00",
+          "ScheduleType": "test",
+          "ChapterCode": "CH201456",
+          "ChapterName": "Scalars and vector formula",
+          "TestCategory": "Subjective",
+          "AttendanceStatus": "Present",
+          "Reason": ""
+        }
+      ]
+    }
+  ]
+}

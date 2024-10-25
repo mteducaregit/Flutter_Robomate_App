@@ -23,7 +23,7 @@ class WelcomeInfoSection extends StatelessWidget {
                     '*Before starting this test it is strongly recommended that you close all other apps running on this device except $appName app.',
                 style: const TextStyle(
                         fontFamily: "OpenSans", fontWeight: FontWeight.bold)
-                    .size14() //const PoppinsTextStyle.medium().size14(),
+                    .size13() //const PoppinsTextStyle.medium().size14(),
                 ),
           ],
         ),

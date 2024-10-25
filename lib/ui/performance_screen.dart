@@ -154,6 +154,7 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
                 }).toList(),
               ),
             ),
+
             persistentFooterButtons: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -170,7 +171,7 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
                         color: HexColor.fromHex("#81BF7C"),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Center(
+                      child: const Center(
                         child: Text(
                           'ñ',
                           style: TextStyle(
@@ -236,6 +237,35 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
                         .size16()))
         ],
       ),
+      actions: [
+        Padding(
+          padding: const EdgeInsets.all(7.0),
+          child: InkWell(
+            onTap: () {
+              scrollToMaxExtent();
+            },
+            borderRadius: BorderRadius.circular(25),
+            child: Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.green.shade800,
+              ),
+              child: const Center(
+                child: Text(
+                  "p",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontFamily: 'Robo',
+                    fontSize: 25,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
       centerTitle: true,
     );
   }
@@ -259,13 +289,29 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
 
   scrollToMaxExtent() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (scrollController.position.pixels ==
+          scrollController.position.maxScrollExtent) {
+        scrollController.animateTo(
+          0.0,
+          duration: const Duration(milliseconds: 100),
+          curve: Curves.easeIn,
+        );
+      } else {
+        scrollController.animateTo(
+          scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 100),
+          curve: Curves.easeIn,
+        );
+      }
+    });
+  }
+  /* WidgetsBinding.instance.addPostFrameCallback((_) {
       scrollController.animateTo(
         scrollController.position.maxScrollExtent,
         duration: const Duration(milliseconds: 100),
         curve: Curves.easeIn,
       );
-    });
-  }
+    });*/
 
   Widget buildBuyNow(BuildContext context) {
     var screenWidth = MediaQuery.of(context).size.width;

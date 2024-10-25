@@ -234,17 +234,19 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
             children: [
               Text(
                 "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
-                style: const PoppinsTextStyle.medium().size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
               ),
               vSpace(0.5.h),
               Text(
                 "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
-                style: PoppinsTextStyle.medium().size14(),
+                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
               ),
               vSpace(0.5.h),
               Text(
                 sprintf("View: %1\$s", [state.viewText ?? 0]),
-                style: const PoppinsTextStyle.medium().size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
               )
             ],
           ),

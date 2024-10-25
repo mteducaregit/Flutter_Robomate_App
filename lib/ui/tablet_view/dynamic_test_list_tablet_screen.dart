@@ -262,7 +262,11 @@ class _DynamicTestListTabletScreenState
             ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.help_outline, color: Colors.white),
+          icon: Text(
+            "ũ",
+            style: TextStyle(
+                fontFamily: "RoBo", color: Colors.white, fontSize: 25),
+          ), //const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {
             Intro.of(context).start();
           },

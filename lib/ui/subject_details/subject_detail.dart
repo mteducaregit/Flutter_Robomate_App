@@ -79,13 +79,18 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
               Text(iconData,
                   style: TextStyle(
                       fontFamily: 'Robo',
+                      fontWeight: FontWeight.bold,
                       fontSize: 18,
                       color: _getItemColor(index))),
               Text(text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: PoppinsTextStyle.medium(color: _getItemColor(index))
-                      .size12()),
+                  style: TextStyle(
+                          fontFamily: "OpenSans",
+                          fontWeight: FontWeight.bold,
+                          color: _getItemColor(
+                              index)) //PoppinsTextStyle.medium(color: _getItemColor(index))
+                      .size13()),
             ],
           ),
           onTap: () => _onItemTapped(index),
@@ -101,10 +106,11 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        //  appBar: buildAppBar(context),
-        body: _widgetOptions.elementAt(_selectedIndex),
-        bottomNavigationBar: buildBottomNavigationBar(),
-        floatingActionButton: buildBuyNow(context));
+      //  appBar: buildAppBar(context),
+      body: _widgetOptions.elementAt(_selectedIndex),
+      bottomNavigationBar: buildBottomNavigationBar(),
+      //floatingActionButton: buildBuyNow(context)
+    );
   }
 
   AppBar buildAppBar(BuildContext context) {

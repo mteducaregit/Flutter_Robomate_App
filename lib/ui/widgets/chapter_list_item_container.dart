@@ -76,7 +76,7 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                     child: Text(
                       "${widget.chapter?.chapterDisplayName}",
                       style:
-                          const PoppinsTextStyle.semiBold(color: Colors.black54)
+                          const PoppinsTextStyle.semiBold(color: Colors.black87)
                               .size16(),
                     ),
                   ),
@@ -178,9 +178,12 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
             Expanded(
               child: Text(
                 chapterModule?.moduleDisplayName ?? "",
-                style:
-                    PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
-                        .size14(),
+                style: TextStyle(
+                        fontFamily: "OpenSans",
+                        fontWeight: FontWeight.bold,
+                        color: HexColor.fromHex(
+                            "#2f667c")) // PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
+                    .size14(),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -224,7 +227,10 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
             flex: 9,
             child: Text(
               topic.topicDisplayName ?? "",
-              style: const PoppinsTextStyle.semiBold(color: Colors.blueGrey)
+              style: const TextStyle(
+                      fontFamily: "OpenSans",
+                      color: Colors
+                          .blueGrey) //const PoppinsTextStyle.semiBold(color: Colors.blueGrey)
                   .size15(),
             ),
           ),
@@ -267,8 +273,12 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
               Expanded(
                 flex: 9,
                 child: Text(
+                  maxLines: 2,
                   subTopic?.subTopicDisplayName ?? "",
-                  style: const PoppinsTextStyle.semiBold(color: Colors.blueGrey)
+                  style: const TextStyle(
+                          fontFamily: "OpenSans",
+                          color: Colors
+                              .blueGrey) //const PoppinsTextStyle.semiBold(color: Colors.blueGrey)
                       .size15(),
                 ),
               ),
@@ -305,8 +315,6 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
           ]).then((result) async {
             hideLoader(context);
             if (context.deviceType() == ScreenType.mobile) {
-
-
               await Navigator.pushNamed(context, Routes.videoPlayScreen,
                   arguments: {
                     'chapterModuleDisplayName':

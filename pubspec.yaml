@@ -157,3 +157,17 @@ flutter:
       fonts:
         - asset: assets/fonts/Robo.ttf
 
+    - family: OpenSans
+      fonts:
+        - asset: assets/fonts/Open Sans Light/OpenSans.ttf
+
+    - family: HelveticaNeueBold
+      fonts:
+        - asset: assets/fonts/HelveticaNeueBold.ttf
+    - family: OpenSans-Regular
+      fonts:
+        - asset: assets/fonts/OpenSans-Regular_2.ttf
+
+
+
+

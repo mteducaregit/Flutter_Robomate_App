@@ -37,12 +37,12 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Text(
             subjectName,
-            style: const PoppinsTextStyle.medium(color: Colors.white).size12(),
+            style: const PoppinsTextStyle.light(color: Colors.white).size15(),
           ),
-          Text(
-            testName,
-            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
-          ),
+          Text(testName,
+              style: PoppinsTextStyle.light(color: Colors.white)
+                  .size15() // const PoppinsTextStyle.medium(color: Colors.white).size14(),
+              ),
         ],
       ),
       actions: [
@@ -56,9 +56,7 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),
         ),
-        TimerScreen(
-          onEnd: onTimeUp
-        ),
+        TimerScreen(onEnd: onTimeUp),
         const SizedBox(
           width: 24,
         )

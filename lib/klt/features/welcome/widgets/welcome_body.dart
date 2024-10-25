@@ -48,9 +48,11 @@ class WelcomeBody extends StatelessWidget {
                   style: DefaultTextStyle.of(context).style,
                   children: [
                     TextSpan(
-                      text: 'Type : ',
-                      style: const PoppinsTextStyle.medium().size18(),
-                    ),
+                        text: 'Type : ',
+                        style: const TextStyle(
+                          fontFamily: "OpenSans",
+                        ).size18() //const PoppinsTextStyle.medium().size18(),
+                        ),
                     TextSpan(
                       text: category,
                       style: const PoppinsTextStyle.bold().size18(),

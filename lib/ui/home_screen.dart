@@ -83,7 +83,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                   onPressed: () async {
                     _makeCall();
                   },
-                  backgroundColor: Colors.green,
+                  backgroundColor: Colors.green[400],
                   elevation: 10.0,
                   // Set the elevation
                   mini: false,
@@ -116,7 +116,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                             handleQRCodeReturn(result);
                           }
                         },
-                        backgroundColor: Colors.green,
+                        backgroundColor: Colors.green[400],
                         elevation: 10.0,
                         // Set the elevation
                         mini: false,
@@ -139,7 +139,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
 
   PreferredSizeWidget appBar(BuildContext context, HomeState state) {
     return AppBar(
-      backgroundColor: primaryColor,
+      backgroundColor: redDarkColor,
       title: GestureDetector(
         onTap: () {
           showDialog(
@@ -173,13 +173,18 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         Stack(
           children: [
             IconButton(
-                onPressed: () {
-                  handleSyncActionBar();
-                },
-                icon: const Icon(
-                  Icons.cloud_sync,
+              onPressed: () {
+                handleSyncActionBar();
+              },
+              icon: const Text(
+                "S",
+                style: TextStyle(
+                  fontFamily: 'Robo',
+                  fontSize: 25,
                   color: Colors.white,
-                )),
+                ),
+              ),
+            ),
             if (state.syncCountIsVisible)
               Positioned(
                 top: 0,
@@ -266,7 +271,11 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                     ),
                     title: Text(
                       currentCourse?.productName ?? "",
-                      style: const PoppinsTextStyle.medium()
+                      style: const TextStyle(
+                              fontFamily: "HelveticaNeueBold",
+                              fontWeight: FontWeight.bold,
+                              color:
+                                  brownColor) // const PoppinsTextStyle.medium()
                           .size15()
                           .copyWith(color: brownColor),
                     ),
@@ -303,19 +312,22 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     return Container(
       height: 50,
       width: 100.w,
-      padding: EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: InkWell(
         onTap: () => goToMySchedulePage(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              "Schedule",
-              style: PoppinsTextStyle.medium(color: Colors.blueAccent).size16(),
-            ),
+            Text("Schedule",
+                style: const TextStyle(
+                        fontFamily: "OpenSans", color: Colors.indigo)
+                    .size17()
+                // PoppinsTextStyle.medium(color: Colors.blueAccent).size16(),
+                ),
             Text(
               ">",
-              style: TextStyle(fontFamily: "Robo"),
+              style: const TextStyle(fontFamily: "Robo", color: Colors.indigo)
+                  .size17(),
             ),
           ],
         ),

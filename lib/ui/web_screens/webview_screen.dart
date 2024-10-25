@@ -27,7 +27,7 @@ class _WebViewState extends State<WebViewScreen> {
         appBar: AppBar(
           shadowColor: Colors.red,
           elevation: 0,
-          backgroundColor: Colors.red,
+          backgroundColor: Colors.redAccent[700],
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
             onPressed: () => Navigator.of(context).pop(),
@@ -35,7 +35,7 @@ class _WebViewState extends State<WebViewScreen> {
           title: Text(
             arg['title'] ?? "",
             style:
-                const PoppinsTextStyle.semiBold(color: Colors.white).size16(),
+                const PoppinsTextStyle.semiBold(color: Colors.white).size17(),
           ),
         ),
         body: WebViewWidget(

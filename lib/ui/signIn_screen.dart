@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:in_app_update/in_app_update.dart';
@@ -111,7 +112,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             labelText: 'Enter Your Username/Email ID',
             prefixIcon: SvgPicture.asset(
               "assets/icons/ic_username_prefix.svg",
-              height: 10,
+              height: 25,
             ),
           ),
           vSpace(1.h),
@@ -119,10 +120,10 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             controller: _bloc.passwordController,
             keyboardType: TextInputType.text,
             obscureText: true,
-            labelText: 'Enter Your  password',
+            labelText: 'Enter Your  Password',
             prefixIcon: SvgPicture.asset(
               "assets/icons/ic_password_prefix.svg",
-              height: 10,
+              height: 25,
             ),
           ),
           vSpace(1.h),
@@ -176,10 +177,10 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             style: ElevatedButton.styleFrom(
               textStyle:
                   const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
-              backgroundColor: createAccountButtonColor,
+              backgroundColor: darkPinkColor,
               // Background color
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8.0),
               ),
@@ -232,12 +233,15 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             foregroundColor: Colors.white,
             disabledBackgroundColor: loginButtonDisableColor,
             disabledForegroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 90, vertical: 20),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.0),
             ),
           ),
-          child: const Text("Login"),
+          child: const Text(
+            "Login",
+            style: TextStyle(fontSize: 15),
+          ),
         ),
       ),
     );
@@ -457,7 +461,8 @@ if(vo!=null)
   }
 
   showSDCardAlert() async {
-    AppMessage.showSDCardAlertWithOutCancel(context, appName ?? "RobomatePlus", () async {
+    AppMessage.showSDCardAlertWithOutCancel(context, appName ?? "RobomatePlus",
+        () async {
       handleOnlineVia();
       Navigator.pop(context);
     }, () async {
@@ -576,13 +581,13 @@ if(vo!=null)
               _showUpdateDeniedDialog(context);
             }
           }).catchError((e) {
-       //     _showUpdateDeniedDialog(context);
+            //     _showUpdateDeniedDialog(context);
           });
         }
       }
     } catch (e) {
       print("Failed to check for updates: ${e.toString()}");
-  //    _showUpdateDeniedDialog(context);
+      //    _showUpdateDeniedDialog(context);
     }
   }
 
@@ -607,5 +612,4 @@ if(vo!=null)
       },
     );
   }
-
 }

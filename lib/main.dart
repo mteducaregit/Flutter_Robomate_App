@@ -37,8 +37,6 @@ import 'dart:convert';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'models/notification_model.dart';
 
-
-
 void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -55,7 +53,6 @@ void main() async {
     await setupFirebase();
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {
-
       var tablet = await isTablet();
       List<DeviceOrientation> orientations = tablet
           ? [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]
@@ -64,22 +61,20 @@ void main() async {
       SystemChrome.setPreferredOrientations(orientations).then((_) {
         runApp(const MyApp());
       });
-
     }
-  }, (Object error, StackTrace stack) {
-
-  });
+  }, (Object error, StackTrace stack) {});
 }
 
 Future<bool> isTablet() async {
   double screenWidth = WidgetsBinding.instance.window.physicalSize.width /
       WidgetsBinding.instance.window.devicePixelRatio;
   if (screenWidth > 600) {
-     return true;
+    return true;
   } else {
     return false;
   }
 }
+
 void notificationTapBackground(NotificationResponse notificationResponse) {
   print('notification(${notificationResponse.id}) action tapped: '
       '${notificationResponse.actionId} with'
@@ -89,29 +84,31 @@ void notificationTapBackground(NotificationResponse notificationResponse) {
         'notification action tapped with input: ${notificationResponse.input}');
   }
 }
+
 Future<void> setupFirebase() async {
-   try {
+  try {
+    await Firebase.initializeApp(
+      options: FirebaseOptions(
+        apiKey: "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8",
+        appId: "1:682514296619:android:7f085b72e2d668d7",
+        messagingSenderId: "682514296619",
+        projectId: "robomate-1110",
+      ),
+    );
 
-     await Firebase.initializeApp( options: FirebaseOptions(
-       apiKey: "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8",
-       appId: "1:682514296619:android:7f085b72e2d668d7",
-       messagingSenderId: "682514296619",
-       projectId: "robomate-1110",
-     ),);
+    FirebaseMessaging messaging = FirebaseMessaging.instance;
+    FirebaseMessaging.instance.getToken().then((value) {
+      String? token = value;
+      AppLogger.log("token: ${token}");
+    });
+    // Request permissions on iOS
+    NotificationSettings settings = await messaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
 
-       FirebaseMessaging messaging =  FirebaseMessaging.instance;
-     FirebaseMessaging.instance.getToken().then((value) {
-       String? token = value;
-       AppLogger.log("token: ${token}");
-     });
-     // Request permissions on iOS
-     NotificationSettings settings = await messaging.requestPermission(
-       alert: true,
-       badge: true,
-       sound: true,
-     );
-
-  // Initialize FlutterLocalNotificationsPlugin
+    // Initialize FlutterLocalNotificationsPlugin
 /*  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
   FlutterLocalNotificationsPlugin();
   const AndroidInitializationSettings initializationSettingsAndroid =
@@ -120,22 +117,21 @@ Future<void> setupFirebase() async {
   InitializationSettings(android: initializationSettingsAndroid);
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);*/
 
-     RemoteMessage? initialMessage =
-     await FirebaseMessaging.instance.getInitialMessage();
+    RemoteMessage? initialMessage =
+        await FirebaseMessaging.instance.getInitialMessage();
 
-     if (initialMessage != null) {
-       handleFirebaseMessage(initialMessage);
-     }
-     print('User granted permission: ${settings.authorizationStatus}');
+    if (initialMessage != null) {
+      handleFirebaseMessage(initialMessage);
+    }
+    print('User granted permission: ${settings.authorizationStatus}');
 
-     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-       handleFirebaseMessage(message);
-     });
-     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-       handleFirebaseMessage(message);
-     });
-   }catch(e)
-  {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      handleFirebaseMessage(message);
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      handleFirebaseMessage(message);
+    });
+  } catch (e) {
     AppLogger.log(e.toString());
   }
 }
@@ -169,10 +165,11 @@ Future<void> setupFirebase() async {
 }*/
 
 Future<void> handleFirebaseMessage(RemoteMessage message) async {
-  AppLogger.log(message.notification?.title??"");
+  AppLogger.log(message.notification?.title ?? "");
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-  FlutterLocalNotificationsPlugin();
-  final notificationService = NotificationService(flutterLocalNotificationsPlugin);
+      FlutterLocalNotificationsPlugin();
+  final notificationService =
+      NotificationService(flutterLocalNotificationsPlugin);
 
   if (message.data.isNotEmpty) {
     if (message.data.containsKey("af-uinstall-tracking")) {
@@ -191,14 +188,13 @@ Future<void> handleFirebaseMessage(RemoteMessage message) async {
       final vo = NotificationModel.fromJson(data['data']);
 
       switch (vo.type) {
-        case NotificationType.MARKETING :
-        case  NotificationType.DEEPLINK:
-        case  NotificationType.BANNER:
-          final title =data['Title'] ?? 'Robomate+';
-          final imageUrl =data['Image'] ?? '';
-          final msg =data['Message'] ?? '';
+        case NotificationType.MARKETING:
+        case NotificationType.DEEPLINK:
+        case NotificationType.BANNER:
+          final title = data['Title'] ?? 'Robomate+';
+          final imageUrl = data['Image'] ?? '';
+          final msg = data['Message'] ?? '';
           if (msg.isNotEmpty) {
-
             final deeplinkData = "app://package_name?data=${json.encode(data)}";
             if (imageUrl.isNotEmpty) {
               notificationService.generatePictureStyleNotification(
@@ -216,7 +212,6 @@ Future<void> handleFirebaseMessage(RemoteMessage message) async {
             }
           }
           break;
-
       }
     }
   }
@@ -228,11 +223,10 @@ class MyApp extends StatelessWidget {
 
   const MyApp({super.key});
 
-
   @override
   Widget build(BuildContext context) {
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
+      statusBarColor: primaryColor,
     ));
 
     AppSharedPref _pref = AppSharedPref.instance;

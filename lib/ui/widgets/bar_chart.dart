@@ -70,8 +70,19 @@ class _CustomBarChartState extends BaseState<CustomBarChart> {
     String text =
         widget.listSubject.elementAtOrNull(value.toInt())?.subjectDisplayName ??
             "";
-
     return SideTitleWidget(
+      axisSide: meta.axisSide,
+      space: 4,
+      child: Padding(
+        padding: const EdgeInsets.all(2.0),
+        child: Transform.rotate(
+            angle: -25 * pi / 180,
+            child: Text(text,
+                style:
+                    PoppinsTextStyle.medium(color: Colors.black54).size12())),
+      ),
+    );
+    /* return SideTitleWidget(
       axisSide: meta.axisSide,
       space: 4,
       child: Padding(
@@ -82,7 +93,7 @@ class _CustomBarChartState extends BaseState<CustomBarChart> {
                 style:
                     PoppinsTextStyle.medium(color: Colors.black54).size12())),
       ),
-    );
+    );*/
   }
 
   FlTitlesData get titlesData => FlTitlesData(

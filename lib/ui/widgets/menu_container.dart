@@ -16,8 +16,8 @@ import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
 
 class MenuContainer extends BasePage {
-    BuildContext mContext;
-   MenuContainer({super.key, required this.mContext});
+  BuildContext mContext;
+  MenuContainer({super.key, required this.mContext});
 
   @override
   State<MenuContainer> createState() => _BottomContainerState();
@@ -32,9 +32,9 @@ class _BottomContainerState extends BaseState<MenuContainer> {
 
   @override
   void initState() {
-    bloc =  widget.mContext.read<HomeBloc>();
+    bloc = widget.mContext.read<HomeBloc>();
     bookBloc = widget.mContext.read<BookBloc>();
-    testBloc=widget.mContext.read<TestBloc>();
+    testBloc = widget.mContext.read<TestBloc>();
     performanceBloc = widget.mContext.read<PerformanceBloc>();
     super.initState();
   }
@@ -146,21 +146,27 @@ class _BottomContainerState extends BaseState<MenuContainer> {
               child: Text(
                 icon,
                 style: TextStyle(
-                    fontFamily: "Robo", fontSize: 30, color: Colors.red.shade700),
+                    fontFamily: "Robo",
+                    fontSize: 30,
+                    color: Colors.red.shade700),
               ),
             ),
             Expanded(
               child: Text(
                 title,
-                style: PoppinsTextStyle.bold(color: Colors.red.shade700).size16(),
+                style: TextStyle(
+                        fontFamily: "HelveticaNeueBold",
+                        fontWeight: FontWeight.bold,
+                        color: Colors.red.shade700)
+                    .size16(),
               ),
             ),
             Expanded(
               child: Text(
                 description,
-                maxLines: 2,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const PoppinsTextStyle.medium().size12(),
+                style: const PoppinsTextStyle.medium().size13(),
               ),
             )
           ],
@@ -207,10 +213,8 @@ class _BottomContainerState extends BaseState<MenuContainer> {
               await bloc.onSignInRequest().then((value) {
                 if (value) {
                   bloc.getBookList().then((value) {
-
-                      hideLoader(widget.mContext);
-                      goToBookListPage(pref.selectedCourseCode);
-
+                    hideLoader(widget.mContext);
+                    goToBookListPage(pref.selectedCourseCode);
                   });
                 }
                 hideLoader(widget.mContext);
@@ -233,14 +237,13 @@ class _BottomContainerState extends BaseState<MenuContainer> {
 
   void goToBookListPage(String? courseCode) {
     bookBloc.init().then((value) {
-   //   if (value) {
-        if (widget.mContext.deviceType() == ScreenType.mobile) {
-          Navigator.of(widget.mContext).pushNamed(Routes.bookListScreen);
-        }else
-          {
-            Navigator.of(widget.mContext).pushNamed(Routes.bookListTabletScreen);
-          }
-     // }
+      //   if (value) {
+      if (widget.mContext.deviceType() == ScreenType.mobile) {
+        Navigator.of(widget.mContext).pushNamed(Routes.bookListScreen);
+      } else {
+        Navigator.of(widget.mContext).pushNamed(Routes.bookListTabletScreen);
+      }
+      // }
     });
   }
 
@@ -267,13 +270,14 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   }
 
   handleTestContainer(HomeState state) async {
-    var isPortrait = MediaQuery.of(widget.mContext).orientation == Orientation.portrait;
+    var isPortrait =
+        MediaQuery.of(widget.mContext).orientation == Orientation.portrait;
     if (state.isSubscriptionExpired) {
       popupSubscriptionExpired();
     } else {
       if (connectivityResult == ConnectivityResult.none) {
         showLoader(widget.mContext);
-       await  goToDynamicTestListPage(state);
+        await goToDynamicTestListPage(state);
       } else {
         showLoader(widget.mContext);
         await bloc.onSignInRequest().then((value) {
@@ -301,12 +305,11 @@ class _BottomContainerState extends BaseState<MenuContainer> {
               }
             }
           }
-       //   hideLoader(widget.mContext);
+          //   hideLoader(widget.mContext);
         });
       }
     }
   }
-
 
   void popupSubscriptionExpired() {
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
@@ -351,7 +354,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   }
 
   goToDynamicTestListPage(HomeState state) async {
-   // showLoader(context);
+    // showLoader(context);
     if (connectivityResult != ConnectivityResult.none) {
       String? userCode = SessionManager.instance.userModel.userCode;
       String? productCode = SessionManager.instance.selectedProduct.productCode;
@@ -367,34 +370,33 @@ class _BottomContainerState extends BaseState<MenuContainer> {
         }
       }
 
-      await  testBloc
+      await testBloc
           .getDynamicTestTile(
-          userCode: userCode,
-          productCode: productCode,
-          type: type,
-          date: date)
-          .then((value)  async{
-        await  hideLoader (widget.mContext);
-        if(widget.mContext.deviceType()==ScreenType.mobile) {
-          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
-        }else
-        {
-          await     Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
+              userCode: userCode,
+              productCode: productCode,
+              type: type,
+              date: date)
+          .then((value) async {
+        await hideLoader(widget.mContext);
+        if (widget.mContext.deviceType() == ScreenType.mobile) {
+          await Navigator.of(widget.mContext)
+              .pushNamed(Routes.dynamicTestListScreen);
+        } else {
+          await Navigator.of(widget.mContext)
+              .pushNamed(Routes.dynamicTestListTabletScreen);
         }
       });
-
     } else {
       await testBloc.getDynamicSubjectListFromDB();
-      await   hideLoader(widget.mContext);
-      if(widget.mContext.deviceType()==ScreenType.mobile) {
+      await hideLoader(widget.mContext);
+      if (widget.mContext.deviceType() == ScreenType.mobile) {
         Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListScreen);
-      }else
-      {
-        Navigator.of(widget.mContext).pushNamed(Routes.dynamicTestListTabletScreen);
+      } else {
+        Navigator.of(widget.mContext)
+            .pushNamed(Routes.dynamicTestListTabletScreen);
       }
     }
   }
-
 
   void goToSubscribedCourseScreen() {
     Navigator.pushNamed(widget.mContext, Routes.subscribedCourseScreen);

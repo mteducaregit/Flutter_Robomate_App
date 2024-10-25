@@ -100,7 +100,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                 );
               })
           : const Center(child: Text("No eBooks  available")),
-      floatingActionButton: buildBuyNow(),
+      //  floatingActionButton: buildBuyNow(),
     );
     //  );
   }
@@ -254,7 +254,14 @@ class _BookListScreenState extends BaseState<BookListScreen>
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.help_outline, color: Colors.white),
+          icon: const Text(
+            "ũ",
+            style: TextStyle(
+              fontFamily: 'Robo',
+              fontSize: 25,
+              color: Colors.white,
+            ),
+          ),
           onPressed: () {
             Intro.of(context).start();
           },
@@ -359,7 +366,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
     return AppBar(
       title: Text(
         'RoboBook',
-        style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
+        style: const PoppinsTextStyle.medium(color: Colors.white).size17(),
       ),
       flexibleSpace: const Image(
         image: AssetImage('assets/images/bg_bookList_header.png'),
@@ -372,7 +379,9 @@ class _BookListScreenState extends BaseState<BookListScreen>
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.help_outline, color: Colors.white),
+          icon: const Text("ũ",
+              style: TextStyle(
+                  fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           onPressed: () {},
         ),
       ],

@@ -103,9 +103,10 @@ class _SubjectDetailTabletScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: buildAppBar(context),
-        body: _widgetOptions.elementAt(_selectedIndex),
-        floatingActionButton: buildBuyNow(context));
+      appBar: buildAppBar(context),
+      body: _widgetOptions.elementAt(_selectedIndex),
+      // floatingActionButton: buildBuyNow(context)
+    );
   }
 
   AppBar buildAppBar(BuildContext context) {
@@ -156,11 +157,17 @@ class _SubjectDetailTabletScreenState
                   },
                   child: Text(
                     item.title,
-                    style: PoppinsTextStyle.medium(
+                    style: TextStyle(
+                      fontFamily: "OpenSans",
                       color: _items.indexOf(item) == _selectedIndex
                           ? Colors.yellowAccent
                           : Colors.white,
                     ).copyWith(fontSize: textSize),
+                    /* PoppinsTextStyle.medium(
+                      color: _items.indexOf(item) == _selectedIndex
+                          ? Colors.yellowAccent
+                          : Colors.white,
+                    ).copyWith(fontSize: textSize),*/
                   ),
                 ),
               );
@@ -222,7 +229,7 @@ class _SubjectDetailTabletScreenState
     );
   }
 
-  Widget buildBuyNow(BuildContext context) {
+  /* Widget buildBuyNow(BuildContext context) {
     return Container(
       height: 90.0,
       width: 90.0,
@@ -240,7 +247,7 @@ class _SubjectDetailTabletScreenState
         ),
       ),
     );
-  }
+  }*/
 
   handleTestomania() {
     bloc.onSignInRequest().then((value) {

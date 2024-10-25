@@ -128,7 +128,7 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
                           )))
                 : buildOrientation(state);
           }),
-      floatingActionButton: buildBuyNow(),
+      // floatingActionButton: buildBuyNow(),
     );
   }
 
@@ -155,9 +155,13 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
       children: [
         buildVideoView(state),
         Text(
-          "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
-          style: const PoppinsTextStyle.medium(color: Colors.black).size16(),
-        ),
+            "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
+            style: const TextStyle(
+                    fontFamily: "OpenSans",
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold)
+                .size16() //const PoppinsTextStyle.medium(color: Colors.black).size16(),
+            ),
         state.isLoading == true
             ? const AppLoader()
             : buildBottomContainer(state),

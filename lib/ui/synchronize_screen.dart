@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/bloc/sync_bloc.dart';
@@ -69,10 +70,14 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
 
   PreferredSizeWidget appBar() {
     return AppBar(
-      backgroundColor: primaryColor,
+      systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: primaryColor,
+      ),
+      backgroundColor: Colors.redAccent[700],
       title: Text(
         "Synchronize Data/Content",
-        style: PoppinsTextStyle.medium(color: Colors.white).size16(),
+        style: const TextStyle(fontFamily: "OpenSans", color: Colors.white)
+            .size16(), //PoppinsTextStyle.medium(color: Colors.white).size16(),
       ),
     );
   }
@@ -87,7 +92,9 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
           children: [
             Text(
               "Upload All Data",
-              style: PoppinsTextStyle.medium().size16(),
+              style: const TextStyle(
+                      fontFamily: "OpenSans", fontWeight: FontWeight.bold)
+                  .size16(), //PoppinsTextStyle.medium().size16(),
             ),
             Opacity(
               opacity: status.upActivityEnabled == true ||
@@ -166,7 +173,9 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
           children: [
             Text(
               "Download Updates",
-              style: const PoppinsTextStyle.medium().size16(),
+              style: const TextStyle(
+                      fontFamily: "OpenSans", fontWeight: FontWeight.bold)
+                  .size16(), //const PoppinsTextStyle.medium().size16(),
             ),
             Text(
               "No data available in download",
@@ -434,7 +443,9 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
             child: ListTile(
               title: Text(
                 title,
-                style: PoppinsTextStyle.medium().size14(),
+                style: const TextStyle(
+                        fontFamily: "OpenSans", fontWeight: FontWeight.bold)
+                    .size14(), //PoppinsTextStyle.medium().size14(),
               ),
               subtitle: Text(
                 subTitle,
@@ -449,7 +460,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                     iconData ?? "",
                     style: TextStyle(
                         fontFamily: "Robo",
-                        color: iconColor ?? Colors.green.shade800,
+                        color: iconColor ?? Colors.green,
                         fontSize: 25),
                   ),
                 ),
@@ -474,7 +485,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                   iconData ?? "",
                   style: TextStyle(
                       fontFamily: "Robo",
-                      color: iconColor ?? Colors.green.shade800,
+                      color: iconColor ?? Colors.green,
                       fontSize: 25),
                 ),
               ),

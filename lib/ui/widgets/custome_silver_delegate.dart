@@ -30,15 +30,15 @@ class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
             child: Text(
               "Ů",
               style: TextStyle(
-                  fontFamily: 'Robo', fontSize: 20, color: Colors.black54),
+                  fontFamily: 'Robo', fontSize: 25, color: Colors.black),
             ),
           ),
           const Expanded(
             flex: 1,
             child: Text(
-              "Æ",
+              "ç",
               style: TextStyle(
-                  fontFamily: 'Robo', fontSize: 20, color: Colors.black54),
+                  fontFamily: 'Robo', fontSize: 25, color: Colors.black),
             ),
           )
         ],

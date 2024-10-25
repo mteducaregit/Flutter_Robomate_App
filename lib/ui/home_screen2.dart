@@ -14,7 +14,6 @@ import 'package:robomate/ui/drawer_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/menu_container.dart';
-import 'package:robomate/ui/widgets/progress_indicator.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/base64_util.dart';
@@ -42,7 +41,6 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   late HomeScreenCubit _homeScreenCubit3;
   late HomeScreenCubit _homeScreenCubit4;
   late HomeScreenCubit _homeScreenCubit5;
-  late ProgressDialog _progressDialog;
   ScheduleBloc? scheduleBloc;
   BuildContext? _dialogContext;
   bool _isDialogOpen = false;
@@ -63,8 +61,6 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     _homeScreenCubit4 = HomeScreenCubit();
     _homeScreenCubit5 = HomeScreenCubit();
     // WidgetsBinding.instance.addObserver(this);
-    _progressDialog = ProgressDialog(context);
-    // call events
     _initialBloc.postLogin();
 
     _homeScreenCubit1.callSyncSettingService();
@@ -74,7 +70,6 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     _homeScreenCubit5.subscribeBanner();
 
     _initialBloc.stream.listen((state) {
-      print("INIT $state");
       if (state is DownloadProgress) {
         _dialogContext = context;
 
@@ -123,7 +118,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
               destinationFileName: state.destinationFileName,
             );
           }
-          
+
           if (state is DownloadCompleted) {
             closeProgressDialog();
             _initialBloc.unzipAndDeleteFile(
@@ -166,8 +161,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                                 ? BoxFit.contain
                                 : BoxFit.cover,
                             image: const AssetImage(
-                                    "assets/images/ic_banner_1.jpeg")
-                                as ImageProvider,
+                              "assets/images/ic_banner_1.jpeg",
+                            ) as ImageProvider,
                           ),
                         ),
                       ),

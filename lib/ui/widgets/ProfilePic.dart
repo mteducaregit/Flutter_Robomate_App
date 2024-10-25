@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 
@@ -9,13 +7,15 @@ import '../../utils/base64_util.dart';
 class ProfilePic extends StatelessWidget {
   final String url;
 
-  ProfilePic({required this.url});
+  const ProfilePic({
+    super.key,
+    required this.url,
+  });
 
   Future<Uint8List?> _getProfilePicBytes(String url) async {
     try {
       return await _decodeToBase64(url);
     } catch (e) {
-      print("Error fetching image bytes: $e");
       return null;
     }
   }
@@ -25,16 +25,16 @@ class ProfilePic extends StatelessWidget {
     return FutureBuilder<Uint8List?>(
       future: _getProfilePicBytes(url),
       builder: (BuildContext context, AsyncSnapshot<Uint8List?> snapshot) {
-        AppLogger.debug(tag: "mgmg.real", message: snapshot.data);
+        // AppLogger.debug(tag: "mgmg.real", message: snapshot.data);
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return CircleAvatar(
+          return const CircleAvatar(
             radius: 50,
-            backgroundImage: CachedNetworkImageProvider("")
+            backgroundImage: AssetImage("assets/images/book_placeholder.png"),
           );
         } else if (snapshot.hasError) {
-          return CircleAvatar(
+          return const CircleAvatar(
             radius: 50,
-            backgroundImage: CachedNetworkImageProvider("")
+            backgroundImage: AssetImage("assets/images/book_placeholder.png"),
           );
         } else if (snapshot.hasData && snapshot.data != null) {
           return CircleAvatar(
@@ -42,9 +42,9 @@ class ProfilePic extends StatelessWidget {
             backgroundImage: MemoryImage(snapshot.data!),
           );
         } else {
-          return CircleAvatar(
+          return const CircleAvatar(
             radius: 50,
-            backgroundImage: CachedNetworkImageProvider(""),
+            backgroundImage: AssetImage("assets/images/book_placeholder.png"),
           );
         }
       },

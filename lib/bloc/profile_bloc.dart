@@ -24,7 +24,7 @@ class ProfileBloc extends BaseCubit<ProfileState> {
       await _authRepository
           .changePasswordRequest(oldPwd, newPwd)
           .then((response) {
-       print(response.statusCode);
+        //  print(response.statusCode);
       });
     } catch (e) {
       AppMessage.errorMessage(e.toString());
@@ -32,8 +32,7 @@ class ProfileBloc extends BaseCubit<ProfileState> {
     }
   }
 
-  Future<void> uploadProfilePic(String base64data) async{
-
-      await _authRepository.uploadProfilePic(base64data);
+  Future<void> uploadProfilePic(String base64data) async {
+    await _authRepository.uploadProfilePic(base64data);
   }
 }

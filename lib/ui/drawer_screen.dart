@@ -1,17 +1,18 @@
-import 'dart:convert';
-import 'dart:typed_data';
-import 'package:cached_network_image/cached_network_image.dart';
+// ignore_for_file: must_be_immutable
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
+import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/ui/widgets/ProfilePic.dart';
 import 'package:robomate/ui/widgets/about_us_dialog.dart';
 import 'package:robomate/ui/widgets/robo_list_tile.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sprintf/sprintf.dart';
 import '../bloc/schedule_bloc.dart';
 import '../bloc/subject_details/test_bloc.dart';
@@ -19,9 +20,6 @@ import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
 import '../models/product_model.dart';
 import '../routes/routes.dart';
-import 'package:dio/src/response.dart';
-import 'package:flutter/services.dart';
-import '../utils/encryption_manager.dart';
 import '../utils/enums/switch_test.dart';
 import '../utils/utils.dart';
 
@@ -38,17 +36,18 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   late BookBloc bookBloc;
   late ScheduleBloc scheduleBloc;
 
-  late UserModel _userModel;
+  // UserModel? _userModel;
   TestBloc testBloc = TestBloc();
   final connectivityResult = Connectivity().checkConnectivity();
 
   @override
   void initState() {
-    scheduleBloc = context.read<ScheduleBloc>();
-    homeBloc = context.read<HomeBloc>();
-    bookBloc = context.read<BookBloc>();
-    _userModel = SessionManager.instance.userModel;
     super.initState();
+    scheduleBloc = context.read<ScheduleBloc>();
+    homeBloc = HomeBloc();
+    bookBloc = context.read<BookBloc>();
+    context.read<UserDetailsCubit>().getUserDetails();
+    // _userModel = SessionManager.instance.userModel;
   }
 
   @override
@@ -56,49 +55,91 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     return Drawer(
       child: Column(
         children: [
-          Container(
-            width: 100.h,
-            color: primaryColor,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                vSpace(
-                  5.h,
-                ),
-                _profilePic(url: _userModel.profilePic ?? ''),
-                vSpace(
-                  1.h,
-                ),
-                Text(
-                  "${_userModel.firstName ?? ""} ${_userModel.lastName ?? ""} ",
-                  style:
-                      const PoppinsTextStyle.semiBold().size16().colorWhite(),
-                ),
-                Text(
-                  'CLASS',
-                  style: const PoppinsTextStyle.light().size12().colorWhite(),
-                ),
-                vSpace(
-                  2.h,
-                ),
-              ],
-            ),
+          BlocBuilder<UserDetailsCubit, UserDetailsCubitState>(
+            builder: (context, state) {
+              if (state is UserData) {
+                UserModel userModel = state.userModel;
+                return Container(
+                  width: 100.h,
+                  color: primaryColor,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      vSpace(5.h),
+                      _profilePic(url: userModel.profilePic ?? ""),
+                      vSpace(1.h),
+                      Text(
+                        "${userModel.firstName ?? ""} ${userModel.lastName ?? ""} ",
+                        style: const PoppinsTextStyle.semiBold()
+                            .size16()
+                            .colorWhite(),
+                      ),
+                      Text(
+                        'CLASS',
+                        style: const PoppinsTextStyle.light()
+                            .size12()
+                            .colorWhite(),
+                      ),
+                      vSpace(2.h),
+                    ],
+                  ),
+                );
+              } else {
+                return Skeletonizer(
+                  enabled: true,
+                  child: Container(
+                    width: 100.h,
+                    color: primaryColor,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        vSpace(5.h),
+                        const CircleAvatar(
+                          radius: 50,
+                          backgroundImage:
+                              AssetImage("assets/images/book_placeholder.png"),
+                        ),
+                        vSpace(1.h),
+                        Text(
+                          "-",
+                          style: const PoppinsTextStyle.semiBold()
+                              .size16()
+                              .colorWhite(),
+                        ),
+                        Text(
+                          'CLASS',
+                          style: const PoppinsTextStyle.light()
+                              .size12()
+                              .colorWhite(),
+                        ),
+                        vSpace(2.h),
+                      ],
+                    ),
+                  ),
+                );
+              }
+            },
           ),
           RoboListTile(
             leadingIcon: const Icon(
               Icons.person_outline,
             ),
+
             title: Text('My Profile'),
+
             onTap: () {
               Navigator.pop(context);
               Navigator.of(context).pushNamed(Routes.profileScreen);
             },
           ),
           RoboListTile(
-              leadingIcon: Icon(
+
+              leadingIcon: const Icon(
                 Icons.list,
               ),
-              title: Text('Courses'),
+              title: const Text('Courses'),
+
+
               onTap: () async {
                 var result = await Navigator.pushNamed(
                     context, Routes.subscribedCourseScreen);
@@ -115,27 +156,31 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 }
               }),
           RoboListTile(
+
               leadingIcon: Icon(
                 Icons.my_library_books_outlined,
               ),
               title: Text('Test'),
+
               onTap: () {
                 handleTestContainer(homeBloc.state);
               }),
           RoboListTile(
+
             leadingIcon: Icon(
               Icons.menu_book_sharp,
             ),
             title: Text('Books'),
+
             onTap: () {
               getBooks(homeBloc.state);
             },
           ),
           RoboListTile(
-              leadingIcon: Icon(
+              leadingIcon: const Icon(
                 Icons.cloud_sync,
               ),
-              title: Text('Sync Course Data'),
+              title: const Text('Sync Course Data'),
               onTap: () {
                 handleSynchronize();
                 goToSynchronizePage();
@@ -144,7 +189,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
             leadingIcon: const Icon(
               Icons.share,
             ),
-            title: Text('Share This App'),
+            title: const Text('Share This App'),
             onTap: () {
               Navigator.pop(context);
               Share.share(
@@ -152,15 +197,30 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                   subject: "Share Robomate+");
             },
           ),
-/*          RoboListTile(
+          // RoboListTile(
+          //   leadingIcon: const Icon(
+          //     Icons.settings_outlined,
+          //   ),
+          //   title: const Text('Content Settings'),
+          //   onTap: () {
+          //     Navigator.pop(context);
+          //     Navigator.pushNamed(context, Routes.appSettingScreen);
+          //   },
+          // ),
+          RoboListTile(
             leadingIcon: const Icon(
-              Icons.settings_outlined,
+              Icons.read_more,
             ),
-            title: Text('Content Settings'),
+            title: const Text('About Robomate+'),
             onTap: () {
-              Navigator.pop(context);
-              Navigator.pushNamed(context, Routes.appSettingScreen);
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return AboutUsDialog();
+                },
+              );
             },
+
           ),*/
 
           RoboListTile(
@@ -176,6 +236,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                 },
               );
             },
+
           ),
           const Spacer(),
           RoboListTile(
@@ -322,11 +383,11 @@ class _AppDrawerState extends BaseState<AppDrawer> {
       });
     } else {
       List<String> str = [
-        "images/groups_concept_small.png@Study Groups@Your subscription provides read only access to Study Groups." +
+        "images/groups_concept_small.png@Study Groups@Your subscription provides read only access to Study Groups."
             "Upgrade to Premium version to get complete access.",
         "images/performance_concept_small.png@Performance Reports@It provides detailed Topic/Chapter/Subject wise performance along with rankings.  ",
         "images/schedule_concept_small.png@Time Table@It provides Day & Subject wise study schedule prepared by experienced teachers",
-        "images/test_concept_small.png@Various Tests@These short tests evaluates your preparedness on each topic/subject and " +
+        "images/test_concept_small.png@Various Tests@These short tests evaluates your preparedness on each topic/subject and "
             "provides detailed insights."
       ];
 
@@ -517,7 +578,9 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   }
 
   Future<void> goToStorePage(String? url) async {
+
     AppLogger.log("url :${url}");
+
     await Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
   }

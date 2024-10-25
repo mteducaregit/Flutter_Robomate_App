@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:robomate/helpers/app_helper.dart';
@@ -30,33 +29,39 @@ abstract class BaseRepository {
     return Dio()
       ..options.baseUrl = Endpoints.baseUrl ?? ""
       ..options.headers = {'Content-Type': 'application/json; charset=utf-8'}
-      ..options.connectTimeout = const Duration(seconds: Endpoints.connectionTimeout)
-      ..options.receiveTimeout = const Duration(seconds: Endpoints.receiveTimeout)
+      ..options.connectTimeout =
+          const Duration(seconds: Endpoints.connectionTimeout)
+      ..options.receiveTimeout =
+          const Duration(seconds: Endpoints.receiveTimeout)
       ..interceptors.addAll([
         Authenticator(),
         LogInterceptor(
-            responseBody: kDebugMode,
-            responseHeader: false,
-            requestBody: kDebugMode,
-            logPrint: (s) => log(s.toString(), name: "DIO")),
+          responseBody: kDebugMode,
+          responseHeader: false,
+          requestBody: kDebugMode,
+          // logPrint: (s) => log(s.toString(), name: "DIO"),
+        ),
       ]);
   }
-
 
   Dio initMKDio() {
     return Dio()
-      ..options.baseUrl =Endpoints.mkioBaseUrl
+      ..options.baseUrl = Endpoints.mkioBaseUrl
       ..options.headers = {'Content-Type': 'application/json; charset=utf-8'}
-      ..options.connectTimeout = const Duration(seconds: Endpoints.connectionTimeout)
-      ..options.receiveTimeout = const Duration(seconds: Endpoints.receiveTimeout)
+      ..options.connectTimeout =
+          const Duration(seconds: Endpoints.connectionTimeout)
+      ..options.receiveTimeout =
+          const Duration(seconds: Endpoints.receiveTimeout)
       ..interceptors.addAll([
         LogInterceptor(
-            responseBody: kDebugMode,
-            responseHeader: false,
-            requestBody: kDebugMode,
-            logPrint: (s) => log(s.toString(), name: "DIO")),
+          responseBody: kDebugMode,
+          responseHeader: false,
+          requestBody: kDebugMode,
+          // logPrint: (s) => log(s.toString(), name: "DIO"),
+        ),
       ]);
   }
+
   Future<Map<String, dynamic>> getDeviceInfo() async {
     // final advId = await AppHelper.instance.getAdvertisingId();
     return {

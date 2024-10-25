@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:robomate/helpers/app_helper.dart';
-import 'package:robomate/helpers/app_logger.dart';
 import 'package:robomate/network/endpoints.dart';
 import 'package:robomate/utils/session_manager.dart';
 
@@ -16,14 +15,10 @@ class AuthRepository extends BaseRepository {
       final requestData = await getDeviceInfo();
       return await dio.post(Endpoints.deviceRegister, data: requestData);
     } on DioException catch (error) {
-      AppLogger.debug(tag: "linn.register.dio.error", message: error);
       if (error.response?.statusCode == 417) {
-        // already same device code available. so ignoring the error
         return error.response;
       }
-      //    throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
-      AppLogger.debug(tag: "linn.register.catch", message: e);
       rethrow;
     }
     return null;
@@ -46,7 +41,7 @@ class AuthRepository extends BaseRepository {
       String credentials = "$email:$password";
       Codec<String, String> stringToBase64 = utf8.fuse(base64);
       String encoded = stringToBase64.encode(credentials);
-      AppLogger.debug(tag: "woxa.first.login", message: encoded);
+      // AppLogger.debug(tag: "woxa.first.login", message: encoded);
       return await dio.post(
         Endpoints.authenticate,
         options: Options(
@@ -63,7 +58,7 @@ class AuthRepository extends BaseRepository {
   }
 
   Future<Response> userAuthByDeviceId({required String deviceCode}) async {
-    var url = "${Endpoints.userAuthenticationByDeviceId}${deviceCode}";
+    var url = "${Endpoints.userAuthenticationByDeviceId}$deviceCode";
     try {
       return await dio.post(
         url,
@@ -187,7 +182,7 @@ class AuthRepository extends BaseRepository {
       String updatedUrl =
           '${Endpoints.changePassword + oldPwd}&newPassword=$newPwd';
 
-      String requestBody = "";
+      // String requestBody = "";
       Map<String, String> headers = <String, String>{};
       headers["appversion"] = ''; // Utility.getAppVersion(mContext));
       String appId = '';

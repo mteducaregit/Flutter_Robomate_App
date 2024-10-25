@@ -1,9 +1,5 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
-import 'package:robomate/models/dynamic_test_tile_model.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
-import 'package:robomate/models/subjective_answer_sheet_model.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../models/dynamic_test_Individual_model.dart';
@@ -13,8 +9,6 @@ import '../network/endpoints.dart';
 import 'base_repo.dart';
 
 class TestRepository extends BaseRepository {
-
-
   Future<Response> getDynamicTestTile(
       String userCode, String productCode, String type, String date) async {
     try {
@@ -43,58 +37,33 @@ class TestRepository extends BaseRepository {
       rethrow;
     }
   }
+
   Future<Response> getAttemptedTestData(
-  {String? userCode, String? onlineAssignmentID, bool? isFirst,
-      bool? isLast, int? isSolution}) async {
-
-    pref.testAttemptAPICalled =true;
-    pref.isSolution=isSolution;
+      {String? userCode,
+      String? onlineAssignmentID,
+      bool? isFirst,
+      bool? isLast,
+      int? isSolution}) async {
+    pref.testAttemptAPICalled = true;
+    pref.isSolution = isSolution;
     try {
-      return await dio.get(sprintf(Endpoints.dynamicTestGetAttemptedTestData,
-          [userCode]));
+      return await dio
+          .get(sprintf(Endpoints.dynamicTestGetAttemptedTestData, [userCode]));
     } on DioException catch (error) {
-      pref.testAttemptAPICalled =false;
-      pref.isSolution=0;
+      pref.testAttemptAPICalled = false;
+      pref.isSolution = 0;
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
-      pref.testAttemptAPICalled =false;
-      pref.isSolution=0;
+      pref.testAttemptAPICalled = false;
+      pref.isSolution = 0;
       rethrow;
     }
-
   }
 
-
-  Future<Response> getDynamicTestQuestionDetails(
-      { String? testCode }) async {
+  Future<Response> getDynamicTestQuestionDetails({String? testCode}) async {
     try {
-      return await dio.get(sprintf(Endpoints.dynamicTestQuestionDetails,
-          [testCode]));
-    } on DioException catch (error) {
-      throw AppExceptions.fromDioError(error).errorMessage();
-    } catch (e) {
-      rethrow;
-    }
-
-  }
-
-   Future<Response> getDynamicTestInfo({String? userCode, String? onlineAssignmentTestID})  async{
-
-     try {
-       return await dio.get(sprintf(Endpoints.dynamicTestInfo,
-           [userCode,onlineAssignmentTestID]));
-     } on DioException catch (error) {
-       throw AppExceptions.fromDioError(error).errorMessage();
-     } catch (e) {
-       rethrow;
-     }
-  }
-
-  Future<Response> getDynamicTestReport({String? userID, String? testID, String? onlineAssignmentTestID,
-      String? onlineAssignmentStudentID, String? reportType}) async{
-    try {
-      return await dio.get(sprintf(Endpoints.dynamicTestReport,
-          [userID,String,onlineAssignmentTestID,onlineAssignmentStudentID,reportType]));
+      return await dio
+          .get(sprintf(Endpoints.dynamicTestQuestionDetails, [testCode]));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -102,11 +71,11 @@ class TestRepository extends BaseRepository {
     }
   }
 
-   Future<Response> getDynamicSubjectiveTestSolutionHtml(String? testCode) async{
-
+  Future<Response> getDynamicTestInfo(
+      {String? userCode, String? onlineAssignmentTestID}) async {
     try {
-      return await dio.get(sprintf(Endpoints.dynamicTestSubjectSolutionDetails,
-          [testCode]));
+      return await dio.get(sprintf(
+          Endpoints.dynamicTestInfo, [userCode, onlineAssignmentTestID]));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -114,11 +83,48 @@ class TestRepository extends BaseRepository {
     }
   }
 
-  Future<Response> getDynamicTestOMRQuestionDetails(String testCode) async{
-
+  Future<Response> getDynamicTestReport(
+      {String? userID,
+      String? testID,
+      String? onlineAssignmentTestID,
+      String? onlineAssignmentStudentID,
+      String? reportType}) async {
     try {
+      return await dio.get(sprintf(Endpoints.dynamicTestReport, [
+        userID,
+        String,
+        onlineAssignmentTestID,
+        onlineAssignmentStudentID,
+        reportType
+      ]));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getDynamicSubjectiveTestSolutionHtml(
+      String? testCode) async {
+    try {
+      return await dio.get(
+          sprintf(Endpoints.dynamicTestSubjectSolutionDetails, [testCode]));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<Response> getDynamicTestOMRQuestionDetails(String testCode) async {
+    try {
+// <<<<<<< bug-fixing/loginapi
+//       return await dio.get(
+//           sprintf(Endpoints.dynamicTestSubjectSolutionDetails, [testCode]));
+// =======
       return await dio.get(sprintf(Endpoints.dynamicTestOMRQuestionDetails,
           [testCode]));
+// >>>>>>> development
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -138,27 +144,32 @@ class TestRepository extends BaseRepository {
   }
 
 
-  Future<Response> sendOMRDynamicTestDetails({DynamicTestIndividualModel? individualTest,List<DynamicTestQuestionDetailModel>?  question}) async{
+  Future<Response> sendOMRDynamicTestDetails(
+      {DynamicTestIndividualModel? individualTest,
+      List<DynamicTestQuestionDetailModel>? question}) async {
     try {
-      final requestData =getRequestJson(individualTest?? DynamicTestIndividualModel(),question??[]);
-      return  await dio.post(Endpoints.submitDynamicTestDetails,data: requestData);
+      final requestData = getRequestJson(
+          individualTest ?? DynamicTestIndividualModel(), question ?? []);
+      return await dio.post(Endpoints.submitDynamicTestDetails,
+          data: requestData);
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
-
   }
 
   String getRequestJson(
-      DynamicTestIndividualModel dynamicTestIndividualVo,
-      List<DynamicTestQuestionDetailModel> questionList,
-      ) {
+    DynamicTestIndividualModel dynamicTestIndividualVo,
+    List<DynamicTestQuestionDetailModel> questionList,
+  ) {
     final Map<String, dynamic> mainObj = {};
     final Map<String, dynamic> individualObj = {
-      'OnlineStudentAssignmentPaperID': dynamicTestIndividualVo.onlineStudentAssignmentPaperID,
+      'OnlineStudentAssignmentPaperID':
+          dynamicTestIndividualVo.onlineStudentAssignmentPaperID,
       'DeviceUniqueID': dynamicTestIndividualVo.deviceUniqueID,
-      'OnlineStudentAssignmentId': dynamicTestIndividualVo.onlineStudentAssignmentID,
+      'OnlineStudentAssignmentId':
+          dynamicTestIndividualVo.onlineStudentAssignmentID,
       'TestPaperId': dynamicTestIndividualVo.testPaperId,
       'AttemptNumber': dynamicTestIndividualVo.attemptNumber,
       'TotalMarks': dynamicTestIndividualVo.totalMarks,
@@ -191,5 +202,4 @@ class TestRepository extends BaseRepository {
 
     return mainObj.toString();
   }
-
 }

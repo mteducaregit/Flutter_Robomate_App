@@ -10,6 +10,7 @@ class AppLogger {
   static void log(String message) {
     _logger.i(message);
   }
+
   static void trace(String message) {
     _logger.t(message);
   }

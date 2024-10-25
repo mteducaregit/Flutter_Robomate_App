@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../helpers/app_logger.dart';
@@ -125,21 +123,22 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+
   Future<Response> downloadTocBook(
-      String url,
-      String destinationFileName,
-      Completer<void>? completer,
-      CancelToken? cancelToken,
-      ProgressCallback? progressCallback,
-      ) async {
+    String url,
+    String destinationFileName,
+    Completer<void>? completer,
+    CancelToken? cancelToken,
+    ProgressCallback? progressCallback,
+  ) async {
     try {
       return await dio.download(
         url,
         destinationFileName,
-          cancelToken:cancelToken,
+        cancelToken: cancelToken,
         onReceiveProgress: (received, total) async {
           if (total != -1) {
-            AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
+            AppLogger.log("${(received / total * 100).toStringAsFixed(0)}%");
             progressCallback?.call(received, total);
 
             // Check if the completer has been completed (for cancellation)
@@ -155,6 +154,7 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+
   Future<Response> downloadCourseDB(
     String url,
     String destinationFileName,
@@ -164,7 +164,7 @@ class HomeRepository extends BaseRepository {
       return await dio.download(url, destinationFileName,
           onReceiveProgress: (received, total) {
         if (total != -1) {
-          AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
+          AppLogger.log("${(received / total * 100).toStringAsFixed(0)}%");
           progressCallback?.call(received, total);
         }
       });
@@ -238,7 +238,7 @@ class HomeRepository extends BaseRepository {
     try {
       var header = {"authorization": "Bearer ${Endpoints.MKIOToken}"};
       return await mkDio.post(
-          "${sprintf(Endpoints.getStreamLocator, ["mkio", assetName])}",
+          sprintf(Endpoints.getStreamLocator, ["mkio", assetName]),
           options: Options(headers: header));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
@@ -388,7 +388,6 @@ class HomeRepository extends BaseRepository {
         };
         jsonObject['properties'] = properties;
       }
-      ;
     } else {
       properties = {
         "streamingPolicyName": "Predefined_DownloadOnly",

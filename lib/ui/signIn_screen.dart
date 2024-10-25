@@ -7,6 +7,8 @@ import 'package:in_app_update/in_app_update.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
+import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -275,7 +277,18 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     await _bloc.onSignInRequest().then((value) async {
       hideLoader(context);
       if (value) {
-        await getUserDetails();
+        pref.isLoggedIn = true;
+        pref.userEmail = _bloc.emailController.text.trim();
+        pref.userPassword = _bloc.passwordController.text.trim();
+        context.read<UserDetailsCubit>();
+        context.read<HomeScreenCubit>().getUserProductDetailsEvent();
+        await showSDCardAlert();
+        // _bloc.getUserProductDetails();
+        // Navigator.of(context).pushNamedAndRemoveUntil(
+        //   Routes.homeScreen2,
+        //   (r) => false,
+        // );
+        // await getUserDetails();
       }
     }, onError: (error) {
       hideLoader(context);
@@ -457,7 +470,8 @@ if(vo!=null)
   }
 
   showSDCardAlert() async {
-    AppMessage.showSDCardAlertWithOutCancel(context, appName ?? "RobomatePlus", () async {
+    AppMessage.showSDCardAlertWithOutCancel(context, appName ?? "RobomatePlus",
+        () async {
       handleOnlineVia();
       Navigator.pop(context);
     }, () async {
@@ -576,13 +590,13 @@ if(vo!=null)
               _showUpdateDeniedDialog(context);
             }
           }).catchError((e) {
-       //     _showUpdateDeniedDialog(context);
+            //     _showUpdateDeniedDialog(context);
           });
         }
       }
     } catch (e) {
       print("Failed to check for updates: ${e.toString()}");
-  //    _showUpdateDeniedDialog(context);
+      //    _showUpdateDeniedDialog(context);
     }
   }
 
@@ -607,5 +621,4 @@ if(vo!=null)
       },
     );
   }
-
 }

@@ -81,6 +81,24 @@ class _LoaderViewState extends State<LoaderView> {
                             width: 200,
                           )
                               : Column(
+// <<<<<<< bug-fixing/loginapi
+//                                   mainAxisSize: MainAxisSize.min,
+//                                   children: [
+//                                     SpinKitThreeBounce(
+//                                       color: isPrimaryColor
+//                                           ? const Color(0xff1E9EFF)
+//                                           : Theme.of(context)
+//                                               .hintColor, // size: MediaQuery.of(context).size.width * 0.45,
+//                                     ),
+//                                     Text(
+//                                       message.toString(),
+//                                       style: const TextStyle(
+//                                           fontWeight: FontWeight.bold,
+//                                           fontSize: 17),
+//                                     )
+//                                   ],
+//                                 ),
+// =======
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               GifView.asset(
@@ -96,6 +114,7 @@ class _LoaderViewState extends State<LoaderView> {
                               )
                             ],
                           ),
+// >>>>>>> development
                         ),
                       );
                     }
@@ -170,10 +189,10 @@ class AppLoader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Color(0x40000000),
+      color: const Color(0x40000000),
       child: Center(
         child: SpinKitThreeBounce(
-          color: this.color ?? Theme.of(context).hintColor,
+          color: color ?? Theme.of(context).hintColor,
           // size: MediaQuery.of(context).size.width * 0.45,
         ),
       ),

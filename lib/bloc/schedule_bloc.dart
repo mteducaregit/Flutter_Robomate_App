@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
@@ -6,7 +8,6 @@ import 'package:sqflite/sqflite.dart';
 
 import '../helpers/db_helper/course_db_helper.dart';
 import '../models/day.dart';
-import '../models/demo_video_model.dart';
 import '../models/lecture_model.dart';
 import '../repository/home_repo.dart';
 import '../utils/utils.dart';
@@ -91,17 +92,19 @@ class ScheduleBloc extends BaseCubit<ScheduleState> {
     int lectureScheduleType =
         SessionManager.instance.selectedProduct.lectureScheduleType ?? 3;
 
-    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    // CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
     var lessons = await CourseDBHelper.getDateWiseLectureDetails(
         selectedDate ?? "", lectureScheduleType);
 
     commit(state.copyWith(
-        status: ScheduleStatus.valid,
-        monthAndYear: mothAndYear,
-        lessonLecture: lessons,
-        selectedDate: selectedDate));
+      status: ScheduleStatus.valid,
+      monthAndYear: mothAndYear,
+      lessonLecture: lessons,
+      selectedDate: selectedDate,
+    ));
     return true;
   }
 
@@ -129,7 +132,7 @@ class ScheduleBloc extends BaseCubit<ScheduleState> {
   ) async {
     List<Day> days = [];
     DateTime nextMonth = DateTime(selectedDate.year, selectedDate.month + 1, 1);
-    DateTime lastDayOfMonth = nextMonth.subtract(Duration(days: 1));
+    DateTime lastDayOfMonth = nextMonth.subtract(const Duration(days: 1));
     int last = lastDayOfMonth.day;
 
     DateTime firstDayOfNextMonth = DateTime(nextMonth.year, nextMonth.month, 1);
@@ -228,7 +231,7 @@ class ScheduleBloc extends BaseCubit<ScheduleState> {
           formatterYYYYMMDD.format(date ?? now).toString();
       selectedDate = pref.calenderSelectedDate;
 
-      AppLogger.log("calenderPick  selectedDate${selectedDate}");
+      AppLogger.log("calenderPick  selectedDate$selectedDate");
 
       await fillDayInMonth(formatterYYYYMMDD.parse(selectedDate ?? ""));
       await getLessons(type);

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme/themes.dart';
+import '../../../../theme/themes.dart';
+import '../../../../theme/themes.dart';
 import '../../../../utils/extensions.dart';
 
 class WelcomeButtonSection extends StatelessWidget {
@@ -36,7 +38,7 @@ class WelcomeButtonSection extends StatelessWidget {
           style: ElevatedButton.styleFrom(
               shape: const StadiumBorder(), backgroundColor: background),
           child: Text("START TEST",
-              style: const PoppinsTextStyle.medium()
+              style: const TextStyle(fontFamily: "OpenSans")
                   .size14()
                   .copyWith(color: textColor)),
         )

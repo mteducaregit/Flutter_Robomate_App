@@ -33,8 +33,14 @@ class WelcomeAttemptSection extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(title, style: const PoppinsTextStyle.medium().size16()),
-          Text(value ?? "N/A", style: const PoppinsTextStyle.medium().size16())
+          Text(title,
+              style: const TextStyle(
+                      fontFamily: "OpenSans", fontWeight: FontWeight.bold)
+                  .size16()), // const PoppinsTextStyle.regular().size16()),
+          Text(value ?? "N/A",
+              style: const TextStyle(
+                      fontFamily: "OpenSans", fontWeight: FontWeight.bold)
+                  .size16()) //const PoppinsTextStyle.medium().size16())
         ],
       ),
     );

@@ -84,108 +84,108 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
         bloc: bloc,
         builder: (context, state) {
           return Scaffold(
-              appBar: appBar(state),
-              body: NestedScrollView(
-                controller: scrollController,
-                headerSliverBuilder:
-                    (BuildContext context, bool boxIsScrolled) {
-                  return <Widget>[
-                    SliverToBoxAdapter(
-                      child: Container(
-                        height: 56.h,
-                        child: Row(
-                          children: [
-                            const RotatedBox(
-                              quarterTurns: -1,
-                              child: Text("← Completed (%) →"),
-                            ),
-                            Expanded(
-                              // Use Expanded to fill available space
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Container(
-                                    margin: const EdgeInsets.only(
-                                        bottom: 10, top: 15),
-                                    width: _listSubject.length * 100,
-                                    child: CustomBarChart(
-                                        listSubject: _listSubject,
-                                        maxChartY: maxChartY,
-                                        chartPress: (value) {
-                                          bloc
-                                              .handleChartPointer(value)
-                                              .then((boolean) {
-                                            if (boolean) {
-                                              _tabController?.animateTo(
-                                                  _listSubject.indexOf(value),
-                                                  duration: const Duration(
-                                                      milliseconds: 100),
-                                                  curve: Curves.easeIn);
-                                              scrollToMaxExtent();
-                                            }
-                                          });
-                                        })),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SliverPersistentHeader(
-                      delegate: SubjectSliverDelegate(
-                          tabController: _tabController,
-                          tabs: _tabs,
-                          listSubject: _listSubject),
-                      pinned: true,
-                      floating: true,
-                    ),
-                  ];
-                },
-                body: TabBarView(
-                  controller: _tabController,
-                  children: _tabs.map((tab) {
-                    AppLogger.log(
-                        "isPerformanceActive : ${state.isPerformanceActive}");
-                    return state.isPerformanceActive == true
-                        ? PerformanceActiveContainer(
-                            chapterList: state.chapterList ?? [],
-                            subject: _listSubject
-                                .elementAt(_tabController?.index ?? 0))
-                        : PerformanceAttendanceContainer(
-                            attendanceList: state.attendanceList ?? []);
-                  }).toList(),
-                ),
-              ),
-              persistentFooterButtons: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(filterBloc.state.filterType ?? "Till Date"),
-                    InkWell(
-                      onTap: () {
-                        handlePerformanceFilter(state);
-                      },
-                      child: Container(
-                        height: 50,
-                        width: 50,
-                        decoration: BoxDecoration(
-                          color: HexColor.fromHex("#81BF7C"),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'ñ',
-                            style: TextStyle(
-                                fontSize: 30,
-                                fontFamily: "Robo",
-                                color: Colors.white70),
+            appBar: appBar(state),
+            body: NestedScrollView(
+              controller: scrollController,
+              headerSliverBuilder: (BuildContext context, bool boxIsScrolled) {
+                return <Widget>[
+                  SliverToBoxAdapter(
+                    child: Container(
+                      height: 56.h,
+                      child: Row(
+                        children: [
+                          const RotatedBox(
+                            quarterTurns: -1,
+                            child: Text("← Completed (%) →"),
                           ),
+                          Expanded(
+                            // Use Expanded to fill available space
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Container(
+                                  margin: const EdgeInsets.only(
+                                      bottom: 10, top: 15),
+                                  width: _listSubject.length * 100,
+                                  child: CustomBarChart(
+                                      listSubject: _listSubject,
+                                      maxChartY: maxChartY,
+                                      chartPress: (value) {
+                                        bloc
+                                            .handleChartPointer(value)
+                                            .then((boolean) {
+                                          if (boolean) {
+                                            _tabController?.animateTo(
+                                                _listSubject.indexOf(value),
+                                                duration: const Duration(
+                                                    milliseconds: 100),
+                                                curve: Curves.easeIn);
+                                            scrollToMaxExtent();
+                                          }
+                                        });
+                                      })),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverPersistentHeader(
+                    delegate: SubjectSliverDelegate(
+                        tabController: _tabController,
+                        tabs: _tabs,
+                        listSubject: _listSubject),
+                    pinned: true,
+                    floating: true,
+                  ),
+                ];
+              },
+              body: TabBarView(
+                controller: _tabController,
+                children: _tabs.map((tab) {
+                  AppLogger.log(
+                      "isPerformanceActive : ${state.isPerformanceActive}");
+                  return state.isPerformanceActive == true
+                      ? PerformanceActiveContainer(
+                          chapterList: state.chapterList ?? [],
+                          subject: _listSubject
+                              .elementAt(_tabController?.index ?? 0))
+                      : PerformanceAttendanceContainer(
+                          attendanceList: state.attendanceList ?? []);
+                }).toList(),
+              ),
+            ),
+            persistentFooterButtons: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(filterBloc.state.filterType ?? "Till Date"),
+                  InkWell(
+                    onTap: () {
+                      handlePerformanceFilter(state);
+                    },
+                    child: Container(
+                      height: 50,
+                      width: 50,
+                      decoration: BoxDecoration(
+                        color: HexColor.fromHex("#81BF7C"),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'ñ',
+                          style: TextStyle(
+                              fontSize: 30,
+                              fontFamily: "Robo",
+                              color: Colors.white70),
                         ),
                       ),
-                    )
-                  ],
-                )
-              ],
-              floatingActionButton: buildBuyNow(context));
+                    ),
+                  )
+                ],
+              )
+            ],
+            // floatingActionButton: buildBuyNow(context)
+          );
         });
   }
 
@@ -211,8 +211,8 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
                       color: state.isPerformanceActive == null
                           ? Colors.yellowAccent
                           : state.isPerformanceActive == true
-                              ? Colors.yellowAccent
-                              : Colors.black87)
+                              ? Colors.black
+                              : Colors.black54)
                   .size16(),
             ),
           ),
@@ -231,8 +231,8 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
                 child: Text("Attendance",
                     style: PoppinsTextStyle.medium(
                             color: state.isPerformanceActive == false
-                                ? Colors.yellowAccent
-                                : Colors.black87)
+                                ? Colors.black
+                                : Colors.black54)
                         .size16()))
         ],
       ),

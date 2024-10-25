@@ -38,7 +38,7 @@ class QuestionItemRadioRow extends StatelessWidget {
           Expanded(
             child: HtmlWidget(
               question,
-              textStyle: const PoppinsTextStyle.regular().size14().colorBlack(),
+              textStyle: const PoppinsTextStyle.bold().size14().colorBlack(),
             ),
           ),
         ],

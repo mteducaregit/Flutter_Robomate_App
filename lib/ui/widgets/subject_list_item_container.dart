@@ -59,9 +59,13 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
                 ),
                 Text(
                   "${widget.subject?.subjectName?.replaceAll("_", "")}",
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const PoppinsTextStyle.medium().size16(),
+                  style: const TextStyle(
+                          fontFamily: "OpenSans-Regular",
+                          color: Colors
+                              .black) //const PoppinsTextStyle.medium(color: Colors.black)
+                      .size15(),
                 ),
                 SizedBox(
                   height: 3.h,
@@ -86,7 +90,7 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
                       )
                     ],
                   ),
-                )
+                ),
               ],
             ),
             widget.subject?.isNew != null && widget.subject?.isNew == "1"
@@ -111,53 +115,46 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
       popupSubscriptionExpired();
     } else {
       final result;
-       try {
-         var emailId = pref.userEmail;
+      try {
+        var emailId = pref.userEmail;
 
+        SessionManager.instance.selectedSubject = subject;
+        Map<String, dynamic> afEventValue = {
+          "af_content": subject?.subjectDisplayName,
+          "af_customer_user_id": pref.userModel?.userCode,
+          "af_content_id": subject?.subjectCode,
+          "af_content_type": subject?.subjectDisplayName
+        };
+        Map<String, dynamic> eventValue = {
+          "content": subject?.subjectDisplayName,
+          "customer_user_id": pref.userModel?.userCode,
+          "content_id": subject?.subjectCode,
+          "content_type": subject?.subjectDisplayName
+        };
+        Map<String, dynamic> p2eventValue = {
+          "af_customer_user_id": pref.userModel?.userCode,
+          "user_email": "xxxx${emailId?.substring(4)}",
+          "category_name": pref.selectedCourseCategory?.name,
+          "course_selected": pref.selectedProduct?.courseDisplayName,
+          "subject_name": subject?.subjectDisplayName,
+          "action_performed": "subject viewed"
+        };
+        Utils.AFLogEvent("topic_browsed", p2eventValue);
 
-         SessionManager.instance.selectedSubject = subject;
-         Map<String, dynamic> afEventValue = {
-           "af_content": subject?.subjectDisplayName,
-           "af_customer_user_id": pref.userModel?.userCode,
-           "af_content_id": subject?.subjectCode,
-           "af_content_type": subject?.subjectDisplayName
-         };
-         Map<String, dynamic> eventValue = {
-           "content": subject?.subjectDisplayName,
-           "customer_user_id": pref.userModel?.userCode,
-           "content_id": subject?.subjectCode,
-           "content_type": subject?.subjectDisplayName
-         };
-         Map<String, dynamic> p2eventValue = {
-           "af_customer_user_id": pref.userModel?.userCode,
-           "user_email": "xxxx${emailId?.substring(4)}",
-           "category_name": pref.selectedCourseCategory?.name,
-           "course_selected": pref.selectedProduct?.courseDisplayName,
-           "subject_name": subject?.subjectDisplayName,
-           "action_performed":"subject viewed"
-         };
-         Utils.AFLogEvent("topic_browsed", p2eventValue);
-
-
-
-         Utils.AFLogEvent("af_content_view", afEventValue);
-         Utils.FALogEvent("content_view", eventValue);
-         Utils.FLlogEvent("content_view", eventValue);
-       }catch(e)
-    {
-
-    }
+        Utils.AFLogEvent("af_content_view", afEventValue);
+        Utils.FALogEvent("content_view", eventValue);
+        Utils.FLlogEvent("content_view", eventValue);
+      } catch (e) {}
       if (context.deviceType() == ScreenType.mobile) {
         result = await Navigator.pushNamed(context, Routes.subjectDetailScreen);
       } else {
-        result =
-        await Navigator.pushNamed(context, Routes.subjectDetailTabletScreen);
+        result = await Navigator.pushNamed(
+            context, Routes.subjectDetailTabletScreen);
       }
 
       setState(() {
-
-         _bloc.getSubjectList(SessionManager.instance.selectedProduct.productCode ?? "");
-
+        _bloc.getSubjectList(
+            SessionManager.instance.selectedProduct.productCode ?? "");
       });
     }
   }
@@ -178,7 +175,8 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
           var startDate = formatter.parse(pref.productStartDate.toString());
           var endDate = formatter.parse(pref.productEndDate.toString());
 
-          content1 = "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
+          content1 =
+              "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
           content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
         } catch (e) {}
       } else {
@@ -198,9 +196,11 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
       onPositivePressed: handleRenewButton,
     );
   }
+
   void handleRenewButton() {
     checkAndOpenStorePage(SessionManager.instance.selectedProduct);
   }
+
   checkAndOpenStorePage(ProductModel? selectedProduct) {
     final appConfi = pref.appConfiguration;
     String? token = pref.token;
@@ -215,6 +215,7 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
     }
     goToStorePage(url);
   }
+
   void goToStorePage(String? url) {
     AppLogger.log("url :${url}");
     Navigator.of(context)

@@ -143,7 +143,9 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
             ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.help_outline, color: Colors.white),
+          icon: const Text("ũ",
+              style: TextStyle(
+                  fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           onPressed: () {
             Intro.of(context).start();
           },

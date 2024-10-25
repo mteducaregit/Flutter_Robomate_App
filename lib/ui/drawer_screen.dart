@@ -36,18 +36,17 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   late BookBloc bookBloc;
   late ScheduleBloc scheduleBloc;
 
-  // UserModel? _userModel;
+  //late UserModel _userModel;
   TestBloc testBloc = TestBloc();
   final connectivityResult = Connectivity().checkConnectivity();
 
   @override
   void initState() {
-    super.initState();
     scheduleBloc = context.read<ScheduleBloc>();
-    homeBloc = HomeBloc();
+    homeBloc = context.read<HomeBloc>();
     bookBloc = context.read<BookBloc>();
-    context.read<UserDetailsCubit>().getUserDetails();
-    // _userModel = SessionManager.instance.userModel;
+   // _userModel = SessionManager.instance.userModel;
+    super.initState();
   }
 
   @override

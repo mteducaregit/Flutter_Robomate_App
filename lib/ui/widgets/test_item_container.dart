@@ -223,8 +223,11 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
               overflow: TextOverflow.ellipsis,
               TextSpan(
                   text: 'Attempt',
-                  style: const PoppinsTextStyle.medium(color: Colors.white)
-                      .size12(),
+                  style: const TextStyle(
+                    fontFamily: "OpenSans",
+                    color: Colors.white,
+                  ) //const PoppinsTextStyle.medium(color: Colors.white)
+                      .size14(),
                   children: const <InlineSpan>[
                     TextSpan(
                       text: 'u',

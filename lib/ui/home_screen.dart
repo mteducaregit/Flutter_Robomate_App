@@ -83,7 +83,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                   onPressed: () async {
                     _makeCall();
                   },
-                  backgroundColor: Colors.green,
+                  backgroundColor: Colors.green[400],
                   elevation: 10.0,
                   // Set the elevation
                   mini: false,

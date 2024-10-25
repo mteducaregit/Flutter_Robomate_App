@@ -31,6 +31,8 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
   List<Tab> _tabs = [];
   List<BookCategoryModel> _listBookCategory = [];
 
+  int _selectedIndex = 0;
+
   @override
   void initState() {
     super.initState();
@@ -88,30 +90,31 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
           state.enableSearch ? searchEnableAppBar(state) : disableAppBar(state),
       body: (state.bookItems?.length != null && state.bookItems!.isNotEmpty)
           ? Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: ListView.separated(
-                    itemCount: state.bookItems?.length ?? 0,
-                    itemBuilder: (context, index) {
-                      final book = state.bookItems?[index];
-                      return bookContainerItems(book!);
-                    },
-                    separatorBuilder: (BuildContext context, int index) {
-                      return const Divider(
-                        thickness: 1.5,
-                        color: Colors.black54,
-                      );
-                    }),
-              ),
-        Expanded(
-          flex: 3,
-          child:BookOverViewScreen(bookItem:state.selectedBookItem , bookTocList: state.bookTocItem)
-        )
-            ],
-          )
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: ListView.separated(
+                      itemCount: state.bookItems?.length ?? 0,
+                      itemBuilder: (context, index) {
+                        final book = state.bookItems?[index];
+                        return bookContainerItems(book!, index);
+                      },
+                      separatorBuilder: (BuildContext context, int index) {
+                        return const Divider(
+                          thickness: 1.5,
+                          color: Colors.black54,
+                        );
+                      }),
+                ),
+                Expanded(
+                    flex: 3,
+                    child: BookOverViewScreen(
+                        bookItem: state.selectedBookItem,
+                        bookTocList: state.bookTocItem))
+              ],
+            )
           : const Center(child: Text("No eBooks  available")),
-      floatingActionButton: buildBuyNow(),
+      // floatingActionButton: buildBuyNow(),
     );
     //  );
   }
@@ -282,13 +285,19 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
         ));
   }
 
-  Widget bookContainerItems(Books books) {
+  Widget bookContainerItems(Books books, int index) {
     var thumNailUrl = "${books.baseurl}${books.thumbnail}";
+    bool isSelected = _selectedIndex == index;
+    bool isTablet = MediaQuery.of(context).size.width > 600;
     return InkWell(
       onTap: () {
+        setState(() {
+          _selectedIndex = index;
+        });
         saveBookToc(books);
       },
       child: Container(
+        color: isTablet && isSelected ? Colors.blue[100] : Colors.transparent,
         margin: const EdgeInsets.all(10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,9 +533,9 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
       hideLoader(context);
       if (value) {
         await _bloc.getBookToc(books).then((value) async {
-       if(context.deviceType()==ScreenType.mobile) {
-         goToBookOverViewPage(value, books);
-       }
+          if (context.deviceType() == ScreenType.mobile) {
+            goToBookOverViewPage(value, books);
+          }
         });
       }
     });

@@ -176,7 +176,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                           )))
                 : buildOrientation(state);
           }),
-      floatingActionButton: buildBuyNow(),
+      // floatingActionButton: buildBuyNow(),
     );
   }
 
@@ -203,9 +203,13 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       children: [
         buildVideoView(state),
         Text(
-          "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
-          style: const PoppinsTextStyle.medium(color: Colors.black).size16(),
-        ),
+            "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
+            style: const TextStyle(
+                    fontFamily: "OpenSans",
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold)
+                .size16() //const PoppinsTextStyle.medium(color: Colors.black).size16(),
+            ),
         state.isLoading == true
             ? const AppLoader()
             : buildBottomContainer(state),
@@ -278,17 +282,19 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             children: [
               Text(
                 "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
-                style: const PoppinsTextStyle.medium().size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black45)
+                    .size14(),
               ),
               vSpace(0.5.h),
               Text(
                 "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
-                style: PoppinsTextStyle.medium().size14(),
+                style: PoppinsTextStyle.medium(color: Colors.black45).size14(),
               ),
               vSpace(0.5.h),
               Text(
                 sprintf("View: %1\$s", [state.viewText ?? 0]),
-                style: const PoppinsTextStyle.medium().size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black45)
+                    .size14(),
               )
             ],
           ),
@@ -400,14 +406,15 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "${SessionManager.instance.selectedSubject?.subjectDisplayName}",
-            style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
-          ),
-          Text(
-            "${(arg?["chapterModuleDisplayName"] as String?)}",
-            style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
-          ),
+          Text("${SessionManager.instance.selectedSubject?.subjectDisplayName}",
+              style: const TextStyle(
+                      fontFamily: "OpenSans", color: Colors.white)
+                  .size16() //const PoppinsTextStyle.medium(color: Colors.white).size16(),
+              ),
+          Text("${(arg?["chapterModuleDisplayName"] as String?)}",
+              style: TextStyle(fontFamily: "OpenSans", color: Colors.white)
+                  .size16() //const PoppinsTextStyle.medium(color: Colors.white).size16(),
+              ),
         ],
       ),
       leading: IconButton(
@@ -433,13 +440,18 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         Stack(
           children: [
             IconButton(
-                onPressed: () {
-                  handleSyncActionBar();
-                },
-                icon: const Icon(
-                  Icons.cloud_sync,
+              onPressed: () {
+                handleSyncActionBar();
+              },
+              icon: const Text(
+                "S",
+                style: TextStyle(
+                  fontFamily: 'Robo',
+                  fontSize: 25,
                   color: Colors.white,
-                )),
+                ),
+              ),
+            ),
             if (homeBloc.state.syncCountIsVisible)
               Positioned(
                 top: 0,

@@ -59,6 +59,9 @@ class _MyScheduleScreenState extends BaseState<MyScheduleScreen>
 
   appBar() {
     return AppBar(
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.lightBlue[800],
+      ),
       leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new,
@@ -69,9 +72,9 @@ class _MyScheduleScreenState extends BaseState<MyScheduleScreen>
           }),
       title: Text(
         "My Schedule",
-        style: PoppinsTextStyle.medium(color: Colors.white).size14(),
+        style: PoppinsTextStyle.medium(color: Colors.white).size16(),
       ),
-      backgroundColor: Colors.red,
+      backgroundColor: Colors.redAccent[700],
     );
   }
 
@@ -111,7 +114,7 @@ class _MyScheduleScreenState extends BaseState<MyScheduleScreen>
               showTimePicker();
             },
             child: Text(
-              "d",
+              "ð",
               style: TextStyle(
                   fontFamily: "Robo",
                   fontSize: 30,
@@ -243,14 +246,24 @@ class _MyScheduleScreenState extends BaseState<MyScheduleScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
-        OutlinedButton(
+        TextButton(
+          onPressed: () {
+            handleTodayButton();
+          },
+          child: Text(
+            "Today",
+            style: PoppinsTextStyle.medium().size14(),
+          ),
+        ),
+
+        /* OutlinedButton(
             onPressed: () {
               handleTodayButton();
             },
             child: Text(
               "Today",
               style: PoppinsTextStyle.medium().size14(),
-            )),
+            )),*/
         buildPlanedText(),
         buildCompletedText()
       ],
@@ -301,6 +314,7 @@ class _MyScheduleScreenState extends BaseState<MyScheduleScreen>
 
   Widget buildEmptyContainer() {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(

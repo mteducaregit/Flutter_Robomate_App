@@ -32,7 +32,6 @@ class _CourseScreenState extends BaseState<CourseScreen>
   List<SubjectListModel> _listSubject = [];
   late VideoPlayBloc videoBloc;
 
-
   @override
   void initState() {
     getChapterList();
@@ -45,6 +44,7 @@ class _CourseScreenState extends BaseState<CourseScreen>
       return Tab(
         child: Text(
           subject.subjectDisplayName?.trim() ?? "",
+          style: TextStyle(fontFamily: "OpenSans"),
         ),
       );
     }).toList();
@@ -100,10 +100,9 @@ class _CourseScreenState extends BaseState<CourseScreen>
                                                       color: Colors.grey),
                                                 ),
                                                 hintText: "Search Concept",
-                                                hintStyle:
-                                                    const PoppinsTextStyle
-                                                            .medium()
-                                                        .size16(),
+                                                hintStyle: const TextStyle(
+                                                  fontFamily: "OpenSans",
+                                                ).size16(),
                                                 suffixIcon: state
                                                         .isSearchEnable!
                                                     ? IconButton(
@@ -124,6 +123,8 @@ class _CourseScreenState extends BaseState<CourseScreen>
                                                         style: TextStyle(
                                                             fontFamily: "Robo",
                                                             fontSize: 20,
+                                                            fontWeight:
+                                                                FontWeight.bold,
                                                             color:
                                                                 Colors.black54),
                                                       ),
@@ -192,10 +193,10 @@ class _CourseScreenState extends BaseState<CourseScreen>
       backgroundColor: HexColor.fromHex(
           SessionManager.instance.selectedSubject?.subjectColor ?? ""),
       bottom: _tabBarView(),
-      title: Text(
-        "Course",
-        style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
-      ),
+      title: Text("Course",
+          style: const TextStyle(fontFamily: "OpenSans", color: Colors.white)
+              .size16() //const PoppinsTextStyle.medium(color: Colors.white).size16(),
+          ),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
         onPressed: () {
@@ -215,13 +216,18 @@ class _CourseScreenState extends BaseState<CourseScreen>
         Stack(
           children: [
             IconButton(
-                onPressed: () {
-                  handleSyncActionBar();
-                },
-                icon: const Icon(
-                  Icons.cloud_sync,
+              onPressed: () {
+                handleSyncActionBar();
+              },
+              icon: const Text(
+                "S",
+                style: TextStyle(
+                  fontFamily: 'Robo',
+                  fontSize: 25,
                   color: Colors.white,
-                )),
+                ),
+              ),
+            ),
             if (homeBloc.state.syncCountIsVisible)
               Positioned(
                 top: 0,
@@ -322,22 +328,24 @@ class _CourseScreenState extends BaseState<CourseScreen>
           }
         } else {
       videoBloc
-          .getContentTypeCode(modelCode: SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
+          .getContentTypeCode(
+              modelCode:
+                  SessionManager.instance.selectedChapterModule?.moduleCode ??
+                      "")
           .then((value) async {
         if (value) {
           await Future.wait([
             videoBloc.playOnlineVideo(),
             videoBloc.fetchVideoPauseDuration()
-          ]).then((result)async{
-            if( context.deviceType()==ScreenType.mobile ) {
-              await Navigator.pushNamed(
-                  context, Routes.videoPlayScreen, arguments: {
-                'chapterModuleDisplayName': chapterModule.moduleDisplayName,
-                'chapterCode': chapterModule.moduleDisplayName,
-              });
+          ]).then((result) async {
+            if (context.deviceType() == ScreenType.mobile) {
+              await Navigator.pushNamed(context, Routes.videoPlayScreen,
+                  arguments: {
+                    'chapterModuleDisplayName': chapterModule.moduleDisplayName,
+                    'chapterCode': chapterModule.moduleDisplayName,
+                  });
             }
           });
-
         }
       });
         }
@@ -348,7 +356,6 @@ class _CourseScreenState extends BaseState<CourseScreen>
       AppMessage.errorMessage("$e");
     }
   }
-
 
   Future<void> handleSearchDisable() async {
     await bloc.disableSearchItems();

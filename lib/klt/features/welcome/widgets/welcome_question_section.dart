@@ -2,11 +2,11 @@ import 'package:flutter/cupertino.dart';
 
 import '../../../../helpers/app_common.dart';
 
-
-class WelcomeQuestionSection  extends StatelessWidget{
+class WelcomeQuestionSection extends StatelessWidget {
   final String? noOfQuestion;
   final String duration;
-  const WelcomeQuestionSection({super.key, required this.noOfQuestion, required this.duration});
+  const WelcomeQuestionSection(
+      {super.key, required this.noOfQuestion, required this.duration});
 
   @override
   Widget build(BuildContext context) {
@@ -26,15 +26,17 @@ class WelcomeQuestionSection  extends StatelessWidget{
       ),
     );
   }
-  Widget _item({required String title,required String? value}) {
+
+  Widget _item({required String title, required String? value}) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(title, style: const PoppinsTextStyle.medium().size16()),
+        Text(title,
+            style: const TextStyle(
+              fontFamily: "OpenSans",
+            ).size16()), //const PoppinsTextStyle.medium().size16()),
         Text(value ?? "N/A", style: const PoppinsTextStyle.bold().size16())
       ],
     );
   }
-
-
 }

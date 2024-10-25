@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -63,12 +64,25 @@ class _MaterialControlsState extends State<MaterialControls>
   // We know that _chewieController is set in didChangeDependencies
   ChewieController get chewieController => _chewieController!;
 
+
+  double _top = 50;
+  double _left = 50;
+  final Random _random = Random();
+
   @override
   void initState() {
     super.initState();
     notifier = Provider.of<PlayerNotifier>(context, listen: false);
+    _startRandomMovement();
   }
-
+  void _startRandomMovement() {
+    Timer.periodic(Duration(seconds: 6), (timer) {
+      setState(() {
+        _top = _random.nextDouble() * 300;  // Change 300 to the height of the video
+        _left = _random.nextDouble() * 300; // Change 300 to the width of the video
+      });
+    });
+  }
   @override
   Widget build(BuildContext context) {
     if (_latestValue.hasError) {
@@ -84,7 +98,7 @@ class _MaterialControlsState extends State<MaterialControls>
             ),
           );
     }
-
+//watermark
     return MouseRegion(
       onHover: (_) {
         _cancelAndRestartTimer();
@@ -95,9 +109,15 @@ class _MaterialControlsState extends State<MaterialControls>
           absorbing: notifier.hideStuff,
           child: Stack(
             children: [
-              Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text("${SessionManager.instance.userModel.userName}", style: const PoppinsTextStyle.medium(color: CupertinoColors.inactiveGray).size14(),)
+              AnimatedPositioned(
+                duration: Duration(seconds: 6),
+                top: _top,
+                left: _left,
+                child: Opacity(
+                  opacity: 0.4,
+                  child: Text("${SessionManager.instance.userModel.userName}", style: const PoppinsTextStyle.medium(color: CupertinoColors.lightBackgroundGray).size14()
+                                ),
+                ),
               )
               ,
               if (_displayBufferingIndicator)

@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:hive/hive.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
@@ -33,6 +35,9 @@ import 'bloc/solution_popup_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
+import 'cache/VideoPlayStateAdapter.dart';
+import 'cache/ProductContentDetailModelAdapter.dart';
+import 'cache/VNotesModelAdapter.dart';
 import 'fcm/notification_service.dart';
 import 'klt/core/bloc/test_blocs.dart';
 import 'klt/core/di/di.dart';
@@ -52,6 +57,13 @@ void main() async {
     await AppSharedPref.instance.initSetup();
     await AfHelper.instance.initSetup();
     await setupFirebase();
+
+    // hive setup
+    await Hive.initFlutter();
+    Hive.registerAdapter(VideoPlayStateAdapter());
+    Hive.registerAdapter(ProductContentDetailModelAdapter());
+    Hive.registerAdapter(VNotesModelAdapter());
+
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {
       var tablet = await isTablet();

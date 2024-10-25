@@ -11,12 +11,16 @@ class WebViewScreen extends StatefulWidget {
 }
 
 class _WebViewState extends State<WebViewScreen> {
-  WebViewController webViewController = WebViewController();
+ late   WebViewController webViewController ;
 
   @override
   void initState() {
     SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(statusBarColor: Colors.red));
+    webViewController = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(Colors.white);
+    webViewController.enableZoom(true);
     super.initState();
   }
 

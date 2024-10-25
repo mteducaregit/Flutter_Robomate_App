@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/html_datas.dart';
@@ -63,13 +64,13 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
 
   @override
   void initState() {
+    _enableWakeLock();
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
       arg =   context.arguments as Map?;
      initVideoController();
     });
-    _enableWakeLock();
     Map<String,dynamic> eventValue = {
       "Course_code" :SessionManager.instance.selectedProduct.courseCode,
       "Course_name":SessionManager.instance.selectedProduct.courseCode,
@@ -99,6 +100,7 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
   @override
   void dispose() {
     _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000);
+    _bloc.updateCacheVideoState();
     _bloc.clear();
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
@@ -109,13 +111,13 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
 
   _enableWakeLock(){
     try {
-      WakelockPlus.enable();
+      KeepScreenOn.turnOn();
     } catch (_) {
     }
   }
   _disableWakeLock(){
     try{
-      WakelockPlus.disable();
+      KeepScreenOn.turnOff();
     } catch (_) {
     }
   }

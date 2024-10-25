@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
@@ -11,7 +12,6 @@ import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:video_player/video_player.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../bloc/home_bloc.dart';
 import '../../bloc/subject_details/test_bloc.dart';
@@ -70,13 +70,14 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void initState() {
+    _enableWakeLock();
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
     Future.delayed(const Duration(milliseconds: 10)).then((value) {
       arg = context.arguments as Map?;
       initVideoController();
     });
-    _enableWakeLock();
+
     Map<String, dynamic> eventValue = {
       "Course_code": SessionManager.instance.selectedProduct.courseCode,
       "Course_name": SessionManager.instance.selectedProduct.courseCode,
@@ -113,6 +114,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void deactivate() {
+    _disableWakeLock();
     AppLogger.log("deactivate");
     _bloc.updateVideoPauseStatus(
         videoTimePosition:
@@ -125,29 +127,32 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void dispose() {
+    _disableWakeLock();
+
     _bloc.updateVideoPauseStatus(
         videoTimePosition:
             _videoPlayerController?.value.position.inMilliseconds ?? 1000);
+    _bloc.updateCacheVideoState();
     _bloc.clear();
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
     _chewieController?.dispose();
-    _disableWakeLock();
+
     super.dispose();
   }
 
   _enableWakeLock(){
     try {
-      WakelockPlus.enable();
+      KeepScreenOn.turnOn();
     } catch (_) {
     }
   }
 
   _disableWakeLock(){
     try{
-      WakelockPlus.disable();
+      KeepScreenOn.turnOff();
     } catch(_){
-  }
+    }
   }
   @override
   Widget build(BuildContext context) {

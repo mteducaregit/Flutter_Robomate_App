@@ -35,7 +35,11 @@ final class DynamicWelcomeOneTimeLoadingDialog extends DynamicWelcomeOneTimeStat
 
   DynamicWelcomeOneTimeLoadingDialog({required this.shouldShow});
 }
+final class DynamicWelcomeOneTimeTestUpdateAlertDialog extends DynamicWelcomeOneTimeState {
+  final bool shouldShow;
 
+  DynamicWelcomeOneTimeTestUpdateAlertDialog({required this.shouldShow});
+}
 final class DynamicWelcomeOneTimeWillUpdateDialog extends DynamicWelcomeOneTimeState {
   final bool shouldShow;
 

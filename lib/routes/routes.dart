@@ -15,6 +15,7 @@ import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/synchronize_screen.dart';
 import 'package:robomate/ui/test/dynamic_test_list_screen.dart';
 import 'package:robomate/ui/web_screens/appStore_screen.dart';
+import 'package:robomate/ui/web_screens/prpo_webview_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtubeFullVideoScreen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
@@ -52,6 +53,8 @@ class Routes {
   static const String profileScreen = '/profileScreen';
 
   static const String webViewScreen = '/webViewScreen';
+  static const String prpoWebViewScreen = '/prpoWebViewScreen';
+
   static const String registerScreen = '/registerScreen';
   static const String forgotPasswordScreen = '/forgotPasswordScreen';
   static const String youtubeVideoScreen = '/youtubeVideoScreen';
@@ -108,6 +111,7 @@ class Routes {
     homeScreen2: (BuildContext context) => const HomeScreen2(),
     profileScreen: (BuildContext context) => const ProfileScreen(),
     webViewScreen: (BuildContext context) => const WebViewScreen(),
+    prpoWebViewScreen: (BuildContext context) => const PrPoWebViewScreen(),
     registerScreen: (BuildContext context) => const RegisterScreen(),
     forgotPasswordScreen: (BuildContext context) =>
         const ForgotPasswordScreen(),

@@ -309,6 +309,18 @@ class _CourseScreenState extends BaseState<CourseScreen>
     showLoader(context);
     try {
       SessionManager.instance.selectedChapterModule = chapterModule;
+      videoBloc.getCachedVideoPlayState(SessionManager.instance.selectedChapterModule?.moduleCode ??
+          "").then((value) async {
+        if (value) {
+          hideLoader(context);
+          if (context.deviceType() == ScreenType.mobile) {
+            await Navigator.pushNamed(context, Routes.videoPlayScreen,
+                arguments: {
+                  'chapterModuleDisplayName': chapterModule.moduleDisplayName,
+                  'chapterCode': chapterModule.moduleDisplayName,
+                });
+          }
+        } else {
       videoBloc
           .getContentTypeCode(modelCode: SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
           .then((value) async {
@@ -326,6 +338,8 @@ class _CourseScreenState extends BaseState<CourseScreen>
             }
           });
 
+        }
+      });
         }
       });
       hideLoader(context);

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/bloc/solution_popup_bloc.dart';
+import 'package:robomate/bloc/subject_details/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/klt/core/bloc/test_blocs.dart';
@@ -28,6 +29,8 @@ class _DynamicTestListItemContainer
   bool visibleTextStatus = false;
   bool visibleSubmitNow = false;
   late SolutionPopUpBloc bloc;
+  late DynamicTestWelcomeBloc dyWelcomeBloc;
+
   String testStatusText = "";
   String testStatusColor = "#327EB3";
   double containerAlpha = 1;
@@ -117,9 +120,9 @@ class _DynamicTestListItemContainer
   @override
   void initState() {
     bloc = context.read<SolutionPopUpBloc>();
+    dyWelcomeBloc=context.read<DynamicTestWelcomeBloc>();
     bloc.context = context;
     bloc.refresh(widget.testList);
-
     initData();
     super.initState();
   }

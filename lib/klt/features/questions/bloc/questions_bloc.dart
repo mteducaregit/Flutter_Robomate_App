@@ -206,8 +206,15 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
             }
 
       case QuestionType.booleanChoice:
-        var  rightOption=element.answerText.toString().equalsIgnoreCase("True")?"1":"0";
-     var userSelection=element.userSelectedOption.toString().equalsIgnoreCase("True")?"1":"0";
+        var  rightOption=element.answerText.toString().equalsIgnoreCase("1")?"1":"0";
+     var userSelection=null;
+     if(element.userSelectedOption.toString().equalsIgnoreCase("1")=="1")
+       {
+       userSelection="1";
+       }else if(element.userSelectedOption.toString().equalsIgnoreCase("0")=="0")
+         {
+         userSelection="0";
+         }
         return   rightOption == userSelection;
 
       case QuestionType.fib:

@@ -164,12 +164,53 @@ if( pref.testType?.equalsIgnoreCase(SwitchTest.NORMAL.name)==true)
   {
 if(hasConnection)
   {
-
+    if(questionList.isNotEmpty) {
+      if (state.data.isQuestionChanged) {
+        //show test update alertbox
+        oneTimeBloc.add(
+            DynamicWelcomeOneTimeShowUpdaterAlertEvent(shouldShow: true));
+      } else {
+        // startTestScreen
+        add(KTDynamicWelcomeFetchQuestionsEvent(oneTimeBloc: oneTimeBloc));
+      }
+    }else
+      {
+        add(KTDynamicWelcomeFetchQuestionsEvent(oneTimeBloc: oneTimeBloc));
+      }
   }else
     {
-
+      if(questionList.isNotEmpty) {
+        if (state.data.isQuestionChanged) {
+          //show test update alertbox
+          oneTimeBloc.add(
+              DynamicWelcomeOneTimeShowUpdaterAlertEvent(shouldShow: true));
+        } else {
+          // startTestScreen
+          add(KTDynamicWelcomeFetchQuestionsEvent(oneTimeBloc: oneTimeBloc));
+        }
+      }else
+      {
+// show toast
+      }
     }
-  }
+  }else if ( pref.testType?.equalsIgnoreCase(SwitchTest.DYNAMICTEST.name)==true)
+    {
+      if(hasConnection)
+        {
+          // callDynamicTest
+          if(state.data.isQuestionChanged)
+            {
+            // omr test question
+            }else
+              {
+
+              }
+        }else
+          {
+            // show toast
+
+          }
+    }
     AppLogger.debug(tag: "lee.lar.state.onlineAssignmentId", message: onlineAssignmentId);
 
     List<QuestionModel> sectionList =

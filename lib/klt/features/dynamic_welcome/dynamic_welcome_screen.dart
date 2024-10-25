@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_body.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_header.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_top_app_bar.dart';
@@ -107,6 +108,19 @@ class KTDynamicWelcomeScreenState extends State<KTDynamicWelcomeScreen> {
         : Navigator.of(context).pop();
   }
 
+  void _showTestUpdateAlertBox({required bool shouldShow})
+  {
+    AppMessage.showAlertDialog(context, title: "Update Questions", content: "The questions of this test have been updated.\nDo you want to update the questions?", positiveButtonText: "YES",
+        onPositivePressed: ()
+    {
+
+    },onNegativePressed: ()
+        {
+
+        }
+
+    );
+  }
   void _navigate(
       {required String route, required Map<String, String>? arguments}) {
     Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
@@ -142,6 +156,9 @@ class KTDynamicWelcomeScreenState extends State<KTDynamicWelcomeScreen> {
             break;
           case DynamicWelcomeOneTimeNotAvailableDialog():
             _showNotAvailable(shouldShow: state.shouldShow);
+            break;
+          case DynamicWelcomeOneTimeTestUpdateAlertDialog():
+            _showTestUpdateAlertBox(shouldShow: state.shouldShow);
             break;
         }
       },

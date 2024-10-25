@@ -1777,4 +1777,29 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
     return questionList;
   }
 
+
+  static Future<bool> getIsDownloadQuestions(int? onlineStudentAssignmentID) async{
+     try {
+       String whereClause = "${RoboAssessDBTableColumn
+           .colDynamicTestOnlineStudentAssignmentId}= $onlineStudentAssignmentID  "
+           " AND  "
+           " ${RoboAssessDBTableColumn.colDynamicIsDownloadQuestions}= 1";
+
+       bool isAvailable = await _isRecordExists(
+           RoboAssessDBTableColumn.tableDynamicTest,
+           columnName: RoboAssessDBTableColumn
+               .colDynamicTestOnlineStudentAssignmentId,
+           where: whereClause);
+        if(isAvailable)
+          {
+             return true;
+          }
+
+     }catch(e)
+    {
+
+    }
+     return false;
+  }
+
 }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/db_helper/test_db_helper.dart';
 import 'package:robomate/models/notification_model.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:robomate/models/test_model.dart';
@@ -298,9 +299,9 @@ class TestListBloc extends BaseCubit<TestListState> {
       var strTest = await CourseDBHelper.getTestSummaryDetails(
           productContentCode: productContentCode ?? "",
           userCode: userCode ?? '');
-      // List<String>? testDataList = strTest?.split(",");
-      // commit(state.copyWith(
-      //     status: TestListStatus.valid, testDataList: testDataList));
+      List<String>? testDataList = strTest.cast<String>();
+      commit(state.copyWith(
+          status: TestListStatus.valid, testDataList: testDataList));
     } catch (e) {}
   }
 }

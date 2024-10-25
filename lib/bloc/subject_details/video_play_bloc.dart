@@ -25,6 +25,7 @@ import '../../models/product_content_details_model.dart';
 import '../../models/revision_model.dart';
 import '../../models/test_model.dart';
 import '../../models/user_activity_content_details_model.dart';
+import '../../cache/VideoFileCache.dart';
 import '../../ui/workmanager/work_manager_service.dart';
 import '../../utils/base64_util.dart';
 import '../../utils/keys.dart';
@@ -172,6 +173,25 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
   final connectivityResult = Connectivity().checkConnectivity();
   var isOnline = true;
+
+  final _videoFileCache = VideoFileCache();
+  Future<bool> getCachedVideoPlayState(String moduleCode) async{
+    final cachedVideoPlayState = await _videoFileCache.getVideoPlayState(moduleCode);
+    if (cachedVideoPlayState != null) {
+      emit(cachedVideoPlayState);
+      commit(cachedVideoPlayState);
+      return true;
+    }else {
+      return false;
+    }
+  }
+  updateCacheVideoState() async {
+    try {
+      await _videoFileCache.saveVideoPlayState(SessionManager.instance.selectedChapterModule!.moduleCode!,state);
+    } catch (e) {
+      print(e);
+    }
+  }
 
   Future<String?> getProductDatabasePath() async {
     try {

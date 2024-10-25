@@ -17,21 +17,38 @@ input.css-checkbox[type="radio"]:checked + label.css-label.cb0 {
 label.css-label.cb0 {
     -moz-user-select: none;
     background-image: url("imagess/radio_up-01.png");
-    background-size: 18px 18px;
+    background-size: 38px 38px;
     background-repeat: no-repeat;
     cursor: pointer;
-    padding-left: 30px;
+    padding-left: 50px; /* Adjust padding for larger image */
+    display: inline-block;
+    height: 38px; /* Match height to the image size */
+    line-height: 38px; /* Center the text vertically */
+    vertical-align: middle;
 	
 }
 
+    .radio-container {
+        display: flex;
+        align-items: center;
+        font-size: 37.5px;
+    }
+
+label.css-label.cb0 span {
+ font-size: 37px !important;
+}
     label.css-label.cb0.selectrdo {
         -moz-user-select: none;
         background-image: url("imagess/radio_rightanswer-01.png") !important;
         background-repeat: no-repeat;
-        background-size: 18px 18px;
+        background-size: 38px 38px;
         background-position: 0px 0px !important;
         cursor: pointer;
-        padding-left: 30px;
+            padding-left: 50px;
+            display: inline-block;
+            height: 38px;
+            line-height: 38px;
+            vertical-align: middle;
     }
 
 
@@ -44,18 +61,26 @@ input.css-checkbox[type="checkbox"]:checked + label.css-label.cb1 {
 label.css-label.cb1 {
     -moz-user-select: none;
     background-image: url("imagess/checkbox_up.png");
-    background-size: 18px 18px;
+    background-size: 38px 38px;
     background-repeat: no-repeat;
     cursor: pointer;
-    padding-left: 30px;
+    padding-left: 50px;
+    display: inline-block;
+    height: 38px;
+    line-height: 38px;
+    vertical-align: middle;
 }
 
     label.css-label.cb1.selectchk {
         -moz-user-select: none;
         background-image: url("imagess/radiobtns_rightanswer.png");
         background-repeat: no-repeat;
-        background-size: 18px 18px;
+        background-size: 38px 38px;
         background-position: 0px 0px !important;
         cursor: pointer;
-        padding-left: 30px;
+         padding-left: 50px;
+         display: inline-block;
+         height: 38px;
+         line-height: 38px;
+         vertical-align: middle;
     }

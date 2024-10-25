@@ -40,7 +40,7 @@ class _QuestionsTabAndPagerViewState extends BaseState<QuestionsTabAndPagerView>
   void initState() {
     super.initState();
     _controller = WebViewController()
-
+      ..setBackgroundColor(Colors.white)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..addJavaScriptChannel(
         'Flutter',

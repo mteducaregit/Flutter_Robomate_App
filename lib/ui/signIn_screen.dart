@@ -481,7 +481,7 @@ if(vo!=null)
   }
 
   void goToTermsAndConditions() {
-    Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
+    Navigator.of(context).pushNamed(Routes.prpoWebViewScreen, arguments: {
       'url': 'https://roboestore.com/PrivacyPolicy.html',
       'title': 'Privacy Policy'
     });

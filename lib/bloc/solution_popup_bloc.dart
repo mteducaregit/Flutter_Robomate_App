@@ -5,6 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/bloc/subject_details/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/dynamic_test_tile_model.dart';
 import 'package:robomate/models/questiom_image_model.dart';
@@ -58,7 +59,6 @@ class SolutionPopUpState {
 
 class SolutionPopUpBloc extends BaseCubit<SolutionPopUpState> {
   SolutionPopUpBloc() : super(initialValue: SolutionPopUpState());
-
   final TestRepository _testRepository = TestRepository();
   final connectivityResult = Connectivity().checkConnectivity();
   final AuthRepository _authRepository = AuthRepository();
@@ -1435,8 +1435,9 @@ if(isQuestionCorrect)
 
 
   goToTestWelcomeScreen(TestTileModel? model) async{
+   // todo : navigate to testwelcome screen
 
-      BlocProvider.of<KTDynamicWelcomeBloc>(context).add(
+     /* BlocProvider.of<KTDynamicWelcomeBloc>(context).add(
       KTDynamicWelcomePassDataEvent(data: KTDynamicWelcomeModel(
         questionCode: "",
           duration:model?.paperTotalDuration??0,
@@ -1454,7 +1455,7 @@ if(isQuestionCorrect)
       ), color: "#20b688"),
     );
 
-    Navigator.of(context).pushNamed(Routes.dynamicTestWelcomeScreen, arguments: null);
+    Navigator.of(context).pushNamed(Routes.dynamicTestWelcomeScreen, arguments: null);*/
 
   }
 // todo:Linn  navigate to testOMRTestScreen
@@ -1463,6 +1464,5 @@ if(isQuestionCorrect)
     AppMessage.successMessage("goToOMRTestScreen");
 
   }
-
 
 }

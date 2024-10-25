@@ -27,6 +27,11 @@ final class DynamicWelcomeOneTimeSnackBarEvent extends DynamicWelcomeOneTimeEven
 
   DynamicWelcomeOneTimeSnackBarEvent({required this.message});
 }
+final class DynamicWelcomeOneTimeShowUpdaterAlertEvent extends DynamicWelcomeOneTimeEvent {
+  final bool shouldShow;
+
+  DynamicWelcomeOneTimeShowUpdaterAlertEvent({required this.shouldShow});
+}
 
 final class DynamicWelcomeOneTimeWillUpdateEvent extends DynamicWelcomeOneTimeEvent {
   final bool shouldShow;

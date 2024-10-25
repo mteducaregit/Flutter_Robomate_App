@@ -292,6 +292,21 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     showLoader(context);
     try {
       SessionManager.instance.selectedChapterModule = chapterModule;
+
+      videoBloc.getCachedVideoPlayState(SessionManager.instance.selectedChapterModule?.moduleCode ??
+          "").then((value) async {
+        if (value) {
+          hideLoader(context);
+          if (context.deviceType() == ScreenType.mobile) {
+            await Navigator.pushNamed(context, Routes.videoPlayScreen,
+                arguments: {
+                  'chapterModuleDisplayName':
+                  widget.chapter?.chapterDisplayName,
+                  'chapterCode': widget.chapter?.chapterCode,
+                });
+          }
+        } else {
+
       videoBloc
           .getContentTypeCode(
               modelCode:
@@ -313,6 +328,8 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                   });
             }
           });
+        }
+      });
         }
       });
     } catch (e) {

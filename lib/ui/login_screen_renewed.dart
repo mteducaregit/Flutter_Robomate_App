@@ -7,6 +7,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:robomate/ui/widgets/progress_indicator.dart';
 import 'package:robomate/utils/mt_constants.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../helpers/widgets/app_textfield.dart';
@@ -75,16 +76,14 @@ class _LoginScreenState extends BaseState<LoginScreen> {
         listener: (context, state) async {
           // App update related states
           if (state is AppUpdateCheckFailedState) {
+
             AppMessage.errorMessage(state.errorMessage);
           }
           if (state is AppUpdateCheckDeniedState) {
-            AppMessage.errorMessage("Update Failed");
           }
           if (state is AppUpdateCheckSuccessState) {
-            AppMessage.successMessage("App updated successfully!");
           }
           if (state is NoUpdateAvailableState) {
-            AppMessage.successMessage("No Update Available");
           }
 
           // login states
@@ -325,7 +324,7 @@ class _LoginScreenState extends BaseState<LoginScreen> {
   }
 
   void goToTermsAndConditions() {
-    Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
+    Navigator.of(context).pushNamed(Routes.prpoWebViewScreen, arguments: {
       'url': 'https://roboestore.com/PrivacyPolicy.html',
       'title': 'Privacy Policy'
     });
@@ -347,9 +346,10 @@ class _LoginScreenState extends BaseState<LoginScreen> {
   }
 
   void handleOnlineVia() {
-    showLoader(context);
-    if (isConnectionAvailable) {
-      hideLoader(context);
+
+    showLoader(context) ;
+if (isConnectionAvailable) {
+     hideLoader(context);
       Navigator.of(context).pushNamedAndRemoveUntil(
         Routes.homeScreen2,
         (r) => false,

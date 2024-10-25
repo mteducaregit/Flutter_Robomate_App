@@ -90,11 +90,13 @@ dependencies:
   fl_chart: ^0.68.0
   flutter_image_compress: ^2.3.0
   in_app_update: ^4.2.3
-
   skeletonizer: ^1.4.2
-
   gif_view: ^0.4.4
 
+  keep_screen_on: ^3.0.0
+
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
 
 dev_dependencies:
   #  flutter_test:

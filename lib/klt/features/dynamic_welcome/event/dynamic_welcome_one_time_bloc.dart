@@ -28,6 +28,8 @@ class DynamicWelcomeOneTimeBloc
         case DynamicWelcomeOneTimeNotAvailableEvent():
           emit(DynamicWelcomeOneTimeNotAvailableDialog(shouldShow: event.shouldShow));
           break;
+        case DynamicWelcomeOneTimeShowUpdaterAlertEvent():
+          emit(DynamicWelcomeOneTimeTestUpdateAlertDialog(shouldShow: event.shouldShow));
         case DynamicWelcomeOneTimeWillUpdateEvent():
           emit(DynamicWelcomeOneTimeWillUpdateDialog(shouldShow: event.shouldShow));
           break;

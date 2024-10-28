@@ -105,7 +105,9 @@ class AppConfigurationModel {
         lectureScheduleType: json["lecture_schedule_type"],
         isReferralShow: json["is_referal_show"],
         savedVideoPlayedCount: json["saved_video_played_count"],
-        // today: json["today"] == null ? null : DateTime.parse(json["today"]),
+        today: json.containsKey("today") && json["today"] != null
+            ? DateTime.tryParse(json["today"])
+            : null,
         portraitMode: json["portrait_mode"],
       );
 

@@ -5,7 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/bloc/subject_details/dynamic_test_welcome_bloc.dart';
+import 'package:robomate/bloc/dynamic_test/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/dynamic_test_tile_model.dart';
 import 'package:robomate/models/questiom_image_model.dart';
@@ -621,11 +621,12 @@ if(viewMessage.isNotEmpty==true)
    String delimeter="\$#";
 
    var htmlData=  await loadData(data,isScreenTypeMobile,delimeter);
-       HTMLDatas.createTestHtmlFile(htmlData,"test.html");
+
+    /*   HTMLDatas.createTestHtmlFile(htmlData,"test.html");
 
     final directory = await getExternalStorageDirectory();
-    final url = 'file:///${directory?.path}/TEST/test.html';
-    await goToWebView(url);
+    final url = 'file:///${directory?.path}/TEST/test.html';*/
+    await goToWebView(htmlData,testName??"");
 
   }
 
@@ -739,7 +740,7 @@ String generateSortedAnswer(String answer) {
                     }
                  else
                    {
-                     goToWebView(url);
+                     goToWebView(url,testTile?.testName??"");
                    }
 
              }
@@ -861,20 +862,15 @@ String generateSortedAnswer(String answer) {
      try {
        DateFormat format1 = DateFormat("yyyy-MM-dd HH:mm:ss");
 
-       DateTime currentDate = format1.parse(
-           config?.today.toString() ?? DateTime.now().toString());
-       DateTime startDate = formatYYYMMDDTHH.parse(
-           testTile?.testAssignStartDate.toString() ??
-               DateTime.now().toString());
-       DateTime endDate = formatYYYMMDDTHH.parse(
-           testTile?.testAssignSEndDate.toString() ??
-               DateTime.now().toString());
+       DateTime? currentDate = format1.tryParse(config!.today.toString());
+       DateTime? startDate = formatYYYMMDDTHH.tryParse(testTile!.testAssignStartDate.toString());
+       DateTime? endDate = formatYYYMMDDTHH.tryParse(testTile.testAssignSEndDate.toString());
        DateFormat formatMMMyyy = DateFormat("dd MMM yyyy HH:mm:ss");
 
 
        if(isViewSolution==true)
   {
-    if( currentDate.isBefore(endDate))
+    if( currentDate!.isBefore(endDate!))
         {
      // todo: openSolutionScreen
       await openSolutionScreen(testTile, true, "");
@@ -888,12 +884,12 @@ String generateSortedAnswer(String answer) {
   }
 else
   {
-    if(currentDate.isAfter(endDate))
+    if(currentDate!.isAfter(endDate!))
       {
         hideLoader(context);
         AppMessage.errorMessage(sprintf("This test has expired on %1\$s. Now, this test cannot be taken.",[formatMMMyyy.format(endDate)]));
 
-      }else if(currentDate.isBefore(startDate))
+      }else if(currentDate.isBefore(startDate!))
         {
           hideLoader(context);
           AppMessage.errorMessage(sprintf("Your test will start from %1\$s. Please come back.",[formatMMMyyy.format(endDate)]));
@@ -928,12 +924,14 @@ else
 
      }catch(e)
         {
-
+          hideLoader(context);
+AppLogger.log(e.toString());
         }
   }
 
       });
     } catch (e) {
+      hideLoader(context);
       rethrow;
     }
   }
@@ -1010,7 +1008,9 @@ try {
     return pdfFile;
   }
 
-  Future<String> loadData(String data, bool screenTypeMobile, String delimiter) async{
+  Future<String> loadData(String datas, bool screenTypeMobile, String delimiter) async{
+   var  rData= datas.replaceAll("\$\$", "\$#");
+
     final StringBuffer str = StringBuffer();
     str.write('<!DOCTYPE html>');
     str.write('<html>');
@@ -1018,23 +1018,22 @@ try {
     str.write('<meta charset="UTF-8">');
     if (screenTypeMobile) {
       str.write(
-          '<link rel="stylesheet" href="assets/mt_template.css">');
+          '<link rel="stylesheet" href="${_getAssetPath()}/mt_template.css">');
     } else {
       str.write(
-          '<link rel="stylesheet" href="assets/mt_template_tablet.css">');
+          '<link rel="stylesheet" href="${_getAssetPath()}/mt_template_tablet.css">');
     }
     str.write(
         '<link rel="stylesheet" href="assets/style.css">');
-    if (data.toLowerCase().contains("akrutidevnatraj") ||
-        data.toLowerCase().contains("akruti_marathi")) {
+    if (rData.toLowerCase().contains("akrutidevnatraj") ||
+        rData.toLowerCase().contains("akruti_marathi")) {
       str.write('<style>');
       str.write(
-          '@font-face {font-family: "Akruti"; src: "assets/fonts/AakritiRegular.ttf";}');
+          '@font-face {font-family: "Akruti"; src: "${_getAssetPath()}/fonts/AakritiRegular.ttf";}');
       str.write(
-          '@font-face {font-family: "Akruti_Marathi"; src: "assets/fonts/AKRUTI_L.ttf";}');
+          '@font-face {font-family: "Akruti_Marathi"; src: "${_getAssetPath()}/fonts/AKRUTI_L.ttf";}');
       str.write(
-          '@font-face {font-family: "akrutidevnatraj"; src: "assets/fonts/akrutidevnatrajnormal.ttf";}');
-      // Assuming applySymbolFont() returns a String with CSS styles
+          '@font-face {font-family: "akrutidevnatraj"; src: "${_getAssetPath()}/fonts/akrutidevnatrajnormal.ttf";}');
       str.write(applySymbolFont());
       str.write('p { margin: 0 0 10px; }');
       str.write(
@@ -1043,40 +1042,63 @@ try {
           '#questionTemplateQuestion > table > tbody > tr > td:last-child { min-width: 15px; text-align: left !important; }');
       str.write('</style>');
     }
-    if (data.contains(delimiter)) {
+    if (rData.contains(delimiter)) {
       str.write(getMathJaxData(
           delimiter)); // Assuming getMathJaxData() returns a String
     }
     str.write(
-        '<script src="assets/appjs/jquery-2.2.0.min.js"></script>');
+        '<script src="${_getAssetPath()}/appjs/jquery-2.2.0.min.js"></script>');
     str.write('</head>');
     str.write('<body>');
-    str.write(data);
+    str.write(rData);
     str.write('</body></html>');
     return str.toString();
   }
+  String _getAssetPath() {
+    if (Platform.isAndroid) {
+      return "file:///android_asset/";
+    } else if(Platform.isIOS) {
+      return "file:///flutter_assets/assets/";
+    }else
+    {
+      return "file:///flutter_assets/assets/";
+    }
 
+  }
   String applySymbolFont() {
     final strReturn = StringBuffer();
     // No need for API level check in Flutter, fonts are loaded from assets
     strReturn.write(
-        '@font-face {font-family: "symbol"; src: "assets/fonts/symbol.ttf";}');
+        '@font-face {font-family: "symbol"; src: "${_getAssetPath()}/fonts/symbol.ttf";}');
     strReturn.write(
-        '@font-face {font-family: "Renfrew"; src: "assets/fonts/RENFREWN.ttf";}');
+        '@font-face {font-family: "Renfrew"; src: "${_getAssetPath()}/fonts/RENFREWN.ttf";}');
     strReturn.write(
-        '@font-face {font-family: "Rupee Foradian"; src: "assets/fonts/Rupee_Foradian_0.ttf";}');
+        '@font-face {font-family: "Rupee Foradian"; src: "${_getAssetPath()}/fonts/Rupee_Foradian_0.ttf";}');
     return strReturn.toString();
   }
 
-  String getMathJaxData(String delimeter) {
+/*  String getMathJaxData(String delimeter) {
     final StringBuffer str = StringBuffer();
     str.write(
         '<script type="text/x-mathjax-config">MathJax.Hub.Config({\n  tex2jax: {inlineMath: [["$delimeter","$delimeter"], ["\\\\(","\\\\)"]]},  webFont: "STIX-Web",  imageFont: null,  MathMenu: { showRenderer: false },  showMathMenu: false});</script>');
     str.write(
-        '<script type="text/javascript" src="assets/MathJax/MathJax.js?config=TeX-AMS_HTML-full"></script>');
+        '<script type="text/javascript" src="${_getAssetPath()}/MathJax/MathJax.js?config=TeX-AMS_HTML-full"></script>');
     return str.toString();
+  }*/
+  String getMathJaxData(String delimiter) {
+    return """
+      <script type="text/x-mathjax-config">
+        MathJax.Hub.Config({
+          tex2jax: {inlineMath: [["$delimiter","$delimiter"],["\\\\(","\\\\)"]]},
+          webFont: "STIX-Web",
+          imageFont: null,
+          MathMenu: { showRenderer: false },
+          showMathMenu: false
+        });
+      </script>
+      <script type="text/javascript" src='${_getAssetPath()}MathJax/MathJax.js?config=TeX-AMS_HTML-full'></script>
+    """;
   }
-  
 
    Future<void> submitFinishedTest(TestTileModel? testTile,bool isLaunchTestWelcomeScreen) async{
      bool isForceFulSubmit = false;
@@ -1413,23 +1435,53 @@ if(isQuestionCorrect)
      }
      else
        {
+
      await checkSubjectiveStartAndEndTestTime(testTile,false);
        }
 
   }
 
-  Future<void> goToWebView(String url)  async{
-    AppMessage.successMessage("goToWebView");
+  Future<void> goToWebView(String url,String? title)  async{
     Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
       'url': url,
+      'title':title,
+      "isFile":true
     });
 
   }
 
   // todo:Linn  navigate to SolutionScreen
-  Future<void> goToSolutionScreen(TestTileModel? testTile, String startedDeviceID) async{
+  Future<void> goToSolutionScreen(TestTileModel? model, String startedDeviceID) async{
+    Map<String, dynamic>? arguments={
+      "testDisplayName":model?.testName??"N/A",
+      "testCategory":model?.categoryName ??"N/A",
+      "chapterCode":model?.chapterCode??"",
+      "contentTypeCode":"",
+      "testCode":model?.testCode??"N/A",
+      "productContentCode":"",
+      "duration":model?.paperTotalDuration,
+      "isTest":true,
+      "noOfQuestion":model?.paperTotalQuestion,
+      "attempts":model?.noOfAttempts.toString(),
+      "bestAttempt":model?.bestAttempt,
+      "firstAttempt":model?.firstAttempt,
+      "lastAttempt":model?.lastAttempt,
+      "totalMarks":model?.paperTotalMarks,
+      "onlineStudentAssignmentID":model?.onlineStudentAssignmentID,
+      "testPaperID":model?.testPaperID,
+      "testID":model?.testID,
+      "startDateTime":model?.testAssignStartDate,
+      "endDateTime":model?.testAssignSEndDate,
+      "isShowEOMR":model?.isShowEOMR,
+      "isShowQuestionInSinglePage":model?.isShowQuestionInSinglePage,
+      "IsDownloadQuestions":model?.isDownloadQuestions,
+      "isRandom":model?.isRandom
 
-    AppMessage.successMessage("goToSolutionScreen");
+    };
+
+    // "appliedTemplate":true;
+
+    Navigator.of(context).pushNamed(Routes.dynamicTestWelcomeScreen, arguments: arguments);
 
   }
 
@@ -1441,7 +1493,7 @@ if(isQuestionCorrect)
       KTDynamicWelcomePassDataEvent(data: KTDynamicWelcomeModel(
         questionCode: "",
           duration:model?.paperTotalDuration??0,
-          noOfQuestion:int.tryParse(model?.paperTotalQuestion??"0")??0,
+          noOfQuestion:int.tryParse(??"0")??0,
           testCategory: model?.categoryName??"",
           chapterCode: model?.chapterCode??"",
           testDisplayName: model?.testName??"N/A",
@@ -1453,9 +1505,37 @@ if(isQuestionCorrect)
           solutionStatus:"",
           isQuestionChanged:false
       ), color: "#20b688"),
-    );
+    );*/
+    Map<String, dynamic>? arguments={
+      "testDisplayName":model?.testName??"N/A",
+      "testCategory":model?.categoryName ??"N/A",
+      "chapterCode":model?.chapterCode??"",
+      "contentTypeCode":"",
+      "testCode":model?.testCode??"N/A",
+      "productContentCode":"",
+      "duration":model?.paperTotalDuration,
+      "isTest":true,
+      "noOfQuestion":model?.paperTotalQuestion,
+      "attempts":model?.noOfAttempts.toString(),
+      "bestAttempt":model?.bestAttempt,
+      "firstAttempt":model?.firstAttempt,
+      "lastAttempt":model?.lastAttempt,
+      "totalMarks":model?.paperTotalMarks,
+      "onlineStudentAssignmentID":model?.onlineStudentAssignmentID,
+      "testPaperID":model?.testPaperID,
+      "testID":model?.testID,
+      "startDateTime":model?.testAssignStartDate,
+      "endDateTime":model?.testAssignSEndDate,
+      "isShowEOMR":model?.isShowEOMR,
+      "isShowQuestionInSinglePage":model?.isShowQuestionInSinglePage,
+      "IsDownloadQuestions":model?.isDownloadQuestions,
+      "isRandom":model?.isRandom
 
-    Navigator.of(context).pushNamed(Routes.dynamicTestWelcomeScreen, arguments: null);*/
+    };
+
+   // "appliedTemplate":true;
+
+    Navigator.of(context).pushNamed(Routes.dynamicTestWelcomeScreen, arguments: arguments);
 
   }
 // todo:Linn  navigate to testOMRTestScreen

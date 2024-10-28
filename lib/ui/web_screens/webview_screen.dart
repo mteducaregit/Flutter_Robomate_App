@@ -19,7 +19,29 @@ class _WebViewState extends State<WebViewScreen> {
         const SystemUiOverlayStyle(statusBarColor: Colors.red));
     webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.white);
+      ..setBackgroundColor(Colors.white)
+    ..setNavigationDelegate(
+    NavigationDelegate(
+        onProgress:(_)=>
+        {
+          webViewController.runJavaScript("document.body.style.zoom = '2.5';"),
+
+        },
+    onPageStarted: (_) =>
+    {
+      AppLogger.log("onPageStarted"),
+      webViewController.runJavaScript("document.body.style.zoom = '2.5';"),
+      hideLoader(context)
+    },
+    onWebResourceError: (_) =>
+        {
+    AppLogger.log("onWebResourceError"),
+          webViewController.runJavaScript("document.body.style.zoom = '2.5';"),
+
+          hideLoader(context)
+        },
+    ),
+    );
     webViewController.enableZoom(true);
     super.initState();
   }
@@ -27,6 +49,11 @@ class _WebViewState extends State<WebViewScreen> {
   @override
   Widget build(BuildContext context) {
     final arg = context.arguments as Map;
+    if (arg['isFile'] ==true) {
+      webViewController.loadHtmlString(arg['url']??"");
+    } else if (arg['isFile'] ==false) {
+      webViewController.loadRequest(Uri.parse(arg['url']??""));
+    }
     return Scaffold(
         appBar: AppBar(
           shadowColor: Colors.red,
@@ -42,9 +69,6 @@ class _WebViewState extends State<WebViewScreen> {
                 const PoppinsTextStyle.semiBold(color: Colors.white).size17(),
           ),
         ),
-        body: WebViewWidget(
-          controller: webViewController
-            ..loadRequest(Uri.parse(arg['url'] ?? "")),
-        ));
+        body: WebViewWidget(controller: webViewController));
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/bloc/solution_popup_bloc.dart';
-import 'package:robomate/bloc/subject_details/dynamic_test_welcome_bloc.dart';
+import 'package:robomate/bloc/dynamic_test/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/klt/core/bloc/test_blocs.dart';
@@ -29,7 +29,6 @@ class _DynamicTestListItemContainer
   bool visibleTextStatus = false;
   bool visibleSubmitNow = false;
   late SolutionPopUpBloc bloc;
-  late DynamicTestWelcomeBloc dyWelcomeBloc;
 
   String testStatusText = "";
   String testStatusColor = "#327EB3";
@@ -120,7 +119,6 @@ class _DynamicTestListItemContainer
   @override
   void initState() {
     bloc = context.read<SolutionPopUpBloc>();
-    dyWelcomeBloc=context.read<DynamicTestWelcomeBloc>();
     bloc.context = context;
     bloc.refresh(widget.testList);
     initData();
@@ -131,12 +129,7 @@ class _DynamicTestListItemContainer
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.all(15),
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-          border: Border.all(
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(15)),
+      height: 200,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -163,12 +156,18 @@ class _DynamicTestListItemContainer
             height: 10,
           ),
           Text(testTile?.categoryName ?? "N/A",
-              style: PoppinsTextStyle.medium().size14()),
+              style: PoppinsTextStyle.medium().size12()),
           SizedBox(
             height: 10,
           ),
           buildTestStatusContainer(testTile),
+          SizedBox(
+            height: 5,
+          ),
           buildStartDateToEndDate(testTile),
+          SizedBox(
+            height: 5,
+          ),
           buildQMAContainer(testTile)
         ],
       ),
@@ -178,7 +177,7 @@ class _DynamicTestListItemContainer
   Widget buildPlayContainer(TestTileModel? testTile) {
     return Container(
         width: 5.w,
-        height: 150,
+        height: 140,
         margin: EdgeInsets.only(right: 15),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -214,7 +213,7 @@ class _DynamicTestListItemContainer
             "${testStatusText}",
             style: PoppinsTextStyle.medium(
                     color: HexColor.fromHex(testStatusColor))
-                .size14(),
+                .size12(),
           ),
         if (visibleSubmitNow)
           InkWell(
@@ -223,7 +222,7 @@ class _DynamicTestListItemContainer
             },
             child: Text(
               "Submit Now",
-              style: PoppinsTextStyle.medium(color: Colors.redAccent).size14(),
+              style: PoppinsTextStyle.medium(color: Colors.redAccent).size12(),
             ),
           )
       ],
@@ -234,13 +233,13 @@ class _DynamicTestListItemContainer
     return Row(
       children: [
         Text(
-          "From : ${testTile?.startDate}\n${testTile?.startTime}",
-          style: PoppinsTextStyle.medium(color: Colors.blueAccent).size14(),
+          "From : ${testTile?.startDate} ${testTile?.startTime}",
+          style: PoppinsTextStyle.medium(color: Colors.blueAccent).size12(),
         ),
         SizedBox(width: 10),
         Text(
-          "To : ${testTile?.endDate}\n${testTile?.endTime}",
-          style: PoppinsTextStyle.medium(color: Colors.blueAccent).size14(),
+          "To : ${testTile?.endDate} ${testTile?.endTime}",
+          style: PoppinsTextStyle.medium(color: Colors.blueAccent).size12(),
         ),
       ],
     );
@@ -294,9 +293,9 @@ class _DynamicTestListItemContainer
             children: [
               Text(
                 title,
-                style: const PoppinsTextStyle.bold().size14(),
+                style: const PoppinsTextStyle.semiBold().size12(),
               ),
-              Text(value, style: const PoppinsTextStyle.medium().size14()),
+              Text(value, style: const PoppinsTextStyle.medium().size12()),
             ],
           ),
         ),

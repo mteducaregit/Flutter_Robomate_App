@@ -8,6 +8,7 @@ import 'package:robomate/ui/forgotPassword_screen.dart';
 import 'package:robomate/ui/home_screen2.dart';
 import 'package:robomate/ui/lmsCategory_screen.dart';
 import 'package:robomate/ui/pdf_reader/pdf_reader_screen.dart';
+import 'package:robomate/ui/roboassess_test/dynamic_welcome_screen.dart';
 import 'package:robomate/ui/show_premium_feature_screen.dart';
 import 'package:robomate/ui/profile/profile_screen.dart';
 import 'package:robomate/ui/login_screen_renewed.dart';
@@ -160,17 +161,14 @@ class Routes {
         Intro(maskClosable: true, child: const BookListTabletScreen()),
     dynamicTestListTabletScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const DynamicTestListTabletScreen()),
-// <<<<<<< bug-fixing/loginapi
-//     appSettingScreen: (BuildContext context) => AppSettingsScreen(),
-// =======
+
     appSettingScreen: (BuildContext context) =>
      AppSettingsScreen(),
 
     //dynamic Test
 
-    dynamicTestWelcomeScreen: (BuildContext context) => const KTDynamicWelcomeScreen(),
+    dynamicTestWelcomeScreen: (BuildContext context) => DynamicTestWelcomeScreen(),
     dynamicTestQuestionsScreen: (BuildContext context) =>
     const KTDynamicQuestionsInputScreen(),
-// >>>>>>> development
   };
 }

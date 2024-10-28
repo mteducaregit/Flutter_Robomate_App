@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:robomate/bloc/subject_details/dynamic_test_welcome_bloc.dart';
+import 'package:robomate/bloc/dynamic_test/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -49,7 +49,7 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
 
   @override
   void initState() {
-    _bloc = context.read<DynamicTestWelcomeBloc>();
+    _bloc = DynamicTestWelcomeBloc();
 
     Future.delayed(const Duration(milliseconds: 100)).then((value) async{
       setupData();
@@ -57,7 +57,6 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
     });
     super.initState();
   }
-
 
 
   @override
@@ -124,9 +123,10 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if(state.isVisibleTestTimeMessage==true)
           Center(
             child: Text(
-              "Attempts",
+              state.testTimeMessage??"",
               style: const PoppinsTextStyle.bold(color: Colors.redAccent).size18(),
             ) ,
           ),
@@ -156,7 +156,7 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
           vSpace(1.h),
           buildInfoContainer(),
           const Spacer(),
-          buildButtonContainer()
+          buildButtonContainer(state)
         ],
       ),
     );
@@ -259,22 +259,32 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
     );
   }
 
-  Widget buildButtonContainer() {
+  Widget buildButtonContainer(DynamicTestWelcomeState state) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        OutlinedButton(onPressed: () {}, child: const Text("Cancel")),
-        ElevatedButton(
-          onPressed: () {},
-          style: ElevatedButton.styleFrom(
-              shape: const StadiumBorder(),
-              backgroundColor: HexColor.fromHex("#FCA808")),
-          child: const Text("START TEST"),
-        )
+        OutlinedButton(onPressed: () {
+          Navigator.pop(context);
+        }, child: const Text("Cancel")),
+        _buildStartButton(state)
       ],
     );
   }
+Widget _buildStartButton(DynamicTestWelcomeState state)
+{
+   return    ElevatedButton(
+        onPressed:state.enableBtnStart==false ?null: () {
 
+        },
+        style: ElevatedButton.styleFrom(
+            shape: const StadiumBorder(),
+            backgroundColor: HexColor.fromHex("#FCA808")),
+        child: const Text("START TEST"),
+      );
+
+
+
+}
   void setupData() {
     testType = pref.testType;
     final arg = context.arguments as Map?;
@@ -284,7 +294,7 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
     contentTypeCode = arg?["contentTypeCode"];
     testCode = arg?["testCode"];
     productContentCode = arg?["productContentCode"];
-    testTotalDuration = arg?["duration"];
+    testTotalDuration =arg?["duration"] ;
     isTest = arg?["isTest"];
     noOfQuestion = arg?["noOfQuestion"];
     if (testType
@@ -298,7 +308,7 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
       totalMarks = arg?["totalMarks"];
       onlineStudentAssignmentID = arg?["onlineStudentAssignmentID"];
       testPaperID = arg?["testPaperID"];
-      testID = arg?["testID"] ?? 0;
+      testID =int.tryParse(arg?["testID"]) ?? 0;
       testStartDate = arg?["startDateTime"];
       testEndDate = arg?["endDateTime"];
       maxAttempt = arg?["maxAttemptNum"];
@@ -306,6 +316,8 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
       isShowQuestionInSinglePage = arg?["isShowQuestionInSinglePage"];
       isRandom = arg?["isRandom"];
     }
+    _bloc.loadInitData(testStartDate:testStartDate,testEndDate:testEndDate,onlineStudentAssignmentID:onlineStudentAssignmentID,isShowQuestionInSinglePage:isShowQuestionInSinglePage);
     _bloc.isDownloadQuestion(onlineStudentAssignmentID);
+    _bloc.setStartAndEndTestTime(context);
   }
 }

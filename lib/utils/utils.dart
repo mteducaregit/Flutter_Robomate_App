@@ -266,7 +266,7 @@ class Utils {
     return dates;
   }
 
-  static bool isDeviceDateDiffer(DateTime startDate, DateTime endDate) {
+/*  static bool isDeviceDateDiffer(DateTime startDate, DateTime endDate) {
     bool isDiffer = false;
     Duration difference = endDate.difference(startDate);
 
@@ -279,23 +279,41 @@ class Utils {
     int hoursInMilli = minutesInMilli * 60;
     int daysInMilli = hoursInMilli * 24;
 
-    int elapsedDays = difference.inMilliseconds ~/ daysInMilli;
+    int elapsedDays = difference.inMilliseconds / daysInMilli;
     int remainingMillis = difference.inMilliseconds % daysInMilli;
 
-    int elapsedHours = remainingMillis ~/ hoursInMilli;
+    int elapsedHours = remainingMillis / hoursInMilli;
     remainingMillis = remainingMillis % hoursInMilli;
 
-    int elapsedMinutes = remainingMillis ~/ minutesInMilli;
+    int elapsedMinutes = remainingMillis / minutesInMilli;
     remainingMillis = remainingMillis % minutesInMilli;
 
-    int elapsedSeconds = remainingMillis ~/ secondsInMilli;
+    int elapsedSeconds = remainingMillis / secondsInMilli;
 
     if (elapsedDays > 0 || elapsedHours.abs() > 2) {
       isDiffer = true;
     }
 
     return isDiffer;
+  }*/
+  static bool isDeviceDateDiffer(DateTime startDate, DateTime endDate) {
+    Duration difference = endDate.difference(startDate);
+    bool isDiffer = false;
+
+    print('Start Date: $startDate');
+    print('End Date: $endDate');
+    print('Difference in milliseconds: ${difference.inMilliseconds}');
+
+    int elapsedDays = difference.inDays;
+    int elapsedHours = difference.inHours % 24;
+
+    if( elapsedDays > 0 || elapsedHours.abs() > 2)
+      {
+        isDiffer=true;
+      };
+     return  isDiffer;
   }
+
 
   static Future<String> downloadFileWithAuth(
       String stUrl, String fileName, String destnUrl, String authKey) async {

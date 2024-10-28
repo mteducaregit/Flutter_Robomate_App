@@ -170,7 +170,9 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                   }
                 },
               ),
-              vSpace(20),
+              vSpace(10),
+              Text("Tap a Subject to access video lecture & tests",style: PoppinsTextStyle.light(color: Colors.grey).size12(),),
+              vSpace(10),
               buildSubjectList(),
               MenuContainer(mContext: context),
               vSpace(20),
@@ -506,7 +508,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                     borderOnForeground: true,
                     margin: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                     child: Center(
-                      child: Text("No Subjects"),
+                      child: Text("Course content not available"),
                     ),
                   )
                 : ListView.builder(

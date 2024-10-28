@@ -42,7 +42,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     _tabs = _subjectList.map((subject) {
       return Tab(
         child: Text(
-          subject.subjectDisplayName?.trim() ?? "",
+          subject.subjectName?.trim() ?? "",
         ),
       );
     }).toList();
@@ -65,8 +65,8 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
 
     String? filter = "1";
-    String? fromDate = pref.dynamicSelectFromDate;
-    String? toDate = pref.dynamicSelectFromDate;
+    String? fromDate = pref.dynamicSelectFromDate??"";
+    String? toDate = pref.dynamicSelectFromDate??"";
     try {
       fromDate = formatter.format(formatter.parse(fromDate ?? ""));
       DateTime date2 = formatter.parse(toDate ?? "");
@@ -82,7 +82,20 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           toDate,
           filter,
           todayDate);
-    } on FormatException catch (e) {}
+    } on FormatException catch (e) {
+      AppLogger.log(e.message);
+      String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
+
+      _bloc.getDynamicTestTileFromDB(
+          _bloc.state.subjectList
+              ?.elementAt(_tabController?.index ?? 0)
+              .subjectCode ??
+              "",
+          "",
+          "",
+          filter,
+          todayDate);
+    }
   }
 
   @override
@@ -93,7 +106,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           return Scaffold(
             appBar: appBar(state),
             body: (state.testTileList?.length != null &&
-                    state.testTileList!.isNotEmpty)
+                (state.testTileList?.isNotEmpty==true))
                 ? testList(state)
                 : emptyTestList(state),
             floatingActionButton: (state.testTileList?.length != null &&

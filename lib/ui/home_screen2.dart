@@ -186,7 +186,6 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
               BlocBuilder<HomeScreenCubit, HomeScreenState>(
                 bloc: _homeScreenCubit6,
                 builder: (context, state) {
-                  print(state);
                   if (state is FreeCourseListState) {
                     if (state.tbcntList != null &&
                         state.tblistList != null &&
@@ -202,8 +201,39 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                     }
                   }
                   if (state is FreeCourseListInitState) {
-                    return const Center(
-                      child: Text("Loading"),
+                    return SizedBox(
+                      height: 20.h,
+                      width: 100.w,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: 4,
+                        padding: const EdgeInsets.only(
+                            left: 10, right: 10, bottom: 10),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(width: 5),
+                        itemBuilder: (context, index) {
+                          return Skeletonizer(
+                            enabled: true,
+                            child: Container(
+                              height: AppHelper.instance.isTablet(context)
+                                  ? 33.h
+                                  : 200,
+                              width: context.mediaQuery.size.width * 0.35,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                image: DecorationImage(
+                                  fit: AppHelper.instance.isTablet(context)
+                                      ? BoxFit.contain
+                                      : BoxFit.cover,
+                                  image: const AssetImage(
+                                          "assets/images/ic_banner_1.jpeg")
+                                      as ImageProvider,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     );
                   } else {
                     return const SizedBox.shrink();

@@ -421,9 +421,13 @@ class DBHelper {
 
   static Future<List<Tbcnt>> getYoutubeTbcntList(String code) async {
     DbManager db = await DbManager.getInstance();
-    var receiveDate = await db.queryRows(DbManager.databaseName,
-        DbManager.youtubeTbcntListTable, 'cccode = ?', [code]);
-    AppLogger.log("receive getYoutubeTbcntList from DB : $receiveDate");
+    var receiveDate = await db.queryRows(
+      DbManager.databaseName,
+      DbManager.youtubeTbcntListTable,
+      'cccode = ?',
+      [code],
+    );
+    // AppLogger.log("receive getYoutubeTbcntList from DB : $receiveDate");
     if (receiveDate != null) {
       return List<Tbcnt>.from(receiveDate.map((x) => Tbcnt.fromJson(x)));
     } else {
@@ -434,8 +438,10 @@ class DBHelper {
   static Future<List<Tblst>> getYoutubeTblstList() async {
     DbManager db = await DbManager.getInstance();
     var receiveDate = await db.queryAllRows(
-        DbManager.databaseName, DbManager.youtubeTblstListTable);
-    AppLogger.log("receive getYoutubeTblstList from DB : $receiveDate");
+      DbManager.databaseName,
+      DbManager.youtubeTblstListTable,
+    );
+    // AppLogger.log("receive getYoutubeTblstList from DB : $receiveDate");
     if (receiveDate != null) {
       return List<Tblst>.from(receiveDate.map((x) => Tblst.fromJson(x)));
     }

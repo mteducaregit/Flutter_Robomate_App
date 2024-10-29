@@ -1,84 +1,93 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/bloc/home_bloc.dart';
+
+import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
 
 import '../../helpers/app_common.dart';
 import '../../models/demo_video_model.dart';
 import '../../routes/routes.dart';
 
 class FreeCourseList extends BasePage {
-  const FreeCourseList({Key? key}) : super(key: key);
+  final HomeScreenCubit bloc;
+  final List<Tbcnt> tbcntList;
+  final List<Tblst> tblistList;
+
+  const FreeCourseList({
+    Key? key,
+    required this.bloc,
+    required this.tbcntList,
+    required this.tblistList,
+  }) : super(key: key);
 
   @override
   State<FreeCourseList> createState() => _FreeCourseListState();
 }
 
 class _FreeCourseListState extends BaseState<FreeCourseList> {
-  late HomeBloc bloc;
-  @override
-  void initState() {
-    bloc = BlocProvider.of<HomeBloc>(context);
-    super.initState();
-  }
+  int? selectedCourse;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(10.0),
-      child: BlocBuilder<HomeBloc, HomeState>(
-          bloc: bloc,
+      child: BlocBuilder<HomeScreenCubit, HomeScreenState>(
+          bloc: widget.bloc,
           builder: (context, state) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Free Class",
-                    style: const PoppinsTextStyle.regular().size16()),
+                Text(
+                  "Free Class",
+                  style: const PoppinsTextStyle.regular().size16(),
+                ),
                 vSpace(2.h),
-                youtubeVideoCourseList(state),
+                youtubeVideoCourseList(widget.tblistList),
                 vSpace(2.h),
-                youtubeVideoList(state)
+                youtubeVideoList(widget.tbcntList)
               ],
             );
           }),
     );
   }
 
-  Widget youtubeVideoCourseList(HomeState state) {
+  Widget youtubeVideoCourseList(List<Tblst> tblistList) {
     return SizedBox(
       width: 100.w,
       height: 5.h,
       child: ListView.builder(
         shrinkWrap: true,
         scrollDirection: Axis.horizontal,
-        itemCount: state.tblistList.length,
+        itemCount: tblistList.length,
         itemBuilder: (BuildContext context, int index) {
           return TextButton(
-              onPressed: () {
-                selectTbcntList(index);
-              },
-              child: Text(
-                state.tblistList.elementAtOrNull(index)!.name.toString(),
-                style: PoppinsTextStyle.semiBold(
-                  color: state.selectedTbListIndex == index
-                      ? Colors.redAccent
-                      : Colors.blueAccent,
-                ).size16(),
-              ));
+            onPressed: () {
+              selectTbcntList(index);
+            },
+            child: Text(
+              tblistList.elementAtOrNull(index)!.name.toString(),
+              style: PoppinsTextStyle.semiBold(
+                color: selectedCourse == index
+                    ? Colors.redAccent
+                    : Colors.blueAccent,
+              ).size16(),
+            ),
+          );
         },
       ),
     );
   }
 
-  Widget youtubeVideoList(HomeState state) {
+  Widget youtubeVideoList(List<Tbcnt> tbcntList) {
     return SizedBox(
       width: 100.w,
       height: 13.h,
       child: ListView.builder(
         shrinkWrap: true,
         scrollDirection: Axis.horizontal,
-        itemCount: state.tbcntList.length,
+        itemCount: tbcntList.length,
         itemBuilder: (BuildContext context, int index) {
-          return youtubeVideoListItem(state.tbcntList.elementAt(index));
+          return youtubeVideoListItem(tbcntList.elementAt(index));
         },
       ),
     );
@@ -88,10 +97,10 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
     var videoId = convertYoutubeUrlToId(tbcnt.path);
     var thumbnail = getYoutubeThumbnail(tbcnt.path);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       child: GestureDetector(
         onTap: () {
-          goToYoutubeVideoScreen(videoId, bloc.state.tbcntList);
+          goToYoutubeVideoScreen(videoId, widget.tbcntList);
         },
         child: Row(
           children: [
@@ -140,13 +149,14 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
                 ),
                 vSpace(2.h),
                 SizedBox(
-                    width: 20.w,
-                    child: Text(
-                      tbcnt.desc,
-                      style: const PoppinsTextStyle.semiBold().size12(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    )),
+                  width: 20.w,
+                  child: Text(
+                    tbcnt.desc,
+                    style: const PoppinsTextStyle.semiBold().size12(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             )
           ],
@@ -183,11 +193,16 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
   }
 
   selectTbcntList(int index) async {
-    await bloc.getYoutubeTbcntList(index);
+    setState(() {
+      selectedCourse = index;
+    });
+    await widget.bloc.getYoutubeTbcntList(index.toString());
   }
 
   void goToYoutubeVideoScreen(String? videoId, List<Tbcnt> tbcntList) {
-    Navigator.of(context).pushNamed(Routes.youtubeVideoScreen,
-        arguments: {'videoId': videoId, 'tbcntList': tbcntList});
+    Navigator.of(context).pushNamed(
+      Routes.youtubeVideoScreen,
+      arguments: {'videoId': videoId, 'tbcntList': tbcntList},
+    );
   }
 }

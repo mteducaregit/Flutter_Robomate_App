@@ -99,12 +99,10 @@ class Routes {
       '/dynamicTestListTabletScreen';
   static const String appSettingScreen = '/appSettingScreen';
 
-
   //dynamic Test
   static const String dynamicTestWelcomeScreen = '/dynamicTestWelcomeScreen';
-  static const String dynamicTestQuestionsScreen = '/dynamicTestQuestionsScreen';
-
-
+  static const String dynamicTestQuestionsScreen =
+      '/dynamicTestQuestionsScreen';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -162,13 +160,13 @@ class Routes {
     dynamicTestListTabletScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const DynamicTestListTabletScreen()),
 
-    appSettingScreen: (BuildContext context) =>
-     AppSettingsScreen(),
+    appSettingScreen: (BuildContext context) => AppSettingsScreen(),
 
     //dynamic Test
 
-    dynamicTestWelcomeScreen: (BuildContext context) => DynamicTestWelcomeScreen(),
+    dynamicTestWelcomeScreen: (BuildContext context) =>
+        const DynamicTestWelcomeScreen(),
     dynamicTestQuestionsScreen: (BuildContext context) =>
-    const KTDynamicQuestionsInputScreen(),
+        const KTDynamicQuestionsInputScreen(),
   };
 }

@@ -388,18 +388,20 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
   }
 
   void getYoutubeTblstList() async {
+    List<Tbcnt>? tbcnt;
     emit(FreeCourseListInitState());
     var tblst = await DBHelper.getYoutubeTblstList();
     if (tblst.isNotEmpty) {
-      await getYoutubeTbcntList(tblst.first.code);
-    } else {
-      emit(
-        FreeCourseListState(
-          status: HomeStatus.valid,
-          tblistList: tblst,
-        ),
-      );
+      tbcnt = await DBHelper.getYoutubeTbcntList(tblst.first.code);
     }
+
+    emit(
+      FreeCourseListState(
+        status: HomeStatus.valid,
+        tblistList: tblst,
+        tbcntList: tbcnt,
+      ),
+    );
   }
 
   void postLogin() async {

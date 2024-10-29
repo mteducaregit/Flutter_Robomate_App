@@ -41,6 +41,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   late HomeScreenCubit _homeScreenCubit3;
   late HomeScreenCubit _homeScreenCubit4;
   late HomeScreenCubit _homeScreenCubit5;
+  late HomeScreenCubit _homeScreenCubit6;
   ScheduleBloc? scheduleBloc;
   BuildContext? _dialogContext;
   bool _isDialogOpen = false;
@@ -60,14 +61,16 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     _homeScreenCubit3 = HomeScreenCubit();
     _homeScreenCubit4 = HomeScreenCubit();
     _homeScreenCubit5 = HomeScreenCubit();
+    _homeScreenCubit6 = HomeScreenCubit();
+
     // WidgetsBinding.instance.addObserver(this);
     _initialBloc.postLogin();
 
     _homeScreenCubit1.callSyncSettingService();
     _homeScreenCubit2.getProductBanner();
     courseContainerBloc.getContentRatingAndTestRanking(context);
-    // _homeScreenCubit4.getSubjectList();
     _homeScreenCubit5.subscribeBanner();
+    _homeScreenCubit6.getYoutubeTblstList();
 
     _initialBloc.stream.listen((state) {
       if (state is DownloadProgress) {
@@ -171,22 +174,37 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                 },
               ),
               vSpace(10),
-              Text("Tap a Subject to access video lecture & tests",style: PoppinsTextStyle.light(color: Colors.grey).size12(),),
+              Text(
+                "Tap a Subject to access video lecture & tests",
+                style:
+                    const PoppinsTextStyle.light(color: Colors.grey).size12(),
+              ),
               vSpace(10),
               buildSubjectList(),
               MenuContainer(mContext: context),
               vSpace(20),
               BlocBuilder<HomeScreenCubit, HomeScreenState>(
+                bloc: _homeScreenCubit6,
                 builder: (context, state) {
+                  print(state);
                   if (state is FreeCourseListState) {
                     if (state.tbcntList != null &&
                         state.tblistList != null &&
                         state.tbcntList!.isNotEmpty &&
                         state.tblistList!.isNotEmpty) {
-                      return const FreeCourseList();
+                      return FreeCourseList(
+                        bloc: _homeScreenCubit6,
+                        tbcntList: state.tbcntList!,
+                        tblistList: state.tblistList!,
+                      );
                     } else {
                       return const SizedBox.shrink();
                     }
+                  }
+                  if (state is FreeCourseListInitState) {
+                    return const Center(
+                      child: Text("Loading"),
+                    );
                   } else {
                     return const SizedBox.shrink();
                   }

@@ -223,9 +223,9 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           buildSubjectList(state),
           MenuContainer(mContext: context),
           vSpace(20),
-          _bloc.state.tblistList.isNotEmpty
-              ? const FreeCourseList()
-              : const SizedBox(),
+          // _bloc.state.tblistList.isNotEmpty
+          //     ? const FreeCourseList()
+          //     : const SizedBox(),
           //Space for floating button
           vSpace(60),
         ],

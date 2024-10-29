@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -5,14 +6,21 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/models/dynamic_test_summary_model.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/test_db_helper.dart';
 import '../../models/app_config_model.dart';
+import '../../models/dynamic_test_Individual_model.dart';
+import '../../models/dynamic_test_question_details_model.dart';
 import '../../models/dynamic_test_tile_model.dart';
 import '../../models/product_content_details_model.dart';
+import '../../models/questiom_image_model.dart';
+import '../../models/question_model.dart';
 import '../../repository/auth_repo.dart';
 import '../../repository/test_repo.dart';
+import '../../utils/enums/dynamic_test_navigation_type.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../base_bloc.dart';
@@ -31,8 +39,22 @@ class DynamicTestWelcomeState {
   String? testType;
   String? btnStartText;
   String? testTimeMessage ;
-bool? isVisibleTestTimeMessage;
-bool? enableBtnStart;
+
+  String? attempt ;
+  String? totalMarks ;
+  String? noOfQuestion ;
+  String? testCode ;
+  String? bestAttempt ;
+
+  bool? isVisibleTestTimeMessage;
+  bool? enableBtnStart;
+  bool? isShowEOMR;
+  bool? isRandom;
+
+  int? testTotalDuration ;
+  int? testPaperId;
+  int? testId;
+
   DynamicTestWelcomeState({
     this.status = DynamicTestWelcomeStatus.invalid,
     this.testTabList,
@@ -42,7 +64,17 @@ bool? enableBtnStart;
     this.testTimeMessage,
     this.btnStartText,
     this.isVisibleTestTimeMessage,
-    this.enableBtnStart
+    this.enableBtnStart,
+    this.isShowEOMR,
+    this.testTotalDuration,
+    this.attempt,
+    this.totalMarks ,
+    this.noOfQuestion,
+    this.testPaperId,
+    this.isRandom,
+    this.testCode,
+    this.testId,
+    this.bestAttempt,
   });
 
   DynamicTestWelcomeState copyWith({
@@ -55,7 +87,20 @@ bool? enableBtnStart;
     String? btnStartText,
 
     bool? isVisibleTestTimeMessage,
-    bool? enableBtnStart
+    bool? enableBtnStart,
+
+    String? attempt ,
+    String? totalMarks ,
+    String? noOfQuestion ,
+    String? testCode ,
+    String? bestAttempt ,
+
+    bool? isShowEOMR,
+    bool? isRandom,
+
+    int? testTotalDuration,
+    int? testPaperId,
+    int? testId
   }) {
     return DynamicTestWelcomeState(
       status: status ?? this.status,
@@ -66,7 +111,17 @@ bool? enableBtnStart;
       testTimeMessage:testTimeMessage ?? this.testTimeMessage,
       btnStartText:btnStartText ?? this.btnStartText,
       isVisibleTestTimeMessage : isVisibleTestTimeMessage ?? this.isVisibleTestTimeMessage,
-      enableBtnStart: enableBtnStart ?? this.enableBtnStart
+      enableBtnStart: enableBtnStart ?? this.enableBtnStart,
+        isShowEOMR:isShowEOMR ?? this.isShowEOMR,
+        testTotalDuration:testTotalDuration ?? this.testTotalDuration,
+        attempt:attempt ?? this.attempt,
+        totalMarks: totalMarks ?? this.totalMarks,
+        noOfQuestion: noOfQuestion ?? this.noOfQuestion,
+        testPaperId:testPaperId ?? this.testPaperId ,
+        isRandom: isRandom ?? this.isRandom,
+        testCode: testCode ?? this.testCode,
+        testId:testId ?? this.testId,
+        bestAttempt: bestAttempt?? this.bestAttempt
     );
   }
 
@@ -79,7 +134,7 @@ bool? enableBtnStart;
 class DynamicTestWelcomeBloc extends BaseCubit<DynamicTestWelcomeState> {
   DynamicTestWelcomeBloc() : super(initialValue: DynamicTestWelcomeState());
   final TestRepository _testRepository = TestRepository();
-bool? isDownloadQuestions;
+     bool? isDownloadQuestions;
   final DateFormat formatter = DateFormat('yyyy-MM-dd');
   final connectivityResult = Connectivity().checkConnectivity();
   final AuthRepository _authRepository = AuthRepository();
@@ -91,6 +146,12 @@ bool? isDownloadQuestions;
   String? testEndDate;
   bool? isShowQuestionInSinglePage=false;
   int?  onlineStudentAssignmentID=0;
+
+  Timer? _timer;
+
+  DateTime? currentDate;
+  DateTime? startDate;
+
   Future<bool> onSignInRequest() async {
     try {
       return await _authRepository
@@ -107,12 +168,13 @@ bool? isDownloadQuestions;
       return false;
     }
   }
-   loadInitData({required String? testStartDate,required String? testEndDate,required int? onlineStudentAssignmentID,required bool? isShowQuestionInSinglePage})
+   loadInitData({ required String? bestAttempt ,required int? testId, required String? testCode ,required int? testPaperId, required String? totalMarks , required String? attempt ,required int? testTotalDuration,required String? testStartDate,required String? testEndDate,required int? onlineStudentAssignmentID,required bool? isShowQuestionInSinglePage, required bool? isShowEOMR , required bool? isRandom})
    {
      this.testStartDate=testStartDate;
      this.testEndDate=testEndDate;
      this.onlineStudentAssignmentID=onlineStudentAssignmentID;
      this.isShowQuestionInSinglePage=isShowQuestionInSinglePage;
+     commit(state.copyWith(bestAttempt:bestAttempt,testId:testId, testCode:testCode,testPaperId:testPaperId,totalMarks:totalMarks,attempt:attempt,isShowEOMR:isShowEOMR,testTotalDuration:testTotalDuration,isRandom:isRandom ));
    }
   Future<void> isDownloadQuestion(int? onlineStudentAssignmentID)
 async{
@@ -160,20 +222,20 @@ if(connectivityResult != ConnectivityResult.none) {
         try {
           DateFormat format1 = DateFormat("yyyy-MM-dd HH:mm:ss");
 
-          DateTime currentDate = format1.parse(
+           currentDate = format1.parse(
               config?.today.toString() ?? DateTime.now().toString());
-          DateTime startDate = formatYYYMMDDTHH.parse(
+           startDate = formatYYYMMDDTHH.parse(
               testStartDate.toString());
           DateTime endDate = formatYYYMMDDTHH.parse( testEndDate.toString());
           DateFormat formatMMMyyy = DateFormat("dd MMM yyyy HH:mm:ss");
 
 
-            if(currentDate.isAfter(endDate))
+            if(currentDate?.isAfter(endDate)==true)
             {
               isVisibleTestTimeMessage=true;
               mTestTimeMessage=sprintf("This test has expired on %1\$s. Now, this test cannot be taken.",[formatDDMMYY.format(endDate)]);
 
-            }else if(currentDate.isBefore(startDate))
+            }else if(currentDate?.isBefore(startDate!)==true)
             {
             if(isShowQuestionInSinglePage==true)
               {
@@ -184,14 +246,16 @@ if(connectivityResult != ConnectivityResult.none) {
                  final DateFormat dateFormat = DateFormat('dd/MM/yyyy', 'en');
                  final DateFormat timeFormat = DateFormat('hh:mm a', 'en');
 
-                 final String formattedDate = '${dateFormat.format(startDate)} at ${timeFormat.format(startDate)}';
+                 final String formattedDate = '${dateFormat.format(startDate!)} at ${timeFormat.format(startDate!)}';
                  mTestTimeMessage=sprintf("The test will open on %1\$s. You can download the test now and keep it ready but you can attempt the test as per its start date \&amp; time.",[formattedDate]);
                  enableStartButton=true;
                  startButtonText="Download Test";
 
                }else
                  {
-                   // todo: startTimer
+                   //todo: startTimer
+                   startTimer(startDate,startDate!.millisecond-currentDate!.millisecond);
+
                    enableStartButton=false;
                  }
               }else
@@ -202,26 +266,28 @@ if(connectivityResult != ConnectivityResult.none) {
                       final DateFormat dateFormat = DateFormat('dd/MM/yyyy', 'en');
                       final DateFormat timeFormat = DateFormat('hh:mm a', 'en');
 
-                      final String formattedDate = '${dateFormat.format(startDate)} at ${timeFormat.format(startDate)}';
+                      final String formattedDate = '${dateFormat.format(startDate!)} at ${timeFormat.format(startDate!)}';
                       mTestTimeMessage=sprintf("The test will open on %1\$s. You can download the test now and keep it ready but you can attempt the test as per its start date \&amp; time.",[formattedDate]);
                       enableStartButton=true;
                       startButtonText="Download Test";
                     }else
                       {
                         // todo: startTimer
+                        startTimer(startDate,startDate!.millisecond-currentDate!.millisecond);
+
                         enableStartButton=false;
                       }
                 }
 
             }else
             {
-              if(Utils.isDeviceDateDiffer(DateTime.now(),currentDate)) {
+              if(Utils.isDeviceDateDiffer(DateTime.now(),currentDate!)) {
 
                 AppMessage.showAlertDialog(context, title: "Date Conflicts",
                     content: "${sprintf(
                         "Server date : %1\$s\nDevice date : %2\$s. Please correct your device date and relaunch the test.",
                         [
-                          formatMMMyyy.format(currentDate),
+                          formatMMMyyy.format(currentDate!),
                           formatMMMyyy.format(DateTime.now())
                         ])} ",
                     positiveButtonText: "OK");
@@ -258,5 +324,278 @@ if(connectivityResult != ConnectivityResult.none) {
     }
 
     return isPdfDownloaded;
+  }
+  Future<DynamicTestNavigationType?> getDynamicTestOMRQuestionDetails(String? testCode,bool? isRandom) async{
+     var isNavigateToOMR=false;
+    try {
+      await _testRepository.getDynamicTestOMRQuestionDetails(testCode ?? "")
+          .then((value) async {
+             try{
+        String strURL = await TestDBHelper.setUserTestQuestionData(
+            data: value.data[0],
+            testCode: testCode ?? "",
+            onlineStudentAssignmentID: onlineStudentAssignmentID,
+            isQuestionRandom: isRandom);
+
+        File pdfFile = await Utils.getPdfFile(
+            SessionManager.instance.userModel.userCode ?? "",
+            onlineStudentAssignmentID ?? -1);
+
+        bool isPdfDownloaded = await TestDBHelper.getIsDownloadOmrPdf(
+            onlineStudentAssignmentID);
+
+        if (!(pdfFile.exists() == true)) {
+          isPdfDownloaded = false;
+        }
+        if (!(isPdfDownloaded)) {
+          final directory = await getExternalStorageDirectory();
+          final destFile = '${directory?.path}/${SessionManager.instance
+              .userModel.userCode}/${onlineStudentAssignmentID}.pdf';
+
+          await Utils.getPdfFile(
+              SessionManager.instance.userModel.userCode ?? "",
+             onlineStudentAssignmentID ?? -1);
+
+          String msg = await Utils.downloadFileWithAuth(
+              strURL, " ${onlineStudentAssignmentID ?? -1}.pdf",
+              destFile ?? "", "");
+
+          if (!(msg.equalsIgnoreCase("fail"))) {
+            await TestDBHelper.updateIsDownloadOmrPdf(
+                onlineStudentAssignmentID);
+          }
+          if(state.btnStartText?.equalsIgnoreCase("Download Test")==true)
+            {
+
+              commit(state.copyWith(enableBtnStart: false,btnStartText: "Start Test"));
+         // todo: startTimer
+              startTimer(startDate,startDate!.millisecond-currentDate!.millisecond);
+
+            }else
+              {
+                // todo:checkAndStartOrResumeTest
+              return   checkAndStartOrResumeTest();
+              }
+        }
+             }catch(e)
+             {}
+      }
+
+
+      );
+    }catch(e)
+    {
+
+    }
+  }
+
+  Future<DynamicTestNavigationType?>  checkAndStartOrResumeTest() async {
+
+    String testStartedDeviceID=  await  TestDBHelper.checkAnyStartedTest(onlineStudentAssignmentID);
+    if(testStartedDeviceID.isNotEmpty)
+    {
+      String startedTestAssignmentPaperID=  await TestDBHelper.getCompletedTestAssignmentPaperID( (int.tryParse(state?.attempt??"0")??0)+1,onlineStudentAssignmentID);
+
+      String questionProperties  = await TestDBHelper.getQuestionProperties(testStartedDeviceID);
+
+      if(!isEmpty(questionProperties))
+      {
+        int  tempDuration=0;
+        List<String> strArr=questionProperties.split("_");
+        if(int.tryParse(strArr[0])!=0)
+        {
+          tempDuration= (state.testTotalDuration??0 * 60)-(int.tryParse(strArr[0]??"0")??0);
+        }else {
+          tempDuration= (state.testTotalDuration??0 * 60);
+        }
+        String timeRemaining = "${(tempDuration ~/ 60).toString().padLeft(2, '0')}:${(tempDuration % 60).toString().padLeft(2, '0')}";
+
+        if(isShowQuestionInSinglePage==true && state.isShowEOMR==true )
+        {
+          // todo startTestScreen
+           return TestWelcomeScreen(testStartedDeviceID, startedTestAssignmentPaperID, 0);
+
+        }else
+        {
+          // todo: showGenericPopup
+          return  ShowGenericPopUp(tempDuration,testStartedDeviceID,startedTestAssignmentPaperID,strArr[1],strArr[2],timeRemaining, int.tryParse(strArr[0]));
+
+        }
+      }
+    }else {
+      String? deviceCode= pref.deviceCode;
+
+      DynamicTestIndividualModel testIndividualModel=DynamicTestIndividualModel();
+
+      testIndividualModel.deviceUniqueID='ADT${SessionManager.instance.userModel.userCode}-${Utils. getRandomString(10)}_$deviceCode';
+      testIndividualModel.attemptNumber=(int.tryParse(state.attempt.toString())??0) + 1;
+      testIndividualModel.totalMarks=double.tryParse(state.totalMarks??"0")??0;
+      testIndividualModel.marksObtained=0;
+      testIndividualModel.totalQuestion=int.tryParse(state.noOfQuestion??"0")??0;
+      testIndividualModel.skipQuestionCount=0;
+      testIndividualModel.rightAnswerCount=0;
+      testIndividualModel.wrongAnswerCount=0;
+      testIndividualModel.attemptedDate=formatYYYYMMDD.format(DateTime.now());
+      testIndividualModel.completedDate="";
+      testIndividualModel.isSolutionViewed=false;
+      testIndividualModel.isTestSubmitted=false;
+      testIndividualModel.testTime=((state.testTotalDuration??0) *60);
+      testIndividualModel.totalTimeConsume=0;
+      testIndividualModel.onlineStudentAssignmentID=onlineStudentAssignmentID;
+      testIndividualModel.testPaperId=state.testPaperId;
+      testIndividualModel.isStartedByUser=true;
+if(state.isRandom==true)
+  {
+bool?  isCreateNewRandomSeq=pref.getIsGenerateNewRandomSequence(onlineStudentAssignmentID.toString());
+
+if(isCreateNewRandomSeq==true)
+  {
+    await  TestDBHelper.generateRandomOrder(onlineStudentAssignmentID!,true);
+    pref.setIsGenerateNewRandomSequence(onlineStudentAssignmentID.toString(), false);
+  }
+testIndividualModel.randomSequence=await  TestDBHelper.getRandomQuestionSequence(onlineStudentAssignmentID);
+
+  }
+
+if(isShowQuestionInSinglePage==true)
+  {
+// omr dynamic test details
+    return   await handleSendOMRDynamicTestDetails(  individualTest: testIndividualModel,
+        question: []);
+  }else
+    {
+// dynamic test details
+  return  await  handleSendDynamicTestDetails( individualTest: testIndividualModel,
+      question: []);
+    }
+
+    }
+  }
+
+   Future<DynamicTestNavigationType?> handleSendDynamicTestDetails(  {DynamicTestIndividualModel? individualTest,
+     List<DynamicTestQuestionDetailModel>? question})
+   async{
+     var response = await _testRepository.sendOMRDynamicTestDetails(
+         individualTest: individualTest,
+         question: question);
+
+
+     List<DynamicTestIndividualModel> dynamicTestQuestionDetailModelList = [];
+
+     Map<String?, dynamic> json = response.data;
+     if (json.containsKey("OnlineStudentAssignmentPaperID")) {
+       DynamicTestIndividualModel dynamicTestQuestionDetailModel = DynamicTestIndividualModel();
+       var uniquePaperID = json["OnlineStudentAssignmentPaperID"];
+       dynamicTestQuestionDetailModel.onlineStudentAssignmentPaperID = uniquePaperID;
+       dynamicTestQuestionDetailModel.isShowQuestionInSinglePage = isShowQuestionInSinglePage;
+       dynamicTestQuestionDetailModelList.add(dynamicTestQuestionDetailModel);
+
+       DynamicTestSummaryModel summaryModel = DynamicTestSummaryModel();
+       summaryModel.onlineStudentAssignmentId = onlineStudentAssignmentID;
+       summaryModel.testCode = state.testCode;
+       summaryModel.testId = state.testId;
+       summaryModel.bestAttemptMarks = !isEmpty(state.bestAttempt) ? state.bestAttempt : "0";
+       summaryModel.firstAttemptMarks = !isEmpty(state.bestAttempt) ? state.bestAttempt : "0";
+       var questionList = await TestDBHelper.getDynamicQuestionDetailList(
+         state.testCode, individualTest?.deviceUniqueID, uniquePaperID,
+       );
+
+       await TestDBHelper.insertDynamicTestData(
+         summaryModel, dynamicTestQuestionDetailModelList, questionList,
+       );
+     }
+
+     // Retrieve values and return TestWelcomeScreen.
+     String startedDeviceID = await TestDBHelper.getCompletedTestUniqueID(
+       (int.tryParse(state.attempt ?? "0") ?? 0) + 1,
+       onlineStudentAssignmentID,
+     );
+     String startedTestAssignmentPaperID = await TestDBHelper.getCompletedTestAssignmentPaperID(
+       (int.tryParse(state.attempt ?? "0") ?? 0) + 1,
+       onlineStudentAssignmentID,
+     );
+
+     return TestWelcomeScreen(startedDeviceID, startedTestAssignmentPaperID, 0);
+   }
+   
+   
+  Future<DynamicTestNavigationType?> handleSendOMRDynamicTestDetails({
+    DynamicTestIndividualModel? individualTest,
+    List<DynamicTestQuestionDetailModel>? question,
+  }) async {
+    var response = await _testRepository.sendOMRDynamicTestDetails(
+      individualTest: individualTest,
+      question: question,
+    );
+
+    List<DynamicTestIndividualModel> dynamicTestQuestionDetailModelList = [];
+
+    Map<String?, dynamic> json = response.data;
+    if (json.containsKey("OnlineStudentAssignmentPaperID")) {
+      DynamicTestIndividualModel dynamicTestQuestionDetailModel = DynamicTestIndividualModel();
+      var uniquePaperID = json["OnlineStudentAssignmentPaperID"];
+      dynamicTestQuestionDetailModel.onlineStudentAssignmentPaperID = uniquePaperID;
+      dynamicTestQuestionDetailModel.isShowQuestionInSinglePage = isShowQuestionInSinglePage;
+      dynamicTestQuestionDetailModelList.add(dynamicTestQuestionDetailModel);
+
+      DynamicTestSummaryModel summaryModel = DynamicTestSummaryModel();
+      summaryModel.onlineStudentAssignmentId = onlineStudentAssignmentID;
+      summaryModel.testCode = state.testCode;
+      summaryModel.testId = state.testId;
+      summaryModel.bestAttemptMarks = !isEmpty(state.bestAttempt) ? state.bestAttempt : "0";
+      summaryModel.firstAttemptMarks = !isEmpty(state.bestAttempt) ? state.bestAttempt : "0";
+      var questionList = await TestDBHelper.getDynamicQuestionDetailList(
+        state.testCode, individualTest?.deviceUniqueID, uniquePaperID,
+      );
+
+      await TestDBHelper.insertDynamicTestData(
+        summaryModel, dynamicTestQuestionDetailModelList, questionList,
+      );
+    }
+
+    // Retrieve values and return TestWelcomeScreen.
+    String startedDeviceID = await TestDBHelper.getCompletedTestUniqueID(
+      (int.tryParse(state.attempt ?? "0") ?? 0) + 1,
+      onlineStudentAssignmentID,
+    );
+    String startedTestAssignmentPaperID = await TestDBHelper.getCompletedTestAssignmentPaperID(
+      (int.tryParse(state.attempt ?? "0") ?? 0) + 1,
+      onlineStudentAssignmentID,
+    );
+
+    return TestWelcomeScreen(startedDeviceID, startedTestAssignmentPaperID, 0);
+  }
+
+  Future<void> startTimer(final DateTime? startDate,
+  final int? totalTimeInMilliseconds) async{
+    final formatterDate = DateFormat('dd/MM/yyyy').format(startDate!);
+    final formatterTime = DateFormat('hh:mm aa').format(startDate);
+    final formattedDate = "$formatterDate at $formatterTime";
+
+    int elapsedTime = 0;
+    _timer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+      elapsedTime += 500;
+      final leftTimeInMilliseconds = totalTimeInMilliseconds! - elapsedTime;
+
+      if (leftTimeInMilliseconds <= 0) {
+        _timer?.cancel();
+      } else {
+        final completedPercentage = (elapsedTime / totalTimeInMilliseconds) * 100;
+        final totalSecs = leftTimeInMilliseconds ~/ 1000;
+        final hours = totalSecs ~/ 3600;
+        final minutes = (totalSecs % 3600) ~/ 60;
+        final seconds = totalSecs % 60;
+
+        final remainingTime = '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+
+      }
+    });
+  }
+
+
+@override
+  Future<void> close() {
+  _timer?.cancel();
+    return super.close();
   }
 }

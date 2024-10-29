@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -193,7 +194,17 @@ class Utils {
     Duration difference = dtTwo.difference(dtOne);
     return difference.inMilliseconds;
   }
-
+  static Future<File> getPdfFile(String userCode, int assignmentID) async {
+    final directory = await getExternalStorageDirectory();
+    final path = '${directory?.path}/$userCode/$assignmentID/$assignmentID.pdf';
+    final pdfFile = File(path);
+    return pdfFile;
+  }
+  static String getRandomString(int length) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    final random = Random();
+    return List.generate(length, (index) => chars[random.nextInt(chars.length)]).join();
+  }
   static String generateSortedAnswer(String answer) {
     List<String> digits = answer.split(',');
 

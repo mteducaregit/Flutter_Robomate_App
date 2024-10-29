@@ -26,6 +26,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
+import 'package:robomate/ui/widgets/error_widget_class.dart';
 import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 
@@ -63,6 +64,13 @@ void main() async {
     Hive.registerAdapter(VideoPlayStateAdapter());
     Hive.registerAdapter(ProductContentDetailModelAdapter());
     Hive.registerAdapter(VNotesModelAdapter());
+
+
+
+    FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.dumpErrorToConsole (details);
+      runApp (ErrorWidgetClass(details));
+    };
 
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {

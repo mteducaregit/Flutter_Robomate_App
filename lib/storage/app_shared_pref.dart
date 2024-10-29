@@ -139,6 +139,8 @@ class AppSharedPref {
 
   final String _isProductSubScripted = "%1\$s_%2\$s_productExpire";
 
+  final String _isGenerateNewRandomSequence = "%1\$s_isGenerateNewRandomSequence";
+
   final String KEY_BANNER_LAST_DOWNLOAD_DATE =
       "pref_key_banner_last_download_date";
 
@@ -1416,6 +1418,23 @@ class AppSharedPref {
     var productCode = SessionManager.instance.selectedProduct.productCode;
     var data = _getFromDisk(
       sprintf(_isProductSubScripted, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+   void setIsGenerateNewRandomSequence(String onlineStudentAssignmentId,bool data) {
+
+    _saveToDisk(
+        sprintf(_isGenerateNewRandomSequence, [onlineStudentAssignmentId]), data);
+  }
+
+  bool? getIsGenerateNewRandomSequence(String onlineStudentAssignmentId) {
+
+    var data = _getFromDisk(
+      sprintf(_isGenerateNewRandomSequence, [onlineStudentAssignmentId]),
     );
     if (data != null) {
       return data;

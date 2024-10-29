@@ -1,6 +1,10 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/bloc/dynamic_test/dynamic_test_welcome_bloc.dart';
+import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 
@@ -19,6 +23,7 @@ class DynamicTestWelcomeScreen extends BasePage {
 
 class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen> {
   late DynamicTestWelcomeBloc _bloc;
+  var connectivityResult = Connectivity().checkConnectivity();
 
   String? testType;
 
@@ -50,8 +55,8 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
   @override
   void initState() {
     _bloc = DynamicTestWelcomeBloc();
-
     Future.delayed(const Duration(milliseconds: 100)).then((value) async{
+
       setupData();
       appName = await Utils.initPackageInfo();
     });
@@ -273,9 +278,7 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
 Widget _buildStartButton(DynamicTestWelcomeState state)
 {
    return    ElevatedButton(
-        onPressed:state.enableBtnStart==false ?null: () {
-
-        },
+        onPressed:state.enableBtnStart==false ?null:  _handleStartTest,
         style: ElevatedButton.styleFrom(
             shape: const StadiumBorder(),
             backgroundColor: HexColor.fromHex("#FCA808")),
@@ -285,6 +288,45 @@ Widget _buildStartButton(DynamicTestWelcomeState state)
 
 
 }
+Future< void> _handleStartTest()  async{
+ if(connectivityResult!= ConnectivityResult.none)
+   {
+     DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+     AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+     int sdkVersion = androidInfo.version.sdkInt;
+     if (sdkVersion > 19) {
+       // Check if usage access is granted
+       if (await isUsageAccessGranted()) {
+         callDynamicTest();
+       } else {
+         // Open the usage access settings if not granted
+         openUsageAccessSettings();
+       }
+     } else {
+       callDynamicTest();
+     }
+   }else
+     {
+       AppMessage.errorMessage("Internet connection unavailable.");
+     }
+ }
+  Future<void> callDynamicTest() async {
+    if(isShowQuestionInSinglePage==true)
+      {
+        var isNavigateToOmr= await _bloc. getDynamicTestOMRQuestionDetails(testCode,isRandom);
+
+      }else{
+
+    }
+  }
+  Future<void> openUsageAccessSettings() async {
+    // Open the usage access settings page
+    await openAppSettings();
+  }
+  Future<bool> isUsageAccessGranted() async {
+    return await Permission.activityRecognition.isGranted;
+  }
+
   void setupData() {
     testType = pref.testType;
     final arg = context.arguments as Map?;
@@ -316,7 +358,7 @@ Widget _buildStartButton(DynamicTestWelcomeState state)
       isShowQuestionInSinglePage = arg?["isShowQuestionInSinglePage"];
       isRandom = arg?["isRandom"];
     }
-    _bloc.loadInitData(testStartDate:testStartDate,testEndDate:testEndDate,onlineStudentAssignmentID:onlineStudentAssignmentID,isShowQuestionInSinglePage:isShowQuestionInSinglePage);
+    _bloc.loadInitData( bestAttempt :bestAttempt,testId: testID,testCode: testCode,  totalMarks:totalMarks,testPaperId:testPaperID,attempt:attempt,isShowEOMR:isShowEOMR ,  testTotalDuration:testTotalDuration,testStartDate:testStartDate,testEndDate:testEndDate,onlineStudentAssignmentID:onlineStudentAssignmentID,isShowQuestionInSinglePage:isShowQuestionInSinglePage,isRandom:isRandom);
     _bloc.isDownloadQuestion(onlineStudentAssignmentID);
     _bloc.setStartAndEndTestTime(context);
   }

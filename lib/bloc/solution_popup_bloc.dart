@@ -183,7 +183,7 @@ else
         {
           await _testRepository.getDynamicTestQuestionDetails(testCode: testTile?.testCode??"").then((value) async{
             if (value.statusCode == 200) {
-             await  setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"" ,onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom);
+             await TestDBHelper.  setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"" ,onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom);
 
              await updateIsDownloadQuestionState(testTile?.onlineStudentAssignmentID);
 
@@ -227,326 +227,6 @@ else
      return  await TestDBHelper.setAnyExistingData(data:data,deviceCode:deviceCode,isShowQuestionInSinglePage:isShowQuestionInSinglePage);
    }
 
-
-  Future<String> setUserTestQuestionData({ required Map<String,dynamic> data ,String? testCode,int? onlineStudentAssignmentID,bool? isQuestionRandom }) async {
-List<QuestionModel> questionList=[];
-List<QuestionImageModel> questionImageList=[];
- String pdfUrl="";
- try{
-   if(data.containsKey("TestPaperURL")) {
-     pdfUrl = data["TestPaperURL"];
-   }
-   String key="qadd";
-
-   if(data.containsKey(key))
-   {
-     List<Map<String,dynamic>>  qaddData=data["qadd"];
-
-     for( var json in qaddData)
-     {
-       QuestionModel questionModel =QuestionModel();
-
-       if(json.containsKey("QuestionCode"))
-       {
-         questionModel.questionCode= json["QuestionCode"] ;
-       }
-
-       if(json.containsKey("HasOptionalQuestions"))
-       {
-         questionModel.hasOptionalQuestion=json.containsKey("HasOptionalQuestions")==true? 1:0;
-       }
-       if(json.containsKey("MaxAnswerallow"))
-       {
-         questionModel.maxAnswers= json["MaxAnswerallow"] ;
-       }
-       if(json.containsKey("QuestionID"))
-       {
-         questionModel.questionId= json["QuestionID"] ;
-       }
-
-       if(json.containsKey("PaperQuestionID"))
-       {
-         questionModel.paperQuestionId= json["PaperQuestionID"] ;
-       }
-
-       if(json.containsKey("IncorrectMark"))
-       {
-         questionModel.wrongAns= json["IncorrectMark"] ;
-       }
-       if(json.containsKey("CorrectMark"))
-       {
-         questionModel.rightAns= json["CorrectMark"] ;
-       }
-
-       if(json.containsKey("QuestionTypeCode"))
-       {
-         questionModel.questionType= json["QuestionTypeCode"] ;
-       }
-
-       if (json.containsKey('Options')) {
-         var objQuestionOption = json['Options'];
-         try {
-           if (objQuestionOption.containsKey('OptionItems')) {
-             var arrQuestionOption = objQuestionOption['OptionItems'];
-             for (int j = 0; j < arrQuestionOption.length; j++) {
-               var objOption = arrQuestionOption[j];
-               int id = int.parse(objOption['Id'].toString());
-               switch (id) {
-                 case 1:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option1 = objOption['Value'];
-                   }
-                   break;
-                 case 2:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option2 = objOption['Value'];
-                   }
-                   break;
-                 case 3:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option3 = objOption['Value'];
-                   }
-                   break;
-                 case 4:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option4 = objOption['Value'];
-                   }
-                   break;
-                 case 5:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option5 = objOption['Value'];
-                   }
-                   break;
-                 case 6:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option6 = objOption['Value'];
-                   }
-                   break;
-               }
-             }
-           }
-         } catch (e) {
-           print(e.toString());
-         }
-       }
-
-       if (json.containsKey('SkipMark')) {
-         questionModel.skipMarks = json['SkipMark'];
-       }
-       if (json.containsKey('QuestionText')) {
-         questionModel.questionText = json['QuestionText'];
-       }
-       if (json.containsKey('Explanation')) {
-         questionModel.explanation = json['Explanation'];
-       }
-       if (json.containsKey('IsAVSolution')) {
-         questionModel.isAVSolnViewed = json['IsAVSolution'] ;
-       }
-       if (json.containsKey('IsTextSolution')) {
-         questionModel.isTextualExpl = json['IsTextSolution'] ;
-       }
-       if (json.containsKey('Answer')) {
-         if (questionModel.questionType == "QTY003") {
-           String answer = json['Answer'];
-           if (answer.isNotEmpty) {
-             String sortedAnswer = generateSortedAnswer(answer);
-             questionModel.answerText = sortedAnswer;
-           }
-         } else {
-           questionModel.answerText = json['Answer'];
-         }
-       }
-       if (json.containsKey('ProductContentCodeAV')) {
-         questionModel.productContentCodeAV = json['ProductContentCodeAV'];
-       }
-       if (json.containsKey('ProductContentCodeTAT')) {
-         questionModel.productContentCodeTAT = json['ProductContentCodeTAT'];
-       }
-       if (json.containsKey('StartTime')) {
-         questionModel.startTime = json['StartTime'];
-       }
-       if (json.containsKey('EndTime')) {
-         questionModel.endTime = json['EndTime'];
-       }
-       if (json.containsKey('ParagraphText')) {
-         questionModel.paragraphText = json['ParagraphText'];
-       }
-       if (json.containsKey('ParagraphCode')) {
-         questionModel.paragraphCode = json['ParagraphCode'];
-       } else {
-         questionModel.paragraphCode = '';
-       }
-       if (json.containsKey('Direction')) {
-         questionModel.instructions = json['Direction'];
-       }
-       if (json.containsKey('ColumnA')) {
-         questionModel.matchA = json['ColumnA'];
-       }
-       if (json.containsKey('ColumnB')) {
-         questionModel.matchB = json['ColumnB'];
-       }
-       if (json.containsKey('MatchB')) {
-         questionModel.matchB = json['MatchB'];
-       }
-       if (json.containsKey('ColumnC')) {
-         questionModel.matchC = json['ColumnC'];
-       }
-       if (json.containsKey('PaperSectionID')) {
-         questionModel.sectionId = json['PaperSectionID'];
-       }
-       if (json.containsKey('SectionName')) {
-         questionModel.sectionName = json['SectionName'];
-       }
-       if (json.containsKey('SectionSequence')) {
-         questionModel.sectionSequence = json['SectionSequence'];
-       }
-       if (json.containsKey('QuestionNo')) {
-         questionModel.questionNo = json['QuestionNo'];
-       }
-       if (json.containsKey('PaperID')) {
-         questionModel.paperId = json['PaperID'];
-       }
-       if (json.containsKey('IsIntegerType')) {
-         questionModel.isFIBInteger = json['IsIntegerType'] ;
-       }
-       if (json.containsKey('OptionCount')) {
-         questionModel.optionCount = json['OptionCount'];
-       }
-       if (json.containsKey('ColumnACount')) {
-         questionModel.columnACount = json['ColumnACount'];
-       }
-       if (json.containsKey('ColumnBCount')) {
-         questionModel.columnBCount = json['ColumnBCount'];
-       }
-       if (json.containsKey('ColumnCCount')) {
-         questionModel.columnCCount = json['ColumnCCount'];
-       }
-
-       questionList.add(questionModel);
-     }
-
-   }
-
-
-   for (var updObjQuestion in data["qupd"] ?? []) {
-     QuestionModel question = QuestionModel();
-     question.questionCode = updObjQuestion["QuestionCode"];
-     question.hasOptionalQuestion =
-         question.wrongAns = updObjQuestion["IncorrectMark"];
-     question.rightAns = updObjQuestion["CorrectMark"];
-     question.questionType = updObjQuestion["QuestionTypeCode"];
-     var questionOption = updObjQuestion["Options"];
-
-     for (var objOption in questionOption["OptionItems"]) {
-       try {
-         int? id = int.tryParse(objOption["Id"]);
-         switch (id) {
-           case 1:
-             question.option1 = objOption["Value"];
-             break;
-           case 2:
-             question.option2 = objOption["Value"];
-             break;
-           case 3:
-             question.option3 = objOption["Value"];
-             break;
-           case 4:
-             question.option4 = objOption["Value"];
-             break;
-           case 5:
-             question.option5 = objOption["Value"];
-             break;
-           case 6:
-             question.option6 = objOption["Value"];
-             break;
-         }
-       } catch (e) {}
-     }
-
-     question.skipMarks = updObjQuestion["SkipMark"];
-     question.questionText = updObjQuestion["QuestionText"];
-     question.explanation = updObjQuestion["Explanation"];
-     question.isAVExpl =
-     updObjQuestion["IsAVSolution"] == true ? true : false;
-     question.isTextualExpl =
-     updObjQuestion["IsTextSolution"] == true ? true : false;
-
-     question.answerText = updObjQuestion["Answer"];
-
-     question.productContentCodeAV = updObjQuestion["ProductContentCodeAV"];
-     question.productContentCodeTAT =
-     updObjQuestion["ProductContentCodeTAT"];
-     question.startTime = updObjQuestion["StartTime"];
-     question.endTime = updObjQuestion["EndTime"];
-     question.paragraphText = updObjQuestion["ParagraphText"];
-     question.paragraphCode = updObjQuestion["ParagraphCode"] ?? "";
-     question.instructions = updObjQuestion["Direction"];
-     question.matchA = updObjQuestion["ColumnA"];
-     question.matchB = updObjQuestion["ColumnB"];
-     //added for handling question image issue for column B ,Because of bse 64 image containes comma.
-     question.matchB = updObjQuestion["MatchB"];
-
-     question.matchC = updObjQuestion["ColumnC"];
-     question.sectionId = int.tryParse(updObjQuestion["PaperSectionID"]);
-     question.sectionName = updObjQuestion["SectionName"];
-     question.sectionSequence = updObjQuestion["SectionSequence"];
-     question.questionNo = int.tryParse(updObjQuestion["QuestionNo"]);
-     question.paperId = int.tryParse(updObjQuestion["PaperID"]);
-     question.isFIBInteger =
-     updObjQuestion["IsIntegerType"] == true ? true : false;
-     questionList.add(question);
-   }
-
-   for( var questionCode in data["qdel"] ?? [])
-   {
-     await  deleteQuestionDetails(questionCode);
-
-   }
-
-   for (var imgAdd in data["qimgadd"] ?? []) {
-     String? questionCode;
-     questionCode = imgAdd["QuestionCode"];
-     for (var addImageObj in imgAdd["ImageList"]) {
-       QuestionImageModel questionImage = QuestionImageModel();
-       questionImage.questionCode = addImageObj["ImageName"];
-       if (addImageObj["DataUri"].toString().contains("base64")) {
-         questionImage.imageName = addImageObj["DataUri"];
-       }
-       questionImageList.add(questionImage);
-     }
-   }
-
-   for (var imgUpd in data["qimgupd"] ?? []) {
-     String? questionCode;
-     questionCode = imgUpd["QuestionCode"];
-     for (var updImageObj in imgUpd["ImageList"]) {
-       QuestionImageModel questionImage = QuestionImageModel();
-       questionImage.questionCode = updImageObj["ImageName"];
-       if (updImageObj["DataUri"].toString().contains("base64")) {
-         questionImage.imageName = updImageObj["DataUri"];
-       }
-       questionImageList.add(questionImage);
-     }
-   }
-
- }catch(e)
-    {
-
-    }
-
-
-    if(questionList.length>0)
-      {
- await TestDBHelper.manipulateDynamicTestQuestionData(questionList,testCode??"", onlineStudentAssignmentID??-1, pdfUrl,isQuestionRandom??false);
-      }
-
-    if(questionImageList.length>0)
-      {
-        await TestDBHelper.manipulateQuestionImageDataRoboAssess(questionImageList);
-      }
-
-     return pdfUrl ;
- }
 
 Future<void>  deleteQuestionDetails(String questionCode)
    async{
@@ -638,7 +318,7 @@ if(viewMessage.isNotEmpty==true)
        {
          await _testRepository.getDynamicTestQuestionDetails(testCode: testTile?.testCode??"").then((value) async{
            if (value.statusCode == 200) {
-             await  setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"" ,onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom);
+             await TestDBHelper.   setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"" ,onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom);
 
              await updateIsDownloadQuestionState(testTile?.onlineStudentAssignmentID);
 
@@ -679,15 +359,7 @@ if(viewMessage.isNotEmpty==true)
 
        }});
   }
-String generateSortedAnswer(String answer) {
-  List<String> digits = answer.split(',');
-  for (int i = 0; i < digits.length; i++) {
-    List<String> list = digits[i].split(':');
-    list.sort((a, b) => int.parse(a).compareTo(int.parse(b)));
-    digits[i] = list.join(':').trim();
-  }
-  return digits.join(',');
-}
+
 
   Future<void> viewReportSolutionScreen(TestTileModel? testTile,String reportType) async {
     if (testTile?.testCategoryCode?.isNotEmpty == true &&
@@ -970,9 +642,9 @@ try {
    Future<void>getDynamicTestOMRQuestionDetails(TestTileModel? testTile)
   async{
      await _testRepository.getDynamicTestOMRQuestionDetails(testTile?.testCode??"").then((value) async{
-       String strURL=  await  setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"",onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom );
+       String strURL=  await TestDBHelper. setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"",onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom );
 
-       File pdfFile =   await getPdfFile(SessionManager.instance.userModel.userCode??"",  testTile?.onlineStudentAssignmentID??-1);
+       File pdfFile =   await  Utils.getPdfFile(SessionManager.instance.userModel.userCode??"",  testTile?.onlineStudentAssignmentID??-1);
 
        bool isPdfDownloaded = await TestDBHelper.getIsDownloadOmrPdf(testTile?.onlineStudentAssignmentID);
 
@@ -985,7 +657,7 @@ try {
        final directory = await getExternalStorageDirectory();
        final destFile = '${directory?.path}/${SessionManager.instance.userModel.userCode}/${testTile?.onlineStudentAssignmentID}.pdf';
 
-       await getPdfFile(SessionManager.instance.userModel.userCode??"",  testTile?.onlineStudentAssignmentID??-1);
+       await Utils. getPdfFile(SessionManager.instance.userModel.userCode??"",  testTile?.onlineStudentAssignmentID??-1);
 
        String msg= await Utils.downloadFileWithAuth(strURL," ${testTile?.onlineStudentAssignmentID??-1}.pdf",destFile??"","");
 
@@ -1001,12 +673,7 @@ try {
      });
   }
 
-  Future<File> getPdfFile(String userCode, int assignmentID) async {
-    final directory = await getExternalStorageDirectory();
-    final path = '${directory?.path}/$userCode/$assignmentID/$assignmentID.pdf';
-    final pdfFile = File(path);
-    return pdfFile;
-  }
+
 
   Future<String> loadData(String datas, bool screenTypeMobile, String delimiter) async{
    var  rData= datas.replaceAll("\$\$", "\$#");

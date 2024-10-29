@@ -120,6 +120,8 @@ class Endpoints {
   static const String dynamicTestReport="DynamicTest/GetReportData?UserCode=%1\$s&TestID=%2\$s&amp;OnlineAssignTestId=%3\$s&OnlineStudentAssignmentId=%4\$s&ReportType=%5\$s&Platform=Android";
   static const String dynamicTestSubjectSolutionDetails ="product/getSubjectiveTestSolution?TestCode=%1\$s";
   static const String submitDynamicTestDetails ="DynamicTest/SubmitTestDetails";
+  static const String submitDynamicOMRTestDetails ="DynamicTest/SubmitOMRTestDetails";
+
   static const String dynamicTestSubjectPaperDetails ="product/getLMSTestDetails?TestCode=%1\$s";
   static const String dynamicTestOMRQuestionDetails ="DynamicTest/GetOMRTestQuestionDetails?TestCode=%1\$s";
 

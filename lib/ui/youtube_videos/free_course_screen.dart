@@ -32,22 +32,23 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
     return Padding(
       padding: const EdgeInsets.all(10.0),
       child: BlocBuilder<HomeScreenCubit, HomeScreenState>(
-          bloc: widget.bloc,
-          builder: (context, state) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Free Class",
-                  style: const PoppinsTextStyle.regular().size16(),
-                ),
-                vSpace(2.h),
-                youtubeVideoCourseList(widget.tblistList),
-                vSpace(2.h),
-                youtubeVideoList(widget.tbcntList)
-              ],
-            );
-          }),
+        bloc: widget.bloc,
+        builder: (context, state) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Free Class",
+                style: const PoppinsTextStyle.regular().size16(),
+              ),
+              vSpace(2.h),
+              youtubeVideoCourseList(widget.tblistList),
+              vSpace(2.h),
+              youtubeVideoList(widget.tbcntList)
+            ],
+          );
+        },
+      ),
     );
   }
 

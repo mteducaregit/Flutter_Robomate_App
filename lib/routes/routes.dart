@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
-import 'package:robomate/klt/features/dynamic_welcome/dynamic_welcome_screen.dart';
 import 'package:robomate/ui/app_setting_screen.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/class_schedule_screen.dart';
@@ -30,7 +29,6 @@ import '../klt/features/summary/summary_screen.dart';
 import '../klt/features/upload/upload_screen.dart';
 import '../klt/features/welcome/welcome_screen.dart';
 import '../ui/book/bookList_screen.dart';
-import '../ui/home_screen.dart';
 import '../ui/my_schedule_screen.dart';
 import '../ui/performance_screen.dart';
 import '../ui/qr/qr_scanner_screen.dart';

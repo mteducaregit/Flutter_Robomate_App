@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:intl/intl.dart';
@@ -5,6 +6,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/cubits/login/login_cubit.dart';
+import 'package:robomate/helpers/app_logger.dart';
+import 'package:robomate/helpers/db_helper/db_helper.dart';
+import 'package:robomate/models/demo_video_model.dart';
+import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/utils/data_base_copy.dart';
 import 'package:robomate/utils/mt_constants.dart';
@@ -22,6 +27,11 @@ class PostLogin {
 
   Future<void> mainMethod() async {
     await getUserDetails();
+    AppLogger.info("FLAG ${_bloc.pref.isfreeCourseListDowloaded}");
+    if (_bloc.pref.isfreeCourseListDowloaded == false ||
+        _bloc.pref.isfreeCourseListDowloaded == null) {
+      await demoYoutubeVideo();
+    }
   }
 
   Future doTask() async {
@@ -165,5 +175,25 @@ class PostLogin {
     // } catch (error) {
     //   rethrow;
     // }
+  }
+
+  Future<bool> demoYoutubeVideo() async {
+    HomeRepository homeRepository = HomeRepository();
+    try {
+      return await homeRepository.demoYoutubeVideo().then((response) {
+        final demoVideo = DemoYoutubeVideoModel.fromJson(response.data[0]);
+        saveYoutubeFreeVideos(demoVideo);
+        return true;
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  saveYoutubeFreeVideos(DemoYoutubeVideoModel demoYoutubeVideoModel) async {
+    await DBHelper.saveYoutubeFreeVideos(demoYoutubeVideoModel).then((val) {
+      _bloc.pref.setfreeCourseListDowloadedFlag = true;
+    });
+    log(_bloc.pref.isfreeCourseListDowloaded.toString());
   }
 }

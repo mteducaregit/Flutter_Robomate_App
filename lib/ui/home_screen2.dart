@@ -70,7 +70,6 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     _homeScreenCubit2.getProductBanner();
     courseContainerBloc.getContentRatingAndTestRanking(context);
     _homeScreenCubit5.subscribeBanner();
-    _homeScreenCubit6.getYoutubeTblstList();
 
     _initialBloc.stream.listen((state) {
       if (state is DownloadProgress) {
@@ -108,8 +107,10 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       body: BlocListener<HomeScreenCubit, HomeScreenState>(
         bloc: _initialBloc,
         listener: (context, state) {
+          print(state);
           if (state is PostLoginCompleted) {
             _initialBloc.getCoursePath();
+            _homeScreenCubit6.getYoutubeTblstList();
           }
           if (state is GetCouresePathInitState) {
             showLoader(context);

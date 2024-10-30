@@ -143,7 +143,6 @@ class PostLogin {
 
     await Future.wait([
       _bloc.getAllLMSCourseList(),
-      _bloc.demoYoutubeVideo(),
     ]).then((results) async {
       if (_bloc.pref.selectedProduct != null &&
           _bloc.pref.selectedProduct!.productCode.isEmptyString) {
@@ -166,4 +165,8 @@ class PostLogin {
     //   rethrow;
     // }
   }
+
+   Future<void> saveFreeCourseList() async{
+   await    _bloc.demoYoutubeVideo();
+   }
 }

@@ -253,9 +253,9 @@ class SignInBloc extends BaseCubit<SignInState> {
 
   Future<bool> demoYoutubeVideo() async {
     try {
-      return await _homeRepository.demoYoutubeVideo().then((response) {
+      return await _homeRepository.demoYoutubeVideo().then((response) async{
         final demoVideo = DemoYoutubeVideoModel.fromJson(response.data[0]);
-        saveYoutubeFreeVideos(demoVideo);
+        await saveYoutubeFreeVideos(demoVideo);
         return true;
       });
     } catch (e) {
@@ -264,7 +264,7 @@ class SignInBloc extends BaseCubit<SignInState> {
     }
   }
 
-  saveYoutubeFreeVideos(DemoYoutubeVideoModel demoYoutubeVideoModel) async {
+   Future<void> saveYoutubeFreeVideos(DemoYoutubeVideoModel demoYoutubeVideoModel) async {
     await DBHelper.saveYoutubeFreeVideos(demoYoutubeVideoModel);
   }
 

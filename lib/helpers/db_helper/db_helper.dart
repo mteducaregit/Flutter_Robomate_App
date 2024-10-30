@@ -3,6 +3,7 @@ import 'package:robomate/models/book_analyse_model.dart';
 import 'package:robomate/models/demo_video_model.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/models/user_batch_model.dart';
+import 'package:robomate/storage/roboassess_db_manager.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import '../../models/book_category_model.dart';
@@ -26,7 +27,19 @@ class DBHelper {
       return false;
     }
   }
+  static Future<bool> _isRecordRobomateDBExists(String table,
+      {String? columnName, required String where}) async {
+    DbManager db = await DbManager.getInstance();
 
+    try {
+      var count = await db.rawQueryAllRows(DbManager.databaseName,
+          "SELECT COUNT($columnName) FROM $table WHERE $where");
+      var v = count?.first;
+      return v?.values.first > 0;
+    } catch (e) {
+      return false;
+    }
+  }
   static Future<bool> deleteUserinfo(String userCode) async {
     bool isSuccessful = true;
     DbManager db = await DbManager.getInstance();
@@ -408,14 +421,41 @@ class DBHelper {
       DemoYoutubeVideoModel demoYoutubeVideoModel) async {
     DbManager db = await DbManager.getInstance();
     for (var tbcnt in demoYoutubeVideoModel.data.tbcnt) {
+      var whereClause = "id = '${tbcnt.id}'";
+
       Map<String, dynamic> map = tbcnt.toJson();
-      await db.insert(
-          DbManager.databaseName, DbManager.youtubeTbcntListTable, map, false);
+      bool isAvailable = await _isRecordRobomateDBExists(
+          DbManager.youtubeTbcntListTable,
+          columnName: "id",
+          where: whereClause);
+      if(!isAvailable)
+        {
+          db.insertWithConfig( DbManager.databaseName, DbManager.youtubeTbcntListTable, map);
+        }else{
+        db.updateWithConfig( DbManager.databaseName, DbManager.youtubeTbcntListTable, map,whereClause);
+
+      }
+   /*   await db.insert(
+          DbManager.databaseName, DbManager.youtubeTbcntListTable, map, false);*/
     }
     for (var tblst in demoYoutubeVideoModel.data.tblst) {
       Map<String, dynamic> map = tblst.toJson();
-      await db.insert(
-          DbManager.databaseName, DbManager.youtubeTblstListTable, map, false);
+      var whereClause = "code = '${tblst.code}'";
+
+      bool isAvailable = await _isRecordRobomateDBExists(
+          DbManager.youtubeTblstListTable,
+          columnName: "code",
+          where: whereClause);
+      if(!isAvailable)
+      {
+        db.insertWithConfig( DbManager.databaseName, DbManager.youtubeTblstListTable, map);
+      }else{
+        db.updateWithConfig( DbManager.databaseName, DbManager.youtubeTblstListTable, map,whereClause);
+
+      }
+
+   /*   await db.insert(
+          DbManager.databaseName, DbManager.youtubeTblstListTable, map, false);*/
     }
   }
 

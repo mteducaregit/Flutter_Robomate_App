@@ -2,6 +2,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/bloc/dynamic_test/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -10,6 +11,7 @@ import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/subject_details/test_list_bloc.dart';
 import '../../helpers/app_common.dart';
+import '../../utils/enums/dynamic_test_navigation_type.dart';
 import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
 import '../base/base_page.dart';
@@ -50,7 +52,7 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
   int? testTotalDuration = 0;
   bool? isTest = false, isQuestionChanged = false;
 
-  String? appName;
+  String? appName,isAvSol,isTestSol;
 
   @override
   void initState() {
@@ -311,11 +313,17 @@ Future< void> _handleStartTest()  async{
      }
  }
   Future<void> callDynamicTest() async {
-    if(isShowQuestionInSinglePage==true)
-      {
-        var isNavigateToOmr= await _bloc. getDynamicTestOMRQuestionDetails(testCode,isRandom);
+    try {
+      if (isShowQuestionInSinglePage == true) {
+        var testType = await _bloc.getDynamicTestOMRQuestionDetails(
+            testCode, isRandom);
+        navigateToTestScreen(testType);
 
-      }else{
+      } else {
+
+      }
+    }catch(e)
+    {
 
     }
   }
@@ -323,6 +331,91 @@ Future< void> _handleStartTest()  async{
     // Open the usage access settings page
     await openAppSettings();
   }
+
+  Future<void> navigateToTestScreen(DynamicTestNavigationType? testType)async {
+    final directory = await getExternalStorageDirectory();
+
+    switch (testType.runtimeType) {
+      case TestWelcomeScreen:
+        {
+
+          TestWelcomeScreen screen = testType as TestWelcomeScreen;
+          // Access TestWelcomeScreen's parameters
+          String? deviceID = screen.testStartedDeviceID;
+          String? paperID = screen.testStartedPaperID;
+          int? lapsedTime = screen.lapsedTime;
+          final filePath = "${directory?.path}/${SessionManager.instance.userModel.userCode}/$onlineStudentAssignmentID/$onlineStudentAssignmentID.pdf";
+          Uri?  fileUri ;
+          if(isShowQuestionInSinglePage==true)
+            {
+              fileUri = Uri.file(filePath);
+            }else
+              {
+                fileUri = Uri.file("mnt/sdcard/2016.pdf");
+              }
+
+          Map<String,dynamic> argument={
+            "fileUri": fileUri,
+            "questionCode": "QuestionPaperCode",
+            "duration": testTotalDuration??0 * 60,
+            "isTest": isTest,
+            "testCode": testCode,
+            "productContentCode": productContentCode,
+            "noOfQuestion": noOfQuestion,
+            "totalMarks": totalMarks,
+            "testTypeCode": testTypeCode,
+            "isAvSolution": isAvSol,
+            "isTextSolution": true,
+            "testDisplayName": testDisPlayName,
+            "solutionStatus": solutionStatus,
+            "noOfAttempts": int.parse(attempt??"0") + 1,
+            "app": attempt,
+            "appliedTemplate": isAppliedTemplate,
+            "testStartedDeviceID": deviceID,
+            "testStartedPaperID": paperID,
+            "onlineAssignmentId": onlineStudentAssignmentID,
+            "lapsedTime": lapsedTime,
+            "isShowOMR": isShowEOMR,
+          };
+
+          if(isShowQuestionInSinglePage==true)
+            {
+            // todo:  navigate dynamicTestOMR
+            }else
+              {
+                // todo:  navigate dynamicTestDisplay
+
+              }
+          break;
+        }
+
+      case ShowGenericPopUp:
+        {
+          ShowGenericPopUp screen = testType as ShowGenericPopUp;
+          int? duration = screen.duration;
+          String? deviceID = screen.deviceID;
+          String? paperID = screen.startedTestAssignmentPaperID;
+          String? answered = screen.answered;
+          String? unanswered = screen.unanswered;
+          String? timeRemaining = screen.strTimeRemaining;
+          int? lapsedTime = screen.lapsedTime;
+
+
+          break;
+        }
+
+      case TestDisplayScreen:
+        {
+          break;
+        }
+
+      default:
+        {
+          print("Unknown test screen type");
+        }
+    }
+  }
+
   Future<bool> isUsageAccessGranted() async {
     return await Permission.activityRecognition.isGranted;
   }
@@ -357,6 +450,10 @@ Future< void> _handleStartTest()  async{
       isShowEOMR = arg?["isShowEOMR"];
       isShowQuestionInSinglePage = arg?["isShowQuestionInSinglePage"];
       isRandom = arg?["isRandom"];
+      isAvSol=arg?["isAvSolution"];
+      isTestSol=arg?["isTextSolution"];
+      solutionStatus=arg?["solutionStatus"];
+
     }
     _bloc.loadInitData( bestAttempt :bestAttempt,testId: testID,testCode: testCode,  totalMarks:totalMarks,testPaperId:testPaperID,attempt:attempt,isShowEOMR:isShowEOMR ,  testTotalDuration:testTotalDuration,testStartDate:testStartDate,testEndDate:testEndDate,onlineStudentAssignmentID:onlineStudentAssignmentID,isShowQuestionInSinglePage:isShowQuestionInSinglePage,isRandom:isRandom);
     _bloc.isDownloadQuestion(onlineStudentAssignmentID);

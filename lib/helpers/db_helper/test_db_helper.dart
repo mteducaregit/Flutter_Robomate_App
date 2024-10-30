@@ -251,7 +251,7 @@ AppLogger.log("error in insertDynamicTestTile"+e.toString());
        .tableDynamicTest} WHERE ${RoboAssessDBTableColumn
        .colDynamicTestSummeryStudentAssignmentId} =  $onlineStudentAssignmentID ";
    var contentList = await db.rawQueryRows(query);
-   isView= contentList?.first.containsValue(1) ==1 ?true :false;
+   isView= contentList?.first.containsValue(1) == true ? true :false;
 
  }catch(e)
    {

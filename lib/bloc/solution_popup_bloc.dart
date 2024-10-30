@@ -306,7 +306,7 @@ if(viewMessage.isNotEmpty==true)
 
     final directory = await getExternalStorageDirectory();
     final url = 'file:///${directory?.path}/TEST/test.html';*/
-    await goToWebView(htmlData,testName??"");
+    await goToWebView(htmlData,testName??"",true);
 
   }
 
@@ -374,12 +374,10 @@ if(viewMessage.isNotEmpty==true)
             "Hi, you have not attempted the Test. Please attempt the test and then view the report.");
       }
       else {
-        var isView=  await getIsReportSolutionView(onlineStudentAssignmentID:testTile?.onlineStudentAssignmentID??0,reportType:"viewsolution");
+        var isView=  await getIsReportSolutionView(onlineStudentAssignmentID:testTile?.onlineStudentAssignmentID??0,reportType:reportType);
         if(isView) {
-          setReportsSerivceCall(testTile,reportType,true,"");
-        }
-        else
-          {
+          await  setReportsSerivceCall(testTile,reportType,true,"");
+        } else {
             await setIsReportSolutionViewFromService(testTile,reportType);
 
           }
@@ -387,7 +385,7 @@ if(viewMessage.isNotEmpty==true)
     }
   }
 
-  setReportsSerivceCall(TestTileModel? testTile,String reportType,bool isView,String viewMessage)
+  Future<void> setReportsSerivceCall(TestTileModel? testTile,String reportType,bool isView,String viewMessage)
  async {
      if(isView) {
        await _testRepository.getDynamicTestReport(
@@ -412,7 +410,7 @@ if(viewMessage.isNotEmpty==true)
                     }
                  else
                    {
-                     goToWebView(url,testTile?.testName??"");
+                     goToWebView(url,testTile?.testName??"",false);
                    }
 
              }
@@ -435,7 +433,7 @@ if(viewMessage.isNotEmpty==true)
   Future<void> setIsReportSolutionViewFromService(TestTileModel? testTile, String  reportType)  async{
     if(connectivityResult!=ConnectivityResult.none)
     {
-      await _testRepository.getDynamicTestInfo().then((value)async {
+      await _testRepository.getDynamicTestInfo(userCode:SessionManager.instance.userModel.userCode,onlineAssignmentTestID:testTile?.onlineAssignedTestId ).then((value)async {
          try{
         Map<String, dynamic> content = value.data;
         
@@ -1108,11 +1106,11 @@ if(isQuestionCorrect)
 
   }
 
-  Future<void> goToWebView(String url,String? title)  async{
+  Future<void> goToWebView(String url,String? title,bool isFile)  async{
     Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
       'url': url,
       'title':title,
-      "isFile":true
+      "isFile":isFile
     });
 
   }
@@ -1196,7 +1194,11 @@ if(isQuestionCorrect)
       "isShowEOMR":model?.isShowEOMR,
       "isShowQuestionInSinglePage":model?.isShowQuestionInSinglePage,
       "IsDownloadQuestions":model?.isDownloadQuestions,
-      "isRandom":model?.isRandom
+      "isRandom":model?.isRandom,
+      "isAvSolution":"",
+      "isTextSolution":"",
+      "solutionStatus":"",
+
 
     };
 

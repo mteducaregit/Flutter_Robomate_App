@@ -26,7 +26,11 @@ class FreeCourseList extends BasePage {
 
 class _FreeCourseListState extends BaseState<FreeCourseList> {
   int? selectedCourse;
-
+ @override
+  void initState() {
+   selectedCourse=0;
+    super.initState();
+  }
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -196,7 +200,9 @@ class _FreeCourseListState extends BaseState<FreeCourseList> {
     setState(() {
       selectedCourse = index;
     });
-    await widget.bloc.getYoutubeTbcntList(index.toString());
+
+    var  seletedCourseCode=widget. tblistList.elementAtOrNull(index)?.code;
+    await widget.bloc.getYoutubeTbcntList(seletedCourseCode);
   }
 
   void goToYoutubeVideoScreen(String? videoId, List<Tbcnt> tbcntList) {

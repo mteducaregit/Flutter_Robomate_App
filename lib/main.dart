@@ -67,10 +67,10 @@ void main() async {
 
 
 
-    FlutterError.onError = (FlutterErrorDetails details) {
+ /*   FlutterError.onError = (FlutterErrorDetails details) {
       FlutterError.dumpErrorToConsole (details);
       runApp (ErrorWidgetClass(details));
-    };
+    };*/
 
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {

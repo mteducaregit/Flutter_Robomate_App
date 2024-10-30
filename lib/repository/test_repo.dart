@@ -90,9 +90,9 @@ class TestRepository extends BaseRepository {
       String? onlineAssignmentStudentID,
       String? reportType}) async {
     try {
-      return await dio.get(sprintf(Endpoints.dynamicTestReport, [
+      return await dio.post(sprintf(Endpoints.dynamicTestReport, [
         userID,
-        String,
+        testID,
         onlineAssignmentTestID,
         onlineAssignmentStudentID,
         reportType

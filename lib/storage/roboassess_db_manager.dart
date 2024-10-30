@@ -385,7 +385,7 @@ class RoboAssessDBManager {
 
 
   //
-  Future<Database> get database async {
+  Future<Database> get roboAssessDatabase async {
     // if _database is null we instantiate it
     _roboAssessDatabase = await initDB();
     return _roboAssessDatabase;
@@ -421,7 +421,7 @@ class RoboAssessDBManager {
   Future<List<Map<String, dynamic>>?> queryAllRows(
       String dBName, String table) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
 
       return await db.query(table);
     } catch (e) {
@@ -432,7 +432,7 @@ class RoboAssessDBManager {
   Future<List<Map<String, dynamic>>?> queryRows(String dBName, String table,
       String whereCondition, List<dynamic> arguments) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
 
       return await db.query(table, where: whereCondition, whereArgs: arguments);
     } catch (e) {
@@ -442,7 +442,7 @@ class RoboAssessDBManager {
 
   Future<List<Map<String, dynamic>>?> rawQueryRows(String query) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       return await db.rawQuery(query);
     } catch (e) {
     }
@@ -451,7 +451,7 @@ class RoboAssessDBManager {
   Future<int?> update(String dBName, String table, String whereCondition,
       List<dynamic> arguments, Map<String, dynamic> row) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       final result = await db.update(table, row,
           where: whereCondition, whereArgs: arguments);
       return result;
@@ -462,7 +462,7 @@ class RoboAssessDBManager {
   }
   Future<int?> insertWithConfig(String table, Map<String, dynamic> row) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       final result = await db.insert(table, row,
           conflictAlgorithm: ConflictAlgorithm.ignore);
       return result;
@@ -478,7 +478,7 @@ class RoboAssessDBManager {
       String? whereCondition,
       ) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       final result = await db.update(table, row,
           where: whereCondition, conflictAlgorithm: ConflictAlgorithm.ignore);
       return result;
@@ -495,7 +495,7 @@ class RoboAssessDBManager {
        )
    async{
      try {
-       Database db = await database;
+       Database db = await roboAssessDatabase;
        final result = await db.rawUpdate(row,[argument]);
 
      } catch (e) {
@@ -506,7 +506,7 @@ class RoboAssessDBManager {
   Future<int?> delete(String dBName, String table, String whereCondition,
       List<dynamic> arguments) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       final result =
           await db.delete(table, where: whereCondition, whereArgs: arguments);
       return result;
@@ -518,7 +518,7 @@ class RoboAssessDBManager {
 
   Future<int?> deleteAll(String dBName, String table) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
 
       return await db.delete(table);
     } catch (e) {

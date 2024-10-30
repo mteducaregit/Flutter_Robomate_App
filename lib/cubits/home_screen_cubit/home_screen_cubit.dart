@@ -397,7 +397,6 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     if (tblst.isNotEmpty) {
       tbcnt = await DBHelper.getYoutubeTbcntList(tblst.first.code);
     }
-
     emit(
       FreeCourseListState(
         status: HomeStatus.valid,

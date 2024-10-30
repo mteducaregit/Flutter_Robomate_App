@@ -27,11 +27,6 @@ class PostLogin {
 
   Future<void> mainMethod() async {
     await getUserDetails();
-    AppLogger.info("FLAG ${_bloc.pref.isfreeCourseListDowloaded}");
-    if (_bloc.pref.isfreeCourseListDowloaded == false ||
-        _bloc.pref.isfreeCourseListDowloaded == null) {
-      await demoYoutubeVideo();
-    }
   }
 
   Future doTask() async {
@@ -181,23 +176,4 @@ class PostLogin {
    await    _bloc.demoYoutubeVideo();
    }
 
-  Future<bool> demoYoutubeVideo() async {
-    HomeRepository homeRepository = HomeRepository();
-    try {
-      return await homeRepository.demoYoutubeVideo().then((response) {
-        final demoVideo = DemoYoutubeVideoModel.fromJson(response.data[0]);
-        saveYoutubeFreeVideos(demoVideo);
-        return true;
-      });
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  saveYoutubeFreeVideos(DemoYoutubeVideoModel demoYoutubeVideoModel) async {
-    await DBHelper.saveYoutubeFreeVideos(demoYoutubeVideoModel).then((val) {
-      _bloc.pref.setfreeCourseListDowloadedFlag = true;
-    });
-    log(_bloc.pref.isfreeCourseListDowloaded.toString());
-  }
 }

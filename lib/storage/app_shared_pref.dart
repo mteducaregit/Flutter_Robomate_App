@@ -23,7 +23,6 @@ class AppSharedPref {
   final String _selectedCourseCode = "selectedCourseCode";
   static SharedPreferences? _preferences;
 
-  final String _freeCourseListDataDownloaded = "_freeCourseListDataDownloaded";
   final String _freeCourseListData = "freeCourseListData";
   final String _userTestCount = "%1\$s_%2\$s_key_user_test_count";
   final String _userVideoViewCount = "%1\$s_%2\$s_key_user_video_view_count";
@@ -192,7 +191,6 @@ class AppSharedPref {
     _preferences?.remove(_selectedCourseCode);
     _preferences?.remove(_freeCourseListData);
     _preferences?.remove(_productDBCopySuccessFull);
-    _preferences?.remove(_freeCourseListDataDownloaded);
   }
 
   void _saveToDisk<T>(String key, T content) {
@@ -269,18 +267,6 @@ class AppSharedPref {
       return data;
     }
     return null;
-  }
-
-  bool? get isfreeCourseListDowloaded {
-    var data = _getFromDisk(_freeCourseListDataDownloaded);
-    if (data != null) {
-      return true;
-    }
-    return false;
-  }
-
-  set setfreeCourseListDowloadedFlag(bool flag) {
-    _saveToDisk(_freeCourseListDataDownloaded, flag);
   }
 
   ///

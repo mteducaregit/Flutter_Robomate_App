@@ -378,12 +378,12 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
   }
 
   getYoutubeTbcntList(String? code) async {
-  var   tblst = await DBHelper.getYoutubeTblstList();
+    var tblst = await DBHelper.getYoutubeTblstList();
     List<Tbcnt> tbcnt = await DBHelper.getYoutubeTbcntList(code!);
     emit(
       FreeCourseListState(
         status: HomeStatus.valid,
-        tblistList:tblst,
+        tblistList: tblst,
         tbcntList: tbcnt,
       ),
     );
@@ -406,10 +406,10 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     );
 
     PostLogin postLogin = PostLogin();
-    await postLogin.saveFreeCourseList() ;
-   var   updTblst = await DBHelper.getYoutubeTblstList();
+    await postLogin.saveFreeCourseList();
+    var updTblst = await DBHelper.getYoutubeTblstList();
     if (updTblst.isNotEmpty) {
-      var  updTbcnt = await DBHelper.getYoutubeTbcntList(updTblst.first.code);
+      var updTbcnt = await DBHelper.getYoutubeTbcntList(updTblst.first.code);
       emit(
         FreeCourseListState(
           status: HomeStatus.valid,
@@ -418,15 +418,14 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
         ),
       );
     }
-
-
   }
 
   void postLogin() async {
     emit(PostLoginStarted());
     PostLogin postLogin = PostLogin();
-    await postLogin.mainMethod();
-    emit(PostLoginCompleted());
+    await postLogin.mainMethod().then((val) {
+      emit(PostLoginCompleted());
+    });
   }
 
   Future<void> getCoursePath() async {

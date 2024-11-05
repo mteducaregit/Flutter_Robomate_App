@@ -121,18 +121,19 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+
   Future<Response> downloadTocBook(
-      String url,
-      String destinationFileName,
-      Completer<void>? completer,
-      CancelToken? cancelToken,
-      ProgressCallback? progressCallback,
-      ) async {
+    String url,
+    String destinationFileName,
+    Completer<void>? completer,
+    CancelToken? cancelToken,
+    ProgressCallback? progressCallback,
+  ) async {
     try {
       return await dio.download(
         url,
         destinationFileName,
-          cancelToken:cancelToken,
+        cancelToken: cancelToken,
         onReceiveProgress: (received, total) async {
           if (total != -1) {
             AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
@@ -151,6 +152,7 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+
   Future<Response> downloadCourseDB(
     String url,
     String destinationFileName,

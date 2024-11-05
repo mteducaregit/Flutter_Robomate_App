@@ -32,7 +32,6 @@ class _CourseScreenState extends BaseState<CourseScreen>
   List<SubjectListModel> _listSubject = [];
   late VideoPlayBloc videoBloc;
 
-
   @override
   void initState() {
     getChapterList();
@@ -57,9 +56,17 @@ class _CourseScreenState extends BaseState<CourseScreen>
   @override
   Widget build(BuildContext context) {
     if (_tabController != null) {
+      int selectedIndex =
+          _listSubject.indexOf(SessionManager.instance.selectedSubject!);
+
+      if (selectedIndex >= 0 && selectedIndex < _tabs.length) {
+        _tabController?.animateTo(selectedIndex);
+      }
+    }
+    /* if (_tabController != null) {
       _tabController?.animateTo(
           _listSubject.indexOf(SessionManager.instance.selectedSubject!));
-    }
+    }*/
     return BlocBuilder<CourseBloc, CourseState>(
         bloc: bloc,
         builder: (context, state) {
@@ -310,22 +317,24 @@ class _CourseScreenState extends BaseState<CourseScreen>
     try {
       SessionManager.instance.selectedChapterModule = chapterModule;
       videoBloc
-          .getContentTypeCode(modelCode: SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
+          .getContentTypeCode(
+              modelCode:
+                  SessionManager.instance.selectedChapterModule?.moduleCode ??
+                      "")
           .then((value) async {
         if (value) {
           await Future.wait([
             videoBloc.playOnlineVideo(),
             videoBloc.fetchVideoPauseDuration()
-          ]).then((result)async{
-            if( context.deviceType()==ScreenType.mobile ) {
-              await Navigator.pushNamed(
-                  context, Routes.videoPlayScreen, arguments: {
-                'chapterModuleDisplayName': chapterModule.moduleDisplayName,
-                'chapterCode': chapterModule.moduleDisplayName,
-              });
+          ]).then((result) async {
+            if (context.deviceType() == ScreenType.mobile) {
+              await Navigator.pushNamed(context, Routes.videoPlayScreen,
+                  arguments: {
+                    'chapterModuleDisplayName': chapterModule.moduleDisplayName,
+                    'chapterCode': chapterModule.moduleDisplayName,
+                  });
             }
           });
-
         }
       });
       hideLoader(context);
@@ -334,7 +343,6 @@ class _CourseScreenState extends BaseState<CourseScreen>
       AppMessage.errorMessage("$e");
     }
   }
-
 
   Future<void> handleSearchDisable() async {
     await bloc.disableSearchItems();

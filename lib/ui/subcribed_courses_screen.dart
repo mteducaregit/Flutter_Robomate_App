@@ -852,25 +852,6 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     } else {
       Navigator.pop(context, true);
     }
-
-/*    await _bloc
-        .getFreeCourseList(
-            SessionManager.instance.userModel.userCode.toString())
-        .then((value) {
-      hideLoader(context);
-      if (value) {
-        if (widget.isFromLMSCategory) {
-          pref.isLoggedIn = true;
-          Navigator.pushNamedAndRemoveUntil(
-              context, Routes.homeScreen, (route) => false);
-        } else {
-          Navigator.pop(context, true);
-        }
-      }
-    }, onError: (error) {
-      hideLoader(context);
-      AppMessage.errorMessage(error);
-    });*/
   }
 
   Future<void> handleOnlineVia() async {
@@ -881,7 +862,6 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           hideLoader(context);
           _bloc.insertColumnInCourseDB();
           await getAndSaveConfiguration();
-
           gotoHomeScreen();
           /*  Navigator.of(context).pushNamedAndRemoveUntil(
               Routes.homeScreen, (r) => false);*/

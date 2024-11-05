@@ -134,7 +134,7 @@ class Routes {
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
     subjectDetailScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const SubjectDetailScreen()),
-    qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
+    qrScannerScreen: (BuildContext context) => QrScannerScreen(),
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     iosVideoPlayScreen: (BuildContext context) => const IOSVideoPlayerScreen(),
     dynamicTestListScreen: (BuildContext context) =>

@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:in_app_update/in_app_update.dart';
@@ -18,7 +21,9 @@ import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
+import '../bloc/subject_details/subject_detail_bloc.dart';
 import '../helpers/app_message.dart';
 import '../models/product_model.dart';
 import '../models/subject_list_model.dart';
@@ -37,11 +42,12 @@ class HomeScreen extends BasePage {
 
 class _HomeScreenState extends BaseState<HomeScreen> {
   HomeBloc _bloc = HomeBloc();
-
+  final SignInBloc _signInBloc = SignInBloc();
+  SubjectDetailsBloc subBloc = SubjectDetailsBloc();
   late ScheduleBloc scheduleBloc;
-
   List<BannerModel> _banners = [];
   bool isDataLoaded = false;
+  bool isFromLMSCategory = false;
   var platform = const MethodChannel("example.robomate/channel");
 
   @override
@@ -105,33 +111,12 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                 const SizedBox(
                   height: 10,
                 ),
-                state.qrScannerEnabled
-                    ? FloatingActionButton(
-                        onPressed: () async {
-                          // Navigate to the QR scanner screen and wait for the result
-                          final result = await Navigator.pushNamed(
-                              context, Routes.qrScannerScreen);
-
-                          // Handle the returned QR code result
-                          if (result != null && result is String) {
-                            handleQRCodeReturn(result);
-                          }
-                        },
-                        backgroundColor: Colors.green,
-                        elevation: 10.0,
-                        // Set the elevation
-                        mini: false,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30.0),
-                        ),
-                        child: const Icon(
-                          Icons.qr_code_scanner,
-                          color: Colors.white,
-                        ),
-                      )
+                floatingActionButton(state)
+                /* state.qrScannerEnabled
+                    ? floatingActionButton()
                     : const SizedBox(
                         height: 0,
-                      ),
+                      ),*/
               ],
             ),
           );
@@ -230,6 +215,32 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           //Space for floating button
           vSpace(60),
         ],
+      ),
+    );
+  }
+
+  Widget floatingActionButton(HomeState state) {
+    return FloatingActionButton(
+      onPressed: () async {
+        final result =
+            await Navigator.pushNamed(context, Routes.qrScannerScreen);
+        if (result != null && result == true) {
+          setState(() {
+            _bloc.getContentRatingAndTestRanking(context);
+            productDownload();
+          });
+          Navigator.pushNamed(context, Routes.subjectDetailScreen);
+        }
+      },
+      backgroundColor: Colors.green,
+      elevation: 10.0,
+      mini: false,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(30.0),
+      ),
+      child: const Icon(
+        Icons.qr_code_scanner,
+        color: Colors.white,
       ),
     );
   }

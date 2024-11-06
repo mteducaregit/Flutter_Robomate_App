@@ -187,7 +187,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
             onTap: () {
               SessionManager.instance.selectedProduct = course;
               storeAFEvents(course, selectedProduct?.productName);
-              saveCourseAndRefresh(course);
+              saveCourseAndRefresh(course,false);
             },
             child: Container(
               width: 60.w,
@@ -368,7 +368,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                           storeAFEvents(
                               selectedProduct, selectedProduct?.productName);
 
-                          saveCourseAndRefresh(selectedProduct);
+                          saveCourseAndRefresh(selectedProduct,true);
                         },
                       ),
                     );
@@ -385,7 +385,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     setState(() {});
   }
 
-  void saveCourseAndRefresh(ProductModel? selectedProduct) async {
+  void saveCourseAndRefresh(ProductModel? selectedProduct,bool isBoardCourse) async {
     //save selected course
     pref.selectedProduct = selectedProduct;
     pref.selectedCourseCode = selectedProduct?.courseCode;
@@ -413,7 +413,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           });
         } else {
           hideLoader(context);
-          await doTask();
+          await doTask(isBoardCourse,);
         }
       } else {
         AppMessage.errorMessage("Internet connection unavailable.");
@@ -421,7 +421,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     }
   }
 
-  Future<void> doTask() async {
+  Future<void> doTask(bool isBoardCourse) async {
     var productDatabaseName =
         SessionManager.instance.selectedProduct.productCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
@@ -507,7 +507,14 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           }
         });
       } else {
-        await showSDCardAlert();
+        if(isBoardCourse)
+          {
+            handleOnlineVia();
+          }else
+            {
+              await showSDCardAlert();
+
+            }
       }
     }
   }
@@ -665,7 +672,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
             onTap: () {
               SessionManager.instance.selectedProduct = course;
               storeAFEvents(course, selectedProduct?.productName);
-              saveCourseAndRefresh(course);
+              saveCourseAndRefresh(course,false);
             },
             child: Container(
               width: 35.w,

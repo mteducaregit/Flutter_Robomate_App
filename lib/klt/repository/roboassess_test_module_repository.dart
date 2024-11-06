@@ -10,7 +10,11 @@ abstract class RoboAssessTestModuleRepository {
       {required int? onlineAssignmentId});
 
   Future<List<QuestionModel>> loadQuestionsFromDb(
-      {required String questionCode});
+      {required String testCode,
+        required String uniqueDeviceId,
+        required int onlineAssignmentId,
+        required bool isOMR,
+        required bool isRandom  });
 
   Future<String?> getProductDbPath();
 

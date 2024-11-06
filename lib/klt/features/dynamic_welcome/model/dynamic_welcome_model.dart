@@ -30,6 +30,7 @@ class KTDynamicWelcomeModel {
   final String? questionCode;
   final String? totalMarks;
   final int? onlineStudentAssignmentId;
+  final String? testStartedPaperId;
 
   KTDynamicWelcomeModel({
     required this.noOfQuestion,
@@ -47,6 +48,7 @@ class KTDynamicWelcomeModel {
     this.attempts,
     this.questionCode,
     this.totalMarks,
+     this.testStartedPaperId
   });
 
   factory KTDynamicWelcomeModel.initial() => KTDynamicWelcomeModel(
@@ -64,7 +66,7 @@ class KTDynamicWelcomeModel {
       onlineStudentAssignmentId:0,
        attempts:0,
       questionCode:'',
-    totalMarks: ''
+    totalMarks: '',
       );
 
   factory KTDynamicWelcomeModel.wrap(
@@ -83,6 +85,7 @@ class KTDynamicWelcomeModel {
       onlineStudentAssignmentId:0 ,
       testTypeCode: data.contentTypeCode ?? '',
       solutionStatus: data.solutionStatus ?? '',
+
       isQuestionChanged: data.isQuestionUpdated ?? false);
   }
 

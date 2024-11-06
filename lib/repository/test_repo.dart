@@ -143,7 +143,7 @@ class TestRepository extends BaseRepository {
       {DynamicTestIndividualModel? individualTest,
       List<DynamicTestQuestionDetailModel>? question}) async {
     try {
-      final requestData = getRequestJson(
+      final requestData = getOMRRequestJson(
           individualTest ?? DynamicTestIndividualModel(), question ?? []);
       return await dio.post(Endpoints.submitDynamicOMRTestDetails,
           data: requestData);
@@ -168,7 +168,7 @@ class TestRepository extends BaseRepository {
     }
   }
 
-  String getRequestJson(
+  String getOMRRequestJson(
     DynamicTestIndividualModel dynamicTestIndividualVo,
     List<DynamicTestQuestionDetailModel> questionList,
   ) {
@@ -210,5 +210,103 @@ class TestRepository extends BaseRepository {
     mainObj['OTSAPD'] = arrQuestion;
 
     return mainObj.toString();
+  }
+
+   String getRequestJson(DynamicTestIndividualModel dynamicTestIndividualVo,
+       List<DynamicTestQuestionDetailModel> questionList,) {
+      Map<String, dynamic> mainObj = {};
+      Map<String, dynamic> individualObj = {};
+    try {
+     // individualObj["OnlineStudentAssignmentPaperID"]= dynamicTestIndividualVo.onlineStudentAssignmentPaperID;
+      individualObj["DeviceUniqueID"]= "'${dynamicTestIndividualVo.deviceUniqueID}'";
+      individualObj["OnlineStudentAssignmentId"]= dynamicTestIndividualVo.onlineStudentAssignmentID;
+      individualObj["TestPaperId"]= dynamicTestIndividualVo.testPaperId;
+      individualObj["AttemptNumber"]= dynamicTestIndividualVo.attemptNumber;
+      individualObj["TotalMarks"]= dynamicTestIndividualVo.totalMarks?.toInt();
+      individualObj["MarksObtained"]= dynamicTestIndividualVo.marksObtained?.toInt();
+      individualObj["TotalQuestion"]= dynamicTestIndividualVo.totalQuestion;
+      individualObj["SkipQuestionCount"]= dynamicTestIndividualVo.skipQuestionCount;
+      individualObj["RightAnswerCount"]= dynamicTestIndividualVo.rightAnswerCount;
+      individualObj["WrongAnswerCount"]= dynamicTestIndividualVo.wrongAnswerCount;
+      individualObj["AttemptedDate"]="'${ dynamicTestIndividualVo.attemptedDate}'";
+      individualObj["CompletedDate"]= "'${dynamicTestIndividualVo.completedDate??" "}'";
+      individualObj["IsSolutionViewed"]= dynamicTestIndividualVo.isSolutionViewed;
+      individualObj["IsTestSubmitted"]= dynamicTestIndividualVo.isTestSubmitted;
+      individualObj["TestTime"]= dynamicTestIndividualVo.testTime;
+      individualObj["TotalTimeConsume"]= dynamicTestIndividualVo.totalTimeConsume;
+      individualObj["AutoSubmit"]= dynamicTestIndividualVo.isAutoSubmitted;
+      individualObj["ForcefulSubmit"]= dynamicTestIndividualVo.isForcefulSubmit;
+      if (dynamicTestIndividualVo.randomSequence!=null && (dynamicTestIndividualVo.randomSequence?.isNotEmpty==true)  ) {
+        individualObj["QuestionSequence"]= dynamicTestIndividualVo.randomSequence;
+      }
+      mainObj['${"OTSAP"}']= individualObj;
+
+      List<Map<String, dynamic>> questionArray = [];
+      for (var vo in questionList) {
+        Map<String, dynamic> questionObj = {};
+        questionObj["DeviceUniqueID"] = dynamicTestIndividualVo.deviceUniqueID;
+        questionObj["PaperQuestionId"] = dynamicTestIndividualVo.paperQuestionId;
+        questionObj["PaperId"] = vo.paperId;
+        questionObj["PaperSectionId"] = vo.paperSectionId;
+        questionObj["QuestionId"] = vo.questionId;
+        questionObj["StudentAnswer"] = vo.studentAnswer?.isEmpty==true ? "" : vo.studentAnswer;
+        questionObj["AnswerSelected"] = vo.answerSelected;
+        questionObj["timespent"] = vo.timeSpent;
+        questionObj["IsQuestionSkipped"] = vo.isQuestionSkipped;
+        questionObj["AttemptedAnswer"] = vo.attemptedAnswer;
+        questionObj["IsAnsweredCorrect"] = vo.isAnsweredCorrect;
+        questionObj["QuestionMarks"] = vo.questionMarks;
+        questionObj["QuestionMarksObtained"] = vo.questionMarksObtained;
+        questionObj["IsTextualSolnViewed"] = vo.isTextualSolnViewed;
+        questionObj["IsAVSolnViewed"] = vo.isAVSolnViewed;
+        questionObj["IsTATSolnViewed"] = vo.isTATSolnViewed;
+        questionObj["IsQuestonSubmitted"] = vo.isQuestonSubmitted;
+        questionObj["CorrectToIncorrect"] = vo.correctToIncorrect;
+        questionObj["IncorrectToCorrect"] = vo.incorrectToCorrect;
+        questionObj["IncorrectToIncorrect"] = vo.incorrectToIncorrect;
+        questionObj["CorrectToUnanswered"] = vo.correctToUnanswered;
+        questionObj["InCorrectToUnanswered"] = vo.inCorrectToUnanswered;
+        questionObj["MarkforReview"] = vo.markforReview;
+        questionObj["AnsweredMarkedforReview"] = vo.answeredMarkedforReview;
+        questionObj["BonusMark"] = vo.bonusMark;
+
+        questionArray.add(questionObj);
+      }
+      mainObj['${"OTSAPD"}'] = questionArray;
+
+    } catch (_) {
+
+    }
+
+     mainObj.toString();
+
+      String jsonString = '''
+{
+  "OTSAP": {
+    "DeviceUniqueID": "ADT48FA0E91-915A-4DC2-A831-B8B144FCE159-r00Tyk7fIZ_aa932afb-c2ce-4b7f-ab38-0d053d97c92e",
+    "OnlineStudentAssignmentId": 34410362,
+    "TestPaperId": 166864,
+    "AttemptNumber": 1,
+    "TotalMarks": 80,
+    "MarksObtained": 0,
+    "TotalQuestion": 25,
+    "SkipQuestionCount": 0,
+    "RightAnswerCount": 0,
+    "WrongAnswerCount": 0,
+    "AttemptedDate": "2024-11-04 14:54",
+    "CompletedDate": "",
+    "IsSolutionViewed": false,
+    "IsTestSubmitted": false,
+    "TestTime": 6000,
+    "TotalTimeConsume": 0,
+    "AutoSubmit": false,
+    "ForcefulSubmit": false
+  },
+  "OTSAPD": []
+}
+''';
+
+       return  jsonString;
+
   }
 }

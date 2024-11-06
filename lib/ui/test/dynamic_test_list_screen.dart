@@ -229,7 +229,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
       child: IntroStepBuilder(
         order: 1,
         overlayBuilder: (params) {
-          return buildHelperOverlay(params, _bloc.buyNowHelpText);
+          return buildHelperOverlay(params, _bloc.filterHelpText);
         },
         builder: (context, key) => FloatingActionButton(
             key: key,

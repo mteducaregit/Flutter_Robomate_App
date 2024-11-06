@@ -76,16 +76,16 @@ class KTRateDialog extends StatelessWidget {
       required bool isChecked}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          InkWell(
-            customBorder: const CircleBorder(),
-            onTap: () {
-              onIconClick(type);
-            },
-            child: Padding(
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () {
+          onIconClick(type);
+        },
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Container(
                   decoration: BoxDecoration(
@@ -99,14 +99,14 @@ class KTRateDialog extends StatelessWidget {
                           fontSize: 25,
                           color: Colors.black)),
                 )),
-          ),
-          Text(
-            text,
-            style: const PoppinsTextStyle.light()
-                .size16()
-                .copyWith(color: Colors.black),
-          ),
-        ],
+            Text(
+              text,
+              style: const PoppinsTextStyle.light()
+                  .size16()
+                  .copyWith(color: Colors.black),
+            ),
+          ],
+        ),
       ),
     );
   }

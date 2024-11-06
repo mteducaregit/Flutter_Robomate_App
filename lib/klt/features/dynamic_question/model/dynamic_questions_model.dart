@@ -44,6 +44,7 @@ class KTDynamicQuestionsModel {
   final String solutionStatus;
   final int noOfAttempts;
   final bool isRandom;
+final String? testStartedPaperId;
 
   KTDynamicQuestionsModel({
     required this.questionCode,
@@ -59,6 +60,7 @@ class KTDynamicQuestionsModel {
     required this.solutionStatus,
     required this.noOfAttempts,
     required this.isRandom,
+      this.testStartedPaperId
   });
 
   factory KTDynamicQuestionsModel.initial() => KTDynamicQuestionsModel(
@@ -74,7 +76,10 @@ class KTDynamicQuestionsModel {
       testDisplayName: '',
       solutionStatus: '',
       noOfAttempts: 0,
-      isRandom: false);
+      isRandom: false,
+      testStartedPaperId:''
+
+  );
 
   factory KTDynamicQuestionsModel.wrap({
     required KTDynamicWelcomeModel data,
@@ -84,6 +89,7 @@ class KTDynamicQuestionsModel {
     required bool isAvSolution,
     required bool isTestSolution,
     required int attempt,
+    required String testStartedPaperId
   }) =>
       KTDynamicQuestionsModel(
           questionCode: questionCode,
@@ -98,5 +104,8 @@ class KTDynamicQuestionsModel {
           noOfAttempts: attempt,
           isRandom: false,
           productContentCode: data.productContentCode,
-          solutionStatus: data.solutionStatus);
+          solutionStatus: data.solutionStatus,
+          testStartedPaperId:testStartedPaperId
+
+      );
 }

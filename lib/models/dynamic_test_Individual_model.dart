@@ -3,6 +3,7 @@ class DynamicTestIndividualModel {
   int? onlineStudentAssignmentID;
   String? onlineStudentAssignmentPaperID;
   int? testPaperId;
+  int? paperQuestionId;
   int? attemptNumber;
   double? totalMarks;
   double? marksObtained;
@@ -28,6 +29,7 @@ class DynamicTestIndividualModel {
      this.onlineStudentAssignmentID,
      this.onlineStudentAssignmentPaperID,
      this.testPaperId,
+    this.paperQuestionId,
      this.attemptNumber,
      this.totalMarks,
      this.marksObtained,
@@ -52,6 +54,7 @@ class DynamicTestIndividualModel {
   factory DynamicTestIndividualModel.fromJson(Map<String?, dynamic> json) {
     return DynamicTestIndividualModel(
       deviceUniqueID: json['deviceUniqueID'],
+      paperQuestionId:json.containsKey("PaperQuestionID")?json["PaperQuestionID"]:null,
       onlineStudentAssignmentID: json['onlineStudentAssignmentID'],
       onlineStudentAssignmentPaperID: json['onlineStudentAssignmentPaperID'],
       testPaperId: json['testPaperId'],

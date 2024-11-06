@@ -18,10 +18,8 @@ class WelcomeButtonSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color background = color.isNotEmpty
-        ? HexColor.fromHex(color)
-        : HexColor.fromHex("#FCA808");
-    Color textColor = color.isNotEmpty ? Colors.white : Colors.black;
+    Color background =HexColor.fromHex("#FCA808");
+    Color textColor =  Colors.black;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -31,7 +29,7 @@ class WelcomeButtonSection extends StatelessWidget {
               "Cancel",
               style: const PoppinsTextStyle.medium()
                   .size14()
-                  .copyWith(color: background),
+                  .copyWith(color: Colors.black87),
             )),
         ElevatedButton(
           onPressed: onStart,

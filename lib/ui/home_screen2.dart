@@ -278,16 +278,13 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
               if (state is SubscriptionDetailsState) {
                 if (state.qrScannerEnable) {
                   return FloatingActionButton(
-                    backgroundColor: Colors.green,
+                    backgroundColor: HexColor.fromHex("#80e1ff"),
                     elevation: 10.0,
                     mini: false,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30.0),
                     ),
-                    child: const Icon(
-                      Icons.qr_code_scanner,
-                      color: Colors.white,
-                    ),
+                    child:  Image.asset("assets/images/img_qr_scanner.png"),
                     onPressed: () async {
                       // Navigate to the QR scanner screen and wait for the result
                       final result = await Navigator.pushNamed(

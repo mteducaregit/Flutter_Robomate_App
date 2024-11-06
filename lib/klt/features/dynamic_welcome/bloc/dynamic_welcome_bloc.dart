@@ -239,7 +239,8 @@ if(hasConnection)
                 totalMarks: state.totalMark,
                 isAvSolution: state.avSolution,
                 isTestSolution: state.textSolution,
-                attempt: state.attemptCount
+                attempt: state.attemptCount,
+                testStartedPaperId:''
             ),
             onlineAssignmentId:state.data.onlineStudentAssignmentId
         ));
@@ -297,8 +298,11 @@ if(hasConnection)
               totalMarks: state.totalMark,
               isAvSolution: state.avSolution,
               isTestSolution: state.textSolution,
-              attempt: state.attemptCount),
-        onlineAssignmentId:state.data.onlineStudentAssignmentId
+              attempt: state.attemptCount,
+          testStartedPaperId: ''
+          ),
+        onlineAssignmentId:state.data.onlineStudentAssignmentId,
+
 
       ));
 

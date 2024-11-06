@@ -20,7 +20,7 @@ class RoboAssessDBManager {
   static late Database _roboAssessDatabase;
 
   static const _databaseVersion = 1;
-  static const databaseName = "roboAssess.db";
+  static const databaseName = "roboassess.db";
 
   ///RoboAssess DB
 
@@ -393,9 +393,10 @@ class RoboAssessDBManager {
 
   /// initialize DB
   initDB() async {
-    Directory documentsDirectory = await getApplicationDocumentsDirectory();
+
+      Directory documentsDirectory = await getApplicationDocumentsDirectory();
     String path = join(documentsDirectory.path, databaseName);
-      try {
+
         return await openDatabase(
             path, version: _databaseVersion, onOpen: (db) {},
             onCreate: (Database db, int version) async {
@@ -410,10 +411,7 @@ class RoboAssessDBManager {
               await db.execute(createDynamicTestQuestionDetailsTableQuery);
               await db.execute(createDynamicTestRandomSequenceTableQuery);
             });
-      }catch(e)
-    {
-       AppLogger.log("error in execute   DB  : ${e}");
-    }
+
   }
 
 

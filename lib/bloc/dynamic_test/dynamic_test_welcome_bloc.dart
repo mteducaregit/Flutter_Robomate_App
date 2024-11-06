@@ -168,13 +168,13 @@ class DynamicTestWelcomeBloc extends BaseCubit<DynamicTestWelcomeState> {
       return false;
     }
   }
-   loadInitData({ required String? bestAttempt ,required int? testId, required String? testCode ,required int? testPaperId, required String? totalMarks , required String? attempt ,required int? testTotalDuration,required String? testStartDate,required String? testEndDate,required int? onlineStudentAssignmentID,required bool? isShowQuestionInSinglePage, required bool? isShowEOMR , required bool? isRandom})
+   loadInitData({  required String? noOfQuestion,required String? bestAttempt ,required int? testId, required String? testCode ,required int? testPaperId, required String? totalMarks , required String? attempt ,required int? testTotalDuration,required String? testStartDate,required String? testEndDate,required int? onlineStudentAssignmentID,required bool? isShowQuestionInSinglePage, required bool? isShowEOMR , required bool? isRandom})
    {
      this.testStartDate=testStartDate;
      this.testEndDate=testEndDate;
      this.onlineStudentAssignmentID=onlineStudentAssignmentID;
      this.isShowQuestionInSinglePage=isShowQuestionInSinglePage;
-     commit(state.copyWith(bestAttempt:bestAttempt,testId:testId, testCode:testCode,testPaperId:testPaperId,totalMarks:totalMarks,attempt:attempt,isShowEOMR:isShowEOMR,testTotalDuration:testTotalDuration,isRandom:isRandom ));
+     commit(state.copyWith(noOfQuestion:noOfQuestion, bestAttempt:bestAttempt,testId:testId, testCode:testCode,testPaperId:testPaperId,totalMarks:totalMarks,attempt:attempt,isShowEOMR:isShowEOMR,testTotalDuration:testTotalDuration,isRandom:isRandom ));
    }
   Future<void> isDownloadQuestion(int? onlineStudentAssignmentID)
 async{
@@ -328,7 +328,7 @@ if(connectivityResult != ConnectivityResult.none) {
   Future<DynamicTestNavigationType?> getDynamicTestOMRQuestionDetails(String? testCode,bool? isRandom) async{
      var isNavigateToOMR=false;
     try {
-      await _testRepository.getDynamicTestOMRQuestionDetails(testCode ?? "")
+      return   await _testRepository.getDynamicTestOMRQuestionDetails(testCode ?? "")
           .then((value) async {
              try{
         String strURL = await TestDBHelper.setUserTestQuestionData(
@@ -388,6 +388,70 @@ if(connectivityResult != ConnectivityResult.none) {
 
     }
   }
+  Future<DynamicTestNavigationType?> dynamicTestQuestionDetails(String? testCode,bool? isRandom)
+  async{
+    return  await onSignInRequest().then((value) async{
+      if(value)
+      {
+        return    await _testRepository.getDynamicTestQuestionDetails(testCode: testCode??"").then((value) async{
+            try{
+              String strURL = await TestDBHelper.setUserTestQuestionData(
+                  data: value.data,
+                  testCode:testCode ?? "",
+                  onlineStudentAssignmentID: onlineStudentAssignmentID,
+                  isQuestionRandom: isRandom);
+
+              File pdfFile = await Utils.getPdfFile(
+                  SessionManager.instance.userModel.userCode ?? "",
+                  onlineStudentAssignmentID ?? -1);
+
+              bool isPdfDownloaded = await TestDBHelper.getIsDownloadOmrPdf(
+                  onlineStudentAssignmentID);
+
+              if (!(pdfFile.exists() == true)) {
+                isPdfDownloaded = false;
+              }
+              if (!(isPdfDownloaded)) {
+                final directory = await getExternalStorageDirectory();
+                final destFile = '${directory?.path}/${SessionManager.instance
+                    .userModel.userCode}/${onlineStudentAssignmentID}.pdf';
+
+                await Utils.getPdfFile(
+                    SessionManager.instance.userModel.userCode ?? "",
+                    onlineStudentAssignmentID ?? -1);
+
+                String msg = await Utils.downloadFileWithAuth(
+                    strURL, " ${onlineStudentAssignmentID ?? -1}.pdf",
+                    destFile ?? "", "");
+
+                if (!(msg.equalsIgnoreCase("fail"))) {
+                  await TestDBHelper.updateIsDownloadOmrPdf(
+                      onlineStudentAssignmentID);
+                }
+                if(state.btnStartText?.equalsIgnoreCase("Download Test")==true)
+                {
+
+                  commit(state.copyWith(enableBtnStart: false,btnStartText: "Start Test"));
+                  // todo: startTimer
+                  startTimer(startDate,startDate!.millisecond-currentDate!.millisecond);
+
+                }else
+                {
+                  // todo:checkAndStartOrResumeTest
+                  return   checkAndStartOrResumeTest();
+                }
+              }
+            }catch(e)
+            {
+              AppLogger.log("error in  dynamicTestQuestionDetails  : ${e.toString()}");
+            }
+
+
+        });
+
+      }
+    });
+  }
 
   Future<DynamicTestNavigationType?>  checkAndStartOrResumeTest() async {
 
@@ -427,6 +491,7 @@ if(connectivityResult != ConnectivityResult.none) {
 
       DynamicTestIndividualModel testIndividualModel=DynamicTestIndividualModel();
 
+      testIndividualModel.onlineStudentAssignmentID=onlineStudentAssignmentID;
       testIndividualModel.deviceUniqueID='ADT${SessionManager.instance.userModel.userCode}-${Utils. getRandomString(10)}_$deviceCode';
       testIndividualModel.attemptNumber=(int.tryParse(state.attempt.toString())??0) + 1;
       testIndividualModel.totalMarks=double.tryParse(state.totalMarks??"0")??0;
@@ -441,7 +506,6 @@ if(connectivityResult != ConnectivityResult.none) {
       testIndividualModel.isTestSubmitted=false;
       testIndividualModel.testTime=((state.testTotalDuration??0) *60);
       testIndividualModel.totalTimeConsume=0;
-      testIndividualModel.onlineStudentAssignmentID=onlineStudentAssignmentID;
       testIndividualModel.testPaperId=state.testPaperId;
       testIndividualModel.isStartedByUser=true;
 if(state.isRandom==true)
@@ -475,7 +539,7 @@ if(isShowQuestionInSinglePage==true)
    Future<DynamicTestNavigationType?> handleSendDynamicTestDetails(  {DynamicTestIndividualModel? individualTest,
      List<DynamicTestQuestionDetailModel>? question})
    async{
-     var response = await _testRepository.sendOMRDynamicTestDetails(
+     var response = await _testRepository.sendDynamicTestDetails(
          individualTest: individualTest,
          question: question);
 

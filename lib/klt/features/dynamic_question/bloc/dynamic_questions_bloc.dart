@@ -114,11 +114,12 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
     List<QuestionModel> sectionList =
     await repository.loadQuestionSectionFromDb(onlineAssignmentId: onlineAssignmentId);
     List<QuestionModel> questions =
-    await repository.loadQuestionsFromDb(questionCode: questionCode);
+    await repository.loadQuestionsFromDb(testCode: state.data.testCode,uniqueDeviceId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
+
     final hasData = QuestionsUiHasQuestionData( section: sectionList, questions: questions);
     final errorState = QuestionsUiError();
 
-    questions.isNotEmpty
+    sectionList.isNotEmpty
         ? emitter(state.setState(state: hasData))
         : emitter(state.setState(state: errorState));
   }
@@ -127,7 +128,7 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
     String questionCode = state.data.questionCode;
 
     List<QuestionModel> questions =
-    await repository.loadQuestionsFromDb(questionCode: questionCode);
+    await repository.loadQuestionsFromDb(testCode: state.data.testCode,uniqueDeviceId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
     final hasData = QuestionsUiHasQuestionData(questions: questions);
     final errorState = QuestionsUiError();
 

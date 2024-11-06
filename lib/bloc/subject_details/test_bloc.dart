@@ -78,6 +78,7 @@ class TestBloc extends BaseCubit<TestState> {
       "Subject \n Select a to view books associated with it.";
   String buyNowHelpText =
       "BUY NOW \n Buy/Subscribe/Renew your courses,Test Series,eBooks,etc.online.";
+String filterHelpText="Quickly find the test of your interest by applying filters such as attempted/non-attempted, subjective/objective, active, etc.";
 
   late TextEditingController searchController;
   String get _searchChapterModule => searchController.text;

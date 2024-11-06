@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -9,6 +10,7 @@ import 'package:robomate/models/question_model.dart';
 import 'package:robomate/storage/roboassess_db_manager.dart';
 import 'package:robomate/utils/utils.dart';
 
+import '../../klt/core/types/question_type.dart';
 import '../../models/dynamic_test_Individual_model.dart';
 import '../../models/dynamic_test_question_details_model.dart';
 import '../../models/dynamic_test_summary_model.dart';
@@ -579,7 +581,7 @@ List<QuestionModel>  questionVOs=[];
 for(String str in arrQuestionSeq??[])
   {
     QuestionModel question =QuestionModel();
-    question.setQuestionCode(str);
+    question.questionCode= str;
     questionVOs.add(question);
   }
    await manipulateDynamicTestRandomSeqData(questionVOs,individualModel.onlineStudentAssignmentID??0,true);
@@ -789,51 +791,46 @@ for(  int  i =0;i<questionList.length;i++)
       if(data.containsKey("TestPaperURL")) {
         pdfUrl = data["TestPaperURL"];
       }
-      String key="qadd";
 
-      if(data.containsKey(key))
-      {
-        List<Map<String,dynamic>>  qaddData=data["qadd"];
 
-        for( var json in qaddData)
-        {
-          QuestionModel questionModel =QuestionModel();
+      if(data.containsKey("qadd")) {
+        try{
+      //  List<Map<String, dynamic>> qaddData = data["qadd"];
+        List<Map<String, dynamic>> qaddData = List<Map<String, dynamic>>.from(
+            data["qadd"]?.map((item) => Map<String, dynamic>.from(item)) ?? []
+        );
+        for (var json in qaddData) {
+          try{
+          QuestionModel questionModel = QuestionModel();
 
-          if(json.containsKey("QuestionCode"))
-          {
-            questionModel.questionCode= json["QuestionCode"] ;
+          if (json.containsKey("QuestionCode")) {
+            questionModel.questionCode = json["QuestionCode"];
           }
 
-          if(json.containsKey("HasOptionalQuestions"))
-          {
-            questionModel.hasOptionalQuestion=json.containsKey("HasOptionalQuestions")==true? 1:0;
+          if (json.containsKey("HasOptionalQuestions")) {
+            questionModel.hasOptionalQuestion =
+            json.containsKey("HasOptionalQuestions") == true ? 1 : 0;
           }
-          if(json.containsKey("MaxAnswerallow"))
-          {
-            questionModel.maxAnswers= json["MaxAnswerallow"] ;
+          if (json.containsKey("MaxAnswerallow")) {
+            questionModel.maxAnswers = json["MaxAnswerallow"];
           }
-          if(json.containsKey("QuestionID"))
-          {
-            questionModel.questionId= json["QuestionID"] ;
+          if (json.containsKey("QuestionID")) {
+            questionModel.questionId = json["QuestionID"];
           }
 
-          if(json.containsKey("PaperQuestionID"))
-          {
-            questionModel.paperQuestionId= json["PaperQuestionID"] ;
+          if (json.containsKey("PaperQuestionID")) {
+            questionModel.paperQuestionId = json["PaperQuestionID"];
           }
 
-          if(json.containsKey("IncorrectMark"))
-          {
-            questionModel.wrongAns= json["IncorrectMark"] ;
+          if (json.containsKey("IncorrectMark")) {
+            questionModel.wrongAns = json["IncorrectMark"].toString();
           }
-          if(json.containsKey("CorrectMark"))
-          {
-            questionModel.rightAns= json["CorrectMark"] ;
+          if (json.containsKey("CorrectMark")) {
+            questionModel.rightAns = json["CorrectMark"].toString();
           }
 
-          if(json.containsKey("QuestionTypeCode"))
-          {
-            questionModel.questionType= json["QuestionTypeCode"] ;
+          if (json.containsKey("QuestionTypeCode")) {
+            questionModel.questionType = json["QuestionTypeCode"].toString();
           }
 
           if (json.containsKey('Options')) {
@@ -884,7 +881,7 @@ for(  int  i =0;i<questionList.length;i++)
           }
 
           if (json.containsKey('SkipMark')) {
-            questionModel.skipMarks = json['SkipMark'];
+            questionModel.skipMarks = json['SkipMark'].toString();
           }
           if (json.containsKey('QuestionText')) {
             questionModel.questionText = json['QuestionText'];
@@ -893,16 +890,16 @@ for(  int  i =0;i<questionList.length;i++)
             questionModel.explanation = json['Explanation'];
           }
           if (json.containsKey('IsAVSolution')) {
-            questionModel.isAVSolnViewed = json['IsAVSolution'] ;
+            questionModel.isAVSolnViewed = json['IsAVSolution'];
           }
           if (json.containsKey('IsTextSolution')) {
-            questionModel.isTextualExpl = json['IsTextSolution'] ;
+            questionModel.isTextualExpl = json['IsTextSolution'];
           }
           if (json.containsKey('Answer')) {
             if (questionModel.questionType == "QTY003") {
               String answer = json['Answer'];
               if (answer.isNotEmpty) {
-                String sortedAnswer =Utils.generateSortedAnswer(answer);
+                String sortedAnswer = Utils.generateSortedAnswer(answer);
                 questionModel.answerText = sortedAnswer;
               }
             } else {
@@ -960,7 +957,7 @@ for(  int  i =0;i<questionList.length;i++)
             questionModel.paperId = json['PaperID'];
           }
           if (json.containsKey('IsIntegerType')) {
-            questionModel.isFIBInteger = json['IsIntegerType'] ;
+            questionModel.isFIBInteger = json['IsIntegerType'];
           }
           if (json.containsKey('OptionCount')) {
             questionModel.optionCount = json['OptionCount'];
@@ -975,9 +972,17 @@ for(  int  i =0;i<questionList.length;i++)
             questionModel.columnCCount = json['ColumnCCount'];
           }
 
-          questionList.add(questionModel);
-        }
+          questionList.add(questionModel);}catch(e){
+            AppLogger.log("${e.toString()}");
 
+            rethrow;
+
+          }
+        }
+      }catch(e) {
+          AppLogger.log("${e.toString()}");
+
+        }
       }
 
 
@@ -1084,7 +1089,7 @@ for(  int  i =0;i<questionList.length;i++)
 
     }catch(e)
     {
-
+AppLogger.log("${e.toString()}");
     }
 
 
@@ -1231,8 +1236,8 @@ for(  int  i =0;i<questionList.length;i++)
           }
 
           String whereClause = "${RoboAssessDBTableColumn
-              .colDynamicQuestionCode}= ${question
-              .questionCode}";
+              .colDynamicQuestionCode}= '${question
+              .questionCode}'";
 
           bool isAvailable = await _isRecordExists(
               RoboAssessDBTableColumn.tableDynamicQuestion,
@@ -1402,18 +1407,21 @@ try{
 
 
         var contentList = await db.rawQueryRows(query);
+ for(var content  in contentList ??[] ) {
+   QuestionModel question = QuestionModel();
 
-        var content = contentList?[0];
-        QuestionModel question=QuestionModel();
-
-        question.sectionId=content?[RoboAssessDBTableColumn.colDynamicQuestionSectionId];
-        question.sectionName=content?[RoboAssessDBTableColumn.colDynamicQuestionSectionName];
-        question.sectionSequence=content?[RoboAssessDBTableColumn.colDynamicQuestionSectionSeq];
-        question.questionNo=content?[RoboAssessDBTableColumn.colDynamicQuestionNumber];
-if(question.sectionId!=0 && question.sectionName?.isNotEmpty==true)
-  {
-    questionList.add(question);
-  }
+   question.sectionId =
+   content?[RoboAssessDBTableColumn.colDynamicQuestionSectionId];
+   question.sectionName =
+   content?[RoboAssessDBTableColumn.colDynamicQuestionSectionName];
+   question.sectionSequence =
+   content?[RoboAssessDBTableColumn.colDynamicQuestionSectionSeq];
+   question.questionNo =
+   content?[RoboAssessDBTableColumn.colDynamicQuestionNumber];
+   if (question.sectionId != 0 && question.sectionName?.isNotEmpty == true) {
+     questionList.add(question);
+   }
+ }
       }catch(e)
      {
 
@@ -2205,5 +2213,347 @@ return  questionList;
       return  strReturn;
 
    }
+
+    static Future<List<QuestionModel>> getQuestionList({
+    required String testCode,
+    required String uniqueTestAssignmentPaperID,
+    required int onlineAssignmentID,
+    required bool isOMR,
+    required bool isRandom})
+    async {
+      RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
+      List<QuestionModel> questionList = [];
+      String query;
+
+      if (isRandom) {
+        query = '''
+      SELECT * FROM ${RoboAssessDBTableColumn.tableDynamicQuestion} a 
+      LEFT JOIN ${RoboAssessDBTableColumn.tableDynamicTestQuestionDetails} b 
+      ON a.QuestionID = b.QuestionID 
+      AND b.OnlineStudentAssignmentPaperId = '$uniqueTestAssignmentPaperID' 
+      LEFT JOIN ${RoboAssessDBTableColumn.tableDynamicTestRandomSequence} x 
+      ON a.QuestionCode = x.${RoboAssessDBTableColumn
+            .colDynamicTestRandomSequenceQuestionId} 
+      AND a.DynamicQuestionOnlineassgnID = x.RandomSeqUserAssignmentID 
+      WHERE a.${RoboAssessDBTableColumn
+            .colDynamicQuestionTestCode} = '$testCode' 
+      AND a.${RoboAssessDBTableColumn
+            .colDynamicQuestionOnlineStudentAssignmentId} = $onlineAssignmentID
+      ORDER BY x.${RoboAssessDBTableColumn.colDynamicTestRandomSequenceNumber};
+    ''';
+      } else {
+        query = '''
+      SELECT * FROM ${RoboAssessDBTableColumn.tableDynamicQuestion} a 
+      LEFT JOIN ${RoboAssessDBTableColumn.tableDynamicTestQuestionDetails} b 
+      ON a.QuestionID = b.QuestionID 
+      AND b.OnlineStudentAssignmentPaperId = '$uniqueTestAssignmentPaperID' 
+      WHERE a.${RoboAssessDBTableColumn
+            .colDynamicQuestionTestCode} = '$testCode' 
+      AND a.${RoboAssessDBTableColumn
+            .colDynamicQuestionOnlineStudentAssignmentId} = $onlineAssignmentID 
+      ORDER BY a.${RoboAssessDBTableColumn.colDynamicQuestionNumber};
+    ''';
+      }
+      try {
+        var contentList = await db.rawQueryRows(query);
+        for (var content in contentList ?? []) {
+          QuestionModel model = QuestionModel();
+          model.questionCode =
+          (content[RoboAssessDBTableColumn.colDynamicQuestionCode]);
+          var questionCode = content[RoboAssessDBTableColumn
+              .colDynamicQuestionCode];
+          model.questionText =
+          content[RoboAssessDBTableColumn.colDynamicQuestionText];
+          bool isEncrypted = content[RoboAssessDBTableColumn
+              .colDynamicIsEncrypted] == 1 ? true : false;
+          if (isEncrypted) {
+            if ((model.questionText?.isNotEmpty == true) &&
+                (model.questionText != null)) {
+              String key = Keys.adminTempKey; // Retrieve key from resources
+              String? strIV;
+              if (questionCode == null ||
+                  (questionCode?.length ?? 0) < 16) {
+                strIV = key;
+              } else {
+                strIV = questionCode?.substring(0, 16);
+              }
+              var strEncResponse = model.questionText.toString();
+              var strDecResponse = await Base64Utils.callDartEncryption(
+                  strEncResponse, strIV ?? "", key);
+              model.questionText = strDecResponse;
+            }
+          }
+          model.maxAnswers =
+          content[RoboAssessDBTableColumn.colDynamicMaxAnswerAllowed];
+          model.hasOptionalQuestion =
+          content[RoboAssessDBTableColumn.colDynamicHasOptionalQuestions];
+          model.questionType =
+          content[RoboAssessDBTableColumn.colDynamicQuestionType];
+          model.option1 =
+          content[RoboAssessDBTableColumn.colDynamicQuestionOption1];
+          model.option2 =
+          content[RoboAssessDBTableColumn.colDynamicQuestionOption2];
+          model.option3 =
+          content[RoboAssessDBTableColumn.colDynamicQuestionOption3];
+          model.option4 =
+          content[RoboAssessDBTableColumn.colDynamicQuestionOption4];
+          model.option5 =
+          content[RoboAssessDBTableColumn.colDynamicQuestionOption5];
+          model.option6 =
+          content[RoboAssessDBTableColumn.colDynamicQuestionOption6];
+          model.answerText =
+          content[RoboAssessDBTableColumn.colDynamicQuestionAnswerText];
+          model.rightAns =
+          content[RoboAssessDBTableColumn.colDynamicQuestionRightAns];
+          model.wrongAns =
+          content[RoboAssessDBTableColumn.colDynamicQuestionWrongAns];
+          model.skipMarks =
+          content[RoboAssessDBTableColumn.colDynamicQuestionSkipMarks];
+          model.productContentCodeAV = content[RoboAssessDBTableColumn
+              .colDynamicQuestionProductContentCodeAV];
+          model.startTime =
+          content[RoboAssessDBTableColumn.colDynamicQuestionStartTime];
+          model.endTime =
+          content[RoboAssessDBTableColumn.colDynamicQuestionEndTime];
+          model.explanation =
+          content[RoboAssessDBTableColumn.colDynamicQuestionExplanation];
+          model.paragraphText =
+          content[RoboAssessDBTableColumn.colDynamicQuestionParagraphText];
+          model.paragraphCode =
+          content[RoboAssessDBTableColumn.colDynamicQuestionParagraphCode];
+          model.instructions =
+          content[RoboAssessDBTableColumn.colDynamicQuestionInsturction];
+          model.matchA =
+          content[RoboAssessDBTableColumn.colDynamicQuestionMatchA];
+          model.matchB =
+          content[RoboAssessDBTableColumn.colDynamicQuestionMatchB];
+          model.matchC =
+          content[RoboAssessDBTableColumn.colDynamicQuestionMatchC];
+          model.sectionSequence =
+          content[RoboAssessDBTableColumn.colDynamicQuestionSectionSeq];
+          model.questionId =
+          content[RoboAssessDBTableColumn.colDynamicQuestionId];
+          model.paperQuestionId =
+          content[RoboAssessDBTableColumn.colDynamicPaperQuestionId];
+          model.paperId = content[RoboAssessDBTableColumn.colDynamicPaperId];
+          model.sectionId =
+          content[RoboAssessDBTableColumn.colDynamicQuestionSectionId];
+          model.isEncrypted = isEncrypted;
+          model.isFIBInteger =
+          content[RoboAssessDBTableColumn.colDynamicQuestionFibType] == 1
+              ? true
+              : false;
+          model.isTextualExpl =
+          content[RoboAssessDBTableColumn.colDynamicQuestionIsTextualExpl] == 1
+              ? true
+              : false;
+
+          // excute only if this is omr test
+          if (isOMR) {
+            if ((model.questionType?.equalsIgnoreCase(
+                QuestionType.booleanChoice.value) == true)) {
+              String? userOptions = content[RoboAssessDBTableColumn
+                  .colDynamicTestQuestionStudentAnswer];
+              model.selectedOptionNo = userOptions;
+              if (userOptions?.isNotEmpty == true && userOptions != null) {
+                String userBooleanAns = userOptions.equalsIgnoreCase("1")
+                    ? "1"
+                    : "0";
+                model.selectedOptionNo = userBooleanAns;
+              }
+            }
+            if ((model.questionType?.equalsIgnoreCase(
+                QuestionType.multipleChoice.value) == true)) {
+              String? strUserSelectedOption = model.selectedOptionNo;
+              if (strUserSelectedOption != null &&
+                  strUserSelectedOption.isNotEmpty) {
+                List<String> arrIndMultiChoice = strUserSelectedOption.split(
+                    ',');
+                model.multipleSelectedOption = arrIndMultiChoice;
+              }
+            }
+            if (isOMR &&
+                (model.questionType?.equalsIgnoreCase(QuestionType.fib.value) ==
+                    true)) {
+              String? strUserSelectedOptions = model.selectedOptionNo;
+              if (strUserSelectedOptions != null &&
+                  strUserSelectedOptions.isNotEmpty) {
+                List<String> userOptions = strUserSelectedOptions.split(',');
+                HashMap<int, int> values = HashMap<int, int>();
+                for (int j = 0; j < userOptions.length; j++) {
+                  values[j] = int.parse(userOptions[j]);
+                }
+                model.hashMapFIBValues = values;
+                model.selectedOptionNo =
+                    strUserSelectedOptions.replaceAll(",", "");
+              }
+            }
+            if (isOMR && (model.questionType?.equalsIgnoreCase(
+                QuestionType.matchColumn.value) == true)) {
+              String? strUserSelectedOptions = model.selectedOptionNo;
+              if (strUserSelectedOptions != null &&
+                  strUserSelectedOptions.isNotEmpty) {
+                List<String> userOptions = strUserSelectedOptions.split(',');
+                HashMap<int, List<String>> values = HashMap<int,
+                    List<String>>();
+
+                for (int j = 0; j < userOptions.length; j++) {
+                  if (userOptions[j].isNotEmpty) {
+                    List<String> strInnerOptions = userOptions[j].split(':');
+                    if (strInnerOptions.isNotEmpty) {
+                      values[j + 1] = List<String>.from(strInnerOptions);
+                    }
+                  }
+                }
+                model.hashMapMatchColumnValues = values;
+              }
+            }
+          } else {
+            model.selectedOptionNo = content[RoboAssessDBTableColumn
+                .colDynamicTestQuestionStudentAnswer];
+          }
+
+          model.userAnswerOrder =
+          content[RoboAssessDBTableColumn.colDynamicTestQuestionAnswerSelected];
+          model.isSkip =
+          content[RoboAssessDBTableColumn.colDynamicTestQuestionSkipped] == 1
+              ? true
+              : false;
+          model.questionDuration =
+          content[RoboAssessDBTableColumn.colDynamicTestQuestionTimeSpent];
+          model.isAnswerCorrect = content[RoboAssessDBTableColumn
+              .colDynamicTestQuestionAnsweredCorrect] == 1 ? true : false;
+          model.isMarkForReview = content[RoboAssessDBTableColumn
+              .colDynamicTestQuestionMarkForReview] == 1 ? true : false;
+          model.isSubmit = content[RoboAssessDBTableColumn
+              .colDynamicTestQuestionQuestionSubmitted] == 1 ? true : false;
+
+
+          model.optionCount =
+          content[RoboAssessDBTableColumn.colDynamicOptionCount];
+          model.columnACount =
+          content[RoboAssessDBTableColumn.colDynamicColumnACount];
+          model.columnBCount =
+          content[RoboAssessDBTableColumn.colDynamicColumnBCount];
+          model.columnCCount =
+          content[RoboAssessDBTableColumn.colDynamicColumnCCount];
+
+          if (!isOMR) {
+            String queryQuestionImage = " SELECT ImageName, DataUri FROM ${RoboAssessDBTableColumn
+                .tableDynamicQuestionImage} WHERE ${RoboAssessDBTableColumn
+                .colDynamicQuestionImageCode} = '${model.questionCode}'";
+
+            final imageContentList = await db.rawQueryRows(queryQuestionImage);
+            if (imageContentList != null) {
+              for (var imageContent in imageContentList) {
+                String imageName = imageContent['ImageName'] ?? "";
+                String dataUri = imageContent['DataUri'] ?? "";
+
+                if (model.paragraphText != null &&
+                    model.paragraphText!.contains(imageName ?? "")) {
+                  var seperateIt = dataUri.split("\"");
+                  try {
+                    String generateIt = model.paragraphText!.replaceAll(
+                        imageName, seperateIt[1]);
+                    model.paragraphText = generateIt;
+                  } catch (e) {
+                    AppLogger.log(
+                        "error in paragraphText --> ${e.toString()}");
+                  }
+                }
+                if (model.questionText != null &&
+                    model.questionText!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.questionText!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.questionText = generateIt;
+                }
+
+                if (model.option1 != null &&
+                    model.option1!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.option1!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.option1 = generateIt;
+                }
+                if (model.option2 != null &&
+                    model.option2!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.option2!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.option2 = generateIt;
+                }
+                if (model.option3 != null &&
+                    model.option3!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.option3!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.option3 = generateIt;
+                }
+                if (model.option4 != null &&
+                    model.option4!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.option4!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.option4 = generateIt;
+                }
+                if (model.option5 != null &&
+                    model.option5!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.option5!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.option5 = generateIt;
+                }
+                if (model.option6 != null &&
+                    model.option6!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.option6!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.option6 = generateIt;
+                }
+                if (model.explanation != null &&
+                    model.explanation!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.explanation!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.explanation = generateIt;
+                }
+                if (model.matchA != null &&
+                    model.matchA!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.matchA!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.matchA = generateIt;
+                }
+                if (model.matchB != null &&
+                    model.matchB!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.matchB!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.matchB = generateIt;
+                }
+                if (model.matchC != null &&
+                    model.matchC!.contains(imageName)) {
+                  var seperateIt = dataUri.split("\"");
+                  String generateIt = model.matchC!.replaceAll(
+                      imageName, seperateIt[1]);
+                  model.matchC = generateIt;
+                }
+              }
+            }
+
+            questionList.add(model);
+          }
+        }
+
+
+      }catch(e)
+      {
+
+      }
+
+ return questionList;
+
+    }
 
 }

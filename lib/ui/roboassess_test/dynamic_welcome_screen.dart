@@ -8,9 +8,14 @@ import 'package:robomate/bloc/dynamic_test/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
-
+import 'package:app_settings/app_settings.dart';
 import '../../bloc/subject_details/test_list_bloc.dart';
 import '../../helpers/app_common.dart';
+import '../../klt/features/dynamic_question/bloc/dynamic_questions_bloc.dart';
+import '../../klt/features/dynamic_question/model/dynamic_questions_model.dart';
+import '../../klt/features/dynamic_welcome/event/dynamic_welcome_one_time_bloc.dart';
+import '../../klt/features/dynamic_welcome/model/dynamic_welcome_model.dart';
+import '../../routes/routes.dart';
 import '../../utils/enums/dynamic_test_navigation_type.dart';
 import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
@@ -222,12 +227,11 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
         children: [
           buildQuestionContainerItem("Question", noOfQuestion.toString()),
           buildQuestionContainerItem("Time", " $testTotalDuration min"),
-          if (state.testDataList != null && state.testDataList!.isNotEmpty)
             buildQuestionContainerItem(
                 "Marks",
-                state.testDataList!.elementAt(3) == "null"
-                    ? "0"
-                    : (state.testDataList?.elementAt(3) ?? "0")),
+                double.tryParse(totalMarks??"0")?.toInt().toString()
+
+              ),
         ],
       ),
     );
@@ -302,7 +306,8 @@ Future< void> _handleStartTest()  async{
          callDynamicTest();
        } else {
          // Open the usage access settings if not granted
-         openUsageAccessSettings();
+      //   openUsageAccessSettings();
+         callDynamicTest();
        }
      } else {
        callDynamicTest();
@@ -320,16 +325,19 @@ Future< void> _handleStartTest()  async{
         navigateToTestScreen(testType);
 
       } else {
-
+        var testType =     await _bloc.dynamicTestQuestionDetails( testCode, isRandom);
+        navigateToTestScreen(testType);
       }
     }catch(e)
     {
-
+AppLogger.log('error in callDynamicTest : ${e.toString()}');
     }
   }
   Future<void> openUsageAccessSettings() async {
     // Open the usage access settings page
-    await openAppSettings();
+   // await openAppSettings();
+    await AppSettings.openAppSettings(type: AppSettingsType.accessibility,asAnotherTask: false);
+   // await  Permission.activityRecognition.request();
   }
 
   Future<void> navigateToTestScreen(DynamicTestNavigationType? testType)async {
@@ -356,7 +364,7 @@ Future< void> _handleStartTest()  async{
 
           Map<String,dynamic> argument={
             "fileUri": fileUri,
-            "questionCode": "QuestionPaperCode",
+            "questionCode": null,
             "duration": testTotalDuration??0 * 60,
             "isTest": isTest,
             "testCode": testCode,
@@ -384,7 +392,28 @@ Future< void> _handleStartTest()  async{
             }else
               {
                 // todo:  navigate dynamicTestDisplay
+                BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                  KTDynamicQuestionsSetDataEvent(
+                      data: KTDynamicQuestionsModel(
+                      questionCode:"",
+                      duration: testTotalDuration??0 * 60,
+                      testCode:testCode??"",
+                      noOfQuestion:int.tryParse(noOfQuestion??"0")??0 ,
+                      productContentCode:productContentCode??"",
+                      totalMarks:totalMarks??"",
+                          testTypeCode:testTypeCode??"",
+                          isAvSolution:true,
+                          isTestSolution:true,
+                          testDisplayName:testDisPlayName??"",
+                          solutionStatus:solutionStatus??"",
+                          noOfAttempts: int.tryParse(lastAttempt??"0")??0,
+                          isRandom:isRandom??false,
+                  testStartedPaperId: paperID,
+                  ),onlineAssignmentId:onlineStudentAssignmentID),
+                );
 
+                await Navigator.of(context)
+                    .pushNamed(Routes.dynamicTestQuestionsScreen);
               }
           break;
         }
@@ -455,7 +484,7 @@ Future< void> _handleStartTest()  async{
       solutionStatus=arg?["solutionStatus"];
 
     }
-    _bloc.loadInitData( bestAttempt :bestAttempt,testId: testID,testCode: testCode,  totalMarks:totalMarks,testPaperId:testPaperID,attempt:attempt,isShowEOMR:isShowEOMR ,  testTotalDuration:testTotalDuration,testStartDate:testStartDate,testEndDate:testEndDate,onlineStudentAssignmentID:onlineStudentAssignmentID,isShowQuestionInSinglePage:isShowQuestionInSinglePage,isRandom:isRandom);
+    _bloc.loadInitData(noOfQuestion:noOfQuestion, bestAttempt :bestAttempt,testId: testID,testCode: testCode,  totalMarks:totalMarks,testPaperId:testPaperID,attempt:attempt,isShowEOMR:isShowEOMR ,  testTotalDuration:testTotalDuration,testStartDate:testStartDate,testEndDate:testEndDate,onlineStudentAssignmentID:onlineStudentAssignmentID,isShowQuestionInSinglePage:isShowQuestionInSinglePage,isRandom:isRandom);
     _bloc.isDownloadQuestion(onlineStudentAssignmentID);
     _bloc.setStartAndEndTestTime(context);
   }

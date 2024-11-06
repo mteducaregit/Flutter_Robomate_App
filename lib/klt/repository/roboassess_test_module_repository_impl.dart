@@ -21,7 +21,8 @@ import '../../storage/app_shared_pref.dart';
 import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/session_manager.dart';
 
-class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository {
+class RoboAssessTestModuleRepositoryImpl
+    extends RoboAssessTestModuleRepository {
   Dio dio;
   AppSharedPref pref;
 
@@ -30,16 +31,27 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
   @override
   Future<List<QuestionModel>> loadQuestionSectionFromDb(
       {required int? onlineAssignmentId}) async {
-    final questions = await TestDBHelper.getDynamicSectionList( onlineAssignmentId);
+    final questions =
+        await TestDBHelper.getDynamicSectionList(onlineAssignmentId);
     return questions ?? [];
   }
+
   @override
   Future<List<QuestionModel>> loadQuestionsFromDb(
-      {required String questionCode}) async {
-    final questions =
-    await CourseDBHelper.getQuestions(questionCode: questionCode);
+      {required String testCode,
+      required String uniqueDeviceId,
+      required int onlineAssignmentId,
+      required bool isOMR,
+      required bool isRandom}) async {
+    final questions = await TestDBHelper.getQuestionList(
+        testCode: testCode,
+        uniqueTestAssignmentPaperID: uniqueDeviceId,
+        onlineAssignmentID: onlineAssignmentId,
+        isOMR: isOMR,
+        isRandom: isRandom);
     return questions ?? [];
   }
+
   @override
   Future<TestModel?> loadTestModelFromDb({required String testCode}) {
     return CourseDBHelper.getTestCodeWiseTestList(testCode);
@@ -63,11 +75,11 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
   @override
   Future<List<ProductContentDetailModel>> getTestListFromDb(
       {required String userCode,
-        required String productCode,
-        required String chapterCode,
-        required String contentTypeCode,
-        required String centerCode,
-        required String batchCode}) async {
+      required String productCode,
+      required String chapterCode,
+      required String contentTypeCode,
+      required String centerCode,
+      required String batchCode}) async {
     AppLogger.debug(
         tag: "db.modules - ",
         message: "userCode : $userCode , "
@@ -97,13 +109,13 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
       final sharedPref = AppSharedPref.instance;
       await dio
           .get(Endpoints.questionsUrl + testCode,
-          options: Options(headers: {
-            "appversion": AppHelper.instance.getVersionNumber(),
-            "AppId": "1",
-            "DeviceCode": sharedPref.deviceCode,
-            "Token": sharedPref.token,
-            "InstitutionId": '',
-          }))
+              options: Options(headers: {
+                "appversion": AppHelper.instance.getVersionNumber(),
+                "AppId": "1",
+                "DeviceCode": sharedPref.deviceCode,
+                "Token": sharedPref.token,
+                "InstitutionId": '',
+              }))
           .then((response) async {
         try {
           List<QuestionModel> questions = [];
@@ -205,14 +217,14 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
       final session = SessionManager.instance;
       await dio
           .get(
-          "${Endpoints.postUserSyncConfig}userCode=$userCode&productCode=$productCode",
-          options: Options(headers: {
-            "appversion": AppHelper.instance.getVersionNumber(),
-            "AppId": "1",
-            "DeviceCode": sharedPref.deviceCode,
-            "Token": sharedPref.token,
-            "InstitutionId": '',
-          }))
+              "${Endpoints.postUserSyncConfig}userCode=$userCode&productCode=$productCode",
+              options: Options(headers: {
+                "appversion": AppHelper.instance.getVersionNumber(),
+                "AppId": "1",
+                "DeviceCode": sharedPref.deviceCode,
+                "Token": sharedPref.token,
+                "InstitutionId": '',
+              }))
           .then((response) async {
         try {
           final json = response.data;
@@ -228,22 +240,22 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
           String newBannerDate = json['Banner']?.toString() ?? "";
 
           String contentMasterOldDate = pref.getStringFromPref(
-              key: pref.KEY_CONTENT_STRUCTURE_LAST_DOWNLOAD_DATE) ??
+                  key: pref.KEY_CONTENT_STRUCTURE_LAST_DOWNLOAD_DATE) ??
               "";
           String testMasterOldDate =
               pref.getStringFromPref(key: pref.KEY_TEST_LAST_DOWNLOAD_DATE) ??
                   "";
           String lectureDetailOldDate = pref.getStringFromPref(
-              key: pref.KEY_LECTURE_SCHEDULE_LAST_DOWNLOAD_DATE) ??
+                  key: pref.KEY_LECTURE_SCHEDULE_LAST_DOWNLOAD_DATE) ??
               "";
           String testActivationOldDate = pref.getStringFromPref(
-              key: pref.KEY_TEST_ACTIVATION_LAST_DOWNLOAD_DATE) ??
+                  key: pref.KEY_TEST_ACTIVATION_LAST_DOWNLOAD_DATE) ??
               "";
           String chapterActivationOldDate = pref.getStringFromPref(
-              key: pref.KEY_LAST_CHAPTER_ACTIVATION_DATE) ??
+                  key: pref.KEY_LAST_CHAPTER_ACTIVATION_DATE) ??
               "";
           String messageOldDate = pref.getStringFromPref(
-              key: pref.KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE) ??
+                  key: pref.KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE) ??
               "";
           String bannerOldDate =
               pref.getStringFromPref(key: pref.KEY_BANNER_LAST_DOWNLOAD_DATE) ??
@@ -251,76 +263,76 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
 
           bool? isTestDate = compareDates(newTestDate, testMasterOldDate);
           bool? isContentDate =
-          compareDates(newContentDate, contentMasterOldDate);
+              compareDates(newContentDate, contentMasterOldDate);
           bool? isLectureDate =
-          compareDates(newLectureDate, lectureDetailOldDate);
+              compareDates(newLectureDate, lectureDetailOldDate);
           bool? isTestActivationDate =
-          compareDates(newTestActivationDate, testActivationOldDate);
+              compareDates(newTestActivationDate, testActivationOldDate);
           bool? isChapterActivationDate =
-          compareDates(newChapterActivationDate, chapterActivationOldDate);
+              compareDates(newChapterActivationDate, chapterActivationOldDate);
           bool? isMessageDate = compareDates(newMessageDate, messageOldDate);
           bool? isBannerDate = compareDates(newBannerDate, bannerOldDate);
 
           isContentDate != null
               ? isContentDate
-              ? sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
-              value: 1)
-              : sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
-              value: -1)
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
+                      value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF,
+                      value: -1)
               : "";
           isTestDate != null
               ? isTestDate
-              ? sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_TEST_DOWNLOAD_DIFF, value: 1)
-              : sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_TEST_DOWNLOAD_DIFF, value: -1)
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_TEST_DOWNLOAD_DIFF, value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_TEST_DOWNLOAD_DIFF, value: -1)
               : "";
           isLectureDate != null
               ? isLectureDate
-              ? sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
-              value: 1)
-              : sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
-              value: -1)
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
+                      value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF,
+                      value: -1)
               : "";
           isTestActivationDate != null
               ? isTestActivationDate
-              ? sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
-              value: 1)
-              : sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
-              value: -1)
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
+                      value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_TEST_ACTIVATION_DOWNLOAD_DIFF,
+                      value: -1)
               : "";
           isChapterActivationDate != null
               ? isChapterActivationDate
-              ? sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
-              value: 1)
-              : sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
-              value: -1)
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
+                      value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF,
+                      value: -1)
               : "";
           isMessageDate != null
               ? isMessageDate
-              ? sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_MESSAGE_DOWNLOAD_DIFF, value: 1)
-              : sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_MESSAGE_DOWNLOAD_DIFF, value: -1)
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_MESSAGE_DOWNLOAD_DIFF, value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_MESSAGE_DOWNLOAD_DIFF, value: -1)
               : "";
           isBannerDate != null
               ? isBannerDate
-              ? sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_BANNER_DOWNLOAD_DIFF, value: 1)
-              : sharedPref.setDateDiffToPref(
-              key: sharedPref.KEY_BANNER_DOWNLOAD_DIFF, value: -1)
+                  ? sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_BANNER_DOWNLOAD_DIFF, value: 1)
+                  : sharedPref.setDateDiffToPref(
+                      key: sharedPref.KEY_BANNER_DOWNLOAD_DIFF, value: -1)
               : "";
 
           if ((session.selectedProduct.getSubscriptionType() ==
-              SubScriptionType.PRIMIUM.name) ||
+                  SubScriptionType.PRIMIUM.name) ||
               (session.selectedProduct.getSubscriptionType() ==
                   SubScriptionType.PRIMIUMPLUS.name)) {
             sharedPref.setDateDiffToPref(
@@ -378,8 +390,8 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
   @override
   Future<void> updateSolutionViewCount(
       {required String userCode,
-        required String productContentCode,
-        required String testCategory // "Objective"
+      required String productContentCode,
+      required String testCategory // "Objective"
       }) async {
     await CourseDBHelper.updateSolutionViewCount(
         userCode: userCode,
@@ -405,8 +417,8 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
   @override
   Future<List<QuestionModel>> getQuestionFirstAttemptList(
       {required String firstIndividualId,
-        required String questionPaperCode,
-        required String testTypeCode}) async {
+      required String questionPaperCode,
+      required String testTypeCode}) async {
     final tests = await CourseDBHelper.getQuestionsFirstAttempts(
         firstIndividualId: firstIndividualId,
         questionPaperCode: questionPaperCode,
@@ -417,8 +429,8 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
   @override
   Future<List<QuestionModel>> getQuestionLastAttemptList(
       {required String lastIndividualId,
-        required String questionPaperCode,
-        required String testTypeCode}) async {
+      required String questionPaperCode,
+      required String testTypeCode}) async {
     final tests = await CourseDBHelper.getQuestionsLastAttempts(
         lastIndividualId: lastIndividualId,
         questionPaperCode: questionPaperCode,
@@ -441,8 +453,8 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
   @override
   Future<List<ProductContentDetailModel>> getContentList(
       {required String moduleCode,
-        required String contentTypeCode,
-        required String userCode}) async {
+      required String contentTypeCode,
+      required String userCode}) async {
     return await CourseDBHelper.getContentsList(
         moduleCode: moduleCode,
         contentTypeCode: contentTypeCode,
@@ -457,9 +469,9 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
   @override
   Future<void> updateRating(
       {required String userCode,
-        required String productCode,
-        required String productContentCode,
-        required String rating}) async {}
+      required String productCode,
+      required String productContentCode,
+      required String rating}) async {}
 
   @override
   Future<String> getSubjectiveTest({required String testCode}) async {
@@ -467,8 +479,7 @@ class RoboAssessTestModuleRepositoryImpl extends RoboAssessTestModuleRepository 
   }
 
   @override
-  Future<List<QuestionModel>> getQuestionList(String? QuestionCode) async{
+  Future<List<QuestionModel>> getQuestionList(String? QuestionCode) async {
     return await TestDBHelper.getQuestionLists(questionCode: QuestionCode);
   }
-
 }

@@ -142,7 +142,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
         onPressed: () => Navigator.of(context).pop(),
       ),
       title: Text(
-        'RoboBook',
+        'RoboBooks',
         style: const PoppinsTextStyle.medium(color: Colors.white).size18(),
       ),
       flexibleSpace: Container(
@@ -171,16 +171,16 @@ class _BookListScreenState extends BaseState<BookListScreen>
   PreferredSizeWidget _tabBarView(key) {
     return TabBar(
       key: key,
-      unselectedLabelStyle: const PoppinsTextStyle.regular()
+      unselectedLabelStyle: const TextStyle(fontFamily: "OpenSans")
           .size17()
-          .copyWith(color: Colors.white),
+          .copyWith(color: Colors.white70),
       labelStyle: const PoppinsTextStyle.regular()
           .size17()
-          .copyWith(color: Colors.yellowAccent),
+          .copyWith(color: Colors.white),
       padding: const EdgeInsets.all(0),
       labelPadding: const EdgeInsets.symmetric(horizontal: 10.0),
       isScrollable: true,
-      indicatorColor: Colors.yellowAccent,
+      indicatorColor: Colors.white,
       tabs: _tabs,
       controller: _tabController,
       dividerColor: Colors.transparent,
@@ -305,7 +305,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                       width: 150,
                     );
                   },
-                  fit: BoxFit.cover,
+                  fit: BoxFit.fill,
                 ),
               ),
             ),
@@ -321,7 +321,8 @@ class _BookListScreenState extends BaseState<BookListScreen>
                   Text(
                     books.name.toString(),
                     style: const PoppinsTextStyle.bold(color: Colors.black)
-                        .size18(),
+                        .size15(),
+                    maxLines: 1,
                   ),
                   vSpace(2.h),
                   SizedBox(

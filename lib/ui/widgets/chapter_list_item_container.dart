@@ -63,8 +63,8 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                             child: Text(
                               "C",
                               style: const PoppinsTextStyle.medium(
-                                      color: Colors.black54)
-                                  .size14(),
+                                      color: Colors.black)
+                                  .size15(),
                             ),
                           ),
                         ),
@@ -72,12 +72,15 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                     ),
                   ),
                   Expanded(
-                    flex: 9,
-                    child: Text(
-                      "${widget.chapter?.chapterDisplayName}",
-                      style:
-                          const PoppinsTextStyle.semiBold(color: Colors.black87)
-                              .size16(),
+                    flex: 8,
+                    child: Padding(
+                      padding: const EdgeInsets.all(5.0),
+                      child: Text(
+                        "${widget.chapter?.chapterDisplayName}",
+                        style: const PoppinsTextStyle.semiBold(
+                                color: Colors.black87)
+                            .size16(),
+                      ),
                     ),
                   ),
                 ],
@@ -85,7 +88,9 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
               SizedBox(
                 width: 65.w,
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    hSpace(4.w),
                     Expanded(
                       child: LinearProgressIndicator(
                         value: percentage / 100,
@@ -158,10 +163,12 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     return InkWell(
       onTap: () => courseModuleItemHandler(chapterModule!),
       child: Container(
-        padding: const EdgeInsets.only(top: 10, right: 10, left: 20),
+        padding: const EdgeInsets.fromLTRB(50.0, 15.0, 50.0,
+            10.0), //const EdgeInsets.only(top: 10, right: 10, left: 20),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
+            hSpace(1.w),
             Text(
               chapterModule?.contentCode == "11"
                   ? "ρ"
@@ -170,11 +177,11 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                       : "j",
               style: TextStyle(
                 fontFamily: "Robo",
-                fontSize: 30,
+                fontSize: 25,
                 color: HexColor.fromHex("#2f667c"),
               ),
             ),
-            hSpace(2.w),
+            hSpace(4.w),
             Expanded(
               child: Text(
                 chapterModule?.moduleDisplayName ?? "",
@@ -183,7 +190,7 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                         fontWeight: FontWeight.bold,
                         color: HexColor.fromHex(
                             "#2f667c")) // PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
-                    .size14(),
+                    .size15(),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -196,16 +203,16 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
 
   Widget buildTopic(TopicModel topic) {
     return Container(
-      margin: EdgeInsets.all(5),
+      margin: EdgeInsets.fromLTRB(50.0, 15.0, 50.0, 10.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Expanded(
             flex: 1,
             child: Center(
               child: Container(
-                width: 20,
-                height: 20,
+                width: 30,
+                height: 30,
                 child: CircleAvatar(
                   radius: 10,
                   backgroundColor: Colors.white,
@@ -216,13 +223,14 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                       "T",
                       style:
                           const PoppinsTextStyle.medium(color: Colors.black54)
-                              .size15(),
+                              .size16(),
                     ),
                   ),
                 ),
               ),
             ),
           ),
+          hSpace(3.w),
           Expanded(
             flex: 9,
             child: Text(
@@ -243,7 +251,7 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     return Column(
       children: [
         Container(
-          margin: EdgeInsets.all(5),
+          margin: EdgeInsets.fromLTRB(50.0, 15.0, 50.0, 10.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -251,8 +259,8 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                 flex: 1,
                 child: Center(
                   child: Container(
-                    width: 20,
-                    height: 20,
+                    width: 30,
+                    height: 30,
                     child: CircleAvatar(
                       radius: 10,
                       backgroundColor: Colors.white,
@@ -263,13 +271,14 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                           "S",
                           style: const PoppinsTextStyle.medium(
                                   color: Colors.black54)
-                              .size14(),
+                              .size15(),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
+              hSpace(3.w),
               Expanded(
                 flex: 9,
                 child: Text(

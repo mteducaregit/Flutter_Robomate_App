@@ -36,7 +36,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   List<CourseCategory> _listCourseCategory = [];
   ProductModel? selectedProduct;
   late HomeBloc _bloc = HomeBloc();
-  final SignInBloc _signInBloc  = SignInBloc();
+  final SignInBloc _signInBloc = SignInBloc();
   String? appName;
   @override
   void initState() {
@@ -53,7 +53,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     }).toList();
     _tabController = TabController(length: _tabs.length, vsync: this);
     _tabController?.addListener(_handleTabSelection);
-    Future.delayed(const Duration(milliseconds: 100)).then((value) async{
+    Future.delayed(const Duration(milliseconds: 100)).then((value) async {
       appName = await Utils.initPackageInfo();
     });
     super.initState();
@@ -89,11 +89,12 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                 widget.isFromLMSCategory
                     ? "Please select a course below"
                     : "My Subscribed Course(s)",
-                style: const PoppinsTextStyle().size18().colorWhite(),
+                style: const TextStyle(fontFamily: "OpenSans")
+                    .size18()
+                    .colorWhite(),
               ),
               backgroundColor: Colors.transparent,
               elevation: 0,
-              centerTitle: true,
             ),
             body: Column(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -103,7 +104,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                       ? 20.h
                       : _listProductModel.isEmpty
                           ? 26.5.h
-                          : 50.h,
+                          : (context.deviceType() == ScreenType.mobile
+                              ? 43.h
+                              : 50.h),
                   padding: const EdgeInsets.only(top: 100, bottom: 0),
                   decoration: const BoxDecoration(
                       image: DecorationImage(
@@ -123,12 +126,13 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                               padding: const EdgeInsets.only(left: 20.0),
                               child: Text(
                                 "Browse Other Course(s)",
-                                style: const PoppinsTextStyle()
+                                style: const TextStyle(fontFamily: "OpenSans")
                                     .size17()
                                     .colorWhite(),
                               ),
                             ),
-                            if (_tabController != null) Expanded(child: _tabBarView()),
+                            if (_tabController != null)
+                              Expanded(child: _tabBarView()),
                           ],
                         )
                       : Expanded(child: _tabBarView()),
@@ -141,14 +145,25 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Widget buildProductListContainer() {
-    return Column(
-      children: [
-        buildCourseList(),
-        vSpace(2.h),
-        buildDivider(),
-        vSpace(2.h),
-      ],
-    );
+    if (context.deviceType() == ScreenType.mobile) {
+      return Column(
+        children: [
+          buildCourseList(),
+          vSpace(2.h),
+          buildDivider(),
+          vSpace(2.h),
+        ],
+      );
+    } else {
+      return Column(
+        children: [
+          buildCourseListTablet(),
+          vSpace(2.h),
+          buildDivider(),
+          vSpace(2.h),
+        ],
+      );
+    }
   }
 
   Widget buildCourseList() {
@@ -160,20 +175,26 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
         itemCount: _listProductModel.length,
         itemBuilder: (BuildContext context, int index) {
           final course = _listProductModel[index];
-          final backgroundColor=course.getSubscriptionType()=="Premium" ? lightYellow : course.getSubscriptionType()=="Trial Period" ? dynReportProgressBackColor :course.getSubscriptionType()=="Expried" ? dynQuestionText :lightYellow;
+          final backgroundColor = course.getSubscriptionType() == "Premium"
+              ? lightYellow
+              : course.getSubscriptionType() == "Trial Period"
+                  ? dynReportProgressBackColor
+                  : course.getSubscriptionType() == "Expried"
+                      ? dynQuestionText
+                      : lightYellow;
           return GestureDetector(
             onTap: () {
               SessionManager.instance.selectedProduct = course;
-              storeAFEvents(course ,selectedProduct?.productName);
+              storeAFEvents(course, selectedProduct?.productName);
               saveCourseAndRefresh(course);
             },
             child: Container(
-              width: 70.w,
+              width: 60.w,
               margin: const EdgeInsets.symmetric(horizontal: 8.0),
               padding: const EdgeInsets.all(8.0),
-              decoration:  BoxDecoration(
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.all(
-                  Radius.circular(3),
+                  Radius.circular(0),
                 ),
                 color: backgroundColor,
               ),
@@ -183,8 +204,10 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Flexible(
-                      flex: AppHelper.instance.isTablet(context)?1:2,
-                      fit:AppHelper.instance.isTablet(context)? FlexFit.tight:FlexFit.loose ,
+                      flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                      fit: AppHelper.instance.isTablet(context)
+                          ? FlexFit.tight
+                          : FlexFit.loose,
                       child: Text(
                         course.productName?.replaceAll("_", "") ?? "N/A",
                         maxLines: 2,
@@ -193,25 +216,26 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                             .copyWith(color: brownColor),
                       ),
                     ),
+                    vSpace(1.h),
                     Flexible(
-                      fit:FlexFit.tight ,
+                      fit: FlexFit.tight,
                       child: Text(
                         course.getSubscriptionType() ?? "",
-                        style: const PoppinsTextStyle()
-                            .size14()
+                        style: const TextStyle(fontFamily: "OpenSans")
+                            .size15()
                             .copyWith(color: brownColor),
                       ),
                     ),
                     if (course.validityEndDate != null)
                       Flexible(
-                        fit:FlexFit.tight ,
+                        fit: FlexFit.tight,
                         child: Text(
                           "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
-                          style: const PoppinsTextStyle()
-                              .size14()
+                          style: const TextStyle(fontFamily: "OpenSans")
+                              .size15()
                               .copyWith(color: brownColor),
                         ),
-                      ),
+                      )
                   ],
                 ),
               ),
@@ -259,19 +283,20 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Widget _tabBarView() {
-    return SizedBox(
-      height: 9.h,
+    return Align(
+      alignment: Alignment.bottomLeft,
       child: TabBar(
-        unselectedLabelStyle: const PoppinsTextStyle.regular()
+        unselectedLabelStyle: const TextStyle(fontFamily: "OpenSans")
             .size17()
             .copyWith(color: Colors.white),
-        labelStyle: const PoppinsTextStyle.regular()
-            .size17()
-            .copyWith(color: lightYellow),
+        labelStyle:
+            const TextStyle(fontFamily: "OpenSans", fontWeight: FontWeight.w900)
+                .size18()
+                .copyWith(color: Colors.yellowAccent),
         padding: const EdgeInsets.all(0),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 10.0),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 15.0),
         isScrollable: true,
-        indicatorColor: lightYellow,
+        indicatorColor: Colors.yellowAccent,
         tabs: _tabs,
         controller: _tabController,
         dividerColor: Colors.transparent,
@@ -338,7 +363,8 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                           SessionManager.instance.selectedProduct =
                               selectedProduct!;
 
-                          storeAFEvents(selectedProduct ,selectedProduct?.productName);
+                          storeAFEvents(
+                              selectedProduct, selectedProduct?.productName);
 
                           saveCourseAndRefresh(selectedProduct);
                         },
@@ -357,7 +383,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     setState(() {});
   }
 
-  void saveCourseAndRefresh(ProductModel? selectedProduct) async{
+  void saveCourseAndRefresh(ProductModel? selectedProduct) async {
     //save selected course
     pref.selectedProduct = selectedProduct;
     pref.selectedCourseCode = selectedProduct?.courseCode;
@@ -365,109 +391,97 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     pref.productStartDate = selectedProduct?.validityStartDate.toString();
     pref.productEndDate = selectedProduct?.validityEndDate.toString();
 
-     if(!(selectedProduct?.isMonthlySubscription==true)) {
-        if(isConnectionAvailable==true) {
-          showLoader(context);
-          if (!(pref.selectedProduct?.isOnline==false)) {
-            _bloc.checkProductDBExist(selectedProduct?.productCode).then((
-                value) {
-              if (!(value == true)) {
-                _bloc.getCoursePath().then((value) async{
-                  if (value) {
-                    hideLoader(context);
-                     await _bloc.insertColumnInCourseDB();
-                    gotoHomeScreen();
-                  }
-                });
-              } else {
-                hideLoader(context);
-                gotoHomeScreen();
-              }
-            });
-          }else
-          {
-            hideLoader(context);
-            await  doTask();
-          }
-
-        }else
-          {
-            AppMessage.errorMessage("Internet connection unavailable.");
-          }
-
-
-     }
-
+    if (!(selectedProduct?.isMonthlySubscription == true)) {
+      if (isConnectionAvailable == true) {
+        showLoader(context);
+        if (!(pref.selectedProduct?.isOnline == false)) {
+          _bloc.checkProductDBExist(selectedProduct?.productCode).then((value) {
+            if (!(value == true)) {
+              _bloc.getCoursePath().then((value) async {
+                if (value) {
+                  hideLoader(context);
+                  await _bloc.insertColumnInCourseDB();
+                  gotoHomeScreen();
+                }
+              });
+            } else {
+              hideLoader(context);
+              gotoHomeScreen();
+            }
+          });
+        } else {
+          hideLoader(context);
+          await doTask();
+        }
+      } else {
+        AppMessage.errorMessage("Internet connection unavailable.");
+      }
+    }
   }
 
+  Future<void> doTask() async {
+    var productDatabaseName =
+        SessionManager.instance.selectedProduct.productCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var userCode = SessionManager.instance.userModel.userCode;
 
+    String? result = '';
+    if (!isEmpty(productCode)) {
+      File dbFile =
+          File(await _bloc.getDatabasePath(productDatabaseName ?? ""));
+      DataBaseCopy dbCopy = DataBaseCopy();
+      String? strFolderLocation = pref.sdcardLocation;
+      String encryptedPath = path.join(
+        strFolderLocation ?? "",
+        SessionManager.instance.selectedProduct.productCode,
+        SessionManager.instance.selectedProduct.courseName,
+      );
 
-  Future<void> doTask()async{
-    var productDatabaseName = SessionManager.instance.selectedProduct.productCode;
-    var productCode=SessionManager.instance.selectedProduct.productCode;
-    var userCode=SessionManager.instance.userModel.userCode;
+      bool isDbFileCopied = pref.productDBCopySuccessFull;
 
-    String? result='';
- if(!isEmpty(productCode)) {
-   File dbFile = File(await _bloc.getDatabasePath(productDatabaseName ?? ""));
-   DataBaseCopy dbCopy = DataBaseCopy();
-   String? strFolderLocation = pref.sdcardLocation;
-   String encryptedPath = path.join(
-     strFolderLocation ?? "",
-     SessionManager.instance.selectedProduct.productCode,
-     SessionManager.instance.selectedProduct.courseName,
-   );
+      if (!(isDbFileCopied)) {
+        if (await dbFile.exists()) {
+          await dbFile.delete();
+        }
+        if (encryptedPath.isNotEmpty) {
+          String dbPath = path.dirname(dbFile.path);
+          bool isSuccess = await dbCopy.decryptDB(path.basename(dbFile.path),
+              encryptedPath, dbPath, MtConstants.databasePassword);
+          if (isSuccess) {
+            pref.productDBCopySuccessFull = true;
+            result = path.join(encryptedPath, dbFile.path);
+          } else {
+            result = null;
+          }
+        }
+      } else {
+        if (!await dbFile.exists()) {
+          if (encryptedPath.isNotEmpty) {
+            String dbPath = path.dirname(dbFile.path);
+            bool isSuccess = await dbCopy.decryptDB(path.basename(dbFile.path),
+                encryptedPath, dbPath, MtConstants.databasePassword);
+            if (isSuccess) {
+              pref.productDBCopySuccessFull = true;
+              result = path.join(encryptedPath, dbFile.path);
+            } else {
+              result = 'success';
+            }
+          } else {
+            result = 'success';
+          }
+        } else {
+          result = 'success';
+        }
+      }
+    }
 
-
-   bool isDbFileCopied = pref.productDBCopySuccessFull;
-
-   if (!(isDbFileCopied)) {
-     if (await dbFile.exists()) {
-       await dbFile.delete();
-     }
-     if (encryptedPath.isNotEmpty ) {
-       String dbPath = path.dirname(dbFile.path);
-       bool isSuccess = await dbCopy.decryptDB(
-           path.basename(dbFile.path), encryptedPath, dbPath,
-           MtConstants.databasePassword);
-    if (isSuccess) {
-         pref.productDBCopySuccessFull = true;
-         result = path.join(encryptedPath, dbFile.path);
-       } else {
-         result = null;
-       }
-     }
-   } else {
-     if (!await dbFile.exists()) {
-       if (encryptedPath.isNotEmpty ) {
-         String dbPath = path.dirname(dbFile.path);
-         bool isSuccess = await dbCopy.decryptDB(
-             path.basename(dbFile.path), encryptedPath, dbPath,
-             MtConstants.databasePassword);
-         if (isSuccess) {
-           pref.productDBCopySuccessFull = true;
-           result = path.join(encryptedPath, dbFile.path);
-         } else {
-           result = 'success';
-         }
-       }else {
-           result = 'success';
-         }
-     }else
-       {
-         result = 'success';
-       }
-   }
- }
-
-
-   if (!isEmpty(result)) {
-      if(!(result?.equalsIgnoreCase("success")==true)) {
+    if (!isEmpty(result)) {
+      if (!(result?.equalsIgnoreCase("success") == true)) {
         File file = File(result!);
         if (await file.exists()) {
           DateTime lastModified = await file.lastModified();
-          String formattedDate = DateFormat('yyyy-MM-dd HH:mm:ss').format(
-              lastModified);
+          String formattedDate =
+              DateFormat('yyyy-MM-dd HH:mm:ss').format(lastModified);
 
           if (formattedDate.isNotEmpty) {
             pref.contentStructureLastDownloadDate = formattedDate;
@@ -477,34 +491,30 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       }
 
       gotoHomeScreen();
-    /*  Navigator.of(context)
+      /*  Navigator.of(context)
           .pushNamedAndRemoveUntil(Routes.homeScreen, (r) => false);*/
-   }else {
-       if(pref.sdCartLocation)
-         {
-           await _bloc.getCoursePath().then((value) async{
-             if (value) {
-               _bloc.insertColumnInCourseDB();
-               await getAndSaveConfiguration();
-               gotoHomeScreen();
-             /*  Navigator.of(context).pushNamedAndRemoveUntil(
+    } else {
+      if (pref.sdCartLocation) {
+        await _bloc.getCoursePath().then((value) async {
+          if (value) {
+            _bloc.insertColumnInCourseDB();
+            await getAndSaveConfiguration();
+            gotoHomeScreen();
+            /*  Navigator.of(context).pushNamedAndRemoveUntil(
                    Routes.homeScreen, (r) => false);*/
-             }
-           });
-         } else {
-             await  showSDCardAlert();
-           }
-     }
-
-
+          }
+        });
+      } else {
+        await showSDCardAlert();
+      }
+    }
   }
 
-  showSDCardAlert() async{
-    AppMessage.showSDCardAlert(context, appName??"RobomatePlus", ()
-    async{
+  showSDCardAlert() async {
+    AppMessage.showSDCardAlert(context, appName ?? "RobomatePlus", () async {
       handleOnlineVia();
       Navigator.pop(context);
-    }, ()async{
+    }, () async {
       await _openSDFilePicker();
       Navigator.pop(context);
     });
@@ -527,10 +537,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           Utils.AFLogEvent("trial_period_enrolled", eventValue);
           Utils.FALogEvent("trial_period_enrolled", eventValue);
         }
-      }catch(e)
-      {
-
-      }
+      } catch (e) {}
 
       Navigator.pushNamedAndRemoveUntil(
           context, Routes.homeScreen, (route) => false);
@@ -557,28 +564,27 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       AppMessage.errorMessage(error);
     });*/
   }
-  Future< void> handleOnlineVia() async{
+
+  Future<void> handleOnlineVia() async {
     showLoader(context);
-    if( isConnectionAvailable)
-    {
-      await _bloc.getCoursePath().then((value) async{
+    if (isConnectionAvailable) {
+      await _bloc.getCoursePath().then((value) async {
         if (value) {
           hideLoader(context);
           _bloc.insertColumnInCourseDB();
           await getAndSaveConfiguration();
 
           gotoHomeScreen();
-        /*  Navigator.of(context).pushNamedAndRemoveUntil(
+          /*  Navigator.of(context).pushNamedAndRemoveUntil(
               Routes.homeScreen, (r) => false);*/
         }
       });
-    }else
-    {
+    } else {
       hideLoader(context);
       AppMessage.errorMessage("Internet connection unavailable.");
     }
-
   }
+
   Future<void> getAndSaveConfiguration() async {
     showLoader(context);
     try {
@@ -587,11 +593,11 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       }, onError: (error) {
         hideLoader(context);
       });
-    }catch(e)
-    {
+    } catch (e) {
       hideLoader(context);
     }
   }
+
   Future<void> _openSDFilePicker() async {
     String _filePath = '';
     FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -603,31 +609,115 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       _filePath = result.files.single.path!;
 
       if (_filePath.contains(MtConstants.externalSDCardLocName)) {
-        String sdcardPath = '${_filePath.substring(0, _filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+        String sdcardPath =
+            '${_filePath.substring(0, _filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
 
-        pref.sdcardLocation=sdcardPath;
-        pref.sdCartLocation =true;
-        AppMessage.successMessage("Your SD card path has been successfully updated.");
+        pref.sdcardLocation = sdcardPath;
+        pref.sdCartLocation = true;
+        AppMessage.successMessage(
+            "Your SD card path has been successfully updated.");
       } else {
         AppMessage.errorMessage("Unable to find sdcard location.");
       }
     } else {
       AppMessage.errorMessage("Unable to find sdcard location.");
-
     }
   }
 
-  void storeAFEvents(ProductModel?  productModel, String? categoryName) {
-    Map<String,dynamic> eventValue = {"product_code" :productModel?.productCode,"product_name":productModel?.productName};
+  void storeAFEvents(ProductModel? productModel, String? categoryName) {
+    Map<String, dynamic> eventValue = {
+      "product_code": productModel?.productCode,
+      "product_name": productModel?.productName
+    };
     Utils.AFLogEvent("Product_view", eventValue);
     Utils.FALogEvent("Product_view", eventValue);
     Utils.FLlogEvent("Product_view", eventValue);
 
-    Map<String,dynamic> courseAfEventValue = {"course_selected" :productModel?.courseName,"category_name":categoryName};
+    Map<String, dynamic> courseAfEventValue = {
+      "course_selected": productModel?.courseName,
+      "category_name": categoryName
+    };
     Utils.AFLogEvent("course_selected", courseAfEventValue);
     Utils.FALogEvent("course_selected", courseAfEventValue);
     Utils.FLlogEvent("course_selected", courseAfEventValue);
+  }
 
-
+  Widget buildCourseListTablet() {
+    return Container(
+      height: 13.h,
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: _listProductModel.length,
+        itemBuilder: (BuildContext context, int index) {
+          final course = _listProductModel[index];
+          final backgroundColor = course.getSubscriptionType() == "Premium"
+              ? lightYellow
+              : course.getSubscriptionType() == "Trial Period"
+                  ? dynReportProgressBackColor
+                  : course.getSubscriptionType() == "Expried"
+                      ? dynQuestionText
+                      : lightYellow;
+          return GestureDetector(
+            onTap: () {
+              SessionManager.instance.selectedProduct = course;
+              storeAFEvents(course, selectedProduct?.productName);
+              saveCourseAndRefresh(course);
+            },
+            child: Container(
+              width: 35.w,
+              margin: const EdgeInsets.symmetric(horizontal: 8.0),
+              padding: const EdgeInsets.all(8.0),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(
+                  Radius.circular(0),
+                ),
+                color: backgroundColor,
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                      fit: AppHelper.instance.isTablet(context)
+                          ? FlexFit.tight
+                          : FlexFit.loose,
+                      child: Text(
+                        course.productName?.replaceAll("_", "") ?? "N/A",
+                        maxLines: 2,
+                        style: const PoppinsTextStyle.semiBold()
+                            .size15()
+                            .copyWith(color: brownColor),
+                      ),
+                    ),
+                    Flexible(
+                      fit: FlexFit.tight,
+                      child: Text(
+                        course.getSubscriptionType() ?? "",
+                        style: const TextStyle(fontFamily: "OpenSans")
+                            .size15()
+                            .copyWith(color: brownColor),
+                      ),
+                    ),
+                    if (course.validityEndDate != null)
+                      Flexible(
+                        fit: FlexFit.tight,
+                        child: Text(
+                          "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                          style: const TextStyle(fontFamily: "OpenSans")
+                              .size15()
+                              .copyWith(color: brownColor),
+                        ),
+                      )
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }

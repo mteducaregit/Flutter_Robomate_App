@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:blur/blur.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
@@ -162,7 +164,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           ),
         ),
         alignment: Alignment.center,
-        child: Icon(
+        child: const Icon(
           Icons.arrow_forward_ios_outlined, // Book icon for preview
           color: Colors.white,
           size: 30,
@@ -172,12 +174,49 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   }
 
   appBar(BookState state) {
+    return PreferredSize(
+      preferredSize: Size.fromHeight(60.0),
+      child: Container(
+        decoration: BoxDecoration(
+          color: darkPinkColor,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.7),
+              spreadRadius: 2,
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: AppBar(
+          systemOverlayStyle: SystemUiOverlayStyle(
+            statusBarColor: Colors.pink[800],
+          ),
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+            onPressed: () {
+              bool value = state.isDownloading;
+              if (!value) {
+                Navigator.pop(context);
+              }
+            },
+          ),
+          title: Text("OverView",
+              style: const PoppinsTextStyle.semiBold(color: Colors.white)
+                  .size16()),
+        ),
+      ),
+    );
+  }
+  /*appBar(BookState state) {
     return AppBar(
       systemOverlayStyle: SystemUiOverlayStyle(
         statusBarColor: Colors.pink[800],
       ),
       shadowColor: darkPinkColor,
-      elevation: 0,
+      elevation: 5.1,
       backgroundColor: darkPinkColor,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
@@ -193,7 +232,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
         style: const PoppinsTextStyle.semiBold(color: Colors.white).size16(),
       ),
     );
-  }
+  }*/
 
   Widget buildHeader(BookState state) {
     return Stack(
@@ -201,14 +240,15 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
       children: [
         Blur(
           blur: 7,
-          blurColor: Colors.grey.shade500,
+          colorOpacity: 0.2,
+          blurColor: Colors.transparent,
           child: Container(
             height: context.deviceType() == ScreenType.mobile ? 20.h : 30.h,
             decoration: BoxDecoration(
               image: DecorationImage(
                 image:
                     NetworkImage("${bookItem?.baseurl}${bookItem?.thumbnail}"),
-                fit: BoxFit.fill,
+                fit: BoxFit.cover,
               ),
             ),
           ),
@@ -264,7 +304,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
         ),
         if (context.deviceType() == ScreenType.tablet)
           Padding(
-            padding: EdgeInsets.only(
+            padding: const EdgeInsets.only(
                 left: 650.0, right: 0.0, top: 220.0, bottom: 10.0),
             child: floatingButton(state),
           ),
@@ -274,15 +314,16 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   Widget buildDisableDownload(BookState state) {
     bool isTablet = MediaQuery.of(context).size.width >= 600;
+
     return Material(
-      elevation: 2,
+      elevation: 0,
       child: Stack(
         children: [
           Blur(
             blur: 0.5,
-            blurColor: Colors.white54,
+            blurColor: Colors.transparent,
             child: FadeInImage(
-              width: isTablet ? 20.w : 25.w,
+              width: isTablet ? 15.w : 25.w,
               height: isTablet ? 27.h : 17.h,
               fit: BoxFit.fill,
               image: CachedNetworkImageProvider(
@@ -291,8 +332,8 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
               imageErrorBuilder: (context, error, stackTrace) {
                 return Image.asset(
                   'assets/images/book_placeholder.png',
-                  width: 25.w,
-                  height: 17.h,
+                  width: isTablet ? 20.w : 25.w,
+                  height: isTablet ? 27.h : 17.h,
                   fit: BoxFit.fill,
                 );
               },
@@ -334,10 +375,12 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                           ),
                         )
                       else
+                        const Spacer(),
+                      if (!isTablet)
                         Center(
                           child: SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.25,
-                            height: MediaQuery.of(context).size.width * 0.25,
+                            width: MediaQuery.of(context).size.width * 0.20,
+                            height: MediaQuery.of(context).size.width * 0.20,
                             child: SimpleCircularProgressBar(
                               valueNotifier: valueNotifier,
                               progressStrokeWidth: 6,
@@ -350,10 +393,118 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                                     : buildDownloadStop();
                               },
                               progressColors: [Colors.green.shade700],
-                              backColor: Colors.black.withOpacity(0.2),
+                              backColor: Colors.black.withOpacity(0.3),
                             ),
                           ),
                         ),
+                      if (state.status == BookStatus.valid &&
+                          (state.bookDownloadValue ?? 0) > 0)
+                        Expanded(
+                          child: Text(
+                            "Is Downloading",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const PoppinsTextStyle.bold(
+                                    color: Colors.black54)
+                                .size12(),
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /* Widget buildDisableDownload(BookState state) {
+    bool isTablet = MediaQuery.of(context).size.width >= 600;
+    return Material(
+      elevation: 0,
+      child: Stack(
+        children: [
+          Blur(
+            blur: 0.5,
+            blurColor: Colors.transparent,
+            child: FadeInImage(
+              width: isTablet ? 20.w : 25.w,
+              height: isTablet ? 27.h : 17.h,
+              fit: BoxFit.fill,
+              image: CachedNetworkImageProvider(
+                  "${bookItem?.baseurl}${bookItem?.thumbnail}"),
+              placeholder: AssetImage("assets/images/book_placeholder.png"),
+              imageErrorBuilder: (context, error, stackTrace) {
+                return Image.asset(
+                  'assets/images/book_placeholder.png',
+                  width: 25.w,
+                  height: 17.h,
+                  fit: BoxFit.fill,
+                );
+              },
+            ),
+          ),
+          Positioned.fill(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: InkWell(
+                  onTap: () async {
+                    if (state.isDownloading == true) {
+                      await stopDownloading();
+                    } else {
+                      downloadStart(
+                          bookItem?.baseurl, bookItem?.dburl, bookItem?.bookid);
+                    }
+                  },
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      if (context.deviceType() == ScreenType.tablet)
+                        SizedBox(
+                          width: 100,
+                          height: 150,
+                          child: SimpleCircularProgressBar(
+                            valueNotifier: valueNotifier,
+                            progressStrokeWidth: 6,
+                            backStrokeWidth: 6,
+                            mergeMode: true,
+                            onGetText: (value) {
+                              return state.status == BookStatus.valid &&
+                                      (state.bookDownloadValue ?? 0) > 0
+                                  ? buildDownloadStart(value)
+                                  : buildDownloadStop();
+                            },
+                            progressColors: [Colors.green.shade700],
+                            backColor: Colors.black.withOpacity(0.2),
+                          ),
+                        )
+                      else
+                        Spacer(),
+                      Center(
+                        child: SizedBox(
+                          width: MediaQuery.of(context).size.width * 0.25,
+                          height: MediaQuery.of(context).size.width * 0.25,
+                          child: SimpleCircularProgressBar(
+                            valueNotifier: valueNotifier,
+                            progressStrokeWidth: 6,
+                            backStrokeWidth: 6,
+                            mergeMode: true,
+                            onGetText: (value) {
+                              return state.status == BookStatus.valid &&
+                                      (state.bookDownloadValue ?? 0) > 0
+                                  ? buildDownloadStart(value)
+                                  : buildDownloadStop();
+                            },
+                            progressColors: [Colors.green.shade700],
+                            backColor: Colors.black.withOpacity(0.3),
+                          ),
+                        ),
+                      ),
                       if (state.status == BookStatus.valid &&
                           (state.bookDownloadValue ?? 0) > 0)
                         Flexible(
@@ -377,7 +528,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
         ],
       ),
     );
-  }
+  }*/
 
   Widget buildEnableDownload() {
     bool isTablet = MediaQuery.of(context).size.width >= 600;
@@ -388,7 +539,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
             goToPdfReaderScreen(bookItem, context, bookTocList?.elementAt(0));
           },
           child: FadeInImage(
-            width: isTablet ? 20.w : 25.w,
+            width: isTablet ? 15.w : 25.w,
             height: isTablet ? 27.h : 17.h,
             fit: BoxFit.fill,
             image: CachedNetworkImageProvider(
@@ -412,7 +563,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
       style: TextStyle(
           fontFamily: "Robo",
           fontSize: 40,
-          color: Colors.black54,
+          color: Colors.white,
           fontWeight: FontWeight.bold),
     );
   }
@@ -436,12 +587,14 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
         child: Row(children: [
           Expanded(
             flex: 6,
-            child: Text(
-              "$index  ${tocItem?.title.toString()}",
-              style: PoppinsTextStyle.medium(
+            child: Text("$index  ${tocItem?.title.toString()}",
+                style: TextStyle(
+                  fontFamily: "OpenSans",
+                  color: Colors.grey.shade900,
+                ).size15() /*PoppinsTextStyle.medium(
                 color: Colors.grey.shade900,
-              ).size14(),
-            ),
+              ).size14(),*/
+                ),
           ),
           Expanded(
               flex: 1,

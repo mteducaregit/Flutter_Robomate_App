@@ -67,7 +67,7 @@ class _KChaptersHasDataState extends BaseState<KChaptersHasData> {
               modules: widget.modules,
               lectures: widget.lectures,
               chapters: widget.chapters),
-          floatingActionButton: FloatingActionButton(
+        /*  FloatingActionButton(
             onPressed: widget.onClickFab,
             backgroundColor: redDarkColor,
             shape: const CircleBorder(),
@@ -76,7 +76,9 @@ class _KChaptersHasDataState extends BaseState<KChaptersHasData> {
               style:
                   const PoppinsTextStyle.medium(color: Colors.white).size14(),
             ),
-          )),
+          )*/
+
+      ),
     );
   }
 

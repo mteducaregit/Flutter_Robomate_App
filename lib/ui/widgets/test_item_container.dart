@@ -174,11 +174,8 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
     return  Column(
         children: [
           buildTestDetailsRow(),
-          testSolutionIsLock
-              ? buildSolutionContainer()
-              : const SizedBox(
-                  height: 0,
-                )
+           buildSolutionContainer()
+
         ],
       );
   }
@@ -346,7 +343,8 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
         widget.listener.testClick(widget.lectureTest, false);
       },
       child: Container(
-        color: HexColor.fromHex("#DEF3FF"),
+        color: testSolutionIsLock
+            ? Colors.black12 : HexColor.fromHex("#DEF3FF"),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [

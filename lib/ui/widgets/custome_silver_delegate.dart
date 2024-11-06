@@ -20,7 +20,7 @@ class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
           Expanded(
             flex: 6,
             child: Text("Table of Content",
-                style: TextStyle(fontFamily: "OpenSans", color: Colors.black54)
+                style: TextStyle(fontFamily: "OpenSans", color: Colors.black)
                     .size16()
                 // const PoppinsTextStyle.bold(color: Colors.black54).size16(),
                 ),

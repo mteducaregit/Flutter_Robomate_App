@@ -73,85 +73,98 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       }
     }
     return BlocBuilder<HomeBloc, HomeState>(
-      bloc: _bloc,
-      builder: (context, state) {
-        return Scaffold(
-          extendBodyBehindAppBar: true,
-          appBar: AppBar(
-            leading: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_ios_new,
-                  color: Colors.white,
-                ),
-                onPressed: () {
-                  Navigator.pop(context);
-                }),
-            title: Text(
-              widget.isFromLMSCategory
-                  ? "Please select a course below"
-                  : "My Subscribed Course(s)",
-              style: const PoppinsTextStyle().size18().colorWhite(),
-            ),
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            centerTitle: true,
-          ),
-          body: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                height: widget.isFromLMSCategory
-                    ? 20.h
-                    : _listProductModel.isEmpty
-                        ? 26.5.h
-                        : 50.h,
-                padding: const EdgeInsets.only(top: 100, bottom: 0),
-                decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('assets/images/bg_curriculum.png'),
-                      fit: BoxFit.contain,
-                    ),
-                    color: redDarkColor),
-                child: widget.isFromLMSCategory == false
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          _listProductModel.isNotEmpty
-                              ? buildProductListContainer()
-                              : const SizedBox(),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 20.0),
-                            child: Text(
-                              "Browse Other Course(s)",
-                              style: const PoppinsTextStyle()
-                                  .size17()
-                                  .colorWhite(),
-                            ),
-                          ),
-                          if (_tabController != null)
-                            Expanded(child: _tabBarView()),
-                        ],
-                      )
-                    : Expanded(child: _tabBarView()),
+        bloc: _bloc,
+        builder: (context, state) {
+          return Scaffold(
+            extendBodyBehindAppBar: true,
+            appBar: AppBar(
+              leading: IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new,
+                    color: Colors.white,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                  }),
+              title: Text(
+                widget.isFromLMSCategory
+                    ? "Please select a course below"
+                    : "My Subscribed Course(s)",
+                style: const TextStyle(fontFamily: "OpenSans")
+                    .size18()
+                    .colorWhite(),
               ),
-              Expanded(child: buildBoardAndCourse()),
-            ],
-          ),
-        );
-      },
-    );
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+            ),
+            body: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Container(
+                  height: widget.isFromLMSCategory
+                      ? 20.h
+                      : _listProductModel.isEmpty
+                          ? 26.5.h
+                          : (context.deviceType() == ScreenType.mobile
+                              ? 43.h
+                              : 50.h),
+                  padding: const EdgeInsets.only(top: 100, bottom: 0),
+                  decoration: const BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('assets/images/bg_curriculum.png'),
+                        fit: BoxFit.contain,
+                      ),
+                      color: redDarkColor),
+                  child: widget.isFromLMSCategory == false
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            _listProductModel.isNotEmpty
+                                ? buildProductListContainer()
+                                : const SizedBox(),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 20.0),
+                              child: Text(
+                                "Browse Other Course(s)",
+                                style: const TextStyle(fontFamily: "OpenSans")
+                                    .size17()
+                                    .colorWhite(),
+                              ),
+                            ),
+                            if (_tabController != null)
+                              Expanded(child: _tabBarView()),
+                          ],
+                        )
+                      : Expanded(child: _tabBarView()),
+                ),
+                Expanded(child: buildBoardAndCourse()),
+              ],
+            ),
+          );
+        });
   }
 
   Widget buildProductListContainer() {
-    return Column(
-      children: [
-        buildCourseList(),
-        vSpace(2.h),
-        buildDivider(),
-        vSpace(2.h),
-      ],
-    );
+    if (context.deviceType() == ScreenType.mobile) {
+      return Column(
+        children: [
+          buildCourseList(),
+          vSpace(2.h),
+          buildDivider(),
+          vSpace(2.h),
+        ],
+      );
+    } else {
+      return Column(
+        children: [
+          buildCourseListTablet(),
+          vSpace(2.h),
+          buildDivider(),
+          vSpace(2.h),
+        ],
+      );
+    }
   }
 
   Widget buildCourseList() {
@@ -177,12 +190,12 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
               saveCourseAndRefresh(course);
             },
             child: Container(
-              width: 70.w,
+              width: 60.w,
               margin: const EdgeInsets.symmetric(horizontal: 8.0),
               padding: const EdgeInsets.all(8.0),
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(3),
+                borderRadius: BorderRadius.all(
+                  Radius.circular(0),
                 ),
                 color: backgroundColor,
               ),
@@ -204,12 +217,13 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                             .copyWith(color: brownColor),
                       ),
                     ),
+                    vSpace(1.h),
                     Flexible(
                       fit: FlexFit.tight,
                       child: Text(
                         course.getSubscriptionType() ?? "",
-                        style: const PoppinsTextStyle()
-                            .size14()
+                        style: const TextStyle(fontFamily: "OpenSans")
+                            .size15()
                             .copyWith(color: brownColor),
                       ),
                     ),
@@ -218,11 +232,11 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                         fit: FlexFit.tight,
                         child: Text(
                           "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
-                          style: const PoppinsTextStyle()
-                              .size14()
+                          style: const TextStyle(fontFamily: "OpenSans")
+                              .size15()
                               .copyWith(color: brownColor),
                         ),
-                      ),
+                      )
                   ],
                 ),
               ),
@@ -270,19 +284,20 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Widget _tabBarView() {
-    return SizedBox(
-      height: 9.h,
+    return Align(
+      alignment: Alignment.bottomLeft,
       child: TabBar(
-        unselectedLabelStyle: const PoppinsTextStyle.regular()
+        unselectedLabelStyle: const TextStyle(fontFamily: "OpenSans")
             .size17()
             .copyWith(color: Colors.white),
-        labelStyle: const PoppinsTextStyle.regular()
-            .size17()
-            .copyWith(color: lightYellow),
+        labelStyle:
+            const TextStyle(fontFamily: "OpenSans", fontWeight: FontWeight.w900)
+                .size18()
+                .copyWith(color: Colors.yellowAccent),
         padding: const EdgeInsets.all(0),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 10.0),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 15.0),
         isScrollable: true,
-        indicatorColor: lightYellow,
+        indicatorColor: Colors.yellowAccent,
         tabs: _tabs,
         controller: _tabController,
         dividerColor: Colors.transparent,
@@ -586,18 +601,18 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Future<void> _openSDFilePicker() async {
-    String filePath = '';
+    String _filePath = '';
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['txt'],
     );
 
     if (result != null) {
-      filePath = result.files.single.path!;
+      _filePath = result.files.single.path!;
 
-      if (filePath.contains(MtConstants.externalSDCardLocName)) {
+      if (_filePath.contains(MtConstants.externalSDCardLocName)) {
         String sdcardPath =
-            '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+            '${_filePath.substring(0, _filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
 
         pref.sdcardLocation = sdcardPath;
         pref.sdCartLocation = true;
@@ -608,6 +623,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       }
     } else {
       AppMessage.errorMessage("Unable to find sdcard location.");
+
     }
   }
 
@@ -627,5 +643,84 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     Utils.AFLogEvent("course_selected", courseAfEventValue);
     Utils.FALogEvent("course_selected", courseAfEventValue);
     Utils.FLlogEvent("course_selected", courseAfEventValue);
+  }
+
+  Widget buildCourseListTablet() {
+    return Container(
+      height: 13.h,
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: _listProductModel.length,
+        itemBuilder: (BuildContext context, int index) {
+          final course = _listProductModel[index];
+          final backgroundColor = course.getSubscriptionType() == "Premium"
+              ? lightYellow
+              : course.getSubscriptionType() == "Trial Period"
+                  ? dynReportProgressBackColor
+                  : course.getSubscriptionType() == "Expried"
+                      ? dynQuestionText
+                      : lightYellow;
+          return GestureDetector(
+            onTap: () {
+              SessionManager.instance.selectedProduct = course;
+              storeAFEvents(course, selectedProduct?.productName);
+              saveCourseAndRefresh(course);
+            },
+            child: Container(
+              width: 35.w,
+              margin: const EdgeInsets.symmetric(horizontal: 8.0),
+              padding: const EdgeInsets.all(8.0),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(
+                  Radius.circular(0),
+                ),
+                color: backgroundColor,
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Flexible(
+                      flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                      fit: AppHelper.instance.isTablet(context)
+                          ? FlexFit.tight
+                          : FlexFit.loose,
+                      child: Text(
+                        course.productName?.replaceAll("_", "") ?? "N/A",
+                        maxLines: 2,
+                        style: const PoppinsTextStyle.semiBold()
+                            .size15()
+                            .copyWith(color: brownColor),
+                      ),
+                    ),
+                    Flexible(
+                      fit: FlexFit.tight,
+                      child: Text(
+                        course.getSubscriptionType() ?? "",
+                        style: const TextStyle(fontFamily: "OpenSans")
+                            .size15()
+                            .copyWith(color: brownColor),
+                      ),
+                    ),
+                    if (course.validityEndDate != null)
+                      Flexible(
+                        fit: FlexFit.tight,
+                        child: Text(
+                          "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                          style: const TextStyle(fontFamily: "OpenSans")
+                              .size15()
+                              .copyWith(color: brownColor),
+                        ),
+                      )
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }

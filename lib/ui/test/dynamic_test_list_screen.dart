@@ -6,7 +6,6 @@ import 'package:robomate/bloc/filter_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../models/dynamic_test_tile_model.dart';
 import '../../models/subject_list_model.dart';
 import '../widgets/dynamic_test_list_item_container.dart';
 
@@ -65,8 +64,8 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
 
     String? filter = "1";
-    String? fromDate = pref.dynamicSelectFromDate??"";
-    String? toDate = pref.dynamicSelectFromDate??"";
+    String? fromDate = pref.dynamicSelectFromDate ?? "";
+    String? toDate = pref.dynamicSelectFromDate ?? "";
     try {
       fromDate = formatter.format(formatter.parse(fromDate ?? ""));
       DateTime date2 = formatter.parse(toDate ?? "");
@@ -88,8 +87,8 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
 
       _bloc.getDynamicTestTileFromDB(
           _bloc.state.subjectList
-              ?.elementAt(_tabController?.index ?? 0)
-              .subjectCode ??
+                  ?.elementAt(_tabController?.index ?? 0)
+                  .subjectCode ??
               "",
           "",
           "",
@@ -106,7 +105,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           return Scaffold(
             appBar: appBar(state),
             body: (state.testTileList?.length != null &&
-                (state.testTileList?.isNotEmpty==true))
+                    (state.testTileList?.isNotEmpty == true))
                 ? testList(state)
                 : emptyTestList(state),
             floatingActionButton: (state.testTileList?.length != null &&
@@ -159,8 +158,9 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           icon: const Text("ũ",
               style: TextStyle(
                   fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
-          onPressed: () {
-            Intro.of(context).start();
+          onPressed: () async {
+            await Future.delayed(const Duration(milliseconds: 100));
+            Intro.of(context).start(reset: true);
           },
         )
       ],
@@ -275,6 +275,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
         positiveButtonText: "Show",
         negativeButtonText: "Cancel", onTimePickerPressed: (bloc) {
       showTimePicker(bloc);
+      return null;
     });
   }
 

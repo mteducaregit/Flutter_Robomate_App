@@ -295,15 +295,24 @@ int prevIndex=0;
                                       BlocProvider.of<DynamicQuestionsOneTimeBloc>(
                                           context)));
                         },
+                      onSelectedSection:(index)
+                      {
+                        BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                            KTDynamicQuestionsSectionSelectEvent(
+                                oneTimeBloc: BlocProvider.of<DynamicQuestionsOneTimeBloc>(
+                                    context),
+                                index: index));
+                      },
+                      section:(state.uiState as QuestionsUiHasQuestionData).section??[],
                         questions:
                             (state.uiState as QuestionsUiHasQuestionData).questions,
-                        currentIndex: state.currentIndex,
+                      questionCurrentIndex: state.questionCurrentIndex,
                         onTabItem: (int tabbedIndex) {
                           BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
                               KTDynamicQuestionsTabIndexEvent(index: tabbedIndex));
                         },
                         onSelectedAnswer: (String selectedAnswer, int index) {
-                          QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasQuestionData).questions[state.currentIndex].questionType ?? '');
+                          QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex].questionType ?? '');
                           switch (type) {
                             case QuestionType.singleChoice:
                             case QuestionType.matchColumn:
@@ -329,7 +338,7 @@ int prevIndex=0;
                                 {
                                   prevIndex=index;
                                   selectedOption.clear();
-                                  selectedOption.addAll( (state.uiState as QuestionsUiHasQuestionData).questions[state.currentIndex].userSelectedOption!.split(","));
+                                  selectedOption.addAll( (state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex].userSelectedOption!.split(","));
 
                                   if (selectedOption.contains(selectedAnswer) ==
                                       true) {
@@ -356,7 +365,7 @@ int prevIndex=0;
 
 
                         }, onSelectedAnswerDialog: (answer, indexValue) {
-                      QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasQuestionData).questions[state.currentIndex].questionType ?? '');
+                      QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex].questionType ?? '');
                       switch (type) {
                         case QuestionType.singleChoice:
                           break;
@@ -383,7 +392,7 @@ int prevIndex=0;
                           BlocProvider.of<KTDynamicQuestionsBloc>(context)
                               .add(KTDynamicQuestionsSelectOrderDialogEvent( oneTimeBloc:
                           BlocProvider.of<DynamicQuestionsOneTimeBloc>(
-                              context),index: indexValue,question: (state.uiState as QuestionsUiHasQuestionData).questions[state.currentIndex]
+                              context),index: indexValue,question: (state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex]
                           ));
                           break;
                       }

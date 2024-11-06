@@ -36,7 +36,7 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
           emit(state.passData(data: event.data,onlineAssignmentId: event.onlineAssignmentId));
           break;
         case KTDynamicQuestionsTabIndexEvent():
-          emit(state.updateCurrentPage(index: event.index));
+          emit(state.updateQuestionCurrentPage(index: event.index));
           break;
         case KTDynamicQuestionsClickNextEvent():
           await _onPageIncrease(emitter: emit);
@@ -92,15 +92,22 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
         case KTDynamicQuestionsClickOnMarkEvent():
 
           break;
+        case KTDynamicQuestionsSectionSelectEvent():
+        await  _onPageSectionSelect(emitter: emit);
+          break;
 
       }
     });
   }
+Future<void> _onPageSectionSelect({required Emitter<KTDynamicQuestionsState> emitter})
+async{
+  final newPage = state.sectionCurrentIndex + 1;
+  emitter(state.updateSectionCurrentPage(index: newPage));
+}
 
-  Future<void> _onPageIncrease(
-      {required Emitter<KTDynamicQuestionsState> emitter}) async {
-    final newPage = state.currentIndex + 1;
-    emitter(state.updateCurrentPage(index: newPage));
+  Future<void> _onPageIncrease({required Emitter<KTDynamicQuestionsState> emitter}) async {
+    final newPage = state.questionCurrentIndex + 1;
+    emitter(state.updateQuestionCurrentPage(index: newPage));
   }
   Future<void> _onPageRefresh(
       {required Emitter<KTDynamicQuestionsState> emitter , required bool isRefresh}) async {
@@ -119,7 +126,7 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
     final hasData = QuestionsUiHasQuestionData( section: sectionList, questions: questions);
     final errorState = QuestionsUiError();
 
-    sectionList.isNotEmpty
+    questions.isNotEmpty
         ? emitter(state.setState(state: hasData))
         : emitter(state.setState(state: errorState));
   }
@@ -168,11 +175,11 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
       {required Emitter<KTDynamicQuestionsState> emitter}) async {
     final questions = (state.uiState as QuestionsUiHasQuestionData).questions;
 
-    QuestionModel current = questions[state.currentIndex];
+    QuestionModel current = questions[state.questionCurrentIndex];
     bool hasAnswered = current.userSelectedOption?.isNotEmpty ?? false;
 
     emitter(state.setSkip(
-      index: state.currentIndex,
+      index: state.questionCurrentIndex,
       hasSkipped: hasAnswered ? false : true,
     ));
     add(KTDynamicQuestionsClickNextEvent());

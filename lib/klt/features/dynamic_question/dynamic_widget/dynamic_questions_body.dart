@@ -4,11 +4,13 @@ import 'package:robomate/klt/features/questions/dynamic_widget/questions_bottom.
 import 'package:robomate/klt/features/questions/tabs/questions_tab_view.dart';
 
 import '../../../../models/question_model.dart';
+import '../tabs/dynamic_questions_tab_view.dart';
 
 class DynamicQuestionsHasDataScreen extends StatelessWidget {
   final List<QuestionModel> questions;
+  final List<QuestionModel> section;
   final VoidCallback onEnd;
-  final int currentIndex;
+  final int questionCurrentIndex;
   final Function(int) onTabItem;
   final Function(int) onSkip;
   final Function(int) onNext;
@@ -16,6 +18,8 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
 
   final Function(String, int) onSelectedAnswer;
   final Function(String,int) onSelectedAnswerDialog;
+  final Function( int?) onSelectedSection;
+
   final bool? isRefresh;
   const DynamicQuestionsHasDataScreen({
     super.key,
@@ -25,9 +29,12 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
     required this.onEnd,
     required this.onMark,
     required this.questions,
-    required this.currentIndex,
+    required this.section,
+    required this.questionCurrentIndex,
     required this.onTabItem,
     required this.onSelectedAnswer,
+    required this.onSelectedSection,
+
     required this.onSelectedAnswerDialog
   });
 
@@ -36,36 +43,38 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
     // last item - NEXT, SKIP = disable
     // first item - NEXT : if(hasSelected) true else false
 
-    bool hasAnswered = questions[currentIndex].userSelectedOption?.isNotEmpty ?? false;
-    bool hasSkipped = questions[currentIndex].isSkip ?? false;
+    bool hasAnswered = questions[questionCurrentIndex].userSelectedOption?.isNotEmpty ?? false;
+    bool hasSkipped = questions[questionCurrentIndex].isSkip ?? false;
     bool hasDone = hasSkipped || hasAnswered;
-    bool canNext = currentIndex == questions.length - 1 ? false : hasDone;
-    bool canSkip = currentIndex != questions.length - 1;
+    bool canNext = questionCurrentIndex == questions.length - 1 ? false : hasDone;
+    bool canSkip = questionCurrentIndex != questions.length - 1;
 
-    bool isMarkReview = questions[currentIndex].isMarkForReview==true?true:false;
+    bool isMarkReview = questions[questionCurrentIndex].isMarkForReview==true?true:false;
 
     return Column(
       children: [
         Expanded(
-            child: QuestionsTabAndPagerView(
+            child: DynamicQuestionsTabAndPagerView(
               isRefresh:isRefresh ,
           questions: questions,
-          currentIndex: currentIndex,
+                section:section,
+          currentIndex: questionCurrentIndex,
           onTabItem: onTabItem,
+          onSelectedSection: onSelectedSection,
           onSelectedAnswer: onSelectedAnswer,
                 onSelectedAnswerDialog:onSelectedAnswerDialog
         )),
         DynamicQuestionsBottomSection(
           onSkip: () {
-            onSkip(currentIndex);
+            onSkip(questionCurrentIndex);
           },
           onNext: () {
-            onNext(currentIndex);
+            onNext(questionCurrentIndex);
           },
           onEnd: onEnd,
           enabledSkip: canSkip,
           enabledNext: canNext, onMark:(){
-          onMark(currentIndex);
+          onMark(questionCurrentIndex);
         }, isMarkReview: isMarkReview,
         )
       ],

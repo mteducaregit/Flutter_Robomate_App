@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -11,6 +12,7 @@ import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../models/chapter_module_model.dart';
 import '../../utils/session_manager.dart';
+import '../../utils/utils.dart';
 import '../widgets/chapter_list_item_container.dart';
 import '../widgets/gamification_view.dart';
 
@@ -93,7 +95,15 @@ class _CourseScreenState extends BaseState<CourseScreen>
                                             width: 100.w,
                                             padding: const EdgeInsets.only(
                                                 left: 10, right: 10, top: 10),
-                                            child: TextFormField(
+                                            child:
+                                            IntroStepBuilder(
+                                                order: 3,
+                                                overlayBuilder: (params) {
+                                                  return buildHelperOverlay(params, Utils.searchVideoHelpText);
+                                                },
+                                                builder: (context, key) =>
+                                            TextFormField(
+                                              key:key ,
                                               controller: bloc.searchController,
                                               keyboardType: TextInputType.text,
                                               decoration: InputDecoration(
@@ -143,7 +153,7 @@ class _CourseScreenState extends BaseState<CourseScreen>
                                                       .semiBold(
                                                       color: Colors.black54)
                                                   .size16(),
-                                            ),
+                                            )),
                                           ),
                                           state.isSearchEnable == true
                                               ? Expanded(
@@ -202,7 +212,16 @@ class _CourseScreenState extends BaseState<CourseScreen>
       ),
       backgroundColor: HexColor.fromHex(
           SessionManager.instance.selectedSubject?.subjectColor ?? ""),
-      bottom: _tabBarView(),
+      bottom:  PreferredSize(
+        preferredSize:
+        const Size.fromHeight(50),
+        child: IntroStepBuilder(
+        order: 2,
+        overlayBuilder: (params) {
+            return buildHelperOverlay(params, Utils.subjectListHelpText);
+            },
+            builder: (context, key) => _tabBarView(key)),
+      ),
       title: Text("Course",
           style: const TextStyle(fontFamily: "OpenSans", color: Colors.white)
               .size16() //const PoppinsTextStyle.medium(color: Colors.white).size16(),
@@ -217,13 +236,22 @@ class _CourseScreenState extends BaseState<CourseScreen>
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
-            onTap: () {},
-            child: const Text("ũ",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
+            customBorder:CircleBorder(),
+            onTap: (){
+              Intro.of(context).start(reset: true);
+            },
+            child: const Text("ũ", style: TextStyle( fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),
         ),
-        Stack(
+        IntroStepBuilder(
+            order: 1,
+            overlayBuilder: (params) {
+              return buildHelperOverlay(params, Utils.syncHelpText);
+            },
+            builder: (context, key) =>
+
+                Stack(
+                  key: key,
           children: [
             IconButton(
               onPressed: () {
@@ -262,13 +290,14 @@ class _CourseScreenState extends BaseState<CourseScreen>
                 ),
               )
           ],
-        )
+        ))
       ],
     );
   }
 
-  PreferredSizeWidget _tabBarView() {
+  PreferredSizeWidget _tabBarView(GlobalKey<State<StatefulWidget>> key) {
     return TabBar(
+        key:key,
       unselectedLabelStyle: const PoppinsTextStyle.regular()
           .size17()
           .copyWith(color: Colors.white),
@@ -407,4 +436,37 @@ class _CourseScreenState extends BaseState<CourseScreen>
   void goToSynchronizePage() {
     Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
+  Widget buildHelperOverlay(StepWidgetParams params, String searchHelpText) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          Text(
+            searchHelpText,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 16,
+            ),
+            child: Row(
+              children: [
+                IntroButton(
+                  onPressed: params.onNext,
+                  text: 'Next',
+                ),
+                const SizedBox(width: 4),
+                IntroButton(
+                  onPressed: params.onFinish,
+                  text: 'Finish',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 }

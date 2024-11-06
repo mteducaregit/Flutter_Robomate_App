@@ -85,4 +85,10 @@ final class KTDynamicQuestionsSelectOrderDialogEvent extends KTDynamicQuestionsE
   final QuestionModel question;
   KTDynamicQuestionsSelectOrderDialogEvent({required this.oneTimeBloc,required this.index, required this.question});
 }
+final class KTDynamicQuestionsSectionSelectEvent extends KTDynamicQuestionsEvent {
+  final DynamicQuestionsOneTimeBloc oneTimeBloc;
+  final int? index;
+  KTDynamicQuestionsSectionSelectEvent({required this.oneTimeBloc,required this.index});
+}
+
 

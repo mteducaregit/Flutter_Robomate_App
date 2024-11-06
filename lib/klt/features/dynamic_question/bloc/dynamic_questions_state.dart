@@ -2,7 +2,9 @@ part of 'dynamic_questions_bloc.dart';
 
 class KTDynamicQuestionsState {
   final KTDynamicQuestionsModel data;
-  final int currentIndex;
+  final int questionCurrentIndex;
+  final int sectionCurrentIndex;
+
   final String subjectDisplayName;
   final String subjectColor;
   final QuestionUiState uiState;
@@ -12,7 +14,8 @@ class KTDynamicQuestionsState {
   KTDynamicQuestionsState({
     required this.data,
     required this.onlineAssignmentId,
-    required this.currentIndex,
+    required this.questionCurrentIndex,
+    required this.sectionCurrentIndex,
     required this.subjectDisplayName,
     required this.subjectColor,
     required this.uiState,
@@ -22,7 +25,8 @@ class KTDynamicQuestionsState {
   factory KTDynamicQuestionsState.initial() => KTDynamicQuestionsState(
         data: KTDynamicQuestionsModel.initial(),
     onlineAssignmentId:0,
-        currentIndex: 0,
+    sectionCurrentIndex:0,
+    questionCurrentIndex: 0,
         subjectDisplayName: '',
         subjectColor: '',
         uiState: QuestionsUiLoading(),
@@ -30,8 +34,9 @@ class KTDynamicQuestionsState {
 
   KTDynamicQuestionsState copyWith({
     KTDynamicQuestionsModel? data,
-    int? currentPage,
-     int? onlineAssignmentId,
+    int? questionCurrentIndex,
+     int? sectionCurrentIndex,
+    int? onlineAssignmentId,
     String? subjectDisplayName,
     String? subjectColor,
     QuestionUiState? uiState,
@@ -39,7 +44,8 @@ class KTDynamicQuestionsState {
   }) =>
       KTDynamicQuestionsState(
         data: data ?? this.data,
-        currentIndex: currentPage ?? currentIndex,
+          questionCurrentIndex: questionCurrentIndex ?? this.questionCurrentIndex,
+          sectionCurrentIndex:sectionCurrentIndex ?? this.sectionCurrentIndex,
           onlineAssignmentId:onlineAssignmentId ?? this.onlineAssignmentId,
         subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
         subjectColor: subjectColor ?? this.subjectColor,
@@ -51,12 +57,14 @@ class KTDynamicQuestionsState {
       copyWith(subjectDisplayName: name, subjectColor: color);
 
   KTDynamicQuestionsState passData({required KTDynamicQuestionsModel data , required int? onlineAssignmentId}) =>
-      copyWith(data: data, currentPage: 0, onlineAssignmentId:onlineAssignmentId);
+      copyWith(data: data, questionCurrentIndex: 0, onlineAssignmentId:onlineAssignmentId);
 
-  KTDynamicQuestionsState updateCurrentPage({required int index}) => copyWith(
-        currentPage: index,
+  KTDynamicQuestionsState updateQuestionCurrentPage({required int index}) => copyWith(
+    questionCurrentIndex: index,
       );
-
+  KTDynamicQuestionsState updateSectionCurrentPage({required int index}) => copyWith(
+    sectionCurrentIndex: index,
+  );
   KTDynamicQuestionsState setState({required QuestionUiState state}) =>
       copyWith(
         uiState: state
@@ -70,8 +78,8 @@ class KTDynamicQuestionsState {
       {required int index, required String? userSelectedAnswer}) {
     final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
     List<QuestionModel> newUpdatedQuestions = state.questions;
-    newUpdatedQuestions[currentIndex].userSelectedOption = userSelectedAnswer;
-    newUpdatedQuestions[currentIndex].isSkip = false;
+    newUpdatedQuestions[questionCurrentIndex].userSelectedOption = userSelectedAnswer;
+    newUpdatedQuestions[questionCurrentIndex].isSkip = false;
     final newState = QuestionsUiHasQuestionData(questions: newUpdatedQuestions);
     return copyWith(uiState: newState);
   }
@@ -79,7 +87,7 @@ class KTDynamicQuestionsState {
   KTDynamicQuestionsState setSkip({required int index, required bool hasSkipped}) {
     final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
     List<QuestionModel> newUpdatedQuestions = state.questions;
-    newUpdatedQuestions[currentIndex].isSkip = hasSkipped;
+    newUpdatedQuestions[questionCurrentIndex].isSkip = hasSkipped;
     final newState = QuestionsUiHasQuestionData(questions: newUpdatedQuestions);
     return copyWith(uiState: newState);
   }

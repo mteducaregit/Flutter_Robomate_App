@@ -16,6 +16,23 @@ import '../helpers/fl_helper.dart';
 import '../storage/app_shared_pref.dart';
 
 class Utils {
+  static String searchHelpText = "Search \n Quickly search a particular book by typing say the book title";
+  static String searchVideoHelpText = "Search \n Quickly search a particular video by typing say the video title";
+
+  static  String subjectListHelpText =
+      "Subject \n Select a to view books associated with it.";
+  static String buyNowHelpText =
+      "BUY NOW \n Buy/Subscribe/Renew your courses,Test Series,eBooks,etc.online.";
+  static String syncHelpText="Sync \n sync icon allows you to sync,upload and download course data.";
+  static String filterHelpText="Quickly find the test of your interest by applying filters such as attempted/non-attempted, subjective/objective, active, etc.";
+  static String courseHelpText="Course \n Displays Table of Contents of your course with % completion status . Expand a chapter and select a module to view the video.";
+  static String testHelpText="Test \n Access various tests associated with video  lecture and chapter.";
+  static String revisionHelpText="Add to Revision list  \n Displays subject wise consolidated list of lectures(videos) marked for Revision.";
+  static String savedHelpText="Saved Lectures  \n Displays all the videos lectures you have saved locally .\n  You can select any videos to view it offline. ";
+  static String communityHelpText="Community Page  \n Displays the  all community discuss in course";
+
+
+
   static Future<bool?> AFLogEvent(
       String eventName, Map<String, dynamic> eventValues) async {
     bool? logResult;

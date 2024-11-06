@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/subject_details/community_screen.dart';
 import 'package:robomate/ui/subject_details/revision_screen.dart';
 import 'package:robomate/ui/subject_details/save_lecture_screen.dart';
@@ -7,11 +9,14 @@ import 'package:collection/collection.dart';
 import 'package:robomate/ui/subject_details/test_screen.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '../../bloc/home_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_common.dart';
+import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
+import '../../utils/utils.dart';
 import '../subject_details/course_screen.dart';
 import '../widgets/gamification_view.dart';
 import 'course_tablet_screen.dart';
@@ -33,6 +38,7 @@ class _SubjectDetailTabletScreenState
   final _unselectedItemColor = Colors.grey.shade400;
   final _selectedBgColor = HexColor.fromHex("#F9A21A");
   final _unselectedBgColor = Colors.white;
+  late HomeBloc homeBloc;
 
   static final List<Widget> _widgetOptions = <Widget>[
     const CourseTabletScreen(),
@@ -96,6 +102,7 @@ class _SubjectDetailTabletScreenState
   @override
   void initState() {
     bloc.getChapterList();
+    homeBloc = context.read<HomeBloc>();
 
     super.initState();
   }
@@ -210,7 +217,10 @@ class _SubjectDetailTabletScreenState
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
-            onTap: () {},
+            customBorder:CircleBorder(),
+            onTap: (){
+              Intro.of(context).start(reset: true);
+            },
             child: const Text("ũ",
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
@@ -218,12 +228,21 @@ class _SubjectDetailTabletScreenState
         ),
         Padding(
           padding: const EdgeInsets.all(8.0),
-          child: InkWell(
-            onTap: () {},
+          child: IntroStepBuilder(
+    order: 1,
+    overlayBuilder: (params) {
+    return buildHelperOverlay(params, Utils.syncHelpText);
+    },
+    builder: (context, key) =>
+          InkWell(
+            key:key,
+            onTap: () {
+              handleSyncActionBar();
+            },
             child: const Text("S",
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
-          ),
+          )),
         )
       ],
     );
@@ -277,6 +296,38 @@ class _SubjectDetailTabletScreenState
               canPop: true, child: AlertDialog(content: GamificationScreen()));
         }).then((value) {});
   }
+  Widget buildHelperOverlay(StepWidgetParams params, String searchHelpText) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          Text(
+            searchHelpText,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 16,
+            ),
+            child: Row(
+              children: [
+                IntroButton(
+                  onPressed: params.onNext,
+                  text: 'Next',
+                ),
+                const SizedBox(width: 4),
+                IntroButton(
+                  onPressed: params.onFinish,
+                  text: 'Finish',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   buyNowTapHandle(BuildContext context) {
     if (pref.subscribeButtonText?.trim().equalsIgnoreCase("BUY") ?? true) {
@@ -316,7 +367,22 @@ class _SubjectDetailTabletScreenState
     goToStorePage(context, url);
     AppLogger.log("renew url  : $url");
   }
-
+  void handleSyncActionBar() {
+    if (isConnectionAvailable) {
+      showLoader(context);
+      homeBloc.handleSyncActionBar().then((value) {
+        hideLoader(context);
+        if (value) {
+          goToSynchronizePage();
+        }
+      });
+    } else {
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+  }
+  void goToSynchronizePage() {
+    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
+  }
   void goToStorePage(BuildContext context, String? url) {
     Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});

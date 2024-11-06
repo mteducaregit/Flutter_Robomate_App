@@ -77,7 +77,6 @@ class KTRateDialog extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: InkWell(
-        customBorder: const CircleBorder(),
         onTap: () {
           onIconClick(type);
         },

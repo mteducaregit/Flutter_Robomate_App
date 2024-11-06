@@ -1129,17 +1129,17 @@ AppLogger.log("${e.toString()}");
           if (question.questionText?.isNotEmpty == true) {
             String key =  Keys.adminTempKey; // Retrieve key from resources
             String? strIV;
-            if (pref.userModel?.userCode == null ||
-                (pref.userModel?.userCode?.length ?? 0) < 16) {
+            if (question.questionCode == null ||
+                (question.questionCode?.length ?? 0) < 16) {
               strIV = key;
             } else {
-              strIV = pref.userModel?.userCode?.substring(0, 16);
+              strIV = question.questionCode?.substring(0, 16);
             }
             var strEncResponse = question.questionText.toString();
             var strDecResponse =await Base64Utils.callDartEncryption(strEncResponse, strIV ?? "", key);
 
-            cv["QuestionText"] = strDecResponse;
-            cv["isEncrypted"] = 1;
+            cv["QuestionText"] = strDecResponse?? strEncResponse;
+            cv["isEncrypted"] =strDecResponse!= null ? 1:0;
           }
           if (question.questionType?.isNotEmpty == true) {
             cv["QuestionType"] = question.questionType;
@@ -1259,7 +1259,7 @@ AppLogger.log("${e.toString()}");
           }
         }catch(e)
      {
-
+AppLogger.log(e.toString());
      }
      }
      questionList.clear();

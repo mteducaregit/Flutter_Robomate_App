@@ -19,8 +19,6 @@ class DynamicTestListScreen extends BasePage {
 class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     with TickerProviderStateMixin {
   late TestBloc _bloc;
-  bool rendered = false;
-  bool canPop = false;
 
   TabController? _tabController;
 
@@ -159,7 +157,6 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
               style: TextStyle(
                   fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           onPressed: () async {
-            await Future.delayed(const Duration(milliseconds: 100));
             Intro.of(context).start(reset: true);
           },
         )
@@ -231,7 +228,8 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
         overlayBuilder: (params) {
           return buildHelperOverlay(params, _bloc.filterHelpText);
         },
-        builder: (context, key) => FloatingActionButton(
+        builder: (context, key) =>
+            FloatingActionButton(
             key: key,
             onPressed: () {
               handleFilterButton();

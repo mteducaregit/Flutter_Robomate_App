@@ -1,12 +1,12 @@
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/core/types/question_tab_type.dart';
 
-class QuestionsTab extends StatelessWidget {
+class DynamicQuestionsTab extends StatelessWidget {
   final String text;
   final QuestionTabType type;
   final VoidCallback onItemTab;
 
-  const QuestionsTab(
+  const DynamicQuestionsTab(
       {super.key,
       required this.text,
       required this.type,

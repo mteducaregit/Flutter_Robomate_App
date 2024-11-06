@@ -10,37 +10,57 @@ import '../../../core/types/question_type.dart';
 import '../../../util/question_utilis.dart';
 import '../../../util/question_web.dart';
 
-class QuestionsTabAndPagerView extends BasePage {
+class DynamicQuestionsTabAndPagerView extends BasePage {
   final List<QuestionModel> questions;
+  final List<QuestionModel> section;
+
   final int currentIndex;
   final Function(int) onTabItem;
   final Function(String, int) onSelectedAnswer;
+  final Function( int?) onSelectedSection;
+
   final Function(String,int) onSelectedAnswerDialog;
   final bool? isRefresh;
 
-  const QuestionsTabAndPagerView(
+  const DynamicQuestionsTabAndPagerView(
       {super.key,
         required this.isRefresh,
-      required this.questions,
-      required this.currentIndex,
-      required this.onTabItem,
-      required this.onSelectedAnswer,
+        required this.questions,
+        required this.section,
+        required this.currentIndex,
+        required this.onTabItem,
+        required this.onSelectedAnswer,
+        required this.onSelectedSection,
         required this.onSelectedAnswerDialog
       });
 
   @override
-  State<QuestionsTabAndPagerView> createState() => _QuestionsTabAndPagerViewState();
+  State<DynamicQuestionsTabAndPagerView> createState() => _DynamicQuestionsTabAndPagerViewState();
 }
 
-class _QuestionsTabAndPagerViewState extends BaseState<QuestionsTabAndPagerView> {
+class _DynamicQuestionsTabAndPagerViewState extends BaseState<DynamicQuestionsTabAndPagerView>   with SingleTickerProviderStateMixin {
   late WebViewController _controller;
- int currentIndex=0;
+  int currentIndex=0;
+  TabController? _tabController;
+  List<Tab> _tabs = [];
 
   @override
   void initState() {
     super.initState();
-    _controller = WebViewController()
+    _tabs =widget. section.map((subject) {
+      return Tab(
+        child: Text(
+          subject.sectionName?.trim() ?? "",
+          style: TextStyle(fontFamily: "OpenSans"),
+        ),
+      );
+    }).toList();
+    _tabController =
+        TabController(length: _tabs.length, vsync: this, initialIndex: 0);
+    _tabController?.addListener(widget.onSelectedSection(_tabController?.index));
 
+    _controller = WebViewController()
+      ..setBackgroundColor(Colors.white)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..addJavaScriptChannel(
         'Flutter',
@@ -143,6 +163,10 @@ switch(type)
         ))
       ],
     );
+  }
+  void _handleTabSelection() {
+
+    setState(() {});
   }
 
  /*  Widget _buildQuestion(QuestionType type)

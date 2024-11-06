@@ -46,6 +46,8 @@ class SubjectDetailsBloc extends BaseCubit<SubjectDetailsState> {
   SubjectDetailsBloc() : super(initialValue: SubjectDetailsState());
   final AuthRepository _authRepository = AuthRepository();
 
+
+
   Future<String?> getProductDatabasePath() async {
     try {
       String? externalDir = await getDatabasesPath();

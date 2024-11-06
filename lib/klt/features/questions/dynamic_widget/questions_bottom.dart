@@ -23,84 +23,64 @@ class DynamicQuestionsBottomSection extends StatelessWidget {
     final Color color = Colors.green;
     return Padding(
       padding: const EdgeInsets.all(16.0),
-      child: Column(
-        children: [_top(color: color)],
-      ),
+      child: _top(color: color),
     );
   }
 
   Widget _top({required Color color}) {
     return Row(children: [
       Expanded(
-          child: OutlinedButton(
-            onPressed: isMarkReview ? onMark : null,
-            style: OutlinedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              foregroundColor: color,
-              disabledForegroundColor: color.withOpacity(0.5),
-              shape: const RoundedRectangleBorder(),
-            ),
-            child: Text(
-              isMarkReview ?'Mark for Review':'Unmark Review',
-              style: const PoppinsTextStyle.light().size14(),
-            ),
-          )),
+        child: OutlinedButton(
+          onPressed: isMarkReview ? onMark : null,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            foregroundColor: color,
+            disabledForegroundColor: color.withOpacity(0.5),
+            shape: const RoundedRectangleBorder(),
+          ),
+          child: Text(
+            isMarkReview ?'Mark for Review':'Unmark Review',
+            style: const PoppinsTextStyle.light().size12(),
+          ),
+        ),
+      )
+     ,
       const SizedBox(
         width: 16,
       ),
       Expanded(
-          child: OutlinedButton(
-        onPressed: enabledSkip ? onSkip : null,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          foregroundColor: color,
-          disabledForegroundColor: color.withOpacity(0.5),
-          shape: const RoundedRectangleBorder(),
+        child: OutlinedButton(
+          onPressed: enabledSkip ? onSkip : null,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            foregroundColor: color,
+            disabledForegroundColor: color.withOpacity(0.5),
+            shape: const RoundedRectangleBorder(),
+          ),
+          child: Text(
+            'Skip/Clear',
+            style: const PoppinsTextStyle.light().size12(),
+          ),
         ),
-        child: Text(
-          'Skip',
-          style: const PoppinsTextStyle.light().size14(),
-        ),
-      )),
+      ),
       const SizedBox(
         width: 16,
       ),
-      Expanded(
-        child: ElevatedButton(
+      _end(color)
+    ]);
+  }
+
+  Widget _end(Color color) {
+    return Expanded(
+      child: ElevatedButton(
             style: ElevatedButton.styleFrom(
                 backgroundColor: color,
                 disabledBackgroundColor: color.withOpacity(0.5),
                 shape: const RoundedRectangleBorder()),
-            onPressed: enabledNext ? onNext : null,
-            child: Text('Next',
-                style: const PoppinsTextStyle.light().size14().colorWhite())),
+            onPressed: onEnd,
+            child: Text('End Test',
+                style: const PoppinsTextStyle.light().size14().colorWhite())
       ),
-      const SizedBox(
-        width: 16,
-      ),
-      _end()
-    ]);
-  }
-
-  Widget _end() {
-    final Color color = Colors.grey;
-    return SizedBox(
-      width: double.maxFinite,
-      child: ElevatedButton(
-          style: ButtonStyle(
-              backgroundColor: MaterialStateProperty.resolveWith((states) {
-                if (states.contains(MaterialState.pressed)) {
-                  return color.withOpacity(0.5);
-                }
-                return color;
-              }),
-              shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                  const RoundedRectangleBorder(
-                borderRadius: BorderRadius.zero,
-              ))),
-          onPressed: onEnd,
-          child: Text('END TEST',
-              style: const PoppinsTextStyle.light().size14().colorWhite())),
     );
   }
 }

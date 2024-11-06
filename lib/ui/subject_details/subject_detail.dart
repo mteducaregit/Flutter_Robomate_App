@@ -1,3 +1,4 @@
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/ui/subject_details/community_screen.dart';
 import 'package:robomate/ui/subject_details/revision_screen.dart';
@@ -13,6 +14,7 @@ import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
+import '../../utils/utils.dart';
 import 'course_screen.dart';
 
 class SubjectDetailScreen extends BasePage {
@@ -32,7 +34,7 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   final _unselectedBgColor = Colors.white;
 
   static final List<Widget> _widgetOptions = <Widget>[
-    const CourseScreen(),
+  Intro(maskClosable: true, child: const CourseScreen()),
     const TestScreen(),
     const RevisionListScreen(),
     const SavedLectureScreen(),
@@ -54,13 +56,42 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   ];
 
   List<BottomNavigationBarItem> getBottomTabs(List<MyTabItem> tabs) {
+    int iniIndex=2;
     return tabs
         .mapIndexed(
           (index, item) => BottomNavigationBarItem(
-              icon: _buildIcon(item.icon, item.title, index), label: ''),
+              icon: IntroStepBuilder(
+                  order: iniIndex+ index,
+                  overlayBuilder: (params) {
+                    return buildHelperOverlay(params, getHelpText(index));
+                  },
+                  builder: (context, key) => _buildIcon(item.icon, item.title, index)),label: ''),
         )
         .toList();
   }
+
+
+String getHelpText(int index)
+{
+   switch(index){
+     case 1:{
+       return  Utils.courseHelpText;
+     }
+     case 2:{
+       return  Utils.testHelpText;
+     }
+     case 3:{
+       return  Utils.revisionHelpText;
+     }
+     case 4:{
+       return  Utils.savedHelpText;
+     }
+     case 5:{
+       return  Utils.communityHelpText;
+     }
+     default : return "";
+   }
+}
 
   Color _getBgColor(int index) =>
       _selectedIndex == index ? _selectedBgColor : _unselectedBgColor;
@@ -132,7 +163,10 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
-            onTap: () {},
+          customBorder:CircleBorder(),
+            onTap: () async{
+              Intro.of(context).start(reset: true);
+            },
             child: const Text("ũ",
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
@@ -140,14 +174,17 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
         ),
         Padding(
           padding: const EdgeInsets.all(8.0),
-          child: InkWell(
+          child: IntroStepBuilder(
+    order: 1,
+    overlayBuilder: (params) {
+    return buildHelperOverlay(params, Utils.syncHelpText);
+    },
+    builder: (context, key) =>  InkWell(
             onTap: () {
               handleSyncActionBar();
             },
-            child: const Text("S",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
-          ),
+            child: const Text("S", style: TextStyle(fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
+    )),
         )
       ],
     );
@@ -240,4 +277,37 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   void goToSynchronizePage() {
     Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
+  Widget buildHelperOverlay(StepWidgetParams params, String searchHelpText) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          Text(
+            searchHelpText,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 16,
+            ),
+            child: Row(
+              children: [
+                IntroButton(
+                  onPressed: params.onNext,
+                  text: 'Next',
+                ),
+                const SizedBox(width: 4),
+                IntroButton(
+                  onPressed: params.onFinish,
+                  text: 'Finish',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
 }

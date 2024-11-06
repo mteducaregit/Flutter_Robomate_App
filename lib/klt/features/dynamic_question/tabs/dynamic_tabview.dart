@@ -1,16 +1,17 @@
 import 'package:flutter/cupertino.dart';
 import 'package:robomate/klt/core/types/question_tab_type.dart';
+import 'package:robomate/klt/features/dynamic_question/tabs/dynamic_questions_tab.dart';
 import 'package:robomate/klt/features/questions/tabs/questions_tab.dart';
 
 import '../../../../models/question_model.dart';
 
-class QuestionTabView extends StatelessWidget {
+class DynamicQuestionTabView extends StatelessWidget {
   final List<QuestionModel> questions;
   final int currentIndex;
   final Color color;
   final Function(int) onTabItem;
 
-  const QuestionTabView(
+  const DynamicQuestionTabView(
       {super.key,
       required this.questions,
       required this.currentIndex,
@@ -37,7 +38,7 @@ class QuestionTabView extends StatelessWidget {
               isSkipped: isSkipped,
               isAnswered: isAnswered);
 
-          return QuestionsTab(
+          return DynamicQuestionsTab(
               text: '${index + 1}',
               type: currentType,
               onItemTab: () {

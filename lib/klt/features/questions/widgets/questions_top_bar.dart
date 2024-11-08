@@ -1,5 +1,8 @@
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/helpers/app_common.dart';
 
+import '../../../../bloc/subject_details/course_bloc.dart';
+import '../../../../bloc/subject_details/test_bloc.dart';
 import '../timer/timer_screen.dart';
 
 class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
@@ -9,7 +12,7 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onHelpClick;
   final VoidCallback onTimeUp;
 
-  const QuestionsTopBar({
+  QuestionsTopBar({
     super.key,
     required this.testName,
     required this.subjectName,
@@ -18,6 +21,7 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onTimeUp,
   });
 
+  TestBloc _bloc = TestBloc();
   @override
   Widget build(BuildContext context) {
     Color background = HexColor.fromHex(color);
@@ -39,16 +43,24 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
             subjectName,
             style: const PoppinsTextStyle.light(color: Colors.white).size15(),
           ),
-          Text(testName,
-              style: PoppinsTextStyle.light(color: Colors.white)
-                  .size15() // const PoppinsTextStyle.medium(color: Colors.white).size14(),
-              ),
+          IntroStepBuilder(
+            order: 1,
+            overlayBuilder: (params) {
+              return buildHelperOverlay(params, _bloc.testName);
+            },
+            builder: (context, key) => Text(testName,
+                key: key,
+                style: PoppinsTextStyle.light(color: Colors.white)
+                    .size15() // const PoppinsTextStyle.medium(color: Colors.white).size14(),
+                ),
+          ),
         ],
       ),
       actions: [
         InkWell(
           customBorder: const CircleBorder(),
-          onTap: onHelpClick,
+          onTap: () => Intro.of(context).start(reset: true),
+          //    onTap: onHelpClick,
           child: const Padding(
             padding: EdgeInsets.all(8.0),
             child: Text("ũ",
@@ -56,11 +68,54 @@ class QuestionsTopBar extends StatelessWidget implements PreferredSizeWidget {
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),
         ),
-        TimerScreen(onEnd: onTimeUp),
+        IntroStepBuilder(
+          order: 2,
+          overlayBuilder: (params) {
+            return buildHelperOverlay(params, _bloc.timer);
+          },
+          builder: (context, key) => TimerScreen(
+            onEnd: onTimeUp,
+            key: key,
+          ),
+        ),
+        //   TimerScreen(onEnd: onTimeUp),
         const SizedBox(
           width: 24,
         )
       ],
+    );
+  }
+
+  Widget buildHelperOverlay(StepWidgetParams params, String selectText) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          Text(
+            selectText,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size15(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 16,
+            ),
+            child: Row(
+              children: [
+                IntroButton(
+                  onPressed: params.onNext,
+                  text: 'Next',
+                ),
+                const SizedBox(width: 4),
+                IntroButton(
+                  onPressed: params.onFinish,
+                  text: 'Finish',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

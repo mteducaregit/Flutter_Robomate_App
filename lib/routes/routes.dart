@@ -108,7 +108,6 @@ class Routes {
     homeScreen2: (BuildContext context) => const HomeScreen2(),
     profileScreen: (BuildContext context) => const ProfileScreen(),
     webViewScreen: (BuildContext context) => const WebViewScreen(),
-    prpoWebViewScreen: (BuildContext context) => const PrPoWebViewScreen(),
     registerScreen: (BuildContext context) => const RegisterScreen(),
     forgotPasswordScreen: (BuildContext context) =>
         const ForgotPasswordScreen(),
@@ -121,7 +120,7 @@ class Routes {
     bookOverViewScreen: (BuildContext context) => BookOverViewScreen(),
     lmsCategoryScreen: (BuildContext context) => const LMSCategoryScreen(),
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
-    subjectDetailScreen: (BuildContext context) =>    Intro(maskClosable: true, child:const SubjectDetailScreen()),
+    subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen(),
     qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
@@ -140,7 +139,7 @@ class Routes {
     testAnswerUploadScreen: (BuildContext context) =>
         const KTAnswerUploadScreen(),
     testQuestionsScreen: (BuildContext context) =>
-        const KTQuestionsInputScreen(),
+        Intro(maskClosable: true, child: KTQuestionsInputScreen()),
     testAnswersScreen: (BuildContext context) => const KTAnswersOutputScreen(),
     testSummaryScreen: (BuildContext context) => const KTSummaryScreen(),
     // testWelcomeScreen: (BuildContext context) => const TestWelcomeScreen(),
@@ -152,12 +151,11 @@ class Routes {
     performanceScreen: (BuildContext context) => const PerformanceScreen(),
     //tablet view
     subjectDetailTabletScreen: (BuildContext context) =>
-         Intro(maskClosable: true, child:const SubjectDetailTabletScreen()),
+        const SubjectDetailTabletScreen(),
     bookListTabletScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const BookListTabletScreen()),
     dynamicTestListTabletScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const DynamicTestListTabletScreen()),
-
     appSettingScreen: (BuildContext context) => AppSettingsScreen(),
 
     //dynamic Test

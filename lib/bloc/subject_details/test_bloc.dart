@@ -46,7 +46,7 @@ class TestState {
       List<TestTileModel>? testTileList,
       List<ChapterModuleModel>? chapterModuleList,
       List<SubjectListModel>? subjectList,
-      //  List<TestTileModel>? subjectWiseTests,
+    //  List<TestTileModel>? subjectWiseTests,
       SubjectListModel? selectedSubject,
       bool? isSearchEnable}) {
     return TestState(
@@ -55,7 +55,7 @@ class TestState {
         testTileList: testTileList ?? this.testTileList,
         chapterModuleList: chapterModuleList ?? this.chapterModuleList,
         subjectList: subjectList ?? this.subjectList,
-        //  subjectWiseTests: subjectWiseTests ?? this.subjectWiseTests,
+      //  subjectWiseTests: subjectWiseTests ?? this.subjectWiseTests,
         selectedSubject: selectedSubject ?? this.selectedSubject,
         isSearchEnable: isSearchEnable ?? this.isSearchEnable);
   }
@@ -78,6 +78,8 @@ class TestBloc extends BaseCubit<TestState> {
       "Subject \n Select a to view books associated with it.";
   String buyNowHelpText =
       "BUY NOW \n Buy/Subscribe/Renew your courses,Test Series,eBooks,etc.online.";
+  String testName = "Name of the test \n Displays name of the test.";
+  String timer = "Timer \n Timer displays the time left for this test. ";
 String filterHelpText="Quickly find the test of your interest by applying filters such as attempted/non-attempted, subjective/objective, active, etc.";
 
   late TextEditingController searchController;
@@ -207,7 +209,7 @@ String filterHelpText="Quickly find the test of your interest by applying filter
         }*/
 
         if ((dynamicTestTile.testTile?.length ?? 0) > 0) {
-          await insertDynamicTestTileData(dynamicTestTile.testTile);
+          await insertDynamicTestTileData(dynamicTestTile?.testTile);
         }
         commit(state.copyWith(
             status: TestStatus.valid, testTileList: dynamicTestTile.testTile));
@@ -216,7 +218,7 @@ String filterHelpText="Quickly find the test of your interest by applying filter
         return true;
       });
     } catch (e) {
-      AppLogger.log(" error  in getDynamicTestTile : $e");
+      AppLogger.log(" error  in getDynamicTestTile : ${e}");
     }
     return false;
   }

@@ -237,7 +237,6 @@ class _AppDrawerState extends BaseState<AppDrawer> {
               textAlign: TextAlign.center,
             ),
             onTap: () {
-              Navigator.pop(context);
               goToTermsAndConditions();
             },
           ),

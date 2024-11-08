@@ -120,7 +120,7 @@ class Routes {
     bookOverViewScreen: (BuildContext context) => BookOverViewScreen(),
     lmsCategoryScreen: (BuildContext context) => const LMSCategoryScreen(),
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
-    subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen(),
+    subjectDetailScreen: (BuildContext context) =>    Intro(maskClosable: true, child:const SubjectDetailScreen()),
     qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
@@ -130,6 +130,7 @@ class Routes {
     qrVideoScreen: (BuildContext context) => const QRVideoScreen(),
     youtubeFullVideoScreen: (BuildContext context) =>
         const YoutubeFullVideoScreen(),
+    prpoWebViewScreen: (BuildContext context) => const PrPoWebViewScreen(),
 
     // klt test module
     testChapterListScreen: (BuildContext context) =>

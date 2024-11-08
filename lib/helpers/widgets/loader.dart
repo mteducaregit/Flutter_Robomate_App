@@ -80,41 +80,46 @@ class _LoaderViewState extends State<LoaderView> {
                             height: 200,
                             width: 200,
                           )
-                              : Column(
-// <<<<<<< bug-fixing/loginapi
-//                                   mainAxisSize: MainAxisSize.min,
-//                                   children: [
-//                                     SpinKitThreeBounce(
-//                                       color: isPrimaryColor
-//                                           ? const Color(0xff1E9EFF)
-//                                           : Theme.of(context)
-//                                               .hintColor, // size: MediaQuery.of(context).size.width * 0.45,
-//                                     ),
-//                                     Text(
-//                                       message.toString(),
-//                                       style: const TextStyle(
-//                                           fontWeight: FontWeight.bold,
-//                                           fontSize: 17),
-//                                     )
-//                                   ],
-//                                 ),
-// =======
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              GifView.asset(
-                                'assets/images/gif/loading_indicator.gif',
-                                height: 200,
-                                width: 200,
+                              : Container(
+                            width: MediaQuery.of(context).size.width,
+                            height: MediaQuery.of(context).size.height,
+                            color: Colors.black12,
+
+                            child: Center(
+                              child: Column(
+                                  //                                   mainAxisSize: MainAxisSize.min,
+                                  //                                   children: [
+                                  //                                     SpinKitThreeBounce(
+                                  //                                       color: isPrimaryColor
+                                  //                                           ? const Color(0xff1E9EFF)
+                                  //                                           : Theme.of(context)
+                                  //                                               .hintColor, // size: MediaQuery.of(context).size.width * 0.45,
+                                  //                                     ),
+                                  //                                     Text(
+                                  //                                       message.toString(),
+                                  //                                       style: const TextStyle(
+                                  //                                           fontWeight: FontWeight.bold,
+                                  //                                           fontSize: 17),
+                                  //                                     )
+                                  //                                   ],
+                                  //                                 ),
+                                                              mainAxisSize: MainAxisSize.min,
+                                                              children: [
+                                  GifView.asset(
+                                    'assets/images/gif/loading_indicator.gif',
+                                    height: 200,
+                                    width: 200,
+                                  ),
+                                  Text(
+                                    message.toString(),
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 17),
+                                  )
+                                                              ],
+                                                            ),
+                            ),
                               ),
-                              Text(
-                                message.toString(),
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 17),
-                              )
-                            ],
-                          ),
-// >>>>>>> development
                         ),
                       );
                     }

@@ -50,9 +50,13 @@ class _TestScreenState extends BaseState<TestScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (_tabController != null) {
-      _tabController?.animateTo(
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!));
+    try {
+      if (_tabController != null) {
+        _tabController?.animateTo(
+            _listSubject.indexOf(SessionManager.instance.selectedSubject!));
+      }
+    }catch(e) {
+
     }
     return Scaffold(
       appBar: context.deviceType() == ScreenType.mobile

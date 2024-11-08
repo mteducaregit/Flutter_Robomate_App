@@ -62,9 +62,35 @@ class KTDynamicQuestionsState {
   KTDynamicQuestionsState updateQuestionCurrentPage({required int index}) => copyWith(
     questionCurrentIndex: index,
       );
-  KTDynamicQuestionsState updateSectionCurrentPage({required int index}) => copyWith(
-    sectionCurrentIndex: index,
-  );
+  KTDynamicQuestionsState updateQuestionMarkOrUnmark({required int index})
+      {
+        final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
+        List<QuestionModel> newUpdatedQuestions = state.questions;
+        if( newUpdatedQuestions[index].isMarkForReview==true)
+          {
+            newUpdatedQuestions[index].isMarkForReview=false;
+          }else{
+          newUpdatedQuestions[index].isMarkForReview=true;
+        }
+        List<QuestionModel>? sectionList=state.section;
+
+        final newState = QuestionsUiHasQuestionData( section:sectionList ,  questions: newUpdatedQuestions);
+        return copyWith(uiState: newState);
+
+      }
+  KTDynamicQuestionsState updateSectionCurrentPage({required int index}) {
+    final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
+    List<QuestionModel>? sectionList=state.section;
+
+    var selectedSection=sectionList?[index];
+var questionIndex=((selectedSection?.questionNo??0)-1);
+
+    return  copyWith(
+      sectionCurrentIndex: index,
+      questionCurrentIndex: questionIndex,
+    );
+
+  }
   KTDynamicQuestionsState setState({required QuestionUiState state}) =>
       copyWith(
         uiState: state
@@ -77,28 +103,33 @@ class KTDynamicQuestionsState {
   KTDynamicQuestionsState setAnswer(
       {required int index, required String? userSelectedAnswer}) {
     final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
+    List<QuestionModel>? sectionList=state.section;
+
     List<QuestionModel> newUpdatedQuestions = state.questions;
     newUpdatedQuestions[questionCurrentIndex].userSelectedOption = userSelectedAnswer;
     newUpdatedQuestions[questionCurrentIndex].isSkip = false;
-    final newState = QuestionsUiHasQuestionData(questions: newUpdatedQuestions);
+    final newState = QuestionsUiHasQuestionData(section:sectionList , questions: newUpdatedQuestions);
     return copyWith(uiState: newState);
   }
 
   KTDynamicQuestionsState setSkip({required int index, required bool hasSkipped}) {
     final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
+    List<QuestionModel>? sectionList=state.section;
+
     List<QuestionModel> newUpdatedQuestions = state.questions;
     newUpdatedQuestions[questionCurrentIndex].isSkip = hasSkipped;
-    final newState = QuestionsUiHasQuestionData(questions: newUpdatedQuestions);
+    final newState = QuestionsUiHasQuestionData(section:sectionList ,  questions: newUpdatedQuestions);
     return copyWith(uiState: newState);
   }
 
   KTDynamicQuestionsState setSummited() {
     final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
     List<QuestionModel> newUpdatedQuestions = state.questions;
+    List<QuestionModel>? sectionList=state.section;
     for (var element in newUpdatedQuestions) {
       element.isSubmit = true;
     }
-    final newState = QuestionsUiHasQuestionData(questions: newUpdatedQuestions);
+    final newState = QuestionsUiHasQuestionData( section:sectionList ,  questions: newUpdatedQuestions);
     return copyWith(uiState: newState);
   }
 }
@@ -111,5 +142,5 @@ final class QuestionsUiHasQuestionData extends QuestionUiState{
   final List<QuestionModel> questions;
   final List<QuestionModel>? section;
 
-  QuestionsUiHasQuestionData({ this.section,required this.questions});
+  QuestionsUiHasQuestionData({ required this.section,required this.questions});
 }

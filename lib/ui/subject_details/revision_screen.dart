@@ -41,10 +41,11 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
 
   String? productContentCode;
   String? moduleCode;
+  bool isRevisionVideoPlaying = false;
+
 
   @override
   void initState() {
-
 
     bloc = context.read<RevisionListBloc>();
     _listSubject = SessionManager.instance.listSubject;
@@ -72,8 +73,13 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
   @override
   Widget build(BuildContext context) {
     if (_tabController != null) {
+      try{
       _tabController?.animateTo(
           _listSubject.indexOf(SessionManager.instance.selectedSubject!));
+    }catch(e)
+    {
+    AppLogger.log(e.toString());
+    }
     }
     return Scaffold(
       appBar: buildAppBar(context),
@@ -320,7 +326,11 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
         return InkWell(
            onTap: ()
           {
-           handleRevisionItem(state.revisionList?.elementAtOrNull(index));
+            if(!isRevisionVideoPlaying){
+                isRevisionVideoPlaying = true;
+                AppLogger.log("isRevisionVideoPlaying is clicked : ${isRevisionVideoPlaying} ");
+                handleRevisionItem(state.revisionList?.elementAtOrNull(index));
+              }
           },
           child: RevisionItemContainer(
               state.revisionList?.elementAtOrNull(index)),
@@ -368,6 +378,7 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
             int videoViewCount = pref.userVideoViewCount ?? 0;
             if (videoViewCount < 1) {
                 AppMessage.errorMessage("Your trial videos have expired.");
+                isRevisionVideoPlaying = false;
             } else {
               AppLogger.log("handleRevisionItem videoViewCount : playOnlineVideo ");
             await    playOnlineVideo(revisionItem);
@@ -387,14 +398,19 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
         }
       } catch (e) {
         AppMessage.errorMessage("Content has not beed decrypted . Please contact technical support .");
+        isRevisionVideoPlaying = false;
+
       }
     }else
       {
         AppMessage.errorMessage("Unable to play this video lecture. It seems the Chapter is locked. Wait for the teacher to unlock the Chapter.");
+        isRevisionVideoPlaying = false;
+
       }
+
   }
 
-   playOnlineVideo(RevisionModel? revisionItem){
+ Future<void>playOnlineVideo(RevisionModel? revisionItem)async{
     // To Do:load file
 
 /*     if()
@@ -449,9 +465,10 @@ else
 
      }
 
-      goToVideoScreen(String fileUrl,bool hasToken,RevisionModel? revisionItem)
-       async{
-       var result=  await Navigator.push(context, MaterialPageRoute(builder: (context) =>  HorizontalVideoViewScreen(fileUrl,hasToken,revisionItem)));
+      goToVideoScreen(String fileUrl,bool hasToken,RevisionModel? revisionItem) async{
+         isRevisionVideoPlaying = false;
+
+         var result=  await Navigator.push(context, MaterialPageRoute(builder: (context) =>  HorizontalVideoViewScreen(fileUrl,hasToken,revisionItem)));
 
        setState(() {
          if (context.deviceType() == ScreenType.mobile) {

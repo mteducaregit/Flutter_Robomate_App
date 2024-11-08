@@ -614,7 +614,7 @@ class SyncBloc extends BaseCubit<SyncState> {
     return content;
   }
 
-  getServiceData(String url) async {
+  getServiceData(String url,{required Function(int received, int total) onProgress}) async {
     await _homeRepository.getServiceData(url).then((value) async {
       if (!(pref.isUATProduct == true)) {
         TestModel test = TestModel();
@@ -640,7 +640,9 @@ class SyncBloc extends BaseCubit<SyncState> {
         test.isQuestionUpdate = value.data["QuestionUpdate"];
         setTestDetailAfterDbUpdate(test);
       } else {
-        await setUserTestDetails(value);
+        await setUserTestDetails(value,onProgress: (received, total) {
+          onProgress(received, total);
+        });
       }
     });
   }
@@ -653,7 +655,7 @@ class SyncBloc extends BaseCubit<SyncState> {
     await CourseDBHelper.updateTestDetails(testModel);
   }
 
-  Future<List<TestModel>> setUserTestDetails(Response value) async {
+  Future<List<TestModel>> setUserTestDetails(Response value,{required Function(int received, int total) onProgress}) async {
     List<TestModel> testList = [];
 
     for (var data in value.data["add"]) {
@@ -733,8 +735,10 @@ class SyncBloc extends BaseCubit<SyncState> {
           productCode: SessionManager.instance.selectedProduct.productCode);
     }
     if (!(SessionManager.instance.selectedProduct.isOnline == true)) {
+    var totalList=testList.length-1;
       for (int i = 0; i < testList.length; i++) {
         try {
+          onProgress(i,totalList);
           await syncRepository
               .getTestQuestionDetails(
                   date: "Downloading Test ${i + 1} of ${testList.length}",
@@ -830,7 +834,7 @@ class SyncBloc extends BaseCubit<SyncState> {
     pref.lectureDownloadDiff = 0;
   }
 
-  Future<bool> handleUpdateTest() async {
+  Future<bool> handleUpdateTest({required Function(int received, int total) onProgress}) async {
     List<TestModel> testList = [];
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
@@ -868,7 +872,9 @@ class SyncBloc extends BaseCubit<SyncState> {
 
           await setTestDetailAfterDbUpdate(test);
         } else {
-          testList = await setUserTestDetails(value);
+          testList = await setUserTestDetails(value,onProgress: (received, total) {
+            onProgress(received, total);
+          });
         }
         setDownloadIcon();
         if (!(pref.isUATProduct == true)) {

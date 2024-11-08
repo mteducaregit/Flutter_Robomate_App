@@ -11,7 +11,12 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
   final List<QuestionModel> section;
   final VoidCallback onEnd;
   final int questionCurrentIndex;
+  final int sectionCurrentIndex;
+
   final Function(int) onTabItem;
+  final Function(int) onTabSectionItem;
+
+
   final Function(int) onSkip;
   final Function(int) onNext;
   final Function(int) onMark;
@@ -31,7 +36,11 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
     required this.questions,
     required this.section,
     required this.questionCurrentIndex,
+    required this.sectionCurrentIndex,
+
     required this.onTabItem,
+    required this.onTabSectionItem,
+
     required this.onSelectedAnswer,
     required this.onSelectedSection,
 
@@ -58,7 +67,9 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
               isRefresh:isRefresh ,
           questions: questions,
                 section:section,
-          currentIndex: questionCurrentIndex,
+                questionCurrentIndex: questionCurrentIndex,
+          sectionCurrentIndex: sectionCurrentIndex,
+          onTabSectionItem:onTabSectionItem ,
           onTabItem: onTabItem,
           onSelectedSection: onSelectedSection,
           onSelectedAnswer: onSelectedAnswer,

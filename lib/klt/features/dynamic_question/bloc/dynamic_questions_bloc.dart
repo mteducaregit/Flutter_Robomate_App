@@ -90,14 +90,22 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
           await _onPageRefresh(emitter: emit, isRefresh:true);
           break;
         case KTDynamicQuestionsClickOnMarkEvent():
-
+          _markOrUnmarkQuestion( emitter: emit, index: event.index);
           break;
         case KTDynamicQuestionsSectionSelectEvent():
         await  _onPageSectionSelect(emitter: emit);
           break;
 
+        case KTDynamicSectionTabIndexEvent():
+          emit(state.updateSectionCurrentPage(index: event.index));
+
+          break;
       }
     });
+  }
+  Future<void> _markOrUnmarkQuestion({required Emitter<KTDynamicQuestionsState> emitter, required index})
+  async{
+    emitter(state.updateQuestionMarkOrUnmark(index: index));
   }
 Future<void> _onPageSectionSelect({required Emitter<KTDynamicQuestionsState> emitter})
 async{
@@ -133,10 +141,13 @@ async{
   Future<void> _loadQuestionsFromDb(
       {required Emitter<KTDynamicQuestionsState> emitter}) async {
     String questionCode = state.data.questionCode;
+    int onlineAssignmentId = state.onlineAssignmentId;
 
+    List<QuestionModel> sectionList =
+    await repository.loadQuestionSectionFromDb(onlineAssignmentId: onlineAssignmentId);
     List<QuestionModel> questions =
     await repository.loadQuestionsFromDb(testCode: state.data.testCode,uniqueDeviceId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
-    final hasData = QuestionsUiHasQuestionData(questions: questions);
+    final hasData = QuestionsUiHasQuestionData(section: sectionList, questions: questions);
     final errorState = QuestionsUiError();
 
     questions.isNotEmpty

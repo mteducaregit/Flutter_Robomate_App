@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/tabs/tabview.dart';
@@ -9,13 +10,19 @@ import '../../../../models/question_model.dart';
 import '../../../core/types/question_type.dart';
 import '../../../util/question_utilis.dart';
 import '../../../util/question_web.dart';
+import 'dynamic_section_tab_view.dart';
+import 'dynamic_tabview.dart';
 
 class DynamicQuestionsTabAndPagerView extends BasePage {
   final List<QuestionModel> questions;
   final List<QuestionModel> section;
 
-  final int currentIndex;
+  final int questionCurrentIndex;
+  final int sectionCurrentIndex;
+
   final Function(int) onTabItem;
+  final Function(int) onTabSectionItem;
+
   final Function(String, int) onSelectedAnswer;
   final Function( int?) onSelectedSection;
 
@@ -27,8 +34,12 @@ class DynamicQuestionsTabAndPagerView extends BasePage {
         required this.isRefresh,
         required this.questions,
         required this.section,
-        required this.currentIndex,
+        required this.questionCurrentIndex,
+        required this.sectionCurrentIndex,
+
         required this.onTabItem,
+        required this.onTabSectionItem,
+
         required this.onSelectedAnswer,
         required this.onSelectedSection,
         required this.onSelectedAnswerDialog
@@ -38,34 +49,20 @@ class DynamicQuestionsTabAndPagerView extends BasePage {
   State<DynamicQuestionsTabAndPagerView> createState() => _DynamicQuestionsTabAndPagerViewState();
 }
 
-class _DynamicQuestionsTabAndPagerViewState extends BaseState<DynamicQuestionsTabAndPagerView>   with SingleTickerProviderStateMixin {
+class _DynamicQuestionsTabAndPagerViewState extends BaseState<DynamicQuestionsTabAndPagerView>   {
   late WebViewController _controller;
   int currentIndex=0;
-  TabController? _tabController;
-  List<Tab> _tabs = [];
 
   @override
   void initState() {
     super.initState();
-    _tabs =widget. section.map((subject) {
-      return Tab(
-        child: Text(
-          subject.sectionName?.trim() ?? "",
-          style: TextStyle(fontFamily: "OpenSans"),
-        ),
-      );
-    }).toList();
-    _tabController =
-        TabController(length: _tabs.length, vsync: this, initialIndex: 0);
-    _tabController?.addListener(widget.onSelectedSection(_tabController?.index));
-
     _controller = WebViewController()
       ..setBackgroundColor(Colors.white)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..addJavaScriptChannel(
         'Flutter',
         onMessageReceived: (JavaScriptMessage message) {
-          QuestionType questionType = QuestionType.fromValue(widget.questions[widget.currentIndex].questionType ?? '');
+          QuestionType questionType = QuestionType.fromValue(widget.questions[widget.questionCurrentIndex].questionType ?? '');
 
          try {
            var obj = jsonDecode(message.message);
@@ -93,23 +90,23 @@ switch(type)
         switch(questionType)
         {
           case QuestionType.singleChoice:
-             widget.onSelectedAnswer(option, widget.currentIndex);
+             widget.onSelectedAnswer(option, widget.questionCurrentIndex);
             break;
           case QuestionType.booleanChoice:
            var booleanAnswer=QuestionUtilis.booleanOptionToAnswer(option);
-            widget.onSelectedAnswer(booleanAnswer, widget.currentIndex);
+            widget.onSelectedAnswer(booleanAnswer, widget.questionCurrentIndex);
             break;
           case QuestionType.multipleChoice:
-            widget.onSelectedAnswer(option, widget.currentIndex);
+            widget.onSelectedAnswer(option, widget.questionCurrentIndex);
             break;
           case QuestionType.matchColumn:
-            widget.onSelectedAnswerDialog(initAnswer,widget.currentIndex);
+            widget.onSelectedAnswerDialog(initAnswer,widget.questionCurrentIndex);
             break;
           case QuestionType.order:
-            widget.onSelectedAnswerDialog(initAnswer,widget.currentIndex);
+            widget.onSelectedAnswerDialog(initAnswer,widget.questionCurrentIndex);
             break;
           case QuestionType.fib:
-            widget.onSelectedAnswerDialog(initAnswer,widget.currentIndex);
+            widget.onSelectedAnswerDialog(initAnswer,widget.questionCurrentIndex);
             break;
         }
 
@@ -131,7 +128,7 @@ switch(type)
   }
 
   void _loadQuestionData() async{
-    String htmlContent =QuestionWeb.instance.loadQuestionData(widget.questions,   widget.questions[widget.currentIndex],  context.deviceType() == ScreenType.tablet);
+    String htmlContent =QuestionWeb.instance.loadQuestionData(widget.questions,   widget.questions[widget.questionCurrentIndex],  context.deviceType() == ScreenType.tablet);
     _controller.loadHtmlString(htmlContent);
   }
 
@@ -143,18 +140,24 @@ switch(type)
       {
         _loadQuestionData();
       }
-    if(currentIndex!=widget.currentIndex)
+    if(currentIndex!=widget.questionCurrentIndex)
       {
         _loadQuestionData();
-        currentIndex=widget.currentIndex;
+        currentIndex=widget.questionCurrentIndex;
       }
 
     Color background = HexColor.fromHex("#ddf3ff");
     return Column(
       children: [
-        QuestionTabView(
+        DynamicSectionTabView(
+            sections: widget.section,
+            sectionCurrentIndex: widget.sectionCurrentIndex,
+            color: HexColor.fromHex("#20b688"),
+            onTabItem: widget.onTabSectionItem
+        ),
+        DynamicQuestionTabView(
             questions: widget.questions,
-            currentIndex: widget.currentIndex,
+            questionCurrentIndex: widget.questionCurrentIndex,
             color: background,
             onTabItem: widget.onTabItem),
         Expanded(child:Padding(
@@ -164,58 +167,5 @@ switch(type)
       ],
     );
   }
-  void _handleTabSelection() {
 
-    setState(() {});
-  }
-
- /*  Widget _buildQuestion(QuestionType type)
-   {
-             switch (type) {
-      case QuestionType.singleChoice:
-        return QuestionsSingleInputSection(
-          model: widget.questions[widget.currentIndex],
-          onSelectedAnswer: (String answer) {
-            widget.onSelectedAnswer(answer, widget.currentIndex);
-          },
-        ) ;
-
-      case QuestionType.multipleChoice:
-        return QuestionsMultipleInputSection(
-          model: widget.questions[widget.currentIndex],
-          onSelectedAnswer: (String answer) {
-            widget.onSelectedAnswer(answer, widget.currentIndex);
-          },
-        ) ;
-      case QuestionType.matchColumn:
-        return QuestionsMatchColumnInputSection(
-            model: widget.questions[widget.currentIndex],
-            onSelectedAnswer: (String answer) {
-              widget.onSelectedAnswer(answer, widget.currentIndex);
-            }, onSelectedAnswerDialog:(){widget.onSelectedAnswerDialog(widget.currentIndex);} ,
-            indexValue:widget.currentIndex
-        ) ;
-      case QuestionType.booleanChoice:
-        return QuestionsBooleanInputSection(
-          model: widget.questions[widget.currentIndex],
-          onSelectedAnswer: (String answer) {
-            widget.onSelectedAnswer(answer, widget.currentIndex);
-          },
-        ) ;
-      case QuestionType.fib:
-        return QuestionsFIBInputSection(
-          model: widget.questions[widget.currentIndex],
-          onSelectedAnswer: (String answer) {
-            widget.onSelectedAnswer(answer, widget.currentIndex);
-          }, onSelectedAnswerDialog:(){widget.onSelectedAnswerDialog(widget.currentIndex);} ,
-          indexValue:widget.currentIndex
-        ) ;
-      case QuestionType.order:
-        return QuestionsOrderInputSection(
-            model: widget.questions[widget.currentIndex],
-          onSelectedAnswerDialog:(){widget.onSelectedAnswerDialog(widget.currentIndex);} ,
-            indexValue:widget.currentIndex
-        ) ;
-      }
-   }*/
 }

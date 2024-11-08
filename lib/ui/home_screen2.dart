@@ -139,112 +139,118 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
             _homeScreenCubit4.getSubjectList();
           }
         },
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              buildCourseContainer(),
-              if (SessionManager.instance.selectedProduct
-                      .getSubscriptionType() ==
-                  SubScriptionType.MTCLASSROOM.getStringName)
-                buildSchedule(),
-              BlocBuilder(
-                bloc: _homeScreenCubit2,
-                builder: (context, state) {
-                  if (state is BannerPicsState) {
-                    return BannerView(banners: state.response.banner!);
-                  } else {
-                    return Skeletonizer(
-                      enabled: true,
-                      child: Container(
-                        height:
-                            AppHelper.instance.isTablet(context) ? 33.h : 200,
-                        margin: const EdgeInsets.symmetric(horizontal: 0.0),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(0.0),
-                          image: DecorationImage(
-                            fit: AppHelper.instance.isTablet(context)
-                                ? BoxFit.contain
-                                : BoxFit.cover,
-                            image: const AssetImage(
-                              "assets/images/ic_banner_1.jpeg",
-                            ) as ImageProvider,
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-                },
-              ),
-              vSpace(10),
-              Text(
-                "Tap a Subject to access video lecture & tests",
-                style:
-                    const PoppinsTextStyle.light(color: Colors.grey).size12(),
-              ),
-              vSpace(10),
-              buildSubjectList(),
-              MenuContainer(mContext: context),
-              vSpace(20),
-              BlocBuilder<HomeScreenCubit, HomeScreenState>(
-                bloc: _homeScreenCubit6,
-                builder: (context, state) {
-                  if (state is FreeCourseListState) {
-                    if (state.tbcntList != null &&
-                        state.tblistList != null &&
-                        state.tbcntList!.isNotEmpty &&
-                        state.tblistList!.isNotEmpty) {
-                      return FreeCourseList(
-                        bloc: _homeScreenCubit6,
-                        tbcntList: state.tbcntList!,
-                        tblistList: state.tblistList!,
-                      );
-                    } else {
-                      return const SizedBox.shrink();
-                    }
-                  }
-                  if (state is FreeCourseListInitState) {
-                    return SizedBox(
-                      height: 20.h,
-                      width: 100.w,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: 4,
-                        padding: const EdgeInsets.only(
-                            left: 10, right: 10, bottom: 10),
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(width: 5),
-                        itemBuilder: (context, index) {
+        child: Column(
+          children: [
+            buildCourseContainer(),
+            if (SessionManager.instance.selectedProduct
+                .getSubscriptionType() ==
+                SubScriptionType.MTCLASSROOM.getStringName)
+              buildSchedule(),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    BlocBuilder(
+                      bloc: _homeScreenCubit2,
+                      builder: (context, state) {
+                        if (state is BannerPicsState) {
+                          return BannerView(banners: state.response.banner!);
+                        } else {
                           return Skeletonizer(
                             enabled: true,
                             child: Container(
-                              height: AppHelper.instance.isTablet(context)
-                                  ? 33.h
-                                  : 200,
-                              width: context.mediaQuery.size.width * 0.35,
+                              height:
+                                  AppHelper.instance.isTablet(context) ? 33.h : 200,
+                              margin: const EdgeInsets.symmetric(horizontal: 0.0),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(0.0),
                                 image: DecorationImage(
                                   fit: AppHelper.instance.isTablet(context)
                                       ? BoxFit.contain
                                       : BoxFit.cover,
                                   image: const AssetImage(
-                                          "assets/images/ic_banner_1.jpeg")
-                                      as ImageProvider,
+                                    "assets/images/ic_banner_1.jpeg",
+                                  ) as ImageProvider,
                                 ),
                               ),
                             ),
                           );
-                        },
-                      ),
-                    );
-                  } else {
-                    return const SizedBox.shrink();
-                  }
-                },
+                        }
+                      },
+                    ),
+                    vSpace(10),
+                    Text(
+                      "Tap a Subject to access video lecture & tests",
+                      style:
+                          const PoppinsTextStyle.light(color: Colors.grey).size12(),
+                    ),
+                    vSpace(10),
+                    buildSubjectList(),
+                    MenuContainer(mContext: context),
+                    vSpace(20),
+                    BlocBuilder<HomeScreenCubit, HomeScreenState>(
+                      bloc: _homeScreenCubit6,
+                      builder: (context, state) {
+                        if (state is FreeCourseListState) {
+                          if (state.tbcntList != null &&
+                              state.tblistList != null &&
+                              state.tbcntList!.isNotEmpty &&
+                              state.tblistList!.isNotEmpty) {
+                            return FreeCourseList(
+                              bloc: _homeScreenCubit6,
+                              tbcntList: state.tbcntList!,
+                              tblistList: state.tblistList!,
+                            );
+                          } else {
+                            return const SizedBox.shrink();
+                          }
+                        }
+                        if (state is FreeCourseListInitState) {
+                          return SizedBox(
+                            height: 20.h,
+                            width: 100.w,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: 4,
+                              padding: const EdgeInsets.only(
+                                  left: 10, right: 10, bottom: 10),
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(width: 5),
+                              itemBuilder: (context, index) {
+                                return Skeletonizer(
+                                  enabled: true,
+                                  child: Container(
+                                    height: AppHelper.instance.isTablet(context)
+                                        ? 33.h
+                                        : 200,
+                                    width: context.mediaQuery.size.width * 0.35,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      image: DecorationImage(
+                                        fit: AppHelper.instance.isTablet(context)
+                                            ? BoxFit.contain
+                                            : BoxFit.cover,
+                                        image: const AssetImage(
+                                                "assets/images/ic_banner_1.jpeg")
+                                            as ImageProvider,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        } else {
+                          return const SizedBox.shrink();
+                        }
+                      },
+                    ),
+                    vSpace(60),
+                  ],
+                ),
               ),
-              vSpace(60),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
       floatingActionButton: Column(

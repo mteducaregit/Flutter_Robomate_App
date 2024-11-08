@@ -19,14 +19,22 @@ final class KTDynamicQuestionsTabIndexEvent extends KTDynamicQuestionsEvent {
 
   KTDynamicQuestionsTabIndexEvent({required this.index});
 }
+final class KTDynamicSectionTabIndexEvent extends KTDynamicQuestionsEvent {
+  final int index;
 
+  KTDynamicSectionTabIndexEvent({required this.index});
+}
 final class KTDynamicQuestionsGetSectionEvent extends KTDynamicQuestionsEvent {}
 
 final class KTDynamicQuestionsGetSubjectEvent extends KTDynamicQuestionsEvent {}
 
 final class KTDynamicQuestionsClickNextEvent extends KTDynamicQuestionsEvent {}
 
-final class KTDynamicQuestionsClickOnMarkEvent extends KTDynamicQuestionsEvent {}
+final class KTDynamicQuestionsClickOnMarkEvent extends KTDynamicQuestionsEvent {
+  final index  ;
+  KTDynamicQuestionsClickOnMarkEvent({required this.index});
+
+}
 
 final class KTDynamicQuestionsSetSkipAnswerEvent extends KTDynamicQuestionsEvent {}
 

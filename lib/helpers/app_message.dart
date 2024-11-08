@@ -600,6 +600,7 @@ class AppMessage {
     required BuildContext context,
     required String content,
     required SyncBloc bloc,
+  required Function(int received, int total) onProgress
   }) {
     String subjectUpdateValue = "0";
     String subjectDeleteValue = "0";
@@ -660,7 +661,9 @@ class AppMessage {
                 MtConstants.baseUrl;
         String url = sprintf(
             "${baseUrl}product/getLMSTestDetails?TestCode=%1\$s", [testCode]);
-        bloc.getServiceData(url);
+        bloc.getServiceData(url,onProgress: (received, total) {
+          onProgress(received, total);
+        });
       }
     } catch (e) {}
     showDialog(

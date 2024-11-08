@@ -258,7 +258,7 @@ int prevIndex=0;
                   appBar: DynamicQuestionsTopBar(
                     testName: state.data.testDisplayName,
                     subjectName: state.subjectDisplayName,
-                    color: state.subjectColor,
+                    color: "#20b688",
                     onHelpClick: () {},
                     onTimeUp: () {
                       BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
@@ -307,9 +307,14 @@ int prevIndex=0;
                         questions:
                             (state.uiState as QuestionsUiHasQuestionData).questions,
                       questionCurrentIndex: state.questionCurrentIndex,
+                      sectionCurrentIndex:state.sectionCurrentIndex ,
                         onTabItem: (int tabbedIndex) {
                           BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
                               KTDynamicQuestionsTabIndexEvent(index: tabbedIndex));
+                        },
+                        onTabSectionItem: (int tabbedIndex) {
+                          BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                              KTDynamicSectionTabIndexEvent(index: tabbedIndex));
                         },
                         onSelectedAnswer: (String selectedAnswer, int index) {
                           QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex].questionType ?? '');
@@ -398,9 +403,9 @@ int prevIndex=0;
                       }
 
 
-                    }, onMark: (int ) {
+                    }, onMark: (index ) {
                       BlocProvider.of<KTDynamicQuestionsBloc>(context)
-                          .add(KTDynamicQuestionsClickOnMarkEvent());
+                          .add(KTDynamicQuestionsClickOnMarkEvent(index:index));
                     },
                       )
                   }));

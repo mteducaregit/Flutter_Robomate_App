@@ -1,15 +1,17 @@
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/core/types/question_tab_type.dart';
 
+
 class DynamicQuestionsTab extends StatelessWidget {
   final String text;
   final QuestionTabType type;
   final VoidCallback onItemTab;
-
+final bool isReviewMark ;
   const DynamicQuestionsTab(
       {super.key,
       required this.text,
       required this.type,
+         required this.isReviewMark,
       required this.onItemTab});
 
   @override
@@ -60,7 +62,7 @@ class DynamicQuestionsTab extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: background,
+            color:isReviewMark?Colors.orange : background,
             border: Border.all(color: borderColor)),
         padding: const EdgeInsets.all(12.0),
         child: Center(

@@ -511,7 +511,9 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
       hideLoader(context);
       await bloc.getVersionUpdate().then((value) {
         AppMessage.showDownloadPopup(
-            context: context, content: value, bloc: bloc);
+            context: context, content: value, bloc: bloc, onProgress: (received,total){
+              showProgress(received, total);
+        });
       });
     }
   }
@@ -522,16 +524,26 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
       hideLoader(context);
     });
   }
-
+  void showProgress(int received, int total) {
+    showLoaderWithText(
+      context,
+      "$received of $total tests loaded.",
+    );
+  }
   handleUpdateTest(SyncState status) async {
-    showLoaderWithText(context, "Please wait while syncing your data...");
-    await bloc.handleUpdateTest().then((value) {
+   // showLoaderWithText(context, "Please wait while syncing your data...");
+    await bloc.handleUpdateTest(onProgress: (received, total) {
+      showProgress(received, total);
+    }).then((value) {
+
       AppMessage.successMessage("Your data has been successfully updated.");
       hideLoader(context);
       if (value) {
         bloc.getVersionUpdate().then((value) {
           AppMessage.showDownloadPopup(
-              context: context, content: value, bloc: bloc);
+              context: context, content: value, bloc: bloc, onProgress: (received,total){
+            showProgress(received, total);
+          });
         });
       }
     });

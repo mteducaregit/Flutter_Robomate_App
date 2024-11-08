@@ -31,10 +31,10 @@ class DynamicQuestionsBottomSection extends StatelessWidget {
     return Row(children: [
       Expanded(
         child: OutlinedButton(
-          onPressed: isMarkReview ? onMark : null,
+          onPressed:  onMark ,
           style: OutlinedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            foregroundColor: color,
+            backgroundColor:isMarkReview? Colors.orange : Colors.transparent,
+            foregroundColor:isMarkReview?Colors.white : color,
             disabledForegroundColor: color.withOpacity(0.5),
             shape: const RoundedRectangleBorder(),
           ),

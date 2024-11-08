@@ -25,7 +25,7 @@ class _TestScreenState extends BaseState<TestScreen>
   SubjectDetailsBloc subBloc = SubjectDetailsBloc();
   late TestBloc bloc;
   TabController? _tabController;
-   HomeBloc? homeBloc;
+  HomeBloc? homeBloc;
 
   List<Tab> _tabs = [];
   List<SubjectListModel> _listSubject = [];
@@ -33,7 +33,7 @@ class _TestScreenState extends BaseState<TestScreen>
   @override
   void initState() {
     bloc = context.read<TestBloc>();
-    homeBloc= context.read<HomeBloc>();
+    homeBloc = context.read<HomeBloc>();
     getChapterList();
     bloc.createController();
     _listSubject = SessionManager.instance.listSubject;
@@ -57,7 +57,9 @@ class _TestScreenState extends BaseState<TestScreen>
           _listSubject.indexOf(SessionManager.instance.selectedSubject!));
     }
     return Scaffold(
-      appBar:    context.deviceType()==ScreenType.mobile  ? buildAppBar(context) :null,
+      appBar: context.deviceType() == ScreenType.mobile
+          ? buildAppBar(context)
+          : null,
       body: BlocBuilder<TestBloc, TestState>(
           bloc: bloc,
           builder: (context, state) {
@@ -84,7 +86,7 @@ class _TestScreenState extends BaseState<TestScreen>
             ? Expanded(
                 child: ListView.builder(
                 padding: const EdgeInsets.only(top: 10),
-                itemCount: state.chapterModuleList?.length??0,
+                itemCount: state.chapterModuleList?.length ?? 0,
                 itemBuilder: (context, index) {
                   return buildChapterModuleItem(
                       state.chapterModuleList!.elementAt(index));
@@ -178,7 +180,7 @@ class _TestScreenState extends BaseState<TestScreen>
         },
       ),
       actions: [
-    /*    Padding(
+        /*    Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
             onTap: () {},
@@ -191,7 +193,6 @@ class _TestScreenState extends BaseState<TestScreen>
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
             onTap: () {
-
               handleSyncActionBar();
             },
             child: const Text("S",
@@ -261,7 +262,7 @@ class _TestScreenState extends BaseState<TestScreen>
   }
 
   chapterModuleItemHandler() {
-      AppLogger.debug(tag: "linn.mobile.chapter.click", message: "here");
+    AppLogger.debug(tag: "linn.mobile.chapter.click", message: "here");
   }
 
   void _handleTabSelection() {
@@ -281,6 +282,7 @@ class _TestScreenState extends BaseState<TestScreen>
       AppMessage.errorMessage(error);
     });
   }
+
   void handleSyncActionBar() {
     if (isConnectionAvailable) {
       showLoader(context);
@@ -294,6 +296,7 @@ class _TestScreenState extends BaseState<TestScreen>
       AppMessage.errorMessage("Internet connection unavailable.");
     }
   }
+
   void goToSynchronizePage() {
     Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }

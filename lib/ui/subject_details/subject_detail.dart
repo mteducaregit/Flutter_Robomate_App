@@ -1,3 +1,4 @@
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/ui/subject_details/community_screen.dart';
 import 'package:robomate/ui/subject_details/revision_screen.dart';
@@ -10,6 +11,7 @@ import 'package:sprintf/sprintf.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../klt/features/questions/questions_screen.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
@@ -32,7 +34,8 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   final _unselectedBgColor = Colors.white;
 
   static final List<Widget> _widgetOptions = <Widget>[
-    const CourseScreen(),
+    Intro(maskClosable: true, child: CourseScreen()),
+    // const CourseScreen(),
     const TestScreen(),
     const RevisionListScreen(),
     const SavedLectureScreen(),

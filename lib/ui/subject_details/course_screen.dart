@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -78,61 +79,74 @@ class _CourseScreenState extends BaseState<CourseScreen>
                                 return subState.chapterList != null
                                     ? Column(
                                         children: [
-                                          Container(
-                                            height: 50,
-                                            width: 100.w,
-                                            padding: const EdgeInsets.only(
-                                                left: 10, right: 10, top: 10),
-                                            child: TextFormField(
-                                              controller: bloc.searchController,
-                                              keyboardType: TextInputType.text,
-                                              decoration: InputDecoration(
-                                                fillColor: Colors.transparent,
-                                                filled: true,
-                                                enabledBorder:
-                                                    const UnderlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: Colors.grey),
-                                                ),
-                                                focusedBorder:
-                                                    const UnderlineInputBorder(
-                                                  borderSide: BorderSide(
-                                                      color: Colors.grey),
-                                                ),
-                                                hintText: "Search Concept",
-                                                hintStyle: const TextStyle(
-                                                  fontFamily: "OpenSans",
-                                                ).size16(),
-                                                suffixIcon: state
-                                                        .isSearchEnable!
-                                                    ? IconButton(
-                                                        onPressed: () async {
-                                                          await handleSearchDisable();
-                                                        },
-                                                        icon: const Text(
-                                                          "x",
+                                          IntroStepBuilder(
+                                            order: 3,
+                                            overlayBuilder: (params) {
+                                              return buildHelperOverlay(
+                                                  params, bloc.searchConcept);
+                                            },
+                                            builder: (context, key) =>
+                                                Container(
+                                              key: key,
+                                              height: 50,
+                                              width: 100.w,
+                                              padding: const EdgeInsets.only(
+                                                  left: 10, right: 10, top: 10),
+                                              child: TextFormField(
+                                                controller:
+                                                    bloc.searchController,
+                                                keyboardType:
+                                                    TextInputType.text,
+                                                decoration: InputDecoration(
+                                                  fillColor: Colors.transparent,
+                                                  filled: true,
+                                                  enabledBorder:
+                                                      const UnderlineInputBorder(
+                                                    borderSide: BorderSide(
+                                                        color: Colors.grey),
+                                                  ),
+                                                  focusedBorder:
+                                                      const UnderlineInputBorder(
+                                                    borderSide: BorderSide(
+                                                        color: Colors.grey),
+                                                  ),
+                                                  hintText: "Search Concept",
+                                                  hintStyle: const TextStyle(
+                                                    fontFamily: "OpenSans",
+                                                  ).size16(),
+                                                  suffixIcon: state
+                                                          .isSearchEnable!
+                                                      ? IconButton(
+                                                          onPressed: () async {
+                                                            await handleSearchDisable();
+                                                          },
+                                                          icon: const Text(
+                                                            "x",
+                                                            style: TextStyle(
+                                                                fontFamily:
+                                                                    "Robo",
+                                                                fontSize: 15,
+                                                                color: Colors
+                                                                    .black54),
+                                                          ))
+                                                      : const Text(
+                                                          "s",
                                                           style: TextStyle(
                                                               fontFamily:
                                                                   "Robo",
-                                                              fontSize: 15,
+                                                              fontSize: 20,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
                                                               color: Colors
                                                                   .black54),
-                                                        ))
-                                                    : const Text(
-                                                        "s",
-                                                        style: TextStyle(
-                                                            fontFamily: "Robo",
-                                                            fontSize: 20,
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                            color:
-                                                                Colors.black54),
-                                                      ),
+                                                        ),
+                                                ),
+                                                style: const PoppinsTextStyle
+                                                        .semiBold(
+                                                        color: Colors.black54)
+                                                    .size16(),
                                               ),
-                                              style: const PoppinsTextStyle
-                                                      .semiBold(
-                                                      color: Colors.black54)
-                                                  .size16(),
                                             ),
                                           ),
                                           state.isSearchEnable == true
@@ -192,7 +206,17 @@ class _CourseScreenState extends BaseState<CourseScreen>
       ),
       backgroundColor: HexColor.fromHex(
           SessionManager.instance.selectedSubject?.subjectColor ?? ""),
-      bottom: _tabBarView(),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(50),
+        child: IntroStepBuilder(
+          order: 2,
+          overlayBuilder: (params) {
+            return buildHelperOverlay(params, bloc.subject);
+          },
+          builder: (context, key) => _tabBarView(key),
+        ),
+      ),
+      // _tabBarView(),
       title: Text("Course",
           style: const TextStyle(fontFamily: "OpenSans", color: Colors.white)
               .size16() //const PoppinsTextStyle.medium(color: Colors.white).size16(),
@@ -207,7 +231,9 @@ class _CourseScreenState extends BaseState<CourseScreen>
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
-            onTap: () {},
+            onTap: () {
+              Intro.of(context).start(reset: true);
+            },
             child: const Text("ũ",
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
@@ -215,7 +241,50 @@ class _CourseScreenState extends BaseState<CourseScreen>
         ),
         Stack(
           children: [
-            IconButton(
+            IntroStepBuilder(
+              order: 1,
+              overlayBuilder: (params) {
+                return buildHelperOverlay(params, bloc.sync);
+              },
+              builder: (context, key) => IconButton(
+                key: key,
+                onPressed: () {
+                  handleSyncActionBar();
+                },
+                icon: const Text(
+                  "S",
+                  style: TextStyle(
+                    fontFamily: 'Robo',
+                    fontSize: 25,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            if (homeBloc.state.syncCountIsVisible)
+              Positioned(
+                top: 0,
+                right: 15,
+                child: Container(
+                  // color: Colors.green,
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                      color: Colors.green,
+                      border: Border.all(
+                        color: Colors.green,
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(20))),
+                  child: Center(
+                    child: Text(
+                      homeBloc.state.syncCountValue ?? "",
+                      style:
+                          PoppinsTextStyle.medium(color: Colors.white).size12(),
+                    ),
+                  ),
+                ),
+              )
+            /* IconButton(
               onPressed: () {
                 handleSyncActionBar();
               },
@@ -250,15 +319,16 @@ class _CourseScreenState extends BaseState<CourseScreen>
                     ),
                   ),
                 ),
-              )
+              )*/
           ],
         )
       ],
     );
   }
 
-  PreferredSizeWidget _tabBarView() {
+  PreferredSizeWidget _tabBarView(key) {
     return TabBar(
+      key: key,
       unselectedLabelStyle: const PoppinsTextStyle.regular()
           .size17()
           .copyWith(color: Colors.white),
@@ -382,5 +452,38 @@ class _CourseScreenState extends BaseState<CourseScreen>
 
   void goToSynchronizePage() {
     Navigator.of(context).pushNamed(Routes.synchronizeScreen);
+  }
+
+  Widget buildHelperOverlay(StepWidgetParams params, String sync) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          Text(
+            sync,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size15(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 16,
+            ),
+            child: Row(
+              children: [
+                IntroButton(
+                  onPressed: params.onNext,
+                  text: 'Next',
+                ),
+                const SizedBox(width: 4),
+                IntroButton(
+                  onPressed: params.onFinish,
+                  text: 'Finish',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -1,5 +1,4 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:intl/intl.dart';
@@ -7,9 +6,7 @@ import 'package:robomate/bloc/filter_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../models/dynamic_test_tile_model.dart';
 import '../../models/subject_list_model.dart';
-import '../widgets/dynamic_test_list_item_container.dart';
 import '../widgets/dynamic_test_list_tablet_item_container.dart';
 
 class DynamicTestListTabletScreen extends BasePage {
@@ -42,6 +39,8 @@ class _DynamicTestListTabletScreenState
   @override
   void initState() {
     _bloc = TestBloc();
+    _bloc.getDynamicSubjectListFromDB();
+
     filterBloc = context.read<FilterBloc>();
     // filterBloc.createController();
 
@@ -128,13 +127,13 @@ class _DynamicTestListTabletScreenState
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            Container(
+                            SizedBox(
                               width: MediaQuery.of(context).size.width * 0.2,
                               child: Padding(
                                 padding: const EdgeInsets.all(10.0),
                                 child: Text(
                                   "Test Name",
-                                  style: PoppinsTextStyle.medium(
+                                  style: const PoppinsTextStyle.medium(
                                           color: Colors.black54)
                                       .size14(),
                                   overflow: TextOverflow.ellipsis,
@@ -163,55 +162,69 @@ class _DynamicTestListTabletScreenState
                       return Row(
                         children: [
                           Text("Filter by: ",
-                              style: PoppinsTextStyle.medium(
+                              style: const PoppinsTextStyle.medium(
                                       color: Colors.redAccent)
                                   .size12()),
-                          SizedBox(
+                          const SizedBox(
                             width: 10,
                           ),
                           buildFilterOptionText(
-                              text: "All", cancelPress: () {}),
-                          SizedBox(
+                            text: "All",
+                            cancelPress: () {},
+                          ),
+                          const SizedBox(
                             width: 10,
                           ),
                           state.isAttemptedChecked == true
                               ? buildFilterOptionText(
-                                  text: "Attempted", cancelPress: () {})
-                              : SizedBox(width: 0),
-                          SizedBox(
+                                  text: "Attempted",
+                                  cancelPress: () {},
+                                )
+                              : const SizedBox(width: 0),
+                          const SizedBox(
                             width: 10,
                           ),
                           state.isUnAttemptedChecked == true
                               ? buildFilterOptionText(
-                                  text: "Unattempted", cancelPress: () {})
-                              : SizedBox(width: 0),
-                          SizedBox(
+                                  text: "Unattempted",
+                                  cancelPress: () {},
+                                )
+                              : const SizedBox(width: 0),
+                          const SizedBox(
                             width: 10,
                           ),
                           state.isObjectiveChecked == true
                               ? buildFilterOptionText(
-                                  text: "Objective", cancelPress: () {})
-                              : SizedBox(width: 0),
-                          SizedBox(
+                                  text: "Objective",
+                                  cancelPress: () {},
+                                )
+                              : const SizedBox(width: 0),
+                          const SizedBox(
                             width: 10,
                           ),
                           state.isSubjectiveChecked == true
                               ? buildFilterOptionText(
-                                  text: "Subjective", cancelPress: () {})
-                              : SizedBox(width: 0),
-                          SizedBox(
+                                  text: "Subjective",
+                                  cancelPress: () {},
+                                )
+                              : const SizedBox(width: 0),
+                          const SizedBox(
                             width: 10,
                           ),
                           state.isLast7DaysChecked == true
                               ? buildFilterOptionText(
-                                  text: "Last Week", cancelPress: () {})
-                              : SizedBox(width: 0),
-                          SizedBox(
+                                  text: "Last Week",
+                                  cancelPress: () {},
+                                )
+                              : const SizedBox(width: 0),
+                          const SizedBox(
                             width: 10,
                           ),
                           state.isCustomChecked == true
                               ? buildFilterOptionText(
-                                  text: startToEndTextValue, cancelPress: () {})
+                                  text: startToEndTextValue,
+                                  cancelPress: () {},
+                                )
                               : const SizedBox(width: 0),
                         ],
                       );
@@ -262,7 +275,7 @@ class _DynamicTestListTabletScreenState
             ),
       actions: [
         IconButton(
-          icon: Text(
+          icon: const Text(
             "ũ",
             style: TextStyle(
                 fontFamily: "RoBo", color: Colors.white, fontSize: 25),
@@ -369,12 +382,13 @@ class _DynamicTestListTabletScreenState
       },
       child: Row(
         children: [
-          Text("${text}",
-              style: PoppinsTextStyle.medium(color: Colors.redAccent).size12()),
-          SizedBox(
+          Text("$text",
+              style: const PoppinsTextStyle.medium(color: Colors.redAccent)
+                  .size12()),
+          const SizedBox(
             width: 5,
           ),
-          Text("ŀ",
+          const Text("ŀ",
               style: TextStyle(fontFamily: "Robo", color: Colors.redAccent)),
         ],
       ),
@@ -386,35 +400,39 @@ class _DynamicTestListTabletScreenState
       children: [
         Row(
           children: [
-            Container(
+            SizedBox(
               width: MediaQuery.of(context).size.width * 0.2,
               child: Text(
                 "Total Questions",
-                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Container(
+            SizedBox(
               width: MediaQuery.of(context).size.width * 0.2,
               child: Text(
                 "Max Marks",
-                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Container(
+            SizedBox(
               width: MediaQuery.of(context).size.width * 0.2,
               child: Text(
                 "ATT/Max ATT",
-                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Container(
+            SizedBox(
               width: MediaQuery.of(context).size.width * 0.2,
               child: Text(
                 "View Solution",
-                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -431,40 +449,44 @@ class _DynamicTestListTabletScreenState
       children: [
         Text(
           "Report",
-          style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+          style: const PoppinsTextStyle.medium(color: Colors.black54).size14(),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
+            SizedBox(
               width: MediaQuery.of(context).size.width * 0.2,
               child: Text(
                 "View",
-                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Container(
+            SizedBox(
               width: MediaQuery.of(context).size.width * 0.2,
               child: Text(
                 "Details",
-                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Container(
+            SizedBox(
               width: MediaQuery.of(context).size.width * 0.2,
               child: Text(
                 "Email",
-                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Container(
+            SizedBox(
               width: MediaQuery.of(context).size.width * 0.2,
               child: Text(
                 "Download",
-                style: PoppinsTextStyle.medium(color: Colors.black54).size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black54)
+                    .size14(),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -587,6 +609,7 @@ class _DynamicTestListTabletScreenState
       negativeButtonText: "Cancel",
       onTimePickerPressed: (bloc) {
         showTimePicker(bloc);
+        return null;
       },
     );
   }
@@ -621,7 +644,7 @@ class _DynamicTestListTabletScreenState
       valueText = '$startDate to $endDate';
       bloc.fromDateController.text = startDate;
       bloc.toDateController.text = endDate;
-      startToEndTextValue = "${valueText}";
+      startToEndTextValue = valueText;
     }
   }
 }

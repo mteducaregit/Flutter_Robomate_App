@@ -184,17 +184,18 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                       ? dynQuestionText
                       : lightYellow;
           return GestureDetector(
-            onTap: () {
+            onTap: () async {
               SessionManager.instance.selectedProduct = course;
-              storeAFEvents(course, selectedProduct?.productName);
-              saveCourseAndRefresh(course,false);
+              pref.selectedProduct = course;
+              await storeAFEvents(course, selectedProduct?.productName);
+              await saveCourseAndRefresh(course, false);
             },
             child: Container(
               width: 60.w,
               margin: const EdgeInsets.symmetric(horizontal: 8.0),
               padding: const EdgeInsets.all(8.0),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(
+                borderRadius: const BorderRadius.all(
                   Radius.circular(0),
                 ),
                 color: backgroundColor,
@@ -368,7 +369,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                           storeAFEvents(
                               selectedProduct, selectedProduct?.productName);
 
-                          saveCourseAndRefresh(selectedProduct,true);
+                          saveCourseAndRefresh(selectedProduct, true);
                         },
                       ),
                     );
@@ -385,7 +386,8 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     setState(() {});
   }
 
-  void saveCourseAndRefresh(ProductModel? selectedProduct,bool isBoardCourse) async {
+  Future<void> saveCourseAndRefresh(
+      ProductModel? selectedProduct, bool isBoardCourse) async {
     //save selected course
     pref.selectedProduct = selectedProduct;
     pref.selectedCourseCode = selectedProduct?.courseCode;
@@ -413,7 +415,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           });
         } else {
           hideLoader(context);
-          await doTask(isBoardCourse,);
+          await doTask(
+            isBoardCourse,
+          );
         }
       } else {
         AppMessage.errorMessage("Internet connection unavailable.");
@@ -507,14 +511,11 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           }
         });
       } else {
-        if(isBoardCourse)
-          {
-            handleOnlineVia();
-          }else
-            {
-              await showSDCardAlert();
-
-            }
+        if (isBoardCourse) {
+          handleOnlineVia();
+        } else {
+          await showSDCardAlert();
+        }
       }
     }
   }
@@ -608,18 +609,18 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Future<void> _openSDFilePicker() async {
-    String _filePath = '';
+    String filePath = '';
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['txt'],
     );
 
     if (result != null) {
-      _filePath = result.files.single.path!;
+      filePath = result.files.single.path!;
 
-      if (_filePath.contains(MtConstants.externalSDCardLocName)) {
+      if (filePath.contains(MtConstants.externalSDCardLocName)) {
         String sdcardPath =
-            '${_filePath.substring(0, _filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+            '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
 
         pref.sdcardLocation = sdcardPath;
         pref.sdCartLocation = true;
@@ -630,11 +631,11 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       }
     } else {
       AppMessage.errorMessage("Unable to find sdcard location.");
-
     }
   }
 
-  void storeAFEvents(ProductModel? productModel, String? categoryName) {
+  Future<void> storeAFEvents(
+      ProductModel? productModel, String? categoryName) async {
     Map<String, dynamic> eventValue = {
       "product_code": productModel?.productCode,
       "product_name": productModel?.productName
@@ -647,9 +648,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       "course_selected": productModel?.courseName,
       "category_name": categoryName
     };
-    Utils.AFLogEvent("course_selected", courseAfEventValue);
-    Utils.FALogEvent("course_selected", courseAfEventValue);
-    Utils.FLlogEvent("course_selected", courseAfEventValue);
+    await Utils.AFLogEvent("course_selected", courseAfEventValue);
+    await Utils.FALogEvent("course_selected", courseAfEventValue);
+    await Utils.FLlogEvent("course_selected", courseAfEventValue);
   }
 
   Widget buildCourseListTablet() {
@@ -672,14 +673,14 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
             onTap: () {
               SessionManager.instance.selectedProduct = course;
               storeAFEvents(course, selectedProduct?.productName);
-              saveCourseAndRefresh(course,false);
+              saveCourseAndRefresh(course, false);
             },
             child: Container(
               width: 35.w,
               margin: const EdgeInsets.symmetric(horizontal: 8.0),
               padding: const EdgeInsets.all(8.0),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(
+                borderRadius: const BorderRadius.all(
                   Radius.circular(0),
                 ),
                 color: backgroundColor,

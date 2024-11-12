@@ -909,4 +909,8 @@ if(isTest)
     Navigator.of(context).pushNamed(Routes.testAnswersScreen, arguments: null);
 
   }
+
+  @override
+  void fullScreen(bool setFullScreen) {
+  }
 }

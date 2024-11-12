@@ -23,6 +23,7 @@ import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 import '../klt/features/answers/answers_screen.dart';
 import '../klt/features/chapters/chapters_list_screen.dart';
 import '../klt/features/dynamic_question/dynamic_questions_screen.dart';
+import '../klt/features/dynamic_summary/dynamic_summary_screen.dart';
 import '../klt/features/questions/questions_screen.dart';
 import '../klt/features/structure/structure_screen.dart';
 import '../klt/features/summary/summary_screen.dart';
@@ -101,6 +102,8 @@ class Routes {
   static const String dynamicTestWelcomeScreen = '/dynamicTestWelcomeScreen';
   static const String dynamicTestQuestionsScreen =
       '/dynamicTestQuestionsScreen';
+  static const String dynamicTestSummaryScreen = '/dynamicTestSummaryScreen';
+
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -160,6 +163,7 @@ class Routes {
     appSettingScreen: (BuildContext context) => AppSettingsScreen(),
 
     //dynamic Test
+    dynamicTestSummaryScreen: (BuildContext context) => const KTDynamicSummaryScreen(),
 
     dynamicTestWelcomeScreen: (BuildContext context) =>
         const DynamicTestWelcomeScreen(),

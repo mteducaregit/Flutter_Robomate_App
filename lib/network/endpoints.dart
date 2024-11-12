@@ -140,4 +140,6 @@ class Endpoints {
   static const String questionsUrl = "product/getTestQuestionDetails?testCode=";
   static const String postUserSyncConfig =
       "/lmsService/getUserProductSyncConfigDetails?";
+  static const String dynamicTestResult = "DynamicTest/GetTestResultDetails?OnlineStudentAssignmentID=%1\$s&OnlineStudentAssignmentPaperID=%2\$s";
+
 }

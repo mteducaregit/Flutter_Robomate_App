@@ -30,7 +30,7 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
     on<KTDynamicQuestionsEvent>((event, emit) async {
       switch (event) {
         case KTDynamicQuestionsGetSectionEvent():
-          _loadSectionFromDb(emitter: emit);
+          _loadSectionFromDb(emitter: emit ,oneTimeBloc:event.oneTimeBloc );
           break;
         case KTDynamicQuestionsSetDataEvent():
           emit(state.passData(data: event.data,onlineAssignmentId: event.onlineAssignmentId));
@@ -100,9 +100,18 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
           emit(state.updateSectionCurrentPage(index: event.index));
 
           break;
+        case KTUpdateDynamicQuestionStatusEvent():
+           _updateSectionCurrentPage(emitter: emit,status:  event.status);
+          break;
+
       }
     });
   }
+  
+   Future<void> _updateSectionCurrentPage({required Emitter<KTDynamicQuestionsState> emitter ,required String status})async{
+     int onlineAssignmentId = state.onlineAssignmentId;
+     await repository.updateTestStatus(status: status, onlineAssignmentId: onlineAssignmentId);
+   }
   Future<void> _markOrUnmarkQuestion({required Emitter<KTDynamicQuestionsState> emitter, required index})
   async{
     emitter(state.updateQuestionMarkOrUnmark(index: index));
@@ -122,7 +131,7 @@ async{
     emitter(state.setRefresh(isRefresh: isRefresh));
   }
   Future<void> _loadSectionFromDb(
-      {required Emitter<KTDynamicQuestionsState> emitter}) async {
+      {required Emitter<KTDynamicQuestionsState> emitter ,required  DynamicQuestionsOneTimeBloc oneTimeBloc }) async {
     int onlineAssignmentId = state.onlineAssignmentId;
     String questionCode = state.data.questionCode;
 
@@ -131,7 +140,27 @@ async{
     List<QuestionModel> questions =
     await repository.loadQuestionsFromDb(testCode: state.data.testCode,uniqueDeviceId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
 
-    final hasData = QuestionsUiHasQuestionData( section: sectionList, questions: questions);
+    if(questions.isNotEmpty)
+    {
+      await  repository.updateTestStatedStatus(deviceUniqueId:state.data.deviceUniqueId);
+    }
+
+    String questionProperties  =   await  repository.getQuestionProperties(deviceUniqueId: state.data.testStartedPaperId??"");
+    int tempDuration = state.data.duration;
+
+    if(!isEmpty(questionProperties))
+    {
+List<String> strArr = questionProperties.split('_');
+try {
+  if (int.parse(strArr[0]) != 0) {
+    tempDuration = state.data.duration - int.parse(strArr[0]);
+  }
+} catch (e) {
+}}
+
+    oneTimeBloc.add(DynamicQuestionsOneTimeSetTimerEvent(totalSecond: tempDuration ));
+
+    final hasData = QuestionsUiHasQuestionData( section: sectionList, questions: questions , onlineAssignmentId:onlineAssignmentId);
     final errorState = QuestionsUiError();
 
     questions.isNotEmpty
@@ -147,7 +176,7 @@ async{
     await repository.loadQuestionSectionFromDb(onlineAssignmentId: onlineAssignmentId);
     List<QuestionModel> questions =
     await repository.loadQuestionsFromDb(testCode: state.data.testCode,uniqueDeviceId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
-    final hasData = QuestionsUiHasQuestionData(section: sectionList, questions: questions);
+    final hasData = QuestionsUiHasQuestionData(section: sectionList, questions: questions , onlineAssignmentId:onlineAssignmentId);
     final errorState = QuestionsUiError();
 
     questions.isNotEmpty
@@ -157,7 +186,7 @@ async{
 
   Future<void> _navigate({required DynamicQuestionsOneTimeBloc oneTimeBloc}) async {
     oneTimeBloc.add(DynamicQuestionsOneTimeNavigateEvent(
-        route: Routes.testSummaryScreen, arguments: null));
+        route: Routes.dynamicTestSummaryScreen, arguments: null));
   }
 
   Future<void> _getSubject({required Emitter<KTDynamicQuestionsState> emitter}) async {
@@ -167,13 +196,7 @@ async{
     emitter(state.setSubject(name: name, color: color));
     add(KTDynamicQuestionsLoadQuestionsFromDbEvent());
   }
-  Future<void> _getSection({required Emitter<KTDynamicQuestionsState> emitter}) async {
-    final session = SessionManager.instance;
-    final color = session.selectedSubject?.subjectColor ?? "";
-    final name = session.selectedSubject?.subjectDisplayName ?? "";
-    emitter(state.setSubject(name: name, color: color));
-    add(KTDynamicQuestionsLoadQuestionsFromDbEvent());
-  }
+
   Future<void> _selectAnswer(
       {required Emitter<KTDynamicQuestionsState> emitter,
         required int index,
@@ -208,6 +231,7 @@ async{
     // convert to TestModel
 
     final questions = (state.uiState as QuestionsUiHasQuestionData).questions;
+   final onlineAssignmentId=(state.uiState as QuestionsUiHasQuestionData).onlineAssignmentId;
     final skipQuestions =
     questions.where((element) => element.isSkip ?? false == true).toList();
 
@@ -388,13 +412,13 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
         isTextSolution: testModel.isTextSolution ?? false);
 
     final isSavingSuccess =
-    await repository.insertTestResult(testModel: testModel);
+    await repository.insertTestResult(testModel: testModel , onlineAssignmentId:onlineAssignmentId , attempt:newAttempt);
 
     if (isSavingSuccess) {
       oneTimeBloc.add(DynamicQuestionsOneTimePassSummaryEvent(model: model));
       oneTimeBloc.add(DynamicQuestionsOneTimeLoadingDialogEvent(shouldShow: false));
       oneTimeBloc.add(DynamicQuestionsOneTimeNavigateEvent(
-          route: Routes.testSummaryScreen, arguments: null));
+          route: Routes.dynamicTestSummaryScreen, arguments: null));
     } else {
       oneTimeBloc.add(DynamicQuestionsOneTimeLoadingDialogEvent(shouldShow: false));
       oneTimeBloc.add(DynamicQuestionsOneTimeSnackEvent(

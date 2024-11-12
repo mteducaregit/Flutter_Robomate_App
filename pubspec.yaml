@@ -95,6 +95,7 @@ dependencies:
 
   keep_screen_on: ^3.0.0
 
+ # local store
   hive: ^2.2.3
   hive_flutter: ^1.1.0
 

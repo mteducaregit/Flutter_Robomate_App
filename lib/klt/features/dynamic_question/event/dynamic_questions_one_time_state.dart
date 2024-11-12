@@ -57,3 +57,7 @@ final class DynamicQuestionsOneTimeOrderDialog extends DynamicQuestionsOneTimeSt
   final  QuestionModel model;
   DynamicQuestionsOneTimeOrderDialog({required this.shouldShow, required this.index, required this.model});
 }
+final class DynamicQuestionsTimerSet extends DynamicQuestionsOneTimeState {
+  final int totalSecond;
+  DynamicQuestionsTimerSet({ required this.totalSecond});
+}

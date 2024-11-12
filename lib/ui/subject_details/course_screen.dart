@@ -58,10 +58,13 @@ class _CourseScreenState extends BaseState<CourseScreen>
 
   @override
   Widget build(BuildContext context) {
+     try
+     {
     if (_tabController != null) {
       _tabController?.animateTo(
           _listSubject.indexOf(SessionManager.instance.selectedSubject!));
-    }
+    }}catch(e) {}
+
     return BlocBuilder<CourseBloc, CourseState>(
         bloc: bloc,
         builder: (context, state) {

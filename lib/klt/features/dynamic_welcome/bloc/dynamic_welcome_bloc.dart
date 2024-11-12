@@ -240,7 +240,8 @@ if(hasConnection)
                 isAvSolution: state.avSolution,
                 isTestSolution: state.textSolution,
                 attempt: state.attemptCount,
-                testStartedPaperId:''
+                testStartedPaperId:'',
+              deviceUniqueId: ''
             ),
             onlineAssignmentId:state.data.onlineStudentAssignmentId
         ));
@@ -299,7 +300,8 @@ if(hasConnection)
               isAvSolution: state.avSolution,
               isTestSolution: state.textSolution,
               attempt: state.attemptCount,
-          testStartedPaperId: ''
+          testStartedPaperId: '',
+            deviceUniqueId: ''
           ),
         onlineAssignmentId:state.data.onlineStudentAssignmentId,
 

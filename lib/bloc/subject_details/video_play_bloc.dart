@@ -394,7 +394,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
                     .then((value) async {
                   var datas = await decodeResponse(value);
 
-                  var mAVFileUrlOnline = datas?["ContentUrl"];
+                   mAVFileUrlOnline = datas?["ContentUrl"];
                   var mPlayableURL = datas?["ContentUrl"];
                   var mIsHasToken = datas?["hasToken"];
                   var SubtitleUrl = datas?["SubtitleUrl"];
@@ -518,7 +518,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   }
 
   Future<String?> getDestinationFile(String imageName) async {
-    imageName = '$imageName.webp';
+   var  tempImageName = '$imageName.png';
     Directory? appFilesDir = await getExternalStorageDirectory();
     if (appFilesDir != null) {
       Directory plThumbnailDir = Directory('${appFilesDir.path}/PlThumbnail');
@@ -533,7 +533,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           return null;
         }
       }
-      return '${plThumbnailDir.path}/$imageName';
+      return '${plThumbnailDir.path}/$tempImageName';
     } else {
       return null;
     }
@@ -550,7 +550,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         if (connectivityResult != ConnectivityResult.none) {
           //  ui8List = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
           ui8List = await VideoThumbnail.thumbnailFile(
-              video: mAVFileUrlOnline ?? "", imageFormat: ImageFormat.WEBP);
+              video:  state. avFileUrlOnline  ?? "", imageFormat: ImageFormat.PNG);
         }
       } else {
         if (false) {
@@ -560,10 +560,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         } else {
           try {
             ui8List = await VideoThumbnail.thumbnailFile(
-                video:
-                    "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4" ??
-                        "",
-                imageFormat: ImageFormat.WEBP);
+                video:  state. avFileUrlOnline  ?? "",
+                imageFormat: ImageFormat.PNG);
           } catch (e) {
             print(e);
           }

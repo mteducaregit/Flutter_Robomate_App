@@ -1,5 +1,6 @@
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/question_model.dart';
+import 'package:robomate/models/user_dynamic_test_activity_model.dart';
 
 import '../../models/test_model.dart';
 
@@ -39,8 +40,12 @@ abstract class RoboAssessTestModuleRepository {
 
   Future<bool> insertTestResult({
     required TestModel testModel,
+     required int onlineAssignmentId ,
+    required int attempt
   });
-
+  Future<bool> updateTestStatus({
+    required String status,
+    required int onlineAssignmentId });
   Future<List<dynamic>> getTestSummaryDetails(
       {required String productContentCode, required String userCode});
 
@@ -92,5 +97,7 @@ abstract class RoboAssessTestModuleRepository {
 
    Future<List<QuestionModel>>getQuestionList( String? QuestionCode);
 
+  Future<void>  updateTestStatedStatus({required String deviceUniqueId});
 
+  Future<String> getQuestionProperties({required String deviceUniqueId});
 }

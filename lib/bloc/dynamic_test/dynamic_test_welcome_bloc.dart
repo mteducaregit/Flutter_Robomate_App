@@ -11,8 +11,10 @@ import 'package:robomate/models/dynamic_test_summary_model.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/test_db_helper.dart';
+import '../../klt/core/types/question_type.dart';
 import '../../models/app_config_model.dart';
 import '../../models/dynamic_test_Individual_model.dart';
+import '../../models/dynamic_test_activity_model.dart';
 import '../../models/dynamic_test_question_details_model.dart';
 import '../../models/dynamic_test_tile_model.dart';
 import '../../models/product_content_details_model.dart';
@@ -428,6 +430,8 @@ if(connectivityResult != ConnectivityResult.none) {
                   await TestDBHelper.updateIsDownloadOmrPdf(
                       onlineStudentAssignmentID);
                 }
+                await TestDBHelper.updateIsDownloadQuestionState(onlineStudentAssignmentID);
+
                 if(state.btnStartText?.equalsIgnoreCase("Download Test")==true)
                 {
 
@@ -474,10 +478,10 @@ if(connectivityResult != ConnectivityResult.none) {
         }
         String timeRemaining = "${(tempDuration ~/ 60).toString().padLeft(2, '0')}:${(tempDuration % 60).toString().padLeft(2, '0')}";
 
-        if(isShowQuestionInSinglePage==true && state.isShowEOMR==true )
+        if(isShowQuestionInSinglePage==true && !(state.isShowEOMR==true) )
         {
           // todo startTestScreen
-           return TestWelcomeScreen(testStartedDeviceID, startedTestAssignmentPaperID, 0);
+           return TestDisplayScreen(testStartedDeviceID, startedTestAssignmentPaperID, 0);
 
         }else
         {
@@ -544,14 +548,15 @@ if(isShowQuestionInSinglePage==true)
          question: question);
 
 
-     List<DynamicTestIndividualModel> dynamicTestQuestionDetailModelList = [];
+     List<DynamicTestIndividualModel?> dynamicTestQuestionDetailModelList = [];
 
      Map<String?, dynamic> json = response.data;
      if (json.containsKey("OnlineStudentAssignmentPaperID")) {
-       DynamicTestIndividualModel dynamicTestQuestionDetailModel = DynamicTestIndividualModel();
+       DynamicTestIndividualModel? dynamicTestQuestionDetailModel =individualTest;
+
        var uniquePaperID = json["OnlineStudentAssignmentPaperID"];
-       dynamicTestQuestionDetailModel.onlineStudentAssignmentPaperID = uniquePaperID;
-       dynamicTestQuestionDetailModel.isShowQuestionInSinglePage = isShowQuestionInSinglePage;
+       dynamicTestQuestionDetailModel?.onlineStudentAssignmentPaperID = uniquePaperID;
+       dynamicTestQuestionDetailModel?.isShowQuestionInSinglePage = isShowQuestionInSinglePage;
        dynamicTestQuestionDetailModelList.add(dynamicTestQuestionDetailModel);
 
        DynamicTestSummaryModel summaryModel = DynamicTestSummaryModel();
@@ -579,7 +584,7 @@ if(isShowQuestionInSinglePage==true)
        onlineStudentAssignmentID,
      );
 
-     return TestWelcomeScreen(startedDeviceID, startedTestAssignmentPaperID, 0);
+     return TestDisplayScreen(startedDeviceID, startedTestAssignmentPaperID, 0);
    }
    
    
@@ -627,7 +632,246 @@ if(isShowQuestionInSinglePage==true)
       onlineStudentAssignmentID,
     );
 
-    return TestWelcomeScreen(startedDeviceID, startedTestAssignmentPaperID, 0);
+    return TestDisplayScreen(startedDeviceID, startedTestAssignmentPaperID, 0);
+  }
+
+  Future<DynamicTestNavigationType?> handleGenericStartOver(TestTileModel? testTile,String deviceId, int? lapsedTime)
+async{
+ var attemptText=state.attempt;
+  var userActivityTestDetailList=  await getTestDetailsAfterCalculation(testTile,deviceId,lapsedTime);
+
+  if(userActivityTestDetailList.isNotEmpty)
+  {
+    for( int i=0; i<userActivityTestDetailList.length;i++)
+    {
+
+      var   userActivityTestDetail=userActivityTestDetailList[i];
+        userActivityTestDetail.individualModel?.isTestSubmitted=true;
+        userActivityTestDetail.individualModel?.completedDate = (formatYYYYMMDD.format(DateTime.now())).toString();
+      var individualTest=userActivityTestDetail.individualModel;
+
+      if(individualTest?.isShowQuestionInSinglePage==true)
+      {
+        try {
+          var response = await _testRepository.sendOMRDynamicTestDetails(
+              individualTest: userActivityTestDetail.individualModel,
+              question: userActivityTestDetail.testList);
+
+          if(response.statusCode==200)
+          {
+            if(response.data.toString().contains("Success"))
+            {
+              await TestDBHelper.updateSyncStatus(userActivityTestDetail.individualModel);
+
+              if(userActivityTestDetail.individualModel?.isTestSubmitted==true)
+              {
+                attemptText=((int.tryParse(attemptText??"0")??0) +1).toString();
+              return  await checkAndStartOrResumeTest();
+              }
+
+            }
+
+          }
+        }catch(e)
+        {
+
+        }
+      } else
+      {
+try{
+  var response = await _testRepository.sendDynamicTestDetails( individualTest: userActivityTestDetail.individualModel,
+      question: userActivityTestDetail.testList);
+  var  isTestSubmitted=false;
+  if(response.statusCode==200) {
+    if (response.data.toString().contains("Success")) {
+      await TestDBHelper.updateSyncStatus(userActivityTestDetail.individualModel);
+      isTestSubmitted=true;
+    }
+  }
+
+  if(isTestSubmitted)
+    {
+      attemptText=((int.tryParse(attemptText??"0")??0) +1).toString();
+      return  await checkAndStartOrResumeTest();
+    }
+
+}catch(e)
+  {
+
+  }
+      }
+
+    }
+  }
+  return null;
+
+}
+
+
+  Future<List<DynamicTestActivityModel>> getTestDetailsAfterCalculation(TestTileModel? testTile,String deviceId,int? lapsedTime) async{
+
+    List<DynamicTestActivityModel> activityList=[];
+
+      List<QuestionModel> questionList=  await TestDBHelper.getDynamicQuestionListForSubmitNow(deviceId,testTile?.testCode,testTile?.onlineStudentAssignmentID);
+
+      double obtainedMarks = 0;
+      int skipQuestionCount = 0, rightAnswerCount = 0;
+
+      if(!(testTile?.isShowQuestionInSinglePage==true))
+      {
+        for(QuestionModel question in  questionList)
+        {
+
+          if(question.isSkip==true ||((question.selectedOptionNo?.isEmpty==true) && !(question.isSkip==true) ) ||   (!(question.selectedOptionNo?.isEmpty==true) && (question.isSkip==true)))
+          {
+            skipQuestionCount=skipQuestionCount+1;
+            double skipMarks = 0;
+            if(!(question.skipMarks?.isEmpty==true)){
+              skipMarks= (testTile?.skipQuestionCount ??0).toDouble();
+            }
+            obtainedMarks=obtainedMarks+skipMarks;
+
+          }
+
+          if(!(question.selectedOptionNo?.isEmpty==true) && !(question.isSkip==true))
+          {
+            obtainedMarks=obtainedMarks+getQuestionWiseMarks(question);
+
+            bool isQuestionCorrect =getIsQuestionAttemptRight(question);
+            if(isQuestionCorrect)
+            {
+              rightAnswerCount=rightAnswerCount+1;
+            }
+          }
+        }
+      }
+
+      final int finalRightAnswerCount = rightAnswerCount;
+      final int finalSkipQuestionCount = skipQuestionCount;
+      final double finalObtainedMarks = obtainedMarks;
+
+      final int finalwrongAnsCount= (int.tryParse( ( testTile?.paperTotalQuestion??"0") )??0 ) - finalRightAnswerCount ;
+
+      int attempts= (testTile?.lastAttemptNumber??0) +1;
+
+
+      await TestDBHelper.updateDynamicTestData(finalRightAnswerCount:finalRightAnswerCount, finalSkipQuestionCount:finalSkipQuestionCount,
+          finalObtainedMarks: finalObtainedMarks,finalwrongAnsCount: finalwrongAnsCount,mTestCode: testTile?.testCode??"", onlineStudentAssignmentID:testTile?.onlineStudentAssignmentID??-1, mDeviceUniqueId:deviceId,oldBestAttempt: "0",noofAttempt: attempts,
+          attemptedTime: lapsedTime.toString(),testAttemtedDate: formatYYYYMMDD.format(DateTime.now()),isAutoSubmitted:false);
+
+      await TestDBHelper.updateTestStatus("finished",testTile?.onlineStudentAssignmentID??-1);
+
+    activityList = await TestDBHelper.getDynamicTestActivityDataForSync(testTile?.onlineStudentAssignmentID);
+
+    return    activityList ;
+  }
+  double getQuestionWiseMarks(QuestionModel vo) {
+    double obtainedMarks = 0.0;
+
+    if (vo.questionType == QuestionType.singleChoice) {
+      if (vo.selectedOptionNo?.toLowerCase() == vo.answerText?.toLowerCase()) {
+        obtainedMarks = double.parse(vo.rightAns??"0") + obtainedMarks;
+      } else {
+        if (!isEmpty(vo.wrongAns)) {
+          obtainedMarks = double.parse(vo.wrongAns??"0");
+        }
+      }
+    } else if (vo.questionType ==QuestionType.booleanChoice) {
+      String rightOption = vo.answerText?.toLowerCase() == "true" ? "1" : "0";
+      if (rightOption == vo.selectedOptionNo) {
+        obtainedMarks = double.parse(vo.rightAns??"0") + obtainedMarks;
+      } else {
+        if (!isEmpty(vo.wrongAns)) {
+          obtainedMarks = double.parse(vo.wrongAns??"0");
+        }
+      }
+    } else if (vo.questionType == QuestionType.multipleChoice) {
+      String rightAnswer = vo.answerText?.trim()??"";
+      if (rightAnswer == vo.selectedOptionNo) {
+        obtainedMarks = double.parse(vo.rightAns??"0") + obtainedMarks;
+      } else {
+        if (!(vo.wrongAns?.isEmpty==true)) {
+          obtainedMarks = double.parse(vo.wrongAns??"0");
+        }
+      }
+    } else if (vo.questionType == QuestionType.matchColumn) {
+      String rightAnswer = vo.answerText??"";
+      double totalMarks = 0.0;
+      if (!isEmpty(vo.selectedOptionNo)) {
+        List<String> individualOptions = rightAnswer.split(',');
+        double marksForIndividualColumn = double.parse(vo.rightAns??"0") / individualOptions.length;
+        List<String> individualOptionsSelected = vo.selectedOptionNo!.split(',');
+
+        for (int i = 0; i < individualOptions.length; i++) {
+          if (i < individualOptionsSelected.length) {
+            if (individualOptions[i].toLowerCase() == individualOptionsSelected[i].toLowerCase()) {
+              totalMarks += marksForIndividualColumn;
+            }
+          }
+        }
+      }
+      obtainedMarks = totalMarks;
+    } else {
+      String rightAnswer = vo.answerText?.trim()??"";
+      if (rightAnswer == vo.selectedOptionNo?.trim()) {
+        obtainedMarks = double.parse(vo.rightAns??"0") + obtainedMarks;
+      } else {
+        if (!isEmpty(vo.wrongAns)) {
+          obtainedMarks = double.parse(vo.wrongAns??"0");
+        }
+      }
+    }
+
+    return obtainedMarks;
+  }
+
+
+  bool getIsQuestionAttemptRight(QuestionModel vo) {
+    if (vo.questionType ==  QuestionType.singleChoice) {
+      if (vo.selectedOptionNo?.toLowerCase() == vo.answerText?.toLowerCase()) {
+        return true;
+      } else {
+        return false;
+      }
+    } else if (vo.questionType == QuestionType.booleanChoice) {
+      String rightOption = vo.answerText?.toLowerCase() == "true" ? "1" : "0";
+      if (rightOption == vo.selectedOptionNo) {
+        return true;
+      } else {
+        return false;
+      }
+    } else if (vo.questionType == QuestionType.matchColumn) {
+      String rightOption = vo.answerText??"";
+      if (!isEmpty(vo.selectedOptionNo)) {
+        if (vo.selectedOptionNo?.isNotEmpty==true) {
+          String userAnswer = vo.selectedOptionNo??"";
+          List<String> rightSeq = rightOption.split(',');
+          List<String> userOption = userAnswer.split(',');
+
+          bool isUserAnswerRight = false;
+          for (int i = 0; i < rightSeq.length; i++) {
+            if (rightSeq[i].toLowerCase() == userOption[i].toLowerCase()) {
+              isUserAnswerRight = true;
+            } else {
+              isUserAnswerRight = false;
+              break;
+            }
+          }
+          return isUserAnswerRight;
+        } else {
+          return false;
+        }
+      } else {
+        return false;
+      }
+    } else {
+      String rightAnswer = vo.answerText??"";
+      if (rightAnswer == vo.selectedOptionNo?.trim()) {
+        return true;
+      } else {
+        return false;
+      }
+    }
   }
 
   Future<void> startTimer(final DateTime? startDate,

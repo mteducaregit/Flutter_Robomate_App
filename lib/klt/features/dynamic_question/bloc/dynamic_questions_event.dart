@@ -24,7 +24,12 @@ final class KTDynamicSectionTabIndexEvent extends KTDynamicQuestionsEvent {
 
   KTDynamicSectionTabIndexEvent({required this.index});
 }
-final class KTDynamicQuestionsGetSectionEvent extends KTDynamicQuestionsEvent {}
+final class KTDynamicQuestionsGetSectionEvent extends KTDynamicQuestionsEvent {
+  final DynamicQuestionsOneTimeBloc oneTimeBloc;
+  KTDynamicQuestionsGetSectionEvent({required this.oneTimeBloc});
+
+
+}
 
 final class KTDynamicQuestionsGetSubjectEvent extends KTDynamicQuestionsEvent {}
 
@@ -98,5 +103,11 @@ final class KTDynamicQuestionsSectionSelectEvent extends KTDynamicQuestionsEvent
   final int? index;
   KTDynamicQuestionsSectionSelectEvent({required this.oneTimeBloc,required this.index});
 }
+final class KTUpdateDynamicQuestionStatusEvent extends KTDynamicQuestionsEvent {
+ final String status;
+  KTUpdateDynamicQuestionStatusEvent({required this.status });
+
+}
+
 
 

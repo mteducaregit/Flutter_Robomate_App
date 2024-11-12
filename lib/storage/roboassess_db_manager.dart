@@ -364,6 +364,7 @@ class RoboAssessDBManager {
       ${RoboAssessDBTableColumn.colDynamicTestQuestionTextualSolutionViewed} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionAvSolutionView} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionTaTsolutionViewed} INTEGER DEFAULT 0 ,
+      ${RoboAssessDBTableColumn.colDynamicTestQuestionQuestionSubmitted} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionCorrectToIncorrect} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionIncorrectToCorrect} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionIncorrectToIncorrect} INTEGER DEFAULT 0 ,

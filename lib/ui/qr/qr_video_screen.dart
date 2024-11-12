@@ -91,4 +91,8 @@ class _QRVideoScreenState extends BaseState<QRVideoScreen>   with SingleTickerPr
           AppLogger.log("error--->${e.toString()}");
         });
     }
+
+  @override
+  void fullScreen(bool setFullScreen) {
+  }
 }

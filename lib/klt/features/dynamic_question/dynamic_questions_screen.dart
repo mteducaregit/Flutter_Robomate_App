@@ -11,6 +11,7 @@ import '../../util/fib_dialog.dart';
 import '../../util/loading_dialog.dart';
 import '../../util/match_column_dialog.dart';
 import '../../util/order_dialog.dart';
+import '../dynamic_summary/bloc/dynamic_summary_bloc.dart';
 import 'bloc/dynamic_questions_bloc.dart';
 import 'dynamic_widget/dynamic_questions_body.dart';
 import 'dynamic_widget/dynamic_questions_top_bar.dart';
@@ -43,11 +44,16 @@ int prevIndex=0;
                 spentTimeSecond: stateTotalSecond));
       },
     );
+
     BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-      KTDynamicQuestionsGetSectionEvent(),
+      KTDynamicQuestionsGetSectionEvent(   oneTimeBloc: BlocProvider.of<DynamicQuestionsOneTimeBloc>(
+          context)),
     );
     BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
       KTDynamicQuestionsGetSubjectEvent(),
+    );
+    BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+      KTUpdateDynamicQuestionStatusEvent(status: "started"),
     );
     super.initState();
   }
@@ -90,7 +96,17 @@ int prevIndex=0;
                   cancelText: "No",
                   confirmText: "Yes",
                 ))
-        : Navigator.of(context).pop();
+        :
+        {
+          BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+            KTDynamicQuestionsSaveResultsEvent(
+              questionOneTime:
+              BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
+              welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
+              spentTimeSecond:BlocProvider.of<TimerCubit>(context).end() ,
+            ),
+          )
+        };
   }
 
   void _showLoading({required bool shouldShow}) {
@@ -116,8 +132,8 @@ int prevIndex=0;
   }
 
   void _passSummary({required SummaryModel data}) {
-    BlocProvider.of<KTSummaryBloc>(context).add(
-      KTSummarySetDataEvent(data: data),
+    BlocProvider.of<KTDynamicSummaryBloc>(context).add(
+      KTDynamicSummarySetDataEvent(data: data),
       // data.duration),
     );
   }
@@ -213,6 +229,20 @@ int prevIndex=0;
 
         : Navigator.of(context).pop();
   }
+
+  void  _setTimer(int totalSecond)
+  {
+    BlocProvider.of<TimerCubit>(context).start(
+      totalSecond: totalSecond,
+      onTimeUp: () {
+        BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+            KTDynamicQuestionsSaveResultsEvent(
+                questionOneTime: BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
+                welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
+                spentTimeSecond: totalSecond));
+      },
+    );
+  }
 @override
   Widget build(BuildContext context) {
     return BlocListener<DynamicQuestionsOneTimeBloc, DynamicQuestionsOneTimeState>(
@@ -246,6 +276,10 @@ int prevIndex=0;
           case DynamicQuestionsOneTimeOrderDialog():
             _showOrderDialog(shouldShow: state.shouldShow,index: state.index,question: state.model);
             break;
+          case DynamicQuestionsTimerSet():
+            _setTimer(state.totalSecond);
+            break;
+
         }
       },
       child: BlocBuilder<KTDynamicQuestionsBloc, KTDynamicQuestionsState>(

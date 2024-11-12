@@ -41,6 +41,8 @@ class DynamicQuestionsOneTimeBloc
         case DynamicQuestionsOneTimeOrderDialogEvent():
           emit(DynamicQuestionsOneTimeOrderDialog(shouldShow: event.shouldShow,index: event.index,model: event.model));
           break;
+        case DynamicQuestionsOneTimeSetTimerEvent():
+          emit(DynamicQuestionsTimerSet(totalSecond:event.totalSecond));
       }
     });
   }

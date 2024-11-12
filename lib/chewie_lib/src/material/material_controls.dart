@@ -550,7 +550,7 @@ class _MaterialControlsState extends State<MaterialControls>
   void _onExpandCollapse() {
     setState(() {
       notifier.hideStuff = true;
-
+      widget.listener.fullScreen(false);
       chewieController.toggleFullScreen();
       _showAfterExpandCollapseTimer =
           Timer(const Duration(milliseconds: 300), () {

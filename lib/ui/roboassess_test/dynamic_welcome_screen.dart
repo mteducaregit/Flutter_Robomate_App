@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/bloc/dynamic_test/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
+import 'package:robomate/models/dynamic_test_tile_model.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:app_settings/app_settings.dart';
@@ -297,6 +298,7 @@ Widget _buildStartButton(DynamicTestWelcomeState state)
 Future< void> _handleStartTest()  async{
  if(connectivityResult!= ConnectivityResult.none)
    {
+
      DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
      AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
      int sdkVersion = androidInfo.version.sdkInt;
@@ -319,6 +321,7 @@ Future< void> _handleStartTest()  async{
  }
   Future<void> callDynamicTest() async {
     try {
+      showLoader(context);
       if (isShowQuestionInSinglePage == true) {
         var testType = await _bloc.getDynamicTestOMRQuestionDetails(
             testCode, isRandom);
@@ -342,12 +345,12 @@ AppLogger.log('error in callDynamicTest : ${e.toString()}');
 
   Future<void> navigateToTestScreen(DynamicTestNavigationType? testType)async {
     final directory = await getExternalStorageDirectory();
-
+hideLoader(context);
     switch (testType.runtimeType) {
-      case TestWelcomeScreen:
+      case TestDisplayScreen:
         {
 
-          TestWelcomeScreen screen = testType as TestWelcomeScreen;
+          TestDisplayScreen screen = testType as TestDisplayScreen;
           // Access TestWelcomeScreen's parameters
           String? deviceID = screen.testStartedDeviceID;
           String? paperID = screen.testStartedPaperID;
@@ -401,14 +404,15 @@ AppLogger.log('error in callDynamicTest : ${e.toString()}');
                       noOfQuestion:int.tryParse(noOfQuestion??"0")??0 ,
                       productContentCode:productContentCode??"",
                       totalMarks:totalMarks??"",
-                          testTypeCode:testTypeCode??"",
-                          isAvSolution:true,
-                          isTestSolution:true,
-                          testDisplayName:testDisPlayName??"",
-                          solutionStatus:solutionStatus??"",
-                          noOfAttempts: int.tryParse(lastAttempt??"0")??0,
-                          isRandom:isRandom??false,
-                  testStartedPaperId: paperID,
+                      testTypeCode:testTypeCode??"",
+                      isAvSolution:true,
+                      isTestSolution:true,
+                      testDisplayName:testDisPlayName??"",
+                      solutionStatus:solutionStatus??"",
+                      noOfAttempts: int.tryParse(lastAttempt??"0")??0,
+                      isRandom:isRandom??false,
+                      testStartedPaperId: paperID,
+                      deviceUniqueId:deviceID ??''
                   ),onlineAssignmentId:onlineStudentAssignmentID),
                 );
 
@@ -429,12 +433,22 @@ AppLogger.log('error in callDynamicTest : ${e.toString()}');
           String? timeRemaining = screen.strTimeRemaining;
           int? lapsedTime = screen.lapsedTime;
 
-
+          AppMessage.showResumeDialog(context,answered??"0" ,unanswered??"0",timeRemaining??"0", ((int.tryParse(answered!)??0)+1==maxAttempt)?false:true, ()
+              {
+// resume
+            navigateToTestScreen(TestDisplayScreen(deviceID,paperID,lapsedTime));
+              }, ()async{
+// start
+            var testType = await _bloc.  handleGenericStartOver(TestTileModel(onlineStudentAssignmentID:onlineStudentAssignmentID, ),deviceID??"",lapsedTime);
+            navigateToTestScreen(testType);
+          }
+          );
           break;
         }
 
-      case TestDisplayScreen:
+      case TestDisplayOMRScreen:
         {
+
           break;
         }
 

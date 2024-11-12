@@ -74,7 +74,8 @@ class KTDynamicQuestionsState {
         }
         List<QuestionModel>? sectionList=state.section;
 
-        final newState = QuestionsUiHasQuestionData( section:sectionList ,  questions: newUpdatedQuestions);
+        final onlineAssignmentId=state.onlineAssignmentId;
+        final newState = QuestionsUiHasQuestionData(section:sectionList , questions: newUpdatedQuestions , onlineAssignmentId:onlineAssignmentId);
         return copyWith(uiState: newState);
 
       }
@@ -104,11 +105,11 @@ var questionIndex=((selectedSection?.questionNo??0)-1);
       {required int index, required String? userSelectedAnswer}) {
     final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
     List<QuestionModel>? sectionList=state.section;
-
+ final onlineAssignmentId=state.onlineAssignmentId;
     List<QuestionModel> newUpdatedQuestions = state.questions;
     newUpdatedQuestions[questionCurrentIndex].userSelectedOption = userSelectedAnswer;
     newUpdatedQuestions[questionCurrentIndex].isSkip = false;
-    final newState = QuestionsUiHasQuestionData(section:sectionList , questions: newUpdatedQuestions);
+    final newState = QuestionsUiHasQuestionData(section:sectionList , questions: newUpdatedQuestions , onlineAssignmentId:onlineAssignmentId);
     return copyWith(uiState: newState);
   }
 
@@ -116,9 +117,12 @@ var questionIndex=((selectedSection?.questionNo??0)-1);
     final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
     List<QuestionModel>? sectionList=state.section;
 
+    final onlineAssignmentId=state.onlineAssignmentId;
+
+
     List<QuestionModel> newUpdatedQuestions = state.questions;
     newUpdatedQuestions[questionCurrentIndex].isSkip = hasSkipped;
-    final newState = QuestionsUiHasQuestionData(section:sectionList ,  questions: newUpdatedQuestions);
+    final newState = QuestionsUiHasQuestionData(section:sectionList , questions: newUpdatedQuestions , onlineAssignmentId:onlineAssignmentId);
     return copyWith(uiState: newState);
   }
 
@@ -129,7 +133,8 @@ var questionIndex=((selectedSection?.questionNo??0)-1);
     for (var element in newUpdatedQuestions) {
       element.isSubmit = true;
     }
-    final newState = QuestionsUiHasQuestionData( section:sectionList ,  questions: newUpdatedQuestions);
+    final onlineAssignmentId=state.onlineAssignmentId;
+    final newState = QuestionsUiHasQuestionData(section:sectionList , questions: newUpdatedQuestions , onlineAssignmentId:onlineAssignmentId);
     return copyWith(uiState: newState);
   }
 }
@@ -141,6 +146,6 @@ final class QuestionsUiError extends QuestionUiState{}
 final class QuestionsUiHasQuestionData extends QuestionUiState{
   final List<QuestionModel> questions;
   final List<QuestionModel>? section;
-
-  QuestionsUiHasQuestionData({ required this.section,required this.questions});
+final int onlineAssignmentId;
+  QuestionsUiHasQuestionData({ required this.section,required this.questions , required this.onlineAssignmentId});
 }

@@ -64,3 +64,10 @@ final class DynamicQuestionsOneTimeOrderDialogEvent extends DynamicQuestionsOneT
     required this.model
   });
 }
+
+final class DynamicQuestionsOneTimeSetTimerEvent extends DynamicQuestionsOneTimeEvent {
+  final int totalSecond;
+  DynamicQuestionsOneTimeSetTimerEvent({
+    required this.totalSecond,
+  });
+}

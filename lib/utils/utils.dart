@@ -117,23 +117,28 @@ class Utils {
     }
   }
 
-  static Future<bool> copyStringToDestination(
-      String image, String dPath) async {
+  static Future<bool> copyStringToDestination(String thumVideoPath, String dPath) async {
+    File sourceFile = File(thumVideoPath);
     File destFile = File(dPath);
 
     if (await destFile.exists()) {
       return true;
     } else {
       try {
-        final buffer = utf8.encode(image);
-        await destFile.writeAsBytes(buffer);
+        // Read the source image file as bytes
+        final imageBytes = await sourceFile.readAsBytes();
+
+        // Write the bytes to the destination file
+        await destFile.writeAsBytes(imageBytes);
+
         return true;
       } catch (e) {
-        print('Error copying bitmap to destination: $e');
+        print('Error copying image to destination: $e');
         return false;
       }
     }
   }
+
 
   static Future<String?> getTimeInFormatKMMA(String date) async {
     String time = '';

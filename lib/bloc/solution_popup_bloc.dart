@@ -965,9 +965,9 @@ if(isQuestionCorrect)
      }
       }
 
-   await TestDBHelper.updateDynamicTestData(finalRightAnswerCount, finalSkipQuestionCount,
-       finalObtainedMarks, finalwrongAnsCount, testTile?.testCode??"", testTile?.onlineStudentAssignmentID??-1, testStartedDeviceID, "0", attempts,
-       lapsedTime, formatYYYYMMDD.format(DateTime.now()),false);
+   await TestDBHelper.updateDynamicTestData(finalRightAnswerCount:finalRightAnswerCount, finalSkipQuestionCount:finalSkipQuestionCount,
+       finalObtainedMarks: finalObtainedMarks,finalwrongAnsCount: finalwrongAnsCount,mTestCode: testTile?.testCode??"", onlineStudentAssignmentID:testTile?.onlineStudentAssignmentID??-1, mDeviceUniqueId:testStartedDeviceID,oldBestAttempt: "0",noofAttempt: attempts,
+       attemptedTime: lapsedTime,testAttemtedDate: formatYYYYMMDD.format(DateTime.now()),isAutoSubmitted:false);
 
  await TestDBHelper.updateTestStatus("finished",testTile?.onlineStudentAssignmentID??-1);
 

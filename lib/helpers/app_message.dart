@@ -516,12 +516,28 @@ class AppMessage {
 
   static void showAddRevisionListDialog(
       BuildContext context, bool isRemoveInRevision) {
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Dialog(
-            child: RevisionAddLayoutContainer(isRemoveInRevision),
+
+
+    showGeneralDialog(barrierColor: Colors.black.withOpacity(0.5),
+        transitionBuilder: (context, a1, a2, widget) {
+          return Transform.scale(
+            scale: a1.value,
+            child: Opacity(
+              opacity: a1.value,
+              child: AlertDialog(
+                shape: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16.0)),
+                content:  RevisionAddLayoutContainer(isRemoveInRevision),
+              ),
+            ),
           );
+        },
+        transitionDuration: Duration(milliseconds: 400),
+        barrierDismissible: true,
+        barrierLabel: '',
+        context: context,
+        pageBuilder: (context, animation1, animation2) {
+          return Text('PAGE BUILDER');
         });
   }
 
@@ -1207,4 +1223,72 @@ class AppMessage {
       },
     );
   }
+
+  static  void showResumeDialog(BuildContext context,String answered,String unanswered,String timeRemaining,bool startButtonISVisible,  Function resume, Function start){
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          contentPadding: EdgeInsets.all(16),
+          content:  Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "You can resume unsubmitted test.",
+                style: PoppinsTextStyle.bold(),
+              ),
+              SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("Answered",  style: PoppinsTextStyle.medium(color: Colors.green)),
+                  Text(answered,style: PoppinsTextStyle.medium(color: Colors.green)),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("Un Answered", style: PoppinsTextStyle.medium(color: Colors.red)),
+                  Text(unanswered ,style: PoppinsTextStyle.medium(color: Colors.red)),
+                ],
+              ),
+              SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("Time Remaining", style: PoppinsTextStyle.medium()),
+                  Text(timeRemaining ,  style: PoppinsTextStyle.medium()),
+                ],
+              ),
+              SizedBox(height: 16),
+              Text(
+                "Once you start New Test, you will not be able to attempt unsubmitted tests.",
+                  style: PoppinsTextStyle.medium(color: Colors.blue)
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                resume();
+              },
+              child:  const Text("Resume" , style: PoppinsTextStyle.medium()),
+            ),
+            if(startButtonISVisible==true)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                start();
+              },
+              child: const Text("Start Over", style: PoppinsTextStyle.medium(color: Colors.green)
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
 }

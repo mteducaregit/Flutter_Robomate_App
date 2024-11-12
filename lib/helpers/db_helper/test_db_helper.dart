@@ -509,48 +509,47 @@ AppLogger.log("error in insertDynamicTestTile"+e.toString());
 
      return deviceUniqueIdForTestStartedOnAnotherDevice;
   }
-  static Future<void> insertDynamicTestData(DynamicTestSummaryModel questionDetailModel ,List<DynamicTestIndividualModel> individualList, List<DynamicTestQuestionDetailModel> questionList )
-  async{
-     await insertDynamicTestIndividualResults(individualList);
-      await insertDynamicTestResults(questionList);
-       await insertDynamicTestSummaryResults(questionDetailModel);
+  static Future<void> insertDynamicTestData(DynamicTestSummaryModel questionDetailModel ,List<DynamicTestIndividualModel?> individualList, List<DynamicTestQuestionDetailModel> questionList )  async{
+
+        await insertDynamicTestIndividualResults(individualList);
+        await insertDynamicTestResults(questionList);
+        await insertDynamicTestSummaryResults(questionDetailModel);
+
   }
 
-  static Future<void> insertDynamicTestIndividualResults( List<DynamicTestIndividualModel> individualList)
+  static Future<void> insertDynamicTestIndividualResults( List<DynamicTestIndividualModel?> individualList)
   async{
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
 
      try
          {
-for (DynamicTestIndividualModel individualModel in individualList) {
+for (DynamicTestIndividualModel? individualModel in individualList) {
   Map<String, dynamic> cv =
   {
-    "DeviceUniqueID": individualModel.deviceUniqueID,
-    "OnlineStudentAssignmentPaperId": individualModel
-        .onlineStudentAssignmentPaperID,
-    "OnlineStudentAssignmentId": individualModel.onlineStudentAssignmentID,
-    "TestPaperId": individualModel.testPaperId,
-    "AttemptNumber": individualModel.attemptNumber,
-    "TotalMarks": individualModel.totalMarks,
-    "MarksObtained": individualModel.marksObtained,
-    "TotalQuestion": individualModel.totalQuestion,
-    "SkipQuestionCount": individualModel.skipQuestionCount,
-    "RightAnswerCount": individualModel.rightAnswerCount,
-    "WrongAnswerCount": individualModel.wrongAnswerCount,
-    "AttemptedDate": individualModel.attemptedDate,
-    "CompletedDate": individualModel.completedDate,
-    "IsSolutionViewed": individualModel.isSolutionViewed == true ? 1 : 0,
-    "IsTestSubmitted": individualModel.isTestSubmitted == true ? 1 : 0,
-    "TestTime": individualModel.testTime,
-    "TotalTimeConsume": individualModel.totalTimeConsume,
-    "IsSync": individualModel.isSynced == true ? 1 : 0,
-    "IsAutoSubmitted": individualModel.isAutoSubmitted == true ? 1 : 0,
-    "IsShowQuestionInSinglePage": individualModel.isShowQuestionInSinglePage ==
+    "DeviceUniqueID": individualModel?.deviceUniqueID,
+    "OnlineStudentAssignmentPaperId": individualModel?.onlineStudentAssignmentPaperID,
+    "OnlineStudentAssignmentId": individualModel?.onlineStudentAssignmentID,
+    "TestPaperId": individualModel?.testPaperId,
+    "AttemptNumber": individualModel?.attemptNumber,
+    "TotalMarks": individualModel?.totalMarks,
+    "MarksObtained": individualModel?.marksObtained,
+    "TotalQuestion": individualModel?.totalQuestion,
+    "SkipQuestionCount": individualModel?.skipQuestionCount,
+    "RightAnswerCount": individualModel?.rightAnswerCount,
+    "WrongAnswerCount": individualModel?.wrongAnswerCount,
+    "AttemptedDate": individualModel?.attemptedDate,
+    "CompletedDate": individualModel?.completedDate,
+    "IsSolutionViewed": individualModel?.isSolutionViewed == true ? 1 : 0,
+    "IsTestSubmitted": individualModel?.isTestSubmitted == true ? 1 : 0,
+    "TestTime": individualModel?.testTime,
+    "TotalTimeConsume": individualModel?.totalTimeConsume,
+    "IsSync": individualModel?.isSynced == true ? 1 : 0,
+    "IsAutoSubmitted": individualModel?.isAutoSubmitted == true ? 1 : 0,
+    "IsShowQuestionInSinglePage": individualModel?.isShowQuestionInSinglePage ==
         true ? 1 : 0
   };
    String whereClause="${RoboAssessDBTableColumn
-       .colDynamicTestIndividualStudentAssignmentPaperId}= ${individualModel
-       .onlineStudentAssignmentPaperID}" ;
+       .colDynamicTestIndividualStudentAssignmentPaperId}= ${individualModel?.onlineStudentAssignmentPaperID}" ;
 
   bool isAvailable = await _isRecordExists(
       RoboAssessDBTableColumn.tableDynamicTestIndividualDetails,
@@ -573,9 +572,9 @@ for (DynamicTestIndividualModel individualModel in individualList) {
     );
   }
 
-  if(!(individualModel.isTestSubmitted==true) && !(individualModel.randomSequence?.isEmpty==true))
+  if(!(individualModel?.isTestSubmitted==true) && !(individualModel?.randomSequence?.isEmpty==true))
     {
-List<String>? arrQuestionSeq=individualModel.randomSequence?.split(",");
+List<String>? arrQuestionSeq=individualModel?.randomSequence?.split(",");
 
 List<QuestionModel>  questionVOs=[];
 for(String str in arrQuestionSeq??[])
@@ -584,7 +583,7 @@ for(String str in arrQuestionSeq??[])
     question.questionCode= str;
     questionVOs.add(question);
   }
-   await manipulateDynamicTestRandomSeqData(questionVOs,individualModel.onlineStudentAssignmentID??0,true);
+   await manipulateDynamicTestRandomSeqData(questionVOs,individualModel?.onlineStudentAssignmentID??0,true);
 
     }
 
@@ -641,10 +640,10 @@ for(String str in arrQuestionSeq??[])
             };
 
             String whereClause = "${RoboAssessDBTableColumn
-                .colDynamicTestQuestionQuestionId}= ${model
-                .questionId} AND ${RoboAssessDBTableColumn
-                .colDynamicTestQuestionStudentAssignmentPaperId} = ${model
-                .onlineStudentAssignmentPaperID}";
+                .colDynamicTestQuestionQuestionId}= '${model
+                .questionId}' AND ${RoboAssessDBTableColumn
+                .colDynamicTestQuestionStudentAssignmentPaperId} = '${model
+                .onlineStudentAssignmentPaperID}'";
 
             bool isAvailable = await _isRecordExists(
                 RoboAssessDBTableColumn.tableDynamicTestQuestionDetails,
@@ -665,9 +664,8 @@ for(String str in arrQuestionSeq??[])
                 whereClause,
               );
             }
-          }catch(e)
-    {
-
+          }catch(e){
+      AppLogger.log(e.toString());
     }
        }
 
@@ -1588,7 +1586,7 @@ try {
   static  Future<String> getCompletedTestAssignmentPaperID(int? lastAttemptNumber, int? onlineStudentAssignmentID) async{
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
 
- String strReturn='';
+ String? strReturn='';
     try{
        String query = "SELECT  ${RoboAssessDBTableColumn.colDynamicTestIndividualStudentAssignmentPaperId}"
            "FROM${ RoboAssessDBTableColumn.tableDynamicTestIndividualDetails}"
@@ -1597,13 +1595,11 @@ try {
 
         var contentList= await db.rawQueryRows(query);
          var content=contentList?.firstOrNull;
-       strReturn=content?[0];
+         strReturn=content?.values.first?.toString();
 
-     }catch(e)
-    {
+     }catch(e) {}
 
-    }
-     return strReturn;
+     return strReturn ??'';
   }
 
   static  Future<bool> checkIfSolutionAvailableOrNot(String startedDeviceID) async{
@@ -1625,7 +1621,7 @@ try {
 
        var contentList= await db.rawQueryRows(query);
        var content=contentList?.firstOrNull;
-       subjectivePaperSolution=content?[0];
+       subjectivePaperSolution=content!.values.first!.toString();
      }catch(e)
     {
 
@@ -1700,16 +1696,17 @@ try {
     String strReturn = "";
 
     try{
-      String query = "Select ${RoboAssessDBTableColumn.colDynamicTestIndividualDeviceUniqueId}"
-          " from ${RoboAssessDBTableColumn.tableDynamicTestIndividualDetails} "
-          "WHERE ${ RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId } = ${ onlineStudentAssignmentID??-1 }"
+      String query = "SELECT ${RoboAssessDBTableColumn.colDynamicTestIndividualDeviceUniqueId}"
+          " FROM ${RoboAssessDBTableColumn.tableDynamicTestIndividualDetails} "
+          "WHERE ${ RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId } = $onlineStudentAssignmentID "
           " AND ${RoboAssessDBTableColumn.colDynamicTestIndividualTestSubmitted} = ${0} "
           "ORDER BY ${RoboAssessDBTableColumn.colDynamicTestIndividualAttemptNumber} "
           " DESC LIMIT  ${1};";
 
       var contentList= await db.rawQueryRows(query);
-      var content=contentList?.firstOrNull;
-      strReturn=content?[0];
+      if (contentList?.isNotEmpty==true) {
+        strReturn = contentList!.first.values.first.toString();
+      }
     }catch(e)
     {
 
@@ -1792,16 +1789,16 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
 
   }
 
-  static  Future<void> updateDynamicTestData(int finalRightAnswerCount, int finalSkipQuestionCount, double finalObtainedMarks,
-      int finalwrongAnsCount, String mTestCode, int onlineStudentAssignmentID, String mDeviceUniqueId,
-      String oldBestAttempt, int noofAttempt, String attemptedTime, String testAttemtedDate, bool isAutoSubmitted)  async{
+  static  Future<void> updateDynamicTestData({required int? finalRightAnswerCount,required int? finalSkipQuestionCount,required double? finalObtainedMarks,
+    required int? finalwrongAnsCount,required String? mTestCode,required int? onlineStudentAssignmentID,required String? mDeviceUniqueId,
+    required String oldBestAttempt,required int? noofAttempt,required String? attemptedTime,required String? testAttemtedDate,required bool? isAutoSubmitted})  async{
 
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
 
 
     String marksToUpdate = finalObtainedMarks.toString();
 
-     if(finalObtainedMarks< (double.tryParse(oldBestAttempt)??0))
+     if((finalObtainedMarks??0)< (double.tryParse(oldBestAttempt)??0))
        {
          marksToUpdate= oldBestAttempt;
 
@@ -1812,7 +1809,7 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
            RoboAssessDBTableColumn.colDynamicTestLastAttemptNumber:noofAttempt,
            RoboAssessDBTableColumn.colDynamicTestTestCompletedDate:testAttemtedDate,
          };
-     if(noofAttempt<2)
+     if((noofAttempt??0)<2)
        {
          cv[RoboAssessDBTableColumn.colDynamicTestFirstAttempt]=finalObtainedMarks.toString();
          cv[RoboAssessDBTableColumn.colDynamicTestMarksObtained]=finalObtainedMarks.toString();
@@ -1868,7 +1865,7 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
         );
       }catch(e)
     {
-
+AppLogger.log(e.toString());
     }
   }
 
@@ -1891,7 +1888,7 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
 
     }catch(e)
     {
-
+      AppLogger.log(e.toString());
     }
 
      return false ;
@@ -2555,5 +2552,28 @@ return  questionList;
  return questionList;
 
     }
+
+static Future<void> updateTestStatedStatus(String deviceUniqId)
+async{
+  RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
+  try{
+    Map<String,dynamic> cv={
+      RoboAssessDBTableColumn.colDynamicTestIndividualIsStartedByUser:1
+    };
+
+    String whereClause = "${RoboAssessDBTableColumn
+        .colDynamicTestIndividualDeviceUniqueId}= '${deviceUniqId}'";
+
+    await db.updateWithConfig(
+      RoboAssessDBTableColumn.tableDynamicTestIndividualDetails,
+      cv,
+      whereClause,
+    );
+
+  }catch(e)
+  {
+    AppLogger.log(e.toString());
+  }
+}
 
 }

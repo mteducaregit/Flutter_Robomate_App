@@ -11,6 +11,7 @@ import 'package:robomate/klt/util/constants.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
+import 'package:robomate/models/user_dynamic_test_activity_model.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../helpers/app_logger.dart';
@@ -353,24 +354,30 @@ class RoboAssessTestModuleRepositoryImpl
   }
 
   @override
-  Future<bool> insertTestResult({required TestModel testModel}) async {
+  Future<bool> insertTestResult({required TestModel testModel,  required int onlineAssignmentId  ,required int attempt   }) async {
     try {
-      final individualId = CourseDBHelper.getUniqueID(
+      DateFormat formatYYYYMMDD = DateFormat("yyyy-MM-dd HH:mm");
+
+      /*  final individualId = CourseDBHelper.getUniqueID(
         testModel.studentUserCode ?? '',
         AppConstants.USER_ACTIVITY_TEST_INDIVIDUAL_ID,
-      );
-      await CourseDBHelper.saveTestIndividualResult(
-        testModel: testModel,
-        individualId: individualId,
-      );
-      await CourseDBHelper.saveTestResult(
+      );*/
+      String testStartedDeviceID=  await  TestDBHelper.checkAnyStartedTest(onlineAssignmentId);
+
+      await TestDBHelper.updateDynamicTestData(finalRightAnswerCount:testModel.rightAnswerCount, finalSkipQuestionCount:testModel.skipQuestionCount,
+          finalObtainedMarks:testModel.obtainedMarks,finalwrongAnsCount: testModel.wrongAnswerCount, mTestCode: testModel.testCode??"", onlineStudentAssignmentID:onlineAssignmentId, mDeviceUniqueId:testStartedDeviceID,oldBestAttempt: "0",noofAttempt: attempt,
+          attemptedTime:testModel.testAttemptDuration,testAttemtedDate: formatYYYYMMDD.format(DateTime.now()),isAutoSubmitted:false);
+
+      await TestDBHelper.updateTestStatus("finished",onlineAssignmentId);
+
+      /*await TestDBHelper.saveTestResult(
         testVo: testModel,
         individualId: individualId,
       );
-      await CourseDBHelper.updateBestScore(
+      await TestDBHelper.updateBestScore(
         testModel: testModel,
         individualId: individualId,
-      );
+      );*/
       return true;
     } catch (e) {
       return false;
@@ -482,4 +489,21 @@ class RoboAssessTestModuleRepositoryImpl
   Future<List<QuestionModel>> getQuestionList(String? QuestionCode) async {
     return await TestDBHelper.getQuestionLists(questionCode: QuestionCode);
   }
+
+  @override
+  Future<bool> updateTestStatus({ required String status ,required int onlineAssignmentId}) async{
+    return await TestDBHelper.updateTestStatus(status, onlineAssignmentId);
+
+  }
+  @override
+  Future<void> updateTestStatedStatus({ required String deviceUniqueId })
+  async {
+     await TestDBHelper.updateTestStatedStatus(deviceUniqueId);
+  }
+
+  @override
+  Future<String> getQuestionProperties({required String deviceUniqueId}) async{
+  return   await TestDBHelper.getQuestionProperties(deviceUniqueId);
+  }
+
 }

@@ -766,4 +766,9 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
   }
 
   void goToTestDisplayScreen() {}
+
+  @override
+  void fullScreen(bool setFullScreen) {
+
+  }
 }

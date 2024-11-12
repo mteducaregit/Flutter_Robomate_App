@@ -2,11 +2,11 @@ sealed class  DynamicTestNavigationType
 {
 
 }
-class  TestWelcomeScreen  extends DynamicTestNavigationType{
+class  TestDisplayScreen  extends DynamicTestNavigationType{
   String? testStartedDeviceID;
   String? testStartedPaperID;
   int? lapsedTime;
-  TestWelcomeScreen(this.testStartedDeviceID,this.testStartedPaperID,this.lapsedTime);
+  TestDisplayScreen(this.testStartedDeviceID,this.testStartedPaperID,this.lapsedTime);
 
 }
 class  ShowGenericPopUp  extends DynamicTestNavigationType{
@@ -19,7 +19,7 @@ class  ShowGenericPopUp  extends DynamicTestNavigationType{
    int? lapsedTime ;
    ShowGenericPopUp(this.duration,this.deviceID,this.startedTestAssignmentPaperID,this.answered,this.unanswered,this.strTimeRemaining,this.lapsedTime);
 }
-class  TestDisplayScreen  extends DynamicTestNavigationType{}
+class  TestDisplayOMRScreen  extends DynamicTestNavigationType{}
 
 /*
 enum  DynamicTestNavigationType

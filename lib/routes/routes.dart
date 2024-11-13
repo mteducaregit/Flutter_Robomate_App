@@ -111,7 +111,7 @@ class Routes {
     bookOverViewScreen: (BuildContext context) => BookOverViewScreen(),
     lmsCategoryScreen: (BuildContext context) => const LMSCategoryScreen(),
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
-    subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen(),
+    subjectDetailScreen: (BuildContext context) => SubjectDetailScreen(),
     qrScannerScreen: (BuildContext context) => QrScannerScreen(),
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>

@@ -15,7 +15,8 @@ import '../widgets/chapter_list_item_container.dart';
 import '../widgets/gamification_view.dart';
 
 class CourseScreen extends BasePage {
-  const CourseScreen({super.key});
+  final String? chapterCode;
+  const CourseScreen({Key? key, required this.chapterCode}) : super(key: key);
 
   @override
   State<CourseScreen> createState() => _CourseScreenState();

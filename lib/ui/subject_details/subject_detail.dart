@@ -20,7 +20,8 @@ import '../../utils/utils.dart';
 import 'course_screen.dart';
 
 class SubjectDetailScreen extends BasePage {
-  const SubjectDetailScreen({super.key});
+  String? result;
+  SubjectDetailScreen({super.key, this.result});
 
   @override
   State<SubjectDetailScreen> createState() => _SubjectDetailScreenState();
@@ -57,6 +58,7 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   final _unselectedItemColor = Colors.grey.shade400;
   final _selectedBgColor = HexColor.fromHex("#F9A21A");
   final _unselectedBgColor = Colors.white;
+  String? chapterCode;
 
   static final List<Widget> _widgetOptions = <Widget>[
   Intro(maskClosable: true, child: const CourseScreen()),
@@ -84,8 +86,8 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
     return tabs
         .mapIndexed(
           (index, item) => BottomNavigationBarItem(
-              icon: _buildIcon(item.icon, item.title, index), label: ''),
-        )
+          icon: _buildIcon(item.icon, item.title, index), label: ''),
+    )
         .toList();
   }
 
@@ -174,12 +176,22 @@ String getHelpText(int index)
   @override
   void initState() {
     bloc.getChapterList();
-
+    chapterCode = widget.result.toString();
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> _widgetOptions = <Widget>[
+      CourseScreen(
+        chapterCode: chapterCode.toString(),
+      ),
+      const TestScreen(),
+      const RevisionListScreen(),
+      const SavedLectureScreen(),
+      const CommunityScreen()
+    ];
+
     return Scaffold(
       //  appBar: buildAppBar(context),
       body: _widgetOptions.elementAt(_selectedIndex),
@@ -254,11 +266,11 @@ String getHelpText(int index)
             onPressed: () => buyNowTapHandle(context),
             backgroundColor: redDarkColor,
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
             child: Text(
               "BuyNow",
               style:
-                  const PoppinsTextStyle.medium(color: Colors.white).size14(),
+              const PoppinsTextStyle.medium(color: Colors.white).size14(),
             )));
   }
 

@@ -23,7 +23,6 @@ import '../../utils/utils.dart';
 
 class QrScannerScreen extends BasePage {
   QrScannerScreen({Key? key}) : super(key: key);
-  bool isFromLMSCategory = false;
 
   @override
   State<QrScannerScreen> createState() => _QrScannerScreenState();
@@ -38,6 +37,8 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   final SignInBloc _signInBloc = SignInBloc();
   SubjectDetailsBloc subBloc = SubjectDetailsBloc();
   String? appName;
+  bool isFromLMSCategory = false;
+  String? chapterCodeHandel;
 
   @override
   void reassemble() {
@@ -264,7 +265,7 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   }
 
   gotoHomeScreen() async {
-    if (widget.isFromLMSCategory) {
+    if (isFromLMSCategory) {
       pref.isLoggedIn = true;
 
       try {
@@ -285,7 +286,7 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
       Navigator.pushNamedAndRemoveUntil(
           context, Routes.homeScreen, (route) => false);
     } else {
-      Navigator.pop(context, true);
+      Navigator.pop(context, chapterCodeHandel);
     }
   }
 

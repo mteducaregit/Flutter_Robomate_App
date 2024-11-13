@@ -14,6 +14,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/models/banner_model.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/ui/drawer_screen.dart';
+import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
@@ -224,12 +225,18 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       onPressed: () async {
         final result =
             await Navigator.pushNamed(context, Routes.qrScannerScreen);
-        if (result != null && result == true) {
+        if (result != null) {
+          print("print scan result ----> ${result}");
           setState(() {
             _bloc.getContentRatingAndTestRanking(context);
             productDownload();
           });
-          Navigator.pushNamed(context, Routes.subjectDetailScreen);
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => SubjectDetailScreen(
+                        result: result.toString(),
+                      )));
         }
       },
       backgroundColor: Colors.green,

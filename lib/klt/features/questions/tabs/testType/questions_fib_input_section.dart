@@ -1,26 +1,26 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/klt/features/questions/tabs/questionItemType/question_item_radio_row.dart';
 import 'package:robomate/models/question_model.dart';
-
-import '../../../../util/fib_dialog.dart';
-import '../../bloc/questions_bloc.dart';
 
 class QuestionsFIBInputSection extends BasePage {
   final QuestionModel model;
   final Function(String) onSelectedAnswer;
   final Function() onSelectedAnswerDialog;
-final int indexValue;
+  final int indexValue;
   const QuestionsFIBInputSection(
-      {super.key, required this.model, required this.onSelectedAnswer , required this.onSelectedAnswerDialog, required this.indexValue});
+      {super.key,
+      required this.model,
+      required this.onSelectedAnswer,
+      required this.onSelectedAnswerDialog,
+      required this.indexValue});
 
   @override
-  State<QuestionsFIBInputSection> createState() => _QuestionsFIBInputSectionState();
+  State<QuestionsFIBInputSection> createState() =>
+      _QuestionsFIBInputSectionState();
 }
 
-class _QuestionsFIBInputSectionState extends BaseState<QuestionsFIBInputSection> {
-
+class _QuestionsFIBInputSectionState
+    extends BaseState<QuestionsFIBInputSection> {
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -31,28 +31,34 @@ class _QuestionsFIBInputSectionState extends BaseState<QuestionsFIBInputSection>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 24.0),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
             child: HtmlWidget(
               "${widget.model.questionText}",
               textStyle: const PoppinsTextStyle.medium().size14().colorBlack(),
             ),
           ),
-          if(!isEmpty(widget.model.userSelectedOption))
+          if (!isEmpty(widget.model.userSelectedOption))
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 24.0),
-              child: Text("Your Answer : ${widget.model.userSelectedOption}",style:  PoppinsTextStyle.medium().size14().colorBlack()),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+              child: Text("Your Answer : ${widget.model.userSelectedOption}",
+                  style: const PoppinsTextStyle.medium().size14().colorBlack()),
             ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0,vertical: 24.0),
-            child: OutlinedButton(onPressed:()
-            {
-              widget.onSelectedAnswerDialog();
-              }, child: Text("Your Answer",style: PoppinsTextStyle.medium(color: Colors.blueGrey),)),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+            child: OutlinedButton(
+                onPressed: () {
+                  widget.onSelectedAnswerDialog();
+                },
+                child: const Text(
+                  "Your Answer",
+                  style: PoppinsTextStyle.medium(color: Colors.blueGrey),
+                )),
           )
         ],
       ),
     );
   }
-
-
 }

@@ -24,10 +24,11 @@ class KTDynamicQuestionsInputScreen extends StatefulWidget {
   State<StatefulWidget> createState() => KTDynamicQuestionsInputScreenState();
 }
 
-class KTDynamicQuestionsInputScreenState extends State<KTDynamicQuestionsInputScreen> {
-List<String?> selectedOption=[];
+class KTDynamicQuestionsInputScreenState
+    extends State<KTDynamicQuestionsInputScreen> {
+  List<String?> selectedOption = [];
 
-int prevIndex=0;
+  int prevIndex = 0;
   @override
   void initState() {
     final questionBloc = BlocProvider.of<KTDynamicQuestionsBloc>(context);
@@ -39,15 +40,16 @@ int prevIndex=0;
       onTimeUp: () {
         BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
             KTDynamicQuestionsSaveResultsEvent(
-                questionOneTime: BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
+                questionOneTime:
+                    BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
                 welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
                 spentTimeSecond: stateTotalSecond));
       },
     );
 
     BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-      KTDynamicQuestionsGetSectionEvent(   oneTimeBloc: BlocProvider.of<DynamicQuestionsOneTimeBloc>(
-          context)),
+      KTDynamicQuestionsGetSectionEvent(
+          oneTimeBloc: BlocProvider.of<DynamicQuestionsOneTimeBloc>(context)),
     );
     BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
       KTDynamicQuestionsGetSubjectEvent(),
@@ -87,7 +89,8 @@ int prevIndex=0;
                     BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
                       KTDynamicQuestionsSaveResultsEvent(
                         questionOneTime:
-                            BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
+                            BlocProvider.of<DynamicQuestionsOneTimeBloc>(
+                                context),
                         welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
                         spentTimeSecond: spentTime,
                       ),
@@ -96,17 +99,16 @@ int prevIndex=0;
                   cancelText: "No",
                   confirmText: "Yes",
                 ))
-        :
-        {
-          BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-            KTDynamicQuestionsSaveResultsEvent(
-              questionOneTime:
-              BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
-              welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
-              spentTimeSecond:BlocProvider.of<TimerCubit>(context).end() ,
-            ),
-          )
-        };
+        : {
+            BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+              KTDynamicQuestionsSaveResultsEvent(
+                questionOneTime:
+                    BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
+                welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
+                spentTimeSecond: BlocProvider.of<TimerCubit>(context).end(),
+              ),
+            )
+          };
   }
 
   void _showLoading({required bool shouldShow}) {
@@ -138,114 +140,113 @@ int prevIndex=0;
     );
   }
 
-   void _showFIBDialog({required bool shouldShow, required int index})
-   {
-     shouldShow
-         ? showDialog(
-         context: context,
-         barrierDismissible: false,
-         builder: (context) => KTFIBDialog(
-           title: 'Your Answer',
-           onCancel: () {
-             Navigator.of(context).pop();
-           },
-           onSubmit: (value) {
-             AppLogger.log("submit value : ${value}");
-             BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                 KTDynamicQuestionsSetUserSelectedAnswerEvent(
-                     index: index,
-                     userSelectedAnswer: value));
-             BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                 KTDynamicQuestionsLoadRefreshEvent());
-
-             Navigator.of(context).pop();
-           },
-           cancelText: "Cancel",
-           submitText: "Submit",
-         ))
-
-
-         : Navigator.of(context).pop();
-   }
-
-  void _showMatchColumnDialog({required bool shouldShow, required int index , required String initAnswer})
-  {
+  void _showFIBDialog({required bool shouldShow, required int index}) {
     shouldShow
         ? showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => KTMatchColumnDialog(
-          initAnswer:initAnswer ,
-          title: 'Your Answer',
-          onCancel: () {
-            Navigator.of(context).pop();
-          },
-          onSubmit: (value) {
-            BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                KTDynamicQuestionsSetUserSelectedAnswerEvent(
-                    index: index,
-                    userSelectedAnswer: value));
-            BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                KTDynamicQuestionsLoadRefreshEvent());
-            Navigator.of(context).pop();
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => KTFIBDialog(
+                  title: 'Your Answer',
+                  onCancel: () {
+                    Navigator.of(context).pop();
+                  },
+                  onSubmit: (value) {
+                    AppLogger.log("submit value : $value");
+                    BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                      KTDynamicQuestionsSetUserSelectedAnswerEvent(
+                        index: index,
+                        userSelectedAnswer: value,
+                      ),
+                    );
+                    BlocProvider.of<KTDynamicQuestionsBloc>(context)
+                        .add(KTDynamicQuestionsLoadRefreshEvent());
 
-          },
-          cancelText: "Cancel",
-          submitText: "Submit",
-        ))
-
-
-        : Navigator.of(context).pop();
-  }
-  void _showOrderDialog({required bool shouldShow, required int index, required QuestionModel question})
-  {
-    shouldShow
-        ? showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => KTOrderDialog(
-          title: 'Your Answer',
-          question: question,
-          onCancel: () {
-            Navigator.of(context).pop();
-          },
-          onSubmit: (value) {
-            AppLogger.log("submit value before : ${value}");
-           String strlnt=value.join(",");
-            AppLogger.log("submit value after : ${strlnt}");
-
-            BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                KTDynamicQuestionsSetUserSelectedAnswerEvent(
-                    index: index,
-                    userSelectedAnswer: strlnt));
-            BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                KTDynamicQuestionsLoadRefreshEvent());
-            Navigator.of(context).pop();
-          },
-          cancelText: "Cancel",
-          submitText: "Submit",
-        ))
-
-
+                    Navigator.of(context).pop();
+                  },
+                  cancelText: "Cancel",
+                  submitText: "Submit",
+                ))
         : Navigator.of(context).pop();
   }
 
-  void  _setTimer(int totalSecond)
-  {
+  void _showMatchColumnDialog(
+      {required bool shouldShow,
+      required int index,
+      required String initAnswer}) {
+    shouldShow
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => KTMatchColumnDialog(
+                  initAnswer: initAnswer,
+                  title: 'Your Answer',
+                  onCancel: () {
+                    Navigator.of(context).pop();
+                  },
+                  onSubmit: (value) {
+                    BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                        KTDynamicQuestionsSetUserSelectedAnswerEvent(
+                            index: index, userSelectedAnswer: value));
+                    BlocProvider.of<KTDynamicQuestionsBloc>(context)
+                        .add(KTDynamicQuestionsLoadRefreshEvent());
+                    Navigator.of(context).pop();
+                  },
+                  cancelText: "Cancel",
+                  submitText: "Submit",
+                ))
+        : Navigator.of(context).pop();
+  }
+
+  void _showOrderDialog(
+      {required bool shouldShow,
+      required int index,
+      required QuestionModel question}) {
+    shouldShow
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (context) => KTOrderDialog(
+                  title: 'Your Answer',
+                  question: question,
+                  onCancel: () {
+                    Navigator.of(context).pop();
+                  },
+                  onSubmit: (value) {
+                    AppLogger.log("submit value before : $value");
+                    String strlnt = value.join(",");
+                    AppLogger.log("submit value after : $strlnt");
+
+                    BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                        KTDynamicQuestionsSetUserSelectedAnswerEvent(
+                            index: index, userSelectedAnswer: strlnt));
+                    BlocProvider.of<KTDynamicQuestionsBloc>(context)
+                        .add(KTDynamicQuestionsLoadRefreshEvent());
+                    Navigator.of(context).pop();
+                  },
+                  cancelText: "Cancel",
+                  submitText: "Submit",
+                ))
+        : Navigator.of(context).pop();
+  }
+
+  void _setTimer(int totalSecond) {
     BlocProvider.of<TimerCubit>(context).start(
       totalSecond: totalSecond,
       onTimeUp: () {
         BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
             KTDynamicQuestionsSaveResultsEvent(
-                questionOneTime: BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
+                questionOneTime:
+                    BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
                 welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
                 spentTimeSecond: totalSecond));
       },
     );
   }
-@override
+
+  @override
   Widget build(BuildContext context) {
-    return BlocListener<DynamicQuestionsOneTimeBloc, DynamicQuestionsOneTimeState>(
+    return BlocListener<DynamicQuestionsOneTimeBloc,
+        DynamicQuestionsOneTimeState>(
       listener: (context, state) {
         switch (state) {
           case DynamicQuestionsOneTimeInitial():
@@ -268,18 +269,23 @@ int prevIndex=0;
             _passSummary(data: state.model);
             break;
           case DynamicQuestionsOneTimeFIBDialog():
-            _showFIBDialog(shouldShow: state.shouldShow,index: state.index);
+            _showFIBDialog(shouldShow: state.shouldShow, index: state.index);
             break;
           case DynamicQuestionsOneTimeMatchColumnDialog():
-            _showMatchColumnDialog(shouldShow: state.shouldShow,index: state.index,initAnswer: state.initAnswer);
+            _showMatchColumnDialog(
+                shouldShow: state.shouldShow,
+                index: state.index,
+                initAnswer: state.initAnswer);
             break;
           case DynamicQuestionsOneTimeOrderDialog():
-            _showOrderDialog(shouldShow: state.shouldShow,index: state.index,question: state.model);
+            _showOrderDialog(
+                shouldShow: state.shouldShow,
+                index: state.index,
+                question: state.model);
             break;
           case DynamicQuestionsTimerSet():
             _setTimer(state.totalSecond);
             break;
-
         }
       },
       child: BlocBuilder<KTDynamicQuestionsBloc, KTDynamicQuestionsState>(
@@ -298,7 +304,8 @@ int prevIndex=0;
                       BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
                         KTDynamicQuestionsNavigateEvent(
                             oneTimeBloc:
-                                BlocProvider.of<DynamicQuestionsOneTimeBloc>(context)),
+                                BlocProvider.of<DynamicQuestionsOneTimeBloc>(
+                                    context)),
                       );
                     },
                   ),
@@ -306,14 +313,15 @@ int prevIndex=0;
                     QuestionsUiLoading() =>
                       const Center(child: CircularProgressIndicator()),
                     QuestionsUiError() => const SizedBox(
-                      width: double.maxFinite,
-                      height: double.maxFinite,
-                      child: Center(
-                        child: Text("There is no test"),
+                        width: double.maxFinite,
+                        height: double.maxFinite,
+                        child: Center(
+                          child: Text("There is no test"),
+                        ),
                       ),
-                    ),
-                    QuestionsUiHasQuestionData() => DynamicQuestionsHasDataScreen(
-                      isRefresh:state.isRefresh ,
+                    QuestionsUiHasQuestionData() =>
+                      DynamicQuestionsHasDataScreen(
+                        isRefresh: state.isRefresh,
                         onSkip: (int index) {
                           BlocProvider.of<KTDynamicQuestionsBloc>(context)
                               .add(KTDynamicQuestionsSetSkipAnswerEvent());
@@ -325,47 +333,52 @@ int prevIndex=0;
                         onEnd: () {
                           BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
                               KTDynamicQuestionsClickEndEvent(
-                                  oneTimeBloc:
-                                      BlocProvider.of<DynamicQuestionsOneTimeBloc>(
-                                          context)));
+                                  oneTimeBloc: BlocProvider.of<
+                                      DynamicQuestionsOneTimeBloc>(context)));
                         },
-                      onSelectedSection:(index)
-                      {
-                        BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                            KTDynamicQuestionsSectionSelectEvent(
-                                oneTimeBloc: BlocProvider.of<DynamicQuestionsOneTimeBloc>(
-                                    context),
-                                index: index));
-                      },
-                      section:(state.uiState as QuestionsUiHasQuestionData).section??[],
-                        questions:
-                            (state.uiState as QuestionsUiHasQuestionData).questions,
-                      questionCurrentIndex: state.questionCurrentIndex,
-                      sectionCurrentIndex:state.sectionCurrentIndex ,
+                        onSelectedSection: (index) {
+                          BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                              KTDynamicQuestionsSectionSelectEvent(
+                                  oneTimeBloc: BlocProvider.of<
+                                      DynamicQuestionsOneTimeBloc>(context),
+                                  index: index));
+                        },
+                        section: (state.uiState as QuestionsUiHasQuestionData)
+                                .section ??
+                            [],
+                        questions: (state.uiState as QuestionsUiHasQuestionData)
+                            .questions,
+                        questionCurrentIndex: state.questionCurrentIndex,
+                        sectionCurrentIndex: state.sectionCurrentIndex,
                         onTabItem: (int tabbedIndex) {
                           BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                              KTDynamicQuestionsTabIndexEvent(index: tabbedIndex));
+                              KTDynamicQuestionsTabIndexEvent(
+                                  index: tabbedIndex));
                         },
                         onTabSectionItem: (int tabbedIndex) {
                           BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                              KTDynamicSectionTabIndexEvent(index: tabbedIndex));
+                              KTDynamicSectionTabIndexEvent(
+                                  index: tabbedIndex));
                         },
                         onSelectedAnswer: (String selectedAnswer, int index) {
-                          QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex].questionType ?? '');
+                          QuestionType type = QuestionType.fromValue(
+                              (state.uiState as QuestionsUiHasQuestionData)
+                                      .questions[state.questionCurrentIndex]
+                                      .questionType ??
+                                  '');
                           switch (type) {
                             case QuestionType.singleChoice:
                             case QuestionType.matchColumn:
                             case QuestionType.booleanChoice:
                             case QuestionType.fib:
                             case QuestionType.order:
-                            BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                                KTDynamicQuestionsSetUserSelectedAnswerEvent(
-                                    index: index,
-                                    userSelectedAnswer: selectedAnswer));
-                            break;
+                              BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                                  KTDynamicQuestionsSetUserSelectedAnswerEvent(
+                                      index: index,
+                                      userSelectedAnswer: selectedAnswer));
+                              break;
                             case QuestionType.multipleChoice:
-
-                              if(index!=prevIndex) {
+                              if (index != prevIndex) {
                                 if (selectedOption.contains(selectedAnswer) ==
                                     true) {
                                   selectedOption.remove(selectedAnswer);
@@ -373,21 +386,23 @@ int prevIndex=0;
                                   selectedOption.add(selectedAnswer);
                                 }
                                 selectedOption.sort();
-                              }else
-                                {
-                                  prevIndex=index;
-                                  selectedOption.clear();
-                                  selectedOption.addAll( (state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex].userSelectedOption!.split(","));
+                              } else {
+                                prevIndex = index;
+                                selectedOption.clear();
+                                selectedOption.addAll((state.uiState
+                                        as QuestionsUiHasQuestionData)
+                                    .questions[state.questionCurrentIndex]
+                                    .userSelectedOption!
+                                    .split(","));
 
-                                  if (selectedOption.contains(selectedAnswer) ==
-                                      true) {
-                                    selectedOption.remove(selectedAnswer);
-                                  } else {
-                                    selectedOption.add(selectedAnswer);
-                                  }
-                                  selectedOption.sort();
-
+                                if (selectedOption.contains(selectedAnswer) ==
+                                    true) {
+                                  selectedOption.remove(selectedAnswer);
+                                } else {
+                                  selectedOption.add(selectedAnswer);
                                 }
+                                selectedOption.sort();
+                              }
                               var strOption = selectedOption.join(",");
                               BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
                                   KTDynamicQuestionsSetUserSelectedAnswerEvent(
@@ -401,46 +416,52 @@ int prevIndex=0;
                                       userSelectedAnswer: selectedAnswer));
                               break;
                           }
-
-
-                        }, onSelectedAnswerDialog: (answer, indexValue) {
-                      QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex].questionType ?? '');
-                      switch (type) {
-                        case QuestionType.singleChoice:
-                          break;
-                        case QuestionType.multipleChoice:
-                          break;
-                        case QuestionType.matchColumn:
-                          BlocProvider.of<KTDynamicQuestionsBloc>(context)
-                              .add(KTDynamicQuestionsSelectMatchColumnDialogEvent( oneTimeBloc:
-                          BlocProvider.of<DynamicQuestionsOneTimeBloc>(
-                              context),index: indexValue,
-                            initAnswer: answer
-                          ));
-                          break;
-                        case QuestionType.booleanChoice:
-                          break;
-                        case QuestionType.fib:
-                          BlocProvider.of<KTDynamicQuestionsBloc>(context)
-                              .add(KTDynamicQuestionsSelectFIBDialogEvent( oneTimeBloc:
-                          BlocProvider.of<DynamicQuestionsOneTimeBloc>(
-                              context),index: indexValue
-                          ));
-                          break;
-                        case QuestionType.order:
-                          BlocProvider.of<KTDynamicQuestionsBloc>(context)
-                              .add(KTDynamicQuestionsSelectOrderDialogEvent( oneTimeBloc:
-                          BlocProvider.of<DynamicQuestionsOneTimeBloc>(
-                              context),index: indexValue,question: (state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex]
-                          ));
-                          break;
-                      }
-
-
-                    }, onMark: (index ) {
-                      BlocProvider.of<KTDynamicQuestionsBloc>(context)
-                          .add(KTDynamicQuestionsClickOnMarkEvent(index:index));
-                    },
+                        },
+                        onSelectedAnswerDialog: (answer, indexValue) {
+                          QuestionType type = QuestionType.fromValue(
+                              (state.uiState as QuestionsUiHasQuestionData)
+                                      .questions[state.questionCurrentIndex]
+                                      .questionType ??
+                                  '');
+                          switch (type) {
+                            case QuestionType.singleChoice:
+                              break;
+                            case QuestionType.multipleChoice:
+                              break;
+                            case QuestionType.matchColumn:
+                              BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                                  KTDynamicQuestionsSelectMatchColumnDialogEvent(
+                                      oneTimeBloc: BlocProvider.of<
+                                          DynamicQuestionsOneTimeBloc>(context),
+                                      index: indexValue,
+                                      initAnswer: answer));
+                              break;
+                            case QuestionType.booleanChoice:
+                              break;
+                            case QuestionType.fib:
+                              BlocProvider.of<KTDynamicQuestionsBloc>(context)
+                                  .add(KTDynamicQuestionsSelectFIBDialogEvent(
+                                      oneTimeBloc: BlocProvider.of<
+                                          DynamicQuestionsOneTimeBloc>(context),
+                                      index: indexValue));
+                              break;
+                            case QuestionType.order:
+                              BlocProvider.of<KTDynamicQuestionsBloc>(context)
+                                  .add(KTDynamicQuestionsSelectOrderDialogEvent(
+                                      oneTimeBloc: BlocProvider.of<
+                                          DynamicQuestionsOneTimeBloc>(context),
+                                      index: indexValue,
+                                      question: (state.uiState
+                                                  as QuestionsUiHasQuestionData)
+                                              .questions[
+                                          state.questionCurrentIndex]));
+                              break;
+                          }
+                        },
+                        onMark: (index) {
+                          BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+                              KTDynamicQuestionsClickOnMarkEvent(index: index));
+                        },
                       )
                   }));
         },

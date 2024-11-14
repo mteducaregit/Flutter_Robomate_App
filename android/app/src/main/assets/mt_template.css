@@ -1,13 +1,16 @@
 .radio-container {
     display: flex;
-    align-items: center; /* Aligns items vertically */
+    align-items: center;
+    /* Aligns items vertically */
     font-size: 37.5px;
-    margin-bottom: 15px; /* Adjust spacing between options if needed */
+    margin-bottom: 15px;
 }
+
 /* Hide native radio and checkbox inputs */
 input.css-checkbox[type="radio"],
 input.css-checkbox[type="checkbox"] {
     display: none !important;
+    margin-right: 10px; 
 }
 
 /* Radio Button Styling */
@@ -25,7 +28,7 @@ label.css-label.cb0 {
     font-size: 37px !important;
 }
 
-input.css-checkbox[type="radio"]:checked + label.css-label.cb0 {
+input.css-checkbox[type="radio"]:checked+label.css-label.cb0 {
     background-image: url("imagess/radio_select-01.png");
 }
 
@@ -46,9 +49,15 @@ label.css-label.cb1 {
     display: flex;
     align-items: center;
     font-size: 37px !important;
+    margin-left: 10px;
+    /* Space between checkbox and label */
+    width: auto;
+    /* Allow label to stretch as needed */
+    word-wrap: break-word;
+    /* Ensure label text wraps if it's long */
 }
 
-input.css-checkbox[type="checkbox"]:checked + label.css-label.cb1 {
+input.css-checkbox[type="checkbox"]:checked+label.css-label.cb1 {
     background-image: url("imagess/checkbox_select.png");
 }
 
@@ -58,20 +67,26 @@ label.css-label.cb1.selectchk {
 }
 
 .option {
-  display: flex;
-  align-items: center;
-  margin-bottom: 10px; /* Adjust as needed */
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
 }
 
 .checkbox {
-  margin-right: 8px; /* Space between checkbox and text */
+    margin-right: 8px;
 }
 
 .option-label {
-  font-size: 1em; /* Adjust font size if necessary */
+    font-size: 1em;
 }
 
 .limit {
-  display: inline-block;
-  vertical-align: middle;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+#div2 {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
 }

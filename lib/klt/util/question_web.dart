@@ -92,7 +92,7 @@ class QuestionWeb {
     String questionList = "";
     String isDisabled = isMaxAnswerExceed ? "disabled =\"disabled\"" : "";
     QuestionType type = QuestionType.fromValue(vo.questionType ?? '');
-    log("$type ----------");
+
     switch (type) {
       case QuestionType.singleChoice:
         questionList = _getSingleChoiceQuestionList(vo, isDisabled);
@@ -522,88 +522,80 @@ class QuestionWeb {
     // vo.option6 = vo.option6?.replaceAll("\$\$", "\$#");
 
     if (!isEmpty(vo.option1)) {
-      String strOption1 =
-          "<div id='div2' style=font-size:${_getQuestionOptionTextSize()}>$strLabelTransparent"
-          "<input type='radio' id='r1' class='css-checkbox rb' name='radioName' value='1' $isDisabled>";
-      if (vo.userSelectedOption == "1") {
-        strOption1 =
-            "<div id='div2'  style=font-size:${_getQuestionOptionTextSize()} >$strLabelTransparent"
-            "<input type='radio' id='r1' class='css-checkbox rb' name='radioName' value='1' checked='checked' $isDisabled>";
-      }
+      String strOption1 = """
+      <div class='radio-container' style='font-size:${_getQuestionOptionTextSize()}'>
+        $strLabelTransparent
+        <input type='radio' id='r1' class='css-checkbox rb' name='radioName' value='1' ${vo.userSelectedOption == "1" ? "checked='checked'" : ""} $isDisabled>
+        <label for='r1' class='css-label cb0' style='font-size:${_getQuestionOptionTextSize()}; width: 75%'>
+          A. ${vo.option1}
+        </label>
+      </div><br><br>
+      """;
       str.write(strOption1);
-      str.write(
-          "A.<label for='r1' class='css-label cb0' style='vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%'>${vo.option1}</label></div>");
-      str.write("<br><br>");
     }
     if (!isEmpty(vo.option2)) {
-      String strOption2 =
-          "<div id='div3'  style=font-size:${_getQuestionOptionTextSize()}>$strLabelTransparent"
-          "<input type='radio' id='r2' class='css-checkbox rb' name='radioName' value='2' $isDisabled>";
-      if (vo.userSelectedOption == "2") {
-        strOption2 =
-            "<div id='div3' style=font-size:${_getQuestionOptionTextSize()} >$strLabelTransparent"
-            "<input type='radio' id='r2' class='css-checkbox rb' name='radioName' value='2' checked='checked' $isDisabled>";
-      }
+      String strOption2 = """
+        <div class='radio-container' style='font-size:${_getQuestionOptionTextSize()}'>
+          $strLabelTransparent
+          <input type='radio' id='r2' class='css-checkbox rb' name='radioName' value='2' ${vo.userSelectedOption == "2" ? "checked='checked'" : ""} $isDisabled>
+          <label for='r2' class='css-label cb0' style='font-size:${_getQuestionOptionTextSize()}; width: 75%'>
+            B. ${vo.option2}
+          </label>
+        </div><br><br>
+      """;
       str.write(strOption2);
-      str.write(
-          "B.<label for='r2' class='css-label cb0' style='vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%'>${vo.option2}</label></div>");
-      str.write("<br><br>");
     }
+
     if (!isEmpty(vo.option3)) {
-      String strOption3 =
-          "<div id='div4' style=font-size:${_getQuestionOptionTextSize()}>$strLabelTransparent"
-          "<input type='radio' id='r3' class='css-checkbox rb' name='radioName' value='3' $isDisabled>";
-      if (vo.userSelectedOption == "3") {
-        strOption3 =
-            "<div id='div4' style=font-size:${_getQuestionOptionTextSize()} >$strLabelTransparent"
-            "<input type='radio' id='r3' class='css-checkbox rb' name='radioName' value='3' checked='checked' $isDisabled>";
-      }
+      String strOption3 = """
+        <div class='radio-container' style='font-size:${_getQuestionOptionTextSize()}'>
+          $strLabelTransparent
+          <input type='radio' id='r3' class='css-checkbox rb' name='radioName' value='3' ${vo.userSelectedOption == "3" ? "checked='checked'" : ""} $isDisabled>
+          <label for='r3' class='css-label cb0' style='font-size:${_getQuestionOptionTextSize()}; width: 75%'>
+            C. ${vo.option3}
+          </label>
+        </div><br><br>
+      """;
       str.write(strOption3);
-      str.write(
-          "C.<label for='r3' class='css-label cb0' style='vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%'>${vo.option3}</label></div>");
-      str.write("<br><br>");
     }
+
     if (!isEmpty(vo.option4)) {
-      String strOption4 =
-          "<div id='div5' style=font-size:${_getQuestionOptionTextSize()}>$strLabelTransparent"
-          "<input type='radio' id='r4' class='css-checkbox rb' name='radioName' value='4' $isDisabled>";
-      if (vo.userSelectedOption == "4") {
-        strOption4 =
-            "<div id='div5' style=font-size:${_getQuestionOptionTextSize()}>$strLabelTransparent"
-            "<input type='radio' id='r4' class='css-checkbox rb' name='radioName' value='4' checked='checked' $isDisabled>";
-      }
+      String strOption4 = """
+        <div class='radio-container' style='font-size:${_getQuestionOptionTextSize()}'>
+          $strLabelTransparent
+          <input type='radio' id='r4' class='css-checkbox rb' name='radioName' value='4' ${vo.userSelectedOption == "4" ? "checked='checked'" : ""} $isDisabled>
+          <label for='r4' class='css-label cb0' style='font-size:${_getQuestionOptionTextSize()}; width: 75%'>
+            D. ${vo.option4}
+          </label>
+        </div><br><br>
+      """;
       str.write(strOption4);
-      str.write(
-          "D.<label for='r4' class='css-label cb0' style='vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%'>${vo.option4}</label></div>");
-      str.write("<br><br>");
     }
+
     if (!isEmpty(vo.option5)) {
-      String strOption5 =
-          "<div id='div6' style=font-size:${_getQuestionOptionTextSize()}>$strLabelTransparent"
-          "<input type='radio' id='r5' class='css-checkbox rb' name='radioName' value='5' $isDisabled>";
-      if (vo.userSelectedOption == "5") {
-        strOption5 =
-            "<div id='div6' style=font-size:${_getQuestionOptionTextSize()}>$strLabelTransparent"
-            "<input type='radio' id='r5' class='css-checkbox rb' name='radioName' value='5' checked='checked' $isDisabled>";
-      }
+      String strOption5 = """
+        <div class='radio-container' style='font-size:${_getQuestionOptionTextSize()}'>
+          $strLabelTransparent
+          <input type='radio' id='r5' class='css-checkbox rb' name='radioName' value='5' ${vo.userSelectedOption == "5" ? "checked='checked'" : ""} $isDisabled>
+          <label for='r5' class='css-label cb0' style='font-size:${_getQuestionOptionTextSize()}; width: 75%'>
+            E. ${vo.option5}
+          </label>
+        </div><br><br>
+      """;
       str.write(strOption5);
-      str.write(
-          "E.<label for='r5' class='css-label cb0' style='vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%'>${vo.option5}</label></div>");
-      str.write("<br><br>");
     }
+
     if (!isEmpty(vo.option6)) {
-      String strOption6 =
-          "<div id='div7' style=font-size:${_getQuestionOptionTextSize()}>$strLabelTransparent"
-          "<input type='radio' id='r6' class='css-checkbox rb' name='radioName' value='6' $isDisabled>";
-      if (vo.userSelectedOption == "6") {
-        strOption6 =
-            "<div id='div7'  style=font-size:${_getQuestionOptionTextSize()}>$strLabelTransparent"
-            "<input type='radio' id='r6' class='css-checkbox rb' name='radioName' value='6' checked='checked' $isDisabled>";
-      }
+      String strOption6 = """
+        <div class='radio-container' style='font-size:${_getQuestionOptionTextSize()}'>
+          $strLabelTransparent
+          <input type='radio' id='r6' class='css-checkbox rb' name='radioName' value='6' ${vo.userSelectedOption == "6" ? "checked='checked'" : ""} $isDisabled>
+          <label for='r6' class='css-label cb0' style='font-size:${_getQuestionOptionTextSize()}; width: 75%'>
+            F. ${vo.option6}
+          </label>
+        </div><br><br>
+      """;
       str.write(strOption6);
-      str.write(
-          "F.<label for='r6' class='css-label cb0' style='vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%'>${vo.option6}</label></div>");
-      str.write("<br><br>");
     }
 
     return str.toString();

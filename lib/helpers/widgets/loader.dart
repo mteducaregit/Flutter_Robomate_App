@@ -83,7 +83,7 @@ class _LoaderViewState extends State<LoaderView> {
                               : Container(
                             width: MediaQuery.of(context).size.width,
                             height: MediaQuery.of(context).size.height,
-                            color: Colors.black12,
+                            color: Colors.black54,
 
                             child: Center(
                               child: Column(
@@ -194,7 +194,7 @@ class AppLoader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0x40000000),
+      color: Colors.black54,
       child: Center(
         child: SpinKitThreeBounce(
           color: color ?? Theme.of(context).hintColor,

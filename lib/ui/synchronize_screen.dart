@@ -22,7 +22,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   SyncBloc bloc = SyncBloc();
   final DateFormat formateDMYH = DateFormat('dd MMM yyyy HH:mm:ss');
   final DateFormat formateYMD = DateFormat('yyyy-MM-dd HH:mm:ss');
-
+  bool _isBackButtonEnabled = true;
   @override
   void initState() {
     AppLogger.log("initState");
@@ -34,7 +34,11 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+     return WillPopScope(
+        onWillPop: () async {
+      return _isBackButtonEnabled;
+    },
+    child:  Scaffold(
       backgroundColor: Colors.grey.shade500,
       appBar: appBar(),
       body: BlocBuilder<SyncBloc, SyncState>(
@@ -65,6 +69,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
               ),
             );
           }),
+    ),
     );
   }
 
@@ -494,20 +499,26 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleChapterTest(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc
         .handleChapterTest(status.testList)
-        .then((value) => hideLoader(context));
+        .then((value) {
+      _isBackButtonEnabled = true;
+      hideLoader(context);
+    } );
   }
 
   handleUpdateContent(SyncState status) async {
     if (pref.isUATProduct == true) {
       showLoaderWithText(context, "Please wait while syncing your data...");
-
+      _isBackButtonEnabled = false;
       await bloc.updateContent().then((value) {
+        _isBackButtonEnabled = true;
         hideLoader(context);
       });
     } else {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       await bloc.getVersionUpdate().then((value) {
         AppMessage.showDownloadPopup(
@@ -519,8 +530,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleUpdateLecture(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleUpdateLecture().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
     });
   }
@@ -531,11 +544,12 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
     );
   }
   handleUpdateTest(SyncState status) async {
+    _isBackButtonEnabled = false;
    // showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleUpdateTest(onProgress: (received, total) {
       showProgress(received, total);
     }).then((value) {
-
+      _isBackButtonEnabled = true;
       AppMessage.successMessage("Your data has been successfully updated.");
       hideLoader(context);
       if (value) {
@@ -550,8 +564,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleUpdateTestActivation(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleUpdateTestActivation().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
@@ -560,8 +576,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleBatchDetails(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleBatchDetails().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
@@ -570,8 +588,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleUserProductDetails(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleProductDetails().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
@@ -580,8 +600,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleUserDetails() async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleUserDetails().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
@@ -590,11 +612,13 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleChapterLock() async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleChapterLock().then((value) {
       setState(() {
         pref.chapterActivationDownloadDiff = 0;
       });
+      _isBackButtonEnabled = true;
       AppMessage.successMessage("Your data has been successfully updated.");
       hideLoader(context);
       /*if (value) {
@@ -639,15 +663,22 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
 
   handleMyActivity(SyncState status) async {
     showLoaderWithText(context, "Please wait while syncing your data...");
+    _isBackButtonEnabled = false;
     await bloc.handleMyActivity(status.activityList).then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
     });
   }
 
   handleUploadUserLecture(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc
         .handleUploadUserLecture(contentList: status.lectureList)
-        .then((value) => hideLoader(context));
+        .then((value) {
+      _isBackButtonEnabled = true;
+      hideLoader(context);
+    }
+    );
   }
 }

@@ -8,7 +8,7 @@ import 'package:path/path.dart' as path;
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/utils/session_manager.dart';
-
+import 'package:path/path.dart' as path;
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../helpers/app_message.dart';
@@ -38,7 +38,6 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   late HomeBloc _bloc = HomeBloc();
   final SignInBloc _signInBloc = SignInBloc();
   String? appName;
-
   @override
   void initState() {
     _bloc = context.read<HomeBloc>();
@@ -183,19 +182,114 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                   : course.getSubscriptionType() == "Expried"
                       ? dynQuestionText
                       : lightYellow;
+
           return GestureDetector(
-            onTap: () async {
+            onTap: () {
               SessionManager.instance.selectedProduct = course;
-              pref.selectedProduct = course;
-              await storeAFEvents(course, selectedProduct?.productName);
-              await saveCourseAndRefresh(course, false);
+              storeAFEvents(course, selectedProduct?.productName);
+              saveCourseAndRefresh(course);
             },
             child: Container(
               width: 60.w,
               margin: const EdgeInsets.symmetric(horizontal: 8.0),
               padding: const EdgeInsets.all(8.0),
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(
+                borderRadius: const BorderRadius.all(Radius.circular(0)),
+                color: backgroundColor,
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Product name with Expanded to handle overflow
+                    Flexible(
+                      flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                      fit: AppHelper.instance.isTablet(context)
+                          ? FlexFit.tight
+                          : FlexFit.loose,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              course.productName?.replaceAll("_", "") ?? "N/A",
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const PoppinsTextStyle.semiBold()
+                                  .size15()
+                                  .copyWith(color: brownColor),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    vSpace(1.h),
+                    // Subscription type
+                    Flexible(
+                      fit: FlexFit.tight,
+                      child: Text(
+                        course.getSubscriptionType() ?? "",
+                        style: const TextStyle(
+                                fontFamily: "OpenSans",
+                                fontWeight: FontWeight.bold)
+                            .size15()
+                            .copyWith(color: brownColor),
+                      ),
+                    ),
+                    // Validity date (if available)
+                    if (course.validityEndDate != null)
+                      Flexible(
+                        fit: FlexFit.tight,
+                        child: Text(
+                          "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                          style: const TextStyle(fontFamily: "OpenSans")
+                              .size15()
+                              .copyWith(
+                                color: brownColor,
+                                height: 1.2,
+                                letterSpacing: 0.5,
+                              ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /*Widget buildCourseList() {
+    return Container(
+      height: 12.h,
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: _listProductModel.length,
+        itemBuilder: (BuildContext context, int index) {
+          final course = _listProductModel[index];
+          final backgroundColor = course.getSubscriptionType() == "Premium"
+              ? lightYellow
+              : course.getSubscriptionType() == "Trial Period"
+                  ? dynReportProgressBackColor
+                  : course.getSubscriptionType() == "Expried"
+                      ? dynQuestionText
+                      : lightYellow;
+          return GestureDetector(
+            onTap: () {
+              SessionManager.instance.selectedProduct = course;
+              storeAFEvents(course, selectedProduct?.productName);
+              saveCourseAndRefresh(course);
+            },
+            child: Container(
+              width: 60.w,
+              margin: const EdgeInsets.symmetric(horizontal: 8.0),
+              padding: const EdgeInsets.all(8.0),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(
                   Radius.circular(0),
                 ),
                 color: backgroundColor,
@@ -246,7 +340,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
         },
       ),
     );
-  }
+  }*/
 
   Widget buildDivider() {
     return Row(
@@ -311,9 +405,8 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   Widget buildBoardAndCourse() {
     return ListView.builder(
         padding: const EdgeInsets.only(top: 5),
-        itemCount: (_listCourseCategory.isNotEmpty)
-            ? _listCourseCategory[_tabController!.index].board?.length ?? 0
-            : 0,
+        itemCount:
+            _listCourseCategory[_tabController!.index].board?.length ?? 0,
         itemBuilder: (context, index) {
           final board =
               _listCourseCategory[_tabController!.index].board![index];
@@ -323,10 +416,13 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text(
-                  board.boardName ?? "",
-                  style: const PoppinsTextStyle.regular().size17(),
-                ),
+                Text(board.boardName ?? "",
+                    style: const TextStyle(
+                            fontFamily: "OpenSans",
+                            //   fontWeight: FontWeight.w500,
+                            color: Colors.black)
+                        .size18() // const PoppinsTextStyle.regular().size17(),
+                    ),
                 ListView.builder(
                   shrinkWrap: true,
                   padding: const EdgeInsets.only(top: 5),
@@ -369,7 +465,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                           storeAFEvents(
                               selectedProduct, selectedProduct?.productName);
 
-                          saveCourseAndRefresh(selectedProduct, true);
+                          saveCourseAndRefresh(selectedProduct);
                         },
                       ),
                     );
@@ -386,8 +482,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     setState(() {});
   }
 
-  Future<void> saveCourseAndRefresh(
-      ProductModel? selectedProduct, bool isBoardCourse) async {
+  void saveCourseAndRefresh(ProductModel? selectedProduct) async {
     //save selected course
     pref.selectedProduct = selectedProduct;
     pref.selectedCourseCode = selectedProduct?.courseCode;
@@ -415,9 +510,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           });
         } else {
           hideLoader(context);
-          await doTask(
-            isBoardCourse,
-          );
+          await doTask();
         }
       } else {
         AppMessage.errorMessage("Internet connection unavailable.");
@@ -425,7 +518,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     }
   }
 
-  Future<void> doTask(bool isBoardCourse) async {
+  Future<void> doTask() async {
     var productDatabaseName =
         SessionManager.instance.selectedProduct.productCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
@@ -511,11 +604,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
           }
         });
       } else {
-        if (isBoardCourse) {
-          handleOnlineVia();
-        } else {
-          await showSDCardAlert();
-        }
+        await showSDCardAlert();
       }
     }
   }
@@ -609,18 +698,18 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Future<void> _openSDFilePicker() async {
-    String filePath = '';
+    String _filePath = '';
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['txt'],
     );
 
     if (result != null) {
-      filePath = result.files.single.path!;
+      _filePath = result.files.single.path!;
 
-      if (filePath.contains(MtConstants.externalSDCardLocName)) {
+      if (_filePath.contains(MtConstants.externalSDCardLocName)) {
         String sdcardPath =
-            '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+            '${_filePath.substring(0, _filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
 
         pref.sdcardLocation = sdcardPath;
         pref.sdCartLocation = true;
@@ -634,8 +723,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     }
   }
 
-  Future<void> storeAFEvents(
-      ProductModel? productModel, String? categoryName) async {
+  void storeAFEvents(ProductModel? productModel, String? categoryName) {
     Map<String, dynamic> eventValue = {
       "product_code": productModel?.productCode,
       "product_name": productModel?.productName
@@ -648,86 +736,98 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       "course_selected": productModel?.courseName,
       "category_name": categoryName
     };
-    await Utils.AFLogEvent("course_selected", courseAfEventValue);
-    await Utils.FALogEvent("course_selected", courseAfEventValue);
-    await Utils.FLlogEvent("course_selected", courseAfEventValue);
+    Utils.AFLogEvent("course_selected", courseAfEventValue);
+    Utils.FALogEvent("course_selected", courseAfEventValue);
+    Utils.FLlogEvent("course_selected", courseAfEventValue);
   }
 
   Widget buildCourseListTablet() {
-    return Container(
-      height: 13.h,
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: _listProductModel.length,
-        itemBuilder: (BuildContext context, int index) {
-          final course = _listProductModel[index];
-          final backgroundColor = course.getSubscriptionType() == "Premium"
-              ? lightYellow
-              : course.getSubscriptionType() == "Trial Period"
-                  ? dynReportProgressBackColor
-                  : course.getSubscriptionType() == "Expried"
-                      ? dynQuestionText
-                      : lightYellow;
-          return GestureDetector(
-            onTap: () {
-              SessionManager.instance.selectedProduct = course;
-              storeAFEvents(course, selectedProduct?.productName);
-              saveCourseAndRefresh(course, false);
-            },
-            child: Container(
-              width: 35.w,
-              margin: const EdgeInsets.symmetric(horizontal: 8.0),
-              padding: const EdgeInsets.all(8.0),
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(0),
+    return Padding(
+      padding: const EdgeInsets.only(left: 60),
+      child: Container(
+        height: 15.h,
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: _listProductModel.length,
+          itemBuilder: (BuildContext context, int index) {
+            final course = _listProductModel[index];
+            final backgroundColor = course.getSubscriptionType() == "Premium"
+                ? lightYellow
+                : course.getSubscriptionType() == "Trial Period"
+                    ? dynReportProgressBackColor
+                    : course.getSubscriptionType() == "Expried"
+                        ? dynQuestionText
+                        : lightYellow;
+            return GestureDetector(
+              onTap: () {
+                SessionManager.instance.selectedProduct = course;
+                storeAFEvents(course, selectedProduct?.productName);
+                saveCourseAndRefresh(course);
+              },
+              child: Container(
+                width: 38.w,
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                padding: const EdgeInsets.all(8.0),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(
+                    Radius.circular(0),
+                  ),
+                  color: backgroundColor,
                 ),
-                color: backgroundColor,
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Flexible(
-                      flex: AppHelper.instance.isTablet(context) ? 1 : 2,
-                      fit: AppHelper.instance.isTablet(context)
-                          ? FlexFit.tight
-                          : FlexFit.loose,
-                      child: Text(
-                        course.productName?.replaceAll("_", "") ?? "N/A",
-                        maxLines: 2,
-                        style: const PoppinsTextStyle.semiBold()
-                            .size15()
-                            .copyWith(color: brownColor),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Flexible(
+                        flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                        fit: AppHelper.instance.isTablet(context)
+                            ? FlexFit.tight
+                            : FlexFit.loose,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                course.productName?.replaceAll("_", "") ??
+                                    "N/A",
+                                maxLines: 2,
+                                style: const PoppinsTextStyle.semiBold()
+                                    .size15()
+                                    .copyWith(color: brownColor),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Flexible(
-                      fit: FlexFit.tight,
-                      child: Text(
-                        course.getSubscriptionType() ?? "",
-                        style: const TextStyle(fontFamily: "OpenSans")
-                            .size15()
-                            .copyWith(color: brownColor),
-                      ),
-                    ),
-                    if (course.validityEndDate != null)
+                      vSpace(1.h),
                       Flexible(
                         fit: FlexFit.tight,
                         child: Text(
-                          "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                          course.getSubscriptionType() ?? "",
                           style: const TextStyle(fontFamily: "OpenSans")
                               .size15()
                               .copyWith(color: brownColor),
                         ),
-                      )
-                  ],
+                      ),
+                      if (course.validityEndDate != null)
+                        Flexible(
+                          fit: FlexFit.tight,
+                          child: Text(
+                            "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                            style: const TextStyle(fontFamily: "OpenSans")
+                                .size15()
+                                .copyWith(color: brownColor),
+                          ),
+                        )
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

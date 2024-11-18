@@ -270,7 +270,7 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
+              /*  Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   SizedBox(
@@ -282,7 +282,7 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
                     style: const PoppinsTextStyle.medium().size12(),
                   ),
                 ],
-              ),
+              ),*/
               hSpace(3.h),
               InkWell(
                   onTap: () {

@@ -155,9 +155,9 @@ class _SubjectDetailTabletScreenState
               var orientation = MediaQuery.of(context).orientation;
               bool isTablet = screenWidth >= 700;
               double textSize =
-                  isTablet && orientation == Orientation.portrait ? 15.5 : 22;
+                  isTablet && orientation == Orientation.portrait ? 15.5 : 24;
               return Padding(
-                padding: const EdgeInsets.all(5.0),
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: InkWell(
                   onTap: () {
                     _onItemTapped(_items.indexOf(item));

@@ -202,14 +202,17 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildVideoView(state),
-        Text(
-            "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
-            style: const TextStyle(
-                    fontFamily: "OpenSans",
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold)
-                .size16() //const PoppinsTextStyle.medium(color: Colors.black).size16(),
-            ),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(
+              "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
+              style: const TextStyle(
+                      fontFamily: "OpenSans",
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold)
+                  .size16() //const PoppinsTextStyle.medium(color: Colors.black).size16(),
+              ),
+        ),
         state.isLoading == true
             ? const AppLoader()
             : buildBottomContainer(state),
@@ -301,7 +304,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
+              /* Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   SizedBox(
@@ -313,7 +316,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                     style: const PoppinsTextStyle.medium().size12(),
                   ),
                 ],
-              ),
+              ),*/
               hSpace(3.h),
               InkWell(
                   onTap: () {

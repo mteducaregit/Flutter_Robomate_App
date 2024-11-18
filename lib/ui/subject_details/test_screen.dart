@@ -55,9 +55,7 @@ class _TestScreenState extends BaseState<TestScreen>
         _tabController?.animateTo(
             _listSubject.indexOf(SessionManager.instance.selectedSubject!));
       }
-    }catch(e) {
-
-    }
+    } catch (e) {}
     return Scaffold(
       appBar: context.deviceType() == ScreenType.mobile
           ? buildAppBar(context)

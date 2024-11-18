@@ -1,87 +1,92 @@
-
- input.css-checkbox[type="radio"] {
-            display: none !important;
-        }
-
-
-        input.css-checkbox[type="checkbox"] {
-            display: none !important;
-        }
-
-/*for Radio Button*/
-input.css-checkbox[type="radio"]:checked + label.css-label.cb0 {
-    background-image: url("imagess/radio_select-01.png");
+.radio-container {
+    display: flex;
+    align-items: center;
+    /* Aligns items vertically */
+    font-size: 37.5px;
+    margin-bottom: 15px;
 }
 
+/* Hide native radio and checkbox inputs */
+input.css-checkbox[type="radio"],
+input.css-checkbox[type="checkbox"] {
+    display: none !important;
+    margin-right: 10px; 
+}
 
+/* Radio Button Styling */
 label.css-label.cb0 {
-    -moz-user-select: none;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
     background-image: url("imagess/radio_up-01.png");
     background-size: 38px 38px;
     background-repeat: no-repeat;
-    cursor: pointer;
-    padding-left: 50px; /* Adjust padding for larger image */
-    display: inline-block;
-    height: 38px; /* Match height to the image size */
-    line-height: 38px; /* Center the text vertically */
+    padding-left: 50px;
+    height: 38px;
+    line-height: 38px;
     vertical-align: middle;
-	 font-size: 37px !important;
-
+    font-size: 37px !important;
 }
 
-    .radio-container {
-        display: flex;
-        align-items: center;
-        font-size: 37.5px;
-    }
-
-label.css-label.cb0 span {
- font-size: 37px !important;
-}
-    label.css-label.cb0.selectrdo {
-        -moz-user-select: none;
-        background-image: url("imagess/radio_rightanswer-01.png") !important;
-        background-repeat: no-repeat;
-        background-size: 38px 38px;
-        background-position: 0px 0px !important;
-        cursor: pointer;
-            padding-left: 50px;
-            display: inline-block;
-            height: 38px;
-            line-height: 38px;
-            vertical-align: middle;
-    }
-
-
-/*For Check Box*/
-
-input.css-checkbox[type="checkbox"]:checked + label.css-label.cb1 {
-    background-image: url("imagess/checkbox_select.png");
+input.css-checkbox[type="radio"]:checked+label.css-label.cb0 {
+    background-image: url("imagess/radio_select-01.png");
 }
 
+label.css-label.cb0.selectrdo {
+    background-image: url("imagess/radio_rightanswer-01.png") !important;
+    background-position: left center !important;
+}
+
+/* Checkbox Styling */
 label.css-label.cb1 {
     -moz-user-select: none;
     background-image: url("imagess/checkbox_up.png");
     background-size: 38px 38px;
     background-repeat: no-repeat;
+    background-position: left center;
     cursor: pointer;
     padding-left: 50px;
+    display: flex;
+    align-items: center;
+    font-size: 37px !important;
+    margin-left: 10px;
+    /* Space between checkbox and label */
+    width: auto;
+    /* Allow label to stretch as needed */
+    word-wrap: break-word;
+    /* Ensure label text wraps if it's long */
+}
+
+input.css-checkbox[type="checkbox"]:checked+label.css-label.cb1 {
+    background-image: url("imagess/checkbox_select.png");
+}
+
+label.css-label.cb1.selectchk {
+    background-image: url("imagess/radiobtns_rightanswer.png");
+    background-position: left center !important;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.checkbox {
+    margin-right: 8px;
+}
+
+.option-label {
+    font-size: 1em;
+}
+
+.limit {
     display: inline-block;
-    height: 38px;
-    line-height: 38px;
     vertical-align: middle;
 }
 
-    label.css-label.cb1.selectchk {
-        -moz-user-select: none;
-        background-image: url("imagess/radiobtns_rightanswer.png");
-        background-repeat: no-repeat;
-        background-size: 38px 38px;
-        background-position: 0px 0px !important;
-        cursor: pointer;
-         padding-left: 50px;
-         display: inline-block;
-         height: 38px;
-         line-height: 38px;
-         vertical-align: middle;
-    }
+#div2 {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}

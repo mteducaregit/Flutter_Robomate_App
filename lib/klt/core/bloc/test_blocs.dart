@@ -9,8 +9,11 @@ import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
+import '../../features/dynamic_answer/bloc/dynamic_answer_bloc.dart';
 import '../../features/dynamic_question/bloc/dynamic_questions_bloc.dart';
 import '../../features/dynamic_question/event/dynamic_questions_one_time_bloc.dart';
+import '../../features/dynamic_summary/bloc/dynamic_summary_bloc.dart';
+import '../../features/dynamic_summary/event/dynamic_summary_one_time_bloc.dart';
 import '../../features/dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
 import '../../features/dynamic_welcome/event/dynamic_welcome_one_time_bloc.dart';
 import '../../features/questions/event/questions_one_time_bloc.dart';
@@ -51,4 +54,11 @@ List<BlocProvider> testBlocs = [
   //  dynamic questions
   BlocProvider<KTDynamicQuestionsBloc>(create: (context) => sl()),
   BlocProvider<DynamicQuestionsOneTimeBloc>(create: (context) => sl()),
+
+  // Dynamic summery
+  BlocProvider<KTDynamicSummaryBloc>(create: (context) => sl()),
+  BlocProvider<DynamicSummaryOneTimeBloc>(create: (context) => sl()),
+
+  // answer
+  BlocProvider<KTDynamicAnswerBloc>(create: (context) => sl()),
 ];

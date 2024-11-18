@@ -18,6 +18,8 @@ import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../helpers/db_helper/test_db_helper.dart';
 import '../klt/core/types/question_type.dart';
+import '../klt/features/dynamic_summary/bloc/dynamic_summary_bloc.dart';
+import '../klt/features/dynamic_summary/event/dynamic_summary_one_time_bloc.dart';
 import '../klt/features/dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
 import '../klt/features/dynamic_welcome/model/dynamic_welcome_model.dart';
 import '../klt/features/welcome/bloc/welcome_bloc.dart';
@@ -870,7 +872,61 @@ if(individualTest?.isShowQuestionInSinglePage==true)
      }
   } else
     {
+      try {
+        var response = await _testRepository.sendDynamicTestDetails(
+            individualTest: userActivityTestDetail.individualModel,
+            question: userActivityTestDetail.testList);
 
+        if (response.statusCode == 200)
+          {
+            if(response.data.toString().contains("Success"))
+            {
+              await TestDBHelper.updateSyncStatus(userActivityTestDetail.individualModel);
+
+              if(userActivityTestDetail.individualModel?.isTestSubmitted==true)
+              {
+                await TestDBHelper.updateTestStatus("submitted",userActivityTestDetail.individualModel?.onlineStudentAssignmentID??-1);
+              }
+            }
+
+            if(i== (userActivityTestDetailList.length)-1)
+            {
+              for(TestTileModel vo in arrTestList??[])
+              {
+                if(vo.onlineStudentAssignmentID == testTile?.onlineStudentAssignmentID)
+                {
+                  vo.testStatus="submitted";
+                  if(finalIsForceFulSubmit)
+                  {
+                    vo.lastAttemptNumber= (vo.lastAttemptNumber??0+1);
+                  }
+                }
+              }
+
+
+              if(isLaunchTestWelcomeScreen)
+              {
+                goToTestWelcomeScreen(testTile);
+              }
+              else
+              {
+                AppMessage.successMessage("Your data has been successfully saved");
+              }
+            }
+          }else
+            {
+             if(  response.statusMessage?.isNotEmpty==true)
+               {
+                 AppMessage.errorMessage(response.statusMessage.toString());
+               }else{
+               AppMessage.errorMessage("Unknown Error");
+
+             }
+            }
+      }catch(e)
+     {
+
+      }
     }
 
    }
@@ -1145,7 +1201,11 @@ if(isQuestionCorrect)
     };
 
     // "appliedTemplate":true;
-
+    BlocProvider.of<KTDynamicSummaryBloc>(context).add(
+      KTDynamicSummaryClickViewEvent(
+          oneTimeBloc:
+          BlocProvider.of<DynamicSummaryOneTimeBloc>(context)),
+    );
     Navigator.of(context).pushNamed(Routes.dynamicTestWelcomeScreen, arguments: arguments);
 
   }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:sprintf/sprintf.dart';
@@ -157,7 +159,7 @@ class TestRepository extends BaseRepository {
       {DynamicTestIndividualModel? individualTest,
         List<DynamicTestQuestionDetailModel>? question}) async {
     try {
-      final requestData = getRequestJson(
+      final requestData = getDynamicTestDetailsRequestJson(
           individualTest ?? DynamicTestIndividualModel(), question ?? []);
       return await dio.post(Endpoints.submitDynamicTestDetails,
           data: requestData);
@@ -212,12 +214,12 @@ class TestRepository extends BaseRepository {
     return mainObj.toString();
   }
 
-   String getRequestJson(DynamicTestIndividualModel dynamicTestIndividualVo,
+   String getDynamicTestDetailsRequestJson(DynamicTestIndividualModel dynamicTestIndividualVo,
        List<DynamicTestQuestionDetailModel> questionList,) {
       Map<String, dynamic> mainObj = {};
       Map<String, dynamic> individualObj = {};
     try {
-     // individualObj["OnlineStudentAssignmentPaperID"]= dynamicTestIndividualVo.onlineStudentAssignmentPaperID;
+      individualObj["OnlineStudentAssignmentPaperID"]= dynamicTestIndividualVo.onlineStudentAssignmentPaperID;
       individualObj["DeviceUniqueID"]= "'${dynamicTestIndividualVo.deviceUniqueID}'";
       individualObj["OnlineStudentAssignmentId"]= dynamicTestIndividualVo.onlineStudentAssignmentID;
       individualObj["TestPaperId"]= dynamicTestIndividualVo.testPaperId;
@@ -309,4 +311,55 @@ class TestRepository extends BaseRepository {
        return  jsonString;
 
   }
+
+  Future<Response> sendUserTestEventStatus({required String userCode, required String onlineStudentAssignmentID, required String screenName, required String appName, required String eventName})
+  async{
+    try {
+      final requestData = getTestEventStatusJson(userCode:userCode,onlineStudentAssignmentID:onlineStudentAssignmentID,screenName:screenName,appName:appName ,eventName:eventName);
+      return await dio.post(Endpoints.dynamicTestEventStatus,data: requestData);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  String getTestEventStatusJson({
+    required   String userCode,
+    required   String onlineStudentAssignmentID,
+    required   String screenName,
+    required   String  appName,
+    required   String  eventName,
+  }) {
+    final Map<String, dynamic> obj = {};
+
+    if (userCode.isNotEmpty) {
+      obj['UserCode'] = userCode;
+    }
+    if (onlineStudentAssignmentID.isNotEmpty) {
+      obj['OnlineStudentAssignmentID'] = onlineStudentAssignmentID;
+    }
+    if (screenName.isNotEmpty) {
+      obj['Screen'] = screenName;
+    }
+    if (appName.isNotEmpty) {
+      obj['AppName'] = appName;
+    }
+    if (eventName.isNotEmpty) {
+      obj['EventName'] = eventName;
+    }
+
+    return jsonEncode(obj);
+  }
+
+  Future<Response> getServiceData(String url) async {
+    try {
+      return await dio.get(url);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
 }

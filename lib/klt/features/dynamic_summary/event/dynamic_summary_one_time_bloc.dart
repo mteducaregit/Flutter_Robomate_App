@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
 
+import '../../dynamic_answer/model/dynamic_answer_model.dart';
+
 part 'dynamic_summary_one_time_event.dart';
 part 'dynamic_summary_one_time_state.dart';
 

@@ -17,7 +17,7 @@ final class DynamicSummaryOneTimeOkDialogEvent extends DynamicSummaryOneTimeEven
 }
 
 final class DynamicSummaryOneTimePassAnswersEvent extends DynamicSummaryOneTimeEvent {
-  final KTAnswerModel model;
+  final KTDynamicAnswerModel model;
 
   DynamicSummaryOneTimePassAnswersEvent({required this.model});
 }

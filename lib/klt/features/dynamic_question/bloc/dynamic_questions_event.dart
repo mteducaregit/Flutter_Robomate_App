@@ -49,6 +49,7 @@ final class KTDynamicQuestionsClickEndEvent extends KTDynamicQuestionsEvent {
   KTDynamicQuestionsClickEndEvent({required this.oneTimeBloc});
 }
 
+
 final class KTDynamicQuestionsLoadQuestionsFromDbEvent extends KTDynamicQuestionsEvent {}
 final class KTDynamicQuestionsLoadRefreshEvent extends KTDynamicQuestionsEvent {}
 
@@ -70,12 +71,10 @@ final class KTDynamicQuestionsSetUserSelectedMultiAnswerEvent extends KTDynamicQ
 
 final class KTDynamicQuestionsSaveResultsEvent extends KTDynamicQuestionsEvent {
   final DynamicQuestionsOneTimeBloc questionOneTime;
-  final KTWelcomeBloc welcomeBloc;
   final int spentTimeSecond;
 
   KTDynamicQuestionsSaveResultsEvent({
     required this.questionOneTime,
-    required this.welcomeBloc,
     required this.spentTimeSecond,
   });
 }
@@ -108,6 +107,5 @@ final class KTUpdateDynamicQuestionStatusEvent extends KTDynamicQuestionsEvent {
   KTUpdateDynamicQuestionStatusEvent({required this.status });
 
 }
-
 
 

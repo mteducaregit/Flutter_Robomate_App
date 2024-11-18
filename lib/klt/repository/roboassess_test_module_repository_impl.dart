@@ -8,16 +8,19 @@ import 'package:robomate/helpers/db_helper/test_db_helper.dart';
 import 'package:robomate/klt/features/welcome/model/question_details_response.dart';
 import 'package:robomate/klt/repository/roboassess_test_module_repository.dart';
 import 'package:robomate/klt/util/constants.dart';
+import 'package:robomate/models/dynamic_test_Individual_model.dart';
+import 'package:robomate/models/dynamic_test_question_details_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
-import 'package:robomate/models/user_dynamic_test_activity_model.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../helpers/app_logger.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
+import '../../models/dynamic_test_activity_model.dart';
 import '../../network/app_exceptions.dart';
 import '../../network/endpoints.dart';
+import '../../repository/test_repo.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/session_manager.dart';
@@ -406,44 +409,8 @@ class RoboAssessTestModuleRepositoryImpl
         testCategory: testCategory);
   }
 
-  @override
-  Future<TestModel> getQuestionListWithSolution({
-    required String firstIndividualId,
-    required String lastIndividualId,
-    required String questionPaperCode,
-    required String testTypeCode,
-  }) async {
-    final tests = await CourseDBHelper.getQuestionsWithSolution(
-        firstIndividualId: firstIndividualId,
-        lastIndividualId: lastIndividualId,
-        questionPaperCode: questionPaperCode,
-        testTypeCode: testTypeCode);
-    return tests;
-  }
 
-  @override
-  Future<List<QuestionModel>> getQuestionFirstAttemptList(
-      {required String firstIndividualId,
-      required String questionPaperCode,
-      required String testTypeCode}) async {
-    final tests = await CourseDBHelper.getQuestionsFirstAttempts(
-        firstIndividualId: firstIndividualId,
-        questionPaperCode: questionPaperCode,
-        testTypeCode: testTypeCode);
-    return tests;
-  }
 
-  @override
-  Future<List<QuestionModel>> getQuestionLastAttemptList(
-      {required String lastIndividualId,
-      required String questionPaperCode,
-      required String testTypeCode}) async {
-    final tests = await CourseDBHelper.getQuestionsLastAttempts(
-        lastIndividualId: lastIndividualId,
-        questionPaperCode: questionPaperCode,
-        testTypeCode: testTypeCode);
-    return tests;
-  }
 
   @override
   Future<String> getTimeTableIdForTest(
@@ -505,5 +472,48 @@ class RoboAssessTestModuleRepositoryImpl
   Future<String> getQuestionProperties({required String deviceUniqueId}) async{
   return   await TestDBHelper.getQuestionProperties(deviceUniqueId);
   }
+
+  @override
+  Future<DynamicTestActivityModel> getCurrentAttemptedTestDataForSync({required int onlineAssignmentId, required String deviceUniqueId}) async{
+    return   await TestDBHelper.getCurrentAttemptedTestDataForSync(onlineAssignmentId:onlineAssignmentId, deviceUniqueId :deviceUniqueId);
+
+
+  }
+
+  @override
+  Future<bool> sendDynamicTestDetails(DynamicTestActivityModel model) async{
+    final TestRepository testRepository = TestRepository();
+    var response = await testRepository.sendDynamicTestDetails(
+        individualTest: model.individualModel,
+        question: model.testList);
+    return response.statusCode==200  ?true:false ;
+
+  }
+
+  @override
+  Future<void> updateSyncStatus(DynamicTestIndividualModel model) async{
+    await TestDBHelper.updateSyncStatus(model);
+  }
+
+  @override
+  Future<bool> sendUserTestEventStatus({required String userCode, required String onlineStudentAssignmentID, required String screenName, required String appName, required String eventName}) async{
+    final TestRepository testRepository = TestRepository();
+    var response = await  testRepository.sendUserTestEventStatus(userCode:userCode,onlineStudentAssignmentID:onlineStudentAssignmentID ,screenName : screenName,appName:appName , eventName:eventName);
+    return response.statusCode==200  ?true:false ;
+
+  }
+
+  @override
+  Future<Response> getServiceData({required String url}) async{
+    final TestRepository testRepository = TestRepository();
+    return await  testRepository.getServiceData(url);
+  }
+
+  @override
+  Future<void> updateDynamicTestQuestionDetails(DynamicTestQuestionDetailModel model) async {
+       await TestDBHelper.updateDynamicTestQuestionDetails(model);
+
+  }
+
 
 }

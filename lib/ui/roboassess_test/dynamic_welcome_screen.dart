@@ -328,7 +328,7 @@ Future< void> _handleStartTest()  async{
         navigateToTestScreen(testType);
 
       } else {
-        var testType =     await _bloc.dynamicTestQuestionDetails( testCode, isRandom);
+        var testType = await _bloc.dynamicTestQuestionDetails( testCode, isRandom);
         navigateToTestScreen(testType);
       }
     }catch(e)
@@ -439,7 +439,7 @@ hideLoader(context);
             navigateToTestScreen(TestDisplayScreen(deviceID,paperID,lapsedTime));
               }, ()async{
 // start
-            var testType = await _bloc.  handleGenericStartOver(TestTileModel(onlineStudentAssignmentID:onlineStudentAssignmentID, ),deviceID??"",lapsedTime);
+            var testType = await _bloc.handleGenericStartOver(TestTileModel(onlineStudentAssignmentID:onlineStudentAssignmentID, ),deviceID??"",lapsedTime);
             navigateToTestScreen(testType);
           }
           );
@@ -475,9 +475,6 @@ hideLoader(context);
     testTotalDuration =arg?["duration"] ;
     isTest = arg?["isTest"];
     noOfQuestion = arg?["noOfQuestion"];
-    if (testType
-        .toString()
-        .equalsIgnoreCase(SwitchTest.DYNAMICTEST.getString)) {
       attempt = arg?["attempts"];
       bestAttempt = arg?["bestAttempt"];
       firstAttempt = arg?["firstAttempt"];
@@ -497,7 +494,6 @@ hideLoader(context);
       isTestSol=arg?["isTextSolution"];
       solutionStatus=arg?["solutionStatus"];
 
-    }
     _bloc.loadInitData(noOfQuestion:noOfQuestion, bestAttempt :bestAttempt,testId: testID,testCode: testCode,  totalMarks:totalMarks,testPaperId:testPaperID,attempt:attempt,isShowEOMR:isShowEOMR ,  testTotalDuration:testTotalDuration,testStartDate:testStartDate,testEndDate:testEndDate,onlineStudentAssignmentID:onlineStudentAssignmentID,isShowQuestionInSinglePage:isShowQuestionInSinglePage,isRandom:isRandom);
     _bloc.isDownloadQuestion(onlineStudentAssignmentID);
     _bloc.setStartAndEndTestTime(context);

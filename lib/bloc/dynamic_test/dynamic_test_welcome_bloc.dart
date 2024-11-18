@@ -684,6 +684,7 @@ try{
   var  isTestSubmitted=false;
   if(response.statusCode==200) {
     if (response.data.toString().contains("Success")) {
+      this.onlineStudentAssignmentID=response.data["OnlineStudentAssignmentId"];
       await TestDBHelper.updateSyncStatus(userActivityTestDetail.individualModel);
       isTestSubmitted=true;
     }
@@ -703,6 +704,7 @@ try{
 
     }
   }
+  emit(state.copyWith(status: DynamicTestWelcomeStatus.valid,attempt: attemptText));
   return null;
 
 }

@@ -34,6 +34,8 @@ final class UploadUiError extends UploadUiState {}
 
 final class UploadUiLoaded extends UploadUiState {
   final WebViewController controller;
+final double diskSpace;
+  final double freeSpace;
 
-  UploadUiLoaded({required this.controller});
+  UploadUiLoaded({required this.controller ,required this.diskSpace,required this.freeSpace, });
 }

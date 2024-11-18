@@ -11,7 +11,7 @@ final class DynamicQuestionsOneTimeNavigate extends DynamicQuestionsOneTimeState
   DynamicQuestionsOneTimeNavigate({required this.route, required this.arguments});
 }
 final class DynamicQuestionsOneTimePassSummary extends DynamicQuestionsOneTimeState {
-  final SummaryModel model;
+  final DynamicSummaryModel model;
 
   DynamicQuestionsOneTimePassSummary({required this.model});
 }
@@ -61,3 +61,5 @@ final class DynamicQuestionsTimerSet extends DynamicQuestionsOneTimeState {
   final int totalSecond;
   DynamicQuestionsTimerSet({ required this.totalSecond});
 }
+
+

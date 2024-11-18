@@ -21,8 +21,7 @@ class QuestionWeb {
     str.write("<!DOCTYPE html>");
     str.write("<html>");
     str.write("<head>");
-    str.write(
-        "<script src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js\"></script>");
+    str.write("<script src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js\"></script>");
     str.write(
         "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\">");
 
@@ -238,6 +237,61 @@ class QuestionWeb {
     str.write("</body></html>");
 
     return str.toString();
+  }
+  String loadQuestionExplanation(String explanation , bool isTablet) {
+    final StringBuilder = StringBuffer();
+
+    StringBuilder.write('<!DOCTYPE html>');
+    StringBuilder.write('<html>');
+    StringBuilder.write('<head>');
+    StringBuilder.write("<script src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js\"></script>");
+
+    StringBuilder.write('<meta http-equiv="content-type" content="text/html; charset=UTF-8">');
+
+    if (!isTablet) {
+      StringBuilder.write(
+          '<link rel="stylesheet" href="${_getAssetPath()}mt_template.css" type="text/css" />');
+    } else {
+      StringBuilder.write(
+          '<link rel="stylesheet" href="${_getAssetPath()}mt_template_tablet.css" type="text/css" />');
+    }
+
+    StringBuilder.write(
+        '<link rel="stylesheet" href="${_getAssetPath()}style.css" type="text/css" />');
+
+     String delimiter = _getDelimiter();
+    if (explanation.toLowerCase().contains("akrutidevnatraj") || explanation.toLowerCase().contains("akruti_marathi")) {
+      StringBuilder.write(_getAkrutiFontStyle());
+    }
+
+    StringBuilder.write('<script src="assets/appjs/jquery-2.2.0.min.js"></script>');
+
+    if (explanation.contains(delimiter)) {
+      StringBuilder.write(_getMathJaxData(delimiter));
+
+      StringBuilder.write('<script>'
+          '\$(document).ready(function() {'
+          '    \$("#div1").fadeIn(3000);'
+          '});'
+          '</script>');
+    } else {
+      StringBuilder.write('<script>'
+          '\$(document).ready(function() {'
+          '    \$("#div1").fadeIn(0);'
+          '});'
+          '</script>');
+    }
+
+    StringBuilder.write('</head>');
+    StringBuilder.write('<body>');
+    StringBuilder.write('<form id="sampleform">');
+    StringBuilder.write('<h3>');
+    StringBuilder.write('<div id="div1" style="font-size:20px;display:none;">$explanation</div>');
+    StringBuilder.write('</h3>');
+    StringBuilder.write('</form>');
+    StringBuilder.write('</body></html>');
+
+    return StringBuilder.toString();
   }
 
   String _getAssetPath() {

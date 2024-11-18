@@ -3,7 +3,7 @@ part of 'dynamic_questions_one_time_bloc.dart';
 sealed class DynamicQuestionsOneTimeEvent {}
 
 final class DynamicQuestionsOneTimePassSummaryEvent extends DynamicQuestionsOneTimeEvent {
-  final SummaryModel model;
+  final DynamicSummaryModel model;
 
   DynamicQuestionsOneTimePassSummaryEvent({required this.model});
 }

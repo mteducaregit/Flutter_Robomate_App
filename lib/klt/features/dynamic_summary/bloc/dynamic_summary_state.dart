@@ -1,7 +1,7 @@
 part of 'dynamic_summary_bloc.dart';
 
 class KTDynamicSummaryState {
-  final SummaryModel data;
+  final DynamicSummaryModel data;
   final String username;
   final bool enabledViewSolution;
 
@@ -11,7 +11,7 @@ class KTDynamicSummaryState {
       required this.username});
 
   KTDynamicSummaryState copyWith({
-    SummaryModel? data,
+    DynamicSummaryModel? data,
     String? username,
     bool? enabledViewSolution,
   }) =>
@@ -21,7 +21,7 @@ class KTDynamicSummaryState {
         enabledViewSolution: enabledViewSolution ?? this.enabledViewSolution,
       );
 
-  KTDynamicSummaryState setData({required SummaryModel data}) => copyWith(data: data);
+  KTDynamicSummaryState setData({required DynamicSummaryModel data}) => copyWith(data: data);
 
   KTDynamicSummaryState setUsername({required String name}) =>
       copyWith(username: name);

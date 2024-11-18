@@ -10,8 +10,11 @@ import 'package:robomate/klt/features/summary/widgets/summary_header.dart';
 import 'package:robomate/klt/features/summary/widgets/summary_result.dart';
 
 import '../../util/prompt_dialog.dart';
+import '../dynamic_answer/model/dynamic_answer_model.dart';
 import '../chapters/bloc/chapters_test_bloc.dart';
+import '../dynamic_answer/bloc/dynamic_answer_bloc.dart';
 import 'bloc/dynamic_summary_bloc.dart';
+import 'event/dynamic_summary_one_time_bloc.dart';
 
 class KTDynamicSummaryScreen extends StatefulWidget {
   const KTDynamicSummaryScreen({super.key});
@@ -25,7 +28,7 @@ class KTSummaryScreenState extends State<KTDynamicSummaryScreen> {
   void initState() {
     BlocProvider.of<KTDynamicSummaryBloc>(context).add(
       KTDynamicSummarySyncDataEvent(
-          oneTimeBloc: BlocProvider.of<SummaryOneTimeBloc>(context)),
+          oneTimeBloc: BlocProvider.of<DynamicSummaryOneTimeBloc>(context)),
     );
     super.initState();
   }
@@ -63,32 +66,32 @@ class KTSummaryScreenState extends State<KTDynamicSummaryScreen> {
     Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
   }
 
-  void _passAnswers({required KTAnswerModel data}) {
-    BlocProvider.of<KTAnswerBloc>(context).add(
-      KTAnswerSetDataEvent(model: data),
+  void _passAnswers({required KTDynamicAnswerModel data}) {
+    BlocProvider.of<KTDynamicAnswerBloc>(context).add(
+      KTDynamicAnswerSetDataEvent(model: data),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<SummaryOneTimeBloc, SummaryOneTimeState>(
+    return BlocListener<DynamicSummaryOneTimeBloc, DynamicSummaryOneTimeState>(
       listener: (context, state) {
         switch (state) {
-          case SummaryOneTimeInitial():
+          case DynamicSummaryOneTimeInitial():
             break;
-          case SummaryOneTimeSnack():
+          case DynamicSummaryOneTimeSnack():
             _showSnackBar(message: state.message);
             break;
-          case SummaryOneTimeOkDialog():
+          case DynamicSummaryOneTimeOkDialog():
             _showOkDialog(
               shouldShow: state.shouldShow,
               title: state.message,
             );
             break;
-          case SummaryOneTimePassAnswers():
+          case DynamicSummaryOneTimePassAnswers():
             _passAnswers(data: state.model);
             break;
-          case SummaryOneTimeNavigate():
+          case DynamicSummaryOneTimeNavigate():
             _navigate(route: state.route, arguments: state.arguments);
             break;
         }
@@ -107,7 +110,6 @@ class KTSummaryScreenState extends State<KTDynamicSummaryScreen> {
           AppLogger.debug(tag: "linn.summary", message: "$rightAns : $questions");
           return PopScope(
               canPop: false,
-              //When false, blocks the current route from being popped.
               onPopInvoked: (didPop) {},
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -141,7 +143,7 @@ class KTSummaryScreenState extends State<KTDynamicSummaryScreen> {
                       BlocProvider.of<KTDynamicSummaryBloc>(context).add(
                         KTDynamicSummaryClickViewEvent(
                             oneTimeBloc:
-                                BlocProvider.of<SummaryOneTimeBloc>(context)),
+                                BlocProvider.of<DynamicSummaryOneTimeBloc>(context)),
                       );
                     },
                     color: color,

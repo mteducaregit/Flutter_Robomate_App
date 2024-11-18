@@ -43,7 +43,10 @@ class KTAnswerUploadScreenState extends State<KTAnswerUploadScreen> {
                 ),
               UploadUiError() => Container(),
               UploadUiLoaded() => UploadLoadedScreen(
-                  controller: (state.uiState as UploadUiLoaded).controller),
+                  controller: (state.uiState as UploadUiLoaded).controller,
+              freeSpace: (state.uiState as UploadUiLoaded).freeSpace.toStringAsFixed(2),
+                diskSpace: (state.uiState as UploadUiLoaded).diskSpace.toStringAsFixed(2) ,
+              ),
             });
       },
     );

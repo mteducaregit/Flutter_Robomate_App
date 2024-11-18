@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+
+import '../../../../theme/themes.dart';
+import '../../../../utils/extensions.dart';
+
+class DynamicAnswerBottomSection extends StatelessWidget {
+  final String correctAnswer, firstAttempt;
+  final VoidCallback onClickPdf;
+  final bool enabledPdf;
+
+  const DynamicAnswerBottomSection(
+      {super.key,
+      required this.correctAnswer,
+      required this.firstAttempt,
+      required this.onClickPdf,
+      required this.enabledPdf});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color offlineColor = HexColor.fromHex("#788f9b");
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _horizontalLine(),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Expanded(
+                child: Padding(
+              padding: const EdgeInsets.only(left: 16.0, bottom: 8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Solution",
+                      style: const PoppinsTextStyle.medium()
+                          .size16()
+                          .colorBlack()),
+                  Text(
+                    "Correct Answer:$correctAnswer",
+                    style: const PoppinsTextStyle.regular()
+                        .size14()
+                        .copyWith(color: offlineColor),
+                  ),
+                  Text(
+                    "Your first attempt:$firstAttempt",
+                    style: const PoppinsTextStyle.regular()
+                        .size14()
+                        .copyWith(color: offlineColor),
+                  ),
+                ],
+              ),
+            )),
+            _buttonsSection()
+          ],
+        )
+      ],
+    );
+  }
+
+  Widget _horizontalLine() {
+    return const Divider(
+      color: Colors.green,
+      thickness: 1,
+    );
+  }
+
+  Widget _buttonsSection() {
+    Color buttonColor = Colors.green;
+    return Row(
+      children: [
+        _button(
+            icon: "þ",
+            color: buttonColor,
+            onClick: onClickPdf,
+            enabled: enabledPdf)
+      ],
+    );
+  }
+
+  Widget _button(
+      {required String icon,
+      required Color color,
+      required VoidCallback onClick,
+      required bool enabled}) {
+    return FilledButton(
+      onPressed: enabled ? onClick : null,
+      style: FilledButton.styleFrom(
+          shape: const CircleBorder(),
+          backgroundColor: enabled ? color : color.withOpacity(0.5),
+          disabledBackgroundColor: color.withOpacity(0.5),
+          foregroundColor: Colors.white),
+      child:
+          Text(icon, style: const TextStyle(fontFamily: 'Robo', fontSize: 25)),
+    );
+  }
+}

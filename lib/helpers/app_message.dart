@@ -1228,64 +1228,66 @@ class AppMessage {
     showDialog(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          contentPadding: EdgeInsets.all(16),
-          content:  Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "You can resume unsubmitted test.",
-                style: PoppinsTextStyle.bold(),
+        return PopScope(
+          child: AlertDialog(
+            contentPadding: EdgeInsets.all(16),
+            content:  Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "You can resume unsubmitted test.",
+                  style: PoppinsTextStyle.bold(),
+                ),
+                SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("Answered",  style: PoppinsTextStyle.medium(color: Colors.green)),
+                    Text(answered,style: PoppinsTextStyle.medium(color: Colors.green)),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("Un Answered", style: PoppinsTextStyle.medium(color: Colors.red)),
+                    Text(unanswered ,style: PoppinsTextStyle.medium(color: Colors.red)),
+                  ],
+                ),
+                SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("Time Remaining", style: PoppinsTextStyle.medium()),
+                    Text(timeRemaining ,  style: PoppinsTextStyle.medium()),
+                  ],
+                ),
+                SizedBox(height: 16),
+                Text(
+                  "Once you start New Test, you will not be able to attempt unsubmitted tests.",
+                    style: PoppinsTextStyle.medium(color: Colors.blue)
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  resume();
+                },
+                child:  const Text("Resume" , style: PoppinsTextStyle.medium()),
               ),
-              SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Answered",  style: PoppinsTextStyle.medium(color: Colors.green)),
-                  Text(answered,style: PoppinsTextStyle.medium(color: Colors.green)),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Un Answered", style: PoppinsTextStyle.medium(color: Colors.red)),
-                  Text(unanswered ,style: PoppinsTextStyle.medium(color: Colors.red)),
-                ],
-              ),
-              SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Time Remaining", style: PoppinsTextStyle.medium()),
-                  Text(timeRemaining ,  style: PoppinsTextStyle.medium()),
-                ],
-              ),
-              SizedBox(height: 16),
-              Text(
-                "Once you start New Test, you will not be able to attempt unsubmitted tests.",
-                  style: PoppinsTextStyle.medium(color: Colors.blue)
+              if(startButtonISVisible==true)
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  start();
+                },
+                child: const Text("Start Over", style: PoppinsTextStyle.medium(color: Colors.green)
+                ),
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                resume();
-              },
-              child:  const Text("Resume" , style: PoppinsTextStyle.medium()),
-            ),
-            if(startButtonISVisible==true)
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                start();
-              },
-              child: const Text("Start Over", style: PoppinsTextStyle.medium(color: Colors.green)
-              ),
-            ),
-          ],
         );
       },
     );

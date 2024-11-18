@@ -4,15 +4,20 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/event/questions_one_time_bloc.dart';
 import 'package:robomate/klt/features/welcome/bloc/welcome_bloc.dart';
 import 'package:robomate/klt/features/welcome/model/welcome_model.dart';
+import 'package:robomate/models/dynamic_test_question_details_model.dart';
 import 'package:robomate/models/question_model.dart';
 import 'package:robomate/models/test_model.dart';
 
+import '../../../../repository/test_repo.dart';
 import '../../../../routes/routes.dart';
 import '../../../../utils/session_manager.dart';
 import '../../../core/types/question_type.dart';
 import '../../../repository/roboassess_test_module_repository.dart';
 import '../../../repository/test_module_repo.dart';
 import '../../../util/time_display_converter.dart';
+import '../../dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
+import '../../dynamic_welcome/model/dynamic_welcome_model.dart';
+import '../../summary/model/dyanmic_summary_model.dart';
 import '../../summary/model/summary_model.dart';
 import '../event/dynamic_questions_one_time_bloc.dart';
 import '../model/dynamic_questions_model.dart';
@@ -66,7 +71,6 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
         case KTDynamicQuestionsSaveResultsEvent():
           await _saveResults(
               oneTimeBloc: event.questionOneTime,
-              welcomeBloc: event.welcomeBloc,
               spentTimeSecond: event.spentTimeSecond);
           break;
         case KTDynamicQuestionsSelectFIBDialogEvent():
@@ -137,8 +141,7 @@ async{
 
     List<QuestionModel> sectionList =
     await repository.loadQuestionSectionFromDb(onlineAssignmentId: onlineAssignmentId);
-    List<QuestionModel> questions =
-    await repository.loadQuestionsFromDb(testCode: state.data.testCode,uniqueDeviceId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
+    List<QuestionModel> questions = await repository.loadQuestionsFromDb(testCode: state.data.testCode,uniqueDeviceId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
 
     if(questions.isNotEmpty)
     {
@@ -201,8 +204,12 @@ try {
       {required Emitter<KTDynamicQuestionsState> emitter,
         required int index,
         required String? userSelectedAnswer}) async {
+    final questions = (state.uiState as QuestionsUiHasQuestionData).questions;
+
     emitter(
         state.setAnswer(index: index, userSelectedAnswer: userSelectedAnswer));
+    await  updateQuestionDetailData(questions[state.questionCurrentIndex]);
+
   }
 
   Future<void> _setHasSkipped(
@@ -216,12 +223,13 @@ try {
       index: state.questionCurrentIndex,
       hasSkipped: hasAnswered ? false : true,
     ));
+    await  updateQuestionDetailData(questions[state.questionCurrentIndex]);
+
     add(KTDynamicQuestionsClickNextEvent());
   }
 
   Future<void> _saveResults({
     required DynamicQuestionsOneTimeBloc oneTimeBloc,
-    required KTWelcomeBloc welcomeBloc,
     required int spentTimeSecond,
   }) async {
     String totalTimeSpent = formatTime(seconds: spentTimeSecond);
@@ -345,7 +353,6 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
     int wrongAnswerCount = answerQuestions.length - rightAnswerCount;
     double percentage = rightAnswerCount / questions.length * 100;
 
-    KTWelcomeModel welcomeData = welcomeBloc.state.data;
     final session = SessionManager.instance;
 
     final userCode = session.userModel.userCode;
@@ -362,25 +369,23 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
       }
     }
 
-    String timeTableId = await repository.getTimeTableIdForTest(
-        productContentCode: state.data.productContentCode);
 
     int newAttempt = state.data.noOfAttempts + 1;
     AppLogger.debug(tag: "linn.save.attempt.from.state", message: newAttempt);
     TestModel testModel = TestModel(
-      testCode: welcomeData.testCode,
-      testTypeCode: welcomeData.testTypeCode,
-      productContentCode: welcomeData.productContentCode,
-      paperTotalQuestion: welcomeData.noOfQuestion.toString(),
-      paperTotalMarks: welcomeBloc.state.totalMark,
-      paperTotalDuration: welcomeData.duration,
+      testCode: state.data.testCode,
+      testTypeCode: state.data.testTypeCode,
+      productContentCode: state.data.productContentCode,
+      paperTotalQuestion: state.data.noOfQuestion.toString(),
+      paperTotalMarks: state.data.totalMarks,
+      paperTotalDuration: state.data.duration,
       studentUserCode: userCode,
       centerCode: centerCode,
       batchCode: batchCode,
       productCode: productCode,
       testAttemptDuration: totalTimeSpent,
       obtainedMarks: obtainedMark.toDouble(),
-      timeTableId: timeTableId,
+      timeTableId: '',
       testAttemptDate: DateFormat("yyyy-MM-dd HH:mm").format(DateTime.now()),
       questionList: questions,
       skipQuestionCount: skipQuestionCount,
@@ -392,7 +397,7 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
 
     AppLogger.debug(tag: "linn.save.attempt", message: newAttempt);
 
-    SummaryModel model = SummaryModel.setData(
+    DynamicSummaryModel model = DynamicSummaryModel.setData(
         totalMarks: testModel.paperTotalMarks ?? '0',
         obtainedMarks: testModel.obtainedMarks ?? 0,
         numberOfQuestions: int.parse(testModel.paperTotalQuestion ?? '0'),
@@ -409,7 +414,14 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
         productContentCode: testModel.productContentCode ?? '',
         testDisplayName: state.data.testDisplayName,
         isAvSolution: testModel.isAVSolution ?? false,
-        isTextSolution: testModel.isTextSolution ?? false);
+        isTextSolution: testModel.isTextSolution ?? false,
+        onlineAssignmentId:onlineAssignmentId ,
+        deviceUniqueId:state.data.deviceUniqueId,
+        testStartedPaperId:''
+    );
+
+    await  updateQuestionDetailData(questions[state.questionCurrentIndex]);
+
 
     final isSavingSuccess =
     await repository.insertTestResult(testModel: testModel , onlineAssignmentId:onlineAssignmentId , attempt:newAttempt);
@@ -427,12 +439,144 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
     }
   }
 
+ Future<void> updateQuestionDetailData(QuestionModel question)async{
+
+     var model=DynamicTestQuestionDetailModel(
+       studentAnswer: question.selectedOptionNo,
+       answerSelected: question.userAnswerOrder,
+       isQuestionSkipped: question.isSkip,
+       isQuestonSubmitted: question.isSubmit,
+       timeSpent: question.questionDuration,
+       questionMarks: double.tryParse(question.rightAns??"0.0") ,
+      questionMarksObtained:  _getQuestionWiseMarks(question) ,
+       markforReview: question.isMarkForReview,
+       isAnsweredCorrect:_getIsQuestionAttemptRight(question),
+      answeredMarkedforReview: ( (question.isMarkForReview==true) && (question.selectedOptionNo!=null))?true :false,
+       deviceUniqueID: state.data.deviceUniqueId,
+       onlineStudentAssignmentPaperID: state.data.testStartedPaperId,
+       paperQuestionId: question.paperQuestionId,
+       questionId: question.questionId
+     );
+
+   await repository.updateDynamicTestQuestionDetails( model );
+
+ }
+
+  double _getQuestionWiseMarks(QuestionModel vo) {
+    double obtainedMarks = 0.0;
+
+    if (vo.questionType == QuestionType.singleChoice) {
+      if (vo.selectedOptionNo?.toLowerCase() == vo.answerText?.toLowerCase()) {
+        obtainedMarks = double.parse(vo.rightAns??"0") + obtainedMarks;
+      } else {
+        if (!isEmpty(vo.wrongAns)) {
+          obtainedMarks = double.parse(vo.wrongAns??"0");
+        }
+      }
+    } else if (vo.questionType ==QuestionType.booleanChoice) {
+      String rightOption = vo.answerText?.toLowerCase() == "true" ? "1" : "0";
+      if (rightOption == vo.selectedOptionNo) {
+        obtainedMarks = double.parse(vo.rightAns??"0") + obtainedMarks;
+      } else {
+        if (!isEmpty(vo.wrongAns)) {
+          obtainedMarks = double.parse(vo.wrongAns??"0");
+        }
+      }
+    } else if (vo.questionType == QuestionType.multipleChoice) {
+      String rightAnswer = vo.answerText?.trim()??"";
+      if (rightAnswer == vo.selectedOptionNo) {
+        obtainedMarks = double.parse(vo.rightAns??"0") + obtainedMarks;
+      } else {
+        if (!(vo.wrongAns?.isEmpty==true)) {
+          obtainedMarks = double.parse(vo.wrongAns??"0");
+        }
+      }
+    } else if (vo.questionType == QuestionType.matchColumn) {
+      String rightAnswer = vo.answerText??"";
+      double totalMarks = 0.0;
+      if (!isEmpty(vo.selectedOptionNo)) {
+        List<String> individualOptions = rightAnswer.split(',');
+        double marksForIndividualColumn = double.parse(vo.rightAns??"0") / individualOptions.length;
+        List<String> individualOptionsSelected = vo.selectedOptionNo!.split(',');
+
+        for (int i = 0; i < individualOptions.length; i++) {
+          if (i < individualOptionsSelected.length) {
+            if (individualOptions[i].toLowerCase() == individualOptionsSelected[i].toLowerCase()) {
+              totalMarks += marksForIndividualColumn;
+            }
+          }
+        }
+      }
+      obtainedMarks = totalMarks;
+    } else {
+      String rightAnswer = vo.answerText?.trim()??"";
+      if (rightAnswer == vo.selectedOptionNo?.trim()) {
+        obtainedMarks = double.parse(vo.rightAns??"0") + obtainedMarks;
+      } else {
+        if (!isEmpty(vo.wrongAns)) {
+          obtainedMarks = double.parse(vo.wrongAns??"0");
+        }
+      }
+    }
+
+    return obtainedMarks;
+  }
+  bool _getIsQuestionAttemptRight(QuestionModel vo) {
+    if (vo.questionType ==  QuestionType.singleChoice) {
+      if (vo.selectedOptionNo?.toLowerCase() == vo.answerText?.toLowerCase()) {
+        return true;
+      } else {
+        return false;
+      }
+    } else if (vo.questionType == QuestionType.booleanChoice) {
+      String rightOption = vo.answerText?.toLowerCase() == "true" ? "1" : "0";
+      if (rightOption == vo.selectedOptionNo) {
+        return true;
+      } else {
+        return false;
+      }
+    } else if (vo.questionType == QuestionType.matchColumn) {
+      String rightOption = vo.answerText??"";
+      if (!isEmpty(vo.selectedOptionNo)) {
+        if (vo.selectedOptionNo?.isNotEmpty==true) {
+          String userAnswer = vo.selectedOptionNo??"";
+          List<String> rightSeq = rightOption.split(',');
+          List<String> userOption = userAnswer.split(',');
+
+          bool isUserAnswerRight = false;
+          for (int i = 0; i < rightSeq.length; i++) {
+            if (rightSeq[i].toLowerCase() == userOption[i].toLowerCase()) {
+              isUserAnswerRight = true;
+            } else {
+              isUserAnswerRight = false;
+              break;
+            }
+          }
+          return isUserAnswerRight;
+        } else {
+          return false;
+        }
+      } else {
+        return false;
+      }
+    } else {
+      String rightAnswer = vo.answerText??"";
+      if (rightAnswer == vo.selectedOptionNo?.trim()) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+  }
+
   Future<void> _onEnd({required DynamicQuestionsOneTimeBloc oneTimeBloc}) async {
     final questions = (state.uiState as QuestionsUiHasQuestionData).questions;
     final totalCount =
     questions.where((element) => element.isSkip ?? false == true).toList();
     oneTimeBloc.add(DynamicQuestionsOneTimeEndDialogEvent(
         shouldShow: true, totalSkippedCount: totalCount.length));
+    await  updateQuestionDetailData(questions[state.questionCurrentIndex]);
+
   }
 
   Future<void> _showFIBDialog({required DynamicQuestionsOneTimeBloc oneTimeBloc,required int index}) async {

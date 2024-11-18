@@ -21,8 +21,11 @@ import '../../../network/interceptor.dart';
 import '../../features/answers/bloc/answer_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
+import '../../features/dynamic_answer/bloc/dynamic_answer_bloc.dart';
 import '../../features/dynamic_question/bloc/dynamic_questions_bloc.dart';
 import '../../features/dynamic_question/event/dynamic_questions_one_time_bloc.dart';
+import '../../features/dynamic_summary/bloc/dynamic_summary_bloc.dart';
+import '../../features/dynamic_summary/event/dynamic_summary_one_time_bloc.dart';
 import '../../features/dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
 import '../../features/dynamic_welcome/event/dynamic_welcome_one_time_bloc.dart';
 import '../../features/upload/bloc/upload_bloc.dart';
@@ -106,4 +109,10 @@ Future<void> _provideTestBloc() async {
   sl.registerFactory<KTDynamicQuestionsBloc>(() => KTDynamicQuestionsBloc(repository: sl()));
   sl.registerFactory<DynamicQuestionsOneTimeBloc>(() => DynamicQuestionsOneTimeBloc());
 
+  // Dynamic summery
+  sl.registerFactory<KTDynamicSummaryBloc>(() => KTDynamicSummaryBloc(repository: sl()));
+  sl.registerFactory<DynamicSummaryOneTimeBloc>(() => DynamicSummaryOneTimeBloc());
+
+  // answers
+  sl.registerFactory<KTDynamicAnswerBloc>(() => KTDynamicAnswerBloc(repository: sl()));
 }

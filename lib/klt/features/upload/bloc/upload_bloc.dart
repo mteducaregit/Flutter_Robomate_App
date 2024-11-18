@@ -1,9 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../repository/test_module_repo.dart';
 import '../model/upload_model.dart';
+import 'package:flutter/services.dart';
+import 'package:disk_space/disk_space.dart';
+import 'package:path_provider/path_provider.dart';
 
 part 'upload_event.dart';
 part 'upload_state.dart';
@@ -52,11 +57,34 @@ class KTAnswerUploadBloc
 
     final controller = WebViewController();
     await controller.loadHtmlString(url);
-    emitter(
-        state.updateUiState(uiState: UploadUiLoaded(controller: controller)));
+    emitter(state.updateUiState(uiState: UploadUiLoaded(controller: controller,   freeSpace: 0,
+        diskSpace: 0)));
+  try {
+    // Get total disk space in bytes
+    double totalSpace = await DiskSpace.getTotalDiskSpace ?? 0;
+
+    // Get free disk space in bytes
+    double freeSpace = await DiskSpace.getFreeDiskSpace ?? 0;
+
+    // Convert to GB for better readability
+    double totalGB = totalSpace / (1024);
+    double freeGB = freeSpace / (1024);
+
+
+    emitter(state.updateUiState(uiState: UploadUiLoaded(controller: controller,
+        freeSpace: freeGB,
+        diskSpace: totalGB)));
+  }catch(e){
+
+  }
+
   }
 }
+Future<void> initDiskSpace() async {
 
+
+
+}
 String loadData(String data, bool screenTypeMobile, String delimiter) {
   final StringBuffer str = StringBuffer();
   str.write('<!DOCTYPE html>');

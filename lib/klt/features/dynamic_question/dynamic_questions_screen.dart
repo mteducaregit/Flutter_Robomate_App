@@ -12,6 +12,8 @@ import '../../util/loading_dialog.dart';
 import '../../util/match_column_dialog.dart';
 import '../../util/order_dialog.dart';
 import '../dynamic_summary/bloc/dynamic_summary_bloc.dart';
+import '../dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
+import '../summary/model/dyanmic_summary_model.dart';
 import 'bloc/dynamic_questions_bloc.dart';
 import 'dynamic_widget/dynamic_questions_body.dart';
 import 'dynamic_widget/dynamic_questions_top_bar.dart';
@@ -40,7 +42,6 @@ int prevIndex=0;
         BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
             KTDynamicQuestionsSaveResultsEvent(
                 questionOneTime: BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
-                welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
                 spentTimeSecond: stateTotalSecond));
       },
     );
@@ -88,7 +89,6 @@ int prevIndex=0;
                       KTDynamicQuestionsSaveResultsEvent(
                         questionOneTime:
                             BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
-                        welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
                         spentTimeSecond: spentTime,
                       ),
                     );
@@ -102,7 +102,6 @@ int prevIndex=0;
             KTDynamicQuestionsSaveResultsEvent(
               questionOneTime:
               BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
-              welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
               spentTimeSecond:BlocProvider.of<TimerCubit>(context).end() ,
             ),
           )
@@ -131,7 +130,7 @@ int prevIndex=0;
     );
   }
 
-  void _passSummary({required SummaryModel data}) {
+  void _passSummary({required DynamicSummaryModel data}) {
     BlocProvider.of<KTDynamicSummaryBloc>(context).add(
       KTDynamicSummarySetDataEvent(data: data),
       // data.duration),
@@ -238,7 +237,6 @@ int prevIndex=0;
         BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
             KTDynamicQuestionsSaveResultsEvent(
                 questionOneTime: BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
-                welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
                 spentTimeSecond: totalSecond));
       },
     );
@@ -279,7 +277,6 @@ int prevIndex=0;
           case DynamicQuestionsTimerSet():
             _setTimer(state.totalSecond);
             break;
-
         }
       },
       child: BlocBuilder<KTDynamicQuestionsBloc, KTDynamicQuestionsState>(

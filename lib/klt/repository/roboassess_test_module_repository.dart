@@ -1,7 +1,11 @@
+import 'package:robomate/models/dynamic_test_Individual_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/question_model.dart';
-import 'package:robomate/models/user_dynamic_test_activity_model.dart';
+import 'package:dio/dio.dart';
 
+
+import '../../models/dynamic_test_activity_model.dart';
+import '../../models/dynamic_test_question_details_model.dart';
 import '../../models/test_model.dart';
 
 abstract class RoboAssessTestModuleRepository {
@@ -55,24 +59,7 @@ abstract class RoboAssessTestModuleRepository {
     required String testCategory,
   });
 
-  Future<TestModel> getQuestionListWithSolution({
-    required String firstIndividualId,
-    required String lastIndividualId,
-    required String questionPaperCode,
-    required String testTypeCode,
-  });
 
-  Future<List<QuestionModel>> getQuestionFirstAttemptList({
-    required String firstIndividualId,
-    required String questionPaperCode,
-    required String testTypeCode,
-  });
-
-  Future<List<QuestionModel>> getQuestionLastAttemptList({
-    required String lastIndividualId,
-    required String questionPaperCode,
-    required String testTypeCode,
-  });
 
   Future<String> getTimeTableIdForTest({required String productContentCode});
 
@@ -100,4 +87,17 @@ abstract class RoboAssessTestModuleRepository {
   Future<void>  updateTestStatedStatus({required String deviceUniqueId});
 
   Future<String> getQuestionProperties({required String deviceUniqueId});
+
+
+  Future<DynamicTestActivityModel>getCurrentAttemptedTestDataForSync({required int onlineAssignmentId ,  required String deviceUniqueId});
+
+  Future<bool> sendDynamicTestDetails(DynamicTestActivityModel model);
+
+  Future<void> updateSyncStatus(DynamicTestIndividualModel model);
+
+  Future<bool> sendUserTestEventStatus({required String userCode, required String onlineStudentAssignmentID,required String screenName,
+    required  String appName,required String eventName});
+  Future<Response>  getServiceData({required String url});
+  Future<void> updateDynamicTestQuestionDetails(DynamicTestQuestionDetailModel model);
+
 }

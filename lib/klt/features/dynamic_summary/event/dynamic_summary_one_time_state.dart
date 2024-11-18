@@ -18,7 +18,7 @@ final class DynamicSummaryOneTimeOkDialog extends DynamicSummaryOneTimeState {
 }
 
 final class DynamicSummaryOneTimePassAnswers extends DynamicSummaryOneTimeState {
-  final KTAnswerModel model;
+  final KTDynamicAnswerModel model;
 
   DynamicSummaryOneTimePassAnswers({required this.model});
 }

@@ -57,8 +57,7 @@ class KTDynamicWelcomeBloc extends Bloc<KTDynamicWelcomeEvent, KTDynamicWelcomeS
   Future<void> _loadTestModel(
       {required Emitter<KTDynamicWelcomeState> emitter}) async {
     String testCode = state.data.testCode;
-    TestModel? testModel =
-        await repository.loadTestModelFromDb(testCode: testCode);
+    TestModel? testModel =  await repository.loadTestModelFromDb(testCode: testCode);
 
     if (testModel != null) {
       String questionCode = testModel.paperQuestionCode ?? '';

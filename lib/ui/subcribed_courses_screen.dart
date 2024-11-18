@@ -106,7 +106,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                           ? 26.5.h
                           : (context.deviceType() == ScreenType.mobile
                               ? 43.h
-                              : 50.h),
+                              : 55.h),
                   padding: const EdgeInsets.only(top: 100, bottom: 0),
                   decoration: const BoxDecoration(
                       image: DecorationImage(
@@ -167,6 +167,102 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Widget buildCourseList() {
+    return Container(
+      height: 12.h,
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: _listProductModel.length,
+        itemBuilder: (BuildContext context, int index) {
+          final course = _listProductModel[index];
+          final backgroundColor = course.getSubscriptionType() == "Premium"
+              ? lightYellow
+              : course.getSubscriptionType() == "Trial Period"
+                  ? dynReportProgressBackColor
+                  : course.getSubscriptionType() == "Expried"
+                      ? dynQuestionText
+                      : lightYellow;
+
+          return GestureDetector(
+            onTap: () {
+              SessionManager.instance.selectedProduct = course;
+              storeAFEvents(course, selectedProduct?.productName);
+              saveCourseAndRefresh(course);
+            },
+            child: Container(
+              width: 60.w,
+              margin: const EdgeInsets.symmetric(horizontal: 8.0),
+              padding: const EdgeInsets.all(8.0),
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.all(Radius.circular(0)),
+                color: backgroundColor,
+              ),
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Product name with Expanded to handle overflow
+                    Flexible(
+                      flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                      fit: AppHelper.instance.isTablet(context)
+                          ? FlexFit.tight
+                          : FlexFit.loose,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              course.productName?.replaceAll("_", "") ?? "N/A",
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const PoppinsTextStyle.semiBold()
+                                  .size15()
+                                  .copyWith(color: brownColor),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    vSpace(1.h),
+                    // Subscription type
+                    Flexible(
+                      fit: FlexFit.tight,
+                      child: Text(
+                        course.getSubscriptionType() ?? "",
+                        style: const TextStyle(
+                                fontFamily: "OpenSans",
+                                fontWeight: FontWeight.bold)
+                            .size15()
+                            .copyWith(color: brownColor),
+                      ),
+                    ),
+                    // Validity date (if available)
+                    if (course.validityEndDate != null)
+                      Flexible(
+                        fit: FlexFit.tight,
+                        child: Text(
+                          "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                          style: const TextStyle(fontFamily: "OpenSans")
+                              .size15()
+                              .copyWith(
+                                color: brownColor,
+                                height: 1.2,
+                                letterSpacing: 0.5,
+                              ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /*Widget buildCourseList() {
     return Container(
       height: 12.h,
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -244,7 +340,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
         },
       ),
     );
-  }
+  }*/
 
   Widget buildDivider() {
     return Row(
@@ -297,6 +393,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
         labelPadding: const EdgeInsets.symmetric(horizontal: 15.0),
         isScrollable: true,
         indicatorColor: Colors.yellowAccent,
+        tabAlignment: TabAlignment.start,
         tabs: _tabs,
         controller: _tabController,
         dividerColor: Colors.transparent,
@@ -320,10 +417,13 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text(
-                  board.boardName ?? "",
-                  style: const PoppinsTextStyle.regular().size17(),
-                ),
+                Text(board.boardName ?? "",
+                    style: const TextStyle(
+                            fontFamily: "OpenSans",
+                            //   fontWeight: FontWeight.w500,
+                            color: Colors.black)
+                        .size18() // const PoppinsTextStyle.regular().size17(),
+                    ),
                 ListView.builder(
                   shrinkWrap: true,
                   padding: const EdgeInsets.only(top: 5),
@@ -643,80 +743,92 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Widget buildCourseListTablet() {
-    return Container(
-      height: 13.h,
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: _listProductModel.length,
-        itemBuilder: (BuildContext context, int index) {
-          final course = _listProductModel[index];
-          final backgroundColor = course.getSubscriptionType() == "Premium"
-              ? lightYellow
-              : course.getSubscriptionType() == "Trial Period"
-                  ? dynReportProgressBackColor
-                  : course.getSubscriptionType() == "Expried"
-                      ? dynQuestionText
-                      : lightYellow;
-          return GestureDetector(
-            onTap: () {
-              SessionManager.instance.selectedProduct = course;
-              storeAFEvents(course, selectedProduct?.productName);
-              saveCourseAndRefresh(course);
-            },
-            child: Container(
-              width: 35.w,
-              margin: const EdgeInsets.symmetric(horizontal: 8.0),
-              padding: const EdgeInsets.all(8.0),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(0),
+    return Padding(
+      padding: const EdgeInsets.only(left: 60),
+      child: Container(
+        height: 15.h,
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: _listProductModel.length,
+          itemBuilder: (BuildContext context, int index) {
+            final course = _listProductModel[index];
+            final backgroundColor = course.getSubscriptionType() == "Premium"
+                ? lightYellow
+                : course.getSubscriptionType() == "Trial Period"
+                    ? dynReportProgressBackColor
+                    : course.getSubscriptionType() == "Expried"
+                        ? dynQuestionText
+                        : lightYellow;
+            return GestureDetector(
+              onTap: () {
+                SessionManager.instance.selectedProduct = course;
+                storeAFEvents(course, selectedProduct?.productName);
+                saveCourseAndRefresh(course);
+              },
+              child: Container(
+                width: 38.w,
+                margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                padding: const EdgeInsets.all(8.0),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(
+                    Radius.circular(0),
+                  ),
+                  color: backgroundColor,
                 ),
-                color: backgroundColor,
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Flexible(
-                      flex: AppHelper.instance.isTablet(context) ? 1 : 2,
-                      fit: AppHelper.instance.isTablet(context)
-                          ? FlexFit.tight
-                          : FlexFit.loose,
-                      child: Text(
-                        course.productName?.replaceAll("_", "") ?? "N/A",
-                        maxLines: 2,
-                        style: const PoppinsTextStyle.semiBold()
-                            .size15()
-                            .copyWith(color: brownColor),
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Flexible(
+                        flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                        fit: AppHelper.instance.isTablet(context)
+                            ? FlexFit.tight
+                            : FlexFit.loose,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                course.productName?.replaceAll("_", "") ??
+                                    "N/A",
+                                maxLines: 2,
+                                style: const PoppinsTextStyle.semiBold()
+                                    .size15()
+                                    .copyWith(color: brownColor),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Flexible(
-                      fit: FlexFit.tight,
-                      child: Text(
-                        course.getSubscriptionType() ?? "",
-                        style: const TextStyle(fontFamily: "OpenSans")
-                            .size15()
-                            .copyWith(color: brownColor),
-                      ),
-                    ),
-                    if (course.validityEndDate != null)
+                      vSpace(1.h),
                       Flexible(
                         fit: FlexFit.tight,
                         child: Text(
-                          "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                          course.getSubscriptionType() ?? "",
                           style: const TextStyle(fontFamily: "OpenSans")
                               .size15()
                               .copyWith(color: brownColor),
                         ),
-                      )
-                  ],
+                      ),
+                      if (course.validityEndDate != null)
+                        Flexible(
+                          fit: FlexFit.tight,
+                          child: Text(
+                            "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                            style: const TextStyle(fontFamily: "OpenSans")
+                                .size15()
+                                .copyWith(color: brownColor),
+                          ),
+                        )
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

@@ -5,14 +5,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
+import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
+import 'package:robomate/models/course_model.dart';
 import 'package:robomate/utils/session_manager.dart';
-import 'package:path/path.dart' as path;
+import 'package:skeletonizer/skeletonizer.dart';
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../helpers/app_message.dart';
-import '../models/course_model.dart';
 import '../models/product_model.dart';
 import '../routes/routes.dart';
 import '../utils/data_base_copy.dart';
@@ -29,37 +30,56 @@ class MySubscribedCourseScreen extends BasePage {
 }
 
 class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
-    with SingleTickerProviderStateMixin {
-  List<ProductModel> _listProductModel = [];
+    with TickerProviderStateMixin {
   TabController? _tabController;
-  List<Tab> _tabs = [];
-  List<CourseCategory> _listCourseCategory = [];
   ProductModel? selectedProduct;
   late HomeBloc _bloc = HomeBloc();
   final SignInBloc _signInBloc = SignInBloc();
   String? appName;
+  bool lock = false;
+
+  List<CourseCategory> categories = [];
+  late HomeScreenCubit _homeScreenCubit;
+  late HomeScreenCubit _productsList;
+  late HomeScreenCubit _boardViewCubit;
+
   @override
   void initState() {
     _bloc = context.read<HomeBloc>();
-    _listProductModel = SessionManager.instance.listProductModel;
-    _listCourseCategory = SessionManager.instance.listCourseCategory;
-    _tabs = _listCourseCategory.map((category) {
-      return Tab(
-        child: Text(
-          category.name?.trim() ?? "",
-        ),
-        // You can customize other properties of the Tab widget here
-      );
-    }).toList();
-    _tabController = TabController(length: _tabs.length, vsync: this);
-    _tabController?.addListener(_handleTabSelection);
+    _homeScreenCubit = HomeScreenCubit();
+    _productsList = HomeScreenCubit();
+    _boardViewCubit = HomeScreenCubit();
+    _homeScreenCubit.getAllLMSCourseListEvent();
+    _productsList.getProductModels();
+
+    // _tabController!.addListener(_handleTabSelection);
+
     Future.delayed(const Duration(milliseconds: 100)).then((value) async {
+      _boardViewCubit.getAllLMSCourseListEvent();
       appName = await Utils.initPackageInfo();
     });
     super.initState();
   }
 
-  bool lock = false;
+  @override
+  void dispose() {
+    _signInBloc.close();
+    _homeScreenCubit.close();
+    _tabController?.dispose();
+    _productsList.close();
+    _boardViewCubit.close();
+    super.dispose();
+  }
+
+  void updateTabController(int length) {
+    // Dispose of the old TabController if lengths differ
+    if (_tabController == null || _tabController!.length != length) {
+      _tabController?.dispose();
+      _tabController = TabController(length: length, vsync: this);
+      _tabController!.addListener(_handleTabSelection);
+      setState(() {}); // Trigger a rebuild
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +88,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       widget.isFromLMSCategory = arg?['isFromLMSCategory'];
       if (!lock) {
         lock = true;
-        _tabController?.animateTo(arg?['position'] ?? 1);
+        if (_tabController != null) {
+          _tabController!.animateTo(arg?['position'] ?? 1);
+        }
       }
     }
     return BlocBuilder<HomeBloc, HomeState>(
@@ -99,43 +121,90 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
             body: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Container(
-                  height: widget.isFromLMSCategory
-                      ? 20.h
-                      : _listProductModel.isEmpty
-                          ? 26.5.h
-                          : (context.deviceType() == ScreenType.mobile
-                              ? 43.h
-                              : 50.h),
-                  padding: const EdgeInsets.only(top: 100, bottom: 0),
-                  decoration: const BoxDecoration(
-                      image: DecorationImage(
-                        image: AssetImage('assets/images/bg_curriculum.png'),
-                        fit: BoxFit.contain,
-                      ),
-                      color: redDarkColor),
-                  child: widget.isFromLMSCategory == false
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            _listProductModel.isNotEmpty
-                                ? buildProductListContainer()
-                                : const SizedBox(),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 20.0),
-                              child: Text(
-                                "Browse Other Course(s)",
-                                style: const TextStyle(fontFamily: "OpenSans")
-                                    .size17()
-                                    .colorWhite(),
-                              ),
+                BlocBuilder<HomeScreenCubit, HomeScreenState>(
+                  bloc: _productsList,
+                  builder: (context, state) {
+                    List<ProductModel> listProductModel = [];
+                    if (state is GetProductModelSuccessState) {
+                      return Container(
+                        height: widget.isFromLMSCategory
+                            ? 20.h
+                            : state.products.isEmpty
+                                ? 26.5.h
+                                : (context.deviceType() == ScreenType.mobile
+                                    ? 43.h
+                                    : 50.h),
+                        padding: const EdgeInsets.only(top: 100, bottom: 0),
+                        decoration: const BoxDecoration(
+                            image: DecorationImage(
+                              image:
+                                  AssetImage('assets/images/bg_curriculum.png'),
+                              fit: BoxFit.contain,
                             ),
-                            if (_tabController != null)
-                              Expanded(child: _tabBarView()),
-                          ],
-                        )
-                      : Expanded(child: _tabBarView()),
+                            color: redDarkColor),
+                        child: widget.isFromLMSCategory == false
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  state.products.isNotEmpty
+                                      ? buildProductListContainer()
+                                      : const SizedBox(),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 20.0),
+                                    child: Text(
+                                      "Browse Other Course(s)",
+                                      style: const TextStyle(
+                                        fontFamily: "OpenSans",
+                                      ).size17().colorWhite(),
+                                    ),
+                                  ),
+                                  Expanded(child: _tabBarView()),
+                                ],
+                              )
+                            : Expanded(child: _tabBarView()),
+                      );
+                    }
+                    return Container(
+                      height: widget.isFromLMSCategory
+                          ? 20.h
+                          : listProductModel.isEmpty
+                              ? 26.5.h
+                              : (context.deviceType() == ScreenType.mobile
+                                  ? 43.h
+                                  : 50.h),
+                      padding: const EdgeInsets.only(top: 100, bottom: 0),
+                      decoration: const BoxDecoration(
+                          image: DecorationImage(
+                            image:
+                                AssetImage('assets/images/bg_curriculum.png'),
+                            fit: BoxFit.contain,
+                          ),
+                          color: redDarkColor),
+                      child: widget.isFromLMSCategory == false
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                listProductModel.isNotEmpty
+                                    ? buildProductListContainer()
+                                    : const SizedBox(),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 20.0),
+                                  child: Text(
+                                    "Browse Other Course(s)",
+                                    style:
+                                        const TextStyle(fontFamily: "OpenSans")
+                                            .size17()
+                                            .colorWhite(),
+                                  ),
+                                ),
+                                Expanded(child: _tabBarView()),
+                              ],
+                            )
+                          : Expanded(child: _tabBarView()),
+                    );
+                  },
                 ),
                 Expanded(child: buildBoardAndCourse()),
               ],
@@ -167,98 +236,186 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Widget buildCourseList() {
-    return Container(
-      height: 12.h,
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: _listProductModel.length,
-        itemBuilder: (BuildContext context, int index) {
-          final course = _listProductModel[index];
-          final backgroundColor = course.getSubscriptionType() == "Premium"
-              ? lightYellow
-              : course.getSubscriptionType() == "Trial Period"
-                  ? dynReportProgressBackColor
-                  : course.getSubscriptionType() == "Expried"
-                      ? dynQuestionText
-                      : lightYellow;
+    return BlocBuilder<HomeScreenCubit, HomeScreenState>(
+      bloc: _productsList,
+      builder: (context, state) {
+        if (state is GetProductModelSuccessState) {
+          return Container(
+            height: 12.h,
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: state.products.length,
+              itemBuilder: (BuildContext context, int index) {
+                final course = state.products[index];
+                final backgroundColor =
+                    course.getSubscriptionType() == "Premium"
+                        ? lightYellow
+                        : course.getSubscriptionType() == "Trial Period"
+                            ? dynReportProgressBackColor
+                            : course.getSubscriptionType() == "Expried"
+                                ? dynQuestionText
+                                : lightYellow;
 
-          return GestureDetector(
-            onTap: () {
-              SessionManager.instance.selectedProduct = course;
-              storeAFEvents(course, selectedProduct?.productName);
-              saveCourseAndRefresh(course);
-            },
-            child: Container(
-              width: 60.w,
-              margin: const EdgeInsets.symmetric(horizontal: 8.0),
-              padding: const EdgeInsets.all(8.0),
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.circular(0)),
-                color: backgroundColor,
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Product name with Expanded to handle overflow
-                    Flexible(
-                      flex: AppHelper.instance.isTablet(context) ? 1 : 2,
-                      fit: AppHelper.instance.isTablet(context)
-                          ? FlexFit.tight
-                          : FlexFit.loose,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
+                return GestureDetector(
+                  onTap: () {
+                    SessionManager.instance.selectedProduct = course;
+                    storeAFEvents(course, selectedProduct?.productName);
+                    saveCourseAndRefresh(course);
+                  },
+                  child: Container(
+                    width: 60.w,
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    padding: const EdgeInsets.all(8.0),
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(Radius.circular(0)),
+                      color: backgroundColor,
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
+                          // Product name with Expanded to handle overflow
+                          Flexible(
+                            flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                            fit: AppHelper.instance.isTablet(context)
+                                ? FlexFit.tight
+                                : FlexFit.loose,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    course.productName?.replaceAll("_", "") ??
+                                        "N/A",
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const PoppinsTextStyle.semiBold()
+                                        .size15()
+                                        .copyWith(color: brownColor),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          vSpace(1.h),
+                          // Subscription type
+                          Flexible(
+                            fit: FlexFit.tight,
                             child: Text(
-                              course.productName?.replaceAll("_", "") ?? "N/A",
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const PoppinsTextStyle.semiBold()
+                              course.getSubscriptionType() ?? "",
+                              style: const TextStyle(
+                                      fontFamily: "OpenSans",
+                                      fontWeight: FontWeight.bold)
                                   .size15()
                                   .copyWith(color: brownColor),
                             ),
                           ),
+                          // Validity date (if available)
+                          if (course.validityEndDate != null)
+                            Flexible(
+                              fit: FlexFit.tight,
+                              child: Text(
+                                "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                                style: const TextStyle(fontFamily: "OpenSans")
+                                    .size15()
+                                    .copyWith(
+                                      color: brownColor,
+                                      height: 1.2,
+                                      letterSpacing: 0.5,
+                                    ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
-                    vSpace(1.h),
-                    // Subscription type
-                    Flexible(
-                      fit: FlexFit.tight,
-                      child: Text(
-                        course.getSubscriptionType() ?? "",
-                        style: const TextStyle(
-                                fontFamily: "OpenSans",
-                                fontWeight: FontWeight.bold)
-                            .size15()
-                            .copyWith(color: brownColor),
-                      ),
-                    ),
-                    // Validity date (if available)
-                    if (course.validityEndDate != null)
-                      Flexible(
-                        fit: FlexFit.tight,
-                        child: Text(
-                          "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
-                          style: const TextStyle(fontFamily: "OpenSans")
-                              .size15()
-                              .copyWith(
-                                color: brownColor,
-                                height: 1.2,
-                                letterSpacing: 0.5,
-                              ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
           );
-        },
-      ),
+        }
+        return Skeletonizer(
+          enabled: true,
+          child: Container(
+            height: 12.h,
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: 5,
+              itemBuilder: (BuildContext context, int index) {
+                return Container(
+                  width: 60.w,
+                  margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                  padding: const EdgeInsets.all(8.0),
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(0)),
+                    color: lightYellow,
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Product name with Expanded to handle overflow
+                        Flexible(
+                          flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                          fit: AppHelper.instance.isTablet(context)
+                              ? FlexFit.tight
+                              : FlexFit.loose,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  "N/A",
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const PoppinsTextStyle.semiBold()
+                                      .size15()
+                                      .copyWith(color: brownColor),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        vSpace(1.h),
+                        // Subscription type
+                        Flexible(
+                          fit: FlexFit.tight,
+                          child: Text(
+                            "N/A",
+                            style: const TextStyle(
+                                    fontFamily: "OpenSans",
+                                    fontWeight: FontWeight.bold)
+                                .size15()
+                                .copyWith(color: brownColor),
+                          ),
+                        ),
+
+                        Flexible(
+                          fit: FlexFit.tight,
+                          child: Text(
+                            "Validity dd MMM yyyy",
+                            style: const TextStyle(fontFamily: "OpenSans")
+                                .size15()
+                                .copyWith(
+                                  color: brownColor,
+                                  height: 1.2,
+                                  letterSpacing: 0.5,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -379,102 +536,156 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Widget _tabBarView() {
-    return Align(
-      alignment: Alignment.bottomLeft,
-      child: TabBar(
-        unselectedLabelStyle: const TextStyle(fontFamily: "OpenSans")
-            .size17()
-            .copyWith(color: Colors.white),
-        labelStyle:
-            const TextStyle(fontFamily: "OpenSans", fontWeight: FontWeight.w900)
-                .size18()
-                .copyWith(color: Colors.yellowAccent),
-        padding: const EdgeInsets.all(0),
-        labelPadding: const EdgeInsets.symmetric(horizontal: 15.0),
-        isScrollable: true,
-        indicatorColor: Colors.yellowAccent,
-        tabs: _tabs,
-        controller: _tabController,
-        dividerColor: Colors.transparent,
-        indicatorSize: TabBarIndicatorSize.tab,
-        indicatorWeight: 5,
-      ),
+    return BlocConsumer(
+      bloc: _homeScreenCubit,
+      listener: (context, state) {
+        print("-------------STATE $state----------------");
+        if (state is GetALLLMSCourseListSuccessState) {
+          // Update TabController with the number of categories
+          updateTabController(state.categories.length);
+          setState(() {
+            categories = state.categories;
+          });
+        }
+      },
+      builder: (context, state) {
+        if (state is GetALLLMSCourseListSuccessState) {
+          if (_tabController == null) {
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.yellowAccent),
+            );
+          }
+          // Build the TabBar and TabBarView
+          return Column(
+            children: [
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: TabBar(
+                  controller: _tabController,
+                  tabs: state.categories
+                      .map((category) => Tab(text: category.name))
+                      .toList(),
+                  indicatorColor: Colors.yellowAccent,
+                  unselectedLabelStyle: const TextStyle(fontFamily: "OpenSans")
+                      .size17()
+                      .copyWith(color: Colors.white),
+                  labelStyle: const TextStyle(
+                    fontFamily: "OpenSans",
+                    fontWeight: FontWeight.w900,
+                  ).size18().copyWith(color: Colors.yellowAccent),
+                  padding: const EdgeInsets.all(0),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 15.0),
+                  isScrollable: true,
+                  dividerColor: Colors.transparent,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicatorWeight: 5,
+                ),
+              ),
+              // buildBoardAndCourse(state.categories[_tabController!.index].board)
+              // Expanded(
+              //   child: TabBarView(
+              //     controller: _tabController,
+              //     children: state.categories
+              //         .map(
+              //           (category) => Center(
+              //             child: Text(
+              //               '${category.name}',
+              //               style: const TextStyle(fontSize: 18),
+              //             ),
+              //           ),
+              //         )
+              //         .toList(),
+              //   ),
+              // ),
+            ],
+          );
+        } else if (state is GetALLLMSCourseListInitState) {
+          return const Center(
+            child: CircularProgressIndicator(
+              color: Colors.yellowAccent,
+            ),
+          );
+        } else {
+          return const Center(child: Text('Failed to load categories'));
+        }
+      },
     );
   }
 
   Widget buildBoardAndCourse() {
     return ListView.builder(
-        padding: const EdgeInsets.only(top: 5),
-        itemCount:
-            _listCourseCategory[_tabController!.index].board?.length ?? 0,
-        itemBuilder: (context, index) {
-          final board =
-              _listCourseCategory[_tabController!.index].board![index];
-          return Padding(
-            padding: const EdgeInsets.all(15.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text(board.boardName ?? "",
-                    style: const TextStyle(
-                            fontFamily: "OpenSans",
-                            //   fontWeight: FontWeight.w500,
-                            color: Colors.black)
-                        .size18() // const PoppinsTextStyle.regular().size17(),
+      padding: const EdgeInsets.only(top: 5),
+      itemCount: (_tabController != null)
+          ? categories[_tabController!.index].board?.length ?? 0
+          : 0,
+      itemBuilder: (context, index) {
+        final board = categories[_tabController!.index].board![index];
+        return Padding(
+          padding: const EdgeInsets.all(15.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(board.boardName ?? "",
+                  style: const TextStyle(
+                          fontFamily: "OpenSans",
+                          //   fontWeight: FontWeight.w500,
+                          color: Colors.black)
+                      .size18() // const PoppinsTextStyle.regular().size17(),
+                  ),
+              ListView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.only(top: 5),
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: board.course?.length ?? 0,
+                itemBuilder: (BuildContext context, int courseIndex) {
+                  final course = board.course![courseIndex];
+                  return Container(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top:
+                            BorderSide(width: 1.0, color: Colors.grey.shade300),
+                        left:
+                            BorderSide(width: 1.0, color: Colors.grey.shade300),
+                        right:
+                            BorderSide(width: 1.0, color: Colors.grey.shade300),
+                        bottom: BorderSide(
+                            width: courseIndex == board.course!.length - 1
+                                ? 1.0
+                                : 0.0,
+                            color: Colors.grey.shade300),
+                      ),
                     ),
-                ListView.builder(
-                  shrinkWrap: true,
-                  padding: const EdgeInsets.only(top: 5),
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: board.course?.length ?? 0,
-                  itemBuilder: (BuildContext context, int courseIndex) {
-                    final course = board.course![courseIndex];
-                    return Container(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          top: BorderSide(
-                              width: 1.0, color: Colors.grey.shade300),
-                          left: BorderSide(
-                              width: 1.0, color: Colors.grey.shade300),
-                          right: BorderSide(
-                              width: 1.0, color: Colors.grey.shade300),
-                          bottom: BorderSide(
-                              width: courseIndex == board.course!.length - 1
-                                  ? 1.0
-                                  : 0.0,
-                              color: Colors.grey.shade300),
-                        ),
+                    child: ListTile(
+                      title: Text(
+                        course.courseName ?? "",
+                        style: const PoppinsTextStyle.regular().size16(),
                       ),
-                      child: ListTile(
-                        title: Text(
-                          course.courseName ?? "",
-                          style: const PoppinsTextStyle.regular().size16(),
-                        ),
-                        onTap: () {
-                          selectedProduct = ProductModel(
-                              courseCode: course.courseCode,
-                              courseName: course.courseName,
-                              productCode: course.courseCode,
-                              productName: course.courseName,
-                              courseDisplayName: course.courseName,
-                              subscriptionType: 2);
-                          SessionManager.instance.selectedProduct =
-                              selectedProduct!;
+                      onTap: () {
+                        selectedProduct = ProductModel(
+                            courseCode: course.courseCode,
+                            courseName: course.courseName,
+                            productCode: course.courseCode,
+                            productName: course.courseName,
+                            courseDisplayName: course.courseName,
+                            subscriptionType: 2);
+                        SessionManager.instance.selectedProduct =
+                            selectedProduct!;
 
-                          storeAFEvents(
-                              selectedProduct, selectedProduct?.productName);
+                        storeAFEvents(
+                            selectedProduct, selectedProduct?.productName);
 
-                          saveCourseAndRefresh(selectedProduct);
-                        },
-                      ),
-                    );
-                  },
-                )
-              ],
-            ),
-          );
-        });
+                        saveCourseAndRefresh(selectedProduct);
+                      },
+                    ),
+                  );
+                },
+              )
+            ],
+          ),
+        );
+      },
+    );
   }
 
   void _handleTabSelection() {
@@ -522,7 +733,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     var productDatabaseName =
         SessionManager.instance.selectedProduct.productCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
-    var userCode = SessionManager.instance.userModel.userCode;
+    // var userCode = SessionManager.instance.userModel.userCode;
 
     String? result = '';
     if (!isEmpty(productCode)) {
@@ -698,18 +909,18 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Future<void> _openSDFilePicker() async {
-    String _filePath = '';
+    String filePath = '';
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['txt'],
     );
 
     if (result != null) {
-      _filePath = result.files.single.path!;
+      filePath = result.files.single.path!;
 
-      if (_filePath.contains(MtConstants.externalSDCardLocName)) {
+      if (filePath.contains(MtConstants.externalSDCardLocName)) {
         String sdcardPath =
-            '${_filePath.substring(0, _filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+            '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
 
         pref.sdcardLocation = sdcardPath;
         pref.sdCartLocation = true;
@@ -742,93 +953,176 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
   }
 
   Widget buildCourseListTablet() {
-    return Padding(
-      padding: const EdgeInsets.only(left: 60),
-      child: Container(
-        height: 15.h,
-        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-        child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          itemCount: _listProductModel.length,
-          itemBuilder: (BuildContext context, int index) {
-            final course = _listProductModel[index];
-            final backgroundColor = course.getSubscriptionType() == "Premium"
-                ? lightYellow
-                : course.getSubscriptionType() == "Trial Period"
-                    ? dynReportProgressBackColor
-                    : course.getSubscriptionType() == "Expried"
-                        ? dynQuestionText
-                        : lightYellow;
-            return GestureDetector(
-              onTap: () {
-                SessionManager.instance.selectedProduct = course;
-                storeAFEvents(course, selectedProduct?.productName);
-                saveCourseAndRefresh(course);
-              },
-              child: Container(
-                width: 38.w,
-                margin: const EdgeInsets.symmetric(horizontal: 8.0),
-                padding: const EdgeInsets.all(8.0),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(0),
-                  ),
-                  color: backgroundColor,
-                ),
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Flexible(
-                        flex: AppHelper.instance.isTablet(context) ? 1 : 2,
-                        fit: AppHelper.instance.isTablet(context)
-                            ? FlexFit.tight
-                            : FlexFit.loose,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
+    return BlocBuilder<HomeScreenCubit, HomeScreenState>(
+      bloc: _productsList,
+      builder: (context, state) {
+        if (state is GetProductModelSuccessState) {
+          return Padding(
+            padding: const EdgeInsets.only(left: 60),
+            child: Container(
+              height: 15.h,
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: state.products.length,
+                itemBuilder: (BuildContext context, int index) {
+                  final course = state.products[index];
+                  final backgroundColor =
+                      course.getSubscriptionType() == "Premium"
+                          ? lightYellow
+                          : course.getSubscriptionType() == "Trial Period"
+                              ? dynReportProgressBackColor
+                              : course.getSubscriptionType() == "Expried"
+                                  ? dynQuestionText
+                                  : lightYellow;
+                  return GestureDetector(
+                    onTap: () {
+                      SessionManager.instance.selectedProduct = course;
+                      storeAFEvents(course, selectedProduct?.productName);
+                      saveCourseAndRefresh(course);
+                    },
+                    child: Container(
+                      width: 38.w,
+                      margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                      padding: const EdgeInsets.all(8.0),
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(0),
+                        ),
+                        color: backgroundColor,
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
+                            Flexible(
+                              flex:
+                                  AppHelper.instance.isTablet(context) ? 1 : 2,
+                              fit: AppHelper.instance.isTablet(context)
+                                  ? FlexFit.tight
+                                  : FlexFit.loose,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      course.productName?.replaceAll("_", "") ??
+                                          "N/A",
+                                      maxLines: 2,
+                                      style: const PoppinsTextStyle.semiBold()
+                                          .size15()
+                                          .copyWith(color: brownColor),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            vSpace(1.h),
+                            Flexible(
+                              fit: FlexFit.tight,
                               child: Text(
-                                course.productName?.replaceAll("_", "") ??
-                                    "N/A",
-                                maxLines: 2,
-                                style: const PoppinsTextStyle.semiBold()
+                                course.getSubscriptionType() ?? "",
+                                style: const TextStyle(fontFamily: "OpenSans")
                                     .size15()
                                     .copyWith(color: brownColor),
                               ),
                             ),
+                            if (course.validityEndDate != null)
+                              Flexible(
+                                fit: FlexFit.tight,
+                                child: Text(
+                                  "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
+                                  style: const TextStyle(fontFamily: "OpenSans")
+                                      .size15()
+                                      .copyWith(color: brownColor),
+                                ),
+                              )
                           ],
                         ),
                       ),
-                      vSpace(1.h),
-                      Flexible(
-                        fit: FlexFit.tight,
-                        child: Text(
-                          course.getSubscriptionType() ?? "",
-                          style: const TextStyle(fontFamily: "OpenSans")
-                              .size15()
-                              .copyWith(color: brownColor),
-                        ),
-                      ),
-                      if (course.validityEndDate != null)
-                        Flexible(
-                          fit: FlexFit.tight,
-                          child: Text(
-                            "Validity ${DateFormat("dd MMM yyyy").format(course.validityEndDate!)}",
-                            style: const TextStyle(fontFamily: "OpenSans")
-                                .size15()
-                                .copyWith(color: brownColor),
-                          ),
-                        )
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
-      ),
+            ),
+          );
+        }
+        return Skeletonizer(
+          enabled: true,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 60),
+            child: Container(
+              height: 15.h,
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: 5,
+                itemBuilder: (BuildContext context, int index) {
+                  return Container(
+                    width: 38.w,
+                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    padding: const EdgeInsets.all(8.0),
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(0),
+                      ),
+                      color: lightYellow,
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Flexible(
+                            flex: AppHelper.instance.isTablet(context) ? 1 : 2,
+                            fit: AppHelper.instance.isTablet(context)
+                                ? FlexFit.tight
+                                : FlexFit.loose,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    "N/A",
+                                    maxLines: 2,
+                                    style: const PoppinsTextStyle.semiBold()
+                                        .size15()
+                                        .copyWith(color: brownColor),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          vSpace(1.h),
+                          Flexible(
+                            fit: FlexFit.tight,
+                            child: Text(
+                              "N/A",
+                              style: const TextStyle(fontFamily: "OpenSans")
+                                  .size15()
+                                  .copyWith(color: brownColor),
+                            ),
+                          ),
+                          Flexible(
+                            fit: FlexFit.tight,
+                            child: Text(
+                              "Validity dd MMM yyyy",
+                              style: const TextStyle(fontFamily: "OpenSans")
+                                  .size15()
+                                  .copyWith(color: brownColor),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -1,9 +1,9 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 part of 'home_screen_cubit.dart';
 
-sealed class HomeScreenState {}
+class HomeScreenState {}
 
-final class HomeScreenInitial extends HomeScreenState {}
+class HomeScreenInitial extends HomeScreenState {}
 
 class TopBannerState extends HomeScreenState {}
 
@@ -78,6 +78,22 @@ class SubscribeBannerState extends HomeScreenState {
 
 class PostLoginStarted extends HomeScreenState {}
 
+class GetALLLMSCourseListSuccessState extends HomeScreenState {
+  final List<CourseCategory> categories;
+  GetALLLMSCourseListSuccessState({
+    required this.categories,
+  });
+}
+
+class GetALLLMSCourseListFailedState extends HomeScreenState {
+  final String errorMessage;
+  GetALLLMSCourseListFailedState({
+    required this.errorMessage,
+  });
+}
+
+class GetALLLMSCourseListInitState extends HomeScreenState {}
+
 class PostLoginCompleted extends HomeScreenState {}
 
 class DownloadInitiated extends HomeScreenState {}
@@ -129,3 +145,14 @@ class GetCouresePathFailedState extends HomeScreenState {
 }
 
 class AllSet extends HomeScreenState {}
+
+class GetProductModelInitState extends HomeScreenState {}
+
+class GetProductModelSuccessState extends HomeScreenState {
+  final List<ProductModel> products;
+  GetProductModelSuccessState({
+    required this.products,
+  });
+}
+
+class GetProductModelFailedState extends HomeScreenState {}

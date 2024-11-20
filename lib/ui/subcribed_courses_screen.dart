@@ -406,17 +406,17 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     return ListView.builder(
         padding: const EdgeInsets.only(top: 5),
         itemCount:
-            _listCourseCategory[_tabController!.index].board?.length ?? 0,
+            _listCourseCategory[_tabController?.index??0].board?.length ?? 0,
         itemBuilder: (context, index) {
           final board =
-              _listCourseCategory[_tabController!.index].board![index];
+              _listCourseCategory[_tabController?.index ??0].board?[index];
           return Padding(
             padding: const EdgeInsets.all(15.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text(board.boardName ?? "",
+                Text(board?.boardName ?? "",
                     style: const TextStyle(
                             fontFamily: "OpenSans",
                             //   fontWeight: FontWeight.w500,
@@ -427,9 +427,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                   shrinkWrap: true,
                   padding: const EdgeInsets.only(top: 5),
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: board.course?.length ?? 0,
+                  itemCount: board?.course?.length ?? 0,
                   itemBuilder: (BuildContext context, int courseIndex) {
-                    final course = board.course![courseIndex];
+                    final course = board?.course![courseIndex];
                     return Container(
                       decoration: BoxDecoration(
                         border: Border(
@@ -440,7 +440,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                           right: BorderSide(
                               width: 1.0, color: Colors.grey.shade300),
                           bottom: BorderSide(
-                              width: courseIndex == board.course!.length - 1
+                              width: courseIndex == (board?.course?.length??0 - 1)
                                   ? 1.0
                                   : 0.0,
                               color: Colors.grey.shade300),
@@ -448,16 +448,16 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                       ),
                       child: ListTile(
                         title: Text(
-                          course.courseName ?? "",
+                          course?.courseName ?? "",
                           style: const PoppinsTextStyle.regular().size16(),
                         ),
                         onTap: () {
                           selectedProduct = ProductModel(
-                              courseCode: course.courseCode,
-                              courseName: course.courseName,
-                              productCode: course.courseCode,
-                              productName: course.courseName,
-                              courseDisplayName: course.courseName,
+                              courseCode: course?.courseCode,
+                              courseName: course?.courseName,
+                              productCode: course?.courseCode,
+                              productName: course?.courseName,
+                              courseDisplayName: course?.courseName,
                               subscriptionType: 2);
                           SessionManager.instance.selectedProduct =
                               selectedProduct!;

@@ -21,6 +21,7 @@ import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
+import '../../klt/features/upload/model/subjective_test_delete_summary_model.dart';
 import '../../models/VNoteModel.dart';
 import '../../models/activity_child_model.dart';
 import '../../models/attandance_summary_model.dart';
@@ -657,7 +658,7 @@ AppLogger.log("error in getContentTypeCode :${e}");
 
       if (content != null) {
         return List<SubjectiveTestSummaryModel>.from(
-                content.map((x) => SubjectiveTestSummaryModel.fromJson(x, "")))
+                content.map((x) => SubjectiveTestSummaryModel.fromMap(x)))
             .first;
       }
     } catch (e) {
@@ -3916,7 +3917,242 @@ if(content!=null) {
   }
 
 
+static Future<List<SubjectiveTestDeleteSummaryModel>> getSubjectiveTestDeleteSummaryDetails(String? userCode)
+async{
+  List<SubjectiveTestDeleteSummaryModel> testList = [];
+  CourseDBManager db = await CourseDBManager.getInstance();
 
+  String query = '''
+      SELECT s.*, t.${ CourseDBTableColumn.columnTestTestName},
+      FROM ${CourseDBTableColumn.tableSubjectTestSummaryDetails} s
+      INNER JOIN ${CourseDBTableColumn.tableTest} t
+      ON s.${CourseDBTableColumn.columnTestSummaryTestTestCode} = t.$userCode
+      WHERE s.${CourseDBTableColumn.columnTestSummaryTestStudentUserCode} = ?
+      AND s.${CourseDBTableColumn.columnTestSummaryIsSynced} = 1
+    ''';
+
+  try{
+    var contentList = await db.rawQueryAllRows(query);
+
+    for( var content in contentList??[]){
+      SubjectiveTestDeleteSummaryModel model= SubjectiveTestDeleteSummaryModel();
+      model.subjPaperCorrectionSummaryId=content["SubjPaperCorrectionSummaryId"];
+      model.totalMarksScored=content["TotalMarksScored"];
+      model.centerCode=content["CenterCode"];
+      model.batchCode=content["BatchCode"];
+      model.productCode=content["ProductCode"];
+      model.productContentCode=content["ProductContentCode"];
+      model.testCode=content["TestCode"];
+      model.testTypeCode=content["TestTypeCode"];
+      model.studentUserCode=content["StudentUserCode"];
+      model.submissionDate=content["SubmissionDate"];
+      model.correctionDate=content["CorrectionStartup"];
+      model.totalPaperMark=content["TotalPaperMark"];
+      model.correctBy=content["CorrectBy"];
+      model.correctionDate=content["CorrectionDate"];
+      model.createdOn=content["CreatedOn"];
+      model.createdBy=content["CreatedBy"];
+      model.modifiedOn=content["ModifiedOn"];
+      model.modifiedBy=content["ModifiedBy"];
+      model.isDeleted=content["IsDeleted"];
+      model.testName=content["TestName"];
+      testList.add(model);
+    }
+  }catch(e){}
+
+   return  testList;
+
+
+}
+
+  static Future<List<SubjectiveAnswerSheetModel>>   getSubjectivePaperImageDetails({
+   required String testTypeCode,
+   required String summaryID})
+ async{
+    List<SubjectiveAnswerSheetModel> subjectList = [];
+    CourseDBManager db = await CourseDBManager.getInstance();
+    String? tableName , columnName ;
+
+     try {
+       if (testTypeCode.equalsIgnoreCase("04")) {
+         tableName = CourseDBTableColumn.tableEOLSubjAnswerSheetDetails;
+         columnName = CourseDBTableColumn.columnEolSubjectAnswerSheetId;
+       } else if (testTypeCode.equalsIgnoreCase("06") ||
+           testTypeCode.equalsIgnoreCase("05")) {
+         tableName = CourseDBTableColumn.tableEOCSubjAnswerSheetDetails;
+         columnName = CourseDBTableColumn.columnEocSubjectAnswerSheetId;
+       }
+       String query = "select * from  ${tableName } where SubjPaperCorrectionSummaryId = '${summaryID}' and IsSynced = 0";
+
+       var contentList = await db.rawQueryAllRows(query);
+
+       for( var content in contentList??[]){
+         SubjectiveAnswerSheetModel model =SubjectiveAnswerSheetModel();
+         model.answerSheetId=content[columnName].toString();
+         model.subjPaperCorrectionSummaryId=content["SubjPaperCorrectionSummaryId"];
+         model.answerSheetImagePath=content["AnswersheetImagePath"];
+         model.answerSheetImageName=content["AnswersheetImageName"];
+         model.correctionDetails=content["CorrectionDetails"];
+         model.sheetSequenceNo=content["SheetSequenceNo"];
+         model.sheetSequenceName=content["SheetSequenceName"];
+         model.createdOn=content["CreatedOn"];
+         model.createdBy=content["CreatedBy"];
+         model.modifiedBy=content["ModifiedBy"];
+         model.modifiedOn=content["ModifiedOn"];
+         model.isDeleted=content["IsDeleted"];
+         model.isSynced=content["IsSynced"];
+         model.testCode=content["TestCode"];
+         model.testTypeCode=content["TestTypeCode"];
+         subjectList.add(model);
+
+       }
+
+
+     }catch(e){}
+
+    return subjectList;
+
+ }
+
+   static Future<String> manipulateSubjectiveTestSummaryDetails({
+     required SubjectiveTestSummaryModel model
+   })async{
+     CourseDBManager db = await CourseDBManager.getInstance();
+  String summaryId='';
+     try{
+
+  Map<String,dynamic> cv =
+  {
+    "TestCode":model.testCode,
+    CourseDBTableColumn.columnTestSummaryTestTestTypeCode:model.testTypeCode,
+    CourseDBTableColumn.columnTestSummaryTestStudentUserCode:model.studentUserCode,
+    CourseDBTableColumn.columnTestSummaryTestCenterCode:model.centerCode,
+    CourseDBTableColumn.columnTestSummaryTestBatchCode:model.batchCode,
+    CourseDBTableColumn.columnTestSummaryTestProductCode:model.productCode,
+    CourseDBTableColumn.columnTestSummaryTestProductContentCode:model.productContentCode,
+    CourseDBTableColumn.columnTestSummaryTestSubmissionDate:model.submissionDate,
+    CourseDBTableColumn.columnTestSummaryTestCorrectionStatus:model.correctionStatus,
+    CourseDBTableColumn.columnTestSummaryTestTotalPaperMark:model.totalPaperMark,
+    CourseDBTableColumn.columnTestSummaryTestTestTotalMarksScored:model.totalMarksScored,
+    CourseDBTableColumn.columnTestSummaryCorrectBy:model.correctBy,
+    CourseDBTableColumn.columnTestSummaryCorrectionDate:model.correctionDate,
+    CourseDBTableColumn.columnTestSummaryCreateOn:model.createdOn,
+    CourseDBTableColumn.columnTestSummaryCreateBy:model.createdBy,
+    CourseDBTableColumn.columnTestSummaryModifieOn:model.modifiedOn,
+    CourseDBTableColumn.columnTestSummaryModifieBy:model.modifiedBy,
+    CourseDBTableColumn.columnTestSummaryIsDeleted:model.isDeleted,
+
+  };
+
+
+  String whereClause = "${CourseDBTableColumn.columnTestSummaryTestProductContentCode} ='${model.productContentCode}' AND  ${CourseDBTableColumn.colTestResultDetailsUserCode} = '${model.studentUserCode}'";
+  bool recordExists = await _isRecordExists(
+    CourseDBTableColumn.tableSubjectTestSummaryDetails,
+    columnName:  CourseDBTableColumn.columnTestSummaryTestProductContentCode,
+    where: whereClause ,
+  );
+
+  if(recordExists){
+
+    await db.updateWithConfig(
+        CourseDBTableColumn.tableTestSummaryDetails,
+        cv,
+        whereClause
+    );
+    var summaryModel= await CourseDBHelper.getSubjectiveAnswerSummeryVo(
+        testCode: model.testCode ?? "", userCode: model.studentUserCode ?? '');
+    summaryId=summaryModel?.subjPaperCorrectionSummaryId??"";
+  }else{
+    summaryId=Utils.getUniqueID(
+        model.studentUserCode??"",
+        "ACT-SUBJ-SUMMERY-ID");
+
+    cv["SubjPaperCorrectionSummaryId"]= Utils.getUniqueID(
+       model.studentUserCode??"",
+        "ACT-SUBJ-SUMMERY-ID");
+    await db.insertWithConfig(
+      CourseDBTableColumn.tableSubjectTestSummaryDetails,
+      cv,
+    );
+
+
+
+  }
+
+}catch(e){
+AppLogger.log(e.toString());
+}
+ return  summaryId ;
+
+   }
+static Future<int> manipulateIndSubjectiveAnswerSheetPaper({required SubjectiveAnswerSheetModel model})async{
+  CourseDBManager db = await CourseDBManager.getInstance();
+  int? id =-1;
+
+  try{
+    Map<String,dynamic> cv =
+    {
+      CourseDBTableColumn.columnTestSummaryId:model.subjPaperCorrectionSummaryId,
+      CourseDBTableColumn.colSubjAnswerImagePath:model.answerSheetImagePath,
+      CourseDBTableColumn.colSubjAnswerImageName:model.answerSheetImageName,
+      CourseDBTableColumn.colSubjAnswerCorrectionDetails:model.correctionDetails,
+      CourseDBTableColumn.colSubjAnswerSheetSequenceNo:model.sheetSequenceNo.toString().length==1?"0${model.sheetSequenceNo}" :model.sheetSequenceNo.toString() ,
+      CourseDBTableColumn.colSubjAnswerSheetSequenceName:model.sheetSequenceName,
+      CourseDBTableColumn.columnTestSummaryCreateOn:model.createdOn,
+      CourseDBTableColumn.columnTestSummaryCreateBy:model.createdBy,
+      CourseDBTableColumn.columnTestSummaryModifieOn:model.modifiedOn,
+      CourseDBTableColumn.columnTestSummaryModifieBy:model.modifiedBy,
+      CourseDBTableColumn.columnTestSummaryIsDeleted:model.isDeleted,
+      CourseDBTableColumn.columnTestSummaryTestTestCode:model.testCode,
+      CourseDBTableColumn.columnTestSummaryTestTestTypeCode:model.testTypeCode,
+    };
+
+String  tableName='';
+    String?  columnName;
+    if (model.testTypeCode?.equalsIgnoreCase("04")==true) {
+      tableName = CourseDBTableColumn.tableEOLSubjAnswerSheetDetails;
+      columnName = CourseDBTableColumn.columnEolSubjectAnswerSheetId;
+    } else if ((model.testTypeCode?.equalsIgnoreCase("06")==true) || (model.testTypeCode?.equalsIgnoreCase("05")==true) ){
+      tableName = CourseDBTableColumn.tableEOCSubjAnswerSheetDetails;
+      columnName = CourseDBTableColumn.columnEocSubjectAnswerSheetId;
+    }
+    if(tableName.isNotEmpty)
+      {
+        String whereClause = "${columnName} ='${model.answerSheetId}'";
+
+        if(model.isDeleted==1){
+          await db.delete(tableName, whereClause);
+        }else {
+          bool recordExists = await _isRecordExists(
+            CourseDBTableColumn.tableSubjectTestSummaryDetails,
+            columnName: CourseDBTableColumn
+                .columnTestSummaryTestProductContentCode,
+            where: whereClause,
+          );
+
+          if(recordExists){
+        id= await db.updateWithConfig(
+                tableName,
+                cv,
+                whereClause
+            );
+          }else{
+            id= await db.insertWithConfig(
+              tableName,
+              cv,
+            );
+          }
+        }
+      }
+
+
+}catch(e){
+
+}
+
+ return  id??-1;
+
+}
 
 
 }

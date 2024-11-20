@@ -593,4 +593,19 @@ class Utils {
     }
     return strOption;
   }
+  static  String formatFileSize(double fileSizeInBytes) {
+    const int KB = 1024;
+    const int MB = 1024 * KB;
+    const int GB = 1024 * MB;
+
+    if (fileSizeInBytes < KB) {
+      return "$fileSizeInBytes B";
+    } else if (fileSizeInBytes < MB) {
+      return "${(fileSizeInBytes / KB).toStringAsFixed(2)} KB";
+    } else if (fileSizeInBytes < GB) {
+      return "${(fileSizeInBytes / MB).toStringAsFixed(2)} MB";
+    } else {
+      return "${(fileSizeInBytes / GB).toStringAsFixed(2)} GB";
+    }
+  }
 }

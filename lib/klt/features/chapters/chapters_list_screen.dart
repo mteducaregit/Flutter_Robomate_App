@@ -9,6 +9,7 @@ import 'package:robomate/klt/features/structure/event/structure_one_time_bloc.da
 import 'package:robomate/klt/util/loading_dialog.dart';
 
 import '../../../models/product_content_details_model.dart';
+import '../upload/bloc/event/answer_upload_bloc.dart';
 import '../upload/bloc/upload_bloc.dart';
 import '../upload/model/upload_model.dart';
 import '../welcome/bloc/welcome_bloc.dart';
@@ -43,7 +44,7 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
   }
 
   void _navigate(
-      {required String route, required Map<String, String>? arguments}) {
+      {required String route, required Map<String, dynamic>? arguments}) {
     Navigator.of(context).pushNamed(route, arguments: arguments);
   }
 
@@ -63,7 +64,10 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
 
   void _passUpload({required KTAnswerUploadModel data}) {
     BlocProvider.of<KTAnswerUploadBloc>(context).add(
-      KTAnswerUploadPassDataEvent(data: data),
+      KTAnswerUploadPassDataEvent(data: data , answerUpload: BlocProvider.of<AnswerUploadBloc>(context)),
+    );
+    BlocProvider.of<AnswerUploadBloc>(context).add(
+      AnswerUploadPassDataEvent(data: data),
     );
   }
 
@@ -174,16 +178,14 @@ class KChapterListScreenState extends State<KTChaptersListScreen> {
 
                 BlocProvider.of<KTChaptersBloc>(context).add(
                   KTChaptersClickAttemptEvent(
-                      oneTimeBloc:
-                          BlocProvider.of<ChaptersOneTimeBloc>(context),
+                      oneTimeBloc: BlocProvider.of<ChaptersOneTimeBloc>(context),
                       data: data),
                 );
               },
               onClickSolution: (ProductContentDetailModel data) {
                 BlocProvider.of<KTChaptersBloc>(context).add(
                   KTChaptersClickSolutionEvent(
-                      oneTimeBloc:
-                          BlocProvider.of<ChaptersOneTimeBloc>(context),
+                      oneTimeBloc: BlocProvider.of<ChaptersOneTimeBloc>(context),
                       data: data),
                 );
               },

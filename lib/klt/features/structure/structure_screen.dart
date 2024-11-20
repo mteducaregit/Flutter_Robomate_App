@@ -10,6 +10,7 @@ import '../../../models/product_content_details_model.dart';
 import '../../util/confirm_dialog.dart';
 import '../answers/bloc/answer_bloc.dart';
 import '../answers/model/answer_model.dart';
+import '../upload/bloc/event/answer_upload_bloc.dart';
 import '../upload/bloc/upload_bloc.dart';
 import '../upload/model/upload_model.dart';
 import '../welcome/bloc/welcome_bloc.dart';
@@ -39,7 +40,7 @@ class KTStructureScreenState extends State<KTStructureScreen> {
   }
 
   void _navigate(
-      {required String route, required Map<String, String>? arguments}) {
+      {required String route, required Map<String, dynamic>? arguments}) {
     Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
   }
 
@@ -51,7 +52,10 @@ class KTStructureScreenState extends State<KTStructureScreen> {
 
   void _passUpload({required KTAnswerUploadModel data}) {
     BlocProvider.of<KTAnswerUploadBloc>(context).add(
-      KTAnswerUploadPassDataEvent(data: data),
+      KTAnswerUploadPassDataEvent(data: data , answerUpload: BlocProvider.of<AnswerUploadBloc>(context)),
+    );
+    BlocProvider.of<AnswerUploadBloc>(context).add(
+      AnswerUploadPassDataEvent(data: data),
     );
   }
 

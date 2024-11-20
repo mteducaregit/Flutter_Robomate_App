@@ -7,6 +7,7 @@ import 'package:robomate/klt/features/structure/bloc/structure_bloc.dart';
 import 'package:robomate/klt/features/structure/event/structure_one_time_bloc.dart';
 import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 
+import '../../features/answer_preview/bloc/answer_preview_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
 import '../../features/dynamic_answer/bloc/dynamic_answer_bloc.dart';
@@ -19,6 +20,7 @@ import '../../features/dynamic_welcome/event/dynamic_welcome_one_time_bloc.dart'
 import '../../features/questions/event/questions_one_time_bloc.dart';
 import '../../features/summary/event/summary_one_time_bloc.dart';
 import '../../features/upload/bloc/upload_bloc.dart';
+import '../../features/upload/bloc/event/answer_upload_bloc.dart';
 import '../../features/welcome/bloc/welcome_bloc.dart';
 import '../../features/welcome/event/welcome_one_time_bloc.dart';
 import '../di/di.dart';
@@ -41,6 +43,8 @@ List<BlocProvider> testBlocs = [
   BlocProvider<AnswerOneTimeBloc>(create: (context) => sl()),
   // upload
   BlocProvider<KTAnswerUploadBloc>(create: (context) => sl()),
+  BlocProvider<AnswerUploadBloc>(create: (context) => sl()),
+
   // structure
   BlocProvider<KTStructureBloc>(create: (context) => sl()),
   BlocProvider<StructureOneTimeBloc>(create: (context) => sl()),
@@ -61,4 +65,8 @@ List<BlocProvider> testBlocs = [
 
   // answer
   BlocProvider<KTDynamicAnswerBloc>(create: (context) => sl()),
+
+  // image preview
+  BlocProvider<KTAnswerPreviewBloc>(create: (context) => sl()),
+
 ];

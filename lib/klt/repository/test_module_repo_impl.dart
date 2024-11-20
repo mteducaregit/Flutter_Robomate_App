@@ -4,16 +4,20 @@ import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_helper.dart';
+import 'package:robomate/klt/features/upload/model/subjective_test_delete_summary_model.dart';
 import 'package:robomate/klt/features/welcome/model/question_details_response.dart';
 import 'package:robomate/klt/repository/test_module_repo.dart';
 import 'package:robomate/klt/util/constants.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/question_model.dart';
+import 'package:robomate/models/subjective_answer_sheet_model.dart';
 import 'package:robomate/models/test_model.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../helpers/app_logger.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
+import '../../models/subject_test_summary_model.dart';
 import '../../network/app_exceptions.dart';
 import '../../network/endpoints.dart';
 import '../../storage/app_shared_pref.dart';
@@ -459,4 +463,111 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
   Future<String> getSubjectiveTest({required String testCode}) async {
     return await CourseDBHelper.getSubjectiveTest(testCode: testCode);
   }
+
+  @override
+  Future<List<SubjectiveTestDeleteSummaryModel>> getSubjectiveTestDeleteSummaryDetails() async{
+    return await CourseDBHelper.getSubjectiveTestDeleteSummaryDetails(SessionManager.instance.userModel.userCode);
+
+  }
+
+  @override
+  Future<List<SubjectiveAnswerSheetModel>> getSubjectivePaperImageDetails({required String testTypeCode, required String summaryID}) async{
+    return await CourseDBHelper.getSubjectivePaperImageDetails(testTypeCode: testTypeCode ,summaryID: summaryID);
+  }
+
+  @override
+  Future<String> manipulateSubjectiveTestSummaryDetails({required SubjectiveTestSummaryModel model})async {
+    return await CourseDBHelper.manipulateSubjectiveTestSummaryDetails(model : model);
+  }
+
+  @override
+  Future<int> manipulateIndSubjectiveAnswerSheetPaper({required SubjectiveAnswerSheetModel model}) async{
+    return await CourseDBHelper.manipulateIndSubjectiveAnswerSheetPaper(model : model);
+
+  }
+
+  @override
+  Future<List<SubjectiveAnswerSheetModel>?> getSubjectiveAnswerSheetList({required String testTypeCode, required String testCode, required String userCode}) async{
+     return  await CourseDBHelper.getSubjectiveAnswersheetList(testTypeCode:testTypeCode,testCode:testCode,userCode:userCode);
+
+  }
+
+  @override
+  Future<bool> getServiceData({required String url}) async{
+    try {
+       await dio.get(url).then((value)async{
+         TestModel test = TestModel();
+         test.testTypeCode = value.data["TestTypeCode"];
+         test.subjectiveTestHtml = value.data["SubjectiveTestHtml"];
+         test.isPPTSolution = value.data["IsPPTSolution"];
+         test.paperQuestionCode = value.data["PaperQuestionCode"];
+         test.testName = value.data["TestName"];
+         test.paperTotalMarks = value.data["PaperTotalMarks"];
+         test.paperName = value.data["PaperName"];
+         test.testCode = value.data["TestCode"];
+         test.testDirections = value.data["TestDirections"];
+         test.paperTotalQuestion = value.data["PaperTotalQuestion"];
+         test.testTypeName = value.data["TestTypeName"];
+         test.isAVSolution = value.data["IsAVSolution"];
+         test.isTextSolution = value.data["IsTextSolution"];
+         test.paperTotalDuration = value.data["PaperTotalDuration"];
+         test.instructions = value.data["Instructions"];
+         test.difficultyLevel = value.data["DifficultyLevel"];
+         test.testCategoryCode = value.data["TestCategoryCode"];
+         test.pQMarks = value.data["PQMarks"];
+         test.paperCode = value.data["PaperCode"];
+         test.isQuestionUpdate = value.data["QuestionUpdate"];
+         CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+         CourseDBHelper.dbName =
+         '${SessionManager.instance.selectedProduct.productCode}.db';
+         await CourseDBHelper.updateTestDetails(test);
+       });
+        return true;
+
+    } on DioException catch (error) {
+   //   throw AppExceptions.fromDioError(error).errorMessage();
+      return false;
+
+    } catch (e) {
+     // rethrow;
+      return false;
+
+    }
+  }
+  Future<String?> getProductDatabasePath() async {
+    try {
+      String? externalDir = await getDatabasesPath();
+      if (Platform.isIOS) {
+        externalDir = (await getApplicationSupportDirectory()).path;
+      }
+      String directory =
+          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
+      return directory;
+    } catch (e) {
+      AppLogger.log(e.toString());
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> sendVideoAccessCountDetails({ required String userCode, required String courseCode, required bool isAv}) async{
+   try{  await dio
+        .post(sprintf("product/setUserFreeAVAccess?usercode=%1\$s&;courseCode=%2\$s&;isAV=%3\$s",[userCode,courseCode,isAv]),
+        options: Options(headers: {
+          "appversion": AppHelper.instance.getVersionNumber(),
+          "AppId": "1",
+          "DeviceCode": pref.deviceCode,
+          "Token": pref.token,
+          "InstitutionId": '',
+        }))
+        .then((response) async {
+ return true;
+    });
+   }catch(e){
+   }
+   return false;
+
+  }
+
+
 }

@@ -439,8 +439,7 @@ class KTChaptersBloc extends Bloc<KTChaptersEvent, KTChaptersState> {
             route: Routes.testWelcomeScreen, arguments: null));
       } else {
         // navigate to AnswerUploadScreen
-        KTAnswerUploadModel model =
-            KTAnswerUploadModel.wrap(data: data, color: state.color);
+        KTAnswerUploadModel model = KTAnswerUploadModel.wrap(data: data, color: state.color);
         oneTimeBloc.add(ChaptersOneTimePassAnswerUploadEvent(model: model));
         oneTimeBloc.add(ChaptersOneTimeNavigateEvent(
             route: Routes.testAnswerUploadScreen, arguments: null));

@@ -12,6 +12,7 @@ import '../../klt/features/chapters/widgets/chapters_empty.dart';
 import '../../klt/features/chapters/widgets/chapters_has_data.dart';
 import '../../klt/features/structure/bloc/structure_bloc.dart';
 import '../../klt/features/structure/event/structure_one_time_bloc.dart';
+import '../../klt/features/upload/bloc/event/answer_upload_bloc.dart';
 import '../../klt/features/upload/bloc/upload_bloc.dart';
 import '../../klt/features/upload/model/upload_model.dart';
 import '../../klt/features/welcome/bloc/welcome_bloc.dart';
@@ -101,7 +102,7 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
   }
 
   void _navigate(
-      {required String route, required Map<String, String>? arguments}) {
+      {required String route, required Map<String, dynamic>? arguments}) {
     Navigator.of(context).pushNamed(route, arguments: arguments);
   }
 
@@ -121,8 +122,13 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
 
   void _passUpload({required KTAnswerUploadModel data}) {
     BlocProvider.of<KTAnswerUploadBloc>(context).add(
-      KTAnswerUploadPassDataEvent(data: data),
+      KTAnswerUploadPassDataEvent(data: data , answerUpload: BlocProvider.of<AnswerUploadBloc>(context)),
     );
+
+    BlocProvider.of<AnswerUploadBloc>(context).add(
+      AnswerUploadPassDataEvent(data: data),
+    );
+
   }
 
   void _passAnswers({required KTAnswerModel data}) {

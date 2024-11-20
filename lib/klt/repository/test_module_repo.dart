@@ -1,5 +1,8 @@
+import 'package:robomate/klt/features/upload/model/subjective_test_delete_summary_model.dart';
 import 'package:robomate/models/product_content_details_model.dart';
 import 'package:robomate/models/question_model.dart';
+import 'package:robomate/models/subject_test_summary_model.dart';
+import 'package:robomate/models/subjective_answer_sheet_model.dart';
 
 import '../../models/test_model.dart';
 
@@ -72,7 +75,7 @@ abstract class TestModuleRepository {
     required String userCode,
   });
 
-  Future<String > getHtmlData({required String productContentCode});
+  Future<String> getHtmlData({required String productContentCode});
 
   Future<void> updateRating({
     required String userCode,
@@ -83,5 +86,32 @@ abstract class TestModuleRepository {
 
   Future<String> getSubjectiveTest({required String testCode});
 
+  Future<List<
+      SubjectiveTestDeleteSummaryModel>> getSubjectiveTestDeleteSummaryDetails();
+
+  Future<List<SubjectiveAnswerSheetModel>> getSubjectivePaperImageDetails({
+    required String testTypeCode,
+    required String summaryID });
+
+   Future<String> manipulateSubjectiveTestSummaryDetails({
+     required SubjectiveTestSummaryModel model,
+    });
+
+   Future<int> manipulateIndSubjectiveAnswerSheetPaper({
+     required SubjectiveAnswerSheetModel model
+   });
+   Future<List<SubjectiveAnswerSheetModel>?> getSubjectiveAnswerSheetList({
+     required String testTypeCode,
+     required String testCode,
+     required String userCode
+});
+
+   Future<bool> getServiceData({
+     required String url
+});
+
+   Future<bool> sendVideoAccessCountDetails({
+     required  String userCode, required String courseCode,required  bool isAv,
+    });
 
 }

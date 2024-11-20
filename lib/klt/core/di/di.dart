@@ -11,6 +11,7 @@ import 'package:robomate/klt/features/structure/bloc/structure_bloc.dart';
 import 'package:robomate/klt/features/structure/event/structure_one_time_bloc.dart';
 import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 import 'package:robomate/klt/features/summary/event/summary_one_time_bloc.dart';
+import 'package:robomate/klt/features/upload/bloc/event/answer_upload_bloc.dart';
 import 'package:robomate/klt/repository/test_module_repo.dart';
 import 'package:robomate/klt/repository/test_module_repo_impl.dart';
 import 'package:robomate/network/authenticator.dart';
@@ -18,6 +19,7 @@ import 'package:robomate/storage/app_shared_pref.dart';
 
 import '../../../network/endpoints.dart';
 import '../../../network/interceptor.dart';
+import '../../features/answer_preview/bloc/answer_preview_bloc.dart';
 import '../../features/answers/bloc/answer_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
@@ -95,6 +97,8 @@ Future<void> _provideTestBloc() async {
   sl.registerFactory<AnswerOneTimeBloc>(() => AnswerOneTimeBloc());
   // upload
   sl.registerFactory<KTAnswerUploadBloc>(() => KTAnswerUploadBloc(repository: sl()));
+  sl.registerFactory<AnswerUploadBloc>(() => AnswerUploadBloc(repository: sl()));
+
   // structure
   sl.registerFactory<KTStructureBloc>(() => KTStructureBloc(repository: sl()));
   sl.registerFactory<StructureOneTimeBloc>(() => StructureOneTimeBloc());
@@ -115,4 +119,9 @@ Future<void> _provideTestBloc() async {
 
   // answers
   sl.registerFactory<KTDynamicAnswerBloc>(() => KTDynamicAnswerBloc(repository: sl()));
+
+  //  image preview
+  sl.registerFactory<KTAnswerPreviewBloc>(() => KTAnswerPreviewBloc(repository: sl()));
+
+
 }

@@ -80,6 +80,9 @@ class TestBloc extends BaseCubit<TestState> {
       "BUY NOW \n Buy/Subscribe/Renew your courses,Test Series,eBooks,etc.online.";
   String testName = "Name of the test \n Displays name of the test.";
   String timer = "Timer \n Timer displays the time left for this test. ";
+
+  String question =
+      "Question Number \n Highlights the question you are attempting or skipped.";
   late TextEditingController searchController;
   String get _searchChapterModule => searchController.text;
   bool get _isSearchChapterModuleValid => _searchChapterModuleValid;

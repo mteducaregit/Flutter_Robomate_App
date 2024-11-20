@@ -111,7 +111,9 @@ class Routes {
     bookOverViewScreen: (BuildContext context) => BookOverViewScreen(),
     lmsCategoryScreen: (BuildContext context) => const LMSCategoryScreen(),
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
-    subjectDetailScreen: (BuildContext context) => const SubjectDetailScreen(),
+    subjectDetailScreen: (BuildContext context) => Intro(
+        maskClosable: true,
+        child: const SubjectDetailScreen()), //const SubjectDetailScreen(),
     qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
@@ -142,7 +144,8 @@ class Routes {
     performanceScreen: (BuildContext context) => const PerformanceScreen(),
     //tablet view
     subjectDetailTabletScreen: (BuildContext context) =>
-        const SubjectDetailTabletScreen(),
+        Intro(maskClosable: true, child: SubjectDetailTabletScreen()),
+    //  const SubjectDetailTabletScreen(),
     bookListTabletScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const BookListTabletScreen()),
     dynamicTestListTabletScreen: (BuildContext context) =>

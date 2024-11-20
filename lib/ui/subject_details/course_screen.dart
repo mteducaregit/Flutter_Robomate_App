@@ -5,6 +5,7 @@ import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/subject_list_model.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/subject_details/video_play_screen.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
@@ -476,7 +477,9 @@ class _CourseScreenState extends BaseState<CourseScreen>
                 ),
                 const SizedBox(width: 4),
                 IntroButton(
-                  onPressed: params.onFinish,
+                  onPressed: () {
+                    IntroManager().startIntro(context);
+                  },
                   text: 'Finish',
                 ),
               ],

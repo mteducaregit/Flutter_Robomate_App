@@ -13,7 +13,6 @@ import 'package:robomate/ui/drawer_screen.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
-import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -360,9 +359,8 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           isDataLoaded = true;
         });
       } catch (e) {
-
-       // if (mounted) {
-      //  }
+        // if (mounted) {
+        //  }
 
         AppLogger.log(e.toString());
       }

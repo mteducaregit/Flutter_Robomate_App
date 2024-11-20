@@ -15,9 +15,9 @@ class Authenticator extends Interceptor {
     ..options.baseUrl = Endpoints.baseUrl ?? ""
     ..options.headers = {'Content-Type': 'application/json; charset=utf-8'}
     ..options.connectTimeout =
-        const Duration(seconds: Endpoints.connectionTimeout)
+    const Duration(seconds: Endpoints.connectionTimeout)
     ..options.receiveTimeout =
-        const Duration(seconds: Endpoints.receiveTimeout);
+    const Duration(seconds: Endpoints.receiveTimeout);
 
   final List<Map<String, dynamic>> _requestQueue = [];
 
@@ -67,11 +67,10 @@ class Authenticator extends Interceptor {
           if (newToken != null) {
             _pref.token = newToken;
             await _retryQueuedRequests(newToken);
-            _isRefreshing = false;
-            return;
           }
         } catch (e) {
           AppLogger.debug(tag: "TokenRefreshError", message: e);
+          _clearQueueWithFailure(err);
         } finally {
           _isRefreshing = false;
         }
@@ -86,8 +85,7 @@ class Authenticator extends Interceptor {
     try {
       return err.response?.statusCode == 401 &&
           err.response?.data["ErrorCode"] == "600";
-    }catch(e)
-    {
+    } catch (e) {
       return false;
     }
   }
@@ -99,7 +97,7 @@ class Authenticator extends Interceptor {
   Future<String?> _refreshToken() async {
     try {
       final response =
-          await _login(email: _pref.userEmail!, password: _pref.userPassword!);
+      await _login(email: _pref.userEmail!, password: _pref.userPassword!);
       if (response?.statusCode == 200) {
         return response?.headers.map["token"]?.first;
       }
@@ -111,15 +109,22 @@ class Authenticator extends Interceptor {
 
   Future<void> _retryQueuedRequests(String token) async {
     final headers = _headersWithToken(token);
-    for (var request in _requestQueue) {
+    for (var request in List.from(_requestQueue)) {
       final RequestOptions requestOptions = request['err'].requestOptions;
-      requestOptions.headers = headers;
+      requestOptions.headers.addAll(headers);
       try {
         final response = await _dio.fetch(requestOptions);
         request['handler'].resolve(response);
       } catch (e) {
         request['handler'].reject(e as DioException);
       }
+    }
+    _requestQueue.clear();
+  }
+
+  void _clearQueueWithFailure(DioException error) {
+    for (var request in _requestQueue) {
+      request['handler'].reject(error);
     }
     _requestQueue.clear();
   }
@@ -155,3 +160,4 @@ class Authenticator extends Interceptor {
     }
   }
 }
+

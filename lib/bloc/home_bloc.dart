@@ -205,7 +205,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<bool> logout() async {
     try {
       return await _homeRepository.logout().then((response) async {
-  //await deleteDemoYoutubeVideo();
+        //await deleteDemoYoutubeVideo();
         pref.isLoggedIn = false;
         pref.userModel = null;
         pref.clear();

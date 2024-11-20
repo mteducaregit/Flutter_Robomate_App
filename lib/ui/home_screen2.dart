@@ -96,6 +96,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     _homeScreenCubit3.close();
     _homeScreenCubit4.close();
     _homeScreenCubit5.close();
+    _homeScreenCubit6.close();
     super.dispose();
   }
 
@@ -108,10 +109,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       body: BlocListener<HomeScreenCubit, HomeScreenState>(
         bloc: _initialBloc,
         listener: (context, state) {
-          print(state);
           if (state is PostLoginCompleted) {
             _initialBloc.getCoursePath();
-
           }
           if (state is GetCouresePathInitState) {
             showLoader(context);
@@ -142,8 +141,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
         child: Column(
           children: [
             buildCourseContainer(),
-            if (SessionManager.instance.selectedProduct
-                .getSubscriptionType() ==
+            if (SessionManager.instance.selectedProduct.getSubscriptionType() ==
                 SubScriptionType.MTCLASSROOM.getStringName)
               buildSchedule(),
             Expanded(
@@ -159,9 +157,11 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                           return Skeletonizer(
                             enabled: true,
                             child: Container(
-                              height:
-                                  AppHelper.instance.isTablet(context) ? 33.h : 200,
-                              margin: const EdgeInsets.symmetric(horizontal: 0.0),
+                              height: AppHelper.instance.isTablet(context)
+                                  ? 33.h
+                                  : 200,
+                              margin:
+                                  const EdgeInsets.symmetric(horizontal: 0.0),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(0.0),
                                 image: DecorationImage(
@@ -181,8 +181,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                     vSpace(10),
                     Text(
                       "Tap a Subject to access video lecture & tests",
-                      style:
-                          const PoppinsTextStyle.light(color: Colors.grey).size12(),
+                      style: const PoppinsTextStyle.light(color: Colors.grey)
+                          .size12(),
                     ),
                     vSpace(10),
                     buildSubjectList(),
@@ -227,9 +227,10 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(10),
                                       image: DecorationImage(
-                                        fit: AppHelper.instance.isTablet(context)
-                                            ? BoxFit.contain
-                                            : BoxFit.cover,
+                                        fit:
+                                            AppHelper.instance.isTablet(context)
+                                                ? BoxFit.contain
+                                                : BoxFit.cover,
                                         image: const AssetImage(
                                                 "assets/images/ic_banner_1.jpeg")
                                             as ImageProvider,
@@ -290,7 +291,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30.0),
                     ),
-                    child:  Image.asset("assets/images/img_qr_scanner.png"),
+                    child: Image.asset("assets/images/img_qr_scanner.png"),
                     onPressed: () async {
                       // Navigate to the QR scanner screen and wait for the result
                       final result = await Navigator.pushNamed(
@@ -410,13 +411,13 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
           return InkWell(
             onTap: () async {
               final result = await Navigator.pushNamed(
-                  context, Routes.subscribedCourseScreen);
+                context,
+                Routes.subscribedCourseScreen,
+              );
               if (result != null && result == true) {
                 setState(() {
                   _bloc.getContentRatingAndTestRanking(context);
                   _homeScreenCubit4.getSubjectList();
-                  // productDownload();
-                  // checkDatabaseVersion();
                 });
               }
             },

@@ -65,9 +65,7 @@ void main() async {
     Hive.registerAdapter(ProductContentDetailModelAdapter());
     Hive.registerAdapter(VNotesModelAdapter());
 
-
-
- /*   FlutterError.onError = (FlutterErrorDetails details) {
+    /*   FlutterError.onError = (FlutterErrorDetails details) {
       FlutterError.dumpErrorToConsole (details);
       runApp (ErrorWidgetClass(details));
     };*/
@@ -232,7 +230,6 @@ Future<void> handleFirebaseMessage(RemoteMessage message) async {
             }
           }
           break;
-
       }
     }
   }

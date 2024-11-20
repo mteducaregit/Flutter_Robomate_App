@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:archive/archive.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/base_bloc.dart';
@@ -334,18 +335,18 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
   }
 
   Future<String?> getProductDatabasePath() async {
-    // try {
-    String? externalDir = await getDatabasesPath();
-    if (Platform.isIOS) {
-      externalDir = (await getApplicationSupportDirectory()).path;
+    try {
+      String? externalDir = await getDatabasesPath();
+      if (Platform.isIOS) {
+        externalDir = (await getApplicationSupportDirectory()).path;
+      }
+      String directory =
+          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
+      return directory;
+    } catch (e) {
+      AppLogger.log(e.toString());
+      return null;
     }
-    String directory =
-        "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
-    return directory;
-    // } catch (e) {
-    //   AppLogger.log(e.toString());
-    //   return null;
-    // }
   }
 
   void getSubjectList() async {
@@ -426,6 +427,35 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     await postLogin.mainMethod().then((val) {
       emit(PostLoginCompleted());
     });
+  }
+
+  void getProductModels() async {
+    emit(GetProductModelInitState());
+    String userCode = SessionManager.instance.userModel.userCode!;
+    final listProductModel = await DBHelper.getUserProductDetails(userCode);
+    SessionManager.instance.listProductModel = listProductModel;
+    emit(GetProductModelSuccessState(products: listProductModel));
+  }
+
+  void getAllLMSCourseListEvent() async {
+    emit(GetALLLMSCourseListInitState());
+    if (SessionManager.instance.listCourseCategory.isEmpty) {
+      Response<dynamic> response = await homeRepository.getAllLMSCourseList();
+      final categoryResponse = CourseCategoryResponse.fromJson(response.data);
+      final add = categoryResponse.add ?? [];
+      SessionManager.instance.listCourseCategory = add;
+      emit(GetALLLMSCourseListSuccessState(categories: add));
+    } else {
+      List<CourseCategory> categories =
+          SessionManager.instance.listCourseCategory;
+      Future.delayed(const Duration(milliseconds: 150)).then((val) {
+        emit(
+          GetALLLMSCourseListSuccessState(
+            categories: categories,
+          ),
+        );
+      });
+    }
   }
 
   Future<void> getCoursePath() async {

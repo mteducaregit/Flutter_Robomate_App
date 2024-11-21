@@ -41,7 +41,7 @@ class _SubjectDetailTabletScreenState
     const CourseTabletScreen(),
     const TestTabletScreen(),
     const RevisionListScreen(),
-    const SavedLectureScreen(),
+    //  const SavedLectureScreen(),
     const CommunityScreen()
   ];
 
@@ -55,7 +55,7 @@ class _SubjectDetailTabletScreenState
     MyTabItem('Course', 'Ć'),
     MyTabItem('Test', 'A'),
     MyTabItem('Revision List', 'ż'),
-    MyTabItem('Saved Lecture', 'Ơ'),
+    //  MyTabItem('Saved Lecture', 'Ơ'),
     MyTabItem('Community', 'ġ'),
   ];
 

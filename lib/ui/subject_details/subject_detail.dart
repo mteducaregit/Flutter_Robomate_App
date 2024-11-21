@@ -62,7 +62,7 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
     // const CourseScreen(),
     const TestScreen(),
     const RevisionListScreen(),
-    const SavedLectureScreen(),
+    // const SavedLectureScreen(),
     const CommunityScreen()
   ];
 
@@ -76,7 +76,7 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
     MyTabItem('Course', 'Ć'),
     MyTabItem('Test', 'A'),
     MyTabItem('Revision List', 'ż'),
-    MyTabItem('Saved Lecture', 'Ơ'),
+    // MyTabItem('Saved Lecture', 'Ơ'),
     MyTabItem('Community', 'ġ'),
   ];
 

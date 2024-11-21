@@ -42,6 +42,8 @@ class _CourseScreenState extends BaseState<CourseScreen>
 
     bloc.createController();
     _listSubject = SessionManager.instance.listSubject;
+    int initialIndex =
+        _listSubject.indexOf(SessionManager.instance.selectedSubject!);
     _tabs = _listSubject.map((subject) {
       return Tab(
         child: Text(
@@ -50,8 +52,11 @@ class _CourseScreenState extends BaseState<CourseScreen>
         ),
       );
     }).toList();
-    _tabController =
-        TabController(length: _tabs.length, vsync: this, initialIndex: 0);
+    _tabController = TabController(
+      length: _tabs.length,
+      vsync: this,
+      initialIndex: initialIndex >= 0 ? initialIndex : 0,
+    );
     _tabController?.addListener(_handleTabSelection);
     super.initState();
   }

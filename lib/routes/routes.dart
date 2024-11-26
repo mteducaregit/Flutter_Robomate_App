@@ -55,8 +55,12 @@ class Routes {
   static const String loginScreen = "/loginScreen";
   static const String homeScreen = '/homeScreen';
   static const String profileScreen = '/profileScreen';
+  static const String homeScreen2 = '/homeScreen2';
+
 
   static const String webViewScreen = '/webViewScreen';
+  static const String prpoWebViewScreen = '/prpoWebViewScreen';
+
   static const String registerScreen = '/registerScreen';
   static const String forgotPasswordScreen = '/forgotPasswordScreen';
   static const String youtubeVideoScreen = '/youtubeVideoScreen';

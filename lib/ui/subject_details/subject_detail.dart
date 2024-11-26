@@ -50,6 +50,8 @@ class IntroManager {
 class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   int _selectedIndex = 0;
   SubjectDetailsBloc bloc = SubjectDetailsBloc();
+  CourseBloc _bloc = CourseBloc();
+
   HomeBloc homeBloc = HomeBloc();
   final _selectedItemColor = Colors.white;
   final _unselectedItemColor = Colors.grey.shade400;
@@ -116,7 +118,7 @@ String getHelpText(int index)
   Color _getItemColor(int index) =>
       _selectedIndex == index ? _selectedItemColor : _unselectedItemColor;
 
-  Widget _buildIcon(String iconData, String text, int index) {
+ Widget _buildIcon(String iconData, String text, int index) {
     var texts = [
       _bloc.course,
       _bloc.test,

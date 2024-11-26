@@ -8,6 +8,7 @@ import 'package:collection/collection.dart';
 import 'package:robomate/ui/subject_details/test_screen.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '../../bloc/subject_details/course_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
@@ -25,6 +26,27 @@ class SubjectDetailScreen extends BasePage {
   State<SubjectDetailScreen> createState() => _SubjectDetailScreenState();
 }
 
+class IntroManager {
+  static final IntroManager _instance = IntroManager._internal();
+
+  factory IntroManager() => _instance;
+
+  IntroManager._internal();
+
+  bool _isIntroShown = false;
+
+  void startIntro(BuildContext context) {
+    Intro.of(context).start();
+  }
+
+  void startIntroGlobal(BuildContext context) {
+    if (!_isIntroShown) {
+      startIntro(context);
+      _isIntroShown = true;
+    }
+  }
+}
+
 class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   int _selectedIndex = 0;
   SubjectDetailsBloc bloc = SubjectDetailsBloc();
@@ -38,7 +60,7 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   Intro(maskClosable: true, child: const CourseScreen()),
     const TestScreen(),
     const RevisionListScreen(),
-    const SavedLectureScreen(),
+    // const SavedLectureScreen(),
     const CommunityScreen()
   ];
 
@@ -52,21 +74,15 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
     MyTabItem('Course', 'Ć'),
     MyTabItem('Test', 'A'),
     MyTabItem('Revision List', 'ż'),
-    MyTabItem('Saved Lecture', 'Ơ'),
+    // MyTabItem('Saved Lecture', 'Ơ'),
     MyTabItem('Community', 'ġ'),
   ];
 
   List<BottomNavigationBarItem> getBottomTabs(List<MyTabItem> tabs) {
-    int iniIndex=2;
     return tabs
         .mapIndexed(
           (index, item) => BottomNavigationBarItem(
-              icon: IntroStepBuilder(
-                  order: iniIndex+ index,
-                  overlayBuilder: (params) {
-                    return buildHelperOverlay(params, getHelpText(index));
-                  },
-                  builder: (context, key) => _buildIcon(item.icon, item.title, index)),label: ''),
+              icon: _buildIcon(item.icon, item.title, index), label: ''),
         )
         .toList();
   }
@@ -100,34 +116,59 @@ String getHelpText(int index)
   Color _getItemColor(int index) =>
       _selectedIndex == index ? _selectedItemColor : _unselectedItemColor;
 
-  Widget _buildIcon(String iconData, String text, int index) => Container(
-        width: double.infinity,
-        height: 50,
-        color: _getBgColor(index),
-        child: InkWell(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Text(iconData,
-                  style: TextStyle(
+  Widget _buildIcon(String iconData, String text, int index) {
+    var texts = [
+      _bloc.course,
+      _bloc.test,
+      _bloc.revisionList,
+      _bloc.savedLectures,
+      _bloc.communityPage,
+    ];
+    var introText = index < texts.length ? texts[index] : 'Default Text';
+
+    return IntroStepBuilder(
+        order: index + 4,
+        overlayBuilder: (params) {
+          return buildHelperOverlay(params, introText);
+        },
+        builder: (context, key) {
+          return Container(
+            key: key,
+            width: double.infinity,
+            height: 50,
+            color: _getBgColor(index),
+            child: InkWell(
+              key: key,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    iconData,
+                    style: TextStyle(
                       fontFamily: 'Robo',
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
-                      color: _getItemColor(index))),
-              Text(text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                          fontFamily: "OpenSans",
-                          fontWeight: FontWeight.bold,
-                          color: _getItemColor(
-                              index)) //PoppinsTextStyle.medium(color: _getItemColor(index))
-                      .size13()),
-            ],
-          ),
-          onTap: () => _onItemTapped(index),
-        ),
-      );
+                      color: _getItemColor(index),
+                    ),
+                  ),
+                  Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: "OpenSans",
+                      fontWeight: FontWeight.bold,
+                      color: _getItemColor(index),
+                    ).size13(),
+                  ),
+                ],
+              ),
+              onTap: () => _onItemTapped(index),
+            ),
+          );
+        });
+  }
+
   @override
   void initState() {
     bloc.getChapterList();
@@ -278,15 +319,16 @@ String getHelpText(int index)
   void goToSynchronizePage() {
     Navigator.of(context).pushNamed(Routes.synchronizeScreen);
   }
-  Widget buildHelperOverlay(StepWidgetParams params, String searchHelpText) {
+
+  Widget buildHelperOverlay(StepWidgetParams params, String sync) {
     return Container(
       padding: const EdgeInsets.all(16),
       color: Colors.transparent,
       child: Column(
         children: [
           Text(
-            searchHelpText,
-            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+            sync,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size15(),
           ),
           Padding(
             padding: const EdgeInsets.only(
@@ -300,7 +342,9 @@ String getHelpText(int index)
                 ),
                 const SizedBox(width: 4),
                 IntroButton(
-                  onPressed: params.onFinish,
+                  onPressed: () {
+                    IntroManager().startIntro(context);
+                  },
                   text: 'Finish',
                 ),
               ],
@@ -310,5 +354,4 @@ String getHelpText(int index)
       ),
     );
   }
-
 }

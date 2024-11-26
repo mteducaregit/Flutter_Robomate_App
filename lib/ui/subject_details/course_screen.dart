@@ -5,6 +5,7 @@ import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/subject_list_model.dart';
 import 'package:robomate/routes/routes.dart';
+import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/subject_details/video_play_screen.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
@@ -42,6 +43,8 @@ class _CourseScreenState extends BaseState<CourseScreen>
 
     bloc.createController();
     _listSubject = SessionManager.instance.listSubject;
+    int initialIndex =
+        _listSubject.indexOf(SessionManager.instance.selectedSubject!);
     _tabs = _listSubject.map((subject) {
       return Tab(
         child: Text(
@@ -50,8 +53,11 @@ class _CourseScreenState extends BaseState<CourseScreen>
         ),
       );
     }).toList();
-    _tabController =
-        TabController(length: _tabs.length, vsync: this, initialIndex: 0);
+    _tabController = TabController(
+      length: _tabs.length,
+      vsync: this,
+      initialIndex: initialIndex >= 0 ? initialIndex : 0,
+    );
     _tabController?.addListener(_handleTabSelection);
     super.initState();
   }
@@ -480,7 +486,9 @@ class _CourseScreenState extends BaseState<CourseScreen>
                 ),
                 const SizedBox(width: 4),
                 IntroButton(
-                  onPressed: params.onFinish,
+                  onPressed: () {
+                    IntroManager().startIntro(context);
+                  },
                   text: 'Finish',
                 ),
               ],

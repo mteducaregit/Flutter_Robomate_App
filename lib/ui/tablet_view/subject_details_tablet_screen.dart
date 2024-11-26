@@ -1,4 +1,3 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/subject_details/community_screen.dart';
 import 'package:robomate/ui/subject_details/revision_screen.dart';
@@ -9,14 +8,12 @@ import 'package:collection/collection.dart';
 import 'package:robomate/ui/subject_details/test_screen.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../../bloc/home_bloc.dart';
+import '../../bloc/subject_details/course_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_common.dart';
-import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
-import '../../utils/utils.dart';
 import '../subject_details/course_screen.dart';
 import '../widgets/gamification_view.dart';
 import 'course_tablet_screen.dart';
@@ -33,18 +30,18 @@ class _SubjectDetailTabletScreenState
     extends BaseState<SubjectDetailTabletScreen> {
   int _selectedIndex = 0;
   SubjectDetailsBloc bloc = SubjectDetailsBloc();
+  CourseBloc _bloc = CourseBloc();
 
   final _selectedItemColor = Colors.white;
   final _unselectedItemColor = Colors.grey.shade400;
   final _selectedBgColor = HexColor.fromHex("#F9A21A");
   final _unselectedBgColor = Colors.white;
-  late HomeBloc homeBloc;
 
   static final List<Widget> _widgetOptions = <Widget>[
     const CourseTabletScreen(),
     const TestTabletScreen(),
     const RevisionListScreen(),
-    const SavedLectureScreen(),
+    //  const SavedLectureScreen(),
     const CommunityScreen()
   ];
 
@@ -58,7 +55,7 @@ class _SubjectDetailTabletScreenState
     MyTabItem('Course', 'Ć'),
     MyTabItem('Test', 'A'),
     MyTabItem('Revision List', 'ż'),
-    MyTabItem('Saved Lecture', 'Ơ'),
+    //  MyTabItem('Saved Lecture', 'Ơ'),
     MyTabItem('Community', 'ġ'),
   ];
 
@@ -102,7 +99,6 @@ class _SubjectDetailTabletScreenState
   @override
   void initState() {
     bloc.getChapterList();
-    homeBloc = context.read<HomeBloc>();
 
     super.initState();
   }
@@ -150,6 +146,55 @@ class _SubjectDetailTabletScreenState
           ),*/
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: _items.asMap().entries.map((entry) {
+              var screenWidth = MediaQuery.of(context).size.width;
+              var orientation = MediaQuery.of(context).orientation;
+              bool isTablet = screenWidth >= 700;
+              double textSize =
+                  isTablet && orientation == Orientation.portrait ? 15.5 : 24;
+
+              int index = entry.key;
+              var item = entry.value;
+              var texts = [
+                _bloc.course,
+                _bloc.test,
+                _bloc.revisionList,
+                _bloc.savedLectures,
+                _bloc.communityPage,
+              ];
+
+              var introText =
+                  index < texts.length ? texts[index] : 'Default Text';
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: IntroStepBuilder(
+                  order: index + 2,
+                  overlayBuilder: (params) {
+                    return buildHelperOverlay(params, introText);
+                  },
+                  builder: (context, key) => InkWell(
+                    key: key,
+                    onTap: () {
+                      _onItemTapped(index);
+                    },
+                    child: Text(
+                      item.title,
+                      style: TextStyle(
+                        fontFamily: "OpenSans",
+                        color: index == _selectedIndex
+                            ? Colors.yellowAccent
+                            : Colors.white,
+                      ).copyWith(fontSize: textSize),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+
+          /* Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: _items.map((item) {
               var screenWidth = MediaQuery.of(context).size.width;
               var orientation = MediaQuery.of(context).orientation;
@@ -179,7 +224,7 @@ class _SubjectDetailTabletScreenState
                 ),
               );
             }).toList(),
-          ),
+          ),*/
           Spacer(),
           MaterialButton(
             onPressed: () {
@@ -217,8 +262,7 @@ class _SubjectDetailTabletScreenState
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
-            customBorder:CircleBorder(),
-            onTap: (){
+            onTap: () {
               Intro.of(context).start(reset: true);
             },
             child: const Text("ũ",
@@ -226,24 +270,23 @@ class _SubjectDetailTabletScreenState
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: IntroStepBuilder(
-    order: 1,
-    overlayBuilder: (params) {
-    return buildHelperOverlay(params, Utils.syncHelpText);
-    },
-    builder: (context, key) =>
-          InkWell(
-            key:key,
-            onTap: () {
-              handleSyncActionBar();
+        IntroStepBuilder(
+            order: 1,
+            overlayBuilder: (params) {
+              return buildHelperOverlay(params, _bloc.sync);
             },
-            child: const Text("S",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
-          )),
-        )
+            builder: (context, key) => Padding(
+                  key: key,
+                  padding: const EdgeInsets.all(8.0),
+                  child: InkWell(
+                    onTap: () {},
+                    child: const Text("S",
+                        style: TextStyle(
+                            fontFamily: 'Robo',
+                            fontSize: 25,
+                            color: Colors.white)),
+                  ),
+                )),
       ],
     );
   }
@@ -296,38 +339,6 @@ class _SubjectDetailTabletScreenState
               canPop: true, child: AlertDialog(content: GamificationScreen()));
         }).then((value) {});
   }
-  Widget buildHelperOverlay(StepWidgetParams params, String searchHelpText) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      color: Colors.transparent,
-      child: Column(
-        children: [
-          Text(
-            searchHelpText,
-            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(
-              top: 16,
-            ),
-            child: Row(
-              children: [
-                IntroButton(
-                  onPressed: params.onNext,
-                  text: 'Next',
-                ),
-                const SizedBox(width: 4),
-                IntroButton(
-                  onPressed: params.onFinish,
-                  text: 'Finish',
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   buyNowTapHandle(BuildContext context) {
     if (pref.subscribeButtonText?.trim().equalsIgnoreCase("BUY") ?? true) {
@@ -367,24 +378,42 @@ class _SubjectDetailTabletScreenState
     goToStorePage(context, url);
     AppLogger.log("renew url  : $url");
   }
-  void handleSyncActionBar() {
-    if (isConnectionAvailable) {
-      showLoader(context);
-      homeBloc.handleSyncActionBar().then((value) {
-        hideLoader(context);
-        if (value) {
-          goToSynchronizePage();
-        }
-      });
-    } else {
-      AppMessage.errorMessage("Internet connection unavailable.");
-    }
-  }
-  void goToSynchronizePage() {
-    Navigator.of(context).pushNamed(Routes.synchronizeScreen);
-  }
+
   void goToStorePage(BuildContext context, String? url) {
     Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
+  }
+
+  Widget buildHelperOverlay(StepWidgetParams params, String sync) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          Text(
+            sync,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size15(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 16,
+            ),
+            child: Row(
+              children: [
+                IntroButton(
+                  onPressed: params.onNext,
+                  text: 'Next',
+                ),
+                const SizedBox(width: 4),
+                IntroButton(
+                  onPressed: params.onFinish,
+                  text: 'Finish',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

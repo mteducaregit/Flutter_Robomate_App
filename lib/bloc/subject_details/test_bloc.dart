@@ -82,6 +82,9 @@ class TestBloc extends BaseCubit<TestState> {
   String timer = "Timer \n Timer displays the time left for this test. ";
 String filterHelpText="Quickly find the test of your interest by applying filters such as attempted/non-attempted, subjective/objective, active, etc.";
 
+
+  String question =
+      "Question Number \n Highlights the question you are attempting or skipped.";
   late TextEditingController searchController;
   String get _searchChapterModule => searchController.text;
   bool get _isSearchChapterModuleValid => _searchChapterModuleValid;
@@ -278,12 +281,12 @@ String filterHelpText="Quickly find the test of your interest by applying filter
           await getDynamicTestTileFromDB(value?.first.subjectCode ?? "",
               fromDate, toDate, filter, todayDate);
         } on FormatException catch (e) {
-          print("FormatException in  getDynamicSubjectListFromDB : $e");
+          print("FormatException in  getDynamicSubjectListFromDB : ${e}");
         }
         commit(state.copyWith(status: TestStatus.valid, subjectList: value));
       });
     } catch (e) {
-      AppLogger.log(" error  in getDynamicSubjectListFromDB : $e");
+      AppLogger.log(" error  in getDynamicSubjectListFromDB : ${e}");
     }
   }
 

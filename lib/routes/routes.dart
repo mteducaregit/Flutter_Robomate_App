@@ -42,7 +42,9 @@ import '../ui/subcribed_courses_screen.dart';
 import '../ui/tablet_view/book_list_tablet_screen.dart';
 import '../ui/tablet_view/dynamic_test_list_tablet_screen.dart';
 import '../ui/tablet_view/subject_details_tablet_screen.dart';
+import '../ui/test/test_chapter_list_screen.dart';
 import '../ui/subject_details/video_play_screen.dart';
+import '../ui/test/test_welcome_screen.dart';
 import '../ui/welcome_screen.dart';
 
 class Routes {
@@ -52,12 +54,9 @@ class Routes {
   static const String welcomeScreen = "/welcomeScreen";
   static const String loginScreen = "/loginScreen";
   static const String homeScreen = '/homeScreen';
-  static const String homeScreen2 = '/homeScreen2';
   static const String profileScreen = '/profileScreen';
 
   static const String webViewScreen = '/webViewScreen';
-  static const String prpoWebViewScreen = '/prpoWebViewScreen';
-
   static const String registerScreen = '/registerScreen';
   static const String forgotPasswordScreen = '/forgotPasswordScreen';
   static const String youtubeVideoScreen = '/youtubeVideoScreen';
@@ -163,7 +162,8 @@ class Routes {
     testAnswerPreviewScreen:(BuildContext context) => const KTAnswerPreviewScreen(),
     //tablet view
     subjectDetailTabletScreen: (BuildContext context) =>
-        const SubjectDetailTabletScreen(),
+        Intro(maskClosable: true, child: SubjectDetailTabletScreen()),
+    //  const SubjectDetailTabletScreen(),
     bookListTabletScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: const BookListTabletScreen()),
     dynamicTestListTabletScreen: (BuildContext context) =>

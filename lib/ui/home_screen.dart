@@ -63,7 +63,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     super.initState();
   }
 
-  bool lock = false;
 
   @override
   Widget build(BuildContext context) {

@@ -114,4 +114,32 @@ abstract class TestModuleRepository {
      required  String userCode, required String courseCode,required  bool isAv,
     });
 
+   Future<String?> sendSubjectiveTestDetails({required SubjectiveTestSummaryModel model});
+
+
+  Future<List<SubjectiveTestSummaryModel>> getSubjectiveTestSummaryDetails({
+     required String userCode,
+    required String productContentCode,
+
+  });
+
+  Future<String?> updateSummaryIdToPaperAnswerSheet({
+    String? SummaryId,
+    required String TestCode,
+    required String TestTypeCode,
+    required String userCode
+  });
+
+   Future<String?> sendSubjectivePaperImageDetails({required SubjectiveAnswerSheetModel model});
+
+  Future<String?>  setServerAnswerSheetIdToPaper({String? summaryId, int? answerId, String? answerServerId, required String testTypeCode});
+
+  Future<void> isSubjectiveTestUploadComplete({String? serverSummaryId, required String testTypeCode});
+
+  Future<SubjectiveTestSummaryModel> getSummaryIdWiseSubjectiveTestSummaryDetails({String? serverSummaryId});
+
+Future<void> sendSubjectiveTestSummeryStatusDetails({required SubjectiveTestSummaryModel model});
+
+  Future<void> updateSyncStatus({required String tableName, required String columnName, required String columnValue, required String coCoulumnIsSync});
+
 }

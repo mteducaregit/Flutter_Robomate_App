@@ -6,20 +6,33 @@ sealed class AnswerUploadState {
 }
 
 final class AnswerUploadInitial extends AnswerUploadState {}
+final class AnswerUploadShowPopUp extends AnswerUploadState {}
 
 final class AnswerUploadSnack extends AnswerUploadState {
   final String message;
-
-  AnswerUploadSnack({required this.message});
+  final bool? isSuccess;
+  AnswerUploadSnack({required this.message , required this.isSuccess}  );
 }
 
-final class AnswerUploadOkDialog extends AnswerUploadState {
+final class AnswerUploadLoading extends AnswerUploadState {
+  final String message;
+
+  AnswerUploadLoading({required this.message});
+}
+
+final class AnswerUploadAlertOkDialog extends AnswerUploadState {
   final String message;
   final String title;
 
-  AnswerUploadOkDialog({ required this.title  , required this.message});
+  AnswerUploadAlertOkDialog({ required this.title  , required this.message});
 }
 
+final class AnswerUploadDialog extends AnswerUploadState {
+  final String message;
+  final String title;
+
+  AnswerUploadDialog({ required this.title  , required this.message});
+}
 final class AnswerUploadNavigate extends AnswerUploadState {
   final String route;
   final Map<String, String>? arguments;
@@ -28,8 +41,8 @@ final class AnswerUploadNavigate extends AnswerUploadState {
 }
 final class AnswerUploadPassPreview extends AnswerUploadState {
   final SubjectiveAnswerSheetModel? data;
-
-  AnswerUploadPassPreview({required this.data});
+int index;
+  AnswerUploadPassPreview({required this.data , required this.index});
 }
 final class AnswerUploadClearMemoryDialog extends AnswerUploadState{
   final  List<SubjectiveTestDeleteSummaryModel> answerSheetList;

@@ -16,11 +16,15 @@ final String? freeSpace;
 
   bool? visibleCancelContainer ;
   bool? visibleCameraContainer ;
+  bool? inVisibleBottomScreen ;
+
   bool? visibleAlreadyUploadContainer ;
   String? textAlreadyUploadContainer ;
   String? textSubmitContainer ;
+  bool? isCompleted ;
 
   VoidCallback reArrangeTap;
+  VoidCallback submitAnswer;
 
   Function(int  value) answerSheetTap;
   VoidCallback answerSheetLongPress;
@@ -33,13 +37,17 @@ final String? freeSpace;
         required this.freeSpace,
         required this.diskSpace,
          required this.imageList,
+
+        required this.inVisibleBottomScreen,
         required this.visibleCancelContainer,
         required this.visibleCameraContainer,
         required this.visibleAlreadyUploadContainer,
         required this.textAlreadyUploadContainer,
         required this.textSubmitContainer,
          required this.reArrangeTap,
-         required this.answerSheetTap,
+        required this.submitAnswer,
+        required this.isCompleted,
+        required this.answerSheetTap,
         required this.answerSheetLongPress,
 
       }
@@ -53,8 +61,10 @@ final String? freeSpace;
       child: Column(
         children: [
           Expanded(child: WebViewWidget(controller: controller)),
+          if(!(inVisibleBottomScreen==true))
           _buildHeader(),
-          AnswerSheetBottomContainer(
+          if(!(inVisibleBottomScreen==true))
+            AnswerSheetBottomContainer(
               addImageTap:addImageTap ,
               imageList:imageList,
             visibleCancelContainer:visibleCancelContainer,
@@ -63,6 +73,8 @@ final String? freeSpace;
             textAlreadyUploadContainer:textAlreadyUploadContainer,
             textSubmitContainer:textSubmitContainer, reArrangeTap: reArrangeTap,
             answerSheetTap: answerSheetTap,
+            isCompleted: isCompleted,
+            submitAnswer:submitAnswer,
             answerSheetLongPress:answerSheetLongPress,
           )
         ],

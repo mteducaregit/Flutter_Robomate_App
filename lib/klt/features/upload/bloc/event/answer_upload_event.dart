@@ -2,17 +2,33 @@ part of 'answer_upload_bloc.dart';
 
 sealed class AnswerUploadEvent {}
 
+final class AnswerUploadShowPopUpEvent extends AnswerUploadEvent {}
+
 final class AnswerUploadSnackEvent extends AnswerUploadEvent {
   final String message;
-
-  AnswerUploadSnackEvent({required this.message});
+    bool? isSuccess ;
+  AnswerUploadSnackEvent({required this.message , this.isSuccess}  );
 }
-final class AnswerUploadOkDialogEvent extends AnswerUploadEvent {
+final class AnswerUploadAlertOkDialogEvent extends AnswerUploadEvent {
   final String message;
   final String title;
 
-  AnswerUploadOkDialogEvent({ required this.title ,required this.message});
+  AnswerUploadAlertOkDialogEvent({ required this.title ,required this.message});
 }
+
+
+final class AnswerUploadLoadingEvent extends AnswerUploadEvent {
+  final String message;
+
+  AnswerUploadLoadingEvent({required this.message});
+}
+final class AnswerUploadDialogEvent extends AnswerUploadEvent {
+  final String message;
+  final String title;
+
+  AnswerUploadDialogEvent({ required this.title ,required this.message});
+}
+
 final class AnswerUploadPassDataEvent extends AnswerUploadEvent {
   KTAnswerUploadModel data;
 
@@ -20,8 +36,8 @@ final class AnswerUploadPassDataEvent extends AnswerUploadEvent {
 }
 final class AnswerUploadPassPreviewEvent extends AnswerUploadEvent {
   final SubjectiveAnswerSheetModel? data;
-
-  AnswerUploadPassPreviewEvent({required this.data});
+final int index;
+  AnswerUploadPassPreviewEvent({required this.data , required this.index});
 }
 final class AnswerUploadNavigateEvent extends AnswerUploadEvent {
   final String route;

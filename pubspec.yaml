@@ -105,6 +105,8 @@ dependencies:
   # image  edit
   image_cropper: ^5.0.1
 
+  reorderable_grid_view: ^2.2.8
+
 dev_dependencies:
   #  flutter_test:
   #    sdk: flutter

@@ -20,6 +20,7 @@ import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/subject_test_summary_model.dart';
 import '../../network/app_exceptions.dart';
 import '../../network/endpoints.dart';
+import '../../repository/test_repo.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/session_manager.dart';
@@ -568,6 +569,85 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
    return false;
 
   }
+
+  @override
+  Future<String?> sendSubjectiveTestDetails({required SubjectiveTestSummaryModel model}) async {
+    try {
+      final TestRepository testRepository = TestRepository();
+      var response = await testRepository.sendSubjectiveTestDetails(model);
+
+      return response.data['SubjectivePaperCorrectionSummaryId'];
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<List<SubjectiveTestSummaryModel>> getSubjectiveTestSummaryDetails({required String userCode, required String productContentCode}) async{
+    return await CourseDBHelper.getSubjectiveTestSummaryDetails(userCode : userCode , productContentCode:productContentCode );
+
+
+  }
+
+  @override
+  Future<String?> updateSummaryIdToPaperAnswerSheet({
+    String? SummaryId,
+    required String TestCode,
+    required String TestTypeCode,
+    required String userCode
+  }) async{
+    return await CourseDBHelper.updateSummaryIdToPaperAnswerSheet(
+        SummaryId : SummaryId ,
+        TestCode:TestCode ,
+        TestTypeCode:TestTypeCode ,
+        userCode: userCode );
+
+  }
+
+  @override
+  Future<String?> sendSubjectivePaperImageDetails({required SubjectiveAnswerSheetModel model})async {
+
+    try {
+      final TestRepository testRepository = TestRepository();
+      var response = await testRepository.sendSubjectivePaperImageDetails(model);
+
+      return response.data["SubjectivePaperCorrectionAnswerSheetId"];
+    } catch (e) {
+     throw e.toString();
+    }
+  }
+
+  @override
+  Future<String?> setServerAnswerSheetIdToPaper({String? summaryId, int? answerId, String? answerServerId, required String testTypeCode})async {
+
+    return await CourseDBHelper.setServerAnswerSheetIdToPaper(
+        SummaryId : summaryId ,
+        answerId:answerId ,
+        answerServerId:answerServerId,
+        testTypeCode:testTypeCode ,);
+  }
+
+  @override
+  Future<void> isSubjectiveTestUploadComplete({String? serverSummaryId, required String testTypeCode}) async{
+    await CourseDBHelper.isSubjectiveTestUploadComplete(serverSummaryId:serverSummaryId,testTypeCode:testTypeCode);
+  }
+
+  @override
+  Future<SubjectiveTestSummaryModel> getSummaryIdWiseSubjectiveTestSummaryDetails({String? serverSummaryId}) async{
+    return await CourseDBHelper.getSummaryIdWiseSubjectiveTestSummaryDetails(serverSummaryId:serverSummaryId);
+  }
+
+  @override
+  Future<void> sendSubjectiveTestSummeryStatusDetails({required SubjectiveTestSummaryModel model}) async{
+    final TestRepository testRepository = TestRepository();
+    await testRepository.sendSubjectiveTestSummeryStatusDetails(model);
+  }
+
+  @override
+  Future<void> updateSyncStatus({required String tableName, required String columnName, required String columnValue, required String coCoulumnIsSync}) async{
+     await CourseDBHelper.updateSyncStatus(tableName,columnName,columnValue,coCoulumnIsSync);
+  }
+
 
 
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 class AnswerSheetContainer extends StatelessWidget {
@@ -16,7 +18,7 @@ class AnswerSheetContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: MediaQuery.of(context).size.width * 0.8, // Adjust as per `@dimen/sheet_width`
+      width:100, // Adjust as per `@dimen/sheet_width`
       margin: const EdgeInsets.only(left: 10),
       alignment: Alignment.center,
       child: Column(
@@ -26,8 +28,8 @@ class AnswerSheetContainer extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                height: 200.0,
-                child: Image.asset(imagePath, fit: BoxFit.cover,),
+                height: 100.0,
+                child: Image.file(File(imagePath), fit: BoxFit.cover,),
               ),
               Align(
                 alignment: Alignment.bottomCenter,
@@ -54,14 +56,14 @@ class AnswerSheetContainer extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8.0),
+          const SizedBox(height: 3.0),
           Text(
             imagePosition,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: Colors.white,
+              color: Colors.black87,
             ),
           ),
         ],

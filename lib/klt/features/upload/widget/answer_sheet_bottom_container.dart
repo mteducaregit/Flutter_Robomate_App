@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:robomate/helpers/app_common.dart';
 
 import '../../../../models/subjective_answer_sheet_model.dart';
+import '../../../../utils/utils.dart';
 import 'answer_sheet_image_container.dart';
 
 class AnswerSheetBottomContainer extends StatelessWidget {
@@ -16,7 +17,11 @@ class AnswerSheetBottomContainer extends StatelessWidget {
   String? textAlreadyUploadContainer ;
   String? textSubmitContainer ;
 
+  bool? isCompleted ;
+
+
   VoidCallback reArrangeTap;
+  VoidCallback submitAnswer;
 
   Function(int  value) answerSheetTap;
   VoidCallback answerSheetLongPress;
@@ -31,6 +36,9 @@ class AnswerSheetBottomContainer extends StatelessWidget {
     required this.textAlreadyUploadContainer,
     required this.textSubmitContainer,
      required this.reArrangeTap,
+    required this.submitAnswer,
+    required this.isCompleted,
+
     required this.answerSheetTap,
     required this.answerSheetLongPress
 
@@ -59,7 +67,8 @@ class AnswerSheetBottomContainer extends StatelessWidget {
          children: [
            // ListView Section
            Expanded(
-             child:visibleAlreadyUploadContainer==true ? Text("${textAlreadyUploadContainer}")  : ListView.builder(
+             child: imageList?.isNotEmpty==true ?
+             visibleAlreadyUploadContainer==true ? Text("${textAlreadyUploadContainer}")  : ListView.builder(
                scrollDirection: Axis.horizontal,
                itemCount: imageList?.length,
                itemBuilder: (context, index) {
@@ -67,13 +76,17 @@ class AnswerSheetBottomContainer extends StatelessWidget {
                    padding: const EdgeInsets.all(4.0),
                    child:InkWell(
                       onLongPress:answerSheetLongPress,
-                       onTap: answerSheetTap(index),
-                       child: AnswerSheetContainer(imagePath: imageList?[index].answerSheetImagePath??"",imageSize:_getFileSize(imageList?[index].answerSheetImagePath??"" ) ,imagePosition:imageList?[index].answerSheetImageName??""  ,)
+                       onTap:(){
+                         answerSheetTap(index);
+                       } ,
+                       child: AnswerSheetContainer(imagePath: imageList?[index].answerSheetImagePath??"",
+                         imageSize:Utils.getFileSize(imageList?[index].answerSheetImagePath??"" ) ,
+                         imagePosition:imageList?[index].answerSheetImageName??"" )
 
                    ),
                  );
                },
-             ),
+             ) : SizedBox(),
            ),
            // Icon Section
            InkWell(
@@ -111,7 +124,7 @@ class AnswerSheetBottomContainer extends StatelessWidget {
            // Cancel Button
            Expanded(
              child: ElevatedButton.icon(
-               onPressed: visibleCancelContainer!=false ?null:reArrangeTap,
+               onPressed: isCompleted==true?null: reArrangeTap,
                icon:  Text(
                  "ł",
                  style: TextStyle(color: HexColor.fromHex("#878787"),fontFamily: 'Robo'),
@@ -127,7 +140,7 @@ class AnswerSheetBottomContainer extends StatelessWidget {
            // Submit Button
            Expanded(
              child: ElevatedButton(
-               onPressed: () {},
+               onPressed: isCompleted==true?null:submitAnswer,
                style: ElevatedButton.styleFrom(
                  backgroundColor: Colors.green,
                  foregroundColor: Colors.white,
@@ -139,29 +152,5 @@ class AnswerSheetBottomContainer extends StatelessWidget {
        ),
      );
   }
-  String _getFileSize(String filePath) {
-    try {
-      final file = File(filePath);
-      if (file.existsSync()) {
-        final bytes = file.lengthSync();
-        return _formatFileSize(bytes);
-      } else {
-        return 'File not found';
-      }
-    } catch (e) {
-      return 'Error';
-    }
-  }
 
-  String _formatFileSize(int bytes) {
-    if (bytes < 1024) {
-      return '$bytes B';
-    } else if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    } else if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    } else {
-      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
-    }
-  }
 }

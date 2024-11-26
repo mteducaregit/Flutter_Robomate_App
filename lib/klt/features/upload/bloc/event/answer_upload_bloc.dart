@@ -27,7 +27,7 @@ class AnswerUploadBloc
     on<AnswerUploadEvent>((event, emit) {
       switch (event) {
         case AnswerUploadSnackEvent():
-          emit(AnswerUploadSnack(message: event.message));
+          emit(AnswerUploadSnack(message: event.message , isSuccess: event.isSuccess));
           break;
         case AnswerUploadNavigateEvent():
           emit(AnswerUploadNavigate(
@@ -38,12 +38,22 @@ class AnswerUploadBloc
         case AnswerUploadClearMemoryDialogEvent():
          emit(AnswerUploadClearMemoryDialog(answerSheetList:event.answerSheetList));
          break;
-        case AnswerUploadOkDialogEvent():
-          emit(AnswerUploadOkDialog(title: event.title,  message:event.message));
+        case AnswerUploadAlertOkDialogEvent():
+          emit(AnswerUploadAlertOkDialog(title: event.title,  message:event.message));
           break;
         case AnswerUploadPassPreviewEvent():
-          emit(AnswerUploadPassPreview(data:event.data));
+          emit(AnswerUploadPassPreview(data:event.data,index: event.index));
         break;
+        case AnswerUploadDialogEvent():
+          emit(AnswerUploadDialog(title: event.title,  message:event.message));
+        break;
+        case AnswerUploadLoadingEvent():
+          emit(AnswerUploadLoading(message: event.message));
+         break;
+        case AnswerUploadShowPopUpEvent():
+          emit(AnswerUploadShowPopUp());
+
+          break;
       }
     });
   }

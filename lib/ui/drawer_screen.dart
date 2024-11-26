@@ -1,5 +1,6 @@
 // ignore_for_file: must_be_immutable
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -20,6 +21,7 @@ import '../helpers/app_common.dart';
 import '../helpers/app_message.dart';
 import '../models/product_model.dart';
 import '../routes/routes.dart';
+import '../utils/base64_util.dart';
 import '../utils/enums/switch_test.dart';
 import '../utils/utils.dart';
 
@@ -65,7 +67,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       vSpace(5.h),
-                      _profilePic(url: userModel.profilePic ?? ""),
+                      ProfilePic(url:  userModel.profilePic ?? ""),
                       vSpace(1.h),
                       Text(
                         "${userModel.firstName ?? ""} ${userModel.lastName ?? ""} ",
@@ -270,7 +272,13 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   }
 
   Widget _profilePic({required String url}) {
-    return ProfilePic(url: url);
+    return CircleAvatar(
+      radius: 50,
+      backgroundImage: CachedNetworkImageProvider(
+        url,
+      ),
+    );
+   // return ProfilePic(url: url);
   }
 
   showLogoutAlert() {

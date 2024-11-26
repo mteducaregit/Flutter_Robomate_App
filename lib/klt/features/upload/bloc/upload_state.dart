@@ -11,6 +11,8 @@ class KTAnswerUploadState {
   bool? visibleCancelContainer;
   bool? visibleCameraContainer;
   bool? visibleAlreadyUploadContainer;
+  bool? inVisibleBottomSheet=false;
+
   String? textAlreadyUploadContainer;
   String? textSubmitContainer;
 
@@ -26,7 +28,8 @@ class KTAnswerUploadState {
     this.visibleCameraContainer,
     this.visibleAlreadyUploadContainer,
     this.textAlreadyUploadContainer,
-this.textSubmitContainer
+this.textSubmitContainer,
+    this.inVisibleBottomSheet
   });
 
   factory KTAnswerUploadState.initial() => KTAnswerUploadState(
@@ -38,18 +41,20 @@ this.textSubmitContainer
     List<SubjectiveAnswerSheetModel>? imageList,
     bool? isAlreadySubmitted,
     bool? isCompleteSubmitted,
+    bool? isNotEmptyImageList,
     int? mMaxSequenceNo ,
     int? mMaxSequenceName ,
     bool? visibleCancelContainer,
     bool? visibleCameraContainer,
     bool? visibleAlreadyUploadContainer,
+    bool? inVisibleBottomSheet,
     String? textAlreadyUploadContainer,
     String? textSubmitContainer
   }) =>
       KTAnswerUploadState(
           data: data ?? this.data,
         uiState: uiState ?? this.uiState ,
-        imageList:imageList ?? this.imageList ,
+        imageList: imageList ?? this.imageList ,
         isAlreadySubmitted:isAlreadySubmitted ?? this.isAlreadySubmitted,
           isCompleteSubmitted:isCompleteSubmitted ?? this.isCompleteSubmitted,
           mMaxSequenceNo:mMaxSequenceNo ??  this.mMaxSequenceNo,
@@ -57,6 +62,8 @@ this.textSubmitContainer
           visibleCancelContainer:visibleCancelContainer ??  this.visibleCancelContainer,
           visibleCameraContainer:visibleCameraContainer ??  this.visibleCameraContainer,
           visibleAlreadyUploadContainer:visibleAlreadyUploadContainer ??  this.visibleAlreadyUploadContainer,
+          inVisibleBottomSheet:inVisibleBottomSheet ?? this.inVisibleBottomSheet,
+
           textAlreadyUploadContainer:textAlreadyUploadContainer ??  this.textAlreadyUploadContainer,
           textSubmitContainer:textSubmitContainer ??  this.textSubmitContainer
       );
@@ -70,9 +77,29 @@ this.textSubmitContainer
   KTAnswerUploadState setMaxSequenceName({required int data}) => copyWith(
     mMaxSequenceName: data,
   );
-  KTAnswerUploadState setImageData({required List<SubjectiveAnswerSheetModel>? data}) =>
-     this.copyWith(
+  KTAnswerUploadState setMaxSequenceNameWithNo({required int no , required  int name}) => copyWith(
+    mMaxSequenceName: name,
+      mMaxSequenceNo:no
+  );
+  KTAnswerUploadState setInVisibleBottomSheet({required bool value}) => copyWith(
+     inVisibleBottomSheet: value
+  );
+
+  KTAnswerUploadState setMaxSequenceNameNoWithSubmitted({
+    required int no ,
+    required  int name   ,
+    required  bool? isSubmitted  ,
+    required  bool? isCompleted
+  }) => copyWith(
+      mMaxSequenceName: name,
+      mMaxSequenceNo:no,
+      isAlreadySubmitted:isSubmitted,
+      isCompleteSubmitted:isCompleted
+  );
+  KTAnswerUploadState setImageData({required List<SubjectiveAnswerSheetModel>? data,  bool? isNotEmptyImageList}) =>
+     copyWith(
     imageList: data,
+         isNotEmptyImageList: isNotEmptyImageList
   );
 
   KTAnswerUploadState setIsAlreadySubmitted({required bool? data}) =>

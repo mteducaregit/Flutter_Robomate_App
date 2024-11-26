@@ -7,32 +7,38 @@ import 'package:robomate/klt/features/upload/widget/upload_loaded_screen.dart';
 
 import '../../../../models/subjective_answer_sheet_model.dart';
 
-class KTAnswerPreviewContainerScreen extends StatelessWidget {
+class KTAnswerPreviewContainerScreen extends BasePage {
 
   SubjectiveAnswerSheetModel model ;
 
    KTAnswerPreviewContainerScreen({super.key , required  this.model});
 
+  @override
+  State<KTAnswerPreviewContainerScreen> createState() => _KTAnswerPreviewContainerScreenState();
+}
+
+class _KTAnswerPreviewContainerScreenState extends BaseState<KTAnswerPreviewContainerScreen> {
   Widget _buildImage(){
-    return Image.file(File(model.answerSheetImagePath??""));
+    return Image.file(File(widget.model.answerSheetImagePath??""));
   }
+
    Widget _buildImageName(){
-     return Text(model.answerSheetImageName??"",style: PoppinsTextStyle.semiBold(),);
+     return Text(widget.model.answerSheetImageName??"",style: PoppinsTextStyle.semiBold(),);
    }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       child: Column(
         children: [
-          _buildImage(),
-          SizedBox(height: 15),
+          Container(
+      height: 80.h,
+              child: _buildImage()),
           _buildImageName()
         ],
       ),
     );
   }
-
-
 }
 
 

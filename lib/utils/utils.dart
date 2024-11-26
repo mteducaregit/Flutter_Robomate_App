@@ -608,4 +608,30 @@ class Utils {
       return "${(fileSizeInBytes / GB).toStringAsFixed(2)} GB";
     }
   }
+
+  static String getFileSize(String filePath) {
+    try {
+      final file = File(filePath);
+      if (file.existsSync()) {
+        final bytes = file.lengthSync();
+        return formatFileSizeInt(bytes);
+      } else {
+        return 'File not found';
+      }
+    } catch (e) {
+      return 'Error';
+    }
+  }
+
+  static  String formatFileSizeInt(int bytes) {
+    if (bytes < 1024) {
+      return '$bytes B';
+    } else if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    } else if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    } else {
+      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+    }
+  }
 }

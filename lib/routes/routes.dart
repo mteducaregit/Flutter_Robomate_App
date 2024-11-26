@@ -20,6 +20,7 @@ import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtubeFullVideoScreen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
+import '../klt/features/answer_preview/answer_preview.dart';
 import '../klt/features/answers/answers_screen.dart';
 import '../klt/features/chapters/chapters_list_screen.dart';
 import '../klt/features/dynamic_answer/dynamic_answers_screen.dart';
@@ -28,6 +29,7 @@ import '../klt/features/dynamic_summary/dynamic_summary_screen.dart';
 import '../klt/features/questions/questions_screen.dart';
 import '../klt/features/structure/structure_screen.dart';
 import '../klt/features/summary/summary_screen.dart';
+import '../klt/features/upload/answer_rearrange.dart';
 import '../klt/features/upload/upload_screen.dart';
 import '../klt/features/welcome/welcome_screen.dart';
 import '../ui/book/bookList_screen.dart';
@@ -90,6 +92,9 @@ class Routes {
   static const String classScheduleScreen = "/ClassScheduleScreen";
   static const String synchronizeScreen = "/SynchronizeScreen";
   static const String performanceScreen = "/PerformanceScreen";
+  static const String testAnswerPreviewScreen = '/testAnswerPreviewScreen';
+
+  static const String answerReArrangeScreen = '/answerReArrangeScreen';
 
   //tablet View
 
@@ -136,7 +141,7 @@ class Routes {
     youtubeFullVideoScreen: (BuildContext context) =>
         const YoutubeFullVideoScreen(),
     prpoWebViewScreen: (BuildContext context) => const PrPoWebViewScreen(),
-
+    answerReArrangeScreen:(BuildContext context) => const AnswerRearrange(),
     // klt test module
     testChapterListScreen: (BuildContext context) =>
         const KTChaptersListScreen(),
@@ -155,6 +160,7 @@ class Routes {
     classScheduleScreen: (BuildContext context) => const ClassScheduleScreen(),
     synchronizeScreen: (BuildContext context) => const SynchronizeScreen(),
     performanceScreen: (BuildContext context) => const PerformanceScreen(),
+    testAnswerPreviewScreen:(BuildContext context) => const KTAnswerPreviewScreen(),
     //tablet view
     subjectDetailTabletScreen: (BuildContext context) =>
         const SubjectDetailTabletScreen(),

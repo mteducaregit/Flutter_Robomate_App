@@ -71,6 +71,8 @@ class AppSharedPref {
   final String _isQrScannerShow = "%1\$s_%2\$s_pref_is_qr_scanner_show";
   final String _dynamicTestTileLastDownload =
       "%1\$s_%2\$s_dynamic_test_tile_last_download";
+  final String _isFirstDynamicTestTileLastDownload =
+      "%1\$s_%2\$s_is_first_dynamic_test_tile_last_download";
 
   final String _dynamicSelectFromDate = "dynamicSelectFromDate";
   final String _dynamicSelectToDate = "dynamicSelectToDate";
@@ -914,6 +916,25 @@ class AppSharedPref {
       return data;
     }
     return null;
+  }
+
+  set isFirstDynamicTestTileLastDownload(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_isFirstDynamicTestTileLastDownload, [courseCode, productCode]), data);
+  }
+
+  bool get isFirstDynamicTestTileLastDownload {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isFirstDynamicTestTileLastDownload, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return false;
   }
 
   set dynamicSelectFromDate(String? data) {

@@ -15,7 +15,12 @@ final class KTAnswerUploadLoadDataEvent extends KTAnswerUploadEvent {
   KTAnswerUploadLoadDataEvent({ required this.answerUpload});
 
 }
+final class KTAnswerUploadLoadImageDataEvent extends KTAnswerUploadEvent {
 
+  AnswerUploadBloc answerUpload;
+  KTAnswerUploadLoadImageDataEvent({ required this.answerUpload});
+
+}
 final class KTAnswerUploadSettingTapEvent extends KTAnswerUploadEvent {
   AnswerUploadBloc answerUpload;
 
@@ -43,4 +48,15 @@ final class KTAnswerUploadAnswerSheetLongTapEvent extends KTAnswerUploadEvent {
   KTAnswerUploadAnswerSheetLongTapEvent({ required this.answerUpload});
 
 }
+final class KTAnswerUploadSubmitAnswerSheetDialogEvent extends KTAnswerUploadEvent {
 
+  AnswerUploadBloc answerUpload;
+  KTAnswerUploadSubmitAnswerSheetDialogEvent({ required this.answerUpload });
+
+}
+
+final class KTAnswerUploadSubmitAnswerSheetEvent extends KTAnswerUploadEvent {
+  AnswerUploadBloc answerUpload;
+  KTAnswerUploadSubmitAnswerSheetEvent({ required this.answerUpload });
+
+}

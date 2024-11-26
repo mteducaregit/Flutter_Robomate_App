@@ -192,8 +192,9 @@ String filterHelpText="Quickly find the test of your interest by applying filter
           .getDynamicTestTile(userCode, productCode, type, date)
           .then((value) async {
         var isResponseEmpty = true;
-        DynamicTestTileModel? dynamicTestTile =
-            DynamicTestTileModel.fromJson(value.data);
+
+        DynamicTestTileModel? dynamicTestTile = DynamicTestTileModel.fromJson(value.data);
+
         if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
           isResponseEmpty = false;
         }
@@ -211,8 +212,22 @@ String filterHelpText="Quickly find the test of your interest by applying filter
         if ((dynamicTestTile.testTile?.length ?? 0) > 0) {
           await insertDynamicTestTileData(dynamicTestTile?.testTile);
         }
-        commit(state.copyWith(
-            status: TestStatus.valid, testTileList: dynamicTestTile.testTile));
+
+        if(pref.isFirstDynamicTestTileLastDownload==true){
+          commit(state.copyWith(
+              status: TestStatus.valid, testTileList: dynamicTestTile.testTile));
+        }else{
+             String? date = pref.dynamicTestTileLastDownload ?? "";
+             pref.isFirstDynamicTestTileLastDownload=true;
+           await    getDynamicTestTile(
+                 userCode: userCode,
+                 productCode: productCode,
+                 type: type,
+                 date: date);
+
+        }
+
+
         await getDynamicSubjectListFromDB();
 
         return true;

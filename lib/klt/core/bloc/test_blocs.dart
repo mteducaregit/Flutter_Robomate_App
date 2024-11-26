@@ -8,6 +8,7 @@ import 'package:robomate/klt/features/structure/event/structure_one_time_bloc.da
 import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 
 import '../../features/answer_preview/bloc/answer_preview_bloc.dart';
+import '../../features/answer_preview/bloc/event/preview_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
 import '../../features/dynamic_answer/bloc/dynamic_answer_bloc.dart';
@@ -68,5 +69,6 @@ List<BlocProvider> testBlocs = [
 
   // image preview
   BlocProvider<KTAnswerPreviewBloc>(create: (context) => sl()),
+  BlocProvider<AnswerPreviewBloc>(create: (context) => sl()),
 
 ];

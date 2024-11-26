@@ -20,6 +20,7 @@ import 'package:robomate/storage/app_shared_pref.dart';
 import '../../../network/endpoints.dart';
 import '../../../network/interceptor.dart';
 import '../../features/answer_preview/bloc/answer_preview_bloc.dart';
+import '../../features/answer_preview/bloc/event/preview_bloc.dart';
 import '../../features/answers/bloc/answer_bloc.dart';
 import '../../features/chapters/bloc/chapters_test_bloc.dart';
 import '../../features/chapters/event/chapters_one_time_bloc.dart';
@@ -122,6 +123,7 @@ Future<void> _provideTestBloc() async {
 
   //  image preview
   sl.registerFactory<KTAnswerPreviewBloc>(() => KTAnswerPreviewBloc(repository: sl()));
+  sl.registerFactory<AnswerPreviewBloc>(() => AnswerPreviewBloc(repository: sl()));
 
 
 }

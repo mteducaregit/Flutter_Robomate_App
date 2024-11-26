@@ -1,11 +1,15 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data' as typed_data; // Alias for Uint8List
 
 import 'package:dio/dio.dart';
+import 'package:intl/intl.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../models/dynamic_test_Individual_model.dart';
 import '../models/dynamic_test_question_details_model.dart';
+import '../models/subjective_answer_sheet_model.dart';
 import '../network/app_exceptions.dart';
 import '../network/endpoints.dart';
 import 'base_repo.dart';
@@ -362,4 +366,155 @@ class TestRepository extends BaseRepository {
     }
   }
 
+  Future<Response> sendSubjectiveTestDetails(SubjectiveTestSummaryModel model) async {
+    try {
+       var url =Endpoints.subjectivePaperDetails;
+       final requestData = getSubjectiveTestActivityJSON(model);
+
+      return await dio.post(url,data: requestData);
+
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+
+  String getSubjectiveTestActivityJSON(SubjectiveTestSummaryModel subjectiveTestDetail) {
+    final Map<String, dynamic> obj = {};
+    try {
+      obj["SubjectivePaperCorrectionSummaryId"] =
+      (subjectiveTestDetail.subjPaperCorrectionSummaryId?.isEmpty ?? true)
+          ? ""
+          : subjectiveTestDetail.subjPaperCorrectionSummaryId;
+
+      obj["UserCode"] = subjectiveTestDetail.studentUserCode;
+      obj["ProductCode"] = subjectiveTestDetail.productCode;
+      obj["ProductContentCode"] = subjectiveTestDetail.productContentCode;
+      obj["TestCode"] = subjectiveTestDetail.testCode;
+
+      obj["SubmissionDate"] =
+      (subjectiveTestDetail.submissionDate?.isEmpty ?? true)
+          ? DateFormat("yyyy-MM-dd HH:mm").format(DateTime.now())
+          : subjectiveTestDetail.submissionDate;
+
+      obj["CorrectionStatus"] =
+      (subjectiveTestDetail.correctionStatus?.isEmpty ?? true)
+          ? "Uploading"
+          : subjectiveTestDetail.correctionStatus;
+
+      if (subjectiveTestDetail.totalPaperMark?.isNotEmpty ?? false) {
+        final totalMark = double.tryParse(subjectiveTestDetail.totalPaperMark!);
+        obj["TotalPaperMarks"] = totalMark != null ? totalMark.toStringAsFixed(2) : "";
+      }
+
+      if (subjectiveTestDetail.totalMarksScored?.isNotEmpty ?? false) {
+        final totalMarkScored = double.tryParse(subjectiveTestDetail.totalMarksScored!);
+        obj["TotalMarksScored"] = totalMarkScored != null ? totalMarkScored.toStringAsFixed(2) : "";
+      }
+
+      if (subjectiveTestDetail.correctBy?.isNotEmpty ?? false) {
+        obj["CorrectedBy"] = subjectiveTestDetail.correctBy;
+      }
+
+      if (subjectiveTestDetail.correctionDate?.isNotEmpty ?? false) {
+        obj["CorrectionDate"] = subjectiveTestDetail.correctionDate;
+      }
+
+      if (subjectiveTestDetail.createdOn?.isNotEmpty ?? false) {
+        obj["CreatedOn"] = subjectiveTestDetail.createdOn;
+      }
+
+      if (subjectiveTestDetail.createdBy?.isNotEmpty ?? false) {
+        obj["CreatedBy"] = subjectiveTestDetail.createdBy;
+      }
+
+      if (subjectiveTestDetail.modifiedOn?.isNotEmpty ?? false) {
+        obj["ModifiedOn"] = subjectiveTestDetail.modifiedOn;
+      }
+
+      if (subjectiveTestDetail.modifiedBy?.isNotEmpty ?? false) {
+        obj["ModifiedBy"] = subjectiveTestDetail.modifiedBy;
+      }
+
+      obj["IsDeleted"] = subjectiveTestDetail.isDeleted ?? false;
+    } catch (e) {
+      print("Error while creating JSON: $e");
+    }
+    return jsonEncode(obj);
+  }
+
+  Future<Response>  sendSubjectivePaperImageDetails(SubjectiveAnswerSheetModel model) async{
+    try {
+      var url =Endpoints.subjectivePaperImageDetails;
+      final requestData = getSubAnswersheetJSON(model);
+      return await dio.post(url,data: requestData);
+
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+
+  }
+  String getSubAnswersheetJSON(SubjectiveAnswerSheetModel subAnswersheetDetail) {
+    Map<String, dynamic> obj = {};
+    String encodedImage = "";
+
+    try {
+      obj["SubjectivePaperCorrectionAnswerSheetId"] = subAnswersheetDetail.answerSheetId!=null? subAnswersheetDetail.answerSheetId.toString() : "";
+
+      obj["SubjectivePaperCorrectionSummaryId"] = subAnswersheetDetail.subjPaperCorrectionSummaryId?.isEmpty ?? true
+          ? ""
+          : subAnswersheetDetail.subjPaperCorrectionSummaryId;
+
+      if (subAnswersheetDetail.answerSheetImagePath?.isNotEmpty ?? false) {
+        // Read the image file
+        File imageFile =   File(subAnswersheetDetail.answerSheetImagePath!);
+        if (imageFile.existsSync()) {
+          typed_data.Uint8List imageBytes = imageFile.readAsBytesSync();
+          encodedImage = "data:image/jpeg;base64,${base64Encode(imageBytes)}";
+          obj["AnswerSheetImage"] = encodedImage;
+        }
+      } else {
+        obj["AnswerSheetImage"] = "";
+      }
+
+      obj["CorrectionDetails"] = subAnswersheetDetail.correctionDetails?.isEmpty ?? true
+          ? ""
+          : subAnswersheetDetail.correctionDetails;
+      obj["SheetSequenceNo"] = subAnswersheetDetail.sheetSequenceNo ?? 0;
+      obj["CreatedOn"] = subAnswersheetDetail.createdOn?.isEmpty ?? true
+          ? ""
+          : subAnswersheetDetail.createdOn;
+      obj["CreatedBy"] = subAnswersheetDetail.createdBy?.isEmpty ?? true
+          ? ""
+          : subAnswersheetDetail.createdBy;
+      obj["ModifiedOn"] = subAnswersheetDetail.modifiedOn?.isEmpty ?? true
+          ? ""
+          : subAnswersheetDetail.modifiedOn;
+      obj["ModifiedBy"] = subAnswersheetDetail.modifiedBy?.isEmpty ?? true
+          ? ""
+          : subAnswersheetDetail.modifiedBy;
+      obj["IsDeleted"] = subAnswersheetDetail.isDeleted ?? false;
+    } catch (e) {
+      print("Error while generating JSON: $e");
+    }
+
+    return jsonEncode(obj);
+  }
+
+  Future<Response>  sendSubjectiveTestSummeryStatusDetails(SubjectiveTestSummaryModel model)async {
+    try {
+      var url =sprintf( Endpoints.subjectivePaperUploadStatusDetails,[model.subjPaperCorrectionSummaryId,model.correctionStatus]);
+      return await dio.post(url);
+
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+
+  }
 }

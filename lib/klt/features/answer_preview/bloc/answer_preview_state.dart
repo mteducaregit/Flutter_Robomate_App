@@ -1,31 +1,31 @@
 part of 'answer_preview_bloc.dart';
 
 class KTAnswerPreviewState {
-  KTAnswerUploadModel data;
+  SubjectiveAnswerSheetModel? data;
   List<SubjectiveAnswerSheetModel>? imageList;
-int? index ;
+int currentIndex=0 ;
 
   KTAnswerPreviewState({
     required this.data,
     required this.imageList,
-       this.index
+    required this.currentIndex
   });
 
   factory KTAnswerPreviewState.initial() => KTAnswerPreviewState(
-      data: KTAnswerUploadModel.initial(), imageList:[] );
+      data: SubjectiveAnswerSheetModel.initial(), imageList:[] ,currentIndex:0 );
 
   KTAnswerPreviewState copyWith({
-    KTAnswerUploadModel? data,
+    SubjectiveAnswerSheetModel? data,
     List<SubjectiveAnswerSheetModel>? imageList,
-    int? index
+    int? currentIndex
   }) =>
       KTAnswerPreviewState(
           data: data ?? this.data,
         imageList:imageList ?? this.imageList ,
-          index:index ?? this.index
+          currentIndex:currentIndex  ?? this.currentIndex
       );
 
-  KTAnswerPreviewState setData({required KTAnswerUploadModel data}) => copyWith(
+  KTAnswerPreviewState setData({required SubjectiveAnswerSheetModel? data}) => copyWith(
         data: data,
       );
 
@@ -35,7 +35,7 @@ int? index ;
   );
   KTAnswerPreviewState setIndex({required int  index}) =>
       copyWith(
-        index: index,
+        currentIndex: index,
       );
 
 

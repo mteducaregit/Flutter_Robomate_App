@@ -70,7 +70,7 @@ class Authenticator extends Interceptor {
           }
         } catch (e) {
           AppLogger.debug(tag: "TokenRefreshError", message: e);
-          _clearQueueWithFailure(err);
+         /* _clearQueueWithFailure(err);*/
         } finally {
           _isRefreshing = false;
         }
@@ -91,7 +91,12 @@ class Authenticator extends Interceptor {
   }
 
   void _addToQueue(DioException err, ErrorInterceptorHandler handler) {
-    _requestQueue.add({'err': err, 'handler': handler});
+    /*_requestQueue.add({'err': err, 'handler': handler});*/
+    if (!_requestQueue.any((request) => request['err'] == err)) {
+      _requestQueue.add({'err': err, 'handler': handler});
+    } else {
+      print("Error already in the queue. Skipping.");
+    }
   }
 
   Future<String?> _refreshToken() async {
@@ -106,7 +111,7 @@ class Authenticator extends Interceptor {
     }
     return null;
   }
-
+/*
   Future<void> _retryQueuedRequests(String token) async {
     final headers = _headersWithToken(token);
     for (var request in List.from(_requestQueue)) {
@@ -120,8 +125,23 @@ class Authenticator extends Interceptor {
       }
     }
     _requestQueue.clear();
+  }*/
+  Future<void> _retryQueuedRequests(String token) async {
+    final headers = _headersWithToken(token);
+    await Future.wait(_requestQueue.map((request) async {
+      final requestOptions = request['err'].requestOptions;
+      requestOptions.headers.addAll(headers);
+      try {
+        final response = await _dio.fetch(requestOptions);
+        request['handler'].resolve(response);
+      } catch (e) {
+        if (e is DioException) {
+          request['handler'].reject(e);
+        }
+      }
+    }));
+    _requestQueue.clear();
   }
-
   void _clearQueueWithFailure(DioException error) {
     for (var request in _requestQueue) {
       request['handler'].reject(error);

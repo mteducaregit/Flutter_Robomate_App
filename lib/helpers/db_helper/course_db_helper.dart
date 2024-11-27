@@ -4212,7 +4212,7 @@ static Future<List<SubjectiveTestSummaryModel>> getSubjectiveTestSummaryDetails(
     CourseDBManager db = await CourseDBManager.getInstance();
      try{
        Map<String, dynamic> cv = {
-         'SubjPaperCorrectionSummaryId': SummaryId, // Replace with your actual column name
+         'SubjPaperCorrectionSummaryId': SummaryId,
        };
        String tableName='';
        if (TestTypeCode.equalsIgnoreCase("04")==true) {
@@ -4222,8 +4222,8 @@ static Future<List<SubjectiveTestSummaryModel>> getSubjectiveTestSummaryDetails(
        }
 
        if(tableName.isNotEmpty){
-         String whereClause1 = "${CourseDBTableColumn.colSubjAnswerSheetTestCode} ='${TestCode}'  AND   ${CourseDBTableColumn.colSubjAnswerSheetCreatedBy} ='${userCode}'";
-         String whereClause2 = "${CourseDBTableColumn.colSubjAnswerSheetTestCode} ='${TestCode}'  AND   StudentUserCode ='${userCode}'";
+         String whereClause1 = "${CourseDBTableColumn.colSubjAnswerSheetTestCode} = '${TestCode}'  AND   ${CourseDBTableColumn.colSubjAnswerSheetCreatedBy} = '${userCode}'";
+         String whereClause2 = "${CourseDBTableColumn.colSubjAnswerSheetTestCode} = '${TestCode}'  AND   StudentUserCode = '${userCode}'";
 
          await db.updateWithConfig(
              tableName,
@@ -4239,7 +4239,7 @@ static Future<List<SubjectiveTestSummaryModel>> getSubjectiveTestSummaryDetails(
        }
 
      }catch(e){
-
+AppLogger.log(e.toString());
      }
 
       return SummaryId;
@@ -4261,11 +4261,12 @@ static Future<List<SubjectiveTestSummaryModel>> getSubjectiveTestSummaryDetails(
         columnNameLocalId=CourseDBTableColumn.columnEolSubjectAnswerSheetId;
       } else if ((testTypeCode.equalsIgnoreCase("06")==true) || (testTypeCode.equalsIgnoreCase("05")==true) ){
         tableName = CourseDBTableColumn.tableEOCSubjAnswerSheetDetails;
-      }        columnNameLocalId=CourseDBTableColumn.columnEocSubjectAnswerSheetId;
+        columnNameLocalId=CourseDBTableColumn.columnEocSubjectAnswerSheetId;
+      }
 
 
       if(tableName.isNotEmpty){
-        String whereClause = "$columnNameLocalId ='$answerId'  AND   ${CourseDBTableColumn.columnTestSummaryId} ='$SummaryId'";
+        String whereClause = "$columnNameLocalId = '$answerId' AND ${CourseDBTableColumn.columnTestSummaryId} = '$SummaryId'";
         await db.updateWithConfig(
             tableName,
             cv,
@@ -4278,7 +4279,7 @@ static Future<List<SubjectiveTestSummaryModel>> getSubjectiveTestSummaryDetails(
 AppLogger.log(e.toString());
     }
 
-    return answerServerId;
+    return SummaryId;
 
   }
 
@@ -4296,7 +4297,7 @@ AppLogger.log(e.toString());
 
      await   db.rawQueryAllRows(query);
     }catch(e){
-
+    AppLogger.log(e.toString());
     }
   }
 
@@ -4305,7 +4306,7 @@ AppLogger.log(e.toString());
      try{
        CourseDBManager db = await CourseDBManager.getInstance();
 
-       String query = "select * from SubjectiveTestScoreSummaryDetails where SubjPaperCorrectionSummaryId = '${ serverSummaryId}'";
+       String query = "select * from SubjectiveTestScoreSummaryDetails where SubjPaperCorrectionSummaryId = '$serverSummaryId'";
       var contentList=  await   db.rawQueryAllRows(query);
 
        for( var content in contentList??[]){

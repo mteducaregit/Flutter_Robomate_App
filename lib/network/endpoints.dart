@@ -145,7 +145,7 @@ class Endpoints {
   static const String dynamicTestEventStatus = "Device/SubmitUserAccess";
   static const String subjectivePaperDetails = "lmsService/startPaperUpload";
   static const String subjectivePaperImageDetails = "lmsService/uploadPaperImage";
-  static const String subjectivePaperUploadStatusDetails="lmsService/setUploadStatus?subjectivePaperCorrectionSummaryId=%1\$s;correctionStatus=%2\$s";
+  static const String subjectivePaperUploadStatusDetails="lmsService/setUploadStatus?subjectivePaperCorrectionSummaryId=%1\$s&correctionStatus=%2\$s";
 
 }
 

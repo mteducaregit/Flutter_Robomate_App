@@ -334,9 +334,11 @@ class KTStructureBloc extends Bloc<KTStructureEvent, KTStructureState> {
         oneTimeBloc.add(StructureOneTimeNavigateEvent(
             route: Routes.testWelcomeScreen, arguments: null));
       } else {
+
+         var isSubjectiveTestUploaded= await repository.isSubjectiveTestUploaded(testCode: data.testCode);
         // navigate to AnswerUploadScreen
         KTAnswerUploadModel model =
-        KTAnswerUploadModel.wrap(data: data, color: state.color);
+        KTAnswerUploadModel.wrap(data: data,isTestUploaded:isSubjectiveTestUploaded, color: state.color);
         oneTimeBloc.add(StructureOneTimePassUploadEvent(model: model));
         oneTimeBloc.add(StructureOneTimeNavigateEvent(
             route: Routes.testAnswerUploadScreen, arguments: null));

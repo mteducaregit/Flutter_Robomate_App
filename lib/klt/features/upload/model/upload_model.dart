@@ -29,14 +29,16 @@ class KTAnswerUploadModel {
       isTestUploaded: true);
 
   factory KTAnswerUploadModel.wrap(
-          {required ProductContentDetailModel data, required String color}) =>
+          {required ProductContentDetailModel data,
+            required bool? isTestUploaded,
+            required String color}) =>
       KTAnswerUploadModel(
           testName: data.productContentDisplayName ?? '',
           testCode: data.testCode ?? '',
           testTypeCode: data.contentTypeCode ?? '',
           productContentCode: data.productContentCode ?? '',
           testTotalMarks: data.paperTotalMarks ?? '',
-          isTestUploaded: true,
+          isTestUploaded: isTestUploaded ?? false,
           color: color);
 }
 

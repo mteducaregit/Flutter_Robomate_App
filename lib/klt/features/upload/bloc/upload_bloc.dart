@@ -85,21 +85,23 @@ class KTAnswerUploadBloc
        message: "Answersheet upload process initialising. Please don\'t press back button till process completes."));
    var responseMessage = await repository.sendSubjectiveTestDetails(
        model: image);
+
    var summaryId = await repository.updateSummaryIdToPaperAnswerSheet(
        SummaryId: responseMessage,
        TestCode: state.data.testCode,
-       TestTypeCode: state.data.testTypeCode,
+       TestTypeCode: image.testTypeCode??"",
        userCode: SessionManager.instance.userModel.userCode ?? ""
+   );
+
+   var answerSheetList = await repository.getSubjectivePaperImageDetails(
+       testTypeCode: image.testTypeCode ?? "",
+       summaryID: summaryId ?? ""
    );
 
    // end  send Subjective TestDetails
 
    // start  send Subjective TestDetails
 
-   var answerSheetList = await repository.getSubjectivePaperImageDetails(
-       testTypeCode: image.testTypeCode ?? "",
-       summaryID: summaryId ?? ""
-   );
    mTotalListSizeFixed = mListSizeVariable = answerSheetList.length;
     if(answerSheetList.isNotEmpty) {
       for (var model in answerSheetList) {
@@ -197,6 +199,29 @@ Future<void> _tapAnswerSheet({
     required AnswerUploadBloc answerUpload,
     required Emitter<KTAnswerUploadState> emitter}) async {
     final controller = WebViewController();
+    controller ..setJavaScriptMode(JavaScriptMode.unrestricted)
+    ..setBackgroundColor(Colors.white)
+    ..setNavigationDelegate(
+    NavigationDelegate(
+    onProgress:(_)=>
+    {
+      controller.runJavaScript("document.body.style.zoom = '2.0';"),
+
+    },
+    onPageStarted: (_) =>
+    {
+    AppLogger.log("onPageStarted"),
+      controller.runJavaScript("document.body.style.zoom = '2.0';"),
+    },
+    onWebResourceError: (_) =>
+    {
+    AppLogger.log("onWebResourceError"),
+      controller.runJavaScript("document.body.style.zoom = '2.0';"),
+    },
+    ),
+    );
+
+    controller.enableZoom(true);
 
     final data =
         await repository.getSubjectiveTest(testCode: state.data.testCode);
@@ -303,11 +328,11 @@ if(data.isEmpty){
            KTAnswerUploadState>();
        Completer<KTAnswerUploadState> completer4 = Completer<
            KTAnswerUploadState>();
-
        var answerSheet = await repository.getSubjectiveAnswerSheetList(
            testTypeCode: state.data.testTypeCode,
            testCode: state.data.testCode,
            userCode: SessionManager.instance.userModel.userCode ?? "");
+
        if (answerSheet?.isNotEmpty == true) {
          for (SubjectiveAnswerSheetModel model in answerSheet ?? []) {
            Completer<KTAnswerUploadState> completer2 = Completer<
@@ -353,15 +378,40 @@ if(data.isEmpty){
   Future<void> _settingForAlreadyUploadStarts( {required Emitter<KTAnswerUploadState> emitter}) async{
 
 if(state.isAlreadySubmitted==true){
-  emitter(state.setCancelContainer(data: false));
-  emitter(state.setCameraContainer(data: false));
-if(state.isCompleteSubmitted==true){
-  emitter(state.setAlreadyUploadContainerText(data: "You have already submitted the paper. Please click on \'View Solution\' to see corrected papers."));
-}else{
-  emitter(state.setAlreadyUploadContainerText(data: "You have already submitted the paper. Please click on \'Resume Upload\' to complete submission."));
-}
+  Completer<KTAnswerUploadState> completer1 = Completer<
+      KTAnswerUploadState>();
+  Completer<KTAnswerUploadState> completer2 = Completer<
+      KTAnswerUploadState>();
 
-  emitter(state.setSubmitContainerText(data: "Resume Upload"));
+  Completer<KTAnswerUploadState> completer3 = Completer<
+      KTAnswerUploadState>();
+  Completer<KTAnswerUploadState> completer4 = Completer<
+      KTAnswerUploadState>();
+
+  emitter(state.setCancelContainer(data: false));
+  completer1.complete(state.setCancelContainer(data: false));
+
+  var stateToRetern1 = await completer1.future;
+  emit(stateToRetern1);
+
+  completer2.complete(state.setCameraContainer(data: false));
+
+  var stateToRetern2 = await completer2.future;
+  emit(stateToRetern2);
+
+if(state.isCompleteSubmitted==true){
+  emitter(state.setAlreadyUploadContainerText(data: ""));
+}else{
+  emitter(state.setAlreadyUploadContainerText(data: ""));
+}
+ var text= state.isCompleteSubmitted==true? "You have already submitted the paper. Please click on \'View Solution\' to see corrected papers.":"You have already submitted the paper. Please click on \'Resume Upload\' to complete submission.";
+  completer3.complete(state.setAlreadyUploadContainerText(data: text));
+  var stateToRetern3 = await completer3.future;
+  emit(stateToRetern3);
+
+  completer4.complete(state.setSubmitContainerText(data: "Resume Upload"));
+  var stateToRetern4 = await completer4.future;
+  emit(stateToRetern4);
 
 }
 

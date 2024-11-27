@@ -141,5 +141,7 @@ abstract class TestModuleRepository {
 Future<void> sendSubjectiveTestSummeryStatusDetails({required SubjectiveTestSummaryModel model});
 
   Future<void> updateSyncStatus({required String tableName, required String columnName, required String columnValue, required String coCoulumnIsSync});
-
+  Future<bool?> isSubjectiveTestUploaded({
+    String? testCode
+});
 }

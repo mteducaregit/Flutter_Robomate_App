@@ -467,28 +467,43 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
 
   @override
   Future<List<SubjectiveTestDeleteSummaryModel>> getSubjectiveTestDeleteSummaryDetails() async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
     return await CourseDBHelper.getSubjectiveTestDeleteSummaryDetails(SessionManager.instance.userModel.userCode);
 
   }
 
   @override
   Future<List<SubjectiveAnswerSheetModel>> getSubjectivePaperImageDetails({required String testTypeCode, required String summaryID}) async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
     return await CourseDBHelper.getSubjectivePaperImageDetails(testTypeCode: testTypeCode ,summaryID: summaryID);
   }
 
   @override
   Future<String> manipulateSubjectiveTestSummaryDetails({required SubjectiveTestSummaryModel model})async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
     return await CourseDBHelper.manipulateSubjectiveTestSummaryDetails(model : model);
   }
 
   @override
   Future<int> manipulateIndSubjectiveAnswerSheetPaper({required SubjectiveAnswerSheetModel model}) async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
     return await CourseDBHelper.manipulateIndSubjectiveAnswerSheetPaper(model : model);
 
   }
 
   @override
   Future<List<SubjectiveAnswerSheetModel>?> getSubjectiveAnswerSheetList({required String testTypeCode, required String testCode, required String userCode}) async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
      return  await CourseDBHelper.getSubjectiveAnswersheetList(testTypeCode:testTypeCode,testCode:testCode,userCode:userCode);
 
   }
@@ -584,6 +599,10 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
 
   @override
   Future<List<SubjectiveTestSummaryModel>> getSubjectiveTestSummaryDetails({required String userCode, required String productContentCode}) async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
+
     return await CourseDBHelper.getSubjectiveTestSummaryDetails(userCode : userCode , productContentCode:productContentCode );
 
 
@@ -596,6 +615,10 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
     required String TestTypeCode,
     required String userCode
   }) async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
+
     return await CourseDBHelper.updateSummaryIdToPaperAnswerSheet(
         SummaryId : SummaryId ,
         TestCode:TestCode ,
@@ -619,7 +642,9 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
 
   @override
   Future<String?> setServerAnswerSheetIdToPaper({String? summaryId, int? answerId, String? answerServerId, required String testTypeCode})async {
-
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
     return await CourseDBHelper.setServerAnswerSheetIdToPaper(
         SummaryId : summaryId ,
         answerId:answerId ,
@@ -629,11 +654,17 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
 
   @override
   Future<void> isSubjectiveTestUploadComplete({String? serverSummaryId, required String testTypeCode}) async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
     await CourseDBHelper.isSubjectiveTestUploadComplete(serverSummaryId:serverSummaryId,testTypeCode:testTypeCode);
   }
 
   @override
   Future<SubjectiveTestSummaryModel> getSummaryIdWiseSubjectiveTestSummaryDetails({String? serverSummaryId}) async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
     return await CourseDBHelper.getSummaryIdWiseSubjectiveTestSummaryDetails(serverSummaryId:serverSummaryId);
   }
 
@@ -641,11 +672,31 @@ class TestModuleRepositoryImpl extends TestModuleRepository {
   Future<void> sendSubjectiveTestSummeryStatusDetails({required SubjectiveTestSummaryModel model}) async{
     final TestRepository testRepository = TestRepository();
     await testRepository.sendSubjectiveTestSummeryStatusDetails(model);
+    pref.disableAppCode=false;
   }
 
   @override
   Future<void> updateSyncStatus({required String tableName, required String columnName, required String columnValue, required String coCoulumnIsSync}) async{
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
      await CourseDBHelper.updateSyncStatus(tableName,columnName,columnValue,coCoulumnIsSync);
+  }
+
+  @override
+  Future<bool?> isSubjectiveTestUploaded({String? testCode}) async{
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+      '${SessionManager.instance.selectedProduct.productCode}.db';
+      var userCode = SessionManager.instance.userModel.userCode;
+
+      return await CourseDBHelper.isSubjectiveTestUploaded(
+          testCode: testCode, userCode: userCode);
+
+    } catch (e) {
+      return null;
+    }
   }
 
 

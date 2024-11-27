@@ -18,6 +18,7 @@ class KTAnswerUploadScreen extends StatefulWidget {
 }
 
 class KTAnswerUploadScreenState extends State<KTAnswerUploadScreen> {
+  bool _isBackButtonEnabled = true;
 
   void _passPreview({required SubjectiveAnswerSheetModel? data, required int index}) {
     BlocProvider.of<KTAnswerPreviewBloc>(context).add(
@@ -51,9 +52,11 @@ Navigator.of(context).pushNamed(route, arguments: arguments);
         case AnswerUploadInitial():
           break;
         case AnswerUploadLoading():
+          _isBackButtonEnabled=false;
           handleLoading(state.message);
         break;
         case AnswerUploadSnack():
+          _isBackButtonEnabled=true;
           hideLoader(context);
            if(state.isSuccess!=true) {
              AppMessage.errorMessage(state.message);
@@ -64,94 +67,108 @@ Navigator.of(context).pushNamed(route, arguments: arguments);
         case AnswerUploadClearMemoryDialog():
           break;
         case AnswerUploadNavigate():
+          _isBackButtonEnabled=true;
+
           _navigate(route: state.route, arguments: state.arguments);
           break;
         case AnswerUploadAlertOkDialog():
+          _isBackButtonEnabled=true;
+
           AppMessage.showAlertDialog(context, title: state.title, content:  state.message, positiveButtonText: "OK");
         break;
         case AnswerUploadPassPreview():
+          _isBackButtonEnabled=true;
+
           _passPreview(data: state.data , index: state.index);
         break;
         case AnswerUploadDialog():
+          _isBackButtonEnabled=true;
+
           _handleOkDialog(context, title: state.title, content:  state.message);
         break;
 
         case AnswerUploadShowPopUp():
+          _isBackButtonEnabled=true;
           _showPopUp();
         break;
       }},
 
       child: BlocBuilder<KTAnswerUploadBloc, KTAnswerUploadState>(
         builder: (context, state) {
-          return Scaffold(
-              appBar: AppBar(
-                elevation: 1,
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
-                title: Text(
-                  state.data.testName,
-                  style:
-                      const PoppinsTextStyle.medium(color: Colors.black).size16(),
-                ),
-              ),
-              body: switch (state.uiState) {
-                UploadUiLoading() => const Center(
-                    child: CircularProgressIndicator(),
+          return WillPopScope(
+            onWillPop: () async {
+              return _isBackButtonEnabled;
+            },
+            child: Scaffold(
+                appBar: AppBar(
+                  elevation: 1,
+                  leading: IconButton(
+                    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
                   ),
-                UploadUiError() => Container(),
-                UploadUiLoaded() => UploadLoadedScreen(
-                    settingTap:(){
-                      BlocProvider.of<KTAnswerUploadBloc>(context).add(
-                        KTAnswerUploadSettingTapEvent(answerUpload:  BlocProvider.of<AnswerUploadBloc>(context)),
-                      );
-                    },
-                    addImageTap: () {
-                      BlocProvider.of<KTAnswerUploadBloc>(context).add(
-                        KTAnswerUploadAddImageTapEvent(answerUpload:  BlocProvider.of<AnswerUploadBloc>(context)),
-                      );
-                    },
-                    controller: (state.uiState as UploadUiLoaded).controller,
-                  freeSpace: (state.uiState as UploadUiLoaded).freeSpace.toStringAsFixed(2),
-                  diskSpace: (state.uiState as UploadUiLoaded).diskSpace.toStringAsFixed(2),
-                  imageList: state.imageList,
-                  inVisibleBottomScreen: state.inVisibleBottomSheet,
-                  visibleCancelContainer:state.visibleCancelContainer,
-                  visibleCameraContainer:state.visibleCameraContainer,
-                  visibleAlreadyUploadContainer:state.visibleAlreadyUploadContainer,
-                  textAlreadyUploadContainer:state.textAlreadyUploadContainer,
-                  textSubmitContainer:state.textSubmitContainer,
-                  isCompleted: state.isCompleteSubmitted,
-                  reArrangeTap: () {
-                       if(state.imageList?.isNotEmpty==true) {
-                         goToReArrangeScreen(state.imageList);
-                       }else{
-                         BlocProvider.of<AnswerUploadBloc>(context).add(AnswerUploadSnackEvent(message: 'Please add AnswerSheet to rearrange.') );
-                       }
-                  },
-                  answerSheetTap: (int index) {
-                    BlocProvider.of<KTAnswerUploadBloc>(context).add(
-                      KTAnswerUploadAnswerSheetTapEvent(answerUpload:  BlocProvider.of<AnswerUploadBloc>(context), index: index),
-                    );
-                  },
-                  submitAnswer: () {
-                    if(state.imageList?.isNotEmpty==true) {
-
-                      BlocProvider.of<KTAnswerUploadBloc>(context).add(
-                    KTAnswerUploadSubmitAnswerSheetDialogEvent(answerUpload:  BlocProvider.of<AnswerUploadBloc>(context)),
-                  );
-                      } else{
-                      BlocProvider.of<AnswerUploadBloc>(context).add(AnswerUploadSnackEvent(message: 'Image is empty ') );
-
-                    }
-                },
-
-                  answerSheetLongPress: () {},
+                  title: Text(
+                    state.data.testName,
+                    style:
+                        const PoppinsTextStyle.medium(color: Colors.black).size16(),
+                  ),
                 ),
-              });
+                body: switch (state.uiState) {
+                  UploadUiLoading() => const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  UploadUiError() => Container(),
+                  UploadUiLoaded() => UploadLoadedScreen(
+                      settingTap:(){
+                        BlocProvider.of<KTAnswerUploadBloc>(context).add(
+                          KTAnswerUploadSettingTapEvent(answerUpload:  BlocProvider.of<AnswerUploadBloc>(context)),
+                        );
+                      },
+                      addImageTap: () {
+                        BlocProvider.of<KTAnswerUploadBloc>(context).add(
+                          KTAnswerUploadAddImageTapEvent(answerUpload:  BlocProvider.of<AnswerUploadBloc>(context)),
+                        );
+                      },
+                      controller: (state.uiState as UploadUiLoaded).controller,
+                    freeSpace: (state.uiState as UploadUiLoaded).freeSpace.toStringAsFixed(2),
+                    diskSpace: (state.uiState as UploadUiLoaded).diskSpace.toStringAsFixed(2),
+                    imageList: state.imageList,
+                    inVisibleBottomScreen: state.inVisibleBottomSheet,
+                    visibleCancelContainer:state.visibleCancelContainer,
+                    visibleCameraContainer:state.visibleCameraContainer,
+                    visibleAlreadyUploadContainer:state.visibleAlreadyUploadContainer,
+                    textAlreadyUploadContainer:state.textAlreadyUploadContainer,
+                    textSubmitContainer:state.textSubmitContainer,
+                    isCompleted: state.isCompleteSubmitted,
+                    reArrangeTap: () {
+                         if(state.imageList?.isNotEmpty==true) {
+                           goToReArrangeScreen(state.imageList);
+                         }else{
+                           BlocProvider.of<AnswerUploadBloc>(context).add(AnswerUploadSnackEvent(message: 'Please add AnswerSheet to rearrange.') );
+                         }
+                    },
+                    answerSheetTap: (int index) {
+                      BlocProvider.of<KTAnswerUploadBloc>(context).add(
+                        KTAnswerUploadAnswerSheetTapEvent(answerUpload:  BlocProvider.of<AnswerUploadBloc>(context), index: index),
+                      );
+                    },
+                    submitAnswer: () {
+                      if(state.imageList?.isNotEmpty==true) {
+
+                        BlocProvider.of<KTAnswerUploadBloc>(context).add(
+                      KTAnswerUploadSubmitAnswerSheetDialogEvent(answerUpload:  BlocProvider.of<AnswerUploadBloc>(context)),
+                    );
+                        } else{
+                        BlocProvider.of<AnswerUploadBloc>(context).add(AnswerUploadSnackEvent(message: 'Image is empty ') );
+
+                      }
+                  },
+
+                    answerSheetLongPress: () {},
+                  ),
+                }),
+          );
         },
       ),
     );

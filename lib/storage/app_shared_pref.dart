@@ -134,6 +134,8 @@ class AppSharedPref {
   final String _gamificationEventSeq = "gamificationEventSeq";
   final String _isSolution = "isSolution";
   final String _testAttemptAPICalled = "testAttemptAPICalled";
+  final String _disableAppCode = "disableAppCode";
+
   final String _sdCartLocationSet = "sdCartLocationSet";
   final String _productDBCopySuccessFull =
       "%1\$s_%2\$s_productDBCopySuccessFull";
@@ -1384,6 +1386,17 @@ class AppSharedPref {
     return false;
   }
 
+  set disableAppCode(bool? data) {
+    _saveToDisk(_disableAppCode, data);
+  }
+
+  bool? get disableAppCode {
+    var data = _getFromDisk(_disableAppCode);
+    if (data != null) {
+      return data;
+    }
+    return false;
+  }
   set sdCartLocation(bool? data) {
     _saveToDisk(_sdCartLocationSet, data);
   }

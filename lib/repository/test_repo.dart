@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:robomate/models/subject_test_summary_model.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '../helpers/app_helper.dart';
 import '../models/dynamic_test_Individual_model.dart';
 import '../models/dynamic_test_question_details_model.dart';
 import '../models/subjective_answer_sheet_model.dart';
@@ -507,12 +508,25 @@ class TestRepository extends BaseRepository {
 
   Future<Response>  sendSubjectiveTestSummeryStatusDetails(SubjectiveTestSummaryModel model)async {
     try {
+      pref.disableAppCode=true;
       var url =sprintf( Endpoints.subjectivePaperUploadStatusDetails,[model.subjPaperCorrectionSummaryId,model.correctionStatus]);
-      return await dio.post(url);
+      return await dio.post(url,
+          options: Options(headers: {
+        "appversion": AppHelper.instance.getVersionNumber(),
+        "AppId": "1",
+        "DeviceCode": pref.deviceCode,
+        "Token": pref.token,
+        "InstitutionId":'${pref.userModel?.institutionId??0}',
+      })
+      );
 
     } on DioException catch (error) {
+      pref.disableAppCode=false;
+
       throw AppExceptions.fromDioError(error).errorMessage();
+
     } catch (e) {
+      pref.disableAppCode=false;
       rethrow;
     }
 

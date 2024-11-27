@@ -43,7 +43,9 @@ class AppInterceptors extends Interceptor {
       options.headers.putIfAbsent('token', () => _pref.token);
     }
     //
-    options.headers.putIfAbsent('AppCode', () => "LMS");
+    if (_pref.disableAppCode !=true) {
+      options.headers.putIfAbsent('AppCode', () => "LMS");
+    }
     options.headers.putIfAbsent('AppId', () => "1");
     options.headers
         .putIfAbsent('appversion', () => AppHelper.instance.getVersionNumber());

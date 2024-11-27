@@ -282,6 +282,8 @@ String getHelpText(int index)
           "http://roboestore.robomateplus.com/default.aspx?Token=%1\$s&CI=%2\$s",
           [token, selectedProduct?.courseCode]);
     }
+    goToStorePage(context, url);
+
   }
 
   renew(BuildContext context, ProductModel? selectedProduct) {

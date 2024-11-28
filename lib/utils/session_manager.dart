@@ -22,6 +22,8 @@ class SessionManager {
 
   List<SubjectListModel> listSubject = [];
   SubjectListModel? selectedSubject;
+  int selectedSubjectIndex=0;
+
   ChapterModuleModel? selectedChapterModule;
   String chapterCode = "";
 

@@ -65,9 +65,13 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (_tabController != null) {
-      _tabController?.animateTo(
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!));
+    try{
+      if (_tabController != null) {
+       _tabController?.animateTo(SessionManager.instance.selectedSubjectIndex);
+
+        //  _tabController?.animateTo(_listSubject.indexOf(SessionManager.instance.selectedSubject!));
+      }}catch(e){
+
     }
     return Scaffold(
       appBar: context.deviceType() == ScreenType.mobile
@@ -473,9 +477,11 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
   }
 
   void _handleTabSelection() {
-    SessionManager.instance.selectedSubject = SessionManager
+    SessionManager.instance.selectedSubjectIndex =_tabController?.index ?? 0;
+
+ /*   SessionManager.instance.selectedSubject = SessionManager
         .instance.listSubject
-        .elementAtOrNull(_tabController?.index ?? 0);
+        .elementAtOrNull(_tabController?.index ?? 0);*/
     getChapterList();
     setState(() {});
   }

@@ -52,8 +52,9 @@ class _TestScreenState extends BaseState<TestScreen>
   Widget build(BuildContext context) {
     try {
       if (_tabController != null) {
-        _tabController?.animateTo(
-            _listSubject.indexOf(SessionManager.instance.selectedSubject!));
+      _tabController!.animateTo(SessionManager.instance.selectedSubjectIndex);
+
+  // _tabController?.animateTo(_listSubject.indexOf(SessionManager.instance.selectedSubject!));
       }
     } catch (e) {}
     return Scaffold(
@@ -268,9 +269,11 @@ class _TestScreenState extends BaseState<TestScreen>
   }
 
   void _handleTabSelection() {
-    SessionManager.instance.selectedSubject = SessionManager
+    SessionManager.instance.selectedSubjectIndex =_tabController?.index ?? 0;
+
+/*        SessionManager
         .instance.listSubject
-        .elementAtOrNull(_tabController?.index ?? 0);
+        .elementAtOrNull(_tabController?.index ?? 0);*/
     getChapterList();
     setState(() {});
   }

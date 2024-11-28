@@ -40,25 +40,28 @@ class _CourseScreenState extends BaseState<CourseScreen>
     getChapterList();
     homeBloc = context.read<HomeBloc>();
     videoBloc = context.read<VideoPlayBloc>();
-
-    bloc.createController();
-    _listSubject = SessionManager.instance.listSubject;
-    int initialIndex =
-        _listSubject.indexOf(SessionManager.instance.selectedSubject!);
-    _tabs = _listSubject.map((subject) {
-      return Tab(
-        child: Text(
-          subject.subjectDisplayName?.trim() ?? "",
-          style: TextStyle(fontFamily: "OpenSans"),
-        ),
-      );
-    }).toList();
-    _tabController = TabController(
-      length: _tabs.length,
-      vsync: this,
-      initialIndex: initialIndex >= 0 ? initialIndex : 0,
-    );
-    _tabController?.addListener(_handleTabSelection);
+ try {
+   bloc.createController();
+   _listSubject = SessionManager.instance.listSubject;
+   int initialIndex =SessionManager.instance.selectedSubjectIndex;
+  // _listSubject.indexOf(SessionManager.instance.selectedSubject!);
+   _tabs = _listSubject.map((subject) {
+     return Tab(
+       child: Text(
+         subject.subjectDisplayName?.trim() ?? "",
+         style: TextStyle(fontFamily: "OpenSans"),
+       ),
+     );
+   }).toList();
+   _tabController = TabController(
+     length: _tabs.length,
+     vsync: this,
+     initialIndex: initialIndex >= 0 ? initialIndex : 0,
+   );
+   _tabController?.addListener(_handleTabSelection);
+ }catch(e){
+AppLogger.log(e.toString());
+ }
     super.initState();
   }
 
@@ -67,9 +70,13 @@ class _CourseScreenState extends BaseState<CourseScreen>
      try
      {
     if (_tabController != null) {
-      _tabController?.animateTo(
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!));
-    }}catch(e) {}
+      _tabController!.animateTo(SessionManager.instance.selectedSubjectIndex);
+/*      _tabController?.animateTo(
+          _listSubject.indexOf(SessionManager.instance.selectedSubject!));*/
+    }}catch(e) {
+       AppLogger.log(e.toString());
+
+     }
 
     return BlocBuilder<CourseBloc, CourseState>(
         bloc: bloc,
@@ -429,9 +436,11 @@ class _CourseScreenState extends BaseState<CourseScreen>
   }
 
   void _handleTabSelection() {
-    SessionManager.instance.selectedSubject = SessionManager
+    SessionManager.instance.selectedSubjectIndex = _tabController?.index??0;
+
+      /*  SessionManager
         .instance.listSubject
-        .elementAtOrNull(_tabController?.index ?? 0);
+        .elementAtOrNull(_tabController?.index ?? 0);*/
     getChapterList();
     setState(() {});
   }

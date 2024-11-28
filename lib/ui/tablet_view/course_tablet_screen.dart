@@ -57,10 +57,14 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
 
   @override
   Widget build(BuildContext context) {
+     try{
     if (_tabController != null) {
-      _tabController?.animateTo(
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!));
-    }
+   _tabController!.animateTo(SessionManager.instance.selectedSubjectIndex);
+
+     //  _tabController?.animateTo(_listSubject.indexOf(SessionManager.instance.selectedSubject!));
+    }}catch(e){
+
+     }
     return BlocBuilder<CourseBloc, CourseState>(
         bloc: bloc,
         builder: (context, state) {
@@ -291,9 +295,11 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
   }
 
   void _handleTabSelection() {
-    SessionManager.instance.selectedSubject = SessionManager
+    SessionManager.instance.selectedSubjectIndex =_tabController?.index ?? 0;
+
+  /*  SessionManager.instance.selectedSubject = SessionManager
         .instance.listSubject
-        .elementAtOrNull(_tabController?.index ?? 0);
+        .elementAtOrNull(_tabController?.index ?? 0);*/
     getChapterList();
     AppLogger.log("Selected Tab Index: ${_tabController?.index}");
     setState(() {});

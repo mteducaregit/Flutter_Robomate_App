@@ -285,42 +285,44 @@ class KTestListItem extends StatelessWidget {
   }
 
   Widget _attemptButton({required VoidCallback onClick}) {
-    return MaterialButton(
-      onPressed: enabled ? onClick : null,
-      color: HexColor.fromHex("#4E9975"),
-      disabledColor: HexColor.fromHex("#4E9975").withOpacity(0.4),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text.rich(
-            overflow: TextOverflow.ellipsis,
-            TextSpan(
-                text: 'Attempt',
-                style:
-                    const PoppinsTextStyle.medium(color: Colors.white).size12(),
-                children: const <InlineSpan>[
-                  TextSpan(
-                    text: 'u',
-                    style: TextStyle(
-                        fontFamily: "Robo",
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold),
+    return Flexible(
+      child: MaterialButton(
+        onPressed: enabled ? onClick : null,
+        color: HexColor.fromHex("#4E9975"),
+        disabledColor: HexColor.fromHex("#4E9975").withOpacity(0.4),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text.rich(
+              overflow: TextOverflow.ellipsis,
+              TextSpan(
+                  text: 'Attempt',
+                  style: const PoppinsTextStyle.medium(color: Colors.white)
+                      .size12(),
+                  children: const <InlineSpan>[
+                    TextSpan(
+                      text: 'u',
+                      style: TextStyle(
+                          fontFamily: "Robo",
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold),
+                    )
+                  ]),
+            ),
+            isValidCourse
+                ? SizedBox(
+                    width: 50,
+                    child: Text(
+                      limit,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const PoppinsTextStyle.medium(color: Colors.red)
+                          .size12(),
+                    ),
                   )
-                ]),
-          ),
-          isValidCourse
-              ? SizedBox(
-                  width: 50,
-                  child: Text(
-                    limit,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const PoppinsTextStyle.medium(color: Colors.red)
-                        .size12(),
-                  ),
-                )
-              : const SizedBox()
-        ],
+                : const SizedBox()
+          ],
+        ),
       ),
     );
   }

@@ -27,7 +27,7 @@ class KTDynamicAnswerBloc extends Bloc<KTDynamicAnswerEvent, KTDynamicAnswerStat
           subjectColor: '',
           showAnswer: [],
     section: [],
-    sectionCurrentIndex: 0
+    sectionCurrentIndex: 0, drawerIsOpen: false
         )) {
     on<KTDynamicAnswerEvent>((event, emit) async {
       switch (event) {
@@ -47,8 +47,13 @@ class KTDynamicAnswerBloc extends Bloc<KTDynamicAnswerEvent, KTDynamicAnswerStat
         case KTDynamicAnswerSectionTabIndexEvent():
           _updateSectionIndex(emitter: emit,sectionIndex: event.index);
           break;
+        case KTDynamicAnswerDrawerOpenEvent():
+          updateDrawerOpen(isDrawerOpen: event.isOpen,emitter: emit);
       }
     });
+  }
+  Future<void> updateDrawerOpen({required bool isDrawerOpen , required Emitter<KTDynamicAnswerState> emitter})async{
+    emitter(state.drawerOpen(isDrawerOpen: isDrawerOpen));
   }
 
 Future<void> _updateSectionIndex({required Emitter<KTDynamicAnswerState> emitter, required int sectionIndex})async{

@@ -469,7 +469,11 @@ int mCurrentTime=0;
                     }, onMark: (index ) {
                       BlocProvider.of<KTDynamicQuestionsBloc>(context)
                           .add(KTDynamicQuestionsClickOnMarkEvent(index:index));
+                    }, onDrawerItem: (value) {
+                      BlocProvider.of<KTDynamicQuestionsBloc>(context)
+                          .add(KTDynamicQuestionsClickDrawerEvent(isOpen:value));
                     },
+                      isDrawerOpen: state.isDrawerOpen??false,
                       )
                   }));
         },

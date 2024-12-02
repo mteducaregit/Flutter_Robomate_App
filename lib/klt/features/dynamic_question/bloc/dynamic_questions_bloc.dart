@@ -110,10 +110,16 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
            _updateSectionCurrentPage(emitter: emit,status:  event.status);
           break;
 
+        case KTDynamicQuestionsClickDrawerEvent():
+          _updateDrawerOpen(isDrawerOpen:event.isOpen , emitter:emit);
+          break;
       }
     });
   }
-  
+   Future<void> _updateDrawerOpen({required bool isDrawerOpen , required Emitter<KTDynamicQuestionsState> emitter})async{
+     emitter(state.drawerOpen(isDrawerOpen: isDrawerOpen));
+   }
+
    Future<void> _updateSectionCurrentPage({required Emitter<KTDynamicQuestionsState> emitter ,required String status})async{
      int onlineAssignmentId = state.onlineAssignmentId;
      await repository.updateTestStatus(status: status, onlineAssignmentId: onlineAssignmentId);

@@ -13,6 +13,7 @@ class KTDynamicAnswerState {
   final List<QuestionModel> showAnswer;
   final List<QuestionModel> section;
 
+ final bool drawerIsOpen;
   KTDynamicAnswerState({
     required this.data,
     required this.currentIndex,
@@ -21,7 +22,7 @@ class KTDynamicAnswerState {
     required this.subjectColor,
     required this.showAnswer,
     required this.section,
-
+required this.drawerIsOpen
   });
 
   KTDynamicAnswerState copyWith({
@@ -34,6 +35,7 @@ class KTDynamicAnswerState {
     List<QuestionModel>? showAnswer,
     List<QuestionModel>? section,
 
+    bool? drawerIsOpen
   }) =>
       KTDynamicAnswerState(
           data: data ?? this.data,
@@ -42,7 +44,8 @@ class KTDynamicAnswerState {
           subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
           subjectColor: subjectColor ?? this.subjectColor,
           showAnswer: showAnswer??this.showAnswer,
-          section:section ?? this.section
+          section:section ?? this.section,
+          drawerIsOpen:drawerIsOpen ?? this.drawerIsOpen
       );
 
   KTDynamicAnswerState setData({required KTDynamicAnswerModel data}) => copyWith(data: data);
@@ -65,13 +68,13 @@ class KTDynamicAnswerState {
       copyWith(subjectDisplayName: name, subjectColor: color);
 
   KTDynamicAnswerState updateSectionCurrentPage({required int sectionIndex , required int questionIndex}) {
-
-
     return  copyWith(
       sectionCurrentIndex: sectionIndex,
       currentIndex: questionIndex,
     );
-
   }
+
+  KTDynamicAnswerState drawerOpen({ required bool? isDrawerOpen}) =>
+      copyWith(drawerIsOpen: isDrawerOpen);
 
 }

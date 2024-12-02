@@ -19,6 +19,9 @@ class DynamicAnswerBody extends StatelessWidget {
   final List<QuestionModel> showAnswer;
   final List<QuestionModel> section;
 
+  final Function(bool) onDrawerItem;
+  final  bool isDrawerOpen;
+
   const DynamicAnswerBody({
     super.key,
     required this.onClickPdf,
@@ -30,6 +33,8 @@ class DynamicAnswerBody extends StatelessWidget {
     required this.onTabItem,
     required this.onSectionTabItem,
 
+    required this.onDrawerItem,
+required this.isDrawerOpen
   });
 
   @override
@@ -55,6 +60,8 @@ class DynamicAnswerBody extends StatelessWidget {
           onTabItem: onTabItem,
           firstAttemptQuestion: firstAttempts,
           answerQuestion: showAnswer,
+                onDrawerItem:onDrawerItem,
+                isDrawerOpen:isDrawerOpen
         )),
         DynamicAnswerBottomSection(
           correctAnswer: correctAnswerString,

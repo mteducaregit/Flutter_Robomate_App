@@ -33,3 +33,9 @@ final class KTDynamicAnswerSectionTabIndexEvent extends KTDynamicAnswerEvent {
 
   KTDynamicAnswerSectionTabIndexEvent({required this.index});
 }
+
+final class KTDynamicAnswerDrawerOpenEvent extends KTDynamicAnswerEvent {
+  final bool  isOpen;
+
+  KTDynamicAnswerDrawerOpenEvent({required this.isOpen});
+}

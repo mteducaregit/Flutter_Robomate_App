@@ -130,4 +130,9 @@ final class KTUpdateDynamicQuestionStatusEvent extends KTDynamicQuestionsEvent {
   KTUpdateDynamicQuestionStatusEvent({required this.status });
 }
 
+final class KTDynamicQuestionsClickDrawerEvent extends KTDynamicQuestionsEvent {
+  final bool  isOpen  ;
+  KTDynamicQuestionsClickDrawerEvent({required this.isOpen});
+
+}
 

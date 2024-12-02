@@ -1,11 +1,14 @@
 import 'package:robomate/helpers/app_common.dart';
+import 'package:sprintf/sprintf.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'dart:convert';
 
 import '../../../../models/question_model.dart';
+import '../../../../ui/widgets/test_right_drawer.dart';
 import '../../../core/types/question_type.dart';
 import '../../../util/question_utilis.dart';
 import '../../../util/question_web.dart';
+import 'dynamic_marks_container.dart';
 import 'dynamic_section_tab_view.dart';
 import 'dynamic_tabview.dart';
 
@@ -24,7 +27,8 @@ class DynamicQuestionsTabAndPagerView extends BasePage {
 
   final Function(String, int) onSelectedAnswerDialog;
   final bool? isRefresh;
-
+  final Function(bool) onDrawerItem;
+final bool isDrawerOpen;
   const DynamicQuestionsTabAndPagerView({
     super.key,
     required this.isRefresh,
@@ -37,6 +41,9 @@ class DynamicQuestionsTabAndPagerView extends BasePage {
     required this.onSelectedAnswer,
     required this.onSelectedSection,
     required this.onSelectedAnswerDialog,
+
+    required this.onDrawerItem,
+    required this.isDrawerOpen
   });
 
   @override
@@ -45,15 +52,17 @@ class DynamicQuestionsTabAndPagerView extends BasePage {
 }
 
 class _DynamicQuestionsTabAndPagerViewState
-    extends BaseState<DynamicQuestionsTabAndPagerView> {
+    extends BaseState<DynamicQuestionsTabAndPagerView>     with SingleTickerProviderStateMixin {
   late WebViewController _controller;
   int currentIndex = 0;
   late List<String> preloadedHtmlContent;
+  TabController? tabController;
 
   @override
   void initState() {
     super.initState();
-
+    tabController = TabController(
+        length: widget.questions.length, vsync: this, initialIndex: 0);
     _controller = WebViewController()
       ..setBackgroundColor(Colors.white)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -143,7 +152,7 @@ class _DynamicQuestionsTabAndPagerViewState
       currentIndex = widget.questionCurrentIndex;
     }
 
-    return Column(
+    return  Column(
       children: [
         DynamicSectionTabView(
           sections: widget.section,
@@ -151,18 +160,67 @@ class _DynamicQuestionsTabAndPagerViewState
           color: HexColor.fromHex("#20b688"),
           onTabItem: widget.onTabSectionItem,
         ),
-        DynamicQuestionTabView(
-          questions: widget.questions,
-          questionCurrentIndex: widget.questionCurrentIndex,
-          color: HexColor.fromHex("#ddf3ff"),
-          onTabItem: widget.onTabItem,
+        Padding(
+          padding:  EdgeInsets.symmetric(horizontal: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                sprintf("Marks for Correct Answer: %1\$s",
+                    [  widget.questions[0].rightAns]),
+                style: PoppinsTextStyle.medium(color: HexColor.fromHex("#45b85b"))
+                    .size12(),
+              ),
+              Text(
+                sprintf("Negative Mark: %1\$s", [widget.questions[0].wrongAns]),
+                style: PoppinsTextStyle.medium(color: Colors.grey).size12(),
+              ),
+              InkWell(onTap: (){
+                widget.onDrawerItem(!widget.isDrawerOpen);
+              },
+                  child: DynamicMarksContainer())
+            ],
+          ),
         ),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: WebViewWidget(
-              controller: _controller,
-            ),
+          child: Stack(
+            children: [
+              Column(
+                children: [
+                  DynamicQuestionTabView(
+                    tabController: tabController,
+                      questions: widget.questions,
+                      questionCurrentIndex: widget.questionCurrentIndex,
+                      color: HexColor.fromHex("#ddf3ff"),
+                      onTabItem: widget.onTabItem,
+                      onDrawerItem:widget.onDrawerItem,
+                    isDrawerOpen: widget.isDrawerOpen,
+
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(10.0),
+                      child: WebViewWidget(
+                        controller: _controller,
+                      ),
+                    ),
+                  )
+                ],
+              ),
+              AnimatedPositioned(child: Container(
+                width: 55.w,
+                color: Colors.white,
+                child: TestRightDrawer(tabController: tabController,
+                  onTabItem:widget. onTabItem,
+                  questions: widget.questions,),
+              ), duration:   Duration(milliseconds: 300),
+
+                right: widget. isDrawerOpen ? 0 : -250, // Adjust width of the drawer
+                top: 0,
+                bottom: 0,
+              )
+
+            ],
           ),
         ),
       ],

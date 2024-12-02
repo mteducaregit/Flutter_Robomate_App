@@ -74,8 +74,9 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
   Widget build(BuildContext context) {
     if (_tabController != null) {
       try{
-      _tabController?.animateTo(
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!));
+        _tabController?.animateTo(SessionManager.instance.selectedSubjectIndex);
+
+        // _tabController?.animateTo(_listSubject.indexOf(SessionManager.instance.selectedSubject!));
     }catch(e)
     {
     AppLogger.log(e.toString());
@@ -340,6 +341,8 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
   }
 
   void _handleTabSelection() async {
+    SessionManager.instance.selectedSubjectIndex = _tabController?.index??0;
+
     SessionManager.instance.selectedSubject = SessionManager
         .instance.listSubject
         .elementAtOrNull(_tabController?.index ?? 0);

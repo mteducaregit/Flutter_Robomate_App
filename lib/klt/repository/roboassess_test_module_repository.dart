@@ -85,7 +85,6 @@ abstract class RoboAssessTestModuleRepository {
    Future<List<QuestionModel>>getQuestionList( String? QuestionCode);
 
   Future<void>  updateTestStatedStatus({required String deviceUniqueId});
-
   Future<String> getQuestionProperties({required String deviceUniqueId});
 
 
@@ -99,5 +98,5 @@ abstract class RoboAssessTestModuleRepository {
     required  String appName,required String eventName});
   Future<Response>  getServiceData({required String url});
   Future<void> updateDynamicTestQuestionDetails(DynamicTestQuestionDetailModel model);
-
+Future<void> insertDynTestDetailIfRecordNotExists({required List<QuestionModel>  question , required String deviceUniqueId  ,required String testStudentAssignmentPaperID ,required  bool isUpdate});
 }

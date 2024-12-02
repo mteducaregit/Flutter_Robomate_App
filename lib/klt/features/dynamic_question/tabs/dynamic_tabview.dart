@@ -10,7 +10,7 @@ class DynamicQuestionTabView extends StatefulWidget {
   final List<QuestionModel> questions;
   final int questionCurrentIndex;
   final Color color;
-  final Function(int) onTabItem;
+  final Function(int, int) onTabItem;
 
   const DynamicQuestionTabView(
       {super.key,
@@ -93,7 +93,7 @@ class _DynamicQuestionTabViewState extends State<DynamicQuestionTabView>
                   type: currentType,
                     isReviewMark:isMarkReview,
                   onItemTab: () {
-                    widget.onTabItem(index);
+                    widget.onTabItem(index , widget.questionCurrentIndex);
                   },
                 ),
               );
@@ -106,7 +106,7 @@ class _DynamicQuestionTabViewState extends State<DynamicQuestionTabView>
   }
 
   void _handleTabSelection() {
-    widget.onTabItem(_tabController?.index ?? 0);
+    widget.onTabItem(_tabController?.index ?? 0, widget.questionCurrentIndex);
     setState(() {});
   }
 }

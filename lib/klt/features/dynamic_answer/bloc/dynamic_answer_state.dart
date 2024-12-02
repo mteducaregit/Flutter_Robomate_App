@@ -63,4 +63,15 @@ class KTDynamicAnswerState {
 
   KTDynamicAnswerState setTitle({required String name, required String color}) =>
       copyWith(subjectDisplayName: name, subjectColor: color);
+
+  KTDynamicAnswerState updateSectionCurrentPage({required int sectionIndex , required int questionIndex}) {
+
+
+    return  copyWith(
+      sectionCurrentIndex: sectionIndex,
+      currentIndex: questionIndex,
+    );
+
+  }
+
 }

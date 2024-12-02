@@ -27,3 +27,9 @@ final class KTDynamicAnswerUpdateIndexEvent extends KTDynamicAnswerEvent {
 
   KTDynamicAnswerUpdateIndexEvent({required this.newIndex});
 }
+
+final class KTDynamicAnswerSectionTabIndexEvent extends KTDynamicAnswerEvent {
+  final int index;
+
+  KTDynamicAnswerSectionTabIndexEvent({required this.index});
+}

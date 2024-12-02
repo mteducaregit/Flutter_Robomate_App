@@ -13,7 +13,7 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
   final int questionCurrentIndex;
   final int sectionCurrentIndex;
 
-  final Function(int) onTabItem;
+  final Function(int, int ) onTabItem;
   final Function(int) onTabSectionItem;
 
 

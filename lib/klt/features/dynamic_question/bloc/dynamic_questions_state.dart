@@ -59,9 +59,79 @@ class KTDynamicQuestionsState {
   KTDynamicQuestionsState passData({required KTDynamicQuestionsModel data , required int? onlineAssignmentId}) =>
       copyWith(data: data, questionCurrentIndex: 0, onlineAssignmentId:onlineAssignmentId);
 
-  KTDynamicQuestionsState updateQuestionCurrentPage({required int index}) => copyWith(
-    questionCurrentIndex: index,
-      );
+  KTDynamicQuestionsState updateQuestionCurrentPage({
+    required int spendTime,
+    required int index , required int newIndex}) {
+       final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);
+       List<QuestionModel> newUpdatedQuestions = state.questions;
+
+       if (newUpdatedQuestions[index].userSelectedOption == null) {
+         newUpdatedQuestions[index].isSkip = true;
+         newUpdatedQuestions[index].isSubmit = false;
+         newUpdatedQuestions[index].userAnswerOrder = '';
+         newUpdatedQuestions[index].selectedOptionNo = '';
+         newUpdatedQuestions[index].userSelectedOption = '';
+       }
+       List<QuestionModel>? sectionList = state.section;
+
+       newUpdatedQuestions = setQuestionDuration(
+           spendTime: spendTime,
+           currentIndex: index,
+           listQuestion: newUpdatedQuestions
+       );
+
+
+    final onlineAssignmentId=state.onlineAssignmentId;
+    final newState = QuestionsUiHasQuestionData(section:sectionList , questions: newUpdatedQuestions , onlineAssignmentId:onlineAssignmentId);
+    return copyWith(
+        questionCurrentIndex: newIndex,
+        uiState: newState);
+
+}
+
+  List<QuestionModel>setQuestionDuration({
+    required int spendTime ,
+    required int currentIndex ,
+  required List<QuestionModel> listQuestion
+   }){
+    int myPreviousTimeSpend = 0;
+    List<QuestionModel> newUpdatedQuestions =listQuestion ;
+    if(newUpdatedQuestions[currentIndex].questionDuration!=0){
+      myPreviousTimeSpend=newUpdatedQuestions[currentIndex].questionDuration??0;
+    }
+    var totalTimeSpend=myPreviousTimeSpend+spendTime;
+    newUpdatedQuestions[currentIndex].questionDuration=totalTimeSpend;
+    if( newUpdatedQuestions[currentIndex].questionType.toString().equalsIgnoreCase("QTY002")){
+       var arrData=newUpdatedQuestions[currentIndex].multipleSelectedOption;
+
+       if (arrData != null && arrData.isNotEmpty) {
+         arrData.sort(); // Sort the list
+         String strUserAnswerOrder = '';
+
+         if (arrData.length > 1) {
+           // Concatenate sorted options with a comma
+           for (int x = 0; x < arrData.length; x++) {
+             if (x == arrData.length - 1) {
+               strUserAnswerOrder += arrData[x];
+             } else {
+               strUserAnswerOrder += '${arrData[x]},';
+             }
+           }
+           newUpdatedQuestions[currentIndex].selectedOptionNo = strUserAnswerOrder.trim();
+         } else {
+           newUpdatedQuestions[currentIndex].selectedOptionNo = arrData[0];
+         }
+       } else {
+         newUpdatedQuestions[currentIndex].selectedOptionNo = '';
+       }
+    }
+
+     return newUpdatedQuestions;
+
+
+
+
+  }
   KTDynamicQuestionsState updateQuestionMarkOrUnmark({required int index})
       {
         final QuestionsUiHasQuestionData state = (uiState as QuestionsUiHasQuestionData);

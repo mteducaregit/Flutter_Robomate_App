@@ -2,6 +2,9 @@ part of 'dynamic_questions_one_time_bloc.dart';
 
 sealed class DynamicQuestionsOneTimeEvent {}
 
+final class DynamicQuestionsOneTimePassResetTimerEvent extends DynamicQuestionsOneTimeEvent {
+}
+
 final class DynamicQuestionsOneTimePassSummaryEvent extends DynamicQuestionsOneTimeEvent {
   final DynamicSummaryModel model;
 

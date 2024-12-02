@@ -424,6 +424,7 @@ class RoboAssessDBManager {
 
       return await db.query(table);
     } catch (e) {
+      print(" roboAssess queryAllRows error ---> : ${e.toString()}");
     }
     return null;
   }
@@ -435,6 +436,7 @@ class RoboAssessDBManager {
 
       return await db.query(table, where: whereCondition, whereArgs: arguments);
     } catch (e) {
+      print(" roboAssess queryRows error ---> : ${e.toString()}");
     }
     return null;
   }
@@ -444,6 +446,7 @@ class RoboAssessDBManager {
       Database db = await roboAssessDatabase;
       return await db.rawQuery(query);
     } catch (e) {
+      AppLogger.log(e.toString());
     }
   }
 
@@ -455,7 +458,7 @@ class RoboAssessDBManager {
           where: whereCondition, whereArgs: arguments);
       return result;
     } catch (e) {
-      print(e);
+      print(" roboAssess update error ---> : ${e.toString()}");
     }
     return null;
   }
@@ -466,7 +469,7 @@ class RoboAssessDBManager {
           conflictAlgorithm: ConflictAlgorithm.ignore);
       return result;
     } catch (e) {
-      AppLogger.log(" error in insertWithConfig : ${e}");
+      print(" roboAssess insertWithConfig error ---> : ${e.toString()}");
     }
     return null;
   }
@@ -482,7 +485,7 @@ class RoboAssessDBManager {
           where: whereCondition, conflictAlgorithm: ConflictAlgorithm.ignore);
       return result;
     } catch (e) {
-      print(e);
+      print(" roboAssess updateConfig error ---> : ${e.toString()}");
     }
     return null;
   }
@@ -498,7 +501,7 @@ class RoboAssessDBManager {
        final result = await db.rawUpdate(row,[argument]);
 
      } catch (e) {
-       print(e);
+       print(" roboAssess rawUpdate error ---> : ${e.toString()}");
      }
    }
 

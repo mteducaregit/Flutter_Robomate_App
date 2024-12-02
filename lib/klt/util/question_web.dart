@@ -237,8 +237,9 @@ class QuestionWeb {
 
     return str.toString();
   }
-  String loadQuestionExplanation(String explanation , bool isTablet) {
+  String loadQuestionExplanation(String explanations , bool isTablet) {
     final StringBuilder = StringBuffer();
+   String   explanation= explanations.replaceAll("\$\$", "\$#");
 
     StringBuilder.write('<!DOCTYPE html>');
     StringBuilder.write('<html>');
@@ -285,7 +286,7 @@ class QuestionWeb {
     StringBuilder.write('<body>');
     StringBuilder.write('<form id="sampleform">');
     StringBuilder.write('<h3>');
-    StringBuilder.write('<div id="div1" style="font-size:20px;display:none;">$explanation</div>');
+    StringBuilder.write('<div id="div1" style="font-size:${_getQuestionTextSize()};">$explanation</div>');
     StringBuilder.write('</h3>');
     StringBuilder.write('</form>');
     StringBuilder.write('</body></html>');

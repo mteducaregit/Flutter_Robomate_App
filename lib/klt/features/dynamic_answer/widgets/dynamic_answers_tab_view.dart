@@ -17,6 +17,7 @@ import '../../../../utils/extensions.dart';
 import '../../../core/types/question_type.dart';
 import '../../../util/question_web.dart';
 import '../../dynamic_question/tabs/dynamic_section_tab_view.dart';
+import 'dynamic_tabview.dart';
 
 class DynamicAnswersTabAndPagerView extends BasePage {
   final List<QuestionModel> firstAttemptQuestion;
@@ -81,6 +82,7 @@ class _DynamicAnswersTabAndPagerViewState extends BaseState<DynamicAnswersTabAnd
     {
       _loadQuestionSolutionData();
       pageCurrentIndex=widget.currentIndex;
+      AppLogger.log("pageCurrentIndex : ---> ${pageCurrentIndex}");
     }
     Color background = HexColor.fromHex("#ddf3ff");
     return Column(
@@ -91,9 +93,9 @@ class _DynamicAnswersTabAndPagerViewState extends BaseState<DynamicAnswersTabAnd
           color: HexColor.fromHex("#20b688"),
           onTabItem: widget.onTabSectionItem,
         ),
-        AnswerTabView(
+        DynamicAnswerTabView(
             questions: widget.answerQuestion,
-            currentIndex: widget.currentIndex,
+            currentIndex:pageCurrentIndex,
             color: background,
             onTabItem: widget.onTabItem),
         Expanded(

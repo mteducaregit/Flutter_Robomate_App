@@ -354,9 +354,12 @@ class _DynamicTestListItemContainer
     } catch (e) {}
   }
 
-  void handleSubmitClick(TestTileModel? testTile) {
+  Future<void> handleSubmitClick(TestTileModel? testTile) async{
     if (isConnectionAvailable == true) {
-      bloc.submitFinishedTest(testTile, false);
+      await  bloc.submitFinishedTest(testTile, false);
+       setState(() {
+         visibleSubmitNow=false;
+       });
     } else {
       AppMessage.errorMessage("Internet connection unavailable.");
     }

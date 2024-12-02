@@ -3,6 +3,7 @@ part of 'dynamic_questions_one_time_bloc.dart';
 sealed class DynamicQuestionsOneTimeState {}
 
 final class DynamicQuestionsOneTimeInitial extends DynamicQuestionsOneTimeState {}
+final class DynamicQuestionsOneTimeResetTime extends DynamicQuestionsOneTimeState {}
 
 final class DynamicQuestionsOneTimeNavigate extends DynamicQuestionsOneTimeState {
   final String route;

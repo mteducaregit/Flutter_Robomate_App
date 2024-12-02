@@ -36,7 +36,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   late BookBloc bookBloc;
   late ScheduleBloc scheduleBloc;
 
-  //late UserModel _userModel;
+  late UserModel _userModel;
   TestBloc testBloc = TestBloc();
   final connectivityResult = Connectivity().checkConnectivity();
 
@@ -45,7 +45,7 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     scheduleBloc = context.read<ScheduleBloc>();
     homeBloc = context.read<HomeBloc>();
     bookBloc = context.read<BookBloc>();
-   // _userModel = SessionManager.instance.userModel;
+    _userModel = SessionManager.instance.userModel;
     super.initState();
   }
 
@@ -54,71 +54,34 @@ class _AppDrawerState extends BaseState<AppDrawer> {
     return Drawer(
       child: Column(
         children: [
-          BlocBuilder<UserDetailsCubit, UserDetailsCubitState>(
-            builder: (context, state) {
-              if (state is UserData) {
-                UserModel userModel = state.userModel;
-                return Container(
-                  width: 100.h,
-                  color: primaryColor,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      vSpace(5.h),
-                      ProfilePic(url:  userModel.profilePic ?? ""),
-                      vSpace(1.h),
-                      Text(
-                        "${userModel.firstName ?? ""} ${userModel.lastName ?? ""} ",
-                        style: const PoppinsTextStyle.semiBold()
-                            .size16()
-                            .colorWhite(),
-                      ),
-                      Text(
-                        'CLASS',
-                        style: const PoppinsTextStyle.light()
-                            .size12()
-                            .colorWhite(),
-                      ),
-                      vSpace(2.h),
-                    ],
-                  ),
-                );
-              } else {
-                return Skeletonizer(
-                  enabled: true,
-                  child: Container(
-                    width: 100.h,
-                    color: primaryColor,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        vSpace(5.h),
-                        const CircleAvatar(
-                          radius: 50,
-                          backgroundImage:
-                              AssetImage("assets/images/book_placeholder.png"),
-                        ),
-                        vSpace(1.h),
-                        Text(
-                          "-",
-                          style: const PoppinsTextStyle.semiBold()
-                              .size16()
-                              .colorWhite(),
-                        ),
-                        Text(
-                          'CLASS',
-                          style: const PoppinsTextStyle.light()
-                              .size12()
-                              .colorWhite(),
-                        ),
-                        vSpace(2.h),
-                      ],
-                    ),
-                  ),
-                );
-              }
-            },
-          ),
+        Container(
+        width: 100.h,
+        color: primaryColor,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            vSpace(
+              5.h,
+            ),
+            _profilePic(url: _userModel.profilePic ?? ''),
+            vSpace(
+              1.h,
+            ),
+            Text(
+              "${_userModel.firstName ?? ""} ${_userModel.lastName ?? ""} ",
+              style:
+              const PoppinsTextStyle.semiBold().size16().colorWhite(),
+            ),
+            Text(
+              'CLASS',
+              style: const PoppinsTextStyle.light().size12().colorWhite(),
+            ),
+            vSpace(
+              2.h,
+            ),
+          ],
+        )),
+
           RoboListTile(
             leadingIcon: const Icon(
               Icons.person_outline,
@@ -270,12 +233,14 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   }
 
   Widget _profilePic({required String url}) {
-    return CircleAvatar(
+    return
+      ProfilePic(url:url);
+/*      CircleAvatar(
       radius: 50,
       backgroundImage: CachedNetworkImageProvider(
         url,
       ),
-    );
+    );*/
    // return ProfilePic(url: url);
   }
 

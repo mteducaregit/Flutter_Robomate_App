@@ -55,7 +55,16 @@ class TestRepository extends BaseRepository {
     pref.isSolution = isSolution;
     try {
       return await dio
-          .get(sprintf(Endpoints.dynamicTestGetAttemptedTestData, [userCode]));
+          .get(sprintf(Endpoints.dynamicTestGetAttemptedTestData, [userCode ,onlineAssignmentID ,  isFirst, isLast]),
+          options: Options(headers: {
+            "appversion": AppHelper.instance.getVersionNumber(),
+            "AppId": "1",
+            "DeviceCode": pref.deviceCode,
+            "Token": pref.token,
+            "IsSolution":isSolution?.toString(),
+            "InstitutionId":'${pref.userModel?.institutionId??0}',
+          }) );
+
     } on DioException catch (error) {
       pref.testAttemptAPICalled = false;
       pref.isSolution = 0;

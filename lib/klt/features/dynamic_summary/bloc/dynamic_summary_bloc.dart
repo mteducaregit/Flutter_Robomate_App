@@ -76,7 +76,8 @@ class KTDynamicSummaryBloc extends Bloc<KTDynamicSummaryEvent, KTDynamicSummaryS
       var dynamicTestActivity=await repository.getCurrentAttemptedTestDataForSync(onlineAssignmentId:state.data.onlineAssignmentId, deviceUniqueId: state.data.deviceUniqueId);
 
       var isSuccess=await repository.sendDynamicTestDetails(dynamicTestActivity);
- if(isSuccess){
+
+      if(isSuccess){
    await repository.updateSyncStatus(dynamicTestActivity.individualModel!);
  if(dynamicTestActivity.individualModel!.isTestSubmitted==true)
    {
@@ -133,13 +134,14 @@ try {
   }
 }catch(e){
   String message ="Please try again";
-  oneTimeBloc
-      .add(DynamicSummaryOneTimeOkDialogEvent(message: message, shouldShow: true));
+  oneTimeBloc.add(DynamicSummaryOneTimeOkDialogEvent(message: message, shouldShow: true));
 }
 }
 
    }else
      {
+       final info = await PackageInfo.fromPlatform();
+       await repository.sendUserTestEventStatus(userCode: userCode, onlineStudentAssignmentID: dynamicTestActivity.individualModel!.onlineStudentAssignmentID.toString(), screenName: "Test", appName: info.appName, eventName: "PARTIAL_COMPLETED");
 
      }
    }
@@ -157,7 +159,7 @@ try {
 
     KTDynamicAnswerModel model = KTDynamicAnswerModel.wrap(data: state.data);
     oneTimeBloc.add(DynamicSummaryOneTimePassAnswersEvent(model: model));
-    oneTimeBloc.add(DynamicSummaryOneTimeNavigateEvent(
-        route: Routes.dynamicTestAnswersScreen, arguments: null));
+    oneTimeBloc.add(DynamicSummaryOneTimeNavigateEvent(route: Routes.dynamicTestAnswersScreen, arguments: null));
+
   }
 }

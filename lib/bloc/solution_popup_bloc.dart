@@ -18,10 +18,13 @@ import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../helpers/db_helper/test_db_helper.dart';
 import '../klt/core/types/question_type.dart';
+import '../klt/features/dynamic_answer/bloc/dynamic_answer_bloc.dart';
+import '../klt/features/dynamic_answer/model/dynamic_answer_model.dart';
 import '../klt/features/dynamic_summary/bloc/dynamic_summary_bloc.dart';
 import '../klt/features/dynamic_summary/event/dynamic_summary_one_time_bloc.dart';
 import '../klt/features/dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
 import '../klt/features/dynamic_welcome/model/dynamic_welcome_model.dart';
+import '../klt/features/summary/model/dyanmic_summary_model.dart';
 import '../klt/features/welcome/bloc/welcome_bloc.dart';
 import '../klt/features/welcome/model/welcome_model.dart';
 import '../models/app_config_model.dart';
@@ -82,7 +85,8 @@ class SolutionPopUpBloc extends BaseCubit<SolutionPopUpState> {
         return true;
       });
     } catch (e) {
-      AppMessage.errorMessage(e.toString());
+      hideWithErrorMessage(e.toString());
+
       rethrow;
     }
   }
@@ -102,7 +106,7 @@ class SolutionPopUpBloc extends BaseCubit<SolutionPopUpState> {
      {
 if(!(testTile?.testCategoryCode?.equalsIgnoreCase("4")==true) && testTile?.lastAttemptNumber==0)
   {
-    AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+    hideWithErrorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
   }
 else
   {
@@ -138,7 +142,8 @@ if(connectivityResult!=ConnectivityResult.none)
   }
 else
   {
-    AppMessage.errorMessage("Internet connection unavailable.");
+    hideWithErrorMessage("Internet connection unavailable.");
+
   }
 
   }
@@ -250,7 +255,6 @@ if(isView)
              isSolutionAvailable= await   TestDBHelper.checkIfSolutionAvailableOrNot(startedDeviceID);
            }
 
-
           if(!isSolutionAvailable)
             {
               if(connectivityResult!=ConnectivityResult.none) {
@@ -262,8 +266,7 @@ if(isView)
               await goToSolutionScreen(testTile, startedDeviceID);
             }
       }
-    else
-      {
+    else {
         String subjectivePaperSolutionData= await TestDBHelper.getSubjectiveSolutionData(testTile?.onlineStudentAssignmentPaperId??"");
 
     if(subjectivePaperSolutionData.isEmpty==true)
@@ -289,10 +292,11 @@ if(isView)
    {
 if(viewMessage.isNotEmpty==true)
   {
-   AppMessage.errorMessage("Solution not activated") ;
+   hideWithErrorMessage("Solution not activated");
   }else
     {
-      AppMessage.errorMessage(viewMessage) ;
+      hideWithErrorMessage(viewMessage);
+
     }
    }
   }
@@ -320,12 +324,20 @@ if(viewMessage.isNotEmpty==true)
        {
          await _testRepository.getDynamicTestQuestionDetails(testCode: testTile?.testCode??"").then((value) async{
            if (value.statusCode == 200) {
-             await TestDBHelper.   setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"" ,onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom);
+              try {
+                await TestDBHelper.setUserTestQuestionData(data: value.data,
+                    testCode: testTile?.testCode ?? "",
+                    onlineStudentAssignmentID: testTile
+                        ?.onlineStudentAssignmentID,
+                    isQuestionRandom: testTile?.isRandom);
 
-             await updateIsDownloadQuestionState(testTile?.onlineStudentAssignmentID);
+                await updateIsDownloadQuestionState(
+                    testTile?.onlineStudentAssignmentID);
 
-             await dynamicExistingFirstLastData(testTile);
-
+                await dynamicExistingFirstLastData(testTile);
+              }catch(e){
+                AppLogger.log(e.toString());
+              }
 
 
 
@@ -337,7 +349,7 @@ if(viewMessage.isNotEmpty==true)
    }
 
 
-  dynamicExistingFirstLastData(TestTileModel? testTile)
+   Future<void> dynamicExistingFirstLastData(TestTileModel? testTile)
    async{
      await _testRepository.getAttemptedTestData(userCode: SessionManager.instance.userModel.userCode,onlineAssignmentID:testTile?.onlineStudentAssignmentID.toString() ,isFirst: true,isLast: true,isSolution: 1).then((value) async{
        if (value.statusCode == 200) {
@@ -350,7 +362,7 @@ if(viewMessage.isNotEmpty==true)
 
                    if(startedDeviceID.isNotEmpty==true)
                      {
-                       AppMessage.errorMessage("Solution not activated.");
+                   hideWithErrorMessage("Solution not activated.");
                      }
                    else
                      {
@@ -367,13 +379,12 @@ if(viewMessage.isNotEmpty==true)
     if (testTile?.testCategoryCode?.isNotEmpty == true &&
         !(testTile?.testCategoryCode?.equalsIgnoreCase("4") == true) &&
         (testTile?.lastAttemptNumber != 0) == true) {
-      AppMessage.errorMessage("View is not available.");
+       hideWithErrorMessage("View is not available.");
     }
     else {
       if (!(testTile?.testCategoryCode?.equalsIgnoreCase("4") == true) &&
           testTile?.lastAttemptNumber == 0) {
-        AppMessage.errorMessage(
-            "Hi, you have not attempted the Test. Please attempt the test and then view the report.");
+        hideWithErrorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the report.");
       }
       else {
         var isView=  await getIsReportSolutionView(onlineStudentAssignmentID:testTile?.onlineStudentAssignmentID??0,reportType:reportType);
@@ -390,42 +401,42 @@ if(viewMessage.isNotEmpty==true)
   Future<void> setReportsSerivceCall(TestTileModel? testTile,String reportType,bool isView,String viewMessage)
  async {
      if(isView) {
-       await _testRepository.getDynamicTestReport(
+       try{
+
+         await _testRepository.getDynamicTestReport(
            userID: SessionManager.instance.userModel.userCode,
            testID: testTile?.testID,
            onlineAssignmentTestID: testTile?.onlineAssignedTestId,
            onlineAssignmentStudentID: testTile?.onlineStudentAssignmentID
                .toString(),
-           reportType: reportType).then((value){
-           Map<String,dynamic>   content=value.data;
-           
-           if(content.containsKey("Success"))
-             {
-               String url=content["Success"];
+           reportType: reportType).then((value) {
+         Map<String, dynamic> content = value.data;
 
-                if(reportType.equalsIgnoreCase("download"))
-                  {
+         if (content.containsKey("Success")) {
+           String url = content["Success"];
 
-                  } else if(reportType.equalsIgnoreCase("email"))
-                    {
-                      AppMessage.errorMessage(url);
-                    }
-                 else
-                   {
-                     goToWebView(url,testTile?.testName??"",false);
-                   }
+           if (reportType.equalsIgnoreCase("download")) {
 
-             }
-           
+           } else if (reportType.equalsIgnoreCase("email")) {
+             hideWithErrorMessage(url);
+           }
+           else {
+             goToWebView(url, testTile?.testName ?? "", false);
+           }
+         }
        });
+     }catch(e){
+         hideWithErrorMessage(e.toString());
+       }
      }
      else
        {
           if(viewMessage.isNotEmpty) {
-            AppMessage.errorMessage(viewMessage);
+            hideWithErrorMessage(viewMessage);
           }else
             {
-              AppMessage.errorMessage("Report not activated.");
+              hideWithErrorMessage("Report not activated.");
+
 
             }
        }
@@ -494,9 +505,10 @@ if(viewMessage.isNotEmpty==true)
             }
             else {
               if (viewMessage.isNotEmpty == true) {
-                AppMessage.errorMessage(viewMessage);
+                hideWithErrorMessage(viewMessage);
               } else {
-                AppMessage.errorMessage("Solution not activated.");
+                hideWithErrorMessage("Solution not activated.");
+
               }
             }
           }
@@ -509,7 +521,9 @@ if(viewMessage.isNotEmpty==true)
               testTile, reportType, isView, viewMessage);
         }
       }catch(e)
-      {}
+      {
+        AppLogger.log(e.toString());
+      }
       });
 
     }
@@ -550,21 +564,19 @@ if(viewMessage.isNotEmpty==true)
     }
     else
       {
-        hideLoader(context);
-         AppMessage.errorMessage("Solution not activated.");
+        hideWithErrorMessage("Solution not activated.");
       }
   }
 else
   {
     if(currentDate!.isAfter(endDate!))
       {
-        hideLoader(context);
-        AppMessage.errorMessage(sprintf("This test has expired on %1\$s. Now, this test cannot be taken.",[formatMMMyyy.format(endDate)]));
+        hideWithErrorMessage(sprintf("This test has expired on %1\$s. Now, this test cannot be taken.",[formatMMMyyy.format(endDate)]));
 
       }else if(currentDate.isBefore(startDate!))
         {
-          hideLoader(context);
-          AppMessage.errorMessage(sprintf("Your test will start from %1\$s. Please come back.",[formatMMMyyy.format(endDate)]));
+          hideWithErrorMessage(sprintf("Your test will start from %1\$s. Please come back.",[formatMMMyyy.format(endDate)]));
+
         }else
           {
              if(Utils.isDeviceDateDiffer(DateTime.now(),currentDate)) {
@@ -596,15 +608,14 @@ else
 
      }catch(e)
         {
-          hideLoader(context);
+          hideWithErrorMessage(e.toString());
 AppLogger.log(e.toString());
         }
   }
 
       });
     } catch (e) {
-      hideLoader(context);
-      rethrow;
+      hideWithErrorMessage(e.toString());
     }
   }
 Future<void> subjectivePaperCall(TestTileModel? testTile)
@@ -622,13 +633,15 @@ try {
         data, testTile?.onlineStudentAssignmentPaperId);
     await createAndShowHtmlPaper(data, testTile?.testName);
   }
-}catch(e) { }
+}catch(e) {
+  hideWithErrorMessage(e.toString());
+
+}
 
         });
       }else
         {
-          AppMessage.errorMessage("Internet connection unavailable.");
-
+          hideWithErrorMessage("Internet connection unavailable.");
         }
     }else
       {
@@ -793,7 +806,7 @@ try {
         }
       }catch(e)
      {
-
+       hideWithErrorMessage(e.toString());
      }
 
      bool finalIsForceFulSubmit = isForceFulSubmit;
@@ -858,7 +871,7 @@ if(individualTest?.isShowQuestionInSinglePage==true)
           }
         else
           {
-            AppMessage.successMessage("Your data has been successfully saved");
+            hideWithSuccessMessage("Your data has been successfully saved");
           }
 
 
@@ -868,6 +881,7 @@ if(individualTest?.isShowQuestionInSinglePage==true)
 
      }catch(e)
      {
+       hideWithErrorMessage(e.toString());
 
      }
   } else
@@ -910,21 +924,24 @@ if(individualTest?.isShowQuestionInSinglePage==true)
               }
               else
               {
-                AppMessage.successMessage("Your data has been successfully saved");
+              hideWithSuccessMessage("Your data has been successfully saved");
               }
             }
           }else
             {
              if(  response.statusMessage?.isNotEmpty==true)
                {
-                 AppMessage.errorMessage(response.statusMessage.toString());
+                 hideWithErrorMessage(response.statusMessage.toString());
+
                }else{
-               AppMessage.errorMessage("Unknown Error");
+               hideWithErrorMessage("Unknown Error");
+
 
              }
             }
       }catch(e)
      {
+       hideWithErrorMessage(e.toString());
 
       }
     }
@@ -1163,6 +1180,7 @@ if(isQuestionCorrect)
   }
 
   Future<void> goToWebView(String url,String? title,bool isFile)  async{
+    hideLoader(context);
     Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
       'url': url,
       'title':title,
@@ -1173,7 +1191,9 @@ if(isQuestionCorrect)
 
   // todo:Linn  navigate to SolutionScreen
   Future<void> goToSolutionScreen(TestTileModel? model, String startedDeviceID) async{
-    Map<String, dynamic>? arguments={
+    hideLoader(context);
+
+    /*    Map<String, dynamic>? arguments={
       "testDisplayName":model?.testName??"N/A",
       "testCategory":model?.categoryName ??"N/A",
       "chapterCode":model?.chapterCode??"",
@@ -1206,12 +1226,44 @@ if(isQuestionCorrect)
           oneTimeBloc:
           BlocProvider.of<DynamicSummaryOneTimeBloc>(context)),
     );
-    Navigator.of(context).pushNamed(Routes.dynamicTestWelcomeScreen, arguments: arguments);
+    Navigator.of(context).pushNamed(Routes.dynamicTestAnswersScreen, arguments: arguments);*/
+
+
+    KTDynamicAnswerModel wrapModel = KTDynamicAnswerModel.wrap(data: DynamicSummaryModel(
+        testTypeCode:'',
+        testCode: model?.testCode??'',
+        solutionStatus: 'R',
+        questionPaperCode: '',
+        productContentCode: '',
+        testDisplayName: model?.testName??'',
+        isAvSolution: false,
+        isTextSolution: true,
+        totalMarks:model?.paperTotalMarks??'',
+        obtainedMarks: double.tryParse( model?.obtainedMarks??'0')??0,
+        numberOfQuestions:  int.tryParse(model?.paperTotalQuestion??'0')??0,
+        numberOfAttempts: model?.noOfAttempts??0,
+        skippedCount: model?.skipQuestionCount??0,
+        timeSpent: '',
+        rightAnswerCounts:  model?.rightAnswerCount??0,
+        wrongAnswerCounts:  model?.wrongAnswerCount??0,
+        duration:( model?.paperTotalDuration??0)*60,
+        onlineAssignmentId: model?.onlineStudentAssignmentID??-1,
+        deviceUniqueId: startedDeviceID,
+        testStartedPaperId:startedDeviceID
+
+    ));
+  //BlocProvider.of<DynamicSummaryOneTimeBloc>(context).add(DynamicSummaryOneTimePassAnswersEvent(model: wrapModel));
+   // BlocProvider.of<DynamicSummaryOneTimeBloc>(context).add(DynamicSummaryOneTimeNavigateEvent(route: Routes.dynamicTestAnswersScreen, arguments: null));
+    BlocProvider.of<KTDynamicAnswerBloc>(context).add(
+      KTDynamicAnswerSetDataEvent(model: wrapModel),
+    );
+   Navigator.of(context).pushNamed(Routes.dynamicTestAnswersScreen, arguments: null);
 
   }
 
 
   goToTestWelcomeScreen(TestTileModel? model) async{
+    hideLoader(context);
    // todo : navigate to testwelcome screen
 
      /* BlocProvider.of<KTDynamicWelcomeBloc>(context).add(
@@ -1269,9 +1321,15 @@ if(isQuestionCorrect)
   }
 // todo:Linn  navigate to testOMRTestScreen
   void goToOMRTestScreen(TestTileModel? testTile) {
-
-    AppMessage.successMessage("goToOMRTestScreen");
+    hideLoader(context);
 
   }
-
+void hideWithErrorMessage(String message){
+    hideLoader(context);
+    AppMessage.errorMessage(message);
+}
+  void hideWithSuccessMessage(String message){
+    hideLoader(context);
+    AppMessage.successMessage(message);
+  }
 }

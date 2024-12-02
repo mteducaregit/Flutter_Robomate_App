@@ -5,8 +5,10 @@ import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/answers/widgets/answer_body.dart';
 import 'package:robomate/klt/features/answers/widgets/answer_top_bar.dart';
 import 'package:robomate/klt/features/dynamic_answer/widgets/dynamic_answer_body.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../utils/utils.dart';
+import '../../util/dynamic_prompt_dialog.dart';
 import '../../util/prompt_dialog.dart';
 import '../answers/bloc/answer_bloc.dart';
 import '../chapters/bloc/chapters_test_bloc.dart';
@@ -33,8 +35,8 @@ class KTDynamicAnswersOutputScreenState extends State<KTDynamicAnswersOutputScre
             barrierDismissible: false,
             builder: (context) => PopScope(
                   canPop: false,
-                  child: KTPromptDialog(
-                    title: content,
+                  child: KTDynamicPromptDialog(
+                    content: content,
                     onClick: () {
                       Navigator.of(context).pop();
                     },
@@ -52,8 +54,7 @@ class KTDynamicAnswersOutputScreenState extends State<KTDynamicAnswersOutputScre
           case AnswerOneTimeInitial():
             break;
           case AnswerOneTimeShowAnswerDialog():
-            _showAnswerDialog(
-                shouldShow: state.shouldShow, content: state.content);
+            _showAnswerDialog(shouldShow: state.shouldShow, content: state.content);
             break;
         }
       },
@@ -63,7 +64,7 @@ class KTDynamicAnswersOutputScreenState extends State<KTDynamicAnswersOutputScre
               appBar: AnswerTopBar(
                 testName: state.data.testDisplayName,
                 subjectName: state.subjectDisplayName,
-                spentTimeSecond: 0,
+                spentTimeSecond:state.showAnswer[state.currentIndex].questionDuration??0,
                 // todo : time spent in each question
                 color: state.subjectColor,
                 onBack: () {
@@ -103,7 +104,7 @@ class KTDynamicAnswersOutputScreenState extends State<KTDynamicAnswersOutputScre
                       },
                 onSectionTabItem: (int tabbedIndex) {
                   BlocProvider.of<KTDynamicAnswerBloc>(context).add(
-                      KTDynamicAnswerUpdateIndexEvent(newIndex: tabbedIndex));
+                      KTDynamicAnswerSectionTabIndexEvent(index: tabbedIndex));
                 }
                 )
                   : Container());

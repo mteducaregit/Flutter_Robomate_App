@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/network/endpoints.dart';
 import 'package:robomate/utils/session_manager.dart';
@@ -38,11 +39,16 @@ class AuthRepository extends BaseRepository {
   Future<Response> onSignInRequest(
       {required String email, required String password}) async {
     try {
+
       String credentials = "$email:$password";
       Codec<String, String> stringToBase64 = utf8.fuse(base64);
       String encoded = stringToBase64.encode(credentials);
       // AppLogger.debug(tag: "woxa.first.login", message: encoded);
-      return await dio.post(
+      var stopWatch = Stopwatch();
+
+      stopWatch.start();
+
+      var response = await dio.post(
         Endpoints.authenticate,
         options: Options(
           headers: {
@@ -50,6 +56,11 @@ class AuthRepository extends BaseRepository {
           },
         ),
       );
+      stopWatch.stop();
+    //  var elapsedSeconds = stopWatch.elapsed.inSeconds;
+      var elapsedString = stopWatch.elapsed.inMilliseconds;
+      AppLogger.log("login response time : ${elapsedString}");
+  return response ;
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

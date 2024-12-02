@@ -44,6 +44,11 @@ class DynamicQuestionsOneTimeBloc
           break;
         case DynamicQuestionsOneTimeSetTimerEvent():
           emit(DynamicQuestionsTimerSet(totalSecond:event.totalSecond));
+          break;
+        case DynamicQuestionsOneTimePassResetTimerEvent():
+          emit(DynamicQuestionsOneTimeResetTime());
+          break;
+
       }
     });
   }

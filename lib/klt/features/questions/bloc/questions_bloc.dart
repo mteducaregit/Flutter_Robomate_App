@@ -337,7 +337,7 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
         wrongAnswerCounts: testModel.wrongAnswerCount ?? 0,
         testTypeCode: testModel.testTypeCode ?? "",
         testCode: testModel.testCode ?? "",
-        solutionStatus: '',
+        solutionStatus: state.data.solutionStatus,
         questionPaperCode: testModel.paperQuestionCode ?? '',
         duration: state.data.duration,
         productContentCode: testModel.productContentCode ?? '',

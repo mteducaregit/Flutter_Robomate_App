@@ -436,18 +436,19 @@ AppLogger.log(e.toString());
   }
 
   void _handleTabSelection() {
+     try{
     SessionManager.instance.selectedSubjectIndex = _tabController?.index??0;
+    SessionManager.instance.selectedSubject= SessionManager.instance.listSubject.elementAtOrNull(_tabController?.index ?? 0);
 
-      /*  SessionManager
-        .instance.listSubject
-        .elementAtOrNull(_tabController?.index ?? 0);*/
     getChapterList();
-    setState(() {});
+    setState(() {});}catch(e){
+       AppLogger.log(e.toString());
+     }
   }
 
   Future<void> getChapterList() async {
     showLoader(context);
-    subBloc.getChapterList().then((value) {
+    await  subBloc.getChapterList().then((value) {
       hideLoader(context);
     }, onError: (error) {
       hideLoader(context);

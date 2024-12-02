@@ -41,10 +41,12 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
           emit(state.passData(data: event.data,onlineAssignmentId: event.onlineAssignmentId));
           break;
         case KTDynamicQuestionsTabIndexEvent():
-          emit(state.updateQuestionCurrentPage(index: event.index));
+          emit(state.updateQuestionCurrentPage(
+            spendTime: event.spentTime,
+              index: event.index , newIndex: event.newIndex));
           break;
         case KTDynamicQuestionsClickNextEvent():
-          await _onPageIncrease(emitter: emit);
+          await _onPageIncrease(oneTimeBloc: event.oneTimeBloc, spendTime:event.spendTime ,emitter: emit);
           break;
         case KTDynamicQuestionsClickEndEvent():
           await _onEnd(oneTimeBloc: event.oneTimeBloc);
@@ -66,7 +68,7 @@ class KTDynamicQuestionsBloc extends Bloc<KTDynamicQuestionsEvent, KTDynamicQues
           );
           break;
         case KTDynamicQuestionsSetSkipAnswerEvent():
-          await _setHasSkipped(emitter: emit);
+          await _setHasSkipped(oneTimeBloc :event.oneTimeBloc,spendTime:event.spendTime ,emitter: emit);
           break;
         case KTDynamicQuestionsSaveResultsEvent():
           await _saveResults(
@@ -126,9 +128,17 @@ async{
   emitter(state.updateSectionCurrentPage(index: newPage));
 }
 
-  Future<void> _onPageIncrease({required Emitter<KTDynamicQuestionsState> emitter}) async {
+  Future<void> _onPageIncrease({
+     required int spendTime,
+    required  DynamicQuestionsOneTimeBloc oneTimeBloc,
+    required Emitter<KTDynamicQuestionsState> emitter}) async {
+
     final newPage = state.questionCurrentIndex + 1;
-    emitter(state.updateQuestionCurrentPage(index: newPage));
+    emitter(state.updateQuestionCurrentPage(
+        spendTime:spendTime,
+        index: state.questionCurrentIndex, newIndex:newPage ));
+
+    oneTimeBloc.add(DynamicQuestionsOneTimePassResetTimerEvent());
   }
   Future<void> _onPageRefresh(
       {required Emitter<KTDynamicQuestionsState> emitter , required bool isRefresh}) async {
@@ -145,8 +155,13 @@ async{
 
     if(questions.isNotEmpty)
     {
+
       await  repository.updateTestStatedStatus(deviceUniqueId:state.data.deviceUniqueId);
     }
+
+    await repository.insertDynTestDetailIfRecordNotExists(question: questions, deviceUniqueId: state.data.deviceUniqueId??"", testStudentAssignmentPaperID: state.data.testStartedPaperId??"", isUpdate: false);
+    await repository.updateTestStatus(status: "started", onlineAssignmentId: onlineAssignmentId);
+
 
     String questionProperties  =   await  repository.getQuestionProperties(deviceUniqueId: state.data.testStartedPaperId??"");
     int tempDuration = state.data.duration;
@@ -213,7 +228,10 @@ try {
   }
 
   Future<void> _setHasSkipped(
-      {required Emitter<KTDynamicQuestionsState> emitter}) async {
+      {
+        required DynamicQuestionsOneTimeBloc oneTimeBloc,
+        required int spendTime,
+        required Emitter<KTDynamicQuestionsState> emitter}) async {
     final questions = (state.uiState as QuestionsUiHasQuestionData).questions;
 
     QuestionModel current = questions[state.questionCurrentIndex];
@@ -225,7 +243,7 @@ try {
     ));
     await  updateQuestionDetailData(questions[state.questionCurrentIndex]);
 
-    add(KTDynamicQuestionsClickNextEvent());
+    add(KTDynamicQuestionsClickNextEvent(spendTime:spendTime,oneTimeBloc:oneTimeBloc ));
   }
 
   Future<void> _saveResults({
@@ -442,7 +460,7 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
  Future<void> updateQuestionDetailData(QuestionModel question)async{
 
      var model=DynamicTestQuestionDetailModel(
-       studentAnswer: question.selectedOptionNo,
+       studentAnswer: question.userSelectedOption,
        answerSelected: question.userAnswerOrder,
        isQuestionSkipped: question.isSkip,
        isQuestonSubmitted: question.isSubmit,

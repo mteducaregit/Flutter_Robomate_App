@@ -1,9 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
-import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
-import 'package:robomate/klt/features/summary/model/summary_model.dart';
-import 'package:robomate/klt/features/welcome/bloc/welcome_bloc.dart';
 import '../../../models/question_model.dart';
 import '../../core/types/question_type.dart';
 import '../../util/confirm_dialog.dart';
@@ -12,7 +9,6 @@ import '../../util/loading_dialog.dart';
 import '../../util/match_column_dialog.dart';
 import '../../util/order_dialog.dart';
 import '../dynamic_summary/bloc/dynamic_summary_bloc.dart';
-import '../dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
 import '../summary/model/dyanmic_summary_model.dart';
 import 'bloc/dynamic_questions_bloc.dart';
 import 'dynamic_widget/dynamic_questions_body.dart';
@@ -30,11 +26,14 @@ class KTDynamicQuestionsInputScreenState extends State<KTDynamicQuestionsInputSc
 List<String?> selectedOption=[];
 
 int prevIndex=0;
+int mCurrentTime=0;
+
   @override
   void initState() {
     final questionBloc = BlocProvider.of<KTDynamicQuestionsBloc>(context);
     // todo : if duration is 0 ,application will navigate to Summary.
-    int stateTotalSecond = questionBloc.state.data.duration * 60;
+    int stateTotalSecond =questionBloc.state.data.duration;
+    mCurrentTime = DateTime.now().millisecondsSinceEpoch;
 
     BlocProvider.of<TimerCubit>(context).start(
       totalSecond: stateTotalSecond,
@@ -84,6 +83,7 @@ int prevIndex=0;
                     Navigator.of(context).pop();
 
                     int spentTime = BlocProvider.of<TimerCubit>(context).end();
+                    spentTime=spentTime~/60;
 
                     BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
                       KTDynamicQuestionsSaveResultsEvent(
@@ -229,6 +229,10 @@ int prevIndex=0;
         : Navigator.of(context).pop();
   }
 
+   void _resetCurrentTimer(){
+     mCurrentTime = DateTime.now().millisecondsSinceEpoch;
+  }
+
   void  _setTimer(int totalSecond)
   {
     BlocProvider.of<TimerCubit>(context).start(
@@ -277,6 +281,9 @@ int prevIndex=0;
           case DynamicQuestionsTimerSet():
             _setTimer(state.totalSecond);
             break;
+          case DynamicQuestionsOneTimeResetTime():
+            _resetCurrentTimer();
+            break;
         }
       },
       child: BlocBuilder<KTDynamicQuestionsBloc, KTDynamicQuestionsState>(
@@ -312,12 +319,27 @@ int prevIndex=0;
                     QuestionsUiHasQuestionData() => DynamicQuestionsHasDataScreen(
                       isRefresh:state.isRefresh ,
                         onSkip: (int index) {
+                          int spentTime =DateTime.now().millisecondsSinceEpoch-mCurrentTime;
+                          spentTime=spentTime~/60;
+
                           BlocProvider.of<KTDynamicQuestionsBloc>(context)
-                              .add(KTDynamicQuestionsSetSkipAnswerEvent());
+                              .add(KTDynamicQuestionsSetSkipAnswerEvent(spendTime: spentTime ,
+                              oneTimeBloc:
+                          BlocProvider.of<DynamicQuestionsOneTimeBloc>(
+                              context)
+                          ));
                         },
                         onNext: (int index) {
+                         // int spentTime = BlocProvider.of<TimerCubit>(context).end();
+                          int spentTime =DateTime.now().millisecondsSinceEpoch-mCurrentTime;
+                          spentTime=spentTime~/60;
+
                           BlocProvider.of<KTDynamicQuestionsBloc>(context)
-                              .add(KTDynamicQuestionsClickNextEvent());
+                              .add(KTDynamicQuestionsClickNextEvent(spendTime:spentTime,
+                              oneTimeBloc:
+                              BlocProvider.of<DynamicQuestionsOneTimeBloc>(
+                                  context)
+                          ));
                         },
                         onEnd: () {
                           BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
@@ -328,24 +350,33 @@ int prevIndex=0;
                         },
                       onSelectedSection:(index)
                       {
+                        int spentTime =DateTime.now().millisecondsSinceEpoch-mCurrentTime;
+                        spentTime=spentTime~/60;
+
+
                         BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
                             KTDynamicQuestionsSectionSelectEvent(
+                                spentTime:spentTime,
                                 oneTimeBloc: BlocProvider.of<DynamicQuestionsOneTimeBloc>(
                                     context),
                                 index: index));
+
                       },
                       section:(state.uiState as QuestionsUiHasQuestionData).section??[],
-                        questions:
-                            (state.uiState as QuestionsUiHasQuestionData).questions,
+                        questions: (state.uiState as QuestionsUiHasQuestionData).questions,
                       questionCurrentIndex: state.questionCurrentIndex,
                       sectionCurrentIndex:state.sectionCurrentIndex ,
-                        onTabItem: (int tabbedIndex) {
+                        onTabItem: (int tabbedIndex, int oldIndex) {
+                          int spentTime =DateTime.now().millisecondsSinceEpoch-mCurrentTime;
+                          spentTime=spentTime~/60;
                           BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                              KTDynamicQuestionsTabIndexEvent(index: tabbedIndex));
+                              KTDynamicQuestionsTabIndexEvent(  spentTime:spentTime,
+                                  index: oldIndex,newIndex: tabbedIndex));
                         },
                         onTabSectionItem: (int tabbedIndex) {
-                          BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                              KTDynamicSectionTabIndexEvent(index: tabbedIndex));
+
+                          BlocProvider.of<KTDynamicQuestionsBloc>(context).add(KTDynamicSectionTabIndexEvent(index: tabbedIndex));
+
                         },
                         onSelectedAnswer: (String selectedAnswer, int index) {
                           QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex].questionType ?? '');
@@ -400,7 +431,8 @@ int prevIndex=0;
                           }
 
 
-                        }, onSelectedAnswerDialog: (answer, indexValue) {
+                        },
+                      onSelectedAnswerDialog: (answer, indexValue) {
                       QuestionType type = QuestionType.fromValue((state.uiState as QuestionsUiHasQuestionData).questions[state.questionCurrentIndex].questionType ?? '');
                       switch (type) {
                         case QuestionType.singleChoice:

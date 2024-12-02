@@ -16,13 +16,17 @@ final class KTDynamicQuestionsNavigateEvent extends KTDynamicQuestionsEvent {
 
 final class KTDynamicQuestionsTabIndexEvent extends KTDynamicQuestionsEvent {
   final int index;
-
-  KTDynamicQuestionsTabIndexEvent({required this.index});
+  final int newIndex;
+final int spentTime;
+  KTDynamicQuestionsTabIndexEvent({
+    required this.spentTime ,
+    required this.index , required this.newIndex});
 }
 final class KTDynamicSectionTabIndexEvent extends KTDynamicQuestionsEvent {
   final int index;
 
-  KTDynamicSectionTabIndexEvent({required this.index});
+  KTDynamicSectionTabIndexEvent({
+    required this.index});
 }
 final class KTDynamicQuestionsGetSectionEvent extends KTDynamicQuestionsEvent {
   final DynamicQuestionsOneTimeBloc oneTimeBloc;
@@ -33,7 +37,14 @@ final class KTDynamicQuestionsGetSectionEvent extends KTDynamicQuestionsEvent {
 
 final class KTDynamicQuestionsGetSubjectEvent extends KTDynamicQuestionsEvent {}
 
-final class KTDynamicQuestionsClickNextEvent extends KTDynamicQuestionsEvent {}
+final class KTDynamicQuestionsClickNextEvent extends KTDynamicQuestionsEvent {
+  final spendTime  ;
+  final DynamicQuestionsOneTimeBloc oneTimeBloc;
+
+  KTDynamicQuestionsClickNextEvent({required this.spendTime,
+    required this.oneTimeBloc
+  });
+}
 
 final class KTDynamicQuestionsClickOnMarkEvent extends KTDynamicQuestionsEvent {
   final index  ;
@@ -41,7 +52,14 @@ final class KTDynamicQuestionsClickOnMarkEvent extends KTDynamicQuestionsEvent {
 
 }
 
-final class KTDynamicQuestionsSetSkipAnswerEvent extends KTDynamicQuestionsEvent {}
+final class KTDynamicQuestionsSetSkipAnswerEvent extends KTDynamicQuestionsEvent {
+  final spendTime  ;
+  final DynamicQuestionsOneTimeBloc oneTimeBloc;
+
+  KTDynamicQuestionsSetSkipAnswerEvent({
+    required this.oneTimeBloc,
+    required this.spendTime});
+}
 
 final class KTDynamicQuestionsClickEndEvent extends KTDynamicQuestionsEvent {
   final DynamicQuestionsOneTimeBloc oneTimeBloc;
@@ -100,12 +118,16 @@ final class KTDynamicQuestionsSelectOrderDialogEvent extends KTDynamicQuestionsE
 final class KTDynamicQuestionsSectionSelectEvent extends KTDynamicQuestionsEvent {
   final DynamicQuestionsOneTimeBloc oneTimeBloc;
   final int? index;
-  KTDynamicQuestionsSectionSelectEvent({required this.oneTimeBloc,required this.index});
+  final int spentTime;
+
+  KTDynamicQuestionsSectionSelectEvent({
+    required this.spentTime,
+    required this.oneTimeBloc,
+    required this.index});
 }
 final class KTUpdateDynamicQuestionStatusEvent extends KTDynamicQuestionsEvent {
  final String status;
   KTUpdateDynamicQuestionStatusEvent({required this.status });
-
 }
 
 

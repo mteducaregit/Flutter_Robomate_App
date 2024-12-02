@@ -938,8 +938,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       try {
         var emailId = pref.userEmail;
 
-        SessionManager.instance.selectedSubject = subject;
         try{
+          SessionManager.instance.selectedSubject = subject;
           SessionManager.instance.selectedSubjectIndex=index ;
         }catch(e){
           AppLogger.log(e.toString());

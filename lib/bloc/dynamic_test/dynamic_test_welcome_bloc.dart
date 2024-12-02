@@ -472,11 +472,11 @@ if(connectivityResult != ConnectivityResult.none) {
         List<String> strArr=questionProperties.split("_");
         if(int.tryParse(strArr[0])!=0)
         {
-          tempDuration= (state.testTotalDuration??0 * 60)-(int.tryParse(strArr[0]??"0")??0);
+          tempDuration= ((state.testTotalDuration??0) * 60)-(int.tryParse(strArr[0]??"0")??0);
         }else {
-          tempDuration= (state.testTotalDuration??0 * 60);
+          tempDuration= ((state.testTotalDuration??0) * 60);
         }
-        String timeRemaining = "${(tempDuration ~/ 60).toString().padLeft(2, '0')}:${(tempDuration % 60).toString().padLeft(2, '0')}";
+        String timeRemaining = "${((tempDuration / 60).toInt()).toString().padLeft(2, '0')}:${(tempDuration % 60).toString().padLeft(2, '0')}";
 
         if(isShowQuestionInSinglePage==true && !(state.isShowEOMR==true) )
         {

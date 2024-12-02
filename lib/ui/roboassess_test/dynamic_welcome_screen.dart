@@ -63,7 +63,7 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
   @override
   void initState() {
     _bloc = DynamicTestWelcomeBloc();
-    Future.delayed(const Duration(milliseconds: 100)).then((value) async{
+    Future.delayed(const Duration(milliseconds: 10)).then((value) async{
 
       setupData();
       appName = await Utils.initPackageInfo();
@@ -181,17 +181,17 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
       children: [
         buildAttemptsContainerItems(
             "Best",
-            state.testDataList?.elementAt(0) == "null"
+            state.testDataList?.elementAt(0) == null
                 ? bestAttempt ?? "N/A"
                 : "N/A"),
         buildAttemptsContainerItems(
             "First",
-            state.testDataList?.elementAt(1) == "null"
+            state.testDataList?.elementAt(1) == null
                 ? firstAttempt ?? "N/A"
                 : "N/A"),
         buildAttemptsContainerItems(
             "Last",
-            state.testDataList?.elementAt(2) == "null"
+            state.testDataList?.elementAt(2) == null
                 ? lastAttempt ?? "N/A"
                 : "N/A")
       ],
@@ -399,7 +399,7 @@ hideLoader(context);
                   KTDynamicQuestionsSetDataEvent(
                       data: KTDynamicQuestionsModel(
                       questionCode:"",
-                      duration: testTotalDuration??0 * 60,
+                      duration: (testTotalDuration??0) * 60,
                       testCode:testCode??"",
                       noOfQuestion:int.tryParse(noOfQuestion??"0")??0 ,
                       productContentCode:productContentCode??"",

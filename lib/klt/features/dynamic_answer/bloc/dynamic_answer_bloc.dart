@@ -44,9 +44,22 @@ class KTDynamicAnswerBloc extends Bloc<KTDynamicAnswerEvent, KTDynamicAnswerStat
           await _loadQuestionsFromDb(
               emitter: emit);
           break;
+        case KTDynamicAnswerSectionTabIndexEvent():
+          _updateSectionIndex(emitter: emit,sectionIndex: event.index);
+          break;
       }
     });
   }
+
+Future<void> _updateSectionIndex({required Emitter<KTDynamicAnswerState> emitter, required int sectionIndex})async{
+  List<QuestionModel>? sectionList=state.section;
+
+  var selectedSection=sectionList[sectionIndex];
+  var questionIndex=((selectedSection.questionNo??0)-1);
+
+  emit(state.updateSectionCurrentPage(sectionIndex: sectionIndex, questionIndex: questionIndex));
+
+}
 
   Future<void> _setData(
       {required Emitter<KTDynamicAnswerState> emitter,
@@ -69,6 +82,7 @@ class KTDynamicAnswerBloc extends Bloc<KTDynamicAnswerEvent, KTDynamicAnswerStat
         content,
         isTablet
     );
+
     oneTimeBloc.add(AnswerOneTimeShowAnswerDialogEvent(shouldShow: true, content: htmlContent));
   }
 

@@ -297,9 +297,9 @@ class _CourseTabletScreenState extends BaseState<CourseTabletScreen>
   void _handleTabSelection() {
     SessionManager.instance.selectedSubjectIndex =_tabController?.index ?? 0;
 
-  /*  SessionManager.instance.selectedSubject = SessionManager
+    SessionManager.instance.selectedSubject = SessionManager
         .instance.listSubject
-        .elementAtOrNull(_tabController?.index ?? 0);*/
+        .elementAtOrNull(_tabController?.index ?? 0);
     getChapterList();
     AppLogger.log("Selected Tab Index: ${_tabController?.index}");
     setState(() {});

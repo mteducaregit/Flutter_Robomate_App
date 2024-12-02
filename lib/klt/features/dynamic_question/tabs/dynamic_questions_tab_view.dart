@@ -16,7 +16,7 @@ class DynamicQuestionsTabAndPagerView extends BasePage {
   final int questionCurrentIndex;
   final int sectionCurrentIndex;
 
-  final Function(int) onTabItem;
+  final Function(int, int) onTabItem;
   final Function(int) onTabSectionItem;
 
   final Function(String, int) onSelectedAnswer;

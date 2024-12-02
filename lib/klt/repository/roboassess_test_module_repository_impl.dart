@@ -515,5 +515,11 @@ class RoboAssessTestModuleRepositoryImpl
 
   }
 
+  @override
+  Future<void> insertDynTestDetailIfRecordNotExists({required List<QuestionModel> question,required String deviceUniqueId,required String testStudentAssignmentPaperID,required bool isUpdate}) async{
+    await TestDBHelper.insertDynTestDetailIfRecordNotExists(question:question,deviceUniqueId:deviceUniqueId,testStudentAssignmentPaperID:testStudentAssignmentPaperID ,isUpdate:isUpdate);
+
+  }
+
 
 }

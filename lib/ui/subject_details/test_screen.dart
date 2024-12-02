@@ -270,10 +270,10 @@ class _TestScreenState extends BaseState<TestScreen>
 
   void _handleTabSelection() {
     SessionManager.instance.selectedSubjectIndex =_tabController?.index ?? 0;
-
-/*        SessionManager
+    SessionManager.instance.selectedSubject = SessionManager
         .instance.listSubject
-        .elementAtOrNull(_tabController?.index ?? 0);*/
+        .elementAtOrNull(_tabController?.index ?? 0);
+
     getChapterList();
     setState(() {});
   }

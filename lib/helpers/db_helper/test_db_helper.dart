@@ -97,8 +97,8 @@ class TestDBHelper {
     RoboAssessDBTableColumn.colDynamicIsQuestionRandom: testVo.isRandom==true ? 1 : 0,
   };
   String whereClause = "${RoboAssessDBTableColumn
-      .colDynamicTestOnlineStudentAssignmentId}= ${testVo
-      .onlineStudentAssignmentID}";
+      .colDynamicTestOnlineStudentAssignmentId}= '${testVo
+      .onlineStudentAssignmentID}'";
   bool isAvailable = await _isRecordExists(
       RoboAssessDBTableColumn.tableDynamicTest,
       columnName: RoboAssessDBTableColumn
@@ -264,7 +264,8 @@ AppLogger.log("error in insertDynamicTestTile"+e.toString());
    return isView;
 }
 
-   static Future<String> setAnyExistingData({ required Map<String,dynamic> data, required String deviceCode, required bool isShowQuestionInSinglePage})
+   static Future<String>
+   setAnyExistingData({ required Map<String,dynamic> data, required String deviceCode, required bool isShowQuestionInSinglePage})
    async{
      RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
 
@@ -275,239 +276,248 @@ AppLogger.log("error in insertDynamicTestTile"+e.toString());
 
      DynamicTestSummaryModel model = DynamicTestSummaryModel();
 
-     if (data["OTSA"] != null) {
-       Map<String, dynamic> otsaData = data["OTSA"];
-       if (otsaData.containsKey("OnlineStudentAssignmentId")) {
-         model.onlineStudentAssignmentId = otsaData["OnlineStudentAssignmentId"];
-       }
-       if (otsaData.containsKey("TestId")) {
-         model.testId = otsaData["TestId"];
-       }
-       if (otsaData.containsKey("TestCode")) {
-         model.testCode = otsaData["TestCode"];
-       }
-       if (otsaData.containsKey("testName")) {
-         model.testName = otsaData["testName"];
-       }
-       if (otsaData.containsKey("OnlineAssignTestId")) {
-         model.onlineAssignTestId = otsaData["OnlineAssignTestId"];
-       }
-       if (otsaData.containsKey("StudentUserCode")) {
-         model.studentUserCode = otsaData["StudentUserCode"];
-       }
-       if (otsaData.containsKey("ProductCode")) {
-         model.productCode = otsaData["ProductCode"];
-       }
-       if (otsaData.containsKey("TestActualDuration")) {
-         model.testActualDuration = otsaData["TestActualDuration"];
-       }
-       if (otsaData.containsKey("TestTotalMarks")) {
-         model.testTotalMarks = otsaData["TestTotalMarks"];
-       }
-       if (otsaData.containsKey("TotalQuestion")) {
-         model.totalQuestion = otsaData["TotalQuestion"];
-       }
-       if (otsaData.containsKey("FirstAttemptMarks")) {
-         model.firstAttemptMarks = otsaData["FirstAttemptMarks"];
-       }
-       if (otsaData.containsKey("LastAttemptMarks")) {
-         model.lastAttemptMarks = otsaData["LastAttemptMarks"];
-       }
-       if (otsaData.containsKey("BestAttemptMarks")) {
-         model.bestAttemptMarks = otsaData["BestAttemptMarks"];
-       }
-       if (otsaData.containsKey("BestAttemptNumber")) {
-         model.bestAttemptNumber = otsaData["BestAttemptNumber"];
-       }
-       if (otsaData.containsKey("NoOfAttempt")) {
-         model.noOfAttempt = otsaData["NoOfAttempt"];
-       }
+   if (data["OTSA"] != null) {
+     Map<String, dynamic> otsaData = data["OTSA"];
+     if (otsaData.containsKey("OnlineStudentAssignmentId")) {
+       model.onlineStudentAssignmentId = otsaData["OnlineStudentAssignmentId"];
      }
+     if (otsaData.containsKey("TestId")) {
+       model.testId = otsaData["TestId"];
+     }
+     if (otsaData.containsKey("TestCode")) {
+       model.testCode = otsaData["TestCode"];
+     }
+     if (otsaData.containsKey("testName")) {
+       model.testName = otsaData["testName"];
+     }
+     if (otsaData.containsKey("OnlineAssignTestId")) {
+       model.onlineAssignTestId = otsaData["OnlineAssignTestId"]!=null ? ( otsaData["OnlineAssignTestId"].toString()) : null;
+     }
+     if (otsaData.containsKey("StudentUserCode")) {
+       model.studentUserCode = otsaData["StudentUserCode"];
+     }
+     if (otsaData.containsKey("ProductCode")) {
+       model.productCode = otsaData["ProductCode"];
+     }
+     if (otsaData.containsKey("TestActualDuration")) {
+       model.testActualDuration = otsaData["TestActualDuration"]!=null ? ( otsaData["TestActualDuration"].toString()) : null;
+     }
+     if (otsaData.containsKey("TestTotalMarks")) {
+       model.testTotalMarks =otsaData["TestTotalMarks"]!=null ? ( otsaData["TestTotalMarks"].toString()) : null;
+     }
+     if (otsaData.containsKey("TotalQuestion")) {
+       model.totalQuestion =otsaData["TotalQuestion"]!=null ? ( otsaData["TotalQuestion"].toString()) : null;
+     }
+     if (otsaData.containsKey("FirstAttemptMarks")) {
+       model.firstAttemptMarks = otsaData["FirstAttemptMarks"]!=null ? ( otsaData["FirstAttemptMarks"].toString()) : null;
+     }
+     if (otsaData.containsKey("LastAttemptMarks")) {
+       model.lastAttemptMarks =  otsaData["LastAttemptMarks"]!=null ? ( otsaData["LastAttemptMarks"].toString()) : null;
+     }
+     if (otsaData.containsKey("BestAttemptMarks")) {
+       model.bestAttemptMarks = otsaData["BestAttemptMarks"]!=null ? ( otsaData["BestAttemptMarks"].toString()) : null;
+     }
+     if (otsaData.containsKey("BestAttemptNumber")) {
+       model.bestAttemptNumber = otsaData["BestAttemptNumber"]!=null ? ( otsaData["BestAttemptNumber"].toString()) : null;
+     }
+     if (otsaData.containsKey("NoOfAttempt")) {
+       model.noOfAttempt =  otsaData["NoOfAttempt"]!=null ? ( otsaData["NoOfAttempt"].toString()) : null;
+     }
+   }
 
-     List<DynamicTestIndividualModel> individualList = [];
-     if (data["OTSAP"] != null) {
-       List<dynamic> otsapData = data["OTSAP"];
-       for (var item in otsapData) {
-         Map<String, dynamic> objData = item;
-         DynamicTestIndividualModel individualVo = DynamicTestIndividualModel();
-         individualVo.isSynced = false;
-         individualVo.isShowQuestionInSinglePage = isShowQuestionInSinglePage;
-         if (objData.containsKey("DeviceUniqueID")) {
-           individualVo.deviceUniqueID = objData["DeviceUniqueID"];
-         }
-         if (objData.containsKey("OnlineStudentAssignmentPaperID")) {
-           individualVo.onlineStudentAssignmentPaperID = objData["OnlineStudentAssignmentPaperID"];
-         }
-         if (objData.containsKey("OnlineStudentAssignmentId")) {
-           individualVo.onlineStudentAssignmentID = objData["OnlineStudentAssignmentId"];
-         }
-         if (objData.containsKey("TestPaperId")) {
-           individualVo.testPaperId = objData["TestPaperId"];
-         }
-         if (objData.containsKey("AttemptNumber")) {
-           individualVo.attemptNumber = objData["AttemptNumber"];
-         }
-         if (objData.containsKey("TotalMarks")) {
-           individualVo.totalMarks = objData["TotalMarks"].toDouble();
-         }
-         if (objData.containsKey("MarksObtained")) {
-           individualVo.marksObtained = objData["MarksObtained"].toDouble();
-         }
-         if (objData.containsKey("TotalQuestion")) {
-           individualVo.totalQuestion = objData["TotalQuestion"];
-         }
-         if (objData.containsKey("SkipQuestionCount")) {
-           individualVo.skipQuestionCount = objData["SkipQuestionCount"];
-         }
-         if (objData.containsKey("RightAnswerCount")) {
-           individualVo.rightAnswerCount = objData["RightAnswerCount"];
-         }
-         if (objData.containsKey("WrongAnswerCount")) {
-           individualVo.wrongAnswerCount = objData["WrongAnswerCount"];
-         }
-         if (objData.containsKey("AttemptedDate")) {
-           individualVo.attemptedDate = objData["AttemptedDate"];
-         }
-         if (objData.containsKey("CompletedDate")) {
-           individualVo.completedDate = objData["CompletedDate"];
-         }
-         if (objData.containsKey("IsSolutionViewed")) {
-           individualVo.isSolutionViewed = objData["IsSolutionViewed"];
-         }
-         if (objData.containsKey("IsTestSubmitted")) {
-           bool isTestCompleted = objData["IsTestSubmitted"];
-           individualVo.isTestSubmitted = isTestCompleted;
-           deviceUniqueIdForTestStartedOnAnotherDevice = individualVo.deviceUniqueID!;
-           if (!isTestCompleted) {
-             if (deviceUniqueIdForTestStartedOnAnotherDevice.isEmpty) {
-               deviceUniqueIdForTestStartedOnAnotherDevice = "WEB";
-               isTestStartedOnAnotherDevice = true;
-             } else {
-               List<String> strArr = deviceUniqueIdForTestStartedOnAnotherDevice.split("_");
-               if (strArr.isNotEmpty && strArr.length > 1) {
-                 String uniqueDeviceIDFromServer = strArr[1];
-                 if (deviceCode == uniqueDeviceIDFromServer) {
-                   isTestStartedOnAnotherDevice = false;
-                 } else {
-                   isTestStartedOnAnotherDevice = true;
-                 }
+   List<DynamicTestIndividualModel> individualList = [];
+   if (data["OTSAP"] != null) {
+     List<dynamic> otsapData = data["OTSAP"];
+     for (var item in otsapData) {
+       Map<String, dynamic> objData = item;
+       DynamicTestIndividualModel individualVo = DynamicTestIndividualModel();
+       individualVo.isSynced = false;
+       individualVo.isShowQuestionInSinglePage = isShowQuestionInSinglePage;
+       if (objData.containsKey("DeviceUniqueID")) {
+         individualVo.deviceUniqueID = objData["DeviceUniqueID"];
+       }
+       if (objData.containsKey("OnlineStudentAssignmentPaperID")) {
+         individualVo.onlineStudentAssignmentPaperID =
+         objData["OnlineStudentAssignmentPaperID"];
+       }
+       if (objData.containsKey("OnlineStudentAssignmentId")) {
+         individualVo.onlineStudentAssignmentID =
+         objData["OnlineStudentAssignmentId"];
+       }
+       if (objData.containsKey("TestPaperId")) {
+         individualVo.testPaperId = objData["TestPaperId"];
+       }
+       if (objData.containsKey("AttemptNumber")) {
+         individualVo.attemptNumber = objData["AttemptNumber"];
+       }
+       if (objData.containsKey("TotalMarks")) {
+         individualVo.totalMarks = objData["TotalMarks"].toDouble();
+       }
+       if (objData.containsKey("MarksObtained")) {
+         individualVo.marksObtained = objData["MarksObtained"].toDouble();
+       }
+       if (objData.containsKey("TotalQuestion")) {
+         individualVo.totalQuestion = objData["TotalQuestion"];
+       }
+       if (objData.containsKey("SkipQuestionCount")) {
+         individualVo.skipQuestionCount = objData["SkipQuestionCount"];
+       }
+       if (objData.containsKey("RightAnswerCount")) {
+         individualVo.rightAnswerCount = objData["RightAnswerCount"];
+       }
+       if (objData.containsKey("WrongAnswerCount")) {
+         individualVo.wrongAnswerCount = objData["WrongAnswerCount"];
+       }
+       if (objData.containsKey("AttemptedDate")) {
+         individualVo.attemptedDate = objData["AttemptedDate"];
+       }
+       if (objData.containsKey("CompletedDate")) {
+         individualVo.completedDate = objData["CompletedDate"];
+       }
+       if (objData.containsKey("IsSolutionViewed")) {
+         individualVo.isSolutionViewed = objData["IsSolutionViewed"];
+       }
+       if (objData.containsKey("IsTestSubmitted")) {
+         bool isTestCompleted = objData["IsTestSubmitted"];
+         individualVo.isTestSubmitted = isTestCompleted;
+         deviceUniqueIdForTestStartedOnAnotherDevice =
+         individualVo.deviceUniqueID!;
+         if (!isTestCompleted) {
+           if (deviceUniqueIdForTestStartedOnAnotherDevice.isEmpty) {
+             deviceUniqueIdForTestStartedOnAnotherDevice = "WEB";
+             isTestStartedOnAnotherDevice = true;
+           } else {
+             List<String> strArr = deviceUniqueIdForTestStartedOnAnotherDevice
+                 .split("_");
+             if (strArr.isNotEmpty && strArr.length > 1) {
+               String uniqueDeviceIDFromServer = strArr[1];
+               if (deviceCode == uniqueDeviceIDFromServer) {
+                 isTestStartedOnAnotherDevice = false;
                } else {
                  isTestStartedOnAnotherDevice = true;
                }
+             } else {
+               isTestStartedOnAnotherDevice = true;
              }
-           } else {
-             individualVo.isSynced = true;
            }
-         }
-         if (objData.containsKey("TestTime")) {
-           individualVo.testTime = objData["TestTime"];
-         }
-         if (objData.containsKey("TotalTimeConsume")) {
-           individualVo.totalTimeConsume = objData["TotalTimeConsume"];
-         }
-         if (objData.containsKey("IsAutoSubmitted")) {
-           individualVo.isAutoSubmitted = objData["IsAutoSubmitted"] == 0 ? false : true;
-         }
-         if (objData.containsKey("QuestionSequence")) {
-           individualVo.randomSequence = objData["QuestionSequence"];
-         }
-         if (!isTestStartedOnAnotherDevice) {
-           individualList.add(individualVo);
+         } else {
+           individualVo.isSynced = true;
          }
        }
-     }
-
-     List<DynamicTestQuestionDetailModel> questionList = [];
-     if (data["OTSAPD"] != null) {
-       List<dynamic> otsapdData = data["OTSAPD"];
-       for (var item in otsapdData) {
-         Map<String, dynamic> objData = item;
-         DynamicTestQuestionDetailModel questionDetailVo = DynamicTestQuestionDetailModel();
-         if (objData.containsKey("DeviceUniqueID")) {
-           questionDetailVo.deviceUniqueID = objData["DeviceUniqueID"];
-         }
-         if (objData.containsKey("OnlineStudentAssignmentPaperID")) {
-           questionDetailVo.onlineStudentAssignmentPaperID = objData["OnlineStudentAssignmentPaperID"];
-         }
-         if (objData.containsKey("PaperQuestionId")) {
-           questionDetailVo.paperQuestionId = objData["PaperQuestionId"];
-         }
-         if (objData.containsKey("PaperId")) {
-           questionDetailVo.paperId = objData["PaperId"];
-         }
-         if (objData.containsKey("PaperSectionId")) {
-           questionDetailVo.paperSectionId = objData["PaperSectionId"];
-         }
-         if (objData.containsKey("QuestionId")) {
-           questionDetailVo.questionId = objData["QuestionId"];
-         }
-         if (objData.containsKey("StudentAnswer")) {
-           questionDetailVo.studentAnswer = objData["StudentAnswer"];
-         }
-         if (objData.containsKey("AnswerSelected")) {
-           questionDetailVo.answerSelected = objData["AnswerSelected"];
-         }
-         if (objData.containsKey("timespent")) {
-           questionDetailVo.timeSpent = objData["timespent"];
-         }
-         if (objData.containsKey("IsQuestionSkipped")) {
-           questionDetailVo.isQuestionSkipped = objData["IsQuestionSkipped"];
-         }
-         if (objData.containsKey("AttemptedAnswer")) {
-           questionDetailVo.attemptedAnswer = objData["AttemptedAnswer"];
-         }
-         if (objData.containsKey("IsAnsweredCorrect")) {
-           questionDetailVo.isAnsweredCorrect = objData["IsAnsweredCorrect"];
-         }
-         if (objData.containsKey("QuestionMarks")) {
-           questionDetailVo.questionMarks = objData["QuestionMarks"].toDouble();
-         }
-         if (objData.containsKey("QuestionMarksObtained")) {
-           questionDetailVo.questionMarksObtained = objData["QuestionMarksObtained"].toDouble();
-         }
-         if (objData.containsKey("IsTextualSolnViewed")) {
-           questionDetailVo.isTextualSolnViewed = objData["IsTextualSolnViewed"];
-         }
-         if (objData.containsKey("IsAVSolnViewed")) {
-           questionDetailVo.isAVSolnViewed = objData["IsAVSolnViewed"];
-         }
-         if (objData.containsKey("IsTATSolnViewed")) {
-           questionDetailVo.isTATSolnViewed = objData["IsTATSolnViewed"];
-         }
-         if (objData.containsKey("IsQuestonSubmitted")) {
-           questionDetailVo.isQuestonSubmitted = objData["IsQuestonSubmitted"];
-         }
-         if (objData.containsKey("CorrectToIncorrect")) {
-           questionDetailVo.correctToIncorrect = objData["CorrectToIncorrect"];
-         }
-         if (objData.containsKey("IncorrectToCorrect")) {
-           questionDetailVo.incorrectToCorrect = objData["IncorrectToCorrect"];
-         }
-         if (objData.containsKey("IncorrectToIncorrect")) {
-           questionDetailVo.incorrectToIncorrect = objData["IncorrectToIncorrect"];
-         }
-         if (objData.containsKey("CorrectToUnanswered")) {
-           questionDetailVo.correctToUnanswered = objData["CorrectToUnanswered"];
-         }
-         if (objData.containsKey("InCorrectToUnanswered")) {
-           questionDetailVo.inCorrectToUnanswered = objData["InCorrectToUnanswered"];
-         }
-         if (objData.containsKey("MarkforReview")) {
-           questionDetailVo.markforReview = objData["MarkforReview"];
-         }
-         if (objData.containsKey("AnsweredMarkedforReview")) {
-           questionDetailVo.answeredMarkedforReview = objData["AnsweredMarkedforReview"];
-         }
-         if (objData.containsKey("BonusMark")) {
-           questionDetailVo.bonusMark = objData["BonusMark"].toDouble();
-         }
-         questionList.add(questionDetailVo);
+       if (objData.containsKey("TestTime")) {
+         individualVo.testTime = objData["TestTime"];
+       }
+       if (objData.containsKey("TotalTimeConsume")) {
+         individualVo.totalTimeConsume = objData["TotalTimeConsume"];
+       }
+       if (objData.containsKey("IsAutoSubmitted")) {
+         individualVo.isAutoSubmitted =
+         objData["IsAutoSubmitted"] == 0 ? false : true;
+       }
+       if (objData.containsKey("QuestionSequence")) {
+         individualVo.randomSequence = objData["QuestionSequence"];
+       }
+       if (!isTestStartedOnAnotherDevice) {
+         individualList.add(individualVo);
        }
      }
+   }
+
+   List<DynamicTestQuestionDetailModel> questionList = [];
+   if (data["OTSAPD"] != null) {
+     List<dynamic> otsapdData = data["OTSAPD"];
+     for (var item in otsapdData) {
+       Map<String, dynamic> objData = item;
+       DynamicTestQuestionDetailModel questionDetailVo = DynamicTestQuestionDetailModel();
+       if (objData.containsKey("DeviceUniqueID")) {
+         questionDetailVo.deviceUniqueID = objData["DeviceUniqueID"];
+       }
+       if (objData.containsKey("OnlineStudentAssignmentPaperID")) {
+         questionDetailVo.onlineStudentAssignmentPaperID =
+         objData["OnlineStudentAssignmentPaperID"];
+       }
+       if (objData.containsKey("PaperQuestionId")) {
+         questionDetailVo.paperQuestionId = objData["PaperQuestionId"];
+       }
+       if (objData.containsKey("PaperId")) {
+         questionDetailVo.paperId = objData["PaperId"];
+       }
+       if (objData.containsKey("PaperSectionId")) {
+         questionDetailVo.paperSectionId = objData["PaperSectionId"];
+       }
+       if (objData.containsKey("QuestionId")) {
+         questionDetailVo.questionId = objData["QuestionId"];
+       }
+       if (objData.containsKey("StudentAnswer")) {
+         questionDetailVo.studentAnswer = objData["StudentAnswer"];
+       }
+       if (objData.containsKey("AnswerSelected")) {
+         questionDetailVo.answerSelected = objData["AnswerSelected"];
+       }
+       if (objData.containsKey("timespent")) {
+         questionDetailVo.timeSpent = objData["timespent"];
+       }
+       if (objData.containsKey("IsQuestionSkipped")) {
+         questionDetailVo.isQuestionSkipped = objData["IsQuestionSkipped"];
+       }
+       if (objData.containsKey("AttemptedAnswer")) {
+         questionDetailVo.attemptedAnswer = objData["AttemptedAnswer"];
+       }
+       if (objData.containsKey("IsAnsweredCorrect")) {
+         questionDetailVo.isAnsweredCorrect = objData["IsAnsweredCorrect"];
+       }
+       if (objData.containsKey("QuestionMarks")) {
+         questionDetailVo.questionMarks = objData["QuestionMarks"].toDouble();
+       }
+       if (objData.containsKey("QuestionMarksObtained")) {
+         questionDetailVo.questionMarksObtained =
+             objData["QuestionMarksObtained"].toDouble();
+       }
+       if (objData.containsKey("IsTextualSolnViewed")) {
+         questionDetailVo.isTextualSolnViewed = objData["IsTextualSolnViewed"];
+       }
+       if (objData.containsKey("IsAVSolnViewed")) {
+         questionDetailVo.isAVSolnViewed = objData["IsAVSolnViewed"];
+       }
+       if (objData.containsKey("IsTATSolnViewed")) {
+         questionDetailVo.isTATSolnViewed = objData["IsTATSolnViewed"];
+       }
+       if (objData.containsKey("IsQuestonSubmitted")) {
+         questionDetailVo.isQuestonSubmitted = objData["IsQuestonSubmitted"];
+       }
+       if (objData.containsKey("CorrectToIncorrect")) {
+         questionDetailVo.correctToIncorrect = objData["CorrectToIncorrect"];
+       }
+       if (objData.containsKey("IncorrectToCorrect")) {
+         questionDetailVo.incorrectToCorrect = objData["IncorrectToCorrect"];
+       }
+       if (objData.containsKey("IncorrectToIncorrect")) {
+         questionDetailVo.incorrectToIncorrect =
+         objData["IncorrectToIncorrect"];
+       }
+       if (objData.containsKey("CorrectToUnanswered")) {
+         questionDetailVo.correctToUnanswered = objData["CorrectToUnanswered"];
+       }
+       if (objData.containsKey("InCorrectToUnanswered")) {
+         questionDetailVo.inCorrectToUnanswered =
+         objData["InCorrectToUnanswered"];
+       }
+       if (objData.containsKey("MarkforReview")) {
+         questionDetailVo.markforReview = objData["MarkforReview"];
+       }
+       if (objData.containsKey("AnsweredMarkedforReview")) {
+         questionDetailVo.answeredMarkedforReview =
+         objData["AnsweredMarkedforReview"];
+       }
+       if (objData.containsKey("BonusMark")) {
+         questionDetailVo.bonusMark = objData["BonusMark"].toDouble();
+       }
+       questionList.add(questionDetailVo);
+     }
+   }
 
 
-     await insertDynamicTestData(model, individualList,questionList);
-
+   await insertDynamicTestData(model, individualList, questionList);
      return deviceUniqueIdForTestStartedOnAnotherDevice;
   }
   static Future<void> insertDynamicTestData(DynamicTestSummaryModel questionDetailModel ,List<DynamicTestIndividualModel?> individualList, List<DynamicTestQuestionDetailModel> questionList )  async{
@@ -550,7 +560,7 @@ for (DynamicTestIndividualModel? individualModel in individualList) {
         true ? 1 : 0
   };
    String whereClause="${RoboAssessDBTableColumn
-       .colDynamicTestIndividualStudentAssignmentPaperId}= ${individualModel?.onlineStudentAssignmentPaperID}" ;
+       .colDynamicTestIndividualStudentAssignmentPaperId}= '${individualModel?.onlineStudentAssignmentPaperID}' " ;
 
   bool isAvailable = await _isRecordExists(
       RoboAssessDBTableColumn.tableDynamicTestIndividualDetails,
@@ -749,8 +759,8 @@ for(  int  i =0;i<questionList.length;i++)
        };
        String whereClause = "${RoboAssessDBTableColumn
            .colDynamicTestRandomSequenceOnlineUserAssignmentId}= ${onlineStudentAssignmentID} AND ${RoboAssessDBTableColumn
-           .colDynamicTestRandomSequenceQuestionId}= ${questionList[i]
-           .questionCode}";
+           .colDynamicTestRandomSequenceQuestionId}= '${questionList[i]
+           .questionCode}' ";
 
 
        bool isAvailable = await _isRecordExists(
@@ -1365,7 +1375,7 @@ try{
                String queryParagraph = "SELECT ${ RoboAssessDBTableColumn
                    .colDynamicQuestionCode } FROM ${RoboAssessDBTableColumn
                    .tableDynamicQuestion}WHERE${ RoboAssessDBTableColumn
-                   .colDynamicQuestionParagraphCode }  = ${paragraphCode}AND${RoboAssessDBTableColumn
+                   .colDynamicQuestionParagraphCode }  = '${paragraphCode}' AND${RoboAssessDBTableColumn
                    .colDynamicQuestionSectionId }  =  sectionIdAND${RoboAssessDBTableColumn
                    .colDynamicQuestionOnlineStudentAssignmentId } = ${onlineAssignmentID }ORDER BY  ${ RoboAssessDBTableColumn
                    .colDynamicQuestionNumber}";
@@ -1373,7 +1383,7 @@ try{
                  queryParagraph = "SELECT ${RoboAssessDBTableColumn
                      .colDynamicQuestionCode }  FROM${ RoboAssessDBTableColumn
                      .tableDynamicQuestion}WHERE${RoboAssessDBTableColumn
-                     .colDynamicQuestionParagraphCode } = ${paragraphCode}AND${RoboAssessDBTableColumn
+                     .colDynamicQuestionParagraphCode } = '${paragraphCode}' AND${RoboAssessDBTableColumn
                      .colDynamicQuestionOnlineStudentAssignmentId }  =  ${ onlineAssignmentID }ORDER BY  ${ RoboAssessDBTableColumn
                      .colDynamicQuestionNumber}";
                }
@@ -1444,9 +1454,9 @@ try{
         };
 
         String whereClause = "${RoboAssessDBTableColumn
-            .colDynamicQuestionImageCode}= ${questionImage
-            .imageName} AND ${RoboAssessDBTableColumn
-            .colDynamicQuestionImageName}= ${questionImage.imageName}";
+            .colDynamicQuestionImageCode}= '${questionImage
+            .questionCode}' AND ${RoboAssessDBTableColumn
+            .colDynamicQuestionImageName}= '${questionImage.imageName}'";
 
         bool isAvailable = await _isRecordExists(
             RoboAssessDBTableColumn.tableDynamicQuestionImage,
@@ -1494,7 +1504,7 @@ try{
        };
 
        String whereClause = "${RoboAssessDBTableColumn
-           .colDynamicTestOnlineStudentAssignmentId}= ${onlineStudentAssignmentID}";
+           .colDynamicTestOnlineStudentAssignmentId}= $onlineStudentAssignmentID";
 
        await db.updateWithConfig(
          RoboAssessDBTableColumn.tableDynamicTest,
@@ -1526,7 +1536,7 @@ try{
        };
 
 
-       String whereClause = "${RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId}= ${testTile?.onlineStudentAssignmentID}";
+       String whereClause = "${RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId} = ${testTile?.onlineStudentAssignmentID}";
 
        await db.updateWithConfig(
          RoboAssessDBTableColumn.tableDynamicTest,
@@ -1548,7 +1558,7 @@ try {
   String query = "SELECT ${RoboAssessDBTableColumn
       .colDynamicTestSubjectivePaperHtml} FROM ${RoboAssessDBTableColumn
       .tableDynamicTest} WHERE ${RoboAssessDBTableColumn
-      .colDynamicTestOnlineStudentAssignmentId} = ${onlineStudentAssignmentID}";
+      .colDynamicTestOnlineStudentAssignmentId} = '${onlineStudentAssignmentID}'";
 
   var contentList = await db.rawQueryRows(query);
   var content = contentList?.firstOrNull;
@@ -1571,7 +1581,7 @@ try {
       };
 
 
-      String whereClause = "${RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId}= ${onlineStudentAssignmentID}";
+      String whereClause = "${RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId}= '${onlineStudentAssignmentID}'";
 
       await db.updateWithConfig(
         RoboAssessDBTableColumn.tableDynamicTest,
@@ -1589,10 +1599,12 @@ try {
 
  String? strReturn='';
     try{
-       String query = "SELECT  ${RoboAssessDBTableColumn.colDynamicTestIndividualStudentAssignmentPaperId}"
-           "FROM${ RoboAssessDBTableColumn.tableDynamicTestIndividualDetails}"
-           "WHERE${RoboAssessDBTableColumn.colDynamicTestIndividualAttemptNumber } =  ${ lastAttemptNumber??-1 }"
-           " AND${ RoboAssessDBTableColumn.colDynamicTestIndividualStudentAssignmentPaperId }  = $onlineStudentAssignmentID  ;";
+       String query = 'SELECT  OnlineStudentAssignmentPaperId FROM DynamicTestIndividualDetails WHERE AttemptNumber = ${lastAttemptNumber??-1} AND OnlineStudentAssignmentId = ${onlineStudentAssignmentID};';
+
+          /* "SELECT  ${RoboAssessDBTableColumn.colDynamicTestIndividualStudentAssignmentPaperId}"
+           " FROM  ${RoboAssessDBTableColumn.tableDynamicTestIndividualDetails}"
+           " WHERE ${RoboAssessDBTableColumn.colDynamicTestIndividualAttemptNumber } =  ${ lastAttemptNumber??-1 }"
+           " AND ${ RoboAssessDBTableColumn.colDynamicTestIndividualStudentAssignmentPaperId }  = $onlineStudentAssignmentID ";*/
 
         var contentList= await db.rawQueryRows(query);
          var content=contentList?.firstOrNull;
@@ -1614,11 +1626,7 @@ try {
     String subjectivePaperSolution = "";
 
     try{
-       String query = "Select " +
-           RoboAssessDBTableColumn.colDynamicTestSubjectivePaperHtml
-           + " from " + RoboAssessDBTableColumn.tableDynamicTest
-           + " WHERE "
-           + RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId + " = '" + onlineStudentAssignmentPaperId + "';";
+       String query = "Select ${RoboAssessDBTableColumn.colDynamicTestSubjectivePaperHtml} from ${RoboAssessDBTableColumn.tableDynamicTest} WHERE ${RoboAssessDBTableColumn.colDynamicTestOnlineStudentAssignmentId} = '$onlineStudentAssignmentPaperId'";
 
        var contentList= await db.rawQueryRows(query);
        var content=contentList?.firstOrNull;
@@ -1639,7 +1647,7 @@ try {
        };
 
        String whereClause = "${RoboAssessDBTableColumn
-           .colDynamicTestOnlineStudentAssignmentId}= ${onlineStudentAssignmentID}";
+           .colDynamicTestOnlineStudentAssignmentId}= '${onlineStudentAssignmentID}'";
 
        await db.updateWithConfig(
          RoboAssessDBTableColumn.tableDynamicTest,
@@ -1721,7 +1729,7 @@ try {
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
 
     try{
-      String query = "SELECT * FROM  ${ RoboAssessDBTableColumn.tableDynamicQuestion} a left join DynamicTestQuestionDetails b on a.QuestionID = b.QuestionID And b.DeviceUniqueID =  ${testStartedDeviceID}  ' WHERE a. ${RoboAssessDBTableColumn.colDynamicQuestionTestCode } =  ${testCode}   And a. ${RoboAssessDBTableColumn.colDynamicQuestionOnlineStudentAssignmentId } = ${ onlineStudentAssignmentID} order by a. ${RoboAssessDBTableColumn.colDynamicQuestionNumber }  ";
+      String query = "SELECT * FROM  ${ RoboAssessDBTableColumn.tableDynamicQuestion} a left join DynamicTestQuestionDetails b on a.QuestionID = b.QuestionID And b.DeviceUniqueID = ' ${testStartedDeviceID}' WHERE a. ${RoboAssessDBTableColumn.colDynamicQuestionTestCode } =  '${testCode}'   And a. ${RoboAssessDBTableColumn.colDynamicQuestionOnlineStudentAssignmentId } = ${ onlineStudentAssignmentID} order by a. ${RoboAssessDBTableColumn.colDynamicQuestionNumber }  ";
 
       var contentList= await db.rawQueryRows(query);
 
@@ -1759,18 +1767,18 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
 
 
     int totalTimeSpent = 0, answerCount = 0, UnAnsweredCount = 0;
-    String query = "Select * from  ${RoboAssessDBTableColumn.tableDynamicTestQuestionDetails} WHERE ${RoboAssessDBTableColumn.colDynamicTestQuestionUniqueDeviceId} =  ${testStartedDeviceID} ;";
+    String query = "Select * from  ${RoboAssessDBTableColumn.tableDynamicTestQuestionDetails} WHERE ${RoboAssessDBTableColumn.colDynamicTestQuestionUniqueDeviceId} =  '${testStartedDeviceID}'";
      try {
        var contentList = await db.rawQueryRows(query);
 
 
         for( var content in contentList??[])
           {
-            String strSelectedOption=content["StudentAnswer"];
-            int timeSpent=content["TimeSpent"];
-            totalTimeSpent = totalTimeSpent + timeSpent;
+            String? strSelectedOption=content["StudentAnswer"];
+            int? timeSpent=content["TimeSpent"];
+            totalTimeSpent = totalTimeSpent + (timeSpent??0);
 
-            if (!(strSelectedOption.isEmpty == true)) {
+            if (!(strSelectedOption?.isEmpty == true)) {
               answerCount=answerCount+1;
             }
              else
@@ -1782,7 +1790,7 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
 
      }catch(e)
     {
-
+AppLogger.log(e.toString());
     }
     strReturn=  "${totalTimeSpent}_${answerCount}_${UnAnsweredCount}";
      return strReturn;
@@ -1793,7 +1801,7 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
     DynamicTestActivityModel?  testModel=DynamicTestActivityModel();
 
-    String query = "SELECT * FROM  ${RoboAssessDBTableColumn.tableDynamicTestIndividualDetails} WHERE ${RoboAssessDBTableColumn.colDynamicTestIndividualIsSync}  = 0 AND ${RoboAssessDBTableColumn.colDynamicTestIndividualStudentAssignmentId }  =  ${ onlineAssignmentId } And  ${RoboAssessDBTableColumn.colDynamicTestIndividualDeviceUniqueId} ='${deviceUniqueId}';";
+    String query = "SELECT * FROM  ${RoboAssessDBTableColumn.tableDynamicTestIndividualDetails} WHERE ${RoboAssessDBTableColumn.colDynamicTestIndividualIsSync}  = 0 AND ${RoboAssessDBTableColumn.colDynamicTestIndividualStudentAssignmentId }  =  ${ onlineAssignmentId } And  ${RoboAssessDBTableColumn.colDynamicTestIndividualDeviceUniqueId} ='${deviceUniqueId}'";
     if (onlineAssignmentId == 0) {
       query = "SELECT * FROM  ${RoboAssessDBTableColumn.tableDynamicTestIndividualDetails} WHERE ${ RoboAssessDBTableColumn.colDynamicTestIndividualIsSync } = 0 ;";
     }
@@ -1860,36 +1868,41 @@ if(questionModel.questionType?.equalsIgnoreCase("QTY002")==true)
           cv,
           whereClause1,
         );
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualAttemptNumber]=noofAttempt;
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualTestSubmitted]=1;
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualIsStartedByUser]=0;
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualRightAnswerCount]=finalRightAnswerCount.toString();
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualSkipQuestionCount]=finalSkipQuestionCount.toString();
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualWrongAnswerCount]=finalwrongAnsCount.toString();
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualMarksObtained]=finalObtainedMarks.toString();
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualCompletedDate]=testAttemtedDate;
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualTotalTimeConsume]=attemptedTime;
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualIsSync]=0;
-        cv[RoboAssessDBTableColumn.colDynamicTestIndividualIsTestAutoSubmitted]=isAutoSubmitted==true?1:0;
-
+        Map<String,dynamic> updateCV={
+          RoboAssessDBTableColumn.colDynamicTestIndividualAttemptNumber:
+              noofAttempt,
+          RoboAssessDBTableColumn.colDynamicTestIndividualTestSubmitted : 1 ,
+         RoboAssessDBTableColumn.colDynamicTestIndividualIsStartedByUser:
+          0,
+          RoboAssessDBTableColumn.colDynamicTestIndividualRightAnswerCount :
+              finalRightAnswerCount.toString(),
+          RoboAssessDBTableColumn
+              .colDynamicTestIndividualSkipQuestionCount :
+              finalSkipQuestionCount.toString(),
+          RoboAssessDBTableColumn.colDynamicTestIndividualWrongAnswerCount :
+              finalwrongAnsCount.toString(),
+          RoboAssessDBTableColumn.colDynamicTestIndividualMarksObtained :
+              finalObtainedMarks.toString(),
+          RoboAssessDBTableColumn.colDynamicTestIndividualCompletedDate :
+              testAttemtedDate,
+          RoboAssessDBTableColumn.colDynamicTestIndividualTotalTimeConsume :
+              attemptedTime,
+          RoboAssessDBTableColumn.colDynamicTestIndividualIsSync : 0,
+          RoboAssessDBTableColumn.colDynamicTestIndividualIsTestAutoSubmitted : isAutoSubmitted == true ? 1 : 0
+        };
 
         String whereClause2 = "${RoboAssessDBTableColumn
-            .colDynamicTestIndividualDeviceUniqueId}= ${mDeviceUniqueId}";
+            .colDynamicTestIndividualDeviceUniqueId}= '${mDeviceUniqueId}'";
 
         await db.updateWithConfig(
-          RoboAssessDBTableColumn.tableDynamicTestQuestionDetails,
-          cv,
+          RoboAssessDBTableColumn.tableDynamicTestIndividualDetails,
+          updateCV,
           whereClause2,
         );
+ var query="UPDATE ${RoboAssessDBTableColumn.tableDynamicTestQuestionDetails} SET ${RoboAssessDBTableColumn.colDynamicTestQuestionSkipped} = ${1} WHERE ${RoboAssessDBTableColumn.colDynamicTestQuestionUniqueDeviceId} ='${mDeviceUniqueId}' AND  (${RoboAssessDBTableColumn.colDynamicTestQuestionStudentAnswer} = '' OR ${RoboAssessDBTableColumn.colDynamicTestQuestionStudentAnswer} IS NULL) AND ${RoboAssessDBTableColumn.colDynamicTestQuestionSkipped} <> ${1}";
 
-        await db.rawUpdate(
-          'UPDATE ${RoboAssessDBTableColumn.tableDynamicTestQuestionDetails} '
-              'SET ${RoboAssessDBTableColumn.colDynamicTestQuestionSkipped} = 1 '
-              'WHERE ${RoboAssessDBTableColumn.colDynamicTestQuestionUniqueDeviceId} = ? '
-              'AND (${RoboAssessDBTableColumn.colDynamicTestQuestionStudentAnswer} = ${''} '
-              'OR ${RoboAssessDBTableColumn.colDynamicTestQuestionStudentAnswer} IS NULL) '
-              'AND ${RoboAssessDBTableColumn.colDynamicTestQuestionSkipped} <> 1',
-          [mDeviceUniqueId],
+        await db. rawQueryRows(
+          query
         );
       }catch(e)
     {
@@ -1957,7 +1970,7 @@ AppLogger.log(e.toString());
     RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
     List<DynamicTestQuestionDetailModel> testList=[];
 
-    String query = "SELECT * FROM ${RoboAssessDBTableColumn.tableDynamicTestQuestionDetails} WHERE ${RoboAssessDBTableColumn.colDynamicTestQuestionUniqueDeviceId} = $deviceUniqueID";
+    String query = "SELECT * FROM ${RoboAssessDBTableColumn.tableDynamicTestQuestionDetails} WHERE ${RoboAssessDBTableColumn.colDynamicTestQuestionUniqueDeviceId} = '$deviceUniqueID'";
 
      try{
         var contentList= await db.rawQueryRows(query);
@@ -1981,10 +1994,10 @@ AppLogger.log(e.toString());
     try{
       Map<String,dynamic> cv={
         RoboAssessDBTableColumn.colDynamicTestIndividualIsSync :1,
-        RoboAssessDBTableColumn.colDynamicTestIndividualTestSubmitted :individualModel?.isTestSubmitted==1?true:false,
+        RoboAssessDBTableColumn.colDynamicTestIndividualTestSubmitted :individualModel?.isTestSubmitted==true?1:0,
       };
 
-      String whereClause = "${RoboAssessDBTableColumn.colDynamicTestIndividualDeviceUniqueId}= ${individualModel?.deviceUniqueID}";
+      String whereClause = "${RoboAssessDBTableColumn.colDynamicTestIndividualDeviceUniqueId}= '${individualModel?.deviceUniqueID}'";
 
       await db.updateWithConfig(
         RoboAssessDBTableColumn.tableDynamicTestIndividualDetails,
@@ -2200,7 +2213,7 @@ try {
         model.paperSectionId=content[RoboAssessDBTableColumn.colDynamicQuestionSectionId];
         model.answerSelected='';
         model.studentAnswer='';
-        model.deviceUniqueID=uniquePaperID;
+        model.deviceUniqueID=deviceUniqueID;
         model.onlineStudentAssignmentPaperID=uniquePaperID;
         model.bonusMark=0;
         questionList.add(model);
@@ -2629,7 +2642,7 @@ static  Future<void> updateDynamicTestQuestionDetails(DynamicTestQuestionDetailM
       RoboAssessDBTableColumn.colDynamicTestQuestionBonusMark: model.bonusMark,
     };
     String whereClause = "${RoboAssessDBTableColumn
-        .colDynamicTestQuestionQuestionId}= '${model.questionId}' AND ${RoboAssessDBTableColumn.colDynamicTestQuestionStudentAssignmentPaperId} = '${model.onlineStudentAssignmentPaperID}'";
+        .colDynamicTestQuestionQuestionId}= '${model.questionId}' AND ${RoboAssessDBTableColumn.colDynamicTestQuestionStudentAssignmentPaperId} = '${model.onlineStudentAssignmentPaperID}' ";
 
     await db.updateWithConfig(
       RoboAssessDBTableColumn.tableDynamicTestQuestionDetails,
@@ -2643,6 +2656,64 @@ static  Future<void> updateDynamicTestQuestionDetails(DynamicTestQuestionDetailM
 
   }
 }
+
+  static  Future<void> insertDynTestDetailIfRecordNotExists({required List<QuestionModel> question, required String deviceUniqueId, required String testStudentAssignmentPaperID, required bool isUpdate})async{
+    RoboAssessDBManager db = await RoboAssessDBManager.getInstance();
+ try{
+    for( var model in question){
+      Map<String, dynamic> cv = {
+        RoboAssessDBTableColumn.colDynamicTestQuestionUniqueDeviceId: deviceUniqueId,
+        RoboAssessDBTableColumn.colDynamicTestQuestionStudentAssignmentPaperId: testStudentAssignmentPaperID,
+        RoboAssessDBTableColumn.colDynamicTestQuestionPaperQuestionId: model.paperQuestionId,
+        RoboAssessDBTableColumn.colDynamicTestQuestionPaperId: model.paperId,
+        RoboAssessDBTableColumn.colDynamicTestQuestionQuestionId: model.questionId,
+        RoboAssessDBTableColumn.colDynamicTestQuestionPaperSectionId: model.sectionId,
+        RoboAssessDBTableColumn.colDynamicTestQuestionBonusMark: "0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionStudentAnswer: model.selectedOptionNo,
+        RoboAssessDBTableColumn.colDynamicTestQuestionAnswerSelected: model.userAnswerOrder,
+        RoboAssessDBTableColumn.colDynamicTestQuestionTimeSpent: model.questionDuration,
+        RoboAssessDBTableColumn.colDynamicTestQuestionSkipped: model.isSkip,
+        RoboAssessDBTableColumn.colDynamicTestQuestionAttemptedAnswer: "0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionAnsweredCorrect: model.isAnswerCorrect,
+        RoboAssessDBTableColumn.colDynamicTestQuestionMarks: model.rightAns,
+        RoboAssessDBTableColumn.colDynamicTestQuestionMarksObtained: model.skipMarks,
+        RoboAssessDBTableColumn.colDynamicTestQuestionTextualSolutionViewed: "0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionAvSolutionView: "0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionTaTsolutionViewed:"0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionQuestionSubmitted:"0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionCorrectToIncorrect:"0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionIncorrectToCorrect:"0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionIncorrectToIncorrect: "0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionCorrectToUnanswered:"0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionIncorrectToUnanswered: "0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionMarkForReview: "0",
+        RoboAssessDBTableColumn.colDynamicTestQuestionAnsweredMarkedForReview: (model.selectedOptionNo!=null && (model.selectedOptionNo?.isNotEmpty==true) && model.isMarkForReview==true ) ? true :false,
+      };
+
+      String whereClause = "${RoboAssessDBTableColumn
+          .colDynamicTestQuestionQuestionId}= '${model.questionId}'  "
+          " AND  "
+          " ${RoboAssessDBTableColumn.colDynamicTestQuestionUniqueDeviceId}= '$deviceUniqueId'";
+
+      bool isAvailable = await _isRecordExists(
+          RoboAssessDBTableColumn.tableDynamicTestQuestionDetails,
+          columnName: RoboAssessDBTableColumn
+              .colDynamicTestQuestionQuestionId,
+          where: whereClause);
+      if(isAvailable){
+        if(isUpdate){
+         await db.updateWithConfig(RoboAssessDBTableColumn.tableDynamicTestQuestionDetails, cv, whereClause);
+        }
+      }else{
+        await  db.insertWithConfig( RoboAssessDBTableColumn.tableDynamicTestQuestionDetails, cv);
+      }
+    }
+
+ }catch(e){
+   AppLogger.log(e.toString());
+
+ }
+  }
 
 
 }

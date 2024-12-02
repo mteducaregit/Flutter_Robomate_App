@@ -479,9 +479,9 @@ class _TestTabletScreenState extends BaseState<TestTabletScreen>
   void _handleTabSelection() {
     SessionManager.instance.selectedSubjectIndex =_tabController?.index ?? 0;
 
- /*   SessionManager.instance.selectedSubject = SessionManager
+    SessionManager.instance.selectedSubject = SessionManager
         .instance.listSubject
-        .elementAtOrNull(_tabController?.index ?? 0);*/
+        .elementAtOrNull(_tabController?.index ?? 0);
     getChapterList();
     setState(() {});
   }

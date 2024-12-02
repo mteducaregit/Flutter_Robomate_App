@@ -417,7 +417,7 @@ hideLoader(context);
                 );
 
                 await Navigator.of(context)
-                    .pushNamed(Routes.dynamicTestQuestionsScreen);
+                    .pushReplacementNamed(Routes.dynamicTestQuestionsScreen);
               }
           break;
         }

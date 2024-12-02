@@ -25,7 +25,11 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
   final Function(String,int) onSelectedAnswerDialog;
   final Function( int?) onSelectedSection;
 
+  final Function(bool) onDrawerItem;
   final bool? isRefresh;
+
+
+  final bool isDrawerOpen;
   const DynamicQuestionsHasDataScreen({
     super.key,
     required this.isRefresh,
@@ -44,7 +48,10 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
     required this.onSelectedAnswer,
     required this.onSelectedSection,
 
-    required this.onSelectedAnswerDialog
+    required this.onSelectedAnswerDialog,
+
+    required this.onDrawerItem,
+     required this.isDrawerOpen
   });
 
   @override
@@ -73,7 +80,9 @@ class DynamicQuestionsHasDataScreen extends StatelessWidget {
           onTabItem: onTabItem,
           onSelectedSection: onSelectedSection,
           onSelectedAnswer: onSelectedAnswer,
-                onSelectedAnswerDialog:onSelectedAnswerDialog
+          onSelectedAnswerDialog:onSelectedAnswerDialog,
+          onDrawerItem:onDrawerItem,
+          isDrawerOpen: isDrawerOpen,
         )),
         DynamicQuestionsBottomSection(
           onSkip: () {

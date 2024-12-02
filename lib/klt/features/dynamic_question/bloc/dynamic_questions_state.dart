@@ -10,6 +10,7 @@ class KTDynamicQuestionsState {
   final QuestionUiState uiState;
   final bool? isRefresh;
   final int onlineAssignmentId;
+  final bool? isDrawerOpen ;
 
   KTDynamicQuestionsState({
     required this.data,
@@ -19,7 +20,8 @@ class KTDynamicQuestionsState {
     required this.subjectDisplayName,
     required this.subjectColor,
     required this.uiState,
-    this.isRefresh
+    this.isRefresh ,
+     this.isDrawerOpen
   });
 
   factory KTDynamicQuestionsState.initial() => KTDynamicQuestionsState(
@@ -40,7 +42,8 @@ class KTDynamicQuestionsState {
     String? subjectDisplayName,
     String? subjectColor,
     QuestionUiState? uiState,
-    bool? isRefresh
+    bool? isRefresh,
+    bool? isDrawerOpen
   }) =>
       KTDynamicQuestionsState(
         data: data ?? this.data,
@@ -50,7 +53,8 @@ class KTDynamicQuestionsState {
         subjectDisplayName: subjectDisplayName ?? this.subjectDisplayName,
         subjectColor: subjectColor ?? this.subjectColor,
         uiState: uiState ?? this.uiState,
-          isRefresh:isRefresh
+          isRefresh:isRefresh ,
+          isDrawerOpen:isDrawerOpen ?? this.isDrawerOpen
       );
 
   KTDynamicQuestionsState setSubject({required String name, required String color}) =>
@@ -58,6 +62,9 @@ class KTDynamicQuestionsState {
 
   KTDynamicQuestionsState passData({required KTDynamicQuestionsModel data , required int? onlineAssignmentId}) =>
       copyWith(data: data, questionCurrentIndex: 0, onlineAssignmentId:onlineAssignmentId);
+
+  KTDynamicQuestionsState drawerOpen({ required bool? isDrawerOpen}) =>
+      copyWith(isDrawerOpen: isDrawerOpen);
 
   KTDynamicQuestionsState updateQuestionCurrentPage({
     required int spendTime,

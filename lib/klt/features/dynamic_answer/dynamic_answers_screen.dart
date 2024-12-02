@@ -64,7 +64,7 @@ class KTDynamicAnswersOutputScreenState extends State<KTDynamicAnswersOutputScre
               appBar: AnswerTopBar(
                 testName: state.data.testDisplayName,
                 subjectName: state.subjectDisplayName,
-                spentTimeSecond:state.showAnswer[state.currentIndex].questionDuration??0,
+                spentTimeSecond:(state.currentIndex!= null  && state.showAnswer.isNotEmpty )?  (state.showAnswer[state.currentIndex].questionDuration??0 ):0,
                 // todo : time spent in each question
                 color: state.subjectColor,
                 onBack: () {
@@ -105,7 +105,12 @@ class KTDynamicAnswersOutputScreenState extends State<KTDynamicAnswersOutputScre
                 onSectionTabItem: (int tabbedIndex) {
                   BlocProvider.of<KTDynamicAnswerBloc>(context).add(
                       KTDynamicAnswerSectionTabIndexEvent(index: tabbedIndex));
-                }
+                }, isDrawerOpen: state.drawerIsOpen, onDrawerItem: (value ) {
+
+                BlocProvider.of<KTDynamicAnswerBloc>(context).add(
+                    KTDynamicAnswerDrawerOpenEvent(isOpen: value));
+
+              },
                 )
                   : Container());
         },

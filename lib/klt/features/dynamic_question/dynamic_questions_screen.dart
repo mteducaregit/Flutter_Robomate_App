@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
 import '../../../models/question_model.dart';
 import '../../core/types/question_type.dart';
@@ -14,6 +15,8 @@ import 'bloc/dynamic_questions_bloc.dart';
 import 'dynamic_widget/dynamic_questions_body.dart';
 import 'dynamic_widget/dynamic_questions_top_bar.dart';
 import 'event/dynamic_questions_one_time_bloc.dart';
+import 'package:phone_state/phone_state.dart';
+
 
 class KTDynamicQuestionsInputScreen extends StatefulWidget {
   const KTDynamicQuestionsInputScreen({super.key});
@@ -22,14 +25,18 @@ class KTDynamicQuestionsInputScreen extends StatefulWidget {
   State<StatefulWidget> createState() => KTDynamicQuestionsInputScreenState();
 }
 
-class KTDynamicQuestionsInputScreenState extends State<KTDynamicQuestionsInputScreen> {
+class KTDynamicQuestionsInputScreenState extends State<KTDynamicQuestionsInputScreen>  with WidgetsBindingObserver {
 List<String?> selectedOption=[];
 
 int prevIndex=0;
 int mCurrentTime=0;
 
-  @override
+ int appIsPause=0;
+
+@override
   void initState() {
+    WidgetsBinding.instance.addObserver(this); // Add observer
+
     final questionBloc = BlocProvider.of<KTDynamicQuestionsBloc>(context);
     // todo : if duration is 0 ,application will navigate to Summary.
     int stateTotalSecond =questionBloc.state.data.duration;
@@ -55,9 +62,28 @@ int mCurrentTime=0;
     BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
       KTUpdateDynamicQuestionStatusEvent(status: "started"),
     );
+
+    _initializePhoneStateStream();
+
     super.initState();
   }
 
+void _initializePhoneStateStream() async {
+  try {
+    PhoneState.stream.listen((status) {
+      if (status == PhoneStateStatus.CALL_INCOMING ||
+          status == PhoneStateStatus.CALL_STARTED) {
+        // Show toast message when call is incoming or started
+        BlocProvider.of<DynamicQuestionsOneTimeBloc>(
+            context).add(  DynamicQuestionsOneTimeSnackEvent(
+          message: "Don't attend the call during test",
+        ));
+      }
+    });
+  } catch (e) {
+
+  }
+}
   void _navigate(
       {required String route, required Map<String, String>? arguments}) {
     Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
@@ -245,9 +271,51 @@ int mCurrentTime=0;
       },
     );
   }
+
+  void _showAlertDialog({ required String title,required String message }){
+  AppMessage.showAlertDialog(context, title: title, content: message, positiveButtonText: "Ok");
+  }
+
+  void _autoSubmit(){
+
+    int spentTime = BlocProvider.of<TimerCubit>(context).end();
+    spentTime=spentTime~/60;
+
+    BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+      KTDynamicQuestionsSaveResultsEvent(
+        questionOneTime:
+        BlocProvider.of<DynamicQuestionsOneTimeBloc>(context),
+        spentTimeSecond: spentTime,
+      ),
+    );
+  }
+
+@override
+void dispose() {
+  WidgetsBinding.instance.removeObserver(this); // Remove observer
+  super.dispose();
+}
+@override
+void didChangeAppLifecycleState(AppLifecycleState state) {
+  super.didChangeAppLifecycleState(state);
+  if (state == AppLifecycleState.paused) {
+setState(() {
+  appIsPause++;
+});
+  }
+}
 @override
   Widget build(BuildContext context) {
-    return BlocListener<DynamicQuestionsOneTimeBloc, DynamicQuestionsOneTimeState>(
+  AppLogger.log("appIsPause   --> : ${appIsPause}");
+
+if(appIsPause>=1 && appIsPause<3){
+  BlocProvider.of<DynamicQuestionsOneTimeBloc>(
+      context).add(DynamicQuestionsOneTimeAlertDialogEvent(title:"warning", message: "Please do not switch the tab or the test will be submitted after 2 tries."));
+}else if(appIsPause>=3){
+  BlocProvider.of<DynamicQuestionsOneTimeBloc>(
+      context).add(DynamicQuestionsOneTimeAutoSubmitEvent());
+}
+  return BlocListener<DynamicQuestionsOneTimeBloc, DynamicQuestionsOneTimeState>(
       listener: (context, state) {
         switch (state) {
           case DynamicQuestionsOneTimeInitial():
@@ -283,6 +351,13 @@ int mCurrentTime=0;
             break;
           case DynamicQuestionsOneTimeResetTime():
             _resetCurrentTimer();
+            break;
+          case DynamicQuestionsAlertDialog():
+            _showAlertDialog(title: state.title,message: state.message);
+            break;
+
+          case DynamicQuestionsOneTimeAutoSubmit():
+            _autoSubmit();
             break;
         }
       },

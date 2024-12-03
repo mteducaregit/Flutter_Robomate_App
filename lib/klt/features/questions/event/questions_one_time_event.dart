@@ -2,6 +2,8 @@ part of 'questions_one_time_bloc.dart';
 
 sealed class QuestionsOneTimeEvent {}
 
+final class QuestionsOneTimeAutoSubmitEvent extends QuestionsOneTimeEvent {}
+
 final class QuestionsOneTimePassSummaryEvent extends QuestionsOneTimeEvent {
   final SummaryModel model;
 
@@ -62,5 +64,14 @@ final class QuestionsOneTimeOrderDialogEvent extends QuestionsOneTimeEvent {
     required this.shouldShow,
     required this.index,
     required this.model
+  });
+}
+final class QuestionsOneTimeAlertDialogEvent extends QuestionsOneTimeEvent {
+  final String title;
+  final String message;
+
+  QuestionsOneTimeAlertDialogEvent({
+    required this.title,
+    required this.message,
   });
 }

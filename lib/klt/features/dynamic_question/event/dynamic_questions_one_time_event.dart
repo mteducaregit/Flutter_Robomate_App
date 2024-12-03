@@ -74,3 +74,15 @@ final class DynamicQuestionsOneTimeSetTimerEvent extends DynamicQuestionsOneTime
     required this.totalSecond,
   });
 }
+
+final class DynamicQuestionsOneTimeAlertDialogEvent extends DynamicQuestionsOneTimeEvent {
+  final String message;
+   final String title;
+  DynamicQuestionsOneTimeAlertDialogEvent({
+    required this.title,
+    required this.message,
+  });
+}
+
+final class DynamicQuestionsOneTimeAutoSubmitEvent extends DynamicQuestionsOneTimeEvent {
+}

@@ -40,6 +40,13 @@ class QuestionsOneTimeBloc
         case QuestionsOneTimeOrderDialogEvent():
           emit(QuestionsOneTimeOrderDialog(shouldShow: event.shouldShow,index: event.index,model: event.model));
           break;
+        case QuestionsOneTimeAutoSubmitEvent():
+          emit(QuestionsOneTimeAutoSubmit());
+          break;
+        case QuestionsOneTimeAlertDialogEvent():
+          emit(QuestionsOneTimeAlertDialog(title: event.title,message: event.message));
+          break;
+
       }
     });
   }

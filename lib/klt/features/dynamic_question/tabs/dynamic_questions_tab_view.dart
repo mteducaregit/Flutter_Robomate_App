@@ -178,7 +178,7 @@ class _DynamicQuestionsTabAndPagerViewState
               InkWell(onTap: (){
                 widget.onDrawerItem(!widget.isDrawerOpen);
               },
-                  child: DynamicMarksContainer())
+                  child: DynamicMarksContainer(isDrawerOpen:widget.isDrawerOpen))
             ],
           ),
         ),

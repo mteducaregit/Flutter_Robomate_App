@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:phone_state/phone_state.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_body.dart';
@@ -7,6 +8,7 @@ import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 import 'package:robomate/klt/features/summary/model/summary_model.dart';
 import 'package:robomate/klt/features/welcome/bloc/welcome_bloc.dart';
 
+import '../../../helpers/app_message.dart';
 import '../../../models/question_model.dart';
 import '../../core/types/question_type.dart';
 import '../../util/confirm_dialog.dart';
@@ -24,12 +26,16 @@ class KTQuestionsInputScreen extends StatefulWidget {
   State<StatefulWidget> createState() => KTQuestionsInputScreenState();
 }
 
-class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen> {
+class KTQuestionsInputScreenState extends State<KTQuestionsInputScreen>  with WidgetsBindingObserver {
 List<String?> selectedOption=[];
 
 int prevIndex=0;
+int appIsPause=0;
+
   @override
   void initState() {
+    WidgetsBinding.instance.addObserver(this); // Add observer
+
     final questionBloc = BlocProvider.of<KTQuestionsBloc>(context);
     // todo : if duration is 0 ,application will navigate to Summary.
     int stateTotalSecond = questionBloc.state.data.duration * 60;
@@ -48,9 +54,48 @@ int prevIndex=0;
     BlocProvider.of<KTQuestionsBloc>(context).add(
       KTQuestionsGetSubjectEvent(),
     );
+    _initializePhoneStateStream();
     super.initState();
   }
+@override
+void didChangeAppLifecycleState(AppLifecycleState state) {
+  super.didChangeAppLifecycleState(state);
+  if (state == AppLifecycleState.paused) {
+    setState(() {
+      appIsPause++;
+    });
+  }
+}
+void _autoSubmit(){
 
+  int spentTime = BlocProvider.of<TimerCubit>(context).end();
+
+  BlocProvider.of<KTQuestionsBloc>(context).add(
+    KTQuestionsSaveResultsEvent(
+      questionOneTime:
+      BlocProvider.of<QuestionsOneTimeBloc>(context),
+      welcomeBloc: BlocProvider.of<KTWelcomeBloc>(context),
+      spentTimeSecond: spentTime,
+    ),
+  );
+
+}
+void _initializePhoneStateStream() async {
+  try {
+    PhoneState.stream.listen((status) {
+      if (status == PhoneStateStatus.CALL_INCOMING ||
+          status == PhoneStateStatus.CALL_STARTED) {
+        // Show toast message when call is incoming or started
+        BlocProvider.of<QuestionsOneTimeBloc>(
+            context).add(  QuestionsOneTimeSnackEvent(
+          message: "Don't attend the call during test",
+        ));
+      }
+    });
+  } catch (e) {
+
+  }
+}
   void _navigate(
       {required String route, required Map<String, String>? arguments}) {
     Navigator.of(context).pushReplacementNamed(route, arguments: arguments);
@@ -212,8 +257,19 @@ int prevIndex=0;
 
         : Navigator.of(context).pop();
   }
+void _showAlertDialog({ required String title,required String message }){
+  AppMessage.showAlertDialog(context, title: title, content: message, positiveButtonText: "Ok");
+}
 @override
   Widget build(BuildContext context) {
+  if(appIsPause>=1 && appIsPause<3){
+    BlocProvider.of<QuestionsOneTimeBloc>(
+        context).add(QuestionsOneTimeAlertDialogEvent(title:"warning", message: "Please do not switch the tab or the test will be submitted after 2 tries."));
+  }else if(appIsPause>=3){
+    BlocProvider.of<QuestionsOneTimeBloc>(
+        context).add(QuestionsOneTimeAutoSubmitEvent());
+  }
+
     return BlocListener<QuestionsOneTimeBloc, QuestionsOneTimeState>(
       listener: (context, state) {
         switch (state) {
@@ -244,6 +300,12 @@ int prevIndex=0;
             break;
           case QuestionsOneTimeOrderDialog():
             _showOrderDialog(shouldShow: state.shouldShow,index: state.index,question: state.model);
+            break;
+          case QuestionsOneTimeAutoSubmit():
+           _autoSubmit();
+           break;
+          case QuestionsOneTimeAlertDialog():
+            _showAlertDialog(title: state.title,message: state.message);
             break;
         }
       },

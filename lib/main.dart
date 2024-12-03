@@ -12,6 +12,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'package:hive_flutter/adapters.dart';
 import 'package:overlay_support/overlay_support.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/class_schedule_bloc.dart';
@@ -58,6 +59,7 @@ void main() async {
     await AppSharedPref.instance.initSetup();
     // await AfHelper.instance.initSetup();
     await setupFirebase();
+    await requestPhonePermission();
 
     // hive setup
     await Hive.initFlutter();
@@ -82,6 +84,19 @@ void main() async {
       });
     }
   }, (Object error, StackTrace stack) {});
+}
+
+Future<bool> requestPhonePermission() async {
+  var status = await Permission.phone.request();
+
+  return switch (status) {
+    PermissionStatus.denied ||
+    PermissionStatus.restricted ||
+    PermissionStatus.limited ||
+    PermissionStatus.permanentlyDenied =>
+    false,
+    PermissionStatus.provisional || PermissionStatus.granted => true,
+  };
 }
 
 Future<bool> isTablet() async {

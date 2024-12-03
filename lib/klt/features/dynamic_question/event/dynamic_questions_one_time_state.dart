@@ -4,6 +4,7 @@ sealed class DynamicQuestionsOneTimeState {}
 
 final class DynamicQuestionsOneTimeInitial extends DynamicQuestionsOneTimeState {}
 final class DynamicQuestionsOneTimeResetTime extends DynamicQuestionsOneTimeState {}
+final class DynamicQuestionsOneTimeAutoSubmit extends DynamicQuestionsOneTimeState {}
 
 final class DynamicQuestionsOneTimeNavigate extends DynamicQuestionsOneTimeState {
   final String route;
@@ -62,5 +63,13 @@ final class DynamicQuestionsTimerSet extends DynamicQuestionsOneTimeState {
   final int totalSecond;
   DynamicQuestionsTimerSet({ required this.totalSecond});
 }
+final class DynamicQuestionsAlertDialog extends DynamicQuestionsOneTimeState {
+  final String title;
 
+  final String message;
+  DynamicQuestionsAlertDialog({
+    required this.title,
+    required this.message
+  });
+}
 

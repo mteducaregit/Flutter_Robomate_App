@@ -119,7 +119,7 @@ class _DynamicAnswersTabAndPagerViewState extends BaseState<DynamicAnswersTabAnd
               InkWell(onTap: (){
                 widget.onDrawerItem(!widget.isDrawerOpen);
               },
-                  child: DynamicMarksContainer())
+                  child: DynamicMarksContainer(isDrawerOpen:widget.isDrawerOpen))
             ],
           ),
         ),

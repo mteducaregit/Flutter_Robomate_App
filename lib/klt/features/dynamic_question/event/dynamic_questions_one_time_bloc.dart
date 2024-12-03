@@ -49,6 +49,12 @@ class DynamicQuestionsOneTimeBloc
           emit(DynamicQuestionsOneTimeResetTime());
           break;
 
+        case DynamicQuestionsOneTimeAlertDialogEvent():
+          emit(DynamicQuestionsAlertDialog(title:event.title,  message: event.message));
+
+        case DynamicQuestionsOneTimeAutoSubmitEvent():
+          emit(DynamicQuestionsOneTimeAutoSubmit());
+
       }
     });
   }

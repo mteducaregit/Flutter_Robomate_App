@@ -14,14 +14,16 @@ class SessionManager {
   static final SessionManager instance = SessionManager();
   late AppSharedPref _prefs;
   AppConfigurationModel? appConfigurationModel;
-  late UserModel userModel;
+  UserModel userModel = UserModel();
   List<UserBatchModel> listBatchModel = [];
   List<ProductModel> listProductModel = [];
-  late ProductModel selectedProduct;
+  ProductModel selectedProduct = ProductModel();
   List<CourseCategory> listCourseCategory = [];
 
   List<SubjectListModel> listSubject = [];
   SubjectListModel? selectedSubject;
+  int selectedSubjectIndex=0;
+
   ChapterModuleModel? selectedChapterModule;
   String chapterCode = "";
 
@@ -35,6 +37,8 @@ class SessionManager {
       }
       if (_prefs.selectedProduct != null) {
         selectedProduct = _prefs.selectedProduct ?? ProductModel();
+      } else {
+        _prefs.selectedProduct = null;
       }
       final appConfiguration = _prefs.appConfiguration;
       if (appConfiguration != null) {

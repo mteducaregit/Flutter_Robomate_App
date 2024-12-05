@@ -22,21 +22,26 @@ class CourseDBManager {
   static const String createChapterActivationTableQuery =
       "CREATE TABLE IF NOT EXISTS $chapterActivationTable(UserCode TEXT, ProductCode TEXT, ChapterCode TEXT, BatchCode TEXT, Status INTEGER DEFAULT 0);";
 
+
+  static const String createEOCSubAnswerSheetDetailsTableQuery= "CREATE TABLE IF NOT EXISTS EOCSubAnswersheetDetails (EOCSubjPaperCorrectionAnswersheetId INTEGER PRIMARY KEY AUTOINCREMENT, SubjAnswersheetServerId TEXT, SubjPaperCorrectionSummaryId TEXT, AnswersheetImagePath TEXT,AnswersheetImageName TEXT,CorrectionDetails TEXT,SheetSequenceNo TEXT, SheetSequenceName TEXT,CreatedOn TEXT,CreatedBy TEXT,ModifiedOn TEXT,ModifiedBy TEXT,IsDeleted INTEGER DEFAULT 0,IsSynced INTEGER DEFAULT 0,TestCode TEXT,TestTypeCode TEXT)";
+
+
   static Future<CourseDBManager> getInstance() async {
     return CourseDBManager.instance;
   }
 
 // Initialize the database
   initDB() async {
-    final path = await CourseDBHelper.getDatabasePath();
-    return await openDatabase(path, version: _databaseVersion, onOpen: (db) {},
-        onCreate: (Database db, int version) async {
-          await db.execute(createChapterActivationTableQuery);
-          await db.execute(createVNoteTableQuery);
-          await db.execute(createVideoTimeTableQuery);
-          await db.execute(createGamificationTableQuery);
-
-        });
+        final path = await CourseDBHelper.getDatabasePath();
+        return await openDatabase(
+            path, version: _databaseVersion, onOpen: (db) {},
+            onCreate: (Database db, int version) async {
+              await db.execute(createEOCSubAnswerSheetDetailsTableQuery);
+              await db.execute(createChapterActivationTableQuery);
+              await db.execute(createVNoteTableQuery);
+              await db.execute(createVideoTimeTableQuery);
+              await db.execute(createGamificationTableQuery);
+            });
   }
 
   //
@@ -106,7 +111,7 @@ class CourseDBManager {
     try {
       Database db = await database;
       final result = await db.insert(table, row,
-          conflictAlgorithm: ConflictAlgorithm.ignore);
+          conflictAlgorithm: ConflictAlgorithm.fail);
       return result;
     } catch (e) {
       AppLogger.log(" error in insertWithConfig : ${e}");
@@ -122,7 +127,7 @@ class CourseDBManager {
     try {
       Database db = await database;
       final result = await db.update(table, row,
-          where: whereCondition, conflictAlgorithm: ConflictAlgorithm.ignore);
+          where: whereCondition, conflictAlgorithm: ConflictAlgorithm.fail);
       return result;
     } catch (e) {
       print(e);

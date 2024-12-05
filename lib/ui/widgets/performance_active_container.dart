@@ -9,9 +9,13 @@ import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/filter_bloc.dart';
 import '../../helpers/app_common.dart';
+import '../../klt/features/answers/bloc/answer_bloc.dart';
+import '../../klt/features/answers/model/answer_model.dart';
 import '../../models/activity_child_model.dart';
 import '../../models/chapter_model.dart';
 import '../../models/subject_list_model.dart';
+import '../../models/test_model.dart';
+import '../../routes/routes.dart';
 
 class PerformanceActiveContainer extends BasePage {
   List<ChapterModel> chapterList;
@@ -543,9 +547,22 @@ class _PerformanceActiveContainerState
         if (activityChild?.testCode?.isNotEmpty == true) {
           await bloc
               .handleViewSoluction(activityChild, totalMark)
-              .then((value) {
-            if (value != null) {
-              goToTestDisplayScreen(value);
+              .then((model) async{
+            if (model != null) {
+
+              TestModel? test = await bloc.getTestCodeWiseTestList(model);
+
+              if(!isEmpty(test?.paperQuestionCode)) {
+                if(model.testAttemptCount!=null && model.testAttemptCount!=0 ) {
+                  goToTestDisplayScreen(model,test );
+                }else
+                {
+                  AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+
+                }
+              }else{
+                AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+              }
             }
           });
         } else {
@@ -555,5 +572,16 @@ class _PerformanceActiveContainerState
     }
   }
 
-  goToTestDisplayScreen(ProductContentDetailModel value) {}
+  void goToTestDisplayScreen(ProductContentDetailModel? model,TestModel? test) {
+
+
+    KTAnswerModel answerModel =
+    KTAnswerModel.wrapFromChapter(test: test??TestModel(), product: model??ProductContentDetailModel());
+
+    BlocProvider.of<KTAnswerBloc>(context).add(
+      KTAnswerSetDataEvent(model: answerModel),
+    );
+
+    Navigator.of(context).pushNamed(Routes.testAnswersScreen, arguments: null);
+  }
 }

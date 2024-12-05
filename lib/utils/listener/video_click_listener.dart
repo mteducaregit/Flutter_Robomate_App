@@ -6,4 +6,7 @@ abstract class VideoClickListener {
   void revisionRemoveClick(bool isRemoveInRevision);
 
   void addVNoteClick(VNotesModel vNote,List<VNotesModel> vNoteList);
+
+  void fullScreen (bool setFullScreen);
+
 }

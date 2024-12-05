@@ -5,6 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/bloc/dynamic_test/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/dynamic_test_tile_model.dart';
 import 'package:robomate/models/questiom_image_model.dart';
@@ -17,6 +18,13 @@ import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../helpers/db_helper/test_db_helper.dart';
 import '../klt/core/types/question_type.dart';
+import '../klt/features/dynamic_answer/bloc/dynamic_answer_bloc.dart';
+import '../klt/features/dynamic_answer/model/dynamic_answer_model.dart';
+import '../klt/features/dynamic_summary/bloc/dynamic_summary_bloc.dart';
+import '../klt/features/dynamic_summary/event/dynamic_summary_one_time_bloc.dart';
+import '../klt/features/dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
+import '../klt/features/dynamic_welcome/model/dynamic_welcome_model.dart';
+import '../klt/features/summary/model/dyanmic_summary_model.dart';
 import '../klt/features/welcome/bloc/welcome_bloc.dart';
 import '../klt/features/welcome/model/welcome_model.dart';
 import '../models/app_config_model.dart';
@@ -56,11 +64,11 @@ class SolutionPopUpState {
 
 class SolutionPopUpBloc extends BaseCubit<SolutionPopUpState> {
   SolutionPopUpBloc() : super(initialValue: SolutionPopUpState());
-
   final TestRepository _testRepository = TestRepository();
   final connectivityResult = Connectivity().checkConnectivity();
   final AuthRepository _authRepository = AuthRepository();
   DateFormat formatYYYYMMDD = DateFormat("yyyy-MM-dd HH:mm");
+  DateFormat formatYYYMMDDTHH = DateFormat("yyyy-MM-dd'T'HH:mm:ss");
 
   List<TestTileModel>? arrTestList ;
 
@@ -77,7 +85,8 @@ class SolutionPopUpBloc extends BaseCubit<SolutionPopUpState> {
         return true;
       });
     } catch (e) {
-      AppMessage.errorMessage(e.toString());
+      hideWithErrorMessage(e.toString());
+
       rethrow;
     }
   }
@@ -97,7 +106,7 @@ class SolutionPopUpBloc extends BaseCubit<SolutionPopUpState> {
      {
 if(!(testTile?.testCategoryCode?.equalsIgnoreCase("4")==true) && testTile?.lastAttemptNumber==0)
   {
-    AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+    hideWithErrorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
   }
 else
   {
@@ -133,7 +142,8 @@ if(connectivityResult!=ConnectivityResult.none)
   }
 else
   {
-    AppMessage.errorMessage("Internet connection unavailable.");
+    hideWithErrorMessage("Internet connection unavailable.");
+
   }
 
   }
@@ -180,7 +190,7 @@ else
         {
           await _testRepository.getDynamicTestQuestionDetails(testCode: testTile?.testCode??"").then((value) async{
             if (value.statusCode == 200) {
-             await  setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"" ,onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom);
+             await TestDBHelper.  setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"" ,onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom);
 
              await updateIsDownloadQuestionState(testTile?.onlineStudentAssignmentID);
 
@@ -225,326 +235,6 @@ else
    }
 
 
-  Future<String> setUserTestQuestionData({ required Map<String,dynamic> data ,String? testCode,int? onlineStudentAssignmentID,bool? isQuestionRandom }) async {
-List<QuestionModel> questionList=[];
-List<QuestionImageModel> questionImageList=[];
- String pdfUrl="";
- try{
-   if(data.containsKey("TestPaperURL")) {
-     pdfUrl = data["TestPaperURL"];
-   }
-   String key="qadd";
-
-   if(data.containsKey(key))
-   {
-     List<Map<String,dynamic>>  qaddData=data["qadd"];
-
-     for( var json in qaddData)
-     {
-       QuestionModel questionModel =QuestionModel();
-
-       if(json.containsKey("QuestionCode"))
-       {
-         questionModel.questionCode= json["QuestionCode"] ;
-       }
-
-       if(json.containsKey("HasOptionalQuestions"))
-       {
-         questionModel.hasOptionalQuestion=json.containsKey("HasOptionalQuestions")==true? 1:0;
-       }
-       if(json.containsKey("MaxAnswerallow"))
-       {
-         questionModel.maxAnswers= json["MaxAnswerallow"] ;
-       }
-       if(json.containsKey("QuestionID"))
-       {
-         questionModel.questionId= json["QuestionID"] ;
-       }
-
-       if(json.containsKey("PaperQuestionID"))
-       {
-         questionModel.paperQuestionId= json["PaperQuestionID"] ;
-       }
-
-       if(json.containsKey("IncorrectMark"))
-       {
-         questionModel.wrongAns= json["IncorrectMark"] ;
-       }
-       if(json.containsKey("CorrectMark"))
-       {
-         questionModel.rightAns= json["CorrectMark"] ;
-       }
-
-       if(json.containsKey("QuestionTypeCode"))
-       {
-         questionModel.questionType= json["QuestionTypeCode"] ;
-       }
-
-       if (json.containsKey('Options')) {
-         var objQuestionOption = json['Options'];
-         try {
-           if (objQuestionOption.containsKey('OptionItems')) {
-             var arrQuestionOption = objQuestionOption['OptionItems'];
-             for (int j = 0; j < arrQuestionOption.length; j++) {
-               var objOption = arrQuestionOption[j];
-               int id = int.parse(objOption['Id'].toString());
-               switch (id) {
-                 case 1:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option1 = objOption['Value'];
-                   }
-                   break;
-                 case 2:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option2 = objOption['Value'];
-                   }
-                   break;
-                 case 3:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option3 = objOption['Value'];
-                   }
-                   break;
-                 case 4:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option4 = objOption['Value'];
-                   }
-                   break;
-                 case 5:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option5 = objOption['Value'];
-                   }
-                   break;
-                 case 6:
-                   if (objOption.containsKey('Value')) {
-                     questionModel.option6 = objOption['Value'];
-                   }
-                   break;
-               }
-             }
-           }
-         } catch (e) {
-           print(e.toString());
-         }
-       }
-
-       if (json.containsKey('SkipMark')) {
-         questionModel.skipMarks = json['SkipMark'];
-       }
-       if (json.containsKey('QuestionText')) {
-         questionModel.questionText = json['QuestionText'];
-       }
-       if (json.containsKey('Explanation')) {
-         questionModel.explanation = json['Explanation'];
-       }
-       if (json.containsKey('IsAVSolution')) {
-         questionModel.isAVSolnViewed = json['IsAVSolution'] ;
-       }
-       if (json.containsKey('IsTextSolution')) {
-         questionModel.isTextualExpl = json['IsTextSolution'] ;
-       }
-       if (json.containsKey('Answer')) {
-         if (questionModel.questionType == "QTY003") {
-           String answer = json['Answer'];
-           if (answer.isNotEmpty) {
-             String sortedAnswer = generateSortedAnswer(answer);
-             questionModel.answerText = sortedAnswer;
-           }
-         } else {
-           questionModel.answerText = json['Answer'];
-         }
-       }
-       if (json.containsKey('ProductContentCodeAV')) {
-         questionModel.productContentCodeAV = json['ProductContentCodeAV'];
-       }
-       if (json.containsKey('ProductContentCodeTAT')) {
-         questionModel.productContentCodeTAT = json['ProductContentCodeTAT'];
-       }
-       if (json.containsKey('StartTime')) {
-         questionModel.startTime = json['StartTime'];
-       }
-       if (json.containsKey('EndTime')) {
-         questionModel.endTime = json['EndTime'];
-       }
-       if (json.containsKey('ParagraphText')) {
-         questionModel.paragraphText = json['ParagraphText'];
-       }
-       if (json.containsKey('ParagraphCode')) {
-         questionModel.paragraphCode = json['ParagraphCode'];
-       } else {
-         questionModel.paragraphCode = '';
-       }
-       if (json.containsKey('Direction')) {
-         questionModel.instructions = json['Direction'];
-       }
-       if (json.containsKey('ColumnA')) {
-         questionModel.matchA = json['ColumnA'];
-       }
-       if (json.containsKey('ColumnB')) {
-         questionModel.matchB = json['ColumnB'];
-       }
-       if (json.containsKey('MatchB')) {
-         questionModel.matchB = json['MatchB'];
-       }
-       if (json.containsKey('ColumnC')) {
-         questionModel.matchC = json['ColumnC'];
-       }
-       if (json.containsKey('PaperSectionID')) {
-         questionModel.sectionId = json['PaperSectionID'];
-       }
-       if (json.containsKey('SectionName')) {
-         questionModel.sectionName = json['SectionName'];
-       }
-       if (json.containsKey('SectionSequence')) {
-         questionModel.sectionSequence = json['SectionSequence'];
-       }
-       if (json.containsKey('QuestionNo')) {
-         questionModel.questionNo = json['QuestionNo'];
-       }
-       if (json.containsKey('PaperID')) {
-         questionModel.paperId = json['PaperID'];
-       }
-       if (json.containsKey('IsIntegerType')) {
-         questionModel.isFIBInteger = json['IsIntegerType'] ;
-       }
-       if (json.containsKey('OptionCount')) {
-         questionModel.optionCount = json['OptionCount'];
-       }
-       if (json.containsKey('ColumnACount')) {
-         questionModel.columnACount = json['ColumnACount'];
-       }
-       if (json.containsKey('ColumnBCount')) {
-         questionModel.columnBCount = json['ColumnBCount'];
-       }
-       if (json.containsKey('ColumnCCount')) {
-         questionModel.columnCCount = json['ColumnCCount'];
-       }
-
-       questionList.add(questionModel);
-     }
-
-   }
-
-
-   for (var updObjQuestion in data["qupd"] ?? []) {
-     QuestionModel question = QuestionModel();
-     question.questionCode = updObjQuestion["QuestionCode"];
-     question.hasOptionalQuestion =
-         question.wrongAns = updObjQuestion["IncorrectMark"];
-     question.rightAns = updObjQuestion["CorrectMark"];
-     question.questionType = updObjQuestion["QuestionTypeCode"];
-     var questionOption = updObjQuestion["Options"];
-
-     for (var objOption in questionOption["OptionItems"]) {
-       try {
-         int? id = int.tryParse(objOption["Id"]);
-         switch (id) {
-           case 1:
-             question.option1 = objOption["Value"];
-             break;
-           case 2:
-             question.option2 = objOption["Value"];
-             break;
-           case 3:
-             question.option3 = objOption["Value"];
-             break;
-           case 4:
-             question.option4 = objOption["Value"];
-             break;
-           case 5:
-             question.option5 = objOption["Value"];
-             break;
-           case 6:
-             question.option6 = objOption["Value"];
-             break;
-         }
-       } catch (e) {}
-     }
-
-     question.skipMarks = updObjQuestion["SkipMark"];
-     question.questionText = updObjQuestion["QuestionText"];
-     question.explanation = updObjQuestion["Explanation"];
-     question.isAVExpl =
-     updObjQuestion["IsAVSolution"] == true ? true : false;
-     question.isTextualExpl =
-     updObjQuestion["IsTextSolution"] == true ? true : false;
-
-     question.answerText = updObjQuestion["Answer"];
-
-     question.productContentCodeAV = updObjQuestion["ProductContentCodeAV"];
-     question.productContentCodeTAT =
-     updObjQuestion["ProductContentCodeTAT"];
-     question.startTime = updObjQuestion["StartTime"];
-     question.endTime = updObjQuestion["EndTime"];
-     question.paragraphText = updObjQuestion["ParagraphText"];
-     question.paragraphCode = updObjQuestion["ParagraphCode"] ?? "";
-     question.instructions = updObjQuestion["Direction"];
-     question.matchA = updObjQuestion["ColumnA"];
-     question.matchB = updObjQuestion["ColumnB"];
-     //added for handling question image issue for column B ,Because of bse 64 image containes comma.
-     question.matchB = updObjQuestion["MatchB"];
-
-     question.matchC = updObjQuestion["ColumnC"];
-     question.sectionId = int.tryParse(updObjQuestion["PaperSectionID"]);
-     question.sectionName = updObjQuestion["SectionName"];
-     question.sectionSequence = updObjQuestion["SectionSequence"];
-     question.questionNo = int.tryParse(updObjQuestion["QuestionNo"]);
-     question.paperId = int.tryParse(updObjQuestion["PaperID"]);
-     question.isFIBInteger =
-     updObjQuestion["IsIntegerType"] == true ? true : false;
-     questionList.add(question);
-   }
-
-   for( var questionCode in data["qdel"] ?? [])
-   {
-     await  deleteQuestionDetails(questionCode);
-
-   }
-
-   for (var imgAdd in data["qimgadd"] ?? []) {
-     String? questionCode;
-     questionCode = imgAdd["QuestionCode"];
-     for (var addImageObj in imgAdd["ImageList"]) {
-       QuestionImageModel questionImage = QuestionImageModel();
-       questionImage.questionCode = addImageObj["ImageName"];
-       if (addImageObj["DataUri"].toString().contains("base64")) {
-         questionImage.imageName = addImageObj["DataUri"];
-       }
-       questionImageList.add(questionImage);
-     }
-   }
-
-   for (var imgUpd in data["qimgupd"] ?? []) {
-     String? questionCode;
-     questionCode = imgUpd["QuestionCode"];
-     for (var updImageObj in imgUpd["ImageList"]) {
-       QuestionImageModel questionImage = QuestionImageModel();
-       questionImage.questionCode = updImageObj["ImageName"];
-       if (updImageObj["DataUri"].toString().contains("base64")) {
-         questionImage.imageName = updImageObj["DataUri"];
-       }
-       questionImageList.add(questionImage);
-     }
-   }
-
- }catch(e)
-    {
-
-    }
-
-
-    if(questionList.length>0)
-      {
- await TestDBHelper.manipulateDynamicTestQuestionData(questionList,testCode??"", onlineStudentAssignmentID??-1, pdfUrl,isQuestionRandom??false);
-      }
-
-    if(questionImageList.length>0)
-      {
-        await TestDBHelper.manipulateQuestionImageData(questionImageList);
-      }
-
-     return pdfUrl ;
- }
-
 Future<void>  deleteQuestionDetails(String questionCode)
    async{
     await TestDBHelper.deleteQuestionDetails(questionCode);
@@ -565,7 +255,6 @@ if(isView)
              isSolutionAvailable= await   TestDBHelper.checkIfSolutionAvailableOrNot(startedDeviceID);
            }
 
-
           if(!isSolutionAvailable)
             {
               if(connectivityResult!=ConnectivityResult.none) {
@@ -577,8 +266,7 @@ if(isView)
               await goToSolutionScreen(testTile, startedDeviceID);
             }
       }
-    else
-      {
+    else {
         String subjectivePaperSolutionData= await TestDBHelper.getSubjectiveSolutionData(testTile?.onlineStudentAssignmentPaperId??"");
 
     if(subjectivePaperSolutionData.isEmpty==true)
@@ -604,10 +292,11 @@ if(isView)
    {
 if(viewMessage.isNotEmpty==true)
   {
-   AppMessage.errorMessage("Solution not activated") ;
+   hideWithErrorMessage("Solution not activated");
   }else
     {
-      AppMessage.errorMessage(viewMessage) ;
+      hideWithErrorMessage(viewMessage);
+
     }
    }
   }
@@ -618,11 +307,12 @@ if(viewMessage.isNotEmpty==true)
    String delimeter="\$#";
 
    var htmlData=  await loadData(data,isScreenTypeMobile,delimeter);
-       HTMLDatas.createTestHtmlFile(htmlData,"test.html");
+
+    /*   HTMLDatas.createTestHtmlFile(htmlData,"test.html");
 
     final directory = await getExternalStorageDirectory();
-    final url = 'file:///${directory?.path}/TEST/test.html';
-    await goToWebView(url);
+    final url = 'file:///${directory?.path}/TEST/test.html';*/
+    await goToWebView(htmlData,testName??"",true);
 
   }
 
@@ -634,12 +324,20 @@ if(viewMessage.isNotEmpty==true)
        {
          await _testRepository.getDynamicTestQuestionDetails(testCode: testTile?.testCode??"").then((value) async{
            if (value.statusCode == 200) {
-             await  setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"" ,onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom);
+              try {
+                await TestDBHelper.setUserTestQuestionData(data: value.data,
+                    testCode: testTile?.testCode ?? "",
+                    onlineStudentAssignmentID: testTile
+                        ?.onlineStudentAssignmentID,
+                    isQuestionRandom: testTile?.isRandom);
 
-             await updateIsDownloadQuestionState(testTile?.onlineStudentAssignmentID);
+                await updateIsDownloadQuestionState(
+                    testTile?.onlineStudentAssignmentID);
 
-             await dynamicExistingFirstLastData(testTile);
-
+                await dynamicExistingFirstLastData(testTile);
+              }catch(e){
+                AppLogger.log(e.toString());
+              }
 
 
 
@@ -651,7 +349,7 @@ if(viewMessage.isNotEmpty==true)
    }
 
 
-  dynamicExistingFirstLastData(TestTileModel? testTile)
+   Future<void> dynamicExistingFirstLastData(TestTileModel? testTile)
    async{
      await _testRepository.getAttemptedTestData(userCode: SessionManager.instance.userModel.userCode,onlineAssignmentID:testTile?.onlineStudentAssignmentID.toString() ,isFirst: true,isLast: true,isSolution: 1).then((value) async{
        if (value.statusCode == 200) {
@@ -664,7 +362,7 @@ if(viewMessage.isNotEmpty==true)
 
                    if(startedDeviceID.isNotEmpty==true)
                      {
-                       AppMessage.errorMessage("Solution not activated.");
+                   hideWithErrorMessage("Solution not activated.");
                      }
                    else
                      {
@@ -675,35 +373,24 @@ if(viewMessage.isNotEmpty==true)
 
        }});
   }
-String generateSortedAnswer(String answer) {
-  List<String> digits = answer.split(',');
-  for (int i = 0; i < digits.length; i++) {
-    List<String> list = digits[i].split(':');
-    list.sort((a, b) => int.parse(a).compareTo(int.parse(b)));
-    digits[i] = list.join(':').trim();
-  }
-  return digits.join(',');
-}
+
 
   Future<void> viewReportSolutionScreen(TestTileModel? testTile,String reportType) async {
     if (testTile?.testCategoryCode?.isNotEmpty == true &&
         !(testTile?.testCategoryCode?.equalsIgnoreCase("4") == true) &&
         (testTile?.lastAttemptNumber != 0) == true) {
-      AppMessage.errorMessage("View is not available.");
+       hideWithErrorMessage("View is not available.");
     }
     else {
       if (!(testTile?.testCategoryCode?.equalsIgnoreCase("4") == true) &&
           testTile?.lastAttemptNumber == 0) {
-        AppMessage.errorMessage(
-            "Hi, you have not attempted the Test. Please attempt the test and then view the report.");
+        hideWithErrorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the report.");
       }
       else {
-        var isView=  await getIsReportSolutionView(onlineStudentAssignmentID:testTile?.onlineStudentAssignmentID??0,reportType:"viewsolution");
+        var isView=  await getIsReportSolutionView(onlineStudentAssignmentID:testTile?.onlineStudentAssignmentID??0,reportType:reportType);
         if(isView) {
-          setReportsSerivceCall(testTile,reportType,true,"");
-        }
-        else
-          {
+          await  setReportsSerivceCall(testTile,reportType,true,"");
+        } else {
             await setIsReportSolutionViewFromService(testTile,reportType);
 
           }
@@ -711,45 +398,45 @@ String generateSortedAnswer(String answer) {
     }
   }
 
-  setReportsSerivceCall(TestTileModel? testTile,String reportType,bool isView,String viewMessage)
+  Future<void> setReportsSerivceCall(TestTileModel? testTile,String reportType,bool isView,String viewMessage)
  async {
      if(isView) {
-       await _testRepository.getDynamicTestReport(
+       try{
+
+         await _testRepository.getDynamicTestReport(
            userID: SessionManager.instance.userModel.userCode,
            testID: testTile?.testID,
            onlineAssignmentTestID: testTile?.onlineAssignedTestId,
            onlineAssignmentStudentID: testTile?.onlineStudentAssignmentID
                .toString(),
-           reportType: reportType).then((value){
-           Map<String,dynamic>   content=value.data;
-           
-           if(content.containsKey("Success"))
-             {
-               String url=content["Success"];
+           reportType: reportType).then((value) {
+         Map<String, dynamic> content = value.data;
 
-                if(reportType.equalsIgnoreCase("download"))
-                  {
+         if (content.containsKey("Success")) {
+           String url = content["Success"];
 
-                  } else if(reportType.equalsIgnoreCase("email"))
-                    {
-                      AppMessage.errorMessage(url);
-                    }
-                 else
-                   {
-                     goToWebView(url);
-                   }
+           if (reportType.equalsIgnoreCase("download")) {
 
-             }
-           
+           } else if (reportType.equalsIgnoreCase("email")) {
+             hideWithErrorMessage(url);
+           }
+           else {
+             goToWebView(url, testTile?.testName ?? "", false);
+           }
+         }
        });
+     }catch(e){
+         hideWithErrorMessage(e.toString());
+       }
      }
      else
        {
           if(viewMessage.isNotEmpty) {
-            AppMessage.errorMessage(viewMessage);
+            hideWithErrorMessage(viewMessage);
           }else
             {
-              AppMessage.errorMessage("Report not activated.");
+              hideWithErrorMessage("Report not activated.");
+
 
             }
        }
@@ -759,7 +446,7 @@ String generateSortedAnswer(String answer) {
   Future<void> setIsReportSolutionViewFromService(TestTileModel? testTile, String  reportType)  async{
     if(connectivityResult!=ConnectivityResult.none)
     {
-      await _testRepository.getDynamicTestInfo().then((value)async {
+      await _testRepository.getDynamicTestInfo(userCode:SessionManager.instance.userModel.userCode,onlineAssignmentTestID:testTile?.onlineAssignedTestId ).then((value)async {
          try{
         Map<String, dynamic> content = value.data;
         
@@ -818,9 +505,10 @@ String generateSortedAnswer(String answer) {
             }
             else {
               if (viewMessage.isNotEmpty == true) {
-                AppMessage.errorMessage(viewMessage);
+                hideWithErrorMessage(viewMessage);
               } else {
-                AppMessage.errorMessage("Solution not activated.");
+                hideWithErrorMessage("Solution not activated.");
+
               }
             }
           }
@@ -833,7 +521,9 @@ String generateSortedAnswer(String answer) {
               testTile, reportType, isView, viewMessage);
         }
       }catch(e)
-      {}
+      {
+        AppLogger.log(e.toString());
+      }
       });
 
     }
@@ -852,47 +542,41 @@ String generateSortedAnswer(String answer) {
         AppConfigurationResponse appConfigurationResponse = AppConfigurationResponse.fromJson(response.data);
         final config = appConfigurationResponse.config;
 
-if(config?.today!=null)
+     if(config?.today!=null)
   {
 
      try {
        DateFormat format1 = DateFormat("yyyy-MM-dd HH:mm:ss");
-       DateFormat format2 = DateFormat("yyyy-MM-dd'T'HH:mm:ss");
 
-       DateTime currentDate = format1.parse(
-           config?.today.toString() ?? DateTime.now().toString());
-       DateTime startDate = format2.parse(
-           testTile?.testAssignStartDate.toString() ??
-               DateTime.now().toString());
-       DateTime endDate = format2.parse(
-           testTile?.testAssignSEndDate.toString() ??
-               DateTime.now().toString());
+       DateTime? currentDate = format1.tryParse(config!.today.toString());
+       DateTime? startDate = formatYYYMMDDTHH.tryParse(testTile!.testAssignStartDate.toString());
+       DateTime? endDate = formatYYYMMDDTHH.tryParse(testTile.testAssignSEndDate.toString());
        DateFormat formatMMMyyy = DateFormat("dd MMM yyyy HH:mm:ss");
 
 
        if(isViewSolution==true)
   {
-    if( currentDate.isBefore(endDate))
+    if( currentDate!.isBefore(endDate!))
         {
+     // todo: openSolutionScreen
+      await openSolutionScreen(testTile, true, "");
 
-        }
+    }
     else
       {
-        hideLoader(context);
-         AppMessage.errorMessage("Solution not activated.");
+        hideWithErrorMessage("Solution not activated.");
       }
   }
 else
   {
-    if(currentDate.isAfter(endDate))
+    if(currentDate!.isAfter(endDate!))
       {
-        hideLoader(context);
-        AppMessage.errorMessage(sprintf("This test has expired on %1\$s. Now, this test cannot be taken.",[formatMMMyyy.format(endDate)]));
+        hideWithErrorMessage(sprintf("This test has expired on %1\$s. Now, this test cannot be taken.",[formatMMMyyy.format(endDate)]));
 
-      }else if(currentDate.isBefore(startDate))
+      }else if(currentDate.isBefore(startDate!))
         {
-          hideLoader(context);
-          AppMessage.errorMessage(sprintf("Your test will start from %1\$s. Please come back.",[formatMMMyyy.format(endDate)]));
+          hideWithErrorMessage(sprintf("Your test will start from %1\$s. Please come back.",[formatMMMyyy.format(endDate)]));
+
         }else
           {
              if(Utils.isDeviceDateDiffer(DateTime.now(),currentDate)) {
@@ -912,7 +596,11 @@ else
                    {
                    await   getDynamicTestOMRQuestionDetails(testTile);
 
-                   }
+                   }else
+                     {
+                       // todo:subjectivePaperCall
+                      await   subjectivePaperCall(testTile);
+                     }
                }
           }
   }
@@ -920,22 +608,56 @@ else
 
      }catch(e)
         {
-
+          hideWithErrorMessage(e.toString());
+AppLogger.log(e.toString());
         }
   }
 
       });
     } catch (e) {
-      rethrow;
+      hideWithErrorMessage(e.toString());
     }
   }
+Future<void> subjectivePaperCall(TestTileModel? testTile)
+async{
+String subjectivePaperData=  await TestDBHelper.getSubjectivePaperData(testTile?.onlineStudentAssignmentPaperId);
+  if(subjectivePaperData.isEmpty)
+    {
+      if(connectivityResult!=ConnectivityResult.none){
+        await _testRepository.getDynamicSubjectiveTestHtml(testTile?.testCode).then((value)async{
+          Map<String,dynamic> content=value.data;
+try {
+  if (content.containsKey("SubjectiveTestHtml")) {
+    String data = content["SubjectiveTestHtml"];
+    await TestDBHelper.insertSubjectivePaperData(
+        data, testTile?.onlineStudentAssignmentPaperId);
+    await createAndShowHtmlPaper(data, testTile?.testName);
+  }
+}catch(e) {
+  hideWithErrorMessage(e.toString());
+
+}
+
+        });
+      }else
+        {
+          hideWithErrorMessage("Internet connection unavailable.");
+        }
+    }else
+      {
+        await createAndShowHtmlPaper(subjectivePaperData,testTile?.testName);
+
+      }
+
+}
+
 
    Future<void>getDynamicTestOMRQuestionDetails(TestTileModel? testTile)
   async{
      await _testRepository.getDynamicTestOMRQuestionDetails(testTile?.testCode??"").then((value) async{
-       String strURL=  await  setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"",onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom );
+       String strURL=  await TestDBHelper. setUserTestQuestionData(data: value.data[0] ,testCode:testTile?.testCode??"",onlineStudentAssignmentID: testTile?.onlineStudentAssignmentID,isQuestionRandom: testTile?.isRandom );
 
-       File pdfFile =   await getPdfFile(SessionManager.instance.userModel.userCode??"",  testTile?.onlineStudentAssignmentID??-1);
+       File pdfFile =   await  Utils.getPdfFile(SessionManager.instance.userModel.userCode??"",  testTile?.onlineStudentAssignmentID??-1);
 
        bool isPdfDownloaded = await TestDBHelper.getIsDownloadOmrPdf(testTile?.onlineStudentAssignmentID);
 
@@ -948,7 +670,7 @@ else
        final directory = await getExternalStorageDirectory();
        final destFile = '${directory?.path}/${SessionManager.instance.userModel.userCode}/${testTile?.onlineStudentAssignmentID}.pdf';
 
-       await getPdfFile(SessionManager.instance.userModel.userCode??"",  testTile?.onlineStudentAssignmentID??-1);
+       await Utils. getPdfFile(SessionManager.instance.userModel.userCode??"",  testTile?.onlineStudentAssignmentID??-1);
 
        String msg= await Utils.downloadFileWithAuth(strURL," ${testTile?.onlineStudentAssignmentID??-1}.pdf",destFile??"","");
 
@@ -964,14 +686,11 @@ else
      });
   }
 
-  Future<File> getPdfFile(String userCode, int assignmentID) async {
-    final directory = await getExternalStorageDirectory();
-    final path = '${directory?.path}/$userCode/$assignmentID/$assignmentID.pdf';
-    final pdfFile = File(path);
-    return pdfFile;
-  }
 
-  Future<String> loadData(String data, bool screenTypeMobile, String delimiter) async{
+
+  Future<String> loadData(String datas, bool screenTypeMobile, String delimiter) async{
+   var  rData= datas.replaceAll("\$\$", "\$#");
+
     final StringBuffer str = StringBuffer();
     str.write('<!DOCTYPE html>');
     str.write('<html>');
@@ -979,23 +698,22 @@ else
     str.write('<meta charset="UTF-8">');
     if (screenTypeMobile) {
       str.write(
-          '<link rel="stylesheet" href="assets/mt_template.css">');
+          '<link rel="stylesheet" href="${_getAssetPath()}/mt_template.css">');
     } else {
       str.write(
-          '<link rel="stylesheet" href="assets/mt_template_tablet.css">');
+          '<link rel="stylesheet" href="${_getAssetPath()}/mt_template_tablet.css">');
     }
     str.write(
         '<link rel="stylesheet" href="assets/style.css">');
-    if (data.toLowerCase().contains("akrutidevnatraj") ||
-        data.toLowerCase().contains("akruti_marathi")) {
+    if (rData.toLowerCase().contains("akrutidevnatraj") ||
+        rData.toLowerCase().contains("akruti_marathi")) {
       str.write('<style>');
       str.write(
-          '@font-face {font-family: "Akruti"; src: "assets/fonts/AakritiRegular.ttf";}');
+          '@font-face {font-family: "Akruti"; src: "${_getAssetPath()}/fonts/AakritiRegular.ttf";}');
       str.write(
-          '@font-face {font-family: "Akruti_Marathi"; src: "assets/fonts/AKRUTI_L.ttf";}');
+          '@font-face {font-family: "Akruti_Marathi"; src: "${_getAssetPath()}/fonts/AKRUTI_L.ttf";}');
       str.write(
-          '@font-face {font-family: "akrutidevnatraj"; src: "assets/fonts/akrutidevnatrajnormal.ttf";}');
-      // Assuming applySymbolFont() returns a String with CSS styles
+          '@font-face {font-family: "akrutidevnatraj"; src: "${_getAssetPath()}/fonts/akrutidevnatrajnormal.ttf";}');
       str.write(applySymbolFont());
       str.write('p { margin: 0 0 10px; }');
       str.write(
@@ -1004,47 +722,68 @@ else
           '#questionTemplateQuestion > table > tbody > tr > td:last-child { min-width: 15px; text-align: left !important; }');
       str.write('</style>');
     }
-    if (data.contains(delimiter)) {
+    if (rData.contains(delimiter)) {
       str.write(getMathJaxData(
           delimiter)); // Assuming getMathJaxData() returns a String
     }
     str.write(
-        '<script src="assets/appjs/jquery-2.2.0.min.js"></script>');
+        '<script src="${_getAssetPath()}/appjs/jquery-2.2.0.min.js"></script>');
     str.write('</head>');
     str.write('<body>');
-    str.write(data);
+    str.write(rData);
     str.write('</body></html>');
     return str.toString();
   }
+  String _getAssetPath() {
+    if (Platform.isAndroid) {
+      return "file:///android_asset/";
+    } else if(Platform.isIOS) {
+      return "file:///flutter_assets/assets/";
+    }else
+    {
+      return "file:///flutter_assets/assets/";
+    }
 
+  }
   String applySymbolFont() {
     final strReturn = StringBuffer();
     // No need for API level check in Flutter, fonts are loaded from assets
     strReturn.write(
-        '@font-face {font-family: "symbol"; src: "assets/fonts/symbol.ttf";}');
+        '@font-face {font-family: "symbol"; src: "${_getAssetPath()}/fonts/symbol.ttf";}');
     strReturn.write(
-        '@font-face {font-family: "Renfrew"; src: "assets/fonts/RENFREWN.ttf";}');
+        '@font-face {font-family: "Renfrew"; src: "${_getAssetPath()}/fonts/RENFREWN.ttf";}');
     strReturn.write(
-        '@font-face {font-family: "Rupee Foradian"; src: "assets/fonts/Rupee_Foradian_0.ttf";}');
+        '@font-face {font-family: "Rupee Foradian"; src: "${_getAssetPath()}/fonts/Rupee_Foradian_0.ttf";}');
     return strReturn.toString();
   }
 
-  String getMathJaxData(String delimeter) {
+/*  String getMathJaxData(String delimeter) {
     final StringBuffer str = StringBuffer();
     str.write(
         '<script type="text/x-mathjax-config">MathJax.Hub.Config({\n  tex2jax: {inlineMath: [["$delimeter","$delimeter"], ["\\\\(","\\\\)"]]},  webFont: "STIX-Web",  imageFont: null,  MathMenu: { showRenderer: false },  showMathMenu: false});</script>');
     str.write(
-        '<script type="text/javascript" src="assets/MathJax/MathJax.js?config=TeX-AMS_HTML-full"></script>');
+        '<script type="text/javascript" src="${_getAssetPath()}/MathJax/MathJax.js?config=TeX-AMS_HTML-full"></script>');
     return str.toString();
+  }*/
+  String getMathJaxData(String delimiter) {
+    return """
+      <script type="text/x-mathjax-config">
+        MathJax.Hub.Config({
+          tex2jax: {inlineMath: [["$delimiter","$delimiter"],["\\\\(","\\\\)"]]},
+          webFont: "STIX-Web",
+          imageFont: null,
+          MathMenu: { showRenderer: false },
+          showMathMenu: false
+        });
+      </script>
+      <script type="text/javascript" src='${_getAssetPath()}MathJax/MathJax.js?config=TeX-AMS_HTML-full'></script>
+    """;
   }
-  
 
    Future<void> submitFinishedTest(TestTileModel? testTile,bool isLaunchTestWelcomeScreen) async{
      bool isForceFulSubmit = false;
-     DateFormat formateDate = DateFormat("yyyy-MM-dd'T'HH:mm:ss");
-
       try {
-        if (formateDate.parse(testTile?.testAssignSEndDate ?? "").isBefore(
+        if (formatYYYMMDDTHH.parse(testTile?.testAssignSEndDate ?? "").isBefore(
             DateTime.now())) {
           if (testTile?.testStatus != null) {
             if (testTile?.testStatus?.isNotEmpty == true &&
@@ -1067,7 +806,7 @@ else
         }
       }catch(e)
      {
-
+       hideWithErrorMessage(e.toString());
      }
 
      bool finalIsForceFulSubmit = isForceFulSubmit;
@@ -1132,7 +871,7 @@ if(individualTest?.isShowQuestionInSinglePage==true)
           }
         else
           {
-            AppMessage.successMessage("Your data has been successfully saved");
+            hideWithSuccessMessage("Your data has been successfully saved");
           }
 
 
@@ -1142,11 +881,69 @@ if(individualTest?.isShowQuestionInSinglePage==true)
 
      }catch(e)
      {
+       hideWithErrorMessage(e.toString());
 
      }
   } else
     {
+      try {
+        var response = await _testRepository.sendDynamicTestDetails(
+            individualTest: userActivityTestDetail.individualModel,
+            question: userActivityTestDetail.testList);
 
+        if (response.statusCode == 200)
+          {
+            if(response.data.toString().contains("Success"))
+            {
+              await TestDBHelper.updateSyncStatus(userActivityTestDetail.individualModel);
+
+              if(userActivityTestDetail.individualModel?.isTestSubmitted==true)
+              {
+                await TestDBHelper.updateTestStatus("submitted",userActivityTestDetail.individualModel?.onlineStudentAssignmentID??-1);
+              }
+            }
+
+            if(i== (userActivityTestDetailList.length)-1)
+            {
+              for(TestTileModel vo in arrTestList??[])
+              {
+                if(vo.onlineStudentAssignmentID == testTile?.onlineStudentAssignmentID)
+                {
+                  vo.testStatus="submitted";
+                  if(finalIsForceFulSubmit)
+                  {
+                    vo.lastAttemptNumber= (vo.lastAttemptNumber??0+1);
+                  }
+                }
+              }
+
+
+              if(isLaunchTestWelcomeScreen)
+              {
+                goToTestWelcomeScreen(testTile);
+              }
+              else
+              {
+              hideWithSuccessMessage("Your data has been successfully saved");
+              }
+            }
+          }else
+            {
+             if(  response.statusMessage?.isNotEmpty==true)
+               {
+                 hideWithErrorMessage(response.statusMessage.toString());
+
+               }else{
+               hideWithErrorMessage("Unknown Error");
+
+
+             }
+            }
+      }catch(e)
+     {
+       hideWithErrorMessage(e.toString());
+
+      }
     }
 
    }
@@ -1241,9 +1038,9 @@ if(isQuestionCorrect)
      }
       }
 
-   await TestDBHelper.updateDynamicTestData(finalRightAnswerCount, finalSkipQuestionCount,
-       finalObtainedMarks, finalwrongAnsCount, testTile?.testCode??"", testTile?.onlineStudentAssignmentID??-1, testStartedDeviceID, "0", attempts,
-       lapsedTime, formatYYYYMMDD.format(DateTime.now()),false);
+   await TestDBHelper.updateDynamicTestData(finalRightAnswerCount:finalRightAnswerCount, finalSkipQuestionCount:finalSkipQuestionCount,
+       finalObtainedMarks: finalObtainedMarks,finalwrongAnsCount: finalwrongAnsCount,mTestCode: testTile?.testCode??"", onlineStudentAssignmentID:testTile?.onlineStudentAssignmentID??-1, mDeviceUniqueId:testStartedDeviceID,oldBestAttempt: "0",noofAttempt: attempts,
+       attemptedTime: lapsedTime,testAttemtedDate: formatYYYYMMDD.format(DateTime.now()),isAutoSubmitted:false);
 
  await TestDBHelper.updateTestStatus("finished",testTile?.onlineStudentAssignmentID??-1);
 
@@ -1376,37 +1173,163 @@ if(isQuestionCorrect)
      }
      else
        {
+
      await checkSubjectiveStartAndEndTestTime(testTile,false);
        }
 
   }
 
-  Future<void> goToWebView(String url)  async{
-    AppMessage.successMessage("goToWebView");
+  Future<void> goToWebView(String url,String? title,bool isFile)  async{
+    hideLoader(context);
     Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
       'url': url,
+      'title':title,
+      "isFile":isFile
     });
 
   }
 
   // todo:Linn  navigate to SolutionScreen
-  Future<void> goToSolutionScreen(TestTileModel? testTile, String startedDeviceID) async{
+  Future<void> goToSolutionScreen(TestTileModel? model, String startedDeviceID) async{
+    hideLoader(context);
 
-    AppMessage.successMessage("goToSolutionScreen");
+    /*    Map<String, dynamic>? arguments={
+      "testDisplayName":model?.testName??"N/A",
+      "testCategory":model?.categoryName ??"N/A",
+      "chapterCode":model?.chapterCode??"",
+      "contentTypeCode":"",
+      "testCode":model?.testCode??"N/A",
+      "productContentCode":"",
+      "duration":model?.paperTotalDuration,
+      "isTest":true,
+      "noOfQuestion":model?.paperTotalQuestion,
+      "attempts":model?.noOfAttempts.toString(),
+      "bestAttempt":model?.bestAttempt,
+      "firstAttempt":model?.firstAttempt,
+      "lastAttempt":model?.lastAttempt,
+      "totalMarks":model?.paperTotalMarks,
+      "onlineStudentAssignmentID":model?.onlineStudentAssignmentID,
+      "testPaperID":model?.testPaperID,
+      "testID":model?.testID,
+      "startDateTime":model?.testAssignStartDate,
+      "endDateTime":model?.testAssignSEndDate,
+      "isShowEOMR":model?.isShowEOMR,
+      "isShowQuestionInSinglePage":model?.isShowQuestionInSinglePage,
+      "IsDownloadQuestions":model?.isDownloadQuestions,
+      "isRandom":model?.isRandom
+
+    };
+
+    // "appliedTemplate":true;
+    BlocProvider.of<KTDynamicSummaryBloc>(context).add(
+      KTDynamicSummaryClickViewEvent(
+          oneTimeBloc:
+          BlocProvider.of<DynamicSummaryOneTimeBloc>(context)),
+    );
+    Navigator.of(context).pushNamed(Routes.dynamicTestAnswersScreen, arguments: arguments);*/
+
+
+    KTDynamicAnswerModel wrapModel = KTDynamicAnswerModel.wrap(data: DynamicSummaryModel(
+        testTypeCode:'',
+        testCode: model?.testCode??'',
+        solutionStatus: 'R',
+        questionPaperCode: '',
+        productContentCode: '',
+        testDisplayName: model?.testName??'',
+        isAvSolution: false,
+        isTextSolution: true,
+        totalMarks:model?.paperTotalMarks??'',
+        obtainedMarks: double.tryParse( model?.obtainedMarks??'0')??0,
+        numberOfQuestions:  int.tryParse(model?.paperTotalQuestion??'0')??0,
+        numberOfAttempts: model?.noOfAttempts??0,
+        skippedCount: model?.skipQuestionCount??0,
+        timeSpent: '',
+        rightAnswerCounts:  model?.rightAnswerCount??0,
+        wrongAnswerCounts:  model?.wrongAnswerCount??0,
+        duration:( model?.paperTotalDuration??0)*60,
+        onlineAssignmentId: model?.onlineStudentAssignmentID??-1,
+        deviceUniqueId: startedDeviceID,
+        testStartedPaperId:startedDeviceID
+
+    ));
+  //BlocProvider.of<DynamicSummaryOneTimeBloc>(context).add(DynamicSummaryOneTimePassAnswersEvent(model: wrapModel));
+   // BlocProvider.of<DynamicSummaryOneTimeBloc>(context).add(DynamicSummaryOneTimeNavigateEvent(route: Routes.dynamicTestAnswersScreen, arguments: null));
+    BlocProvider.of<KTDynamicAnswerBloc>(context).add(
+      KTDynamicAnswerSetDataEvent(model: wrapModel),
+    );
+   Navigator.of(context).pushNamed(Routes.dynamicTestAnswersScreen, arguments: null);
 
   }
 
-  // todo:Linn  navigate to testWelcomeScreen
-  goToTestWelcomeScreen(TestTileModel? model)
-  {
-    AppMessage.successMessage("goToTestWelcomeScreen");
+
+  goToTestWelcomeScreen(TestTileModel? model) async{
+    hideLoader(context);
+   // todo : navigate to testwelcome screen
+
+     /* BlocProvider.of<KTDynamicWelcomeBloc>(context).add(
+      KTDynamicWelcomePassDataEvent(data: KTDynamicWelcomeModel(
+        questionCode: "",
+          duration:model?.paperTotalDuration??0,
+          noOfQuestion:int.tryParse(??"0")??0,
+          testCategory: model?.categoryName??"",
+          chapterCode: model?.chapterCode??"",
+          testDisplayName: model?.testName??"N/A",
+          contentTypeCode: "",
+          testCode: model?.testCode??"N/A",
+          productContentCode: "",
+          onlineStudentAssignmentId:model?.onlineStudentAssignmentID ,
+          testTypeCode:"" ,
+          solutionStatus:"",
+          isQuestionChanged:false
+      ), color: "#20b688"),
+    );*/
+    Map<String, dynamic>? arguments={
+      "testDisplayName":model?.testName??"N/A",
+      "testCategory":model?.categoryName ??"N/A",
+      "chapterCode":model?.chapterCode??"",
+      "contentTypeCode":"",
+      "testCode":model?.testCode??"N/A",
+      "productContentCode":"",
+      "duration":model?.paperTotalDuration,
+      "isTest":true,
+      "noOfQuestion":model?.paperTotalQuestion,
+      "attempts":model?.noOfAttempts.toString(),
+      "bestAttempt":model?.bestAttempt,
+      "firstAttempt":model?.firstAttempt,
+      "lastAttempt":model?.lastAttempt,
+      "totalMarks":model?.paperTotalMarks,
+      "onlineStudentAssignmentID":model?.onlineStudentAssignmentID,
+      "testPaperID":model?.testPaperID,
+      "testID":model?.testID,
+      "startDateTime":model?.testAssignStartDate,
+      "endDateTime":model?.testAssignSEndDate,
+      "isShowEOMR":model?.isShowEOMR,
+      "isShowQuestionInSinglePage":model?.isShowQuestionInSinglePage,
+      "IsDownloadQuestions":model?.isDownloadQuestions,
+      "isRandom":model?.isRandom,
+      "isAvSolution":"",
+      "isTextSolution":"",
+      "solutionStatus":"",
+
+
+    };
+
+   // "appliedTemplate":true;
+
+    Navigator.of(context).pushNamed(Routes.dynamicTestWelcomeScreen, arguments: arguments);
+
   }
 // todo:Linn  navigate to testOMRTestScreen
   void goToOMRTestScreen(TestTileModel? testTile) {
-
-    AppMessage.successMessage("goToOMRTestScreen");
+    hideLoader(context);
 
   }
-
-
+void hideWithErrorMessage(String message){
+    hideLoader(context);
+    AppMessage.errorMessage(message);
+}
+  void hideWithSuccessMessage(String message){
+    hideLoader(context);
+    AppMessage.successMessage(message);
+  }
 }

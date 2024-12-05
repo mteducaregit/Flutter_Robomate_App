@@ -1,0 +1,270 @@
+{
+  "UserInfoData": [
+    {
+      "UserCode": "36fa440a-1a76-4a24-905c-5a96093eb4a7",
+      "UserName": "Pravinadsul515@gmail.com",
+      "UserProductData": [
+        {
+          "ProductCode": "LMSPM0000819",
+          "ProductName": "XI NEET and AIIMS PCB. 2017-18"
+        },
+        {
+          "ProductCode": "LMSPM0001078",
+          "ProductName": "XI-XII Combo NEET and AIIMS PCB. 2017-18 (1 Yr)"
+        }
+      ]
+    },
+    {
+      "UserCode": "7ec0528d-0872-48cf-97dd-396a5c7efb28",
+      "UserName": "aratimhatre1999@gmail.com",
+      "UserProductData": [
+        {
+          "ProductCode": "LMSPM0000819",
+          "ProductName": "XI NEET and AIIMS PCB. 2017-18"
+        },
+        {
+          "ProductCode": "LMSPM0001078",
+          "ProductName": "XI-XII Combo NEET and AIIMS PCB. 2017-18 (1 Yr)"
+        }
+      ]
+    }
+  ],
+  "NotificationData": [
+    {
+      "Name": "Schedule",
+      "Message": [
+        {
+          "MessageId": "844884",
+          "Title": "Lecture",
+          "Body": "demo demo demo",
+          "ScheduleDate": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "SubjectName": "Subject",
+          "TeacherName": "Teacher",
+          "TestType": "Objective",
+          "UserCode": "36fa440a-1a76-4a24-905c-5a96093eb4a7",
+          "ProductCode": "LMSPM0000819",
+          "ScheduleType": "1"
+        },
+        {
+          "MessageId": "844882",
+          "Title": "Lecture",
+          "Body": "demo demo demo",
+          "ScheduleDate": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "SubjectName": "Subject",
+          "TeacherName": "Teacher",
+          "TestType": "Objective",
+          "UserCode": "36fa440a-1a76-4a24-905c-5a96093eb4a7",
+          "ProductCode": "LMSPM0000819",
+          "ScheduleType": ""
+        },
+        {
+          "MessageId": "844881",
+          "Title": "Lecture",
+          "Body": "demo demo demo",
+          "ScheduleDate": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "SubjectName": "Subject",
+          "TeacherName": "Teacher",
+          "TestType": "Objective",
+          "UserCode": "7ec0528d-0872-48cf-97dd-396a5c7efb28",
+          "ProductCode": "LMSPM0000819",
+          "ScheduleType": ""
+        },
+        {
+          "MessageId": "844889",
+          "Title": "Lecture",
+          "Body": "demo demo demo",
+          "ScheduleDate": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "SubjectName": "Subject",
+          "TeacherName": "Teacher",
+          "TestType": "Objective",
+          "UserCode": "7ec0528d-0872-48cf-97dd-396a5c7efb28",
+          "ProductCode": "LMSPM0001078",
+          "ScheduleType": ""
+        }
+      ]
+    },
+    {
+      "Name": "Attendance",
+      "Message": [
+        {
+          "MessageId": "124575",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "36fa440a-1a76-4a24-905c-5a96093eb4a7",
+          "ProductCode": "LMSPM0000819",
+          "CenterCode": "",
+          "BatchCode": "",
+          "LectureCode": "",
+          "OnlineStudentAssignmentId": "123543",
+          "ScheduleType": ""
+        },
+        {
+          "MessageId": "124576",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "36fa440a-1a76-4a24-905c-5a96093eb4a7",
+          "ProductCode": "LMSPM0001078",
+          "CenterCode": "",
+          "BatchCode": "",
+          "LectureCode": "",
+          "OnlineStudentAssignmentId": "23543",
+          "ScheduleType": ""
+        },
+        {
+          "MessageId": "124577",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "7ec0528d-0872-48cf-97dd-396a5c7efb28",
+          "ProductCode": "LMSPM0000819",
+          "CenterCode": "",
+          "BatchCode": "",
+          "LectureCode": "",
+          "OnlineStudentAssignmentId": "5463743",
+          "ScheduleType": ""
+        },
+        {
+          "MessageId": "124578",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "7ec0528d-0872-48cf-97dd-396a5c7efb28",
+          "ProductCode": "LMSPM0001078",
+          "CenterCode": "",
+          "BatchCode": "",
+          "LectureCode": "",
+          "OnlineStudentAssignmentId": "534545",
+          "ScheduleType": ""
+        }
+      ]
+    },
+    {
+      "Name": "Results",
+      "Message": [
+        {
+          "MessageId": "5634892",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "36fa440a-1a76-4a24-905c-5a96093eb4a7",
+          "ProductCode": "LMSPM0000819",
+          "CenterCode": "",
+          "BatchCode": "",
+          "OnlineStudentAssignmentId": "5463546"
+        },
+        {
+          "MessageId": "5634893",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "36fa440a-1a76-4a24-905c-5a96093eb4a7",
+          "ProductCode": "LMSPM0001078",
+          "CenterCode": "",
+          "BatchCode": "",
+          "OnlineStudentAssignmentId": "86786"
+        },
+        {
+          "MessageId": "5634894",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "7ec0528d-0872-48cf-97dd-396a5c7efb28",
+          "ProductCode": "LMSPM0000819",
+          "CenterCode": "",
+          "BatchCode": "",
+          "OnlineStudentAssignmentId": "89686"
+        },
+        {
+          "MessageId": "5634895",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "7ec0528d-0872-48cf-97dd-396a5c7efb28",
+          "ProductCode": "LMSPM0001078",
+          "CenterCode": "",
+          "BatchCode": "",
+          "OnlineStudentAssignmentId": "35968"
+        }
+      ]
+    },
+    {
+      "Name": "Information",
+      "Message": [
+        {
+          "MessageId": "23654791",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "36fa440a-1a76-4a24-905c-5a96093eb4a7",
+          "ProductCode": "LMSPM0000819"
+        },
+        {
+          "MessageId": "23654792",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "36fa440a-1a76-4a24-905c-5a96093eb4a7",
+          "ProductCode": "LMSPM0001078"
+        },
+        {
+          "MessageId": "23654793",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "7ec0528d-0872-48cf-97dd-396a5c7efb28",
+          "ProductCode": "LMSPM0000819"
+        },
+        {
+          "MessageId": "23654794",
+          "Title": "ttttt",
+          "Body": "bbbbb",
+          "Link": "www.ggogle.co.in",
+          "IsActionable": true,
+          "CreatedOn": "2018-02-23",
+          "ExpiresOn": "2018-02-23",
+          "UserCode": "7ec0528d-0872-48cf-97dd-396a5c7efb28",
+          "ProductCode": "LMSPM0001078"
+        }
+      ]
+    }
+  ]
+}

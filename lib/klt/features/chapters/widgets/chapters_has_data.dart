@@ -53,21 +53,21 @@ class _KChaptersHasDataState extends BaseState<KChaptersHasData> {
     return DefaultTabController(
       length: widget.tabs.length,
       child: Scaffold(
-          appBar: KChaptersHasDataTopAppBar(
-            title: widget.title,
-            subTitle: widget.subTitle,
-            color: widget.color,
+        appBar: KChaptersHasDataTopAppBar(
+          title: widget.title,
+          subTitle: widget.subTitle,
+          color: widget.color,
+          tabs: widget.tabs,
+          onBackClick: widget.onBackClick,
+          onSyncClick: widget.onSyncClick,
+          forMobile: context.deviceType() == ScreenType.mobile,
+        ),
+        body: _tabBarView(
             tabs: widget.tabs,
-            onBackClick: widget.onBackClick,
-            onSyncClick: widget.onSyncClick,
-            forMobile: context.deviceType() == ScreenType.mobile,
-          ),
-          body: _tabBarView(
-              tabs: widget.tabs,
-              modules: widget.modules,
-              lectures: widget.lectures,
-              chapters: widget.chapters),
-          floatingActionButton: FloatingActionButton(
+            modules: widget.modules,
+            lectures: widget.lectures,
+            chapters: widget.chapters),
+        /*  floatingActionButton: FloatingActionButton(
             onPressed: widget.onClickFab,
             backgroundColor: redDarkColor,
             shape: const CircleBorder(),
@@ -76,7 +76,8 @@ class _KChaptersHasDataState extends BaseState<KChaptersHasData> {
               style:
                   const PoppinsTextStyle.medium(color: Colors.white).size14(),
             ),
-          )),
+          )*/
+      ),
     );
   }
 

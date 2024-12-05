@@ -1,6 +1,7 @@
-
 import 'package:flutter/material.dart';
 
+import '../../../../theme/themes.dart';
+import '../../../../theme/themes.dart';
 import '../../../../theme/themes.dart';
 import '../../../../utils/extensions.dart';
 
@@ -17,10 +18,8 @@ class WelcomeButtonSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color background = color.isNotEmpty
-        ? HexColor.fromHex(color)
-        : HexColor.fromHex("#FCA808");
-    Color textColor = color.isNotEmpty ? Colors.white : Colors.black;
+    Color background =HexColor.fromHex("#FCA808");
+    Color textColor =  Colors.black;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -30,14 +29,14 @@ class WelcomeButtonSection extends StatelessWidget {
               "Cancel",
               style: const PoppinsTextStyle.medium()
                   .size14()
-                  .copyWith(color: background),
+                  .copyWith(color: Colors.black87),
             )),
         ElevatedButton(
           onPressed: onStart,
           style: ElevatedButton.styleFrom(
               shape: const StadiumBorder(), backgroundColor: background),
           child: Text("START TEST",
-              style: const PoppinsTextStyle.medium()
+              style: const TextStyle(fontFamily: "OpenSans")
                   .size14()
                   .copyWith(color: textColor)),
         )

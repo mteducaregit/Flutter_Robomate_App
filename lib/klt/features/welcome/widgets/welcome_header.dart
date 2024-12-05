@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../theme/themes.dart';
@@ -45,7 +44,11 @@ class WelcomeHeader extends StatelessWidget {
         children: [
           TextSpan(
               text: "You are attempting ",
-              style: const PoppinsTextStyle.medium().size14().colorBlack()),
+              style: const TextStyle(
+                fontFamily: "OpenSans",
+              )
+                  .size15()
+                  .colorBlack()), //const PoppinsTextStyle.medium().size14().colorBlack()),
           TextSpan(
               text: name,
               style: const PoppinsTextStyle.bold()
@@ -54,7 +57,11 @@ class WelcomeHeader extends StatelessWidget {
           TextSpan(
               text:
                   "\nEvery test launch is considered as one attempt.\nFinish the assessment in given time.It is recommended to complete the test on the same device.",
-              style: const PoppinsTextStyle.medium().size14().colorBlack()),
+              style: const TextStyle(
+                fontFamily: "OpenSans",
+              )
+                  .size15()
+                  .colorBlack()) // const PoppinsTextStyle.medium().size14().colorBlack()),
         ],
       ),
     );

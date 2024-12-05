@@ -38,6 +38,7 @@ class _YoutubeVideoScreenState extends BaseState<YoutubeVideoScreen> {
   Widget build(BuildContext context) {
     return _controller != null
         ? YoutubePlayerScaffold(
+            autoFullScreen: false,
             controller: _controller!,
             builder: (context, player) {
               return Scaffold(
@@ -46,7 +47,7 @@ class _YoutubeVideoScreenState extends BaseState<YoutubeVideoScreen> {
                   child: BlocBuilder<YoutubeBloc, YoutubeState>(
                       bloc: bloc,
                       builder: (context, state) {
-                        return buildPortraitLayout(player);
+                        return buildLayout(player);
                       }),
                 ),
               );
@@ -68,7 +69,34 @@ class _YoutubeVideoScreenState extends BaseState<YoutubeVideoScreen> {
     );
   }
 
-  Column buildPortraitLayout(Widget player) {
+  Widget buildLayout(Widget player) {
+    bool isTablet = MediaQuery.of(context).size.width >= 600;
+    return isTablet ? buildTabletLayout(player) : buildPhoneLayout(player);
+  }
+
+  Column buildTabletLayout(Widget player) {
+    return Column(
+      children: [
+        Expanded(
+          flex: 5,
+          child: SizedBox(width: 100.w, child: player),
+        ),
+        bloc.isFullScreen
+            ? const Spacer()
+            : Expanded(
+                flex: 3,
+                child: ListView.builder(
+                    itemCount: bloc.tbcntList?.length,
+                    itemBuilder: (context, index) {
+                      return youtubeVideoListItem(
+                          bloc.tbcntList?.elementAt(index), index);
+                    }),
+              )
+      ],
+    );
+  }
+
+  Column buildPhoneLayout(Widget player) {
     return Column(
       children: [
         Expanded(

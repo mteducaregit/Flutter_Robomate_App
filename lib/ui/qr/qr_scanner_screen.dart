@@ -153,7 +153,7 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
       }
       setState(() {
         result = scanData;
-      });
+      });*/
     });
   }
 

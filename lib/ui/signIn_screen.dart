@@ -1,12 +1,15 @@
 import 'dart:io';
 import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
+import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -111,7 +114,7 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             labelText: 'Enter Your Username/Email ID',
             prefixIcon: SvgPicture.asset(
               "assets/icons/ic_username_prefix.svg",
-              height: 10,
+              height: 25,
             ),
           ),
           vSpace(1.h),
@@ -119,10 +122,10 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             controller: _bloc.passwordController,
             keyboardType: TextInputType.text,
             obscureText: true,
-            labelText: 'Enter Your  password',
+            labelText: 'Enter Your  Password',
             prefixIcon: SvgPicture.asset(
               "assets/icons/ic_password_prefix.svg",
-              height: 10,
+              height: 25,
             ),
           ),
           vSpace(1.h),
@@ -176,10 +179,10 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             style: ElevatedButton.styleFrom(
               textStyle:
                   const PoppinsTextStyle.semiBold(color: Colors.white).size14(),
-              backgroundColor: createAccountButtonColor,
+              backgroundColor: darkPinkColor,
               // Background color
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8.0),
               ),
@@ -232,12 +235,15 @@ class _SignInScreenState extends BaseState<SignInScreen> {
             foregroundColor: Colors.white,
             disabledBackgroundColor: loginButtonDisableColor,
             disabledForegroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 80, vertical: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 90, vertical: 20),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.0),
             ),
           ),
-          child: const Text("Login"),
+          child: const Text(
+            "Login",
+            style: TextStyle(fontSize: 15),
+          ),
         ),
       ),
     );
@@ -275,7 +281,18 @@ class _SignInScreenState extends BaseState<SignInScreen> {
     await _bloc.onSignInRequest().then((value) async {
       hideLoader(context);
       if (value) {
-        await getUserDetails();
+        pref.isLoggedIn = true;
+        pref.userEmail = _bloc.emailController.text.trim();
+        pref.userPassword = _bloc.passwordController.text.trim();
+        context.read<UserDetailsCubit>();
+        context.read<HomeScreenCubit>().getUserProductDetailsEvent();
+        await showSDCardAlert();
+        // _bloc.getUserProductDetails();
+        // Navigator.of(context).pushNamedAndRemoveUntil(
+        //   Routes.homeScreen2,
+        //   (r) => false,
+        // );
+        // await getUserDetails();
       }
     }, onError: (error) {
       hideLoader(context);
@@ -457,7 +474,8 @@ if(vo!=null)
   }
 
   showSDCardAlert() async {
-    AppMessage.showSDCardAlertWithOutCancel(context, appName ?? "RobomatePlus", () async {
+    AppMessage.showSDCardAlertWithOutCancel(context, appName ?? "RobomatePlus",
+        () async {
       handleOnlineVia();
       Navigator.pop(context);
     }, () async {
@@ -467,7 +485,7 @@ if(vo!=null)
   }
 
   void goToTermsAndConditions() {
-    Navigator.of(context).pushNamed(Routes.webViewScreen, arguments: {
+    Navigator.of(context).pushNamed(Routes.prpoWebViewScreen, arguments: {
       'url': 'https://roboestore.com/PrivacyPolicy.html',
       'title': 'Privacy Policy'
     });
@@ -514,7 +532,7 @@ if(vo!=null)
     if (isConnectionAvailable) {
       await _homeBloc.getCoursePath().then((value) async {
         if (value) {
-          hideLoader(context);
+           await hideLoader(context);
           _homeBloc.insertColumnInCourseDB();
           await getAndSaveConfiguration();
           Map<String, dynamic> afEventValue = {
@@ -576,13 +594,13 @@ if(vo!=null)
               _showUpdateDeniedDialog(context);
             }
           }).catchError((e) {
-       //     _showUpdateDeniedDialog(context);
+            //     _showUpdateDeniedDialog(context);
           });
         }
       }
     } catch (e) {
       print("Failed to check for updates: ${e.toString()}");
-  //    _showUpdateDeniedDialog(context);
+      //    _showUpdateDeniedDialog(context);
     }
   }
 
@@ -607,5 +625,4 @@ if(vo!=null)
       },
     );
   }
-
 }

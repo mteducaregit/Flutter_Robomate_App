@@ -4,11 +4,11 @@ class Endpoints {
   Endpoints._();
 
   static String? baseUrl = dotenv.env['BASE_URL'];
-  static String mkioBaseUrl = dotenv.env['MKIO_BASE_URL'] ??"";
-  static String? MKIOVideoToken=dotenv.env['MKIO_VIDEO_TOKEN'];
-  static String? MKIOToken=dotenv.env['MKIO_TOKEN'];
+  static String mkioBaseUrl = dotenv.env['MKIO_BASE_URL'] ?? "";
+  static String? MKIOVideoToken = dotenv.env['MKIO_VIDEO_TOKEN'];
+  static String? MKIOToken = dotenv.env['MKIO_TOKEN'];
 
-  static String MKIOVideoUrl=dotenv.env['MKIO_VIDEO_BASE_URL']??"";
+  static String MKIOVideoUrl = dotenv.env['MKIO_VIDEO_BASE_URL'] ?? "";
 
 
   // receiveTimeout
@@ -39,6 +39,7 @@ class Endpoints {
   static const String courseDB = "coursecontent/getLMSCourseDB?courseCode=";
   static const String logOut = "logout";
   static const String changePassword = "user/changePassword?oldPassword=";
+
   //freeYoutubeVideo
   static const String demoYoutubeVideo =
       "https://www.roboestore.com/HomePage/GetDemoVideosDetails";
@@ -111,29 +112,40 @@ class Endpoints {
   static const String versionUpdate =
       "product/getVersionUpdate?CurrentVersion=%1\$s&ProductCode=%2\$s";
 
-  static const String sendUserGamification="lmsService/setGameData";
+  static const String sendUserGamification = "lmsService/setGameData";
 
-   static const String  dynamicTestGetAttemptedTestData="DynamicTest/GetAttemptedTestData?UserCode=%1\$s&OnlineAssignTestID=%2\$s&IsFirst=%3\$s&IsLast=%4\$s";
+  static const String dynamicTestGetAttemptedTestData = "DynamicTest/GetAttemptedTestData?UserCode=%1\$s&OnlineAssignTestID=%2\$s&IsFirst=%3\$s&IsLast=%4\$s";
 
-  static const String  dynamicTestQuestionDetails ="product/getDynamicTestQuestionDetails?testCode=%1\$s";
-  static const String  dynamicTestInfo="DynamicTest/getTestInfo?UserCode=%1\$s&OnlineStudentAssignmentID=%2\$s";
-  static const String dynamicTestReport="DynamicTest/GetReportData?UserCode=%1\$s&TestID=%2\$s&amp;OnlineAssignTestId=%3\$s&OnlineStudentAssignmentId=%4\$s&ReportType=%5\$s&Platform=Android";
-  static const String dynamicTestSubjectSolutionDetails ="product/getSubjectiveTestSolution?TestCode=%1\$s";
-  static const String submitDynamicTestDetails ="DynamicTest/SubmitTestDetails";
+  static const String dynamicTestQuestionDetails = "product/getDynamicTestQuestionDetails?testCode=%1\$s";
+  static const String dynamicTestInfo = "DynamicTest/getTestInfo?UserCode=%1\$s&OnlineStudentAssignmentID=%2\$s";
+  static const String dynamicTestReport = "DynamicTest/GetReportData?UserCode=%1\$s&TestID=%2\$s&OnlineAssignTestId=%3\$s&OnlineStudentAssignmentId=%4\$s&ReportType=%5\$s&Platform=Android";
+  static const String dynamicTestSubjectSolutionDetails = "product/getSubjectiveTestSolution?TestCode=%1\$s";
+  static const String submitDynamicTestDetails = "DynamicTest/SubmitTestDetails";
+  static const String submitDynamicOMRTestDetails = "DynamicTest/SubmitOMRTestDetails";
 
-  static const String sendContentRatingDetail ="coursecontent/setContentRating?userCode=%1\$s&productContentCode=%2\$s&rating=%3\$s";
-  static const String sendContentRatingDetailWithProductContentCode ="product/getContentRating?productContentCode=%1\$s";
-  static const String mp4fromStreamLocator="%1\$s/streamingLocators/%2\$s/listPaths";
-  static const String courseContentVideoFlag="coursecontent/GetVideoPalyerAPIFlag";
+  static const String dynamicTestSubjectPaperDetails = "product/getLMSTestDetails?TestCode=%1\$s";
+  static const String dynamicTestOMRQuestionDetails = "DynamicTest/GetOMRTestQuestionDetails?TestCode=%1\$s";
 
-  static const String getMKIOAssetNameWithProductContentCode="coursecontent/GetMKIOAssetName?contentPath=%1\$s&pcCode=%2\$s";
-  static const String  getStreamLocator ="%1\$s/assets/%2\$s/listStreamingLocators";
-  static const String  createStreamLocator ="%1\$s/streamingLocators/%2\$s";
-  static const String   getRetriveFromISM ="%1\$s/assets/%2\$s/storage";
- static const String  uploadProfilePic="user/uploadProfilePic";
+  static const String sendContentRatingDetail = "coursecontent/setContentRating?userCode=%1\$s&productContentCode=%2\$s&rating=%3\$s";
+  static const String sendContentRatingDetailWithProductContentCode = "product/getContentRating?productContentCode=%1\$s";
+  static const String mp4fromStreamLocator = "%1\$s/streamingLocators/%2\$s/listPaths";
+  static const String courseContentVideoFlag = "coursecontent/GetVideoPalyerAPIFlag";
+
+  static const String getMKIOAssetNameWithProductContentCode = "coursecontent/GetMKIOAssetName?contentPath=%1\$s&pcCode=%2\$s";
+  static const String getStreamLocator = "%1\$s/assets/%2\$s/listStreamingLocators";
+  static const String createStreamLocator = "%1\$s/streamingLocators/%2\$s";
+  static const String getRetriveFromISM = "%1\$s/assets/%2\$s/storage";
+  static const String uploadProfilePic = "user/uploadProfilePic";
 
   // klt
   static const String questionsUrl = "product/getTestQuestionDetails?testCode=";
   static const String postUserSyncConfig =
       "/lmsService/getUserProductSyncConfigDetails?";
+  static const String dynamicTestResult = "DynamicTest/GetTestResultDetails?OnlineStudentAssignmentID=%1\$s&OnlineStudentAssignmentPaperID=%2\$s";
+  static const String dynamicTestEventStatus = "Device/SubmitUserAccess";
+  static const String subjectivePaperDetails = "lmsService/startPaperUpload";
+  static const String subjectivePaperImageDetails = "lmsService/uploadPaperImage";
+  static const String subjectivePaperUploadStatusDetails="lmsService/setUploadStatus?subjectivePaperCorrectionSummaryId=%1\$s&correctionStatus=%2\$s";
+
 }
+

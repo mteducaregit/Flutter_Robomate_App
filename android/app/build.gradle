@@ -39,10 +39,10 @@ android {
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
     }
-    apply plugin: 'com.google.gms.google-services'
+  //  apply plugin: 'com.google.gms.google-services'
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.mteducare.mtrobomateplus"
+        applicationId "com.mteducare.mtrobomateplus.debug"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
         minSdkVersion 25
@@ -98,10 +98,5 @@ dependencies {
     implementation "androidx.multidex:multidex:2.0.1"
     api 'com.github.bumptech.glide:glide:4.16.0'
     implementation 'androidx.activity:activity:1.8.0'
-
-    //Media3
-    implementation "androidx.media3:media3-exoplayer:1.4.0"
-    implementation "androidx.media3:media3-exoplayer-hls:1.4.0"
-    implementation "androidx.media3:media3-ui:1.4.0"
 
 }

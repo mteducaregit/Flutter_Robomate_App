@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:keep_screen_on/keep_screen_on.dart';
+import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/html_datas.dart';
@@ -12,16 +14,25 @@ import 'package:sprintf/sprintf.dart';
 import 'package:video_player/video_player.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../bloc/home_bloc.dart';
+import '../../bloc/subject_details/test_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../chewie_lib/src/chewie_player.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
+import '../../klt/features/answers/bloc/answer_bloc.dart';
+import '../../klt/features/answers/model/answer_model.dart';
+import '../../klt/features/chapters/event/chapters_one_time_bloc.dart';
 import '../../klt/features/structure/bloc/structure_bloc.dart';
+import '../../klt/features/structure/event/structure_one_time_bloc.dart';
+import '../../klt/features/summary/event/summary_one_time_bloc.dart';
+import '../../klt/features/summary/model/summary_model.dart';
 import '../../klt/features/welcome/bloc/welcome_bloc.dart';
+import '../../klt/features/welcome/event/welcome_one_time_bloc.dart';
 import '../../klt/features/welcome/model/welcome_model.dart';
 import '../../klt/util/rate_dialog.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/product_model.dart';
+import '../../models/test_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
@@ -57,34 +68,32 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   int i = 0;
   String _internalVideoUrl = '';
 
-  bool isEmpty(String? str) {
-    return str == null || str.isEmpty;
-  }
-
   @override
   void initState() {
+    _enableWakeLock();
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
-    Future.delayed(const Duration(milliseconds: 100)).then((value) {
+    Future.delayed(const Duration(milliseconds: 10)).then((value) {
       arg = context.arguments as Map?;
       initVideoController();
     });
 
-    Map<String,dynamic> eventValue = {
-      "Course_code" :SessionManager.instance.selectedProduct.courseCode,
-      "Course_name":SessionManager.instance.selectedProduct.courseCode,
-      "Subject_code":SessionManager.instance.selectedSubject?.subjectCode,
-      "Subject_name":SessionManager.instance.selectedSubject?.subjectName,
-      "Subject_display_name":SessionManager.instance.selectedSubject?.subjectDisplayName,
-      "video_view_count":_bloc.state.viewText
+    Map<String, dynamic> eventValue = {
+      "Course_code": SessionManager.instance.selectedProduct.courseCode,
+      "Course_name": SessionManager.instance.selectedProduct.courseCode,
+      "Subject_code": SessionManager.instance.selectedSubject?.subjectCode,
+      "Subject_name": SessionManager.instance.selectedSubject?.subjectName,
+      "Subject_display_name":
+          SessionManager.instance.selectedSubject?.subjectDisplayName,
+      "video_view_count": _bloc.state.viewText
     };
     var emailId = pref.userEmail;
     Map<String, dynamic> p2eventValue = {
       "af_customer_user_id": pref.userModel?.userCode,
       "user_email": "xxxx${emailId?.substring(4)}",
-      "course_code" :SessionManager.instance.selectedProduct.courseCode,
-      "subject_code":SessionManager.instance.selectedSubject?.subjectCode,
-      "subject_name":SessionManager.instance.selectedSubject?.subjectName,
+      "course_code": SessionManager.instance.selectedProduct.courseCode,
+      "subject_code": SessionManager.instance.selectedSubject?.subjectCode,
+      "subject_name": SessionManager.instance.selectedSubject?.subjectName,
     };
     Utils.AFLogEvent("video_selected_for_view", p2eventValue);
 
@@ -105,6 +114,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void deactivate() {
+    _disableWakeLock();
     AppLogger.log("deactivate");
     _bloc.updateVideoPauseStatus(
         videoTimePosition:
@@ -117,16 +127,33 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
 
   @override
   void dispose() {
+    _disableWakeLock();
+
     _bloc.updateVideoPauseStatus(
         videoTimePosition:
             _videoPlayerController?.value.position.inMilliseconds ?? 1000);
+    _bloc.updateCacheVideoState();
     _bloc.clear();
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
     _videoPlayerController?.dispose();
     _chewieController?.dispose();
+
     super.dispose();
   }
 
+  _enableWakeLock(){
+    try {
+      KeepScreenOn.turnOn();
+    } catch (_) {
+    }
+  }
+
+  _disableWakeLock(){
+    try{
+      KeepScreenOn.turnOff();
+    } catch(_){
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -149,7 +176,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                           )))
                 : buildOrientation(state);
           }),
-      floatingActionButton: buildBuyNow(),
+      // floatingActionButton: buildBuyNow(),
     );
   }
 
@@ -175,9 +202,16 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildVideoView(state),
-        Text(
-          "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
-          style: const PoppinsTextStyle.medium(color: Colors.black).size16(),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(
+              "${SessionManager.instance.selectedChapterModule?.moduleDisplayName}",
+              style: const TextStyle(
+                      fontFamily: "OpenSans",
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold)
+                  .size16() //const PoppinsTextStyle.medium(color: Colors.black).size16(),
+              ),
         ),
         state.isLoading == true
             ? const AppLoader()
@@ -251,24 +285,26 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             children: [
               Text(
                 "${state.avLecture?.elementAtOrNull(0)?.dimension2 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension2Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension2Unit ?? ""}",
-                style: const PoppinsTextStyle.medium().size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black45)
+                    .size14(),
               ),
               vSpace(0.5.h),
               Text(
                 "${state.avLecture?.elementAtOrNull(0)?.dimension3 ?? ""} : ${state.avLecture?.elementAtOrNull(0)?.dimension3Value ?? ""}  ${state.avLecture?.elementAtOrNull(0)?.dimension3Unit ?? ""}",
-                style: PoppinsTextStyle.medium().size14(),
+                style: PoppinsTextStyle.medium(color: Colors.black45).size14(),
               ),
               vSpace(0.5.h),
               Text(
                 sprintf("View: %1\$s", [state.viewText ?? 0]),
-                style: const PoppinsTextStyle.medium().size14(),
+                style: const PoppinsTextStyle.medium(color: Colors.black45)
+                    .size14(),
               )
             ],
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
+              /* Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   SizedBox(
@@ -280,7 +316,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                     style: const PoppinsTextStyle.medium().size12(),
                   ),
                 ],
-              ),
+              ),*/
               hSpace(3.h),
               InkWell(
                   onTap: () {
@@ -288,9 +324,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
                   },
                   child: Column(
                     children: [
-                      if (!(state.showSampleRate == true))
-                        buildMyRating(
-                            state),
+                      if (!(state.showSampleRate == true)) buildMyRating(state),
                       buildRatingContainer(state),
                     ],
                   ))
@@ -375,14 +409,15 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "${SessionManager.instance.selectedSubject?.subjectDisplayName}",
-            style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
-          ),
-          Text(
-            "${(arg?["chapterModuleDisplayName"] as String?)}",
-            style: const PoppinsTextStyle.medium(color: Colors.white).size16(),
-          ),
+          Text("${SessionManager.instance.selectedSubject?.subjectDisplayName}",
+              style: const TextStyle(
+                      fontFamily: "OpenSans", color: Colors.white)
+                  .size16() //const PoppinsTextStyle.medium(color: Colors.white).size16(),
+              ),
+          Text("${(arg?["chapterModuleDisplayName"] as String?)}",
+              style: TextStyle(fontFamily: "OpenSans", color: Colors.white)
+                  .size16() //const PoppinsTextStyle.medium(color: Colors.white).size16(),
+              ),
         ],
       ),
       leading: IconButton(
@@ -408,13 +443,18 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         Stack(
           children: [
             IconButton(
-                onPressed: () {
-                  handleSyncActionBar();
-                },
-                icon: const Icon(
-                  Icons.cloud_sync,
+              onPressed: () {
+                handleSyncActionBar();
+              },
+              icon: const Text(
+                "S",
+                style: TextStyle(
+                  fontFamily: 'Robo',
+                  fontSize: 25,
                   color: Colors.white,
-                )),
+                ),
+              ),
+            ),
             if (homeBloc.state.syncCountIsVisible)
               Positioned(
                 top: 0,
@@ -668,7 +708,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   @override
-  void testClick(ProductContentDetailModel? model, bool isTest) {
+  void testClick(ProductContentDetailModel? model, bool isTest) async{
     Map<String,dynamic> eventValue = {
       "test_name" :model?.productContentDisplayName,
     };
@@ -685,10 +725,23 @@ if(isTest)
     Utils.FLlogEvent("Test_Assessment", eventValue);
 if(isTest)
 {
+  _videoPlayerController?.pause();
   goToTestWelcomeScreen(model);
 }else
   {
-    goToTestDisplayScreen();
+    TestModel? test = await _bloc.getTestCodeWiseTestList(model, isTest);
+
+    if(!isEmpty(test?.paperQuestionCode)) {
+       if(model?.testAttemptCount!=null && model?.testAttemptCount!=0 ) {
+         goToTestDisplayScreen(model,test );
+       }else
+         {
+           AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+
+         }
+     }else{
+       AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+     }
   }
   }
 
@@ -707,7 +760,6 @@ if(isTest)
         testTypeCode:model?.contentTypeCode??"" ,
         solutionStatus: model?.solutionStatus??"",
         isQuestionChanged: model?.isQuestionUpdated??false
-
       ), color: "#CC3644"),
     );
 
@@ -843,7 +895,25 @@ if(isTest)
         });
   }
 // todo:Linn  navigate to testDisplayScreen
-  void goToTestDisplayScreen() {
+  void goToTestDisplayScreen(ProductContentDetailModel? model,TestModel? test) {
 
+  //  if(_videoPlayerController!=null) {
+      _videoPlayerController?.pause();
+  //  }
+
+
+    KTAnswerModel answerModel =
+    KTAnswerModel.wrapFromChapter(test: test??TestModel(), product: model??ProductContentDetailModel());
+
+    BlocProvider.of<KTAnswerBloc>(context).add(
+      KTAnswerSetDataEvent(model: answerModel),
+    );
+
+    Navigator.of(context).pushNamed(Routes.testAnswersScreen, arguments: null);
+
+  }
+
+  @override
+  void fullScreen(bool setFullScreen) {
   }
 }

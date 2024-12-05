@@ -31,6 +31,9 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
   List<Tab> _tabs = [];
   List<BookCategoryModel> _listBookCategory = [];
 
+  int _selectedIndex = 0;
+  Books? _lastSavedBook;
+
   @override
   void initState() {
     super.initState();
@@ -88,30 +91,31 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
           state.enableSearch ? searchEnableAppBar(state) : disableAppBar(state),
       body: (state.bookItems?.length != null && state.bookItems!.isNotEmpty)
           ? Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: ListView.separated(
-                    itemCount: state.bookItems?.length ?? 0,
-                    itemBuilder: (context, index) {
-                      final book = state.bookItems?[index];
-                      return bookContainerItems(book!);
-                    },
-                    separatorBuilder: (BuildContext context, int index) {
-                      return const Divider(
-                        thickness: 1.5,
-                        color: Colors.black54,
-                      );
-                    }),
-              ),
-        Expanded(
-          flex: 3,
-          child:BookOverViewScreen(bookItem:state.selectedBookItem , bookTocList: state.bookTocItem)
-        )
-            ],
-          )
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: ListView.separated(
+                      itemCount: state.bookItems?.length ?? 0,
+                      itemBuilder: (context, index) {
+                        final book = state.bookItems?[index];
+                        return bookContainerItems(book!, index);
+                      },
+                      separatorBuilder: (BuildContext context, int index) {
+                        return const Divider(
+                          thickness: 1.5,
+                          color: Colors.black54,
+                        );
+                      }),
+                ),
+                Expanded(
+                    flex: 3,
+                    child: BookOverViewScreen(
+                        bookItem: state.selectedBookItem,
+                        bookTocList: state.bookTocItem))
+              ],
+            )
           : const Center(child: Text("No eBooks  available")),
-      floatingActionButton: buildBuyNow(),
+      // floatingActionButton: buildBuyNow(),
     );
     //  );
   }
@@ -153,7 +157,7 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
         onPressed: () => Navigator.of(context).pop(),
       ),
       title: Text(
-        'RoboBook',
+        'RoboBooks',
         style: const PoppinsTextStyle.medium(color: Colors.white).size18(),
       ),
       flexibleSpace: Container(
@@ -182,16 +186,16 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
   PreferredSizeWidget _tabBarView(key) {
     return TabBar(
       key: key,
-      unselectedLabelStyle: const PoppinsTextStyle.regular()
+      unselectedLabelStyle: const TextStyle(fontFamily: "OpenSans")
           .size17()
-          .copyWith(color: Colors.white),
+          .copyWith(color: Colors.white70),
       labelStyle: const PoppinsTextStyle.regular()
           .size17()
-          .copyWith(color: Colors.yellowAccent),
+          .copyWith(color: Colors.white),
       padding: const EdgeInsets.all(0),
       labelPadding: const EdgeInsets.symmetric(horizontal: 10.0),
       isScrollable: true,
-      indicatorColor: Colors.yellowAccent,
+      indicatorColor: Colors.white,
       tabs: _tabs,
       controller: _tabController,
       dividerColor: Colors.transparent,
@@ -258,14 +262,22 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
           },
           builder: (context, key) => IconButton(
             key: key,
-            icon: const Icon(Icons.search, color: Colors.white),
+            icon: const Icon(
+              Icons.search,
+              color: Colors.white,
+              size: 25,
+            ),
             onPressed: () {
               _bloc.enableSearch(true);
             },
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.help_outline, color: Colors.white),
+          icon: const Text(
+            "ũ",
+            style: TextStyle(
+                fontFamily: "RoBo", color: Colors.white, fontSize: 25),
+          ), //const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {
             Intro.of(context).start();
           },
@@ -282,13 +294,19 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
         ));
   }
 
-  Widget bookContainerItems(Books books) {
+  Widget bookContainerItems(Books books, int index) {
     var thumNailUrl = "${books.baseurl}${books.thumbnail}";
+    bool isSelected = _selectedIndex == index;
+    bool isTablet = MediaQuery.of(context).size.width > 600;
     return InkWell(
       onTap: () {
+        setState(() {
+          _selectedIndex = index;
+        });
         saveBookToc(books);
       },
       child: Container(
+        color: isTablet && isSelected ? Colors.blue[100] : Colors.transparent,
         margin: const EdgeInsets.all(10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +327,7 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
                       width: 150,
                     );
                   },
-                  fit: BoxFit.cover,
+                  fit: BoxFit.fill,
                 ),
               ),
             ),
@@ -325,7 +343,7 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
                   Text(
                     books.name.toString(),
                     style: const PoppinsTextStyle.bold(color: Colors.black)
-                        .size18(),
+                        .size16(),
                   ),
                   vSpace(2.h),
                   SizedBox(
@@ -383,7 +401,11 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.help_outline, color: Colors.white),
+          icon: const Text(
+            "ũ",
+            style: TextStyle(
+                fontFamily: "RoBo", color: Colors.white, fontSize: 25),
+          ), //const Icon(Icons.help_outline, color: Colors.white),
           onPressed: () {},
         ),
       ],
@@ -524,9 +546,9 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
       hideLoader(context);
       if (value) {
         await _bloc.getBookToc(books).then((value) async {
-       if(context.deviceType()==ScreenType.mobile) {
-         goToBookOverViewPage(value, books);
-       }
+          if (context.deviceType() == ScreenType.mobile) {
+            goToBookOverViewPage(value, books);
+          }
         });
       }
     });

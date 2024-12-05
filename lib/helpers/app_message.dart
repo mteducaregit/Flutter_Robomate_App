@@ -1,26 +1,16 @@
-import 'dart:io';
-
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:overlay_support/overlay_support.dart';
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
 import 'package:robomate/bloc/sync_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/widgets/app_textfield.dart';
 import 'package:robomate/helpers/widgets/checkBox.dart';
 import 'package:robomate/models/VNoteModel.dart';
-import 'package:robomate/models/revision_model.dart';
+import 'package:robomate/utils/enums/state_types.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../bloc/base_bloc.dart';
 import '../bloc/filter_bloc.dart';
 import '../klt/util/rate_dialog.dart';
 import '../ui/widgets/information_dialog.dart';
@@ -29,15 +19,12 @@ import '../ui/widgets/test_option_radio.dart';
 import '../ui/widgets/vNote_dialog_view.dart';
 import '../utils/enums/dynamic_test_filter.dart';
 import '../utils/enums/performance_test_filter.dart';
-import '../utils/extensions.dart';
 import '../utils/mt_constants.dart';
 import '../utils/session_manager.dart';
-import '../utils/utils.dart';
-import 'db_helper/course_db_helper.dart';
 
 class AppMessage {
   static errorMessage(String message) {
-    AppLogger.log(message);
+    // AppLogger.log(message);
     showSimpleNotification(Text(message),
         leading: const Icon(Icons.warning_amber),
         background: Colors.red,
@@ -163,7 +150,7 @@ class AppMessage {
             icon: Center(
               child: Text(
                 iconText,
-                style: TextStyle(fontFamily: 'Robo', fontSize: 50),
+                style: const TextStyle(fontFamily: 'Robo', fontSize: 50),
               ),
             ),
             title: Text(title),
@@ -179,8 +166,9 @@ class AppMessage {
                   },
                   child: Text(
                     buttonText,
-                    style: PoppinsTextStyle.medium(color: Colors.greenAccent)
-                        .size14(),
+                    style:
+                        const PoppinsTextStyle.medium(color: Colors.greenAccent)
+                            .size14(),
                   ),
                 ),
             ],
@@ -208,7 +196,7 @@ class AppMessage {
               borderRadius: BorderRadius.circular(20.0)), //this right here
           child: Container(
             height: 250,
-            padding: EdgeInsets.all(10),
+            padding: const EdgeInsets.all(10),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -219,34 +207,35 @@ class AppMessage {
                     children: [
                       Text(
                         title,
-                        style: PoppinsTextStyle.medium().size18(),
+                        style: const PoppinsTextStyle.medium().size18(),
                       ),
-                      Spacer(),
+                      const Spacer(),
                       InkWell(
                         onTap: () {
                           Navigator.pop(context);
                         },
                         child: Text(
                           iconText,
-                          style: TextStyle(fontFamily: 'Robo', fontSize: 20),
+                          style:
+                              const TextStyle(fontFamily: 'Robo', fontSize: 20),
                         ),
                       )
                     ],
                   ),
                   Text(
                     content1 ?? "",
-                    style: PoppinsTextStyle.medium().size16(),
+                    style: const PoppinsTextStyle.medium().size16(),
                   ),
                   Text(
                     content2 ?? "",
-                    style: PoppinsTextStyle.medium().size16(),
+                    style: const PoppinsTextStyle.medium().size16(),
                   ),
                   content3 != null
                       ? Text(
                           content3,
-                          style: PoppinsTextStyle.medium().size16(),
+                          style: const PoppinsTextStyle.medium().size16(),
                         )
-                      : SizedBox(height: 0),
+                      : const SizedBox(height: 0),
                   Center(
                     child: MaterialButton(
                         minWidth: 150,
@@ -255,11 +244,11 @@ class AppMessage {
                           Navigator.of(context).pop();
                           if (onPositivePressed != null) onPositivePressed();
                         },
+                        color: Colors.green,
                         child: Text(
                           buttonText!,
-                          style: TextStyle(color: Colors.white),
-                        ),
-                        color: Colors.green),
+                          style: const TextStyle(color: Colors.white),
+                        )),
                   )
                 ],
               ),
@@ -363,7 +352,7 @@ class AppMessage {
     Widget datesTextContainer(FilterState state) {
       return InkWell(
         onTap: () {
-          if (onTimePickerPressed != null && state.isAllChecked == false) {
+          if (state.isAllChecked == false) {
             AppLogger.log("timePicker open");
             onTimePickerPressed(bloc);
           } else {
@@ -378,7 +367,7 @@ class AppMessage {
                   flex: 1,
                   child: Text(
                     "From",
-                    style: PoppinsTextStyle.medium().size16(),
+                    style: const PoppinsTextStyle.medium().size16(),
                   ),
                 ),
                 const SizedBox(
@@ -401,7 +390,7 @@ class AppMessage {
                   flex: 1,
                   child: Text(
                     "To",
-                    style: PoppinsTextStyle.medium().size16(),
+                    style: const PoppinsTextStyle.medium().size16(),
                   ),
                 ),
                 const SizedBox(
@@ -472,7 +461,7 @@ class AppMessage {
                     },
                     child: Text(
                       negativeButtonText!,
-                      style: TextStyle(color: Colors.grey),
+                      style: const TextStyle(color: Colors.grey),
                     ),
                   ),
                   ElevatedButton(
@@ -481,11 +470,11 @@ class AppMessage {
                       if (onPositivePressed != null) onPositivePressed();
                     },
                     style: ElevatedButton.styleFrom(
-                        shape: StadiumBorder(),
+                        shape: const StadiumBorder(),
                         backgroundColor: Colors.blueAccent),
                     child: Text(
                       positiveButtonText!,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
                 ],
@@ -527,12 +516,28 @@ class AppMessage {
 
   static void showAddRevisionListDialog(
       BuildContext context, bool isRemoveInRevision) {
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Dialog(
-            child: RevisionAddLayoutContainer(isRemoveInRevision),
+
+
+    showGeneralDialog(barrierColor: Colors.black.withOpacity(0.5),
+        transitionBuilder: (context, a1, a2, widget) {
+          return Transform.scale(
+            scale: a1.value,
+            child: Opacity(
+              opacity: a1.value,
+              child: AlertDialog(
+                shape: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16.0)),
+                content:  RevisionAddLayoutContainer(isRemoveInRevision),
+              ),
+            ),
           );
+        },
+        transitionDuration: Duration(milliseconds: 400),
+        barrierDismissible: true,
+        barrierLabel: '',
+        context: context,
+        pageBuilder: (context, animation1, animation2) {
+          return Text('PAGE BUILDER');
         });
   }
 
@@ -561,7 +566,7 @@ class AppMessage {
                       child: TextField(
                         minLines: 1,
                         maxLines: 12,
-                        toolbarOptions: ToolbarOptions(
+                        toolbarOptions: const ToolbarOptions(
                           copy: false,
                           cut: false,
                           paste: false,
@@ -611,6 +616,7 @@ class AppMessage {
     required BuildContext context,
     required String content,
     required SyncBloc bloc,
+  required Function(int received, int total) onProgress
   }) {
     String subjectUpdateValue = "0";
     String subjectDeleteValue = "0";
@@ -633,7 +639,7 @@ class AppMessage {
     String updateDBVersion = "1.0";
     try {
       List<String> arrString = content.split("#");
-      if (arrString[1].length > 0) {
+      if (arrString[1].isNotEmpty) {
         List<String> downloadDestils = arrString[1].split(",");
         subjectUpdateValue = downloadDestils[0];
         subjectDeleteValue = downloadDestils[1];
@@ -671,7 +677,9 @@ class AppMessage {
                 MtConstants.baseUrl;
         String url = sprintf(
             "${baseUrl}product/getLMSTestDetails?TestCode=%1\$s", [testCode]);
-        bloc.getServiceData(url);
+        bloc.getServiceData(url,onProgress: (received, total) {
+          onProgress(received, total);
+        });
       }
     } catch (e) {}
     showDialog(
@@ -686,9 +694,9 @@ class AppMessage {
                   const Text(
                       "Your app is updating course content. Please don't interrupt the process for its successful completion."),
                   Container(
-                    margin: EdgeInsets.all(20),
+                    margin: const EdgeInsets.all(20),
                     child: Table(
-                      defaultColumnWidth: FixedColumnWidth(90),
+                      defaultColumnWidth: const FixedColumnWidth(90),
                       border: TableBorder.all(
                           color: Colors.black,
                           style: BorderStyle.solid,
@@ -754,7 +762,7 @@ class AppMessage {
                         Navigator.pop(context);
                       },
                       textColor: Colors.blue,
-                      child: Text(
+                      child: const Text(
                         "OK",
                       ),
                     ),
@@ -830,7 +838,7 @@ class AppMessage {
         onTap: () {
           AppLogger.log("timePicker  ${state.isCustomChecked}");
 
-          if (onTimePickerPressed != null && state.isCustomChecked == true) {
+          if (state.isCustomChecked == true) {
             AppLogger.log("timePicker open");
             onTimePickerPressed(bloc);
           } else {
@@ -845,7 +853,7 @@ class AppMessage {
                   flex: 1,
                   child: Text(
                     "From",
-                    style: PoppinsTextStyle.medium().size16(),
+                    style: const PoppinsTextStyle.medium().size16(),
                   ),
                 ),
                 const SizedBox(
@@ -868,7 +876,7 @@ class AppMessage {
                   flex: 1,
                   child: Text(
                     "To",
-                    style: PoppinsTextStyle.medium().size16(),
+                    style: const PoppinsTextStyle.medium().size16(),
                   ),
                 ),
                 const SizedBox(
@@ -916,7 +924,7 @@ class AppMessage {
                     },
                     child: Text(
                       negativeButtonText!,
-                      style: TextStyle(color: Colors.grey),
+                      style: const TextStyle(color: Colors.grey),
                     ),
                   ),
                   ElevatedButton(
@@ -925,11 +933,11 @@ class AppMessage {
                       if (onPositivePressed != null) onPositivePressed();
                     },
                     style: ElevatedButton.styleFrom(
-                        shape: StadiumBorder(),
+                        shape: const StadiumBorder(),
                         backgroundColor: Colors.blueAccent),
                     child: Text(
                       positiveButtonText!,
-                      style: TextStyle(color: Colors.white),
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
                 ],
@@ -962,7 +970,7 @@ class AppMessage {
                   Navigator.of(context).pop();
                   if (onNegativePressed != null) onNegativePressed();
                 },
-                child: Text("Cancel"),
+                child: const Text("Cancel"),
               ),
               TextButton(
                 onPressed: () {
@@ -1037,7 +1045,7 @@ class AppMessage {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Message',
+                          const Text('Message',
                               style: PoppinsTextStyle.medium(
                                   fontSize: 12, color: Colors.black54)),
                           GestureDetector(
@@ -1048,7 +1056,7 @@ class AppMessage {
                               width: 40.0,
                               height: 40.0,
                               alignment: Alignment.center,
-                              child: Text(
+                              child: const Text(
                                 'X',
                                 style: TextStyle(
                                   color: Colors.black,
@@ -1059,12 +1067,12 @@ class AppMessage {
                           ),
                         ],
                       ),
-                      SizedBox(height: 16.0), // Adjust spacing as needed
+                      const SizedBox(height: 16.0), // Adjust spacing as needed
                       Text(
-                          '${appName} is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
-                          style: PoppinsTextStyle.medium(
+                          '$appName is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
+                          style: const PoppinsTextStyle.medium(
                               fontSize: 12, color: Colors.black87)),
-                      SizedBox(height: 16.0), // Adjust spacing as needed
+                      const SizedBox(height: 16.0), // Adjust spacing as needed
                       Column(
                         mainAxisAlignment: MainAxisAlignment.end,
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -1078,7 +1086,7 @@ class AppMessage {
                                     fontSize: 14,
                                     color: HexColor.fromHex("#E68E24"))),
                           ),
-                          SizedBox(
+                          const SizedBox(
                               width:
                                   16.0), // Adjust spacing between buttons as needed
                           TextButton(
@@ -1097,63 +1105,192 @@ class AppMessage {
                   )));
         });
   }
+
   static showSDCardAlertWithOutCancel(BuildContext context, String appName,
       Function? onlinePressed, Function? sdCartPressed) async {
     return await showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return PopScope(
-              child: AlertDialog(
-                  surfaceTintColor: Colors.white,
-                  backgroundColor: Colors.white,
-                  content: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text('Message',
-                              style: PoppinsTextStyle.medium(
-                                  fontSize: 12, color: Colors.black54)),
-                        ],
+      context: context,
+      builder: (BuildContext context) {
+        return PopScope(
+          child: AlertDialog(
+            surfaceTintColor: Colors.white,
+            backgroundColor: Colors.white,
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Message',
+                        style: PoppinsTextStyle.medium(
+                            fontSize: 12, color: Colors.black54)),
+                  ],
+                ),
+                const SizedBox(height: 16.0), // Adjust spacing as needed
+                Text(
+                  '$appName is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
+                  style: const PoppinsTextStyle.medium(
+                      fontSize: 12, color: Colors.black87),
+                ),
+                const SizedBox(height: 16.0), // Adjust spacing as needed
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        if (onlinePressed != null) onlinePressed();
+                      },
+                      child: Text(
+                        'Go Online',
+                        style: PoppinsTextStyle.medium(
+                          fontSize: 14,
+                          color: HexColor.fromHex("#E68E24"),
+                        ),
                       ),
-                      SizedBox(height: 16.0), // Adjust spacing as needed
-                      Text(
-                          '${appName} is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
-                          style: PoppinsTextStyle.medium(
-                              fontSize: 12, color: Colors.black87)),
-                      SizedBox(height: 16.0), // Adjust spacing as needed
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            onPressed: () {
-                              if (onlinePressed != null) onlinePressed();
-                            },
-                            child: Text('Go Online',
-                                style: PoppinsTextStyle.medium(
-                                    fontSize: 14,
-                                    color: HexColor.fromHex("#E68E24"))),
-                          ),
-                          SizedBox(
-                              width:
-                              16.0), // Adjust spacing between buttons as needed
-                          TextButton(
-                            onPressed: () async {
-                              if (sdCartPressed != null) sdCartPressed();
-                            },
-                            child: Text(
-                                'Browse & Locate "sdcardloc.txt" in SDCard',
-                                style: PoppinsTextStyle.medium(
-                                    fontSize: 14,
-                                    color: HexColor.fromHex("#E68E24"))),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(
+                        width:
+                            16.0), // Adjust spacing between buttons as needed
+                    TextButton(
+                      onPressed: () async {
+                        if (sdCartPressed != null) sdCartPressed();
+                      },
+                      child: Text(
+                        'Browse & Locate "sdcardloc.txt" in SDCard',
+                        style: PoppinsTextStyle.medium(
+                          fontSize: 14,
+                          color: HexColor.fromHex("#E68E24"),
+                        ),
                       ),
-                    ],
-                  )));
-        });
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
+
+  static Future showAlert(
+      {required BuildContext context, String? message, StateType? stateType}) {
+    IconData? showIcon;
+    Color iconColor = Colors.black;
+    if (stateType == StateType.success) {
+      showIcon = Icons.check_circle_outline_outlined;
+      iconColor = Colors.green;
+    } else if (stateType == StateType.warning) {
+      showIcon = Icons.warning_amber_outlined;
+      iconColor = Colors.orange;
+    } else {
+      showIcon = Icons.clear_rounded;
+      iconColor = Colors.red;
+    }
+    return showDialog(
+      barrierDismissible: true,
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          elevation: 10,
+          icon: (showIcon != null)
+              ? Icon(showIcon, size: 80, color: iconColor)
+              : SpinKitCircle(
+                  color: Colors.amber.shade700,
+                ),
+          title: (message != null) ? Text(message) : null,
+          titleTextStyle: Theme.of(context).textTheme.bodyLarge,
+          actionsAlignment: MainAxisAlignment.center,
+          actions: (stateType != StateType.loader)
+              ? [
+                  ElevatedButton(
+                    style: const ButtonStyle(
+                      backgroundColor: WidgetStatePropertyAll(Colors.black),
+                    ),
+                    child: const Text(
+                      "OK",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                  ),
+                ]
+              : null,
+        );
+      },
+    );
+  }
+
+  static  void showResumeDialog(BuildContext context,String answered,String unanswered,String timeRemaining,bool startButtonISVisible,  Function resume, Function start){
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return PopScope(
+          child: AlertDialog(
+            contentPadding: EdgeInsets.all(16),
+            content:  Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "You can resume unsubmitted test.",
+                  style: PoppinsTextStyle.bold(),
+                ),
+                SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("Answered",  style: PoppinsTextStyle.medium(color: Colors.green)),
+                    Text(answered,style: PoppinsTextStyle.medium(color: Colors.green)),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("Un Answered", style: PoppinsTextStyle.medium(color: Colors.red)),
+                    Text(unanswered ,style: PoppinsTextStyle.medium(color: Colors.red)),
+                  ],
+                ),
+                SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("Time Remaining", style: PoppinsTextStyle.medium()),
+                    Text(timeRemaining ,  style: PoppinsTextStyle.medium()),
+                  ],
+                ),
+                SizedBox(height: 16),
+                Text(
+                  "Once you start New Test, you will not be able to attempt unsubmitted tests.",
+                    style: PoppinsTextStyle.medium(color: Colors.blue)
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  resume();
+                },
+                child:  const Text("Resume" , style: PoppinsTextStyle.medium()),
+              ),
+              if(startButtonISVisible==true)
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  start();
+                },
+                child: const Text("Start Over", style: PoppinsTextStyle.medium(color: Colors.green)
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
 }

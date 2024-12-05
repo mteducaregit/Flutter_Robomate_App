@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../helpers/app_logger.dart';
@@ -13,6 +11,10 @@ import '../utils/session_manager.dart';
 import 'base_repo.dart';
 
 class HomeRepository extends BaseRepository {
+  bool   isEmpty(String? str) {
+    return str == null || str.isEmpty;
+  }
+
   Future<Response> logout() async {
     try {
       return await dio.post(Endpoints.logOut);
@@ -136,7 +138,7 @@ class HomeRepository extends BaseRepository {
         cancelToken: cancelToken,
         onReceiveProgress: (received, total) async {
           if (total != -1) {
-            AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
+            AppLogger.log("${(received / total * 100).toStringAsFixed(0)}%");
             progressCallback?.call(received, total);
 
             // Check if the completer has been completed (for cancellation)
@@ -162,7 +164,7 @@ class HomeRepository extends BaseRepository {
       return await dio.download(url, destinationFileName,
           onReceiveProgress: (received, total) {
         if (total != -1) {
-          AppLogger.log((received / total * 100).toStringAsFixed(0) + "%");
+          AppLogger.log("${(received / total * 100).toStringAsFixed(0)}%");
           progressCallback?.call(received, total);
         }
       });
@@ -179,13 +181,13 @@ class HomeRepository extends BaseRepository {
       required String? productCode,
       required String? date}) async {
     try {
-      if (date?.isNotEmpty == true) {
+      if (!isEmpty(date) ) {
         return await dio.get(sprintf(Endpoints.chapterActivationWithDate,
             [userCode, productCode, date]));
       } else {
         return await dio
             .get(sprintf(Endpoints.chapterActivation, [userCode, productCode]));
-      }
+    }
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -236,7 +238,7 @@ class HomeRepository extends BaseRepository {
     try {
       var header = {"authorization": "Bearer ${Endpoints.MKIOToken}"};
       return await mkDio.post(
-          "${sprintf(Endpoints.getStreamLocator, ["mkio", assetName])}",
+          sprintf(Endpoints.getStreamLocator, ["mkio", assetName]),
           options: Options(headers: header));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
@@ -386,7 +388,6 @@ class HomeRepository extends BaseRepository {
         };
         jsonObject['properties'] = properties;
       }
-      ;
     } else {
       properties = {
         "streamingPolicyName": "Predefined_DownloadOnly",

@@ -1,3 +1,4 @@
+import 'package:flutter_intro/flutter_intro.dart';
 import 'package:robomate/ui/subject_details/community_screen.dart';
 import 'package:robomate/ui/subject_details/revision_screen.dart';
 import 'package:robomate/ui/subject_details/save_lecture_screen.dart';
@@ -7,6 +8,7 @@ import 'package:collection/collection.dart';
 import 'package:robomate/ui/subject_details/test_screen.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '../../bloc/subject_details/course_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../models/product_model.dart';
@@ -28,6 +30,7 @@ class _SubjectDetailTabletScreenState
     extends BaseState<SubjectDetailTabletScreen> {
   int _selectedIndex = 0;
   SubjectDetailsBloc bloc = SubjectDetailsBloc();
+  CourseBloc _bloc = CourseBloc();
 
   final _selectedItemColor = Colors.white;
   final _unselectedItemColor = Colors.grey.shade400;
@@ -38,7 +41,7 @@ class _SubjectDetailTabletScreenState
     const CourseTabletScreen(),
     const TestTabletScreen(),
     const RevisionListScreen(),
-    const SavedLectureScreen(),
+    //  const SavedLectureScreen(),
     const CommunityScreen()
   ];
 
@@ -52,7 +55,7 @@ class _SubjectDetailTabletScreenState
     MyTabItem('Course', 'Ć'),
     MyTabItem('Test', 'A'),
     MyTabItem('Revision List', 'ż'),
-    MyTabItem('Saved Lecture', 'Ơ'),
+    //  MyTabItem('Saved Lecture', 'Ơ'),
     MyTabItem('Community', 'ġ'),
   ];
 
@@ -103,9 +106,10 @@ class _SubjectDetailTabletScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: buildAppBar(context),
-        body: _widgetOptions.elementAt(_selectedIndex),
-        floatingActionButton: buildBuyNow(context));
+      appBar: buildAppBar(context),
+      body: _widgetOptions.elementAt(_selectedIndex),
+      // floatingActionButton: buildBuyNow(context)
+    );
   }
 
   AppBar buildAppBar(BuildContext context) {
@@ -142,30 +146,85 @@ class _SubjectDetailTabletScreenState
           ),*/
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: _items.asMap().entries.map((entry) {
+              var screenWidth = MediaQuery.of(context).size.width;
+              var orientation = MediaQuery.of(context).orientation;
+              bool isTablet = screenWidth >= 700;
+              double textSize =
+                  isTablet && orientation == Orientation.portrait ? 15.5 : 24;
+
+              int index = entry.key;
+              var item = entry.value;
+              var texts = [
+                _bloc.course,
+                _bloc.test,
+                _bloc.revisionList,
+                _bloc.savedLectures,
+                _bloc.communityPage,
+              ];
+
+              var introText =
+                  index < texts.length ? texts[index] : 'Default Text';
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: IntroStepBuilder(
+                  order: index + 2,
+                  overlayBuilder: (params) {
+                    return buildHelperOverlay(params, introText);
+                  },
+                  builder: (context, key) => InkWell(
+                    key: key,
+                    onTap: () {
+                      _onItemTapped(index);
+                    },
+                    child: Text(
+                      item.title,
+                      style: TextStyle(
+                        fontFamily: "OpenSans",
+                        color: index == _selectedIndex
+                            ? Colors.yellowAccent
+                            : Colors.white,
+                      ).copyWith(fontSize: textSize),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+
+          /* Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: _items.map((item) {
               var screenWidth = MediaQuery.of(context).size.width;
               var orientation = MediaQuery.of(context).orientation;
               bool isTablet = screenWidth >= 700;
               double textSize =
-                  isTablet && orientation == Orientation.portrait ? 15.5 : 22;
+                  isTablet && orientation == Orientation.portrait ? 15.5 : 24;
               return Padding(
-                padding: const EdgeInsets.all(5.0),
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: InkWell(
                   onTap: () {
                     _onItemTapped(_items.indexOf(item));
                   },
                   child: Text(
                     item.title,
-                    style: PoppinsTextStyle.medium(
+                    style: TextStyle(
+                      fontFamily: "OpenSans",
                       color: _items.indexOf(item) == _selectedIndex
                           ? Colors.yellowAccent
                           : Colors.white,
                     ).copyWith(fontSize: textSize),
+                    /* PoppinsTextStyle.medium(
+                      color: _items.indexOf(item) == _selectedIndex
+                          ? Colors.yellowAccent
+                          : Colors.white,
+                    ).copyWith(fontSize: textSize),*/
                   ),
                 ),
               );
             }).toList(),
-          ),
+          ),*/
           Spacer(),
           MaterialButton(
             onPressed: () {
@@ -203,41 +262,54 @@ class _SubjectDetailTabletScreenState
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
-            onTap: () {},
+            onTap: () {
+              Intro.of(context).start(reset: true);
+            },
             child: const Text("ũ",
                 style: TextStyle(
                     fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: InkWell(
-            onTap: () {},
-            child: const Text("S",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
-          ),
-        )
+        IntroStepBuilder(
+            order: 1,
+            overlayBuilder: (params) {
+              return buildHelperOverlay(params, _bloc.sync);
+            },
+            builder: (context, key) => Padding(
+                  key: key,
+                  padding: const EdgeInsets.all(8.0),
+                  child: InkWell(
+                    onTap: () {},
+                    child: const Text("S",
+                        style: TextStyle(
+                            fontFamily: 'Robo',
+                            fontSize: 25,
+                            color: Colors.white)),
+                  ),
+                )),
       ],
     );
   }
 
-  Widget buildBuyNow(BuildContext context) {
+  /* Widget buildBuyNow(BuildContext context) {
     return Container(
-        height: 80.0,
-        width: 80.0,
-        color: Colors.transparent,
-        child: FloatingActionButton(
-            onPressed: () => buyNowTapHandle(context),
-            backgroundColor: redDarkColor,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
-            child: Text(
-              "BuyNow",
-              style:
-                  const PoppinsTextStyle.medium(color: Colors.white).size14(),
-            )));
-  }
+      height: 90.0,
+      width: 90.0,
+      color: Colors.transparent,
+      child: FloatingActionButton(
+        onPressed: () => buyNowTapHandle(context),
+        backgroundColor: redDarkColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+        child: Center(
+          child: Text(
+            "Buy Now",
+            textAlign: TextAlign.center,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size14(),
+          ),
+        ),
+      ),
+    );
+  }*/
 
   handleTestomania() {
     bloc.onSignInRequest().then((value) {
@@ -310,5 +382,38 @@ class _SubjectDetailTabletScreenState
   void goToStorePage(BuildContext context, String? url) {
     Navigator.of(context)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
+  }
+
+  Widget buildHelperOverlay(StepWidgetParams params, String sync) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      color: Colors.transparent,
+      child: Column(
+        children: [
+          Text(
+            sync,
+            style: const PoppinsTextStyle.medium(color: Colors.white).size15(),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 16,
+            ),
+            child: Row(
+              children: [
+                IntroButton(
+                  onPressed: params.onNext,
+                  text: 'Next',
+                ),
+                const SizedBox(width: 4),
+                IntroButton(
+                  onPressed: params.onFinish,
+                  text: 'Finish',
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -41,9 +41,12 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
 
   String? productContentCode;
   String? moduleCode;
+  bool isRevisionVideoPlaying = false;
+
 
   @override
   void initState() {
+
     bloc = context.read<RevisionListBloc>();
     _listSubject = SessionManager.instance.listSubject;
     _tabs = _listSubject.map((subject) {
@@ -59,30 +62,26 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
     bloc.refresh(isPlayMode, false, 0);
     super.initState();
   }
-
-  @override
+ @override
   void didUpdateWidget(covariant RevisionListScreen oldWidget) {
-    if (context.deviceType() == ScreenType.mobile) {
-      SystemChrome.setPreferredOrientations(
-          [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
-    }
+
+   if (context.deviceType() == ScreenType.mobile) {
+     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+   }
     super.didUpdateWidget(oldWidget);
   }
-
   @override
   Widget build(BuildContext context) {
     if (_tabController != null) {
-      int selectedIndex =
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!);
+      try{
+        _tabController?.animateTo(SessionManager.instance.selectedSubjectIndex);
 
-      if (selectedIndex >= 0 && selectedIndex < _tabs.length) {
-        _tabController?.animateTo(selectedIndex);
-      }
+        // _tabController?.animateTo(_listSubject.indexOf(SessionManager.instance.selectedSubject!));
+    }catch(e)
+    {
+    AppLogger.log(e.toString());
     }
-    /*if (_tabController != null) {
-      _tabController?.animateTo(
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!));
-    }*/
+    }
     return Scaffold(
       appBar: buildAppBar(context),
       body: BlocBuilder<RevisionListBloc, RevisionListState>(
@@ -326,17 +325,24 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
           mainAxisSpacing: 4.0),
       itemBuilder: (BuildContext context, int index) {
         return InkWell(
-          onTap: () {
-            handleRevisionItem(state.revisionList?.elementAtOrNull(index));
+           onTap: ()
+          {
+            if(!isRevisionVideoPlaying){
+                isRevisionVideoPlaying = true;
+                AppLogger.log("isRevisionVideoPlaying is clicked : ${isRevisionVideoPlaying} ");
+                handleRevisionItem(state.revisionList?.elementAtOrNull(index));
+              }
           },
-          child:
-              RevisionItemContainer(state.revisionList?.elementAtOrNull(index)),
+          child: RevisionItemContainer(
+              state.revisionList?.elementAtOrNull(index)),
         );
       },
     );
   }
 
   void _handleTabSelection() async {
+    SessionManager.instance.selectedSubjectIndex = _tabController?.index??0;
+
     SessionManager.instance.selectedSubject = SessionManager
         .instance.listSubject
         .elementAtOrNull(_tabController?.index ?? 0);
@@ -357,9 +363,9 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
     });
   }
 
-  Future<void> handleRevisionItem(RevisionModel? revisionItem) async {
-    AppLogger.log("handleRevisionItem enter");
-    if (!(revisionItem?.isLocked == true)) {
+  Future<void> handleRevisionItem(RevisionModel? revisionItem) async{
+ AppLogger.log("handleRevisionItem enter");
+    if(!(revisionItem?.isLocked==true) ) {
       AppLogger.log("handleRevisionItem not isLocked");
 
       productContentCode = revisionItem?.productContentCode;
@@ -374,16 +380,16 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
 
             int videoViewCount = pref.userVideoViewCount ?? 0;
             if (videoViewCount < 1) {
-              AppMessage.errorMessage("Your trial videos have expired.");
+                AppMessage.errorMessage("Your trial videos have expired.");
+                isRevisionVideoPlaying = false;
             } else {
-              AppLogger.log(
-                  "handleRevisionItem videoViewCount : playOnlineVideo ");
-              await playOnlineVideo(revisionItem);
+              AppLogger.log("handleRevisionItem videoViewCount : playOnlineVideo ");
+            await    playOnlineVideo(revisionItem);
             }
-          } else {
+          }else {
             AppLogger.log("handleRevisionItem validityType not  'v'");
 
-            await playOnlineVideo(revisionItem);
+            await   playOnlineVideo(revisionItem);
           }
         } else {
           //To Do:handel offline folder
@@ -391,19 +397,23 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
 
           AppLogger.log("handleRevisionItem offline folder");
 
-          await playOnlineVideo(revisionItem);
+          await   playOnlineVideo(revisionItem);
         }
       } catch (e) {
-        AppMessage.errorMessage(
-            "Content has not beed decrypted . Please contact technical support .");
+        AppMessage.errorMessage("Content has not beed decrypted . Please contact technical support .");
+        isRevisionVideoPlaying = false;
+
       }
-    } else {
-      AppMessage.errorMessage(
-          "Unable to play this video lecture. It seems the Chapter is locked. Wait for the teacher to unlock the Chapter.");
-    }
+    }else
+      {
+        AppMessage.errorMessage("Unable to play this video lecture. It seems the Chapter is locked. Wait for the teacher to unlock the Chapter.");
+        isRevisionVideoPlaying = false;
+
+      }
+
   }
 
-  playOnlineVideo(RevisionModel? revisionItem) {
+ Future<void>playOnlineVideo(RevisionModel? revisionItem)async{
     // To Do:load file
 
 /*     if()
@@ -411,53 +421,64 @@ class _RevisionListScreenState extends BaseState<RevisionListScreen>
 
        }else
          {*/
-    if (isConnectionAvailable) {
-      AppLogger.log("handleRevisionItem isConnectionAvailable ");
-      loadUrl(revisionItem);
-    } else {
-      AppMessage.errorMessage("Internet connection unavailable.");
+if(isConnectionAvailable)
+  {
+    AppLogger.log("handleRevisionItem isConnectionAvailable ");
+    loadUrl(revisionItem);
+  }
+else
+  {
+    AppMessage.errorMessage("Internet connection unavailable.");
+
+  }
+
+        // }
+
+
+   }
+
+    loadFile()
+    {
+
     }
 
-    // }
-  }
+    Future<void>  loadUrl (RevisionModel? revisionItem)
+    async  {
+      var  isPythonFlag =  await bloc.getVideoFlag();
+      if(isPythonFlag==true)
+        {
+          await bloc.getContentAccessUrl(revisionItem).then((response)
+          async  {
+            String fileUrl=response.message??"";
+            bool hasToken=response.hasToken??false;
+            await goToVideoScreen(fileUrl,hasToken,revisionItem);
+          });
+        }else
+          {
+            RequestContentModel? requestContentModel=  await bloc.generateUrlWithAssetName(revisionItem?.productContentFileUrl ?? "",
+                revisionItem?.productContentCode ?? "");
 
-  loadFile() {}
+            String fileUrl=requestContentModel?.message??"";
+            bool hasToken=requestContentModel?.hasToken??false;
+            if(!isEmpty(fileUrl)) {
+              await goToVideoScreen(fileUrl, hasToken, revisionItem);
+            }
+          }
 
-  Future<void> loadUrl(RevisionModel? revisionItem) async {
-    var isPythonFlag = await bloc.getVideoFlag();
-    if (isPythonFlag == true) {
-      await bloc.getContentAccessUrl(revisionItem).then((response) async {
-        String fileUrl = response.message ?? "";
-        bool hasToken = response.hasToken ?? false;
-        await goToVideoScreen(fileUrl, hasToken, revisionItem);
-      });
-    } else {
-      RequestContentModel? requestContentModel =
-          await bloc.generateUrlWithAssetName(
-              revisionItem?.productContentFileUrl ?? "",
-              revisionItem?.productContentCode ?? "");
 
-      String fileUrl = requestContentModel?.message ?? "";
-      bool hasToken = requestContentModel?.hasToken ?? false;
-      if (!isEmpty(fileUrl)) {
-        await goToVideoScreen(fileUrl, hasToken, revisionItem);
+     }
+
+      goToVideoScreen(String fileUrl,bool hasToken,RevisionModel? revisionItem) async{
+         isRevisionVideoPlaying = false;
+
+         var result=  await Navigator.push(context, MaterialPageRoute(builder: (context) =>  HorizontalVideoViewScreen(fileUrl,hasToken,revisionItem)));
+
+       setState(() {
+         if (context.deviceType() == ScreenType.mobile) {
+           SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+         }
+       });
+
       }
-    }
-  }
 
-  goToVideoScreen(
-      String fileUrl, bool hasToken, RevisionModel? revisionItem) async {
-    var result = await Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (context) =>
-                HorizontalVideoViewScreen(fileUrl, hasToken, revisionItem)));
-
-    setState(() {
-      if (context.deviceType() == ScreenType.mobile) {
-        SystemChrome.setPreferredOrientations(
-            [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
-      }
-    });
-  }
 }

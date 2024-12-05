@@ -171,19 +171,13 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
   }
 
   Widget buildMainContainer() {
-    return InkWell(
-      onTap: () => containerTapHandle(),
-      child: Column(
+    return  Column(
         children: [
           buildTestDetailsRow(),
-          testSolutionIsLock
-              ? buildSolutionContainer()
-              : const SizedBox(
-                  height: 0,
-                )
+           buildSolutionContainer()
+
         ],
-      ),
-    );
+      );
   }
 
   Widget buildTestDetailsRow() {
@@ -226,8 +220,11 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
               overflow: TextOverflow.ellipsis,
               TextSpan(
                   text: 'Attempt',
-                  style: const PoppinsTextStyle.medium(color: Colors.white)
-                      .size12(),
+                  style: const TextStyle(
+                    fontFamily: "OpenSans",
+                    color: Colors.white,
+                  ) //const PoppinsTextStyle.medium(color: Colors.white)
+                      .size14(),
                   children: const <InlineSpan>[
                     TextSpan(
                       text: 'u',
@@ -256,7 +253,7 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
     );
   }
 
-  Widget buildTestDetailColumn({title, value}) {
+  Widget buildTestDetailColumn({title,value}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -340,34 +337,41 @@ class _TestItemContainer extends BaseState<TestItemContainer> {
   }
 
   Widget buildSolutionContainer() {
-    return Container(
-      color: HexColor.fromHex("#DEF3FF"),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          Container(
-            margin: const EdgeInsets.all(10),
-            child: Text.rich(
-              TextSpan(
-                  text: '#',
-                  style:
-                      const PoppinsTextStyle.semiBold(color: Colors.blueAccent)
-                          .size16(),
-                  children: <InlineSpan>[
-                    TextSpan(
-                      text: 'View Solution',
-                      style:
-                          const PoppinsTextStyle.semiBold(color: Colors.black54)
-                              .size16(),
-                    )
-                  ]),
+    return InkWell(
+      onTap: ()
+      {
+        widget.listener.testClick(widget.lectureTest, false);
+      },
+      child: Container(
+        color: testSolutionIsLock
+            ? Colors.black12 : HexColor.fromHex("#DEF3FF"),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            Container(
+              margin: const EdgeInsets.all(10),
+              child: Text.rich(
+                TextSpan(
+                    text: '#',
+                    style:
+                        const PoppinsTextStyle.semiBold(color: Colors.blueAccent)
+                            .size16(),
+                    children: <InlineSpan>[
+                      TextSpan(
+                        text: 'View Solution',
+                        style:
+                            const PoppinsTextStyle.semiBold(color: Colors.black54)
+                                .size16(),
+                      )
+                    ]),
+              ),
             ),
-          ),
-          buildTestDetailColumn(title: "Mark", value: totalMark),
-          buildTestDetailColumn(
-              title: "Attempt",
-              value: widget.lectureTest?.testAttemptCount ?? "0"),
-        ],
+            buildTestDetailColumn(title: "Mark", value: totalMark),
+            buildTestDetailColumn(
+                title: "Attempt",
+                value: (int.tryParse(widget.lectureTest?.testAttemptCount.toString()??"0") ?? "0").toString()),
+          ],
+        ),
       ),
     );
   }

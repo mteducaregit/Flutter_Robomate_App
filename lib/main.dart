@@ -1,43 +1,49 @@
-import 'dart:async';
+// ignore_for_file: constant_pattern_never_matches_value_type
 
-import 'package:appsflyer_sdk/appsflyer_sdk.dart';
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:hive/hive.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:overlay_support/overlay_support.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/class_schedule_bloc.dart';
 import 'package:robomate/bloc/filter_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
+import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
+import 'package:robomate/cubits/login/login_cubit.dart';
+import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
 import 'package:robomate/helpers/af_helper.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
-import 'package:robomate/ui/home_screen.dart';
-import 'package:robomate/ui/signIn_screen.dart';
+import 'package:robomate/ui/widgets/error_widget_class.dart';
 import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
+
 import 'bloc/performance_bloc.dart';
 import 'bloc/schedule_bloc.dart';
 import 'bloc/solution_popup_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
+import 'cache/VideoPlayStateAdapter.dart';
+import 'cache/ProductContentDetailModelAdapter.dart';
+import 'cache/VNotesModelAdapter.dart';
 import 'fcm/notification_service.dart';
 import 'klt/core/bloc/test_blocs.dart';
 import 'klt/core/di/di.dart';
-import 'dart:convert';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'models/notification_model.dart';
-
-
 
 void main() async {
   runZonedGuarded(() async {
@@ -53,9 +59,21 @@ void main() async {
     await AppSharedPref.instance.initSetup();
     await AfHelper.instance.initSetup();
     await setupFirebase();
+    await requestPhonePermission();
+
+    // hive setup
+    await Hive.initFlutter();
+    Hive.registerAdapter(VideoPlayStateAdapter());
+    Hive.registerAdapter(ProductContentDetailModelAdapter());
+    Hive.registerAdapter(VNotesModelAdapter());
+
+    /*   FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.dumpErrorToConsole (details);
+      runApp (ErrorWidgetClass(details));
+    };*/
+
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {
-
       var tablet = await isTablet();
       List<DeviceOrientation> orientations = tablet
           ? [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]
@@ -64,22 +82,33 @@ void main() async {
       SystemChrome.setPreferredOrientations(orientations).then((_) {
         runApp(const MyApp());
       });
-
     }
-  }, (Object error, StackTrace stack) {
+  }, (Object error, StackTrace stack) {});
+}
 
-  });
+Future<bool> requestPhonePermission() async {
+  var status = await Permission.phone.request();
+
+  return switch (status) {
+    PermissionStatus.denied ||
+    PermissionStatus.restricted ||
+    PermissionStatus.limited ||
+    PermissionStatus.permanentlyDenied =>
+    false,
+    PermissionStatus.provisional || PermissionStatus.granted => true,
+  };
 }
 
 Future<bool> isTablet() async {
   double screenWidth = WidgetsBinding.instance.window.physicalSize.width /
       WidgetsBinding.instance.window.devicePixelRatio;
   if (screenWidth > 600) {
-     return true;
+    return true;
   } else {
     return false;
   }
 }
+
 void notificationTapBackground(NotificationResponse notificationResponse) {
   print('notification(${notificationResponse.id}) action tapped: '
       '${notificationResponse.actionId} with'
@@ -89,29 +118,31 @@ void notificationTapBackground(NotificationResponse notificationResponse) {
         'notification action tapped with input: ${notificationResponse.input}');
   }
 }
+
 Future<void> setupFirebase() async {
-   try {
+  try {
+    await Firebase.initializeApp(
+      options: const FirebaseOptions(
+        apiKey: "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8",
+        appId: "1:682514296619:android:7f085b72e2d668d7",
+        messagingSenderId: "682514296619",
+        projectId: "robomate-1110",
+      ),
+    );
 
-     await Firebase.initializeApp( options: FirebaseOptions(
-       apiKey: "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8",
-       appId: "1:682514296619:android:7f085b72e2d668d7",
-       messagingSenderId: "682514296619",
-       projectId: "robomate-1110",
-     ),);
+    // FirebaseMessaging messaging = FirebaseMessaging.instance;
+    FirebaseMessaging.instance.getToken().then((value) {
+      String? token = value;
+      AppLogger.log("token: $token");
+    });
+    // Request permissions on iOS
+    // NotificationSettings settings = await messaging.requestPermission(
+    //   alert: true,
+    //   badge: true,
+    //   sound: true,
+    // );
 
-       FirebaseMessaging messaging =  FirebaseMessaging.instance;
-     FirebaseMessaging.instance.getToken().then((value) {
-       String? token = value;
-       AppLogger.log("token: ${token}");
-     });
-     // Request permissions on iOS
-     NotificationSettings settings = await messaging.requestPermission(
-       alert: true,
-       badge: true,
-       sound: true,
-     );
-
-  // Initialize FlutterLocalNotificationsPlugin
+    // Initialize FlutterLocalNotificationsPlugin
 /*  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
   FlutterLocalNotificationsPlugin();
   const AndroidInitializationSettings initializationSettingsAndroid =
@@ -120,22 +151,20 @@ Future<void> setupFirebase() async {
   InitializationSettings(android: initializationSettingsAndroid);
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);*/
 
-     RemoteMessage? initialMessage =
-     await FirebaseMessaging.instance.getInitialMessage();
+    RemoteMessage? initialMessage =
+        await FirebaseMessaging.instance.getInitialMessage();
 
-     if (initialMessage != null) {
-       handleFirebaseMessage(initialMessage);
-     }
-     print('User granted permission: ${settings.authorizationStatus}');
+    if (initialMessage != null) {
+      handleFirebaseMessage(initialMessage);
+    }
 
-     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-       handleFirebaseMessage(message);
-     });
-     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-       handleFirebaseMessage(message);
-     });
-   }catch(e)
-  {
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      handleFirebaseMessage(message);
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      handleFirebaseMessage(message);
+    });
+  } catch (e) {
     AppLogger.log(e.toString());
   }
 }
@@ -169,10 +198,11 @@ Future<void> setupFirebase() async {
 }*/
 
 Future<void> handleFirebaseMessage(RemoteMessage message) async {
-  AppLogger.log(message.notification?.title??"");
+  AppLogger.log(message.notification?.title ?? "");
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-  FlutterLocalNotificationsPlugin();
-  final notificationService = NotificationService(flutterLocalNotificationsPlugin);
+      FlutterLocalNotificationsPlugin();
+  final notificationService =
+      NotificationService(flutterLocalNotificationsPlugin);
 
   if (message.data.isNotEmpty) {
     if (message.data.containsKey("af-uinstall-tracking")) {
@@ -191,14 +221,13 @@ Future<void> handleFirebaseMessage(RemoteMessage message) async {
       final vo = NotificationModel.fromJson(data['data']);
 
       switch (vo.type) {
-        case NotificationType.MARKETING :
-        case  NotificationType.DEEPLINK:
-        case  NotificationType.BANNER:
-          final title =data['Title'] ?? 'Robomate+';
-          final imageUrl =data['Image'] ?? '';
-          final msg =data['Message'] ?? '';
+        case NotificationType.MARKETING:
+        case NotificationType.DEEPLINK:
+        case NotificationType.BANNER:
+          final title = data['Title'] ?? 'Robomate+';
+          final imageUrl = data['Image'] ?? '';
+          final msg = data['Message'] ?? '';
           if (msg.isNotEmpty) {
-
             final deeplinkData = "app://package_name?data=${json.encode(data)}";
             if (imageUrl.isNotEmpty) {
               notificationService.generatePictureStyleNotification(
@@ -216,7 +245,6 @@ Future<void> handleFirebaseMessage(RemoteMessage message) async {
             }
           }
           break;
-
       }
     }
   }
@@ -228,14 +256,13 @@ class MyApp extends StatelessWidget {
 
   const MyApp({super.key});
 
-
   @override
   Widget build(BuildContext context) {
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
     ));
 
-    AppSharedPref _pref = AppSharedPref.instance;
+    AppSharedPref pref = AppSharedPref.instance;
 
     return ResponsiveSizer(builder: (context, orientation, screenType) {
       return OverlaySupport.global(
@@ -277,6 +304,17 @@ class MyApp extends StatelessWidget {
             BlocProvider<SolutionPopUpBloc>(
               create: (BuildContext context) => SolutionPopUpBloc(),
             ),
+            BlocProvider<UserDetailsCubit>(
+              create: (BuildContext context) => UserDetailsCubit()
+                ..getUserDetails()
+                ..getUserProductDetails(),
+            ),
+            BlocProvider<HomeScreenCubit>(
+              create: (BuildContext context) => HomeScreenCubit(),
+            ),
+            BlocProvider<LoginCubit>(
+              create: (BuildContext context) => LoginCubit(),
+            ),
             ...testBlocs,
           ],
           child: MaterialApp(
@@ -290,7 +328,8 @@ class MyApp extends StatelessWidget {
                 child: child!,
               );
             },
-            home: _pref.isLoggedIn ? const HomeScreen() : const SignInScreen(),
+            initialRoute:
+                pref.isLoggedIn ? Routes.homeScreen2 : Routes.loginScreen,
           ),
         ),
       );

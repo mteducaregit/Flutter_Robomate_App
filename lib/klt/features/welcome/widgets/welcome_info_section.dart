@@ -1,9 +1,8 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../../theme/themes.dart';
 
-class WelcomeInfoSection extends StatelessWidget{
+class WelcomeInfoSection extends StatelessWidget {
   final String appName;
   const WelcomeInfoSection({super.key, required this.appName});
 
@@ -20,14 +19,15 @@ class WelcomeInfoSection extends StatelessWidget{
               style: TextStyle(fontFamily: "Robo", color: Colors.blueAccent),
             ),
             TextSpan(
-              text:
-              '*Before starting this test it is strongly recommended that you close all other apps running on this device except $appName app.',
-              style: const PoppinsTextStyle.medium().size14(),
-            ),
+                text:
+                    '*Before starting this test it is strongly recommended that you close all other apps running on this device except $appName app.',
+                style: const TextStyle(
+                        fontFamily: "OpenSans", fontWeight: FontWeight.bold)
+                    .size13() //const PoppinsTextStyle.medium().size14(),
+                ),
           ],
         ),
       ),
     );
   }
-
 }

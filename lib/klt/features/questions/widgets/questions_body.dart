@@ -13,9 +13,11 @@ class QuestionsHasDataScreen extends StatelessWidget {
   final Function(int) onSkip;
   final Function(int) onNext;
   final Function(String, int) onSelectedAnswer;
-
+  final Function(String,int) onSelectedAnswerDialog;
+  final bool? isRefresh;
   const QuestionsHasDataScreen({
     super.key,
+    required this.isRefresh,
     required this.onSkip,
     required this.onNext,
     required this.onEnd,
@@ -23,6 +25,7 @@ class QuestionsHasDataScreen extends StatelessWidget {
     required this.currentIndex,
     required this.onTabItem,
     required this.onSelectedAnswer,
+    required this.onSelectedAnswerDialog
   });
 
   @override
@@ -40,10 +43,12 @@ class QuestionsHasDataScreen extends StatelessWidget {
       children: [
         Expanded(
             child: QuestionsTabAndPagerView(
+              isRefresh:isRefresh ,
           questions: questions,
           currentIndex: currentIndex,
           onTabItem: onTabItem,
           onSelectedAnswer: onSelectedAnswer,
+                onSelectedAnswerDialog:onSelectedAnswerDialog
         )),
         QuestionsBottomSection(
           onSkip: () {

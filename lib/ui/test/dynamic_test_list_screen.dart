@@ -6,7 +6,6 @@ import 'package:robomate/bloc/filter_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../models/dynamic_test_tile_model.dart';
 import '../../models/subject_list_model.dart';
 import '../widgets/dynamic_test_list_item_container.dart';
 
@@ -20,8 +19,6 @@ class DynamicTestListScreen extends BasePage {
 class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     with TickerProviderStateMixin {
   late TestBloc _bloc;
-  bool rendered = false;
-  bool canPop = false;
 
   TabController? _tabController;
 
@@ -42,7 +39,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     _tabs = _subjectList.map((subject) {
       return Tab(
         child: Text(
-          subject.subjectDisplayName?.trim() ?? "",
+          subject.subjectName?.trim() ?? "",
         ),
       );
     }).toList();
@@ -65,8 +62,8 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
 
     String? filter = "1";
-    String? fromDate = pref.dynamicSelectFromDate;
-    String? toDate = pref.dynamicSelectFromDate;
+    String? fromDate = pref.dynamicSelectFromDate ?? "";
+    String? toDate = pref.dynamicSelectFromDate ?? "";
     try {
       fromDate = formatter.format(formatter.parse(fromDate ?? ""));
       DateTime date2 = formatter.parse(toDate ?? "");
@@ -82,7 +79,20 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           toDate,
           filter,
           todayDate);
-    } on FormatException catch (e) {}
+    } on FormatException catch (e) {
+      AppLogger.log(e.message);
+      String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
+
+      _bloc.getDynamicTestTileFromDB(
+          _bloc.state.subjectList
+                  ?.elementAt(_tabController?.index ?? 0)
+                  .subjectCode ??
+              "",
+          "",
+          "",
+          filter,
+          todayDate);
+    }
   }
 
   @override
@@ -93,7 +103,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           return Scaffold(
             appBar: appBar(state),
             body: (state.testTileList?.length != null &&
-                    state.testTileList!.isNotEmpty)
+                    (state.testTileList?.isNotEmpty == true))
                 ? testList(state)
                 : emptyTestList(state),
             floatingActionButton: (state.testTileList?.length != null &&
@@ -143,9 +153,11 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
             ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.help_outline, color: Colors.white),
-          onPressed: () {
-            Intro.of(context).start();
+          icon: const Text("ũ",
+              style: TextStyle(
+                  fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
+          onPressed: () async {
+            Intro.of(context).start(reset: true);
           },
         )
       ],
@@ -214,9 +226,10 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
       child: IntroStepBuilder(
         order: 1,
         overlayBuilder: (params) {
-          return buildHelperOverlay(params, _bloc.buyNowHelpText);
+          return buildHelperOverlay(params, _bloc.filterHelpText);
         },
-        builder: (context, key) => FloatingActionButton(
+        builder: (context, key) =>
+            FloatingActionButton(
             key: key,
             onPressed: () {
               handleFilterButton();
@@ -260,6 +273,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
         positiveButtonText: "Show",
         negativeButtonText: "Cancel", onTimePickerPressed: (bloc) {
       showTimePicker(bloc);
+      return null;
     });
   }
 

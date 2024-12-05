@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:app_settings/app_settings.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../helpers/app_message.dart';
+import 'package:robomate/helpers/app_logger.dart';
 import '../../storage/app_shared_pref.dart';
 
 abstract class BasePage extends StatefulWidget {
@@ -40,7 +39,7 @@ abstract class BaseState<Page extends BasePage> extends State<Page> {
     super.dispose();
   }
 
-   bool   isEmpty(String? str) {
+  bool isEmpty(String? str) {
     return str == null || str.isEmpty;
   }
 
@@ -64,7 +63,7 @@ abstract class BaseState<Page extends BasePage> extends State<Page> {
     try {
       await _connectivity.checkConnectivity();
     } on PlatformException catch (e) {
-      print(e.toString());
+      AppLogger.error(e.toString());
     }
 
     // If the widget was removed from the tree while the asynchronous platform

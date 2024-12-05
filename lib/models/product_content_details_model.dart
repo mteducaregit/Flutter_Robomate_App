@@ -173,59 +173,59 @@ class ProductContentDetailModel {
     // isStantdardTest = json['IsStantdardTest'].toString(); //todo
     // isDeleted = json['IsDeleted'].toString(); //todo
     // totalRating = json['ProductContentTotalRating']; // todo
-    // isAvChanged = json['ProductContentAVChanged'] == 1; //todo
+    isAvChanged =json.containsKey('ProductContentAVChanged')? json['ProductContentAVChanged'] == 1?true:false:false; //todo
     // videoDownloadStatus = json['ProductContentDownloadState']; //todo
     // videoPlayedResumePosition = json['ProductContentVidPlayResumePos']; // todo
     // videoPlayedResumeWindow = json['ProductContentVidPlayResumeWindow']; // todo
   }
 
   ProductContentDetailModel.fromJson(Map<String, dynamic> json) {
-    productContentCode = json["ProductContentCode"];
-    productContentName = json["ProductContentName"];
-    productContentDisplayName = json["ProductContentDisplayName"];
-    productContentDescription = json["ProductContentDescription"];
+    productContentCode =json.containsKey("pcc")? json["pcc"] :json["ProductContentCode"];
+    productContentName = json.containsKey("pcn")? json["pcn"] :json["ProductContentName"];
+    productContentDisplayName = json.containsKey("pcdn")? json["pcdn"] : json["ProductContentDisplayName"];
+    productContentDescription =  json.containsKey("pcdesc")? json["pcdesc"] :json["ProductContentDescription"];
     productCode = json["ProductCode"];
     productName = json["ProductName"];
     versionId = json["VersionId"];
     productContentFileUrl =json.containsKey('productContentFileUrl') ?json['productContentFileUrl']:json['ProductContentFileUrl'];
-    contentLocationCode = json["ContentLocationCode"];
-    contentLocationName = json["ContentLocationName"];
-    courseCode = json["CourseCode"];
-    courseName = json["CourseName"];
-    subjectCode = json["SubjectCode"];
-    chapterCode = json["ChapterCode"];
-    topicCode = json["TopicCode"];
-    subTopicCode = json["SubTopicCode"];
-    moduleCode = json["ModuleCode"];
+    contentLocationCode =json.containsKey("clocc")? json["clocc"] : json["ContentLocationCode"];
+    contentLocationName =json.containsKey("clocn")? json["clocn"] : json["ContentLocationName"];
+    courseCode = json.containsKey("clocn")? json["clocn"] :json["CourseCode"];
+    courseName =json.containsKey("con")? json["con"] : json["CourseName"];
+    subjectCode =json.containsKey("subjc")? json["subjc"] : json["SubjectCode"];
+    chapterCode = json.containsKey("chpc")? json["chpc"] :json["ChapterCode"];
+    topicCode =json.containsKey("tpcc")? json["tpcc"] : json["TopicCode"];
+    subTopicCode =json.containsKey("stpc")? json["stpc"] : json["SubTopicCode"];
+    moduleCode =json.containsKey("mdlc")? json["mdlc"] : json["ModuleCode"];
     lpcc = json["lpcc"];
-    contentTypeCode = json["ContentTypeCode"];
-    contentTypeName = json["ContentTypeName"];
-    isAssessment = json["IsAssessment"];
-    testCode = json["TestCode"];
-    testCategoryCode = json["TestCategoryCode"];
-    testCategoryName = json["TestCategoryName"];
-    dimension1 = json["Dimension1"];
-    dimension1Unit = json["Dimension1Unit"];
-    dimension1Value = json["Dimension1Value"];
-    dimension2 = json["Dimension2"];
-    dimension2Unit = json["Dimension2Unit"];
-    dimension2Value = json["Dimension2Value"];
-    dimension3 = json["Dimension3"];
-    dimension3Unit = json["Dimension3Unit"];
-    dimension3Value = json["Dimension3Value"];
-    dimension4 = json["Dimension4"];
-    dimension4Unit = json["Dimension4Unit"];
-    dimension4Value = json["Dimension4Value"];
-    dimension5 = json["Dimension5"];
-    dimension5Unit = json["Dimension5Unit"];
-    dimension5Value = json["Dimension5Value"];
-    contentStatus = json["ContentStatus"];
-    solutionStatus = json["SolutionStatus"];
-    isStantdardTest = json["IsStantdardTest"];
+    contentTypeCode =json.containsKey("ctypec")? json["ctypec"] : json["ContentTypeCode"];
+    contentTypeName = json.containsKey("ctypen")? json["ctypen"] : json["ContentTypeName"];
+    isAssessment = json.containsKey("isass")? json["isass"] : json["IsAssessment"];
+    testCode =json.containsKey("tstmc")? json["tstmc"] : json["TestCode"];
+    testCategoryCode =json.containsKey("tstcc")? json["tstcc"] : json["TestCategoryCode"];
+    testCategoryName = json.containsKey("tstcn")? json["tstcn"] : json["TestCategoryName"];
+    dimension1 = json.containsKey("dim1")? json["dim1"] : json["Dimension1"];
+    dimension1Unit =json.containsKey("dim1unit")? json["dim1unit"] :  json["Dimension1Unit"];
+    dimension1Value = json.containsKey("dim1val")? json["dim1val"] :  json["Dimension1Value"];
+    dimension2 = json.containsKey("dim2")? json["dim2"] :json["Dimension2"];
+    dimension2Unit =json.containsKey("dim2unit")? json["dim2unit"] : json["Dimension2Unit"];
+    dimension2Value =json.containsKey("dim2val")? json["dim2val"] : json["Dimension2Value"];
+    dimension3 = json.containsKey("dim3")? json["dim3"] :json["Dimension3"];
+    dimension3Unit = json.containsKey("dim3unit")? json["dim3unit"] :json["Dimension3Unit"];
+    dimension3Value = json.containsKey("dim3val")? json["dim3val"] : json["Dimension3Value"];
+    dimension4 =json.containsKey("dim4")? json["dim4"] : json["Dimension4"];
+    dimension4Unit =json.containsKey("dim4unit")? json["dim4unit"] : json["Dimension4Unit"];
+    dimension4Value = json.containsKey("dim4val")? json["dim4val"] : json["Dimension4Value"];
+    dimension5 = json.containsKey("dim5")? json["dim5"] : json["Dimension5"];
+    dimension5Unit =json.containsKey("dim5unit")? json["dim5unit"] : json["Dimension5Unit"];
+    dimension5Value =json.containsKey("dim5val")? json["dim5val"] : json["Dimension5Value"];
+    contentStatus = json.containsKey("cstat")? json["cstat"] : json["ContentStatus"];
+    solutionStatus =json.containsKey("solstat")? json["solstat"] :  json["SolutionStatus"];
+    isStantdardTest = json.containsKey("isstdtst")? json["isstdtst"] : json["IsStantdardTest"];
     testAttemptCount = json["TestAttemptedCount"];
     paperTotalMarks = json["PaperTotalMarks"];
     contentAccessCount = json["ContentAccessCount"];
-    isDeleted = json["IsDeleted"];
+    isDeleted =  json.containsKey("isdel")? json["isdel"] : json["IsDeleted"];
     myRating=json["Rating"];
     isQuestionUpdated = json["TestUpdateStatus"] == "1" ? true : false;
     isAvChanged = json["IsAvChanged"] == 1 ? true : false;
@@ -407,6 +407,50 @@ class ProductContentDetailModel {
       "IsAVSolution": isAvSolution,
       "PaperQuestionCode": questionPaperCode,
         "Rating":myRating
+    };
+  }
+  Map<String, dynamic> toCSInsertMap() {
+    return {
+      "ProductContentCode": productContentCode,
+      "ProductContentName": productContentName,
+      "ProductContentDisplayName": productContentDisplayName,
+      "ProductContentDescription": productContentDescription,
+      "ModuleNo": productContentDescription,
+      "ProductCode": productCode,
+      "ProductName": productName,
+      "ProductContentFileUrl": productContentFileUrl,
+      "ContentLocationCode": contentLocationCode,
+      "ContentLocationName": contentLocationName,
+      "CourseCode": courseCode,
+      "SubjectCode": subjectCode,
+      "ChapterCode": chapterCode,
+      "TopicCode": topicCode,
+      "SubTopicCode": subTopicCode,
+      "ModuleCode": moduleCode,
+      "LessonPlanCode": lpcc,
+      "ContentTypeCode": contentTypeCode,
+      "ContentTypeName": contentTypeName,
+      "IsAssessment": isAssessment,
+      "TestCode": testCode,
+      "TestCategoryName": testCategoryName,
+      "Dimension1": dimension1,
+      "Dimension1Unit": dimension1Unit,
+      "Dimension1Value": dimension1Value,
+      "Dimension2": dimension2,
+      "Dimension2Unit": dimension2Unit,
+      "Dimension2Value": dimension2Value,
+      "Dimension3": dimension3,
+      "Dimension3Unit": dimension3Unit,
+      "Dimension3Value": dimension3Value,
+      "Dimension4": dimension4,
+      "Dimension4Unit": dimension4Unit,
+      "Dimension4Value": dimension4Value,
+      "Dimension5": dimension5,
+      "Dimension5Unit": dimension5Unit,
+      "Dimension5Value": dimension5Value,
+      "IsStantdardTest": isStantdardTest,
+      "IsDeleted": isDeleted == "true" ? '1' : '0',
+      "ProductContentAVChanged": isAvChanged == true ? 1 : 0,
     };
   }
 }

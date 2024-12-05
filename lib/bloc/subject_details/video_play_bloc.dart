@@ -23,7 +23,9 @@ import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../models/product_content_details_model.dart';
 import '../../models/revision_model.dart';
+import '../../models/test_model.dart';
 import '../../models/user_activity_content_details_model.dart';
+import '../../cache/VideoFileCache.dart';
 import '../../ui/workmanager/work_manager_service.dart';
 import '../../utils/base64_util.dart';
 import '../../utils/keys.dart';
@@ -171,6 +173,25 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
 
   final connectivityResult = Connectivity().checkConnectivity();
   var isOnline = true;
+
+  final _videoFileCache = VideoFileCache();
+  Future<bool> getCachedVideoPlayState(String moduleCode) async{
+    final cachedVideoPlayState = await _videoFileCache.getVideoPlayState(moduleCode);
+    if (cachedVideoPlayState != null) {
+      emit(cachedVideoPlayState);
+      commit(cachedVideoPlayState);
+      return true;
+    }else {
+      return false;
+    }
+  }
+  updateCacheVideoState() async {
+    try {
+      await _videoFileCache.saveVideoPlayState(SessionManager.instance.selectedChapterModule!.moduleCode!,state);
+    } catch (e) {
+      print(e);
+    }
+  }
 
   Future<String?> getProductDatabasePath() async {
     try {
@@ -373,7 +394,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
                     .then((value) async {
                   var datas = await decodeResponse(value);
 
-                  var mAVFileUrlOnline = datas?["ContentUrl"];
+                   mAVFileUrlOnline = datas?["ContentUrl"];
                   var mPlayableURL = datas?["ContentUrl"];
                   var mIsHasToken = datas?["hasToken"];
                   var SubtitleUrl = datas?["SubtitleUrl"];
@@ -497,7 +518,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   }
 
   Future<String?> getDestinationFile(String imageName) async {
-    imageName = '$imageName.webp';
+   var  tempImageName = '$imageName.png';
     Directory? appFilesDir = await getExternalStorageDirectory();
     if (appFilesDir != null) {
       Directory plThumbnailDir = Directory('${appFilesDir.path}/PlThumbnail');
@@ -512,7 +533,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
           return null;
         }
       }
-      return '${plThumbnailDir.path}/$imageName';
+      return '${plThumbnailDir.path}/$tempImageName';
     } else {
       return null;
     }
@@ -529,7 +550,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         if (connectivityResult != ConnectivityResult.none) {
           //  ui8List = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
           ui8List = await VideoThumbnail.thumbnailFile(
-              video: mAVFileUrlOnline ?? "", imageFormat: ImageFormat.WEBP);
+              video:  state. avFileUrlOnline  ?? "", imageFormat: ImageFormat.PNG);
         }
       } else {
         if (false) {
@@ -539,10 +560,8 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         } else {
           try {
             ui8List = await VideoThumbnail.thumbnailFile(
-                video:
-                    "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4" ??
-                        "",
-                imageFormat: ImageFormat.WEBP);
+                video:  state. avFileUrlOnline  ?? "",
+                imageFormat: ImageFormat.PNG);
           } catch (e) {
             print(e);
           }
@@ -1036,7 +1055,20 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       AppMessage.errorMessage("Unknown Error");
     }
   }
+  Future<TestModel?> getTestCodeWiseTestList(
+      ProductContentDetailModel? model, bool isTest) async {
+    try {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+      '${SessionManager.instance.selectedProduct.productCode}.db';
 
+      TestModel? test =
+      await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
+      return test;
+    } catch (e) {
+      return null;
+    }
+  }
 // todo:Linn  navigate to testWelcomeScreen
   void goToTestWelcomeScreen(List<ProductContentDetailModel> tempAvLecture) {}
 }

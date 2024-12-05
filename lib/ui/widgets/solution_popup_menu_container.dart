@@ -131,24 +131,29 @@ import '../../models/dynamic_test_tile_model.dart';
   }
 
   void handleViewSolution() {
+   showLoader(context);
     _bloc?.handleViewSolution(testTile);
   }
 
   void handleViewReport() {
+    showLoader(context);
     _bloc?.viewReportSolutionScreen(testTile,"view");
   }
 
 
   void handleViewDiagnosticReport() {
+    showLoader(context);
     _bloc?.viewReportSolutionScreen(testTile,"viewdiagnostic");
   }
 
   void handleEmailDiagnosticReport() {
+    showLoader(context);
     _bloc?.viewReportSolutionScreen(testTile,"email");
 
   }
 
   void handleDownloadDiagnosticReport() {
+     showLoader(context);
     _bloc?.viewReportSolutionScreen(testTile,"download");
 
   }

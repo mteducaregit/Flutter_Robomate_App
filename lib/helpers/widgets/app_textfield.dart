@@ -20,35 +20,38 @@ class SignInTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      keyboardType: keyboardType,
-      obscureText: obscureText,
-      decoration: InputDecoration(
-        fillColor: Colors.white,
-        filled: true,
-        hintText: labelText,
-        hintStyle: const PoppinsTextStyle.semiBold().size14(),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
-          borderSide: const BorderSide(color: Colors.transparent),
+    return Padding(
+      padding: const EdgeInsets.only(left: 30.0, right: 30.0),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        obscureText: obscureText,
+        decoration: InputDecoration(
+          fillColor: Colors.white,
+          filled: true,
+          hintText: labelText,
+          hintStyle: const PoppinsTextStyle.semiBold().size14(),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(29),
+            borderSide: const BorderSide(color: Colors.transparent),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(29),
+            borderSide: const BorderSide(color: Colors.transparent),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(29),
+            borderSide: const BorderSide(color: Colors.transparent),
+          ),
+          prefixIcon: Container(
+            padding: const EdgeInsets.all(12.0),
+            child: prefixIcon,
+          ),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
-          borderSide: const BorderSide(color: Colors.transparent),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.0),
-          borderSide: const BorderSide(color: Colors.transparent),
-        ),
-        prefixIcon: Container(
-          padding: const EdgeInsets.all(12.0),
-          child: prefixIcon,
-        ),
+        style: const PoppinsTextStyle.semiBold().size14(),
       ),
-      style: const PoppinsTextStyle.semiBold().size14(),
     );
   }
 }

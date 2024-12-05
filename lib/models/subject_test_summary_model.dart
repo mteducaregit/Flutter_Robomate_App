@@ -81,7 +81,33 @@ class SubjectiveTestSummaryModel {
           ?.toList(),
     );
   }
-
+  factory SubjectiveTestSummaryModel.fromMap(
+      Map<String, dynamic> json) {
+    return SubjectiveTestSummaryModel(
+      subjPaperCorrectionSummaryId: json['SubjPaperCorrectionSummaryId'],
+      answersheetId: json['AnswersheetId'],
+      testCode: json['TestCode'],
+      testTypeCode: json['TestTypeCode'],
+      studentUserCode: json['StudentUserCode'],
+      centerCode: json['CenterCode'],
+      batchCode: json['BatchCode'],
+      productCode: json['ProductCode'],
+      productContentCode: json['ProductContentCode'],
+      submissionDate: json['SubmissionDate'],
+      correctionStatus: json['uploadcompleted'],
+      totalPaperMark: json['TotalPaperMark'],
+      totalMarksScored: json['TotalMarksScored'],
+      correctBy: json['CorrectBy'],
+      correctionDate: json['CorrectionStartup'],
+      createdOn: json['CreatedOn'],
+      createdBy: json['CreatedBy'],
+      modifiedOn: json['ModifiedOn'],
+      modifiedBy: json['ModifiedBy'],
+      isDeleted: json['IsDeleted'],
+      isSynced: json['IsSynced'],
+      productContentName: json['ProductContantName'],
+    );
+  }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     data['SubjPaperCorrectionSummaryId'] = this.subjPaperCorrectionSummaryId;

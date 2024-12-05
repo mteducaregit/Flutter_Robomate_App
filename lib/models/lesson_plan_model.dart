@@ -41,7 +41,26 @@ class LessonPlanModel {
       moduleJson: json['mModuleJson'],
     );
   }
-
+  factory LessonPlanModel.fromMap(Map<String, dynamic> json) {
+    return LessonPlanModel(
+      lessonPlanCode: json['LessonPlanCode'],
+      lessonPlanName: json['LessonPlanName'],
+      lessonPlanDisplayName: json['LessonPlanDisplayName'],
+      lessonPlanDesc: json['LessonPlanDescription'],
+      isEoc: int.tryParse(json['EOC'])==1?true:false,
+      homeModuleList: json['mHomeModuleList'] != null
+          ? (json['mHomeModuleList'] as List)
+          .map((e) => ProductContentDetailModel.fromJson(e))
+          .toList()
+          : null,
+      classModuleList: json['mClassModuleList'] != null
+          ? (json['mClassModuleList'] as List)
+          .map((e) => ProductContentDetailModel.fromJson(e))
+          .toList()
+          : null,
+      moduleJson: json['mModuleJson'],
+    );
+  }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['LessonPlanCode'] = lessonPlanCode;

@@ -37,7 +37,7 @@ final class StructureOneTimePassWelcome extends StructureOneTimeState {
 
 final class StructureOneTimeNavigate extends StructureOneTimeState {
   final String route;
-  Map<String, String>? arguments;
+  Map<String, dynamic>? arguments;
 
   StructureOneTimeNavigate({required this.route, required this.arguments});
 }

@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 class SubjectiveAnswerSheetModel {
-  String? answerSheetId;
+  int? answerSheetId;
   String? subjPaperCorrectionSummaryId;
   String? subjAnswerSheetServerID;
   Uint8List? answerSheetImage;
@@ -38,10 +38,31 @@ class SubjectiveAnswerSheetModel {
     this.answerSheetImagePath,
     this.isSynced,
   });
+  factory SubjectiveAnswerSheetModel.initial() => SubjectiveAnswerSheetModel(
+      answerSheetId: -1,
+      subjPaperCorrectionSummaryId: '',
+      subjAnswerSheetServerID: '',
+      answerSheetImage:null,
+      answerSheetImageName: '',
+      correctionDetails: '',
+      sheetSequenceNo: 0,
+      sheetSequenceName:0,
+      createdOn:'',
+    createdBy:'',
+    modifiedOn:'',
+    modifiedBy:'',
+    isDeleted:0,
+    testTypeCode:'',
+    testCode:'',
+    answerSheetImagePath:'',
+    isSynced:0,
+
+
+  );
 
   SubjectiveAnswerSheetModel.fromJson(
       Map<String, dynamic> json, String columnName) {
-    answerSheetId = columnName;
+    answerSheetId = json[columnName]!=null ? json[columnName]: null;
     subjPaperCorrectionSummaryId = json['subjPaperCorrectionSummaryId'];
     subjAnswerSheetServerID = json['subjAnswerSheetServerID'];
     answerSheetImage = json['answersheetImage'];
@@ -59,7 +80,27 @@ class SubjectiveAnswerSheetModel {
     answerSheetImagePath = json['answersheetImagePath'];
     isSynced = json['isSynced'];
   }
-
+  SubjectiveAnswerSheetModel.fromMap(
+      Map<String, dynamic> json, String columnName) {
+    answerSheetId = json[columnName]!=null ? json[columnName] : null;
+    subjPaperCorrectionSummaryId = json['SubjPaperCorrectionSummaryId'];
+    subjAnswerSheetServerID = json['subjAnswerSheetServerID'];
+    answerSheetImageName = json['AnswersheetImageName'];
+    correctionDetails = json['CorrectionDetails'];
+    sheetSequenceNo = int.tryParse(json['SheetSequenceNo']);
+    sheetSequenceName =json['SheetSequenceName'] != null
+        ? int.tryParse(json['SheetSequenceName'].toString())
+        : null;
+    createdOn = json['CreatedOn'];
+    createdBy = json['CreatedBy'];
+    modifiedOn = json['ModifiedOn'];
+    modifiedBy = json['ModifiedBy'];
+    isDeleted = json['IsDeleted'];
+    testTypeCode = json['TestTypeCode'];
+    testCode = json['TestCode'];
+    answerSheetImagePath = json['AnswersheetImagePath'];
+    isSynced = json['IsSynced'];
+  }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     data['answersheetId'] = this.answerSheetId;
@@ -82,7 +123,4 @@ class SubjectiveAnswerSheetModel {
     return data;
   }
 
-  setAnswerSheetId(String? mAnswerSheetId) {
-    answerSheetId = mAnswerSheetId;
-  }
 }

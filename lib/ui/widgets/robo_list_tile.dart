@@ -6,40 +6,38 @@ class RoboListTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   const RoboListTile({
-     this.leadingIcon,
+    this.leadingIcon,
     required this.title,
-     this.onTap,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return onTap!=null?
-      GestureDetector(
-      onTap: () {
-        onTap!();
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 16.0),
-
-        child: Row(
-          children: [
-            leadingIcon!=null ? leadingIcon! : SizedBox(width: 0),
-            SizedBox(width: 16.0),
-            title
-          ],
-        ),
-      ),
-    ) : Container(
-      padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 16.0),
-
-      child: Row(
-        children: [
-          leadingIcon!=null ? leadingIcon! : SizedBox(width: 0),
-          SizedBox(width: 16.0),
-          title
-
-        ],
-      ),
-    ) ;
+    return onTap != null
+        ? GestureDetector(
+            onTap: () {
+              onTap!();
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 16.0),
+              child: Row(
+                children: [
+                  leadingIcon != null ? leadingIcon! : SizedBox(width: 0),
+                  SizedBox(width: 16.0),
+                  title
+                ],
+              ),
+            ),
+          )
+        : Container(
+            padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 16.0),
+            child: Row(
+              children: [
+                leadingIcon != null ? leadingIcon! : SizedBox(width: 0),
+                SizedBox(width: 16.0),
+                title
+              ],
+            ),
+          );
   }
 }

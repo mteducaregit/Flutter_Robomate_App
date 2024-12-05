@@ -41,6 +41,8 @@ class _RevisionAddLayoutContainerState
 
   @override
   Widget build(BuildContext context) {
+    bool isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
       padding: EdgeInsets.all(10),
       child: Column(
@@ -60,23 +62,39 @@ class _RevisionAddLayoutContainerState
               ],
             ),
           ),
-          SizedBox(
-            height: 200,
-            child: TextFormField(
-                maxLines: null,
-                expands: true,
-                controller: revisionNoteController,
-                keyboardType: TextInputType.multiline,
-                decoration: const InputDecoration(
-                  border: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  errorBorder: InputBorder.none,
-                  disabledBorder: InputBorder.none,
-                  contentPadding:
-                      EdgeInsets.only(left: 15, bottom: 11, top: 11, right: 15),
-                )),
-          ),
+          isLandscape
+              ? Expanded(
+                  child: TextFormField(
+                      maxLines: null,
+                      expands: true,
+                      controller: revisionNoteController,
+                      keyboardType: TextInputType.multiline,
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        contentPadding: EdgeInsets.only(
+                            left: 15, bottom: 11, top: 11, right: 15),
+                      )),
+                )
+              : SizedBox(
+                  height: 200,
+                  child: TextFormField(
+                    maxLines: 1,
+                    expands: false,
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.only(
+                          left: 15, bottom: 11, top: 11, right: 15),
+                    ),
+                  ),
+                ),
           SizedBox(
             height: 100,
             child: Row(
@@ -98,10 +116,12 @@ class _RevisionAddLayoutContainerState
                 ),
                 OutlinedButton(
                   onPressed: () {
-                     bloc.getCreatedThumbnailPath(revisionNoteController.text,widget.isRemoveInRevision).then((value)
-                     {
-                        Navigator.pop(context);
-                     });
+                    bloc
+                        .getCreatedThumbnailPath(revisionNoteController.text,
+                            widget.isRemoveInRevision)
+                        .then((value) {
+                      Navigator.pop(context);
+                    });
                   },
                   child: const Text(
                     "Add",
@@ -121,8 +141,4 @@ class _RevisionAddLayoutContainerState
       ),
     );
   }
-
-
-
-
 }

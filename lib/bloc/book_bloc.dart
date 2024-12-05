@@ -40,7 +40,7 @@ class BookState {
       this.subjectName,
       this.bookCategorySubject,
       this.bookItems,
-        this.selectedBookItem,
+      this.selectedBookItem,
       this.bookTocItem,
       this.selectedSubject = 0,
       this.enableSearch = false,
@@ -66,7 +66,7 @@ class BookState {
         subjectName: subjectName ?? this.subjectName,
         bookCategorySubject: bookCategorySubject ?? this.bookCategorySubject,
         bookItems: bookItems ?? this.bookItems,
-        selectedBookItem : selectedBookItem  ?? this.selectedBookItem,
+        selectedBookItem: selectedBookItem ?? this.selectedBookItem,
         bookTocItem: bookTocItem ?? this.bookTocItem,
         selectedSubject: selectedSubject ?? this.selectedSubject,
         enableSearch: enableSearch ?? this.enableSearch,
@@ -126,15 +126,14 @@ class BookBloc extends BaseCubit<BookState> {
       List<Books>? bookItems = await DBHelper.getBookList(
           bookCategorySubjects.first.id,
           SessionManager.instance.selectedProduct.courseCode.toString());
-    var   tocitem=    await  getBookToc(bookItems.first);
+      var tocitem = await getBookToc(bookItems.first);
       commit(state.copyWith(
           status: BookStatus.valid,
           selectedSubject: 0,
-          selectedBookItem:bookItems.first,
+          selectedBookItem: bookItems.first,
           bookCategorySubject: bookCategorySubjects,
           bookItems: bookItems,
-          bookTocItem:tocitem
-      ));
+          bookTocItem: tocitem));
       return true;
     } catch (e) {
       return false;
@@ -157,7 +156,7 @@ class BookBloc extends BaseCubit<BookState> {
     commit(state.copyWith(
         status: BookStatus.valid,
         bookItems: bookItems,
-        selectedBookItem:bookItems.first,
+        selectedBookItem: bookItems.first,
         selectedSubject: index));
   }
 
@@ -192,22 +191,19 @@ class BookBloc extends BaseCubit<BookState> {
 
   Future<List<Tocitem>> getBookToc(Books books) async {
     try {
-
-       List<Tocitem>  tocitem =await DBHelper.getBookTocList(
+      List<Tocitem> tocitem = await DBHelper.getBookTocList(
           bookId: books.id, bookWebId: books.bookid);
 
-       commit(state.copyWith(
-         status: BookStatus.valid,
-         selectedBookItem:books,
-           bookTocItem:tocitem
-       ));
+      commit(state.copyWith(
+          status: BookStatus.valid,
+          selectedBookItem: books,
+          bookTocItem: tocitem));
 
-      return tocitem ;
-
+      return tocitem;
     } catch (e) {
       AppMessage.errorMessage(e.toString());
     }
-     return [] ;
+    return [];
   }
 
   Future<void> searchBookItems(
@@ -226,55 +222,55 @@ class BookBloc extends BaseCubit<BookState> {
 
   downloading(String url, String? destinationFileNames,
       String destinationZipFileName) async {
-     try {
-       if (_downloadCompleter != null) {
-         _downloadCompleter?.complete();
-       }
-     }catch(e)
-    {
+    try {
+      if (_downloadCompleter != null) {
+        _downloadCompleter?.complete();
+      }
+    } catch (e) {
       AppLogger.log("Error during download: ${e.toString()}");
     }
-        // Create a new Completer for the new download task
-        _downloadCompleter = Completer<void>();
-      _cancelToken=CancelToken();
-        double progress = 0;
-        String? file = await createBookDirectory(destinationZipFileName);
+    // Create a new Completer for the new download task
+    _downloadCompleter = Completer<void>();
+    _cancelToken = CancelToken();
+    double progress = 0;
+    String? file = await createBookDirectory(destinationZipFileName);
 
-        if (file != null) {
-          try {
-            await _homeRepository.downloadTocBook(url, file, _downloadCompleter,_cancelToken, (received, total) {
-              if (total != -1) {
-                progress = (received / total * 100);
-                if (progress == 100) {
-                  progressCompleted(file, destinationFileNames);
-                  commit(state.copyWith(
-                    status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
-                    isDownloading: false,
-                    bookDownloadValue: 0,
-                  ));
-                } else {
-                  if(_downloadCompleter?.isCompleted!=true)
-                  commit(state.copyWith(
-                    status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
-                    isDownloading: true,
-                    bookDownloadValue: progress,
-                  )); // Update progress value
-                }
-              }
-            });
-          } catch (e) {
-            commit(state.copyWith(
-              status: BookStatus.valid,
-              isDownloading: false,
-              isFileAvailable: false,
-              bookDownloadValue: 0.0,
-            ));
-
-            AppLogger.log("Error during download: ${e.toString()}");
+    if (file != null) {
+      try {
+        await _homeRepository.downloadTocBook(
+            url, file, _downloadCompleter, _cancelToken, (received, total) {
+          if (total != -1) {
+            progress = (received / total * 100);
+            if (progress == 100) {
+              progressCompleted(file, destinationFileNames);
+              commit(state.copyWith(
+                status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
+                isDownloading: false,
+                bookDownloadValue: 0,
+              ));
+            } else {
+              if (_downloadCompleter?.isCompleted != true)
+                commit(state.copyWith(
+                  status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
+                  isDownloading: true,
+                  bookDownloadValue: progress,
+                )); // Update progress value
+            }
           }
-        }
+        });
+      } catch (e) {
+        commit(state.copyWith(
+          status: BookStatus.valid,
+          isDownloading: false,
+          isFileAvailable: false,
+          bookDownloadValue: 0.0,
+        ));
 
+        AppLogger.log("Error during download: ${e.toString()}");
+      }
+    }
   }
+
   // Stop the download task
   Future<bool> stopDownloading() async {
     try {
@@ -324,8 +320,7 @@ class BookBloc extends BaseCubit<BookState> {
       commit(state.copyWith(
           status: fileIsAvailable ? BookStatus.valid : BookStatus.invalid,
           isFileAvailable: fileIsAvailable));
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   Future<bool> checkDownloadBookFromFile(
@@ -401,10 +396,8 @@ class BookBloc extends BaseCubit<BookState> {
 
   Future<void> deleteFile(String zipFile) async {
     try {
-
       final file = File(zipFile);
       await file.delete();
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 }

@@ -9,6 +9,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/db_helper/course_db_helper.dart';
@@ -37,9 +38,7 @@ import '../models/subject_list_model.dart';
 import '../network/endpoints.dart';
 import '../repository/auth_repo.dart';
 import '../utils/course_db_table_column.dart';
-import '../utils/keys.dart';
 import 'base_bloc.dart';
-import 'package:path/path.dart' as path;
 
 enum HomeStatus {
   invalid,
@@ -205,7 +204,7 @@ class HomeBloc extends BaseCubit<HomeState> {
   Future<bool> logout() async {
     try {
       return await _homeRepository.logout().then((response) async {
-        await deleteDemoYoutubeVideo();
+        //await deleteDemoYoutubeVideo();
         pref.isLoggedIn = false;
         pref.userModel = null;
         pref.clear();
@@ -222,10 +221,13 @@ class HomeBloc extends BaseCubit<HomeState> {
     AppLogger.log("getYoutubeTbcntList code:  $code");
     var tbcnt = await DBHelper.getYoutubeTbcntList(code!);
     AppLogger.log("getYoutubeTbcntList:  $tbcnt");
-    commit(state.copyWith(
+    commit(
+      state.copyWith(
         status: HomeStatus.valid,
         tbcntList: tbcnt,
-        selectedTbListIndex: index));
+        selectedTbListIndex: index,
+      ),
+    );
     AppLogger.log("getYoutubeTbcntList index :$index");
   }
 
@@ -257,9 +259,10 @@ class HomeBloc extends BaseCubit<HomeState> {
       await loadDataFromDB(SessionManager.instance.userModel.userCode!);
     }
     commit(state.copyWith(
-        status: HomeStatus.valid,
-        isReferal: pref.isReferalShow ?? false,
-        qrScannerEnabled: pref.isQrScannerShow ?? false));
+      status: HomeStatus.valid,
+      isReferal: pref.isReferalShow ?? false,
+      qrScannerEnabled: pref.isQrScannerShow ?? false,
+    ));
   }
 
   //load data from DB
@@ -269,9 +272,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     SessionManager.instance.listProductModel = listProductModel;
     SessionManager.instance.listBatchModel = listBatchModel;
     if (listProductModel.isNotEmpty) {
-      if (SessionManager.instance.selectedProduct == null) {
-        SessionManager.instance.selectedProduct = listProductModel.first;
-      }
+      SessionManager.instance.selectedProduct ??= listProductModel.first;
     }
   }
 
@@ -538,8 +539,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     required String destinationFileName,
   }) async {
     try {
-      var completer =
-          Completer<bool>(); // Completer to handle asynchronous result
+      var completer = Completer<bool>();
       String? externalDir = await getDatabasesPath();
       if (Platform.isIOS) {
         externalDir = (await getApplicationSupportDirectory()).path;
@@ -563,7 +563,7 @@ class HomeBloc extends BaseCubit<HomeState> {
       // Wait for the completer to complete and return its result
       return await completer.future;
     } catch (e) {
-      AppLogger.log('Error downloading course: ${e}');
+      AppLogger.log('Error downloading course: $e');
       // Rethrow the error to be handled elsewhere.
       rethrow;
     }
@@ -597,19 +597,19 @@ class HomeBloc extends BaseCubit<HomeState> {
   }
 
   Future<String?> getProductDatabasePath() async {
-    try {
-      String? externalDir = await getDatabasesPath();
-      if (Platform.isIOS) {
-        externalDir = (await getApplicationSupportDirectory()).path;
-      }
-      String directory =
-          "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
-      AppLogger.log("getProductDatabasePath directory:$directory");
-      return directory;
-    } catch (e) {
-      AppLogger.log(e.toString());
-      return null;
+    // try {
+    String? externalDir = await getDatabasesPath();
+    if (Platform.isIOS) {
+      externalDir = (await getApplicationSupportDirectory()).path;
     }
+    String directory =
+        "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
+    AppLogger.log("getProductDatabasePath directory:$directory");
+    return directory;
+    // } catch (e) {
+    //   AppLogger.log(e.toString());
+    //   return null;
+    // }
   }
 
   Future<bool?> checkProductDBExist(String? productCode) async {
@@ -693,11 +693,14 @@ class HomeBloc extends BaseCubit<HomeState> {
                         }
                     };
               pref.subscribeButtonText = subscribeButtonText;
-              commit(state.copyWith(
+              commit(
+                state.copyWith(
                   status: HomeStatus.valid,
                   subscribeButton: subscribeButton,
                   subscriptionRemaining: subscriptionRemaining,
-                  isSubscriptionExpired: isSubscriptionExpired));
+                  isSubscriptionExpired: isSubscriptionExpired,
+                ),
+              );
             } catch (e) {
               if (kDebugMode) {
                 AppLogger.log(e.toString());
@@ -898,13 +901,16 @@ class HomeBloc extends BaseCubit<HomeState> {
         }
         pref.subscribeButtonText = subscribeButtonText;
 
-        commit(state.copyWith(
+        commit(
+          state.copyWith(
             status: HomeStatus.valid,
             subscribeButton: subscribeButton,
             subscribeButtonText: subscribeButtonText,
             subscriptionRemaining: subscriptionRemaining,
             isSubscriptionExpired: isSubscriptionExpired,
-            qrScannerEnabled: isQRScannerEnabled));
+            qrScannerEnabled: isQRScannerEnabled,
+          ),
+        );
       }
     } catch (e) {
       AppLogger.log("Error in checkAndChangeStartEndProductDate: $e");
@@ -1365,8 +1371,10 @@ class HomeBloc extends BaseCubit<HomeState> {
             syncIsVisible = false;
           }
 
-          commit(state.copyWith(
-              syncCountIsVisible: syncIsVisible, syncCountValue: syncValue));
+          commit(
+            state.copyWith(
+                syncCountIsVisible: syncIsVisible, syncCountValue: syncValue),
+          );
         }
       });
     } else {
@@ -1385,8 +1393,12 @@ class HomeBloc extends BaseCubit<HomeState> {
           userCode: SessionManager.instance.userModel.userCode,
         );
       }
-      commit(state.copyWith(
-          syncCountIsVisible: syncIsVisible, syncCountValue: syncValue));
+      commit(
+        state.copyWith(
+          syncCountIsVisible: syncIsVisible,
+          syncCountValue: syncValue,
+        ),
+      );
     }
   }
 
@@ -1424,6 +1436,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
 
   Future<Response> getVideoFlag() async {
@@ -1455,7 +1468,7 @@ class HomeBloc extends BaseCubit<HomeState> {
           .then((value) async {
         List<dynamic> streamingLocators = value.data['streamingLocators'];
 
-        if (streamingLocators.length > 0) {
+        if (streamingLocators.isNotEmpty) {
           return await getRetrieveTracksForISMInternal(assetName);
         } else {
           return await getRetrieveTracksForISM(assetName);
@@ -1464,6 +1477,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
 
   Future<RequestContentModel?> getRetrieveTracksForISMInternal(
@@ -1500,6 +1514,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
 
   Future<RequestContentModel?> getRetrieveTracksForISM(String assetName) async {
@@ -1536,6 +1551,7 @@ class HomeBloc extends BaseCubit<HomeState> {
     } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
 
   Future<RequestContentModel?> getMP4URLFromStreamLocator(
@@ -1583,10 +1599,12 @@ class HomeBloc extends BaseCubit<HomeState> {
 
           return requestContentModel;
         }
+        return null;
       });
     } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
 
   Future<RequestContentModel?> createLocator(
@@ -1602,5 +1620,6 @@ class HomeBloc extends BaseCubit<HomeState> {
     } catch (e) {
       AppMessage.errorMessage("Unknown Error");
     }
+    return null;
   }
 }

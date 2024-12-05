@@ -6,7 +6,7 @@ final class ChapterOneTimeInitial extends ChaptersOneTimeState {}
 
 final class ChapterOneTimeNavigate extends ChaptersOneTimeState {
   final String route;
-  Map<String, String>? arguments;
+  Map<String, dynamic>? arguments;
 
   ChapterOneTimeNavigate({required this.route, required this.arguments});
 }

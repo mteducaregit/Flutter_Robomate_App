@@ -46,12 +46,14 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
   @override
   void initState() {
     SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft]);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _bloc = context.read<VideoPlayBloc>();
     initVideoController();
     super.initState();
   }
 @override
   void dispose() {
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual);
   _videoPlayerController?.removeListener(_onVideoPlayerChanged);
   _videoPlayerController?.dispose();
   _chewieController?.dispose();
@@ -122,7 +124,7 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
           fullScreenByDefault: true,
           showControls: true,
             showVNote: true,
-          showRevision: false, showFullScreenButton:false,
+          showRevision: false, showFullScreenButton:true,
             vNoteList:vNoteList??[]
         );
         setState(() {
@@ -212,6 +214,13 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
       };
       _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
     });
+  }
+
+  @override
+  void fullScreen(bool setFullScreen) {
+  if(setFullScreen==false) {
+      Navigator.pop(context);
+    }
   }
 
 }

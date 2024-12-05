@@ -9,6 +9,7 @@ import 'package:robomate/models/test_model.dart';
 
 import '../../../../routes/routes.dart';
 import '../../../../utils/session_manager.dart';
+import '../../../core/types/question_type.dart';
 import '../../../repository/test_module_repo.dart';
 import '../../../util/time_display_converter.dart';
 import '../../summary/model/summary_model.dart';
@@ -19,7 +20,9 @@ part 'questions_state.dart';
 
 class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
   final TestModuleRepository repository;
-
+  bool   isEmpty(String? str) {
+    return str == null || str.isEmpty;
+  }
   KTQuestionsBloc({required this.repository})
       : super(KTQuestionsState.initial()) {
     on<KTQuestionsEvent>((event, emit) async {
@@ -61,6 +64,26 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
               welcomeBloc: event.welcomeBloc,
               spentTimeSecond: event.spentTimeSecond);
           break;
+        case KTQuestionsSelectFIBDialogEvent():
+          await _showFIBDialog(oneTimeBloc: event.oneTimeBloc,index: event.index);
+          break;
+
+        case KTQuestionsSelectMatchColumnDialogEvent():
+          await _showMatchColumnDialog(oneTimeBloc: event.oneTimeBloc,index: event.index,initAnswer: event.initAnswer);
+          break;
+        case KTQuestionsSelectOrderDialogEvent():
+          await _showOrderDialog(oneTimeBloc: event.oneTimeBloc,index: event.index, question: event.question);
+          break;
+        case KTQuestionsSetUserSelectedMultiAnswerEvent():
+          await _selectAnswer(
+            emitter: emit,
+            index: event.index,
+            userSelectedAnswer: event.userSelectedAnswer,
+          );
+          break;
+        case KTQuestionsLoadRefreshEvent():
+          await _onPageRefresh(emitter: emit, isRefresh:true);
+          break;
       }
     });
   }
@@ -69,6 +92,10 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
       {required Emitter<KTQuestionsState> emitter}) async {
     final newPage = state.currentIndex + 1;
     emitter(state.updateCurrentPage(index: newPage));
+  }
+  Future<void> _onPageRefresh(
+      {required Emitter<KTQuestionsState> emitter , required bool isRefresh}) async {
+    emitter(state.setRefresh(isRefresh: isRefresh));
   }
 
   Future<void> _loadQuestionsFromDb(
@@ -139,14 +166,112 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         .where((element) => (element.isSkip ?? false) == false)
         .toList();
 
+    //todo : implement answer check  function depend on test type
     final rightAnswerQuestions = answerQuestions
-        .where((element) => element.answerText == element.userSelectedOption)
+        .where((element)
+    {
+    QuestionType type = QuestionType.fromValue(element.questionType ?? '');
+    switch (type) {
+      case QuestionType.singleChoice:
+        return   element.answerText == element.userSelectedOption;
+      case QuestionType.multipleChoice:
+        return   element.answerText?.trim() == element.userSelectedOption?.trim();
+      case QuestionType.matchColumn:
+        var rightOption=element.answerText?.trim();
+        if(!isEmpty(element.userSelectedOption))
+          {
+             if((element.userSelectedOption?.length??0)>0) {
+               var userAnswer = element.userSelectedOption;
+               List<String>? rightSeq = rightOption?.split(",");
+               List<String>? userOption = userAnswer?.split(",");
+               var isUserAnswerRight = false;
+for( var i=0;i < (rightSeq?.length?? 0);i++)
+  {
+   if(rightSeq![i].equalsIgnoreCase(userOption![i]))
+     {
+       isUserAnswerRight=true;
+     }else
+       {
+         isUserAnswerRight=false;
+       }
+  }
+ return  isUserAnswerRight ;
+             }else
+               {
+                 return  false;
+               }
+          }else
+            {
+              return  false;
+            }
+
+      case QuestionType.booleanChoice:
+        var  rightOption=element.answerText.toString().equalsIgnoreCase("1")?"1":"0";
+     var userSelection=null;
+     if(element.userSelectedOption.toString().equalsIgnoreCase("1")=="1")
+       {
+       userSelection="1";
+       }else if(element.userSelectedOption.toString().equalsIgnoreCase("0")=="0")
+         {
+         userSelection="0";
+         }
+        return   rightOption == userSelection;
+
+      case QuestionType.fib:
+        return   element.answerText == element.userSelectedOption;
+      case QuestionType.order:
+        return   element.answerText == element.userSelectedOption;
+      default:
+        return   element.answerText == element.userSelectedOption;
+    }
+    }
+    )
         .toList();
+
+
 
     double obtainedMark = 0;
     for (QuestionModel questionModel in rightAnswerQuestions) {
-      double mark = double.tryParse(questionModel.rightAns.toString()) ?? 0;
-      obtainedMark += mark;
+      QuestionType type = QuestionType.fromValue(questionModel.questionType ?? '');
+      switch (type) {
+        case QuestionType.singleChoice:
+        case QuestionType.multipleChoice:
+        case QuestionType.fib:
+        case QuestionType.booleanChoice:
+        case QuestionType.order:
+        double mark = double.tryParse(questionModel.rightAns.toString()) ?? 0;
+        obtainedMark += mark;
+        break;
+
+        case QuestionType.matchColumn:
+          double totalMark=0;
+          try {
+            var rightAnswer = questionModel.answerText?.trim();
+            List<String>? invidividualOption = rightAnswer?.split(",");
+            double marksForIndividualColumn = (double.tryParse(
+                questionModel.rightAns.toString()) ??
+                0 / (invidividualOption?.length ?? 0));
+            List<String>? individualOptionSelected = questionModel
+                ?.userSelectedOption?.split(",");
+            for (var i = 0; i < (invidividualOption?.length ?? 0); i++) {
+              if (invidividualOption![i].toString().equalsIgnoreCase(
+                  individualOptionSelected![i])) {
+                totalMark += marksForIndividualColumn;
+              }
+            }
+          }catch(e){
+
+          }
+          obtainedMark =totalMark;
+          break;
+
+        default:
+          double mark = double.tryParse(questionModel.rightAns.toString()) ?? 0;
+          obtainedMark += mark;
+
+      }
+
+
     }
 
     int skipQuestionCount = skipQuestions.length;
@@ -212,7 +337,7 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
         wrongAnswerCounts: testModel.wrongAnswerCount ?? 0,
         testTypeCode: testModel.testTypeCode ?? "",
         testCode: testModel.testCode ?? "",
-        solutionStatus: '',
+        solutionStatus: state.data.solutionStatus,
         questionPaperCode: testModel.paperQuestionCode ?? '',
         duration: state.data.duration,
         productContentCode: testModel.productContentCode ?? '',
@@ -242,5 +367,27 @@ class KTQuestionsBloc extends Bloc<KTQuestionsEvent, KTQuestionsState> {
     questions.where((element) => element.isSkip ?? false == true).toList();
     oneTimeBloc.add(QuestionsOneTimeEndDialogEvent(
         shouldShow: true, totalSkippedCount: totalCount.length));
+  }
+
+  Future<void> _showFIBDialog({required QuestionsOneTimeBloc oneTimeBloc,required int index}) async {
+    oneTimeBloc.add(QuestionsOneTimeFIBDialogEvent(
+        shouldShow: true,
+    index: index
+    ));
+  }
+  Future<void> _showMatchColumnDialog({required QuestionsOneTimeBloc oneTimeBloc,required String  initAnswer,required int index}) async {
+    oneTimeBloc.add(QuestionsOneTimeMatchColumnDialogEvent(
+        shouldShow: true,
+        initAnswer:initAnswer,
+        index: index
+    ));
+  }
+
+  Future<void> _showOrderDialog({required QuestionsOneTimeBloc oneTimeBloc,required int index, required QuestionModel question}) async {
+    oneTimeBloc.add(QuestionsOneTimeOrderDialogEvent(
+        shouldShow: true,
+        index: index,
+      model: question
+    ));
   }
 }

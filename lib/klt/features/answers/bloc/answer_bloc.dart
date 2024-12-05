@@ -54,8 +54,7 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
     emitter(state.setTitle(name: name, color: color));
     emitter(state.setData(data: model));
 
-    TestModel? testModel =
-        await repository.loadTestModelFromDb(testCode: state.data.testCode);
+    TestModel? testModel = await repository.loadTestModelFromDb(testCode: state.data.testCode);
     AppLogger.debug(tag: "linn.answers.first.setdata", message: testModel);
     if (testModel != null) {
       AppLogger.debug(tag: "linn.answers.first.notnull", message: testModel.paperQuestionCode);
@@ -66,6 +65,7 @@ class KTAnswerBloc extends Bloc<KTAnswerEvent, KTAnswerState> {
   }
 
   Future<void> _onClickPdf({required AnswerOneTimeBloc oneTimeBloc, required String content}) async {
+
     oneTimeBloc.add(AnswerOneTimeShowAnswerDialogEvent(shouldShow: true, content: content));
   }
 

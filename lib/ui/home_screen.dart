@@ -18,7 +18,6 @@ import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
-import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -74,10 +73,10 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     super.initState();
   }
 
-  bool lock = false;
 
   @override
   Widget build(BuildContext context) {
+    tabletView();
     return BlocBuilder<HomeBloc, HomeState>(
         bloc: _bloc,
         builder: (context, state) {
@@ -92,7 +91,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                   onPressed: () async {
                     _makeCall();
                   },
-                  backgroundColor: Colors.green,
+                  backgroundColor: Colors.green[400],
                   elevation: 10.0,
                   // Set the elevation
                   mini: false,
@@ -211,9 +210,9 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           buildSubjectList(state),
           MenuContainer(mContext: context),
           vSpace(20),
-          _bloc.state.tblistList.isNotEmpty
-              ? const FreeCourseList()
-              : const SizedBox(),
+          // _bloc.state.tblistList.isNotEmpty
+          //     ? const FreeCourseList()
+          //     : const SizedBox(),
           //Space for floating button
           vSpace(60),
         ],
@@ -285,7 +284,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
                           color: brownColor),
                     ),
                     title: Text(
-                      currentCourse?.productName ?? "",
+                      currentCourse.productName ?? "",
                       style: const PoppinsTextStyle.medium()
                           .size15()
                           .copyWith(color: brownColor),
@@ -323,7 +322,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     return Container(
       height: 50,
       width: 100.w,
-      padding: EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: InkWell(
         onTap: () => goToMySchedulePage(),
         child: Row(
@@ -331,9 +330,10 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           children: [
             Text(
               "Schedule",
-              style: PoppinsTextStyle.medium(color: Colors.blueAccent).size16(),
+              style: const PoppinsTextStyle.medium(color: Colors.blueAccent)
+                  .size16(),
             ),
-            Text(
+            const Text(
               ">",
               style: TextStyle(fontFamily: "Robo"),
             ),
@@ -348,17 +348,21 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       height: 20.h,
       width: 100.w,
       child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          itemCount: state.subjectList?.length,
-          itemBuilder: (context, index) {
-            return SubjectListItem(
-                subject: state.subjectList?.elementAt(index));
-          }),
+        scrollDirection: Axis.horizontal,
+        itemCount: state.subjectList?.length,
+        itemBuilder: (context, index) {
+          return SubjectListItem(
+            subject: state.subjectList?.elementAt(index),
+            subjectTap: () {
+              goToSubjectDetailsScreen( state.subjectList?.elementAt(index),index);
+            },
+          );
+        },
+      ),
     );
   }
 
   fetchData() async {
-    showLoader(context);
     await _bloc.initialiseData().then((value) async {
       try {
         List responses = await Future.wait([
@@ -377,9 +381,10 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         setState(() {
           isDataLoaded = true;
         });
-        if (mounted) hideLoader(context);
       } catch (e) {
-        if (mounted) hideLoader(context);
+        // if (mounted) {
+        //  }
+
         AppLogger.log(e.toString());
       }
     });
@@ -484,11 +489,11 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       });
     } else {
       List<String> str = [
-        "images/groups_concept_small.png@Study Groups@Your subscription provides read only access to Study Groups." +
+        "images/groups_concept_small.png@Study Groups@Your subscription provides read only access to Study Groups."
             "Upgrade to Premium version to get complete access.",
         "images/performance_concept_small.png@Performance Reports@It provides detailed Topic/Chapter/Subject wise performance along with rankings.  ",
         "images/schedule_concept_small.png@Time Table@It provides Day & Subject wise study schedule prepared by experienced teachers",
-        "images/test_concept_small.png@Various Tests@These short tests evaluates your preparedness on each topic/subject and " +
+        "images/test_concept_small.png@Various Tests@These short tests evaluates your preparedness on each topic/subject and "
             "provides detailed insights."
       ];
 
@@ -717,5 +722,115 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         );
       },
     );
+  }
+
+  void tabletView() {
+    final double deviceWidth = MediaQuery.of(context).size.width;
+    if (deviceWidth > 600) {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    } else {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
+    }
+  }
+  Future<void> goToSubjectDetailsScreen(SubjectListModel? subject, int index) async {
+    if (_bloc.state.isSubscriptionExpired) {
+      popupSubscriptionExpired();
+    } else {
+      final result;
+      try {
+        var emailId = pref.userEmail;
+
+        SessionManager.instance.selectedSubject = subject;
+        try{
+          SessionManager.instance.selectedSubjectIndex=index ;
+        }catch(e){
+          AppLogger.log(e.toString());
+        }
+        Map<String, dynamic> afEventValue = {
+          "af_content": subject?.subjectDisplayName,
+          "af_customer_user_id": pref.userModel?.userCode,
+          "af_content_id": subject?.subjectCode,
+          "af_content_type": subject?.subjectDisplayName
+        };
+        Map<String, dynamic> eventValue = {
+          "content": subject?.subjectDisplayName,
+          "customer_user_id": pref.userModel?.userCode,
+          "content_id": subject?.subjectCode,
+          "content_type": subject?.subjectDisplayName
+        };
+        Map<String, dynamic> p2eventValue = {
+          "af_customer_user_id": pref.userModel?.userCode,
+          "user_email": "xxxx${emailId?.substring(4)}",
+          "category_name": pref.selectedCourseCategory?.name,
+          "course_selected": pref.selectedProduct?.courseDisplayName,
+          "subject_name": subject?.subjectDisplayName,
+          "action_performed": "subject viewed"
+        };
+        Utils.AFLogEvent("topic_browsed", p2eventValue);
+
+        Utils.AFLogEvent("af_content_view", afEventValue);
+        Utils.FALogEvent("content_view", eventValue);
+        Utils.FLlogEvent("content_view", eventValue);
+      } catch (e) {}
+      if (context.deviceType() == ScreenType.mobile) {
+        result = await Navigator.pushNamed(context, Routes.subjectDetailScreen);
+      } else {
+        result = await Navigator.pushNamed(
+            context, Routes.subjectDetailTabletScreen);
+      }
+
+      setState(() {
+        _bloc.getSubjectList(
+            SessionManager.instance.selectedProduct.productCode ?? "");
+      });
+    }
+  }
+
+  void popupSubscriptionExpired() {
+    final DateFormat formatter = DateFormat('yyyy-MM-dd');
+    final DateFormat formateDDMMMMYYYY = DateFormat("dd-MMMM-yyyy");
+    String? title = "MySubscription";
+    String? content1;
+    String? content2 = "Please renew your subscription to access the course.";
+    String? iconText = "x";
+    String? content3;
+    String? buttonText = "Renew";
+    if (pref.courseValidityFilter != null &&
+        pref.courseValidityFilter.toString().equalsIgnoreCase("D")) {
+      if (pref.productStartDate != null && pref.productEndDate != null) {
+        try {
+          var startDate = formatter.parse(pref.productStartDate.toString());
+          var endDate = formatter.parse(pref.productEndDate.toString());
+
+          content1 =
+          "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
+          content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
+        } catch (e) {}
+      } else {
+        content1 = "Your current subscription has expired.";
+      }
+    } else {
+      content1 = "Your trial videos and tests have expired.";
+    }
+    AppMessage.showMySubscriptionAlertDialog(
+      context,
+      title: title,
+      content1: content1,
+      content2: content2,
+      content3: content3,
+      buttonText: buttonText,
+      iconText: iconText,
+      onPositivePressed: handleRenewButton,
+    );
+  }
+
+  void handleRenewButton() {
+    checkAndOpenStorePage(SessionManager.instance.selectedProduct);
   }
 }

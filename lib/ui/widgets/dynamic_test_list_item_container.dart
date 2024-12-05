@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 import 'package:robomate/bloc/solution_popup_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
-import 'package:robomate/klt/core/bloc/test_blocs.dart';
 import 'package:robomate/ui/widgets/solution_popup_menu_container.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../models/dynamic_test_tile_model.dart';
@@ -28,6 +27,7 @@ class _DynamicTestListItemContainer
   bool visibleTextStatus = false;
   bool visibleSubmitNow = false;
   late SolutionPopUpBloc bloc;
+
   String testStatusText = "";
   String testStatusColor = "#327EB3";
   double containerAlpha = 1;
@@ -119,53 +119,49 @@ class _DynamicTestListItemContainer
     bloc = context.read<SolutionPopUpBloc>();
     bloc.context = context;
     bloc.refresh(widget.testList);
-
     initData();
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(15),
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-          border: Border.all(
-            width: 1,
-          ),
-          borderRadius: BorderRadius.circular(15)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          buildTestData(widget.testTile),
-          buildPlayContainer(widget.testTile)
-        ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: 10,
+      ),
+      child: FittedBox(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            buildTestData(widget.testTile),
+            buildPlayContainer(widget.testTile)
+          ],
+        ),
       ),
     );
   }
 
   Widget buildTestData(TestTileModel? testTile) {
-    return Container(
+    return SizedBox(
       width: 75.w,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             testTile?.testName ?? "N/A",
-            style: PoppinsTextStyle.medium().size14(),
+            style: const PoppinsTextStyle.medium().size14(),
             maxLines: 2,
           ),
-          SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           Text(testTile?.categoryName ?? "N/A",
-              style: PoppinsTextStyle.medium().size14()),
-          SizedBox(
-            height: 10,
-          ),
+              style: const PoppinsTextStyle.medium().size12()),
+          const SizedBox(height: 10),
           buildTestStatusContainer(testTile),
+          const SizedBox(height: 5),
           buildStartDateToEndDate(testTile),
+          const SizedBox(height: 5),
           buildQMAContainer(testTile)
         ],
       ),
@@ -175,29 +171,31 @@ class _DynamicTestListItemContainer
   Widget buildPlayContainer(TestTileModel? testTile) {
     return Container(
         width: 5.w,
-        height: 150,
-        margin: EdgeInsets.only(right: 15),
+        height: MediaQuery.of(context).size.height * 0.14,
+        margin: const EdgeInsets.only(right: 15),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           mainAxisSize: MainAxisSize.max,
           children: [
             InkWell(
-                onTap: () {
-                  handlePlayContainer(testTile);
-                },
-                child: Text(
-                  "Đ",
-                  style: TextStyle(fontFamily: "Robo", fontSize: 30),
-                )),
+              onTap: () {
+                handlePlayContainer(testTile);
+              },
+              child: const Text(
+                "Đ",
+                style: TextStyle(fontFamily: "Robo", fontSize: 30),
+              ),
+            ),
             InkWell(
-                onTap: () {
-                  handleMenuContainer(testTile);
-                },
-                child: Text(
-                  "į",
-                  style: TextStyle(
-                      fontFamily: "Robo", color: HexColor.fromHex("#668DAD")),
-                )),
+              onTap: () {
+                handleMenuContainer(testTile);
+              },
+              child: Text(
+                "į",
+                style: TextStyle(
+                    fontFamily: "Robo", color: HexColor.fromHex("#668DAD")),
+              ),
+            ),
           ],
         ));
   }
@@ -208,10 +206,10 @@ class _DynamicTestListItemContainer
       children: [
         if (visibleTextStatus)
           Text(
-            "${testStatusText}",
+            testStatusText,
             style: PoppinsTextStyle.medium(
                     color: HexColor.fromHex(testStatusColor))
-                .size14(),
+                .size12(),
           ),
         if (visibleSubmitNow)
           InkWell(
@@ -220,7 +218,8 @@ class _DynamicTestListItemContainer
             },
             child: Text(
               "Submit Now",
-              style: PoppinsTextStyle.medium(color: Colors.redAccent).size14(),
+              style: const PoppinsTextStyle.medium(color: Colors.redAccent)
+                  .size12(),
             ),
           )
       ],
@@ -231,13 +230,15 @@ class _DynamicTestListItemContainer
     return Row(
       children: [
         Text(
-          "From : ${testTile?.startDate}\n${testTile?.startTime}",
-          style: PoppinsTextStyle.medium(color: Colors.blueAccent).size14(),
+          "From : ${testTile?.startDate} ${testTile?.startTime}",
+          style:
+              const PoppinsTextStyle.medium(color: Colors.blueAccent).size12(),
         ),
-        SizedBox(width: 10),
+        const SizedBox(width: 10),
         Text(
-          "To : ${testTile?.endDate}\n${testTile?.endTime}",
-          style: PoppinsTextStyle.medium(color: Colors.blueAccent).size14(),
+          "To : ${testTile?.endDate} ${testTile?.endTime}",
+          style:
+              const PoppinsTextStyle.medium(color: Colors.blueAccent).size12(),
         ),
       ],
     );
@@ -274,7 +275,7 @@ class _DynamicTestListItemContainer
           Expanded(
               child: buildTestDetailColumn(
                   title: "ATT/Max.ATT",
-                  value: "${testAttemptedCount}/${noOfAttempt}"))
+                  value: "$testAttemptedCount/$noOfAttempt"))
         ],
       ),
     );
@@ -291,9 +292,9 @@ class _DynamicTestListItemContainer
             children: [
               Text(
                 title,
-                style: const PoppinsTextStyle.bold().size14(),
+                style: const PoppinsTextStyle.semiBold().size12(),
               ),
-              Text(value, style: const PoppinsTextStyle.medium().size14()),
+              Text(value, style: const PoppinsTextStyle.medium().size12()),
             ],
           ),
         ),
@@ -321,7 +322,7 @@ class _DynamicTestListItemContainer
         .showMenuItem();
   }
 
-  void handlePlayContainer(TestTileModel? testTile) {
+  Future<void> handlePlayContainer(TestTileModel? testTile) async {
     try {
       var date = formateYYYYMMDDHHMMSS
           .parse(testTile?.testAssignSEndDate ?? DateTime.now().toString());
@@ -335,7 +336,7 @@ class _DynamicTestListItemContainer
                 (testTile?.noOfAttempts ?? 0))) {
           if (testTile?.testStatus == "started") {
             if (isConnectionAvailable == true) {
-              bloc.onTestClick(testTile);
+              await bloc.onTestClick(testTile);
             } else {
               AppMessage.errorMessage("Internet connection unavailable.");
             }
@@ -344,7 +345,7 @@ class _DynamicTestListItemContainer
           }
         } else {
           if (isConnectionAvailable == true) {
-            bloc.onTestClick(testTile);
+            await bloc.onTestClick(testTile);
           } else {
             AppMessage.errorMessage("Internet connection unavailable.");
           }
@@ -353,9 +354,12 @@ class _DynamicTestListItemContainer
     } catch (e) {}
   }
 
-  void handleSubmitClick(TestTileModel? testTile) {
+  Future<void> handleSubmitClick(TestTileModel? testTile) async{
     if (isConnectionAvailable == true) {
-      bloc.submitFinishedTest(testTile, false);
+      await  bloc.submitFinishedTest(testTile, false);
+       setState(() {
+         visibleSubmitNow=false;
+       });
     } else {
       AppMessage.errorMessage("Internet connection unavailable.");
     }

@@ -38,26 +38,26 @@ class WelcomeBody extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-             SizedBox(
-              height: AppHelper.instance.isTablet(context)?0:12,
+            SizedBox(
+              height: AppHelper.instance.isTablet(context) ? 0 : 12,
             ),
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12, right: 12),
-                child: RichText(
-                  text: TextSpan(
-                    style: DefaultTextStyle.of(context).style,
-                    children: [
-                      TextSpan(
+            Padding(
+              padding: const EdgeInsets.only(left: 12, right: 12),
+              child: RichText(
+                text: TextSpan(
+                  style: DefaultTextStyle.of(context).style,
+                  children: [
+                    TextSpan(
                         text: 'Type : ',
-                        style: const PoppinsTextStyle.medium().size18(),
-                      ),
-                      TextSpan(
-                        text: category,
-                        style: const PoppinsTextStyle.bold().size18(),
-                      ),
-                    ],
-                  ),
+                        style: const TextStyle(
+                          fontFamily: "OpenSans",
+                        ).size18() //const PoppinsTextStyle.medium().size18(),
+                        ),
+                    TextSpan(
+                      text: category,
+                      style: const PoppinsTextStyle.bold().size18(),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -75,8 +75,8 @@ class WelcomeBody extends StatelessWidget {
                 firstAttempt: firstAttempt,
                 lastAttempt: lastAttempt),
             WelcomeInfoSection(appName: appName),
-             SizedBox(
-              height:AppHelper.instance.isTablet(context) ? 12:24,
+            SizedBox(
+              height: AppHelper.instance.isTablet(context) ? 0 : 24,
             ),
             Flexible(
               child: WelcomeButtonSection(

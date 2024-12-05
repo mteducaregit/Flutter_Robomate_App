@@ -205,10 +205,11 @@ class _ProfileScreenState extends BaseState<ProfileScreen>
                         ),
                         vSpace(15),
                         const Text('Primary Center'),
-                        Text(
-                          _sessionManager.listBatchModel[0].centerName ?? '',
-                          style: const PoppinsTextStyle.semiBold().size18(),
-                        ),
+                        if (_sessionManager.listBatchModel.isNotEmpty)
+                          Text(
+                            _sessionManager.listBatchModel[0].centerName ?? '',
+                            style: const PoppinsTextStyle.semiBold().size18(),
+                          ),
                       ],
                     ),
                   ),

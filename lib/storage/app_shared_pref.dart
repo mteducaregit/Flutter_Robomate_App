@@ -71,13 +71,14 @@ class AppSharedPref {
   final String _isQrScannerShow = "%1\$s_%2\$s_pref_is_qr_scanner_show";
   final String _dynamicTestTileLastDownload =
       "%1\$s_%2\$s_dynamic_test_tile_last_download";
+  final String _isFirstDynamicTestTileLastDownload =
+      "%1\$s_%2\$s_is_first_dynamic_test_tile_last_download";
 
   final String _dynamicSelectFromDate = "dynamicSelectFromDate";
   final String _dynamicSelectToDate = "dynamicSelectToDate";
   final String _lastChapterActivationDate = "lastChapterActivationDate";
 
   final String _sdcardLocation = "SDCardLocation";
-
 
   final String _calenderSelectedDate = "calenderSelectedDate";
 
@@ -127,21 +128,25 @@ class AppSharedPref {
   final String _selectedFromDate = "selectedFromDate";
   final String _toDateToday = "toDateToday";
 
- final String  _userLectureBatchCode="userLectureBatchCode" ;
+  final String _userLectureBatchCode = "userLectureBatchCode";
 
- final String _gamificationSession="gamificationSession";
-  final String _gamificationEventSeq="gamificationEventSeq";
-  final String _isSolution="isSolution";
-  final String _testAttemptAPICalled="testAttemptAPICalled";
-  final String _sdCartLocationSet="sdCartLocationSet";
-  final String _productDBCopySuccessFull="%1\$s_%2\$s_productDBCopySuccessFull";
-  final String _isFirstOpen="isFirstOpen";
+  final String _gamificationSession = "gamificationSession";
+  final String _gamificationEventSeq = "gamificationEventSeq";
+  final String _isSolution = "isSolution";
+  final String _testAttemptAPICalled = "testAttemptAPICalled";
+  final String _disableAppCode = "disableAppCode";
+
+  final String _sdCartLocationSet = "sdCartLocationSet";
+  final String _productDBCopySuccessFull =
+      "%1\$s_%2\$s_productDBCopySuccessFull";
+  final String _isFirstOpen = "isFirstOpen";
 
   final String _isProductSubScripted = "%1\$s_%2\$s_productExpire";
 
+  final String _isGenerateNewRandomSequence = "%1\$s_isGenerateNewRandomSequence";
 
-
-  final  String KEY_BANNER_LAST_DOWNLOAD_DATE = "pref_key_banner_last_download_date";
+  final String KEY_BANNER_LAST_DOWNLOAD_DATE =
+      "pref_key_banner_last_download_date";
 
   // klt
   final String KEY_SELECTED_MODULE_CODE = "pref_key_selected_module_code";
@@ -154,13 +159,13 @@ class AppSharedPref {
       "testActivationLastDownloadDate";
   final String KEY_LAST_CHAPTER_ACTIVATION_DATE =
       "chapterActivationLastDownloadDate";
-  final String KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE = "pref_message_last_downloaddate";
+  final String KEY_IS_MESSAGE_LAST_DOWNLOAD_DATE =
+      "pref_message_last_downloaddate";
 
   final String KEY_CONTENT_STRUCTURE_DOWNLOAD_DIFF =
       "contentStructureDownloadDiff";
   final String KEY_TEST_DOWNLOAD_DIFF = "testDownloadDiff";
-  final String KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF =
-      "lectureDownloadDiff";
+  final String KEY_LECTURE_SCHEDULE_DOWNLOAD_DIFF = "lectureDownloadDiff";
   final String KEY_TEST_ACTIVATION_DOWNLOAD_DIFF =
       "_testActivationDownloadDiff";
   final String KEY_CHAPTER_ACTIVATION_DOWNLOAD_DIFF =
@@ -168,9 +173,9 @@ class AppSharedPref {
   final String KEY_MESSAGE_DOWNLOAD_DIFF = "pref_key_message_download_diff";
   final String KEY_BANNER_DOWNLOAD_DIFF = "%pref_key_lecture_upload_diff";
 
-
   final String KEY_TEST_SOLUTION_VIEWED = "pref_key_test_soln_viewed";
-  final  String KEY_PRODUCT_CONTENT_CODE_FOR_RATING_SERVICE = "pref_product_content_code_for_rating";
+  final String KEY_PRODUCT_CONTENT_CODE_FOR_RATING_SERVICE =
+      "pref_product_content_code_for_rating";
 
   final String KEY_PRODUCT_MATHJAX_DELIMETER = "pref_product_delimeter";
   AppSharedPref._privateConstructor();
@@ -188,6 +193,8 @@ class AppSharedPref {
     _preferences?.remove(_userModel);
     _preferences?.remove(_selectedCourseName);
     _preferences?.remove(_selectedCourseCode);
+    _preferences?.remove(_freeCourseListData);
+    _preferences?.remove(_productDBCopySuccessFull);
   }
 
   void _saveToDisk<T>(String key, T content) {
@@ -913,6 +920,25 @@ class AppSharedPref {
     return null;
   }
 
+  set isFirstDynamicTestTileLastDownload(bool? data) {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    _saveToDisk(
+        sprintf(_isFirstDynamicTestTileLastDownload, [courseCode, productCode]), data);
+  }
+
+  bool get isFirstDynamicTestTileLastDownload {
+    var courseCode = SessionManager.instance.selectedProduct.courseCode;
+    var productCode = SessionManager.instance.selectedProduct.productCode;
+    var data = _getFromDisk(
+      sprintf(_isFirstDynamicTestTileLastDownload, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return false;
+  }
+
   set dynamicSelectFromDate(String? data) {
     _saveToDisk(_dynamicSelectFromDate, data);
   }
@@ -1279,6 +1305,7 @@ class AppSharedPref {
   void setStringToPref({required String key, required String value}) {
     _saveToDisk(key, value);
   }
+
   void setBooleanToPref({required String key, required bool value}) {
     _saveToDisk(key, value);
   }
@@ -1286,6 +1313,7 @@ class AppSharedPref {
   void setDateToPref({required String key, required String value}) {
     _saveToDisk(key, value);
   }
+
   void setDateDiffToPref({required String key, required int value}) {
     _saveToDisk(key, value);
   }
@@ -1302,7 +1330,7 @@ class AppSharedPref {
     _saveToDisk(_userLectureBatchCode, data);
   }
 
-  String? get  userLectureBatchCode{
+  String? get userLectureBatchCode {
     var data = _getFromDisk(_userLectureBatchCode);
     if (data != null) {
       return data;
@@ -1314,7 +1342,7 @@ class AppSharedPref {
     _saveToDisk(_gamificationSession, data);
   }
 
-  String? get  gamificationSession{
+  String? get gamificationSession {
     var data = _getFromDisk(_gamificationSession);
     if (data != null) {
       return data;
@@ -1326,18 +1354,19 @@ class AppSharedPref {
     _saveToDisk(_gamificationEventSeq, data);
   }
 
-  int? get  gamificationEventSeq{
+  int? get gamificationEventSeq {
     var data = _getFromDisk(_gamificationEventSeq);
     if (data != null) {
       return data;
     }
     return 0;
   }
+
   set isSolution(int? data) {
     _saveToDisk(_isSolution, data);
   }
 
-  int? get  isSolution{
+  int? get isSolution {
     var data = _getFromDisk(_isSolution);
     if (data != null) {
       return data;
@@ -1345,12 +1374,11 @@ class AppSharedPref {
     return 0;
   }
 
-
   set testAttemptAPICalled(bool? data) {
     _saveToDisk(_testAttemptAPICalled, data);
   }
 
-  bool? get testAttemptAPICalled{
+  bool? get testAttemptAPICalled {
     var data = _getFromDisk(_testAttemptAPICalled);
     if (data != null) {
       return data;
@@ -1358,60 +1386,65 @@ class AppSharedPref {
     return false;
   }
 
+  set disableAppCode(bool? data) {
+    _saveToDisk(_disableAppCode, data);
+  }
 
-set sdCartLocation(bool? data)
-{
-  _saveToDisk(_sdCartLocationSet, data);
-}
+  bool? get disableAppCode {
+    var data = _getFromDisk(_disableAppCode);
+    if (data != null) {
+      return data;
+    }
+    return false;
+  }
+  set sdCartLocation(bool? data) {
+    _saveToDisk(_sdCartLocationSet, data);
+  }
 
-
-  bool get sdCartLocation{
+  bool get sdCartLocation {
     var data = _getFromDisk(_sdCartLocationSet);
     if (data != null) {
       return data;
     }
-    return  false;
-
+    return false;
   }
 
-  set productDBCopySuccessFull(bool? data)
-  {
+  set productDBCopySuccessFull(bool? data) {
     var courseCode = SessionManager.instance.selectedProduct.courseCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
-    _saveToDisk(sprintf( _productDBCopySuccessFull, [courseCode, productCode]), data);
+    _saveToDisk(
+        sprintf(_productDBCopySuccessFull, [courseCode, productCode]), data);
   }
 
-
-  bool get productDBCopySuccessFull{
+  bool get productDBCopySuccessFull {
     var courseCode = SessionManager.instance.selectedProduct.courseCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
 
-    var data = _getFromDisk(sprintf( _productDBCopySuccessFull, [courseCode, productCode]));
+    var data = _getFromDisk(
+        sprintf(_productDBCopySuccessFull, [courseCode, productCode]));
     if (data != null) {
       return data;
     }
-    return  false;
-
+    return false;
   }
-  set isFirstOpen(bool? data)
-  {
+
+  set isFirstOpen(bool? data) {
     _saveToDisk(_isFirstOpen, data);
   }
 
-
-  bool get isFirstOpen{
+  bool get isFirstOpen {
     var data = _getFromDisk(_isFirstOpen);
     if (data != null) {
       return data;
     }
-    return  false;
-
+    return false;
   }
 
   set isProductSubScripted(bool? data) {
     var courseCode = SessionManager.instance.selectedProduct.courseCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
-    _saveToDisk(sprintf(_isProductSubScripted, [courseCode, productCode]), data);
+    _saveToDisk(
+        sprintf(_isProductSubScripted, [courseCode, productCode]), data);
   }
 
   bool? get isProductSubScripted {
@@ -1419,6 +1452,23 @@ set sdCartLocation(bool? data)
     var productCode = SessionManager.instance.selectedProduct.productCode;
     var data = _getFromDisk(
       sprintf(_isProductSubScripted, [courseCode, productCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+   void setIsGenerateNewRandomSequence(String onlineStudentAssignmentId,bool data) {
+
+    _saveToDisk(
+        sprintf(_isGenerateNewRandomSequence, [onlineStudentAssignmentId]), data);
+  }
+
+  bool? getIsGenerateNewRandomSequence(String onlineStudentAssignmentId) {
+
+    var data = _getFromDisk(
+      sprintf(_isGenerateNewRandomSequence, [onlineStudentAssignmentId]),
     );
     if (data != null) {
       return data;

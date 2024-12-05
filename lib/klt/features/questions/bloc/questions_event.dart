@@ -33,6 +33,7 @@ final class KTQuestionsClickEndEvent extends KTQuestionsEvent {
 }
 
 final class KTQuestionsLoadQuestionsFromDbEvent extends KTQuestionsEvent {}
+final class KTQuestionsLoadRefreshEvent extends KTQuestionsEvent {}
 
 final class KTQuestionsSetUserSelectedAnswerEvent extends KTQuestionsEvent {
   final int index;
@@ -42,6 +43,13 @@ final class KTQuestionsSetUserSelectedAnswerEvent extends KTQuestionsEvent {
       {required this.index, required this.userSelectedAnswer});
 }
 
+final class KTQuestionsSetUserSelectedMultiAnswerEvent extends KTQuestionsEvent {
+  final int index;
+  final String? userSelectedAnswer;
+
+  KTQuestionsSetUserSelectedMultiAnswerEvent(
+      {required this.index, required this.userSelectedAnswer});
+}
 
 final class KTQuestionsSaveResultsEvent extends KTQuestionsEvent {
   final QuestionsOneTimeBloc questionOneTime;
@@ -53,5 +61,24 @@ final class KTQuestionsSaveResultsEvent extends KTQuestionsEvent {
     required this.welcomeBloc,
     required this.spentTimeSecond,
   });
+}
+
+final class KTQuestionsSelectFIBDialogEvent extends KTQuestionsEvent {
+  final QuestionsOneTimeBloc oneTimeBloc;
+  final int index;
+  KTQuestionsSelectFIBDialogEvent({required this.oneTimeBloc,required this.index});
+}
+final class KTQuestionsSelectMatchColumnDialogEvent extends KTQuestionsEvent {
+  final QuestionsOneTimeBloc oneTimeBloc;
+  final String initAnswer;
+  final int index;
+  KTQuestionsSelectMatchColumnDialogEvent({required this.oneTimeBloc,required this.initAnswer,required this.index});
+}
+
+final class KTQuestionsSelectOrderDialogEvent extends KTQuestionsEvent {
+  final QuestionsOneTimeBloc oneTimeBloc;
+  final int index;
+  final QuestionModel question;
+  KTQuestionsSelectOrderDialogEvent({required this.oneTimeBloc,required this.index, required this.question});
 }
 

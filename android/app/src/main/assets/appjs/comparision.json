@@ -1,0 +1,228 @@
+{
+  "Comparision": [
+    {
+      "MonthYear": "Sep,2017",
+      "data": [
+        {
+          "SubjectCode": "sample string 2",
+          "SubjectName": "Physics",
+          "OverallPercentage": 40,
+          "MyPercentage": 20,
+          "ComparisionType": "Need To Improve",
+          "ComparisionCode": "1",
+          "Message": "Your ward is weak in below concepts. We recommended your ward to study the following, which are available in R + App.",
+          "NeedToImprove": [
+            {
+              "Title": "Condition For A Point To Belong To Or Lie On A Locus",
+              "ChapterName": "Chapter Name: Locus",
+              "ChapterCode": "sample string 8",
+              "TopicName": "Topic Name: Equation Of Locus",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Sub Topic Name: Equation Of Locus",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Module Name: 04. Problems On Equation Of Locus",
+              "ModuleCode": "Subjective"
+            },
+            {
+              "Title": "Condition For A Point To Belong To Or Lie On A Locus",
+              "ChapterName": "Chapter Name: Locus",
+              "ChapterCode": "sample string 8",
+              "TopicName": "Topic Name: Equation Of Locus",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Sub Topic Name: Equation Of Locus",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Module Name: 04. Problems On Equation Of Locus",
+              "ModuleCode": "Subjective"
+            }
+          ]
+        },
+        {
+          "SubjectCode": "sample string 2",
+          "SubjectName": "Physics",
+          "OverallPercentage": 40,
+          "MyPercentage": 20,
+          "ComparisionType": "Neutral",
+          "ComparisionCode": "2",
+          "Message": "Your ward is weak in below concepts. We recommended your ward to study the following, which are available in R + App.",
+          "NeedToImprove": [
+            {
+              "Title": "2018-01-30 14:00",
+              "ChapterName": "lecture",
+              "ChapterCode": "sample string 8",
+              "TopicName": "sample string 9",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Subjective",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Subjective",
+              "ModuleCode": "Subjective"
+            }
+          ]
+        },
+        {
+          "SubjectCode": "sample string 2",
+          "SubjectName": "Physics",
+          "OverallPercentage": 40,
+          "MyPercentage": 20,
+          "ComparisionType": "Good Progress",
+          "ComparisionCode": "3",
+          "Message": "Your ward is good in below concepts. We recommended your ward to study the following, which are available in R + App.",
+          "NeedToImprove": [
+            {
+              "Title": "2018-01-30 14:00",
+              "ChapterName": "lecture",
+              "ChapterCode": "sample string 8",
+              "TopicName": "sample string 9",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Subjective",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Subjective",
+              "ModuleCode": "Subjective"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "MonthYear": "Oct,2017",
+      "data": [
+        {
+          "SubjectCode": "sample string 2",
+          "SubjectName": "Physics",
+          "OverallPercentage": 40,
+          "MyPercentage": 20,
+          "ComparisionType": "Need To Improve",
+          "ComparisionCode": "1",
+          "Message": "Your ward is weak in below concepts. We recommended your ward to study the following, which are available in R + App.",
+          "NeedToImprove": [
+            {
+              "Title": "2018-01-30 14:00",
+              "ChapterName": "lecture",
+              "ChapterCode": "sample string 8",
+              "TopicName": "sample string 9",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Subjective",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Subjective",
+              "ModuleCode": "Subjective"
+            }
+          ]
+        },
+        {
+          "SubjectCode": "sample string 2",
+          "SubjectName": "Physics",
+          "OverallPercentage": 40,
+          "MyPercentage": 20,
+          "ComparisionType": "Neutral",
+          "ComparisionCode": "2",
+          "Message": "Your ward is weak in below concepts. We recommended your ward to study the following, which are available in R + App.",
+          "NeedToImprove": [
+            {
+              "Title": "2018-01-30 14:00",
+              "ChapterName": "lecture",
+              "ChapterCode": "sample string 8",
+              "TopicName": "sample string 9",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Subjective",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Subjective",
+              "ModuleCode": "Subjective"
+            }
+          ]
+        },
+        {
+          "SubjectCode": "sample string 2",
+          "SubjectName": "Physics",
+          "OverallPercentage": 40,
+          "MyPercentage": 20,
+          "ComparisionType": "Good Progress",
+          "ComparisionCode": "3",
+          "Message": "Your ward is good in below concepts. We recommended your ward to study the following, which are available in R + App.",
+          "NeedToImprove": [
+            {
+              "Title": "2018-01-30 14:00",
+              "ChapterName": "lecture",
+              "ChapterCode": "sample string 8",
+              "TopicName": "sample string 9",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Subjective",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Subjective",
+              "ModuleCode": "Subjective"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "MonthYear": "Nov,2017",
+      "data": [
+        {
+          "SubjectCode": "sample string 2",
+          "SubjectName": "Physics",
+          "OverallPercentage": 40,
+          "MyPercentage": 20,
+          "ComparisionType": "Need To Improve",
+          "ComparisionCode": "1",
+          "Message": "Your ward is weak in below concepts. We recommended your ward to study the following, which are available in R + App.",
+          "NeedToImprove": [
+            {
+              "Title": "2018-01-30 14:00",
+              "ChapterName": "lecture",
+              "ChapterCode": "sample string 8",
+              "TopicName": "sample string 9",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Subjective",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Subjective",
+              "ModuleCode": "Subjective"
+            }
+          ]
+        },
+        {
+          "SubjectCode": "sample string 2",
+          "SubjectName": "Physics",
+          "OverallPercentage": 40,
+          "MyPercentage": 20,
+          "ComparisionType": "Neutral",
+          "ComparisionCode": "2",
+          "Message": "Your ward is weak in below concepts. We recommended your ward to study the following, which are available in R + App.",
+          "NeedToImprove": [
+            {
+              "Title": "2018-01-30 14:00",
+              "ChapterName": "lecture",
+              "ChapterCode": "sample string 8",
+              "TopicName": "sample string 9",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Subjective",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Subjective",
+              "ModuleCode": "Subjective"
+            }
+          ]
+        },
+        {
+          "SubjectCode": "sample string 2",
+          "SubjectName": "Physics",
+          "OverallPercentage": 40,
+          "MyPercentage": 20,
+          "ComparisionType": "Good Progress",
+          "ComparisionCode": "3",
+          "Message": "Your ward is good in below concepts. We recommended your ward to study the following, which are available in R + App.",
+          "NeedToImprove": [
+            {
+              "Title": "2018-01-30 14:00",
+              "ChapterName": "lecture",
+              "ChapterCode": "sample string 8",
+              "TopicName": "sample string 9",
+              "TopicCode": "Subjective",
+              "SubTopicName": "Subjective",
+              "SubTopicCode": "Subjective",
+              "ModuleName": "Subjective",
+              "ModuleCode": "Subjective"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

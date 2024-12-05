@@ -20,7 +20,7 @@ class RoboAssessDBManager {
   static late Database _roboAssessDatabase;
 
   static const _databaseVersion = 1;
-  static const databaseName = "roboAssess.db";
+  static const databaseName = "roboassess.db";
 
   ///RoboAssess DB
 
@@ -364,6 +364,7 @@ class RoboAssessDBManager {
       ${RoboAssessDBTableColumn.colDynamicTestQuestionTextualSolutionViewed} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionAvSolutionView} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionTaTsolutionViewed} INTEGER DEFAULT 0 ,
+      ${RoboAssessDBTableColumn.colDynamicTestQuestionQuestionSubmitted} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionCorrectToIncorrect} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionIncorrectToCorrect} INTEGER DEFAULT 0 ,
       ${RoboAssessDBTableColumn.colDynamicTestQuestionIncorrectToIncorrect} INTEGER DEFAULT 0 ,
@@ -385,7 +386,7 @@ class RoboAssessDBManager {
 
 
   //
-  Future<Database> get database async {
+  Future<Database> get roboAssessDatabase async {
     // if _database is null we instantiate it
     _roboAssessDatabase = await initDB();
     return _roboAssessDatabase;
@@ -393,9 +394,10 @@ class RoboAssessDBManager {
 
   /// initialize DB
   initDB() async {
-    Directory documentsDirectory = await getApplicationDocumentsDirectory();
+
+      Directory documentsDirectory = await getApplicationDocumentsDirectory();
     String path = join(documentsDirectory.path, databaseName);
-      try {
+
         return await openDatabase(
             path, version: _databaseVersion, onOpen: (db) {},
             onCreate: (Database db, int version) async {
@@ -410,33 +412,19 @@ class RoboAssessDBManager {
               await db.execute(createDynamicTestQuestionDetailsTableQuery);
               await db.execute(createDynamicTestRandomSequenceTableQuery);
             });
-      }catch(e)
-    {
-       AppLogger.log("error in execute   DB  : ${e}");
-    }
+
   }
 
-  Future<int?> insert(String dBName, String table, Map<String, dynamic> row,
-      bool isReplace) async {
-    try {
-      Database db = await database;
 
-      return await db.insert(table, row,
-          conflictAlgorithm: isReplace == true
-              ? ConflictAlgorithm.replace
-              : ConflictAlgorithm.fail);
-    } catch (e) {
-    }
-    return null;
-  }
 
   Future<List<Map<String, dynamic>>?> queryAllRows(
       String dBName, String table) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
 
       return await db.query(table);
     } catch (e) {
+      print(" roboAssess queryAllRows error ---> : ${e.toString()}");
     }
     return null;
   }
@@ -444,42 +432,44 @@ class RoboAssessDBManager {
   Future<List<Map<String, dynamic>>?> queryRows(String dBName, String table,
       String whereCondition, List<dynamic> arguments) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
 
       return await db.query(table, where: whereCondition, whereArgs: arguments);
     } catch (e) {
+      print(" roboAssess queryRows error ---> : ${e.toString()}");
     }
     return null;
   }
 
   Future<List<Map<String, dynamic>>?> rawQueryRows(String query) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       return await db.rawQuery(query);
     } catch (e) {
+      AppLogger.log(e.toString());
     }
   }
 
   Future<int?> update(String dBName, String table, String whereCondition,
       List<dynamic> arguments, Map<String, dynamic> row) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       final result = await db.update(table, row,
           where: whereCondition, whereArgs: arguments);
       return result;
     } catch (e) {
-      print(e);
+      print(" roboAssess update error ---> : ${e.toString()}");
     }
     return null;
   }
   Future<int?> insertWithConfig(String table, Map<String, dynamic> row) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       final result = await db.insert(table, row,
           conflictAlgorithm: ConflictAlgorithm.ignore);
       return result;
     } catch (e) {
-      AppLogger.log(" error in insertWithConfig : ${e}");
+      print(" roboAssess insertWithConfig error ---> : ${e.toString()}");
     }
     return null;
   }
@@ -490,12 +480,12 @@ class RoboAssessDBManager {
       String? whereCondition,
       ) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       final result = await db.update(table, row,
           where: whereCondition, conflictAlgorithm: ConflictAlgorithm.ignore);
       return result;
     } catch (e) {
-      print(e);
+      print(" roboAssess updateConfig error ---> : ${e.toString()}");
     }
     return null;
   }
@@ -507,18 +497,18 @@ class RoboAssessDBManager {
        )
    async{
      try {
-       Database db = await database;
+       Database db = await roboAssessDatabase;
        final result = await db.rawUpdate(row,[argument]);
 
      } catch (e) {
-       print(e);
+       print(" roboAssess rawUpdate error ---> : ${e.toString()}");
      }
    }
 
   Future<int?> delete(String dBName, String table, String whereCondition,
       List<dynamic> arguments) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
       final result =
           await db.delete(table, where: whereCondition, whereArgs: arguments);
       return result;
@@ -530,7 +520,7 @@ class RoboAssessDBManager {
 
   Future<int?> deleteAll(String dBName, String table) async {
     try {
-      Database db = await database;
+      Database db = await roboAssessDatabase;
 
       return await db.delete(table);
     } catch (e) {

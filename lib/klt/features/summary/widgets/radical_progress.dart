@@ -30,10 +30,10 @@ class RadicalProgress extends StatelessWidget {
                 endAngle: 0,
                 showLabels: false,
                 showTicks: false,
-                axisLineStyle: const AxisLineStyle(
+                axisLineStyle: AxisLineStyle(
                   thickness: 0.2,
                   cornerStyle: CornerStyle.bothFlat,
-                  color: Colors.grey,
+                  color: HexColor.fromHex("#a9c7d8"),
                   thicknessUnit: GaugeSizeUnit.factor,
                 ),
                 pointers: <GaugePointer>[

@@ -28,6 +28,16 @@ class SubjectListModel {
     isDeleted = json['IsDeleted'];
     isNew = json['IsNew'];
   }
+  SubjectListModel.fromMap(Map<String, dynamic> json) {
+    subjectCode = json['SubjectCode'];
+    subjectName = json['SubjectName'];
+    subjectDisplayName = json['SubjectDisplayName'];
+    subjectSequenceNo =int.tryParse(json['SubjectSequenceNo']);
+    subjectIconText = json['SubjectIconText'];
+    subjectColor = json['SubjectbgColor'];
+    isDeleted = json['IsDeleted'];
+    isNew = json['IsNew'];
+  }
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};

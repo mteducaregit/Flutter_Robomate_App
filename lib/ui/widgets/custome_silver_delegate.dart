@@ -19,26 +19,26 @@ class CustomSliverDelegate extends SliverPersistentHeaderDelegate {
         children: [
           Expanded(
             flex: 6,
-            child: Text(
-              "Table of Content",
-              style:
-                  const PoppinsTextStyle.bold(color: Colors.black54).size16(),
-            ),
+            child: Text("Table of Content",
+                style: TextStyle(fontFamily: "OpenSans", color: Colors.black)
+                    .size16()
+                // const PoppinsTextStyle.bold(color: Colors.black54).size16(),
+                ),
           ),
           const Expanded(
             flex: 1,
             child: Text(
               "Ů",
               style: TextStyle(
-                  fontFamily: 'Robo', fontSize: 20, color: Colors.black54),
+                  fontFamily: 'Robo', fontSize: 25, color: Colors.black),
             ),
           ),
           const Expanded(
             flex: 1,
             child: Text(
-              "Æ",
+              "ç",
               style: TextStyle(
-                  fontFamily: 'Robo', fontSize: 20, color: Colors.black54),
+                  fontFamily: 'Robo', fontSize: 25, color: Colors.black),
             ),
           )
         ],

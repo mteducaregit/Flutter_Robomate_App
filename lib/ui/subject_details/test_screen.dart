@@ -1,10 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 
-import '../../bloc/subject_details/course_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/test_bloc.dart';
-import '../../bloc/subject_details/test_list_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../models/chapter_module_model.dart';
@@ -52,18 +50,13 @@ class _TestScreenState extends BaseState<TestScreen>
 
   @override
   Widget build(BuildContext context) {
-    if (_tabController != null) {
-      int selectedIndex =
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!);
+    try {
+      if (_tabController != null) {
+      _tabController!.animateTo(SessionManager.instance.selectedSubjectIndex);
 
-      if (selectedIndex >= 0 && selectedIndex < _tabs.length) {
-        _tabController?.animateTo(selectedIndex);
+  // _tabController?.animateTo(_listSubject.indexOf(SessionManager.instance.selectedSubject!));
       }
-    }
-    /* if (_tabController != null) {
-      _tabController?.animateTo(
-          _listSubject.indexOf(SessionManager.instance.selectedSubject!));
-    }*/
+    } catch (e) {}
     return Scaffold(
       appBar: context.deviceType() == ScreenType.mobile
           ? buildAppBar(context)
@@ -201,11 +194,14 @@ class _TestScreenState extends BaseState<TestScreen>
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
             onTap: () {
+
               handleSyncActionBar();
             },
-            child: const Text("S",
-                style: TextStyle(
-                    fontFamily: 'Robo', fontSize: 25, color: Colors.white)),
+            child: const Text(
+              "S",
+              style: TextStyle(
+                  fontFamily: 'Robo', fontSize: 25, color: Colors.white),
+            ),
           ),
         )
       ],
@@ -274,9 +270,11 @@ class _TestScreenState extends BaseState<TestScreen>
   }
 
   void _handleTabSelection() {
+    SessionManager.instance.selectedSubjectIndex =_tabController?.index ?? 0;
     SessionManager.instance.selectedSubject = SessionManager
         .instance.listSubject
         .elementAtOrNull(_tabController?.index ?? 0);
+
     getChapterList();
     setState(() {});
   }

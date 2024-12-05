@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/bloc/sync_bloc.dart';
@@ -21,7 +22,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   SyncBloc bloc = SyncBloc();
   final DateFormat formateDMYH = DateFormat('dd MMM yyyy HH:mm:ss');
   final DateFormat formateYMD = DateFormat('yyyy-MM-dd HH:mm:ss');
-
+  bool _isBackButtonEnabled = true;
   @override
   void initState() {
     AppLogger.log("initState");
@@ -33,7 +34,11 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+     return WillPopScope(
+        onWillPop: () async {
+      return _isBackButtonEnabled;
+    },
+    child:  Scaffold(
       backgroundColor: Colors.grey.shade500,
       appBar: appBar(),
       body: BlocBuilder<SyncBloc, SyncState>(
@@ -64,15 +69,20 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
               ),
             );
           }),
+    ),
     );
   }
 
   PreferredSizeWidget appBar() {
     return AppBar(
-      backgroundColor: primaryColor,
+      systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: primaryColor,
+      ),
+      backgroundColor: Colors.redAccent[700],
       title: Text(
         "Synchronize Data/Content",
-        style: PoppinsTextStyle.medium(color: Colors.white).size16(),
+        style: const TextStyle(fontFamily: "OpenSans", color: Colors.white)
+            .size16(), //PoppinsTextStyle.medium(color: Colors.white).size16(),
       ),
     );
   }
@@ -87,7 +97,9 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
           children: [
             Text(
               "Upload All Data",
-              style: PoppinsTextStyle.medium().size16(),
+              style: const TextStyle(
+                      fontFamily: "OpenSans", fontWeight: FontWeight.bold)
+                  .size16(), //PoppinsTextStyle.medium().size16(),
             ),
             Opacity(
               opacity: status.upActivityEnabled == true ||
@@ -166,7 +178,9 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
           children: [
             Text(
               "Download Updates",
-              style: const PoppinsTextStyle.medium().size16(),
+              style: const TextStyle(
+                      fontFamily: "OpenSans", fontWeight: FontWeight.bold)
+                  .size16(), //const PoppinsTextStyle.medium().size16(),
             ),
             Text(
               "No data available in download",
@@ -434,7 +448,9 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
             child: ListTile(
               title: Text(
                 title,
-                style: PoppinsTextStyle.medium().size14(),
+                style: const TextStyle(
+                        fontFamily: "OpenSans", fontWeight: FontWeight.bold)
+                    .size14(), //PoppinsTextStyle.medium().size14(),
               ),
               subtitle: Text(
                 subTitle,
@@ -449,7 +465,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                     iconData ?? "",
                     style: TextStyle(
                         fontFamily: "Robo",
-                        color: iconColor ?? Colors.green.shade800,
+                        color: iconColor ?? Colors.green,
                         fontSize: 25),
                   ),
                 ),
@@ -474,7 +490,7 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
                   iconData ?? "",
                   style: TextStyle(
                       fontFamily: "Robo",
-                      color: iconColor ?? Colors.green.shade800,
+                      color: iconColor ?? Colors.green,
                       fontSize: 25),
                 ),
               ),
@@ -483,52 +499,75 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleChapterTest(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc
         .handleChapterTest(status.testList)
-        .then((value) => hideLoader(context));
+        .then((value) {
+      _isBackButtonEnabled = true;
+      hideLoader(context);
+    } );
   }
 
   handleUpdateContent(SyncState status) async {
     if (pref.isUATProduct == true) {
       showLoaderWithText(context, "Please wait while syncing your data...");
-
+      _isBackButtonEnabled = false;
       await bloc.updateContent().then((value) {
+        _isBackButtonEnabled = true;
         hideLoader(context);
       });
     } else {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       await bloc.getVersionUpdate().then((value) {
         AppMessage.showDownloadPopup(
-            context: context, content: value, bloc: bloc);
+            context: context, content: value, bloc: bloc, onProgress: (received,total){
+              showProgress(received, total);
+        });
       });
     }
   }
 
   handleUpdateLecture(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleUpdateLecture().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
     });
   }
-
+  void showProgress(int received, int total) {
+    showLoaderWithText(
+      context,
+      "$received of $total tests loaded.",
+    );
+  }
   handleUpdateTest(SyncState status) async {
-    showLoaderWithText(context, "Please wait while syncing your data...");
-    await bloc.handleUpdateTest().then((value) {
+    _isBackButtonEnabled = false;
+   // showLoaderWithText(context, "Please wait while syncing your data...");
+    await bloc.handleUpdateTest(onProgress: (received, total) {
+      showProgress(received, total);
+    }).then((value) {
+      _isBackButtonEnabled = true;
       AppMessage.successMessage("Your data has been successfully updated.");
       hideLoader(context);
       if (value) {
         bloc.getVersionUpdate().then((value) {
           AppMessage.showDownloadPopup(
-              context: context, content: value, bloc: bloc);
+              context: context, content: value, bloc: bloc, onProgress: (received,total){
+            showProgress(received, total);
+          });
         });
       }
     });
   }
 
   handleUpdateTestActivation(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleUpdateTestActivation().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
@@ -537,8 +576,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleBatchDetails(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleBatchDetails().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
@@ -547,8 +588,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleUserProductDetails(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleProductDetails().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
@@ -557,8 +600,10 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleUserDetails() async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleUserDetails().then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
       if (value) {
         AppMessage.successMessage("Your data has been successfully updated.");
@@ -567,11 +612,13 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
   }
 
   handleChapterLock() async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc.handleChapterLock().then((value) {
       setState(() {
         pref.chapterActivationDownloadDiff = 0;
       });
+      _isBackButtonEnabled = true;
       AppMessage.successMessage("Your data has been successfully updated.");
       hideLoader(context);
       /*if (value) {
@@ -616,15 +663,22 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
 
   handleMyActivity(SyncState status) async {
     showLoaderWithText(context, "Please wait while syncing your data...");
+    _isBackButtonEnabled = false;
     await bloc.handleMyActivity(status.activityList).then((value) {
+      _isBackButtonEnabled = true;
       hideLoader(context);
     });
   }
 
   handleUploadUserLecture(SyncState status) async {
+    _isBackButtonEnabled = false;
     showLoaderWithText(context, "Please wait while syncing your data...");
     await bloc
         .handleUploadUserLecture(contentList: status.lectureList)
-        .then((value) => hideLoader(context));
+        .then((value) {
+      _isBackButtonEnabled = true;
+      hideLoader(context);
+    }
+    );
   }
 }

@@ -34,7 +34,7 @@ class ContentStructureModel {
               ProductContentDetailModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       subject: (json['subjects'] as List<dynamic>)
-          .map((e) => SubjectListModel.fromJson(e as Map<String, dynamic>))
+          .map((e) => SubjectListModel.fromMap(e as Map<String, dynamic>))
           .toList(),
       chapter: (json['chapters'] as List<dynamic>)
           .map((e) => ChapterModel.fromJson(e as Map<String, dynamic>))
@@ -49,7 +49,7 @@ class ContentStructureModel {
           .map((e) => ChapterModuleModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       lessonPlan: (json['lessonplan'] as List<dynamic>)
-          .map((e) => LessonPlanModel.fromJson(e as Map<String, dynamic>))
+          .map((e) => LessonPlanModel.fromMap(e as Map<String, dynamic>))
           .toList(),
       //  testCodes: (json['Test'] as List<dynamic>).map((e) => e as String).toList(),
     );

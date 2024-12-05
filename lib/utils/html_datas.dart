@@ -1,10 +1,8 @@
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 
-
 class HTMLDatas {
-
-  static  String loadHTMLData(String data, bool screenTypeMobile) {
+  static String loadHTMLData(String data, bool screenTypeMobile) {
     StringBuffer str = StringBuffer();
     str.write('<!DOCTYPE html>');
     str.write('<html>');
@@ -22,16 +20,8 @@ class HTMLDatas {
         '<link rel="stylesheet" href="file:///android_asset/style.css" type="text/css" />');
     if (data.toLowerCase().contains("akrutidevnatraj") ||
         data.toLowerCase().contains("akruti_marathi")) {
-      str.write('<style type="text/css">\n'
-          '@font-face {font-family:"Akruti";\n'
-          'src: url("file:///android_asset/fonts/AakritiRegular.ttf");}' +
-          '\n' +
-          '@font-face {font-family:"Akruti_Marathi";\n'
-              'src: url("file:///android_asset/fonts/AKRUTI_L.ttf");}' +
-          '\n' +
-          '@font-face {font-family:"akrutidevnatraj";' +
-          'src: url("file:///android_asset/fonts/akrutidevnatrajnormal.ttf");}' +
-          '\n');
+      str.write(
+          '<style type="text/css">\n@font-face {font-family:"Akruti";\nsrc: url("file:///android_asset/fonts/AakritiRegular.ttf");}\n@font-face {font-family:"Akruti_Marathi";\nsrc: url("file:///android_asset/fonts/AKRUTI_L.ttf");}\n@font-face {font-family:"akrutidevnatraj";src: url("file:///android_asset/fonts/akrutidevnatrajnormal.ttf");}\n');
       str.write(applySymbolFont());
       str.write('\n');
       str.write('p {\n'
@@ -39,11 +29,11 @@ class HTMLDatas {
           '}\n');
       str.write(
           '#questionTemplateQuestion > table > tbody > tr:first-child > td:first-child {\n'
-              '            min-width: 30px;\n'
-              '        #questionTemplateQuestion > table > tbody > tr > td:last-child {\n'
-              '            min-width: 15px;\n'
-              '            text-align: left !important;\n'
-              '        }');
+          '            min-width: 30px;\n'
+          '        #questionTemplateQuestion > table > tbody > tr > td:last-child {\n'
+          '            min-width: 15px;\n'
+          '            text-align: left !important;\n'
+          '        }');
       str.write('</style>');
     }
     // Replace "your_mathjax_delimeter" with your actual MathJax delimiter
@@ -60,19 +50,24 @@ class HTMLDatas {
     return str.toString();
   }
 
-   static String loadInfo(String info, bool isScreenTypeMobile) {
+  static String loadInfo(String info, bool isScreenTypeMobile) {
     StringBuffer str = StringBuffer();
     str.write('<!DOCTYPE html>');
     str.write('<html>');
     str.write('<head>');
-    str.write('<meta http-equiv="content-type" content="text/html; charset=UTF-8">');
+    str.write(
+        '<meta http-equiv="content-type" content="text/html; charset=UTF-8">');
     if (isScreenTypeMobile) {
-      str.write('<link rel="stylesheet" href="assets/mt_template.css" type="text/css" />');
+      str.write(
+          '<link rel="stylesheet" href="assets/mt_template.css" type="text/css" />');
     } else {
-      str.write('<link rel="stylesheet" href="assets/mt_template_tablet.css" type="text/css" />');
+      str.write(
+          '<link rel="stylesheet" href="assets/mt_template_tablet.css" type="text/css" />');
     }
-    str.write('<link rel="stylesheet" href="assets/style.css" type="text/css" />');
-    if (info.toLowerCase().contains("akrutidevnatraj") || info.toLowerCase().contains("akruti_marathi")) {
+    str.write(
+        '<link rel="stylesheet" href="assets/style.css" type="text/css" />');
+    if (info.toLowerCase().contains("akrutidevnatraj") ||
+        info.toLowerCase().contains("akruti_marathi")) {
       str.write('''
         <style type="text/css">
           @font-face {font-family:"Renfrew"; src:url("assets/fonts/RENFREWN.ttf");}
@@ -86,7 +81,7 @@ class HTMLDatas {
       str.write('''
         <script type="text/x-mathjax-config">
           MathJax.Hub.Config({
-            tex2jax: {inlineMath: [["\$","\$\"],["\\(","\\)"]]},
+            tex2jax: {inlineMath: [["\$","\$"],["\\(","\\)"]]},
             webFont: "STIX-Web",
             imageFont: null,
             MathMenu: { showRenderer: false },
@@ -98,22 +93,23 @@ class HTMLDatas {
       ''');
       str.write(applySymbolFont());
       str.write('</style>');
-      str.write('<script type="text/javascript" src="assets/MathJax/MathJax.js?config=TeX-AMS_HTML-full"></script>');
+      str.write(
+          '<script type="text/javascript" src="assets/MathJax/MathJax.js?config=TeX-AMS_HTML-full"></script>');
     }
     str.write('<script src="assets/appjs/jquery-2.2.0.min.js"></script>');
     if (info.contains("\$\$")) {
-      str.write("<script>\n\$(document).ready(function(){\n        \$(\"#div1\").fadeIn(3000);\n});</script>");
+      str.write(
+          "<script>\n\$(document).ready(function(){\n        \$(\"#div1\").fadeIn(3000);\n});</script>");
     } else {
       str.write(
-          "<script>\n\$(document).ready(function(){\n        \$(\"#div1\").fadeIn(0);\n});</script>"
-
-      );
+          "<script>\n\$(document).ready(function(){\n        \$(\"#div1\").fadeIn(0);\n});</script>");
     }
     str.write('</head>');
     str.write('<body>');
     str.write('<form id="sampleform">');
     str.write('<h3>');
-    str.write('<div id="div1" style="font-size:16px; display:none;">$info</div>');
+    str.write(
+        '<div id="div1" style="font-size:16px; display:none;">$info</div>');
     str.write('</h3>');
     str.write('</form>');
     str.write('</body></html>');
@@ -121,17 +117,15 @@ class HTMLDatas {
     return str.toString();
   }
 
-  static  String applySymbolFont() {
+  static String applySymbolFont() {
     String strReturn = "";
     // Implement your symbol font logic here
-    strReturn = "@font-face {font-family:\"symbol\";" +
+    strReturn = "@font-face {font-family:\"symbol\";"
         "src: url(\"file:///android_asset/fonts/symbol.ttf\");}\n";
-    strReturn = strReturn +
-        "@font-face {font-family:\"Renfrew\";" +
-        "src:url(\"file:///android_asset/fonts/RENFREWN.ttf\");}\n";
-    strReturn = strReturn +
-        "@font-face {font-family:\"Rupee Foradian\";" +
-        "src: url(\"file:///android_asset/fonts/Rupee_Foradian_0.ttf\");}";
+    strReturn =
+        "$strReturn@font-face {font-family:\"Renfrew\";src:url(\"file:///android_asset/fonts/RENFREWN.ttf\");}\n";
+    strReturn =
+        "$strReturn@font-face {font-family:\"Rupee Foradian\";src: url(\"file:///android_asset/fonts/Rupee_Foradian_0.ttf\");}";
     return strReturn;
   }
 
@@ -152,8 +146,7 @@ class HTMLDatas {
     return str.toString();
   }
 
-
-  static  Future<bool> createTestHtmlFile(String data, String fileName) async {
+  static Future<bool> createTestHtmlFile(String data, String fileName) async {
     bool isSuccess = true;
     try {
       Directory? externalDir = await getExternalStorageDirectory();
@@ -161,7 +154,8 @@ class HTMLDatas {
         return false;
       }
 
-      String filePath = '${externalDir.path}${Platform.pathSeparator}TEST${Platform.pathSeparator}$fileName';
+      String filePath =
+          '${externalDir.path}${Platform.pathSeparator}TEST${Platform.pathSeparator}$fileName';
 
       if (await createDirIfNotExists(filePath)) {
         File testFile = File(filePath);
@@ -172,24 +166,22 @@ class HTMLDatas {
         await testFile.writeAsString(data, mode: FileMode.append);
       }
     } catch (ex) {
-      print(ex.toString());
       isSuccess = false;
     }
     return isSuccess;
   }
 
-   static Future<bool> createDirIfNotExists(String filePath) async {
+  static Future<bool> createDirIfNotExists(String filePath) async {
     try {
-      String dirPath = filePath.substring(0, filePath.lastIndexOf(Platform.pathSeparator));
+      String dirPath =
+          filePath.substring(0, filePath.lastIndexOf(Platform.pathSeparator));
       Directory dir = Directory(dirPath);
       if (!await dir.exists()) {
         await dir.create(recursive: true);
       }
       return true;
     } catch (e) {
-      print(e.toString());
       return false;
     }
   }
-
 }

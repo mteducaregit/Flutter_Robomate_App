@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -15,63 +16,83 @@ import '../helpers/fl_helper.dart';
 import '../storage/app_shared_pref.dart';
 
 class Utils {
-  static Future<bool?> AFLogEvent(String eventName, Map<String,dynamic> eventValues) async {
+  static String searchHelpText = "Search \n Quickly search a particular book by typing say the book title";
+  static String searchVideoHelpText = "Search \n Quickly search a particular video by typing say the video title";
+
+  static  String subjectListHelpText =
+      "Subject \n Select a to view books associated with it.";
+  static String buyNowHelpText =
+      "BUY NOW \n Buy/Subscribe/Renew your courses,Test Series,eBooks,etc.online.";
+  static String syncHelpText="Sync \n sync icon allows you to sync,upload and download course data.";
+  static String filterHelpText="Quickly find the test of your interest by applying filters such as attempted/non-attempted, subjective/objective, active, etc.";
+  static String courseHelpText="Course \n Displays Table of Contents of your course with % completion status . Expand a chapter and select a module to view the video.";
+  static String testHelpText="Test \n Access various tests associated with video  lecture and chapter.";
+  static String revisionHelpText="Add to Revision list  \n Displays subject wise consolidated list of lectures(videos) marked for Revision.";
+  static String savedHelpText="Saved Lectures  \n Displays all the videos lectures you have saved locally .\n  You can select any videos to view it offline. ";
+  static String communityHelpText="Community Page  \n Displays the  all community discuss in course";
+
+
+
+  static Future<bool?> AFLogEvent(
+      String eventName, Map<String, dynamic> eventValues) async {
     bool? logResult;
     try {
-      logResult = await AfHelper.instance.appsflyerSdk.logEvent("${eventName}_flutter", eventValues);
+      logResult = await AfHelper.instance.appsflyerSdk
+          .logEvent("${eventName}_flutter", eventValues);
     } catch (e) {
       print("Failed to log event: $e");
     }
     return logResult;
   }
-  static Future<void> FALogEvent(String eventName, Map<String, dynamic> eventValues) async {
+
+  static Future<void> FALogEvent(
+      String eventName, Map<String, dynamic> eventValues) async {
     try {
       FAHelper analyticsService = FAHelper();
       await analyticsService.logEvent(
         "${eventName}_flutter",
         eventValues,
       );
-
     } catch (e) {
       print("Failed to log event: $e");
     }
   }
 
-  static Future<void> FLlogEvent(String eventName, Map<String, dynamic> eventValues) async {
+  static Future<void> FLlogEvent(
+      String eventName, Map<String, dynamic> eventValues) async {
     try {
       FLHelper flService = FLHelper();
       await flService.logEvent(
         "${eventName}_flutter",
         eventValues,
       );
-
     } catch (e) {
       print("Failed to log event: $e");
     }
   }
 
-  static Future<void> FLlogAddToCart(String? id,double price, Map<String, dynamic> eventValues) async {
+  static Future<void> FLlogAddToCart(
+      String? id, double price, Map<String, dynamic> eventValues) async {
     try {
       FLHelper flService = FLHelper();
       await flService.logAddToCart(
-        id??"",
+        id ?? "",
         price,
         eventValues,
       );
-
     } catch (e) {
       print("Failed to log event: $e");
     }
   }
 
-  static Future<void> FLlogPurchase(double amount, Map<String, dynamic> eventValues) async {
+  static Future<void> FLlogPurchase(
+      double amount, Map<String, dynamic> eventValues) async {
     try {
       FLHelper flService = FLHelper();
       await flService.logPurchase(
         amount,
         eventValues,
       );
-
     } catch (e) {
       print("Failed to log event: $e");
     }
@@ -95,23 +116,30 @@ class Utils {
       }
     }
   }
-  static Future<bool> copyStringToDestination(
-      String image, String dPath) async {
+
+  static Future<bool> copyStringToDestination(String thumVideoPath, String dPath) async {
+    File sourceFile = File(thumVideoPath);
     File destFile = File(dPath);
 
     if (await destFile.exists()) {
       return true;
     } else {
       try {
-        final buffer = utf8.encode(image);
-        await destFile.writeAsBytes(buffer);
+        // Read the source image file as bytes
+        final imageBytes = await sourceFile.readAsBytes();
+
+        // Write the bytes to the destination file
+        await destFile.writeAsBytes(imageBytes);
+
         return true;
       } catch (e) {
-        print('Error copying bitmap to destination: $e');
+        print('Error copying image to destination: $e');
         return false;
       }
     }
   }
+
+
   static Future<String?> getTimeInFormatKMMA(String date) async {
     String time = '';
     try {
@@ -188,7 +216,17 @@ class Utils {
     Duration difference = dtTwo.difference(dtOne);
     return difference.inMilliseconds;
   }
-
+  static Future<File> getPdfFile(String userCode, int assignmentID) async {
+    final directory = await getExternalStorageDirectory();
+    final path = '${directory?.path}/$userCode/$assignmentID/$assignmentID.pdf';
+    final pdfFile = File(path);
+    return pdfFile;
+  }
+  static String getRandomString(int length) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    final random = Random();
+    return List.generate(length, (index) => chars[random.nextInt(chars.length)]).join();
+  }
   static String generateSortedAnswer(String answer) {
     List<String> digits = answer.split(',');
 
@@ -255,13 +293,13 @@ class Utils {
 
     while (!currentDate.isAfter(dateTo)) {
       dates.add(dateFormat.format(currentDate));
-      currentDate = currentDate.add(Duration(days: 1));
+      currentDate = currentDate.add(const Duration(days: 1));
     }
 
     return dates;
   }
 
-  static  bool isDeviceDateDiffer(DateTime startDate, DateTime endDate) {
+/*  static bool isDeviceDateDiffer(DateTime startDate, DateTime endDate) {
     bool isDiffer = false;
     Duration difference = endDate.difference(startDate);
 
@@ -274,25 +312,44 @@ class Utils {
     int hoursInMilli = minutesInMilli * 60;
     int daysInMilli = hoursInMilli * 24;
 
-    int elapsedDays = difference.inMilliseconds ~/ daysInMilli;
+    int elapsedDays = difference.inMilliseconds / daysInMilli;
     int remainingMillis = difference.inMilliseconds % daysInMilli;
 
-    int elapsedHours = remainingMillis ~/ hoursInMilli;
+    int elapsedHours = remainingMillis / hoursInMilli;
     remainingMillis = remainingMillis % hoursInMilli;
 
-    int elapsedMinutes = remainingMillis ~/ minutesInMilli;
+    int elapsedMinutes = remainingMillis / minutesInMilli;
     remainingMillis = remainingMillis % minutesInMilli;
 
-    int elapsedSeconds = remainingMillis ~/ secondsInMilli;
+    int elapsedSeconds = remainingMillis / secondsInMilli;
 
     if (elapsedDays > 0 || elapsedHours.abs() > 2) {
       isDiffer = true;
     }
 
     return isDiffer;
+  }*/
+  static bool isDeviceDateDiffer(DateTime startDate, DateTime endDate) {
+    Duration difference = endDate.difference(startDate);
+    bool isDiffer = false;
+
+    print('Start Date: $startDate');
+    print('End Date: $endDate');
+    print('Difference in milliseconds: ${difference.inMilliseconds}');
+
+    int elapsedDays = difference.inDays;
+    int elapsedHours = difference.inHours % 24;
+
+    if( elapsedDays > 0 || elapsedHours.abs() > 2)
+      {
+        isDiffer=true;
+      };
+     return  isDiffer;
   }
 
-   static Future<String> downloadFileWithAuth(String stUrl, String fileName, String destnUrl, String authKey) async {
+
+  static Future<String> downloadFileWithAuth(
+      String stUrl, String fileName, String destnUrl, String authKey) async {
     String result = "fail";
     try {
       Dio dio = Dio();
@@ -326,7 +383,9 @@ class Utils {
     }
     return result;
   }
-   static Future<String> downloadFile({ required String stUrl,required String destnUrl}) async {
+
+  static Future<String> downloadFile(
+      {required String stUrl, required String destnUrl}) async {
     String result = "fail";
     try {
       // Create Dio instance
@@ -348,7 +407,8 @@ class Utils {
         filePath,
         onReceiveProgress: (received, total) {
           if (total != -1) {
-            print("Download progress: ${(received / total * 100).toStringAsFixed(0)}%");
+            print(
+                "Download progress: ${(received / total * 100).toStringAsFixed(0)}%");
           }
         },
       );
@@ -359,7 +419,9 @@ class Utils {
     }
     return result;
   }
-  static  Future<bool> copyFileFromSourceToDestn(String sPath, String dPath, bool isDeleteSourceDir) async {
+
+  static Future<bool> copyFileFromSourceToDestn(
+      String sPath, String dPath, bool isDeleteSourceDir) async {
     try {
       File sourceFile = File(sPath);
       File destinationFile = File(dPath);
@@ -375,7 +437,7 @@ class Utils {
       }
 
       // Copy the source file to the destination
-       sourceFile.copy(destinationFile.path);
+      sourceFile.copy(destinationFile.path);
 
       // Optionally delete the source directory
       if (isDeleteSourceDir) {
@@ -388,6 +450,7 @@ class Utils {
       return false;
     }
   }
+
   static Future<bool> unZipFile(File zipFile, String outputDir) async {
     Directory extractTo = Directory(outputDir);
 
@@ -424,7 +487,6 @@ class Utils {
       await zipFile.delete();
       return true;
     } catch (e) {
-
       // Cleanup in case of error
       await zipFile.delete();
       if (await extractTo.exists()) {
@@ -436,27 +498,140 @@ class Utils {
 
   static Future<Directory?> getExternalFilesDir(String folderName) async {
     Directory? externalDir = await getExternalStorageDirectory();
-   try {
-     if (folderName.isNotEmpty) {
-       return Directory(path.join(externalDir!.path, folderName));
-     } else {
-       return externalDir;
-     }
-   }catch(e)
-    {
-
-    }
+    try {
+      if (folderName.isNotEmpty) {
+        return Directory(path.join(externalDir!.path, folderName));
+      } else {
+        return externalDir;
+      }
+    } catch (e) {}
+    return null;
   }
 
- static  Future<void> deleteDir(Directory dir) async {
+  static Future<void> deleteDir(Directory dir) async {
     if (await dir.exists()) {
       await dir.delete(recursive: true);
     }
   }
+
   static Future<String> initPackageInfo() async {
     final info = await PackageInfo.fromPlatform();
-    var  appName = info.appName;
+    var appName = info.appName;
 
-     return appName;
+    return appName;
+  }
+   static String getSelectedOptionInABC(int value) {
+    String strOption = "";
+    switch (value) {
+      case 1:
+        strOption = "A";
+        break;
+      case 2:
+        strOption = "B";
+        break;
+      case 3:
+        strOption = "C";
+        break;
+      case 4:
+        strOption = "D";
+        break;
+      case 5:
+        strOption = "E";
+        break;
+      case 6:
+        strOption = "F";
+        break;
+      case 7:
+        strOption = "G";
+        break;
+      case 8:
+        strOption = "H";
+        break;
+      case 9:
+        strOption = "I";
+        break;
+      case 10:
+        strOption = "J";
+        break;
+    }
+    return strOption;
+  }
+
+   static String getSelectedOptionInPQR(int value) {
+    String strOption = "";
+    switch (value) {
+      case 1:
+        strOption = "P";
+        break;
+      case 2:
+        strOption = "Q";
+        break;
+      case 3:
+        strOption = "R";
+        break;
+      case 4:
+        strOption = "S";
+        break;
+      case 5:
+        strOption = "T";
+        break;
+      case 6:
+        strOption = "U";
+        break;
+      case 7:
+        strOption = "V";
+        break;
+      case 8:
+        strOption = "W";
+        break;
+      case 9:
+        strOption = "X";
+        break;
+      case 10:
+        strOption = "Y";
+        break;
+    }
+    return strOption;
+  }
+  static  String formatFileSize(double fileSizeInBytes) {
+    const int KB = 1024;
+    const int MB = 1024 * KB;
+    const int GB = 1024 * MB;
+
+    if (fileSizeInBytes < KB) {
+      return "$fileSizeInBytes B";
+    } else if (fileSizeInBytes < MB) {
+      return "${(fileSizeInBytes / KB).toStringAsFixed(2)} KB";
+    } else if (fileSizeInBytes < GB) {
+      return "${(fileSizeInBytes / MB).toStringAsFixed(2)} MB";
+    } else {
+      return "${(fileSizeInBytes / GB).toStringAsFixed(2)} GB";
+    }
+  }
+
+  static String getFileSize(String filePath) {
+    try {
+      final file = File(filePath);
+      if (file.existsSync()) {
+        final bytes = file.lengthSync();
+        return formatFileSizeInt(bytes);
+      } else {
+        return 'File not found';
+      }
+    } catch (e) {
+      return 'Error';
+    }
+  }
+
+  static  String formatFileSizeInt(int bytes) {
+    if (bytes < 1024) {
+      return '$bytes B';
+    } else if (bytes < 1024 * 1024) {
+      return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    } else if (bytes < 1024 * 1024 * 1024) {
+      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+    } else {
+      return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+    }
   }
 }

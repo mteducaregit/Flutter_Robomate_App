@@ -216,17 +216,32 @@ class CourseDBTableColumn {
   static const String columnTestSummarySolutionStatus = "SolutionStatus";
   static const String columnTestSummaryTestProductContentCode =
       "ProductContentCode";
+  static const String columnTestSummaryId = "SubjPaperCorrectionSummaryId";
+
   static const String columnTestSummaryTestTestTypeCode = "TestTypeCode";
   static const String columnTestSummaryTestStudentUserCode = "StudentUserCode";
   static const String columnTestSummaryTestCenterCode = "CenterCode";
   static const String columnTestSummaryTestBatchCode = "BatchCode";
   static const String columnTestSummaryTestProductCode = "ProductCode";
   static const String columnTestSummaryTestTestCode = "TestCode";
+  static const String columnTestSummaryTestSubmissionDate = "SubmissionDate";
+  static const String columnTestSummaryTestCorrectionStatus = "CorrectionStartup";
+  static const String columnTestSummaryTestTotalPaperMark = "TotalPaperMark";
+  static const String columnTestSummaryTestTestTotalMarksScored = "TotalMarksScored";
+  static const String columnTestSummaryCorrectBy= "CorrectBy";
+  static const String columnTestSummaryCorrectionDate= "CorrectionDate";
+  static const String columnTestSummaryCreateOn= "CreatedOn";
+  static const String columnTestSummaryCreateBy= "CreatedBy";
+  static const String columnTestSummaryModifieOn= "ModifiedOn";
+  static const String columnTestSummaryModifieBy= "ModifiedBy";
+  static const String columnTestSummaryIsDeleted= "IsDeleted";
+
   static const String columnTestSummaryTestTestTotalQuestion =
       "TestTotalQuestion";
   static const String columnTestSummaryTestFirstAttemptMarksObtained =
       "FirstAttemptMarksObtained";
   static const String columnTestSummaryTestTestTotalMarks = "TestTotalMarks";
+  static const String columnTestSummaryIsSynced= "IsSynced";
 
   //Table info for Vnote
   static const String columnVNoteProductContentCode = "VnoteProductContentCode";
@@ -452,4 +467,24 @@ class CourseDBTableColumn {
   static const String COL_TESTRESULTDETAILS_ANSORDERSEQ = "AnswerOrderSeq";
   static const String COL_TESTRESULTDETAILS_ATTEMPTEDTESTDATE = "AttemptedTestDate";
   static const String COL_IS_SYNC = "IsSync";
+
+
+  // column  for  EOC Test Answersheet
+  static const String colSubjAnswerServerId = "SubjAnswersheetServerId";
+  static const String colSubjAnswerImagePath = "AnswersheetImagePath";
+  static const String colSubjAnswerImageName = "AnswersheetImageName";
+  static const String colSubjAnswerCorrectionDetails = "CorrectionDetails";
+  static const String colSubjAnswerSheetSequenceNo = "SheetSequenceNo";
+  static const String colSubjAnswerSheetSequenceName = "SheetSequenceName";
+  static const String colSubjAnswerSheetCreatedOn = "CreatedOn";
+  static const String colSubjAnswerSheetCreatedBy= "CreatedBy";
+  static const String colSubjAnswerSheetModifiedOn= "ModifiedOn";
+  static const String colSubjAnswerSheetModifiedBy= "ModifiedBy";
+  static const String colSubjAnswerSheetIsDeleted= "IsDeleted";
+  static const String colSubjAnswerSheetIsSync= "IsSynced";
+  static const String colSubjAnswerSheetTestCode= "TestCode";
+  static const String colSubjAnswerSheetTestTypeCode= "TestTypeCode";
+
+
+
 }

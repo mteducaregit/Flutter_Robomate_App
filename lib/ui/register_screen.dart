@@ -210,7 +210,7 @@ class _RegisterScreenState extends BaseState<RegisterScreen> {
             style: const PoppinsTextStyle.regular(color: Colors.green),
             recognizer: TapGestureRecognizer()
               ..onTap = () {
-                Navigator.of(context).pushNamed(Routes.webViewScreen,
+                Navigator.of(context).pushNamed(Routes.prpoWebViewScreen,
                     arguments: {
                       'url': 'https://roboestore.com/PrivacyPolicy.html',
                       'title': 'Privacy Policy'

@@ -52,6 +52,24 @@ class CourseState {
 
 class CourseBloc extends BaseCubit<CourseState> {
   CourseBloc() : super(initialValue: CourseState());
+  String sync =
+      "Sync \n Sync icon allows you to sync,upload and/or download course data";
+  String subject =
+      "Subjects \n List all subject of your course. click a subject to access the videos, tests, etc. associated with it ";
+
+  String course =
+      "Course \n Display Tablet of Contents of your course with % completion stats. Expand a chapter and select a module to view the video.";
+  String test =
+      "Test \n Access various tests associated with video lecture and chapter.";
+
+  String revisionList =
+      "Add to Revision list \n Displays subject wise consolidated list of lectures (videos) marked for Revision.";
+  String savedLectures =
+      " Saved Lectures \n Displays all the video lectures you have saved locally. \n You can select any video to view it offline";
+  String communityPage =
+      "Community Page \n Display the all community Discuss in Course.";
+  String searchConcept =
+      "Search a concept \n Type here a concept name to quickly find it.";
 
   late TextEditingController searchController;
   String get _searchChapterModule => searchController.text;
@@ -108,8 +126,7 @@ class CourseBloc extends BaseCubit<CourseState> {
           status: CourseStatus.valid,
           isSearchEnable: true,
           chapterModuleList: chapterModuleList));
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   Future<bool> getModelList(
@@ -146,7 +163,8 @@ class CourseBloc extends BaseCubit<CourseState> {
       CourseDBHelper.dbName =
           '${SessionManager.instance.selectedProduct.productCode}.db';
       List<TopicModel> topicList = [];
-      topicList= await CourseDBHelper.getTopicList(chapterCode, subjectCode, userCode);
+      topicList =
+          await CourseDBHelper.getTopicList(chapterCode, subjectCode, userCode);
 
       commit(state.copyWith(status: CourseStatus.valid, topicList: topicList));
       return true;

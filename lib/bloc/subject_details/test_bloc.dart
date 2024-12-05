@@ -27,16 +27,16 @@ class TestState {
   List<TestTileModel>? testTileList = [];
   List<ChapterModuleModel>? chapterModuleList = [];
   List<SubjectListModel>? subjectList = [];
- // List<TestTileModel>? subjectWiseTests = [];
+  // List<TestTileModel>? subjectWiseTests = [];
   final SubjectListModel? selectedSubject;
   bool? isSearchEnable = false;
   TestState(
       {this.status = TestStatus.invalid,
       this.topicList,
-      this.testTileList ,
-      this.chapterModuleList ,
-      this.subjectList ,
-   //   this.subjectWiseTests ,
+      this.testTileList,
+      this.chapterModuleList,
+      this.subjectList,
+      //   this.subjectWiseTests ,
       this.isSearchEnable = false,
       this.selectedSubject});
 
@@ -78,7 +78,13 @@ class TestBloc extends BaseCubit<TestState> {
       "Subject \n Select a to view books associated with it.";
   String buyNowHelpText =
       "BUY NOW \n Buy/Subscribe/Renew your courses,Test Series,eBooks,etc.online.";
+  String testName = "Name of the test \n Displays name of the test.";
+  String timer = "Timer \n Timer displays the time left for this test. ";
+String filterHelpText="Quickly find the test of your interest by applying filters such as attempted/non-attempted, subjective/objective, active, etc.";
 
+
+  String question =
+      "Question Number \n Highlights the question you are attempting or skipped.";
   late TextEditingController searchController;
   String get _searchChapterModule => searchController.text;
   bool get _isSearchChapterModuleValid => _searchChapterModuleValid;
@@ -134,8 +140,7 @@ class TestBloc extends BaseCubit<TestState> {
           status: TestStatus.valid,
           isSearchEnable: true,
           chapterModuleList: chapterModuleList));
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   Future<bool> getModelList(
@@ -188,10 +193,11 @@ class TestBloc extends BaseCubit<TestState> {
     try {
       await _testRepository
           .getDynamicTestTile(userCode, productCode, type, date)
-          .then((value)  async{
+          .then((value) async {
         var isResponseEmpty = true;
-        DynamicTestTileModel? dynamicTestTile =
-            DynamicTestTileModel.fromJson(value.data);
+
+        DynamicTestTileModel? dynamicTestTile = DynamicTestTileModel.fromJson(value.data);
+
         if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
           isResponseEmpty = false;
         }
@@ -200,20 +206,32 @@ class TestBloc extends BaseCubit<TestState> {
                 false)) {
           pref.dynamicTestTileLastDownload = dynamicTestTile.ludt.toString();
         }
- /*       if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
+        /*       if (dynamicTestTile.testTile?.isNotEmpty ?? false) {
            dynamicTestTile.testTile?.forEach((element)  async{
            await  saveDynamicTestTile(element);
           });
         }*/
 
-         if((dynamicTestTile.testTile?.length??0)>0)
-           {
-             await  insertDynamicTestTileData(dynamicTestTile?.testTile);
-           }
-        commit(state.copyWith(
-            status: TestStatus.valid, testTileList: dynamicTestTile.testTile));
-          await  getDynamicSubjectListFromDB();
+        if ((dynamicTestTile.testTile?.length ?? 0) > 0) {
+          await insertDynamicTestTileData(dynamicTestTile?.testTile);
+        }
 
+        if(pref.isFirstDynamicTestTileLastDownload==true){
+          commit(state.copyWith(
+              status: TestStatus.valid, testTileList: dynamicTestTile.testTile));
+        }else{
+             String? date = pref.dynamicTestTileLastDownload ?? "";
+             pref.isFirstDynamicTestTileLastDownload=true;
+           await    getDynamicTestTile(
+                 userCode: userCode,
+                 productCode: productCode,
+                 type: type,
+                 date: date);
+
+        }
+
+
+        await getDynamicSubjectListFromDB();
 
         return true;
       });
@@ -223,53 +241,51 @@ class TestBloc extends BaseCubit<TestState> {
     return false;
   }
 
-
-  Future<void> insertDynamicTestTileData(List<TestTileModel>? testTile) async{
-    await TestDBHelper.insertDynamicTestTile(listOfTestTile:testTile);
+  Future<void> insertDynamicTestTileData(List<TestTileModel>? testTile) async {
+    await TestDBHelper.insertDynamicTestTile(listOfTestTile: testTile);
   }
+
   Future<void> getDynamicSubjectListFromDB() async {
-     try {
-       await TestDBHelper.getDynamicSubjectList(
-           productCode: SessionManager.instance.selectedProduct.productCode,
-           userCode: SessionManager.instance.userModel.userCode)
-           .then((value) async{
-         String? filter = "1";
-         String? fromDate = pref.dynamicSelectFromDate;
-         String? toDate = pref.dynamicSelectFromDate;
-         try {
-           try{
-           fromDate =  isEmpty(fromDate)? "":formatter.format(
-               formatter.parse(fromDate!));
+    try {
+      await TestDBHelper.getDynamicSubjectList(
+              productCode: SessionManager.instance.selectedProduct.productCode,
+              userCode: SessionManager.instance.userModel.userCode)
+          .then((value) async {
+        String? filter = "1";
+        String? fromDate = pref.dynamicSelectFromDate;
+        String? toDate = pref.dynamicSelectFromDate;
+        try {
+          try {
+            fromDate = isEmpty(fromDate)
+                ? ""
+                : formatter.format(formatter.parse(fromDate!));
 
-           DateTime date2 = formatter.parse(
-               toDate ?? DateTime.now().toString());
-           DateTime tomorrow = date2.add(const Duration(days: 1));
-           toDate = formatter.format(tomorrow);
-         }
-         catch(e){
-           fromDate="";
-           toDate="";
+            DateTime date2 =
+                formatter.parse(toDate ?? DateTime.now().toString());
+            DateTime tomorrow = date2.add(const Duration(days: 1));
+            toDate = formatter.format(tomorrow);
+          } catch (e) {
+            fromDate = "";
+            toDate = "";
+          }
+          String? todayDate;
+          try {
+            DateTime now = DateTime.now();
+            String formattedDate =
+                DateFormat('yyyy-MM-dd HH:mm:ss').format(now);
+            todayDate = formattedDate;
+          } catch (e) {
+            todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
+          }
 
-         }
-           String? todayDate ;
- try {
-   DateTime now = DateTime.now();
-   String formattedDate = DateFormat('yyyy-MM-dd HH:mm:ss').format(now);
-   todayDate=formattedDate;
- }catch(e)
-         {
-           todayDate=pref.appConfiguration?.config?.today.toString() ?? "";
-         }
-
-          await  getDynamicTestTileFromDB(value?.first.subjectCode ?? "", fromDate,
-               toDate, filter, todayDate);
-
-         } on FormatException catch (e) {
-           print("FormatException in  getDynamicSubjectListFromDB : ${e}");
-         }
-         commit(state.copyWith(status: TestStatus.valid, subjectList: value));
-       });
-     }catch(e) {
+          await getDynamicTestTileFromDB(value?.first.subjectCode ?? "",
+              fromDate, toDate, filter, todayDate);
+        } on FormatException catch (e) {
+          print("FormatException in  getDynamicSubjectListFromDB : ${e}");
+        }
+        commit(state.copyWith(status: TestStatus.valid, subjectList: value));
+      });
+    } catch (e) {
       AppLogger.log(" error  in getDynamicSubjectListFromDB : ${e}");
     }
   }
@@ -288,7 +304,8 @@ class TestBloc extends BaseCubit<TestState> {
             category: category,
             today: today)
         .then((value) {
-      AppLogger.log("testTileList  in getDynamicTestTileFromDB : ${state.testTileList?.length}");
+      AppLogger.log(
+          "testTileList  in getDynamicTestTileFromDB : ${state.testTileList?.length}");
 
       commit(state.copyWith(status: TestStatus.valid, testTileList: value));
     });

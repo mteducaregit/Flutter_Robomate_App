@@ -126,9 +126,11 @@ class _RevisionItemContainerState extends BaseState<RevisionItemContainer> {
           ),
           Expanded(
             child: Text(
-              "${widget.revisionItem?.dimension2}:${widget.revisionItem?.dimension2Value}${widget.revisionItem?.dimension2Unit} |${widget.revisionItem?.dimension3} :${widget.revisionItem?.dimension3Value} ${widget.revisionItem?.dimension3Unit}|${sprintf("View: %1\$s", [
-                    int.tryParse( widget.revisionItem?.contentAccessCount ?? "0").toString()
-                  ])}",
+              "${widget.revisionItem?.dimension2}:${widget.revisionItem?.dimension2Value}${widget.revisionItem?.dimension2Unit} |${widget.revisionItem?.dimension3} :${widget.revisionItem?.dimension3Value} ${widget.revisionItem?.dimension3Unit}|${
+                  sprintf("View: %1\$s", [
+                    int.tryParse( widget.revisionItem?.contentAccessCount ?? "0")??0
+                  ])
+              }",
               style:
                   const PoppinsTextStyle.medium(color: Colors.black45).size12(),
             ),

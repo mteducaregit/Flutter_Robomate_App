@@ -12,12 +12,27 @@ class Authenticator extends Interceptor {
   final AppSharedPref _pref = AppSharedPref.instance;
   bool _isRefreshing = false;
   final Dio _dio = Dio()
+    ..options = BaseOptions(
+      baseUrl: Endpoints.baseUrl ?? "",
+      connectTimeout: const Duration(seconds: Endpoints.connectionTimeout),
+      receiveTimeout:const Duration(seconds: Endpoints.receiveTimeout),
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Accept-Encoding': 'gzip, deflate, br',
+      },
+      extra: { 'keep-alive': true, 'http2': true, },
+    );
+
+  /*final Dio _dio = Dio()
     ..options.baseUrl = Endpoints.baseUrl ?? ""
-    ..options.headers = {'Content-Type': 'application/json; charset=utf-8'}
+    ..options.headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+      'Accept-Encoding': 'gzip, deflate, br',
+  }
     ..options.connectTimeout =
     const Duration(seconds: Endpoints.connectionTimeout)
     ..options.receiveTimeout =
-    const Duration(seconds: Endpoints.receiveTimeout);
+    const Duration(seconds: Endpoints.receiveTimeout);*/
 
   final List<Map<String, dynamic>> _requestQueue = [];
 

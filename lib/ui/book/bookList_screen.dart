@@ -323,7 +323,7 @@ class _BookListScreenState extends BaseState<BookListScreen>
                     books.name.toString(),
                     style: const PoppinsTextStyle.bold(color: Colors.black)
                         .size15(),
-                    maxLines: 1,
+                    maxLines: 2,
                   ),
                   vSpace(2.h),
                   SizedBox(

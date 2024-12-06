@@ -10,7 +10,10 @@ import 'endpoints.dart';
 
 class Authenticator extends Interceptor {
   final AppSharedPref _pref = AppSharedPref.instance;
+  static final HttpErrorActions actions = HttpErrorActions();
   bool _isRefreshing = false;
+  final List<RequestOptions> _retryQueue = [];
+
   final Dio _dio = Dio()
     ..options = BaseOptions(
       baseUrl: Endpoints.baseUrl ?? "",
@@ -73,7 +76,7 @@ class Authenticator extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (_shouldRefreshToken(err)) {
+/*    if (_shouldRefreshToken(err)) {
       AppLogger.debug(tag: "woxa.error", message: err);
       if (!_isRefreshing) {
         _isRefreshing = true;
@@ -85,7 +88,7 @@ class Authenticator extends Interceptor {
           }
         } catch (e) {
           AppLogger.debug(tag: "TokenRefreshError", message: e);
-         /* _clearQueueWithFailure(err);*/
+         *//* _clearQueueWithFailure(err);*//*
         } finally {
           _isRefreshing = false;
         }
@@ -93,7 +96,35 @@ class Authenticator extends Interceptor {
       _addToQueue(err, handler);
     } else {
       handler.next(err);
+    }*/
+
+    // Handle unauthorized errors
+    if (_shouldRefreshToken(err)) {
+      _retryQueue.add(err.requestOptions);
+      if(!_isRefreshing) {
+        _isRefreshing = true;
+        // Refresh the token
+        try {
+          final newToken = await _refreshToken();
+          if (newToken != null) {
+            _pref.token = newToken;
+            // Retry queued requests
+            for (var request in _retryQueue) {
+              request.headers['token'] = newToken;
+              Dio().fetch(request);
+            }
+            _retryQueue.clear();
+          }
+        } catch (e) {
+          actions.onUnAuthorize?.call(err);
+        } finally {
+          _isRefreshing = false;
+        }
+      }
+    }else{
+      handler.next(err);
     }
+
   }
 
   bool _shouldRefreshToken(DioException err) {
@@ -114,11 +145,27 @@ class Authenticator extends Interceptor {
     }
   }
 
-  Future<String?> _refreshToken() async {
+/*  Future<String?> _refreshToken() async {
     try {
       final response =
       await _login(email: _pref.userEmail!, password: _pref.userPassword!);
       if (response?.statusCode == 200) {
+        return response?.headers.map["token"]?.first;
+      }
+    } catch (e) {
+      AppLogger.debug(tag: "RefreshTokenError", message: e);
+    }
+    return null;
+  }*/
+
+  Future<String?> _refreshToken() async {
+    try {
+      AppLogger.log( "RefreshToken start");
+
+      final response =
+      await _login(email: _pref.userEmail!, password: _pref.userPassword!);
+      if (response?.statusCode == 200) {
+        AppLogger.log("RefreshToken got response ");
         return response?.headers.map["token"]?.first;
       }
     } catch (e) {
@@ -195,4 +242,7 @@ class Authenticator extends Interceptor {
     }
   }
 }
-
+class HttpErrorActions {
+  Function(DioException)? onUnAuthorize;
+  Function? onNoInternet;
+}

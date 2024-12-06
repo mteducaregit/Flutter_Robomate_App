@@ -162,7 +162,7 @@ extension ContentLocationExtension on ContentLocation {
 }
 
 extension DynamicTestFilterExtension on DynamicTestFilter {
-  String? get getString {
+  String get getString {
     switch (this) {
       case DynamicTestFilter.ALL:
         return "1";

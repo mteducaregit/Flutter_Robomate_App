@@ -21,7 +21,7 @@ import '../../../../utils/session_manager.dart';
 import '../../../../utils/utils.dart';
 import '../../../repository/test_module_repo.dart';
 import '../model/upload_model.dart';
-import 'package:disk_space/disk_space.dart';
+import 'package:disk_space_2/disk_space_2.dart';
 import 'event/answer_upload_bloc.dart';
 
 part 'upload_event.dart';

@@ -260,155 +260,195 @@ class AppMessage {
   }
 
   static void showTestFilterAlertDialog(
-    BuildContext context, {
-    required FilterBloc bloc,
-    String? positiveButtonText,
-    String? negativeButtonText,
-    Function? onPositivePressed,
-    Function? onNegativePressed,
-    required Function? Function(FilterBloc bloc) onTimePickerPressed,
-  }) {
+      BuildContext context, {
+        required FilterBloc bloc,
+        String? positiveButtonText,
+        String? negativeButtonText,
+        Function? onPositivePressed,
+        Function? onNegativePressed,
+        required Function? Function(FilterBloc bloc) onTimePickerPressed,
+      }) {
     //  FilterBloc bloc = FilterBloc();
 
     Widget groupFirstCheckBox(FilterState state) {
-      return Container(
-        color: Colors.grey.shade300,
-        child: Column(children: [
-          LinkedLabelCheckbox(
-            label: '${DynamicTestFilter.ATTEMPTED.getName}',
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            value: state.isAttemptedChecked ?? false,
-            onChanged: (bool newValue) {
-              bloc.changeCheckedBoxValue(DynamicTestFilter.ATTEMPTED, newValue);
-            },
-          ),
-          LinkedLabelCheckbox(
-            label: '${DynamicTestFilter.UNATTEMPTED.getName}',
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            value: state.isUnAttemptedChecked ?? false,
-            onChanged: (bool newValue) {
-              bloc.changeCheckedBoxValue(
-                  DynamicTestFilter.UNATTEMPTED, newValue);
-            },
-          )
-        ]),
+      return Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Container(
+          color: Colors.grey.shade300,
+          child: Column(children: [
+            LinkedLabelCheckbox(
+              label: '${DynamicTestFilter.ATTEMPTED.getName}',
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              value: state.isAttemptedChecked ?? false,
+              onChanged: (bool newValue) {
+                bloc.changeCheckedBoxValue(
+                    DynamicTestFilter.ATTEMPTED, newValue);
+              },
+            ),
+            LinkedLabelCheckbox(
+              label: '${DynamicTestFilter.UNATTEMPTED.getName}',
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              value: state.isUnAttemptedChecked ?? false,
+              onChanged: (bool newValue) {
+                bloc.changeCheckedBoxValue(
+                    DynamicTestFilter.UNATTEMPTED, newValue);
+              },
+            )
+          ]),
+        ),
       );
     }
 
     Widget groupSecondCheckBox(FilterState state) {
-      return Container(
-        color: Colors.grey.shade300,
-        child: Column(children: [
-          LinkedLabelCheckbox(
-            label: '${DynamicTestFilter.OBJECTIVE.getName}',
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            value: state.isObjectiveChecked ?? false,
-            onChanged: (bool newValue) {
-              bloc.changeCheckedBoxValue(DynamicTestFilter.OBJECTIVE, newValue);
-            },
-          ),
-          LinkedLabelCheckbox(
-            label: '${DynamicTestFilter.SUBJECTIVE.getName}',
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            value: state.isSubjectiveChecked ?? false,
-            onChanged: (bool newValue) {
-              bloc.changeCheckedBoxValue(
-                  DynamicTestFilter.SUBJECTIVE, newValue);
-            },
-          ),
-        ]),
+      return Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Container(
+          color: Colors.grey.shade300,
+          child: Column(children: [
+            LinkedLabelCheckbox(
+              label: '${DynamicTestFilter.OBJECTIVE.getName}',
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              value: state.isObjectiveChecked ?? false,
+              onChanged: (bool newValue) {
+                bloc.changeCheckedBoxValue(
+                    DynamicTestFilter.OBJECTIVE, newValue);
+              },
+            ),
+            LinkedLabelCheckbox(
+              label: '${DynamicTestFilter.SUBJECTIVE.getName}',
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              value: state.isSubjectiveChecked ?? false,
+              onChanged: (bool newValue) {
+                bloc.changeCheckedBoxValue(
+                    DynamicTestFilter.SUBJECTIVE, newValue);
+              },
+            ),
+          ]),
+        ),
       );
     }
 
     Widget groupRadioBox(FilterState state) {
-      return Column(
-        children: [
-          TestOptionRadio(
-            text: "${DynamicTestFilter.LASTWEEK.getName}",
-            index: 1,
-            selectedButton: state.selectedButton,
-            press: (val) {
-              bloc.changeCheckedBoxValue(DynamicTestFilter.LASTWEEK, true);
-            },
-          ),
-          TestOptionRadio(
-              text: "${DynamicTestFilter.LASTMONTH.getName}",
-              index: 2,
+      return Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          children: [
+            TestOptionRadio(
+              text: "${DynamicTestFilter.LASTWEEK.getName}",
+              index: 1,
               selectedButton: state.selectedButton,
               press: (val) {
-                bloc.changeCheckedBoxValue(DynamicTestFilter.LASTMONTH, true);
-              }),
-          TestOptionRadio(
-              text: "${DynamicTestFilter.CUSTOM.getName}",
-              index: 3,
-              selectedButton: state.selectedButton,
-              press: (val) {
-                bloc.changeCheckedBoxValue(DynamicTestFilter.CUSTOM, true);
-              }),
-        ],
+                bloc.changeCheckedBoxValue(DynamicTestFilter.LASTWEEK, true);
+              },
+            ),
+            TestOptionRadio(
+                text: "${DynamicTestFilter.LASTMONTH.getName}",
+                index: 2,
+                selectedButton: state.selectedButton,
+                press: (val) {
+                  bloc.changeCheckedBoxValue(DynamicTestFilter.LASTMONTH, true);
+                }),
+            TestOptionRadio(
+                text: "${DynamicTestFilter.CUSTOM.getName}",
+                index: 3,
+                selectedButton: state.selectedButton,
+                press: (val) {
+                  bloc.changeCheckedBoxValue(DynamicTestFilter.CUSTOM, true);
+                }),
+          ],
+        ),
       );
     }
 
     Widget datesTextContainer(FilterState state) {
-      return InkWell(
-        onTap: () {
-          if (state.isAllChecked == false) {
-            AppLogger.log("timePicker open");
-            onTimePickerPressed(bloc);
-          } else {
-            null;
-          }
-        },
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    "From",
-                    style: const PoppinsTextStyle.medium().size16(),
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: InkWell(
+              onTap: () async {
+                if (state.isAllChecked == false) {
+                  AppLogger.log("timePicker open");
+                  onTimePickerPressed(bloc);
+                } else {
+                  null;
+                }
+              },
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      "From",
+                      style: PoppinsTextStyle.medium().size16(),
+                    ),
                   ),
-                ),
-                const SizedBox(
-                  width: 10,
-                ),
-                Expanded(
-                  flex: 4,
-                  child: ReadOnlyTextField(
-                    isReadOnly: true,
-                    controller: bloc.fromDateController,
-                    keyboardType: TextInputType.text,
-                    hintText: state.labelText,
+                  Expanded(
+                    flex: 4,
+                    child: ReadOnlyTextField(
+                      isReadOnly: true,
+                      controller: bloc.fromDateController,
+                      keyboardType: TextInputType.text,
+                      hintText: state.labelText,
+                    ),
                   ),
-                )
-              ],
+                ],
+              ),
             ),
-            Row(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    "To",
-                    style: const PoppinsTextStyle.medium().size16(),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: InkWell(
+              onTap: () async {
+                if (onTimePickerPressed != null &&
+                    !(state.isAllChecked ?? true)) {
+                  DateTime? selectedToDate = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                  );
+                  if (selectedToDate != null) {
+                    DateTime? fromDate = bloc.fromDateController.text.isNotEmpty
+                        ? DateTime.parse(bloc.fromDateController.text)
+                        : null;
+
+                    if (fromDate != null && selectedToDate.isBefore(fromDate)) {
+                      AppLogger.log(
+                          "Invalid To Date: Must be after From Date.");
+                      return;
+                    }
+
+                    bloc.toDateController.text =
+                    selectedToDate.toLocal().toString().split(' ')[0];
+                    AppLogger.log(
+                        "To Date Selected: ${bloc.toDateController.text}");
+                  }
+                }
+              },
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      "To",
+                      style: PoppinsTextStyle.medium().size16(),
+                    ),
                   ),
-                ),
-                const SizedBox(
-                  width: 10,
-                ),
-                Expanded(
-                  flex: 4,
-                  child: ReadOnlyTextField(
-                    isReadOnly: true,
-                    controller: bloc.toDateController,
-                    keyboardType: TextInputType.text,
-                    hintText: state.labelText,
+                  Expanded(
+                    flex: 4,
+                    child: ReadOnlyTextField(
+                      isReadOnly: true,
+                      controller: bloc.toDateController,
+                      keyboardType: TextInputType.text,
+                      hintText: state.labelText,
+                    ),
                   ),
-                )
-              ],
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
@@ -416,70 +456,98 @@ class AppMessage {
       context: context,
       builder: (BuildContext context) {
         return BlocBuilder<FilterBloc, FilterState>(
-            bloc: bloc,
-            builder: (context, state) {
-              return AlertDialog(
-                title: Text(
-                  "Filter By",
-                  style: const PoppinsTextStyle.medium().size16(),
+          bloc: bloc,
+          builder: (context, state) {
+            return Dialog(
+              insetPadding: EdgeInsets.zero, // Removes default padding
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.zero, // Removes rounded corners
+              ),
+              child: Container(
+                width: MediaQuery.of(context).size.width, // Full width
+                constraints: BoxConstraints(
+                  maxWidth:
+                  MediaQuery.of(context).size.width, // Prevent overflow
                 ),
-                content: SingleChildScrollView(
+                child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      LinkedLabelCheckbox(
-                        label: '${DynamicTestFilter.ALL.getName}',
-                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                        value: state.isAllChecked ?? false,
-                        onChanged: (bool newValue) {
-                          bloc.changeCheckedBoxValue(DynamicTestFilter.ALL,
-                              !(state.isAllChecked ?? true));
-                        },
+                      Padding(
+                        padding: const EdgeInsets.all(
+                            20.0), // Add padding for content
+                        child: Text(
+                          "Filter By",
+                          style: const PoppinsTextStyle.medium().size16(),
+                        ),
                       ),
-                      const SizedBox(
-                        height: 10,
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: LinkedLabelCheckbox(
+                          label: '${DynamicTestFilter.ALL.getName}',
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          value: state.isAllChecked ?? false,
+                          onChanged: (bool newValue) {
+                            bloc.changeCheckedBoxValue(
+                              DynamicTestFilter.ALL,
+                              !(state.isAllChecked ?? true),
+                            );
+                          },
+                        ),
                       ),
+                      const SizedBox(height: 10),
                       groupFirstCheckBox(state),
-                      const SizedBox(
-                        height: 10,
-                      ),
+                      const SizedBox(height: 10),
                       groupSecondCheckBox(state),
-                      const SizedBox(
-                        height: 10,
-                      ),
+                      const SizedBox(height: 10),
                       groupRadioBox(state),
-                      datesTextContainer(state)
+                      datesTextContainer(state),
+                      const SizedBox(height: 20),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                if (onNegativePressed != null)
+                                  onNegativePressed();
+                              },
+                              child: Text(
+                                negativeButtonText!,
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                if (onPositivePressed != null)
+                                  onPositivePressed();
+                              },
+                              style: ElevatedButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius
+                                      .zero, // Removes rounded corners
+                                ),
+                                backgroundColor: Colors.blueAccent,
+                              ),
+                              child: Text(
+                                positiveButtonText!,
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      if (onNegativePressed != null) onNegativePressed();
-                    },
-                    child: Text(
-                      negativeButtonText!,
-                      style: const TextStyle(color: Colors.grey),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      if (onPositivePressed != null) onPositivePressed();
-                    },
-                    style: ElevatedButton.styleFrom(
-                        shape: const StadiumBorder(),
-                        backgroundColor: Colors.blueAccent),
-                    child: Text(
-                      positiveButtonText!,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ],
-              );
-            });
+              ),
+            );
+          },
+        );
       },
     );
   }
@@ -837,7 +905,6 @@ class AppMessage {
       return InkWell(
         onTap: () {
           AppLogger.log("timePicker  ${state.isCustomChecked}");
-
           if (state.isCustomChecked == true) {
             AppLogger.log("timePicker open");
             onTimePickerPressed(bloc);

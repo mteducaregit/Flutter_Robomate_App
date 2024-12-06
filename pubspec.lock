@@ -273,14 +273,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.1"
-  disk_space:
+  disk_space_2:
     dependency: "direct main"
     description:
-      name: disk_space
-      sha256: fb27eb2d09ac04784f45b95b1355538b2355c76a081eeaa8439d1a5cfa263888
+      name: disk_space_2
+      sha256: b075866a268950aef41aa82ffcffdd1b5ddaa2833cd39e13b467f61f3c068957
       url: "https://pub.dev"
     source: hosted
-    version: "0.2.1"
+    version: "1.0.8"
   dots_indicator:
     dependency: "direct main"
     description:
@@ -1846,5 +1846,5 @@ packages:
     source: hosted
     version: "3.0.0"
 sdks:
-  dart: ">=3.4.0 <4.0.0"
+  dart: ">=3.4.3 <4.0.0"
   flutter: ">=3.22.0"

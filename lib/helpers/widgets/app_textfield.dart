@@ -116,7 +116,28 @@ class ReadOnlyTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    return
+      Container(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Colors.blueAccent, width: 2.0),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: Text(
+          controller.text,
+          style: const TextStyle(
+            fontSize: 16.0, // Adjust size to match the design
+            color: Colors.black, // Text color
+          ),
+        ),
+      ),
+    );
+
+
+
+/*    TextFormField(
       controller: controller,
       keyboardType: keyboardType,
       obscureText: obscureText,
@@ -133,6 +154,6 @@ class ReadOnlyTextField extends StatelessWidget {
       ),
       textAlign: textAlign!,
       style: const PoppinsTextStyle.medium().size16(),
-    );
+    );*/
   }
 }

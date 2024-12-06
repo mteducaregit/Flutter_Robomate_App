@@ -2,6 +2,7 @@ import 'package:robomate/klt/core/types/question_tab_type.dart';
 
 import '../../../../helpers/app_common.dart';
 import '../../../../models/question_model.dart';
+import '../../dynamic_question/tabs/dynamic_answer_questions_tab.dart';
 import '../../dynamic_question/tabs/dynamic_questions_tab.dart';
 
 class DynamicAnswerTabView extends StatefulWidget {
@@ -59,7 +60,7 @@ class _DynamicAnswerTabViewState extends State<DynamicAnswerTabView>
 
           bool isSelected = widget.currentIndex == index;
           bool isAnswered =
-              currentModel.userSelectedOption?.isNotEmpty ?? false;
+              currentModel.selectedOptionNo?.isNotEmpty ?? false;
           bool isSkipped = currentModel.isSkip ?? false;
           bool isMarkReview = currentModel.isMarkForReview==true?true:false;
 
@@ -68,7 +69,7 @@ class _DynamicAnswerTabViewState extends State<DynamicAnswerTabView>
               isSkipped: isSkipped,
               isAnswered: isAnswered);
           return Tab(
-              child:DynamicQuestionsTab(
+              child:DynamicAnswerQuestionsTab(
                 text: '${index + 1}',
                 type: currentType,
                 isReviewMark:isMarkReview,

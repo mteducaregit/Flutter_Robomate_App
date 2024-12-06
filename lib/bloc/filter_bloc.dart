@@ -26,7 +26,7 @@ class FilterState {
   bool? isCustomChecked = true;
   String? filterType = "Till Date";
   int? selectedButton;
-
+  String? applicableFilter;
   FilterState(
       {this.status = FilterStatus.invalid,
       this.isAllChecked = true,
@@ -40,7 +40,9 @@ class FilterState {
       this.isLast30DaysChecked,
       this.isCustomChecked,
       this.filterType,
-      this.selectedButton});
+      this.selectedButton,
+      this.applicableFilter
+      });
 
   FilterState copyWith(
       {FilterStatus? status,
@@ -55,7 +57,9 @@ class FilterState {
       bool? isLast30DaysChecked,
       bool? isCustomChecked,
       String? filterType,
-      int? selectedButton}) {
+      int? selectedButton,
+      String? applicableFilter
+      }) {
     return FilterState(
         status: status ?? this.status,
         isAllChecked: isAllChecked ?? this.isAllChecked,
@@ -69,7 +73,9 @@ class FilterState {
         isLast30DaysChecked: isLast30DaysChecked ?? this.isLast30DaysChecked,
         isCustomChecked: isCustomChecked ?? this.isCustomChecked,
         filterType: filterType ?? this.filterType,
-        selectedButton: selectedButton ?? this.selectedButton);
+        selectedButton: selectedButton ?? this.selectedButton,
+        applicableFilter:applicableFilter ?? this.applicableFilter
+    );
   }
 
   @override
@@ -82,40 +88,104 @@ class FilterBloc extends BaseCubit<FilterState> {
   FilterBloc() : super(initialValue: FilterState());
   TextEditingController fromDateController = TextEditingController();
   TextEditingController toDateController = TextEditingController();
-
   createController() {
     fromDateController = TextEditingController();
     toDateController = TextEditingController();
     commit(state.copyWith(status: FilterStatus.valid));
   }
 
+  setToDateControllerText(String text){
+    toDateController.text=text;
+    commit(state.copyWith(status: FilterStatus.valid));
+
+  }
+  setFromDateControllerText(String text){
+    fromDateController.text=text;
+    commit(state.copyWith(status: FilterStatus.valid));
+  }
   void changeCheckedBoxValue(DynamicTestFilter filter, bool newValue) {
     var newState = state.copyWith(status: FilterStatus.valid);
+    String applicableFilter= DynamicTestFilter.ALL.getString??"1";
+    if(state.applicableFilter==null ||state.applicableFilter?.isEmpty==true ){
+      applicableFilter= DynamicTestFilter.ALL.getString??'1';
+    }
+
+    if(applicableFilter.equalsIgnoreCase(DynamicTestFilter.ALL.getString)){
+      applicableFilter+= (DynamicTestFilter.ATTEMPTED.getString+DynamicTestFilter.UNATTEMPTED.getString + DynamicTestFilter.OBJECTIVE.getString + DynamicTestFilter.SUBJECTIVE.getString);
+    }
 
     switch (filter) {
       case DynamicTestFilter.ALL:
-        newState = newState.copyWith(isAllChecked: newValue);
+         if(newValue) {
+           if (!applicableFilter.equalsIgnoreCase(
+               DynamicTestFilter.ALL.getString)) {
+             applicableFilter = DynamicTestFilter.ALL.getString;
+           }
+         }
+        newState = newState.copyWith(isAllChecked: newValue,applicableFilter:applicableFilter );
         break;
       case DynamicTestFilter.ATTEMPTED:
-        newState = newState.copyWith(isAttemptedChecked: newValue);
+        if(newValue) {
+          if (!applicableFilter.equalsIgnoreCase(
+              DynamicTestFilter.ATTEMPTED.getString)) {
+            applicableFilter = DynamicTestFilter.ATTEMPTED.getString;
+          }
+        }
+        newState = newState.copyWith(isAttemptedChecked: newValue,applicableFilter:applicableFilter);
         break;
       case DynamicTestFilter.UNATTEMPTED:
-        newState = newState.copyWith(isUnAttemptedChecked: newValue);
+        if(newValue) {
+          if (!applicableFilter.equalsIgnoreCase(
+              DynamicTestFilter.UNATTEMPTED.getString)) {
+            applicableFilter = DynamicTestFilter.UNATTEMPTED.getString;
+          }
+        }
+        newState = newState.copyWith(isUnAttemptedChecked: newValue,applicableFilter:applicableFilter);
         break;
       case DynamicTestFilter.OBJECTIVE:
-        newState = newState.copyWith(isObjectiveChecked: newValue);
+        if(newValue) {
+          if (!applicableFilter.equalsIgnoreCase(
+              DynamicTestFilter.OBJECTIVE.getString)) {
+            applicableFilter = DynamicTestFilter.OBJECTIVE.getString;
+          }
+        }
+        newState = newState.copyWith(isObjectiveChecked: newValue,applicableFilter:applicableFilter);
         break;
       case DynamicTestFilter.SUBJECTIVE:
-        newState = newState.copyWith(isSubjectiveChecked: newValue);
+        if(newValue) {
+          if (!applicableFilter.equalsIgnoreCase(
+              DynamicTestFilter.SUBJECTIVE.getString)) {
+            applicableFilter = DynamicTestFilter.SUBJECTIVE.getString;
+          }
+        }
+        newState = newState.copyWith(isSubjectiveChecked: newValue,applicableFilter:applicableFilter);
         break;
       case DynamicTestFilter.LASTWEEK:
-        newState = newState.copyWith(selectedButton: 1);
+        if(newValue) {
+          if (!applicableFilter.equalsIgnoreCase(
+              DynamicTestFilter.LASTWEEK.getString)) {
+            applicableFilter = DynamicTestFilter.LASTWEEK.getString;
+          }
+        }
+        newState = newState.copyWith(selectedButton: 1,applicableFilter:applicableFilter);
         break;
       case DynamicTestFilter.LASTMONTH:
-        newState = newState.copyWith(selectedButton: 2);
+        if(newValue) {
+          if (!applicableFilter.equalsIgnoreCase(
+              DynamicTestFilter.LASTMONTH.getString)) {
+            applicableFilter = DynamicTestFilter.LASTMONTH.getString;
+          }
+        }
+        newState = newState.copyWith(selectedButton: 2,applicableFilter:applicableFilter);
         break;
       case DynamicTestFilter.CUSTOM:
-        newState = newState.copyWith(isAllChecked: false,isCustomChecked: true, selectedButton: 3);
+        if(newValue) {
+          if (!applicableFilter.equalsIgnoreCase(
+              DynamicTestFilter.CUSTOM.getString)) {
+            applicableFilter = DynamicTestFilter.CUSTOM.getString;
+          }
+        }
+        newState = newState.copyWith(isAllChecked: false,isCustomChecked: true, selectedButton: 3,applicableFilter:applicableFilter);
         break;
     }
     commit(newState);

@@ -394,6 +394,7 @@ hideLoader(context);
             // todo:  navigate dynamicTestOMR
             }else
               {
+
                 // todo:  navigate dynamicTestDisplay
                 BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
                   KTDynamicQuestionsSetDataEvent(
@@ -409,7 +410,7 @@ hideLoader(context);
                       isTestSolution:true,
                       testDisplayName:testDisPlayName??"",
                       solutionStatus:solutionStatus??"",
-                      noOfAttempts: int.tryParse(lastAttempt??"0")??0,
+                      noOfAttempts: int.tryParse(attempt??"0")??0,
                       isRandom:isRandom??false,
                       testStartedPaperId: paperID,
                       deviceUniqueId:deviceID ??''

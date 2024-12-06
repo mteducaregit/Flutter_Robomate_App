@@ -88,7 +88,7 @@ class KTDynamicAnswerModel {
         isAvSolution: data.isAvSolution,
         isTextSolution: data.isTextSolution,
         isRandom:false,
-        testStartedPaperId:'',
+        testStartedPaperId:data.testStartedPaperId,
         deviceUniqueId:data.deviceUniqueId,
         onlineAssignmentId:data.onlineAssignmentId
 

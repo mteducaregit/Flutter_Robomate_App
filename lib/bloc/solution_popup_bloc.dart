@@ -16,6 +16,7 @@ import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../../helpers/app_common.dart';
+import '../helpers/db_helper/course_db_helper.dart';
 import '../helpers/db_helper/test_db_helper.dart';
 import '../klt/core/types/question_type.dart';
 import '../klt/features/dynamic_answer/bloc/dynamic_answer_bloc.dart';
@@ -25,6 +26,7 @@ import '../klt/features/dynamic_summary/event/dynamic_summary_one_time_bloc.dart
 import '../klt/features/dynamic_welcome/bloc/dynamic_welcome_bloc.dart';
 import '../klt/features/dynamic_welcome/model/dynamic_welcome_model.dart';
 import '../klt/features/summary/model/dyanmic_summary_model.dart';
+import '../klt/features/upload/answer_rearrange.dart';
 import '../klt/features/welcome/bloc/welcome_bloc.dart';
 import '../klt/features/welcome/model/welcome_model.dart';
 import '../models/app_config_model.dart';
@@ -1263,6 +1265,8 @@ if(isQuestionCorrect)
 
 
   goToTestWelcomeScreen(TestTileModel? model) async{
+    var attempts=model?.lastAttemptNumber.toString();
+
     hideLoader(context);
    // todo : navigate to testwelcome screen
 
@@ -1293,7 +1297,7 @@ if(isQuestionCorrect)
       "duration":model?.paperTotalDuration,
       "isTest":true,
       "noOfQuestion":model?.paperTotalQuestion,
-      "attempts":model?.noOfAttempts.toString(),
+      "attempts":attempts,
       "bestAttempt":model?.bestAttempt,
       "firstAttempt":model?.firstAttempt,
       "lastAttempt":model?.lastAttempt,

@@ -61,37 +61,39 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   void _handleTabSelection() {
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
 
-    String? filter = "1";
+    String filter = "1";
     String? fromDate = pref.dynamicSelectFromDate ?? "";
     String? toDate = pref.dynamicSelectFromDate ?? "";
     try {
+      filter=filterBloc.state.applicableFilter??"1";
       fromDate = formatter.format(formatter.parse(fromDate ?? ""));
       DateTime date2 = formatter.parse(toDate ?? "");
       DateTime tomorrow = date2.add(const Duration(days: 1));
       toDate = formatter.format(tomorrow);
       String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
       _bloc.getDynamicTestTileFromDB(
+        subjectCode:
           _bloc.state.subjectList
                   ?.elementAt(_tabController?.index ?? 0)
                   .subjectCode ??
               "",
-          fromDate,
-          toDate,
-          filter,
-          todayDate);
+        fromDate:   fromDate,
+          toDate:    toDate,
+          category: filter,
+         today:  todayDate);
     } on FormatException catch (e) {
       AppLogger.log(e.message);
       String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
 
       _bloc.getDynamicTestTileFromDB(
-          _bloc.state.subjectList
+          subjectCode:   _bloc.state.subjectList
                   ?.elementAt(_tabController?.index ?? 0)
                   .subjectCode ??
               "",
-          "",
-          "",
-          filter,
-          todayDate);
+          fromDate: "",
+          toDate:   "",
+          category: filter,
+          today: todayDate);
     }
   }
 
@@ -106,10 +108,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
                     (state.testTileList?.isNotEmpty == true))
                 ? testList(state)
                 : emptyTestList(state),
-            floatingActionButton: (state.testTileList?.length != null &&
-                    state.testTileList!.isNotEmpty)
-                ? buildFilter()
-                : null,
+            floatingActionButton:buildFilter()
           );
         });
   }
@@ -271,12 +270,31 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
     AppMessage.showTestFilterAlertDialog(context,
         bloc: filterBloc,
         positiveButtonText: "Show",
-        negativeButtonText: "Cancel", onTimePickerPressed: (bloc) {
+        negativeButtonText: "Cancel",
+        onPositivePressed: (){
+          _handleShowFilter();
+        },
+        onTimePickerPressed: (bloc) {
       showTimePicker(bloc);
       return null;
     });
   }
-
+void _handleShowFilter(){
+  String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
+  String filter = "1";
+  var startDate=filterBloc.fromDateController.text;
+  var endDate=filterBloc.toDateController.text;
+  filter=filterBloc.state.applicableFilter??"1";
+  _bloc.getDynamicTestTileFromDB(
+      subjectCode:     _bloc.state.subjectList
+          ?.elementAt(_tabController?.index ?? 0)
+          .subjectCode ??
+          "",
+      fromDate:    startDate,
+      toDate:   endDate,
+      category:    filter,
+      today:   todayDate);
+}
   showTimePicker(FilterBloc bloc) {
     final config = CalendarDatePicker2WithActionButtonsConfig(
       calendarType: CalendarDatePicker2Type.range,
@@ -305,8 +323,11 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
           ? values[1].toString().replaceAll('00:00:00.000', '')
           : 'null';
       valueText = '$startDate to $endDate';
-      bloc.fromDateController.text = startDate;
-      bloc.toDateController.text = endDate;
+      bloc.setToDateControllerText(endDate);
+      bloc.setFromDateControllerText(startDate);
+
+     /* bloc.fromDateController.text = startDate;
+      bloc.toDateController.text = endDate;*/
     }
   }
 }

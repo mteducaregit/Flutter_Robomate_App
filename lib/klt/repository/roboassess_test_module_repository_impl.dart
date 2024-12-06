@@ -43,13 +43,13 @@ class RoboAssessTestModuleRepositoryImpl
   @override
   Future<List<QuestionModel>> loadQuestionsFromDb(
       {required String testCode,
-      required String uniqueDeviceId,
+      required String testStudentAssignmentId,
       required int onlineAssignmentId,
       required bool isOMR,
       required bool isRandom}) async {
     final questions = await TestDBHelper.getQuestionList(
         testCode: testCode,
-        uniqueTestAssignmentPaperID: uniqueDeviceId,
+        uniqueTestAssignmentPaperID: testStudentAssignmentId,
         onlineAssignmentID: onlineAssignmentId,
         isOMR: isOMR,
         isRandom: isRandom);

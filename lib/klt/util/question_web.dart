@@ -215,7 +215,7 @@ class QuestionWeb {
         questionList = _getTestSolutionMultiChoice(vo);
         break;
       case QuestionType.matchColumn:
-        questionList = getTestSolutionMatchColumn(vo);
+        questionList = _getTestSolutionMatchColumn(vo);
         break;
       case QuestionType.fib:
         questionList = _getTestSolutionFIB(vo);
@@ -225,6 +225,116 @@ class QuestionWeb {
         break;
       case QuestionType.order:
         questionList = _getTestSolutionOrder(vo);
+        break;
+    }
+
+    if (questionList.isNotEmpty) {
+      str.write(questionList);
+    }
+
+    str.write("<br><br></form>");
+    str.write("</body></html>");
+
+    return str.toString();
+  }
+
+  // load questionSolution
+  String loadDynamicQuestionSolutionData(
+      List<QuestionModel> questions, QuestionModel vo, bool isTablet) {
+    StringBuffer str = StringBuffer();
+    str.write("<!DOCTYPE html>");
+    str.write("<html>");
+    str.write("<head>");
+    str.write(
+        "<script src=\"https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js\"></script>");
+    str.write(
+        "<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\">");
+
+    if (!isTablet) {
+      str.write(
+          '<link rel="stylesheet" href="${_getAssetPath()}mt_template.css" type="text/css" />');
+    } else {
+      str.write(
+          '<link rel="stylesheet" href="${_getAssetPath()}mt_template_tablet.css" type="text/css" />');
+    }
+
+    str.write(
+        '<link rel="stylesheet" href="${_getAssetPath()}style.css" type="text/css" />');
+    str.write(
+        '<link rel="stylesheet" href="${_getAssetPath()}bootstrap.min.css" />');
+
+    if (_checkAkrutiFont(vo)) {
+      str.write(_getAkrutiFontStyle());
+    }
+
+    String delimiter = _getDelimiter();
+    var option = _checkMathJax(vo, delimiter);
+    if (option) {
+      str.write(_getMathJaxData(delimiter));
+    }
+
+    str.write(
+        '<script src="${_getAssetPath()}appjs/jquery-2.2.0.min.js"></script>');
+    str.write(_getJavaScript(vo, delimiter));
+
+    str.write("</head>");
+
+/*    bool isMaxAnswerExceed = _isMaxQuestionExceed(questions, vo);
+    if (isMaxAnswerExceed) {
+      str.write(_getMaxAnswerExceededBody());
+    } else {
+      str.write("<body>");
+    }*/
+    str.write("<body>");
+
+    str.write("<form id='sampleform'><br>");
+    vo.instructions = vo.instructions?.replaceAll("\$\$", "\$#");
+    if (!isEmpty(vo.instructions)) {
+      str.write(
+          "<div id=\"div11\" style=\"font-size: ${_getQuestionTextSize()};\">${vo.instructions}</div>");
+    }
+    vo.paragraphText = vo.paragraphText?.replaceAll("\$\$", "\$#");
+    if (!isEmpty(vo.paragraphText)) {
+      str.write(
+          "<div id=\"div10\" style=\"font-size: ${_getQuestionTextSize()};\">${vo.paragraphText}</div>");
+    }
+
+    str.write("<br>");
+
+    if (isTablet) {
+      str.write("<h3>");
+    }
+    vo.questionText = vo.questionText?.replaceAll("\$\$", "\$#");
+    str.write(
+        "<div id=\"div1\" style=\"font-size: ${_getQuestionTextSize()};font-size:${_getQuestionOptionTextSize()};\">${vo.questionText}</div>");
+
+    if (isTablet) {
+      str.write("</h3>");
+    }
+
+    str.write("<br><br>");
+
+    String questionList = "";
+   // String isDisabled = isMaxAnswerExceed ? "disabled =\"disabled\"" : "";
+    QuestionType type = QuestionType.fromValue(vo.questionType ?? '');
+    switch (type) {
+      case QuestionType.singleChoice:
+        questionList = _getDynamicTestSolutionSingleChoice(vo);
+        break;
+      case QuestionType.multipleChoice:
+        questionList = _getDynamicTestSolutionMultiChoice(vo);
+        break;
+      case QuestionType.matchColumn:
+        questionList = _getDynamicTestSolutionMatchColumn(vo);
+        break;
+      case QuestionType.fib:
+        questionList = _getDynamicTestSolutionFIB(vo);
+        break;
+      case QuestionType.booleanChoice:
+        questionList = _getDynamicTestSolutionBooleanChoice(vo);
+        break;
+      case QuestionType.order:
+        questionList = _getDynamicTestSolutionOrder(vo);
         break;
     }
 
@@ -1185,7 +1295,6 @@ class QuestionWeb {
 
     return str.toString();
   }
-
   String _getTestSolutionBooleanChoice(QuestionModel vo) {
     String strIconLabel =
         "<label class=\"icon-\" style='vertical-align:center;font-size:${_getQuestionTextSize()};color:#eaa53c'>Y</label>";
@@ -1203,13 +1312,13 @@ class QuestionWeb {
 
     if (vo.userSelectedOption?.toLowerCase() == "true") {
       strOption1 =
-          "<div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel"
+      "<div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel"
           "<input type=\"radio\" id=\"r1\" class=\"css-checkbox rb\" name=\"radioName\" value=\"1\" disabled=\"disabled\" checked=\"checked\">";
     }
 
     if (vo.answerText?.toLowerCase() == "true") {
       strRadioLabel =
-          "<label for=\"r1\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">True</label></div>";
+      "<label for=\"r1\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">True</label></div>";
     }
 
     str.write(strOption1);
@@ -1225,13 +1334,13 @@ class QuestionWeb {
 
     if (vo.userSelectedOption?.toLowerCase() == "false") {
       strOption2 =
-          "<div id=\"div3\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel"
+      "<div id=\"div3\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel"
           "<input type=\"radio\" id=\"r2\" class=\"css-checkbox rb\" name=\"radioName\" value=\"0\" disabled=\"disabled\" checked=\"checked\">";
     }
 
     if (vo.answerText?.toLowerCase() == "false") {
       strRadioLabel2 =
-          "<label for=\"r2\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">False</label></div>";
+      "<label for=\"r2\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">False</label></div>";
     }
 
     str.write(strOption2);
@@ -1239,7 +1348,6 @@ class QuestionWeb {
 
     return str.toString();
   }
-
   String _getTestSolutionFIB(QuestionModel vo) {
     String strIconLabel =
         "<label class=\"icon-\" style='vertical-align:center;font-size:${_getQuestionTextSize()};color:#eaa53c'>Y</label>";
@@ -1249,12 +1357,11 @@ class QuestionWeb {
 
     if (!isEmpty(vo.userSelectedOption)) {
       strOption1 =
-          "<div id=\"div3\">$strIconLabel<label for=\"ans\"> ${vo.userSelectedOption}</label></div>";
+      "<div id=\"div3\">$strIconLabel<label for=\"ans\"> ${vo.userSelectedOption}</label></div>";
     }
 
     return strOption1;
   }
-
   String _getTestSolutionOrder(QuestionModel vo) {
     String strLabelTransparent =
         "<label class=\"icon-\" style='vertical-align:center;font-size:${_getQuestionTextSize()};color:#ffffff'>Y</label>";
@@ -1296,14 +1403,13 @@ class QuestionWeb {
         "<div id=\"div8\">$strIconLabel<label for=\"ans\"> Skipped</label></div>";
     if (!isEmpty(vo.userSelectedOption)) {
       strOption1 =
-          "<div id=\"div8\">$strIconLabel<label for=\"ans\"> ${vo.userSelectedOption}</label></div>";
+      "<div id=\"div8\">$strIconLabel<label for=\"ans\"> ${vo.userSelectedOption}</label></div>";
     }
 
     str.write(strOption1);
 
     return str.toString();
   }
-
   String _getTestSolutionMultiChoice(QuestionModel vo) {
     String strIconLabel =
         '<label class ="icon-" style ="vertical-align:center;font-size:${_getQuestionTextSize()};color:#eaa53c">Y</label>';
@@ -1320,14 +1426,14 @@ class QuestionWeb {
       if (vo.answerText?.contains("1") == true) {
         if (vo.userSelectedOption?.contains("1") ?? false) {
           strOption1 =
-              '<div id="div2" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r1" class="css-checkbox cb" name="checkboxName" value="1"  disabled="disabled">';
+          '<div id="div2" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r1" class="css-checkbox cb" name="checkboxName" value="1"  disabled="disabled">';
         }
         strRadioLabel =
-            'A.<label for="r1" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option1}</label></div>';
+        'A.<label for="r1" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option1}</label></div>';
       } else {
         if (vo.userSelectedOption?.contains("1") ?? false) {
           strOption1 =
-              '<div id="div2" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r1" class="css-checkbox cb" name="checkboxName" value="1"  disabled="disabled" checked="checked">';
+          '<div id="div2" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r1" class="css-checkbox cb" name="checkboxName" value="1"  disabled="disabled" checked="checked">';
         }
       }
 
@@ -1345,14 +1451,14 @@ class QuestionWeb {
       if (vo.answerText?.contains("2") == true) {
         if (vo.userSelectedOption?.contains("2") ?? false) {
           strOption2 =
-              '<div id="div3" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r2" class="css-checkbox cb" name="checkboxName" value="2"  disabled="disabled">';
+          '<div id="div3" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r2" class="css-checkbox cb" name="checkboxName" value="2"  disabled="disabled">';
         }
         strRadioLabel2 =
-            'B.<label for="r2" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option2}</label></div>';
+        'B.<label for="r2" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option2}</label></div>';
       } else {
         if (vo.userSelectedOption?.contains("2") ?? false) {
           strOption2 =
-              '<div id="div3" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r2" class="css-checkbox cb" name="checkboxName" value="2"  disabled="disabled" checked="checked">';
+          '<div id="div3" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r2" class="css-checkbox cb" name="checkboxName" value="2"  disabled="disabled" checked="checked">';
         }
       }
 
@@ -1370,14 +1476,14 @@ class QuestionWeb {
       if (vo.answerText?.contains("3") == true) {
         if (vo.userSelectedOption?.contains("3") ?? false) {
           strOption3 =
-              '<div id="div4" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="radio" id ="r3" class="css-checkbox cb" name="checkBoxName" value="3"  disabled="disabled">';
+          '<div id="div4" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="radio" id ="r3" class="css-checkbox cb" name="checkBoxName" value="3"  disabled="disabled">';
         }
         strRadioLabel3 =
-            'C.<label for="r3" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option3}</label></div>';
+        'C.<label for="r3" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option3}</label></div>';
       } else {
         if (vo.userSelectedOption?.contains("3") ?? false) {
           strOption3 =
-              '<div id="div4" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r3" class="css-checkbox cb" name="checkboxName" value="3"  disabled="disabled" checked="checked">';
+          '<div id="div4" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r3" class="css-checkbox cb" name="checkboxName" value="3"  disabled="disabled" checked="checked">';
         }
       }
 
@@ -1395,14 +1501,14 @@ class QuestionWeb {
       if (vo.answerText?.contains("4") == true) {
         if (vo.userSelectedOption?.contains("4") ?? false) {
           strOption4 =
-              '<div id="div5" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r4" class="css-checkbox cb" name="checkboxName" value="4"  disabled="disabled">';
+          '<div id="div5" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r4" class="css-checkbox cb" name="checkboxName" value="4"  disabled="disabled">';
         }
         strRadioLabel4 =
-            'D.<label for="r4" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option4}</label></div>';
+        'D.<label for="r4" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option4}</label></div>';
       } else {
         if (vo.userSelectedOption?.contains("4") ?? false) {
           strOption4 =
-              '<div id="div5" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r4" class="css-checkbox cb" name="checkboxName" value="4"  disabled="disabled" checked="checked">';
+          '<div id="div5" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r4" class="css-checkbox cb" name="checkboxName" value="4"  disabled="disabled" checked="checked">';
         }
       }
 
@@ -1420,14 +1526,14 @@ class QuestionWeb {
       if (vo.answerText?.contains("5") == true) {
         if (vo.userSelectedOption?.contains("5") ?? false) {
           strOption5 =
-              '<div id="div6" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r5" class="css-checkbox cb" name="checkboxName" value="5"  disabled="disabled">';
+          '<div id="div6" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r5" class="css-checkbox cb" name="checkboxName" value="5"  disabled="disabled">';
         }
         strRadioLabel5 =
-            'E.<label for="r5" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option5}</label></div>';
+        'E.<label for="r5" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option5}</label></div>';
       } else {
         if (vo.userSelectedOption?.contains("5") ?? false) {
           strOption5 =
-              '<div id="div6" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r5" class="css-checkbox cb" name="checkboxName" value="5"  disabled="disabled" checked="checked">';
+          '<div id="div6" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r5" class="css-checkbox cb" name="checkboxName" value="5"  disabled="disabled" checked="checked">';
         }
       }
 
@@ -1443,14 +1549,14 @@ class QuestionWeb {
       if (vo.answerText?.contains("6") == true) {
         if (vo.userSelectedOption?.contains("6") ?? false) {
           strOption6 =
-              '<div id="div7" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r6" class="css-checkbox cb" name="checkboxName" value="6"  disabled="disabled">';
+          '<div id="div7" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r6" class="css-checkbox cb" name="checkboxName" value="6"  disabled="disabled">';
         }
         strRadioLabel6 =
-            'F.<label for="r6" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option6}</label></div>';
+        'F.<label for="r6" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option6}</label></div>';
       } else {
         if (vo.userSelectedOption?.contains("6") ?? false) {
           strOption6 =
-              '<div id="div7" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r6" class="css-checkbox cb" name="checkboxName" value="6"  disabled="disabled" checked="checked">';
+          '<div id="div7" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r6" class="css-checkbox cb" name="checkboxName" value="6"  disabled="disabled" checked="checked">';
         }
       }
 
@@ -1460,8 +1566,7 @@ class QuestionWeb {
 
     return str.toString();
   }
-
-  String getTestSolutionMatchColumn(QuestionModel vo) {
+  String _getTestSolutionMatchColumn(QuestionModel vo) {
     StringBuffer str = StringBuffer();
     String strMatchBValue = "";
     String strMatchAValue = "";
@@ -1587,6 +1692,567 @@ class QuestionWeb {
 
       if (!isEmpty(vo.userSelectedOption)) {
         List<String>? strOptions = vo.userSelectedOption?.split(',');
+        String strOption = "";
+        for (int l = 0; l < (strOptions?.length ?? 0); l++) {
+          if (strOptions![l].isNotEmpty) {
+            strOption +=
+            '${Utils.getSelectedOptionInABC(l + 1)}->${strOptions[l].replaceAll(":", ",")} ; ';
+          }
+        }
+        if (strOption.trim().isNotEmpty) {
+          strOption = strOption.substring(0, strOption.length - 3);
+          strOption = strOption
+              .replaceAll("1", "P")
+              .replaceAll("2", "Q")
+              .replaceAll("3", "R")
+              .replaceAll("4", "S")
+              .replaceAll("5", "T")
+              .replaceAll("6", "U");
+          strOption1 =
+          '<div id="div3">$strIconLabel<label for="ans"> $strOption</label></div>';
+        }
+      }
+
+      str.write("<br>");
+      str.write(strOption1);
+      str.write("<br>");
+      str.write("<br>");
+    }
+
+    return str.toString();
+  }
+
+
+  String _getDynamicTestSolutionSingleChoice(QuestionModel vo) {
+    String strIconLabel =
+        "<label class=\"icon-\" style='vertical-align:center;font-size:${_getQuestionTextSize()};color:#eaa53c'>Y</label>";
+    const String strIconLabelTransparent =
+        "<label class =\"icon-\" style =\"vertical-align:center;font-size:16px;color:#ffffff\">Y</label>";
+    StringBuffer str = StringBuffer();
+    vo.option1 = vo.option1?.replaceAll("\$\$", "\$#");
+    vo.option2 = vo.option2?.replaceAll("\$\$", "\$#");
+    vo.option3 = vo.option3?.replaceAll("\$\$", "\$#");
+    vo.option4 = vo.option4?.replaceAll("\$\$", "\$#");
+    vo.option5 = vo.option5?.replaceAll("\$\$", "\$#");
+    vo.option6 = vo.option6?.replaceAll("\$\$", "\$#");
+    if (!isEmpty(vo.option1)) {
+      String strOption1 =
+          "<div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent"
+          "<input type=\"radio\" id =\"r1\" class=\"css-checkbox rb\" name=\"radioName\" value=\"1\" disabled=\"disabled\">";
+      String strRadioLabel = "A."
+          "<label for =\"r1\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option1}</label></div>";
+
+      if (vo.selectedOptionNo == "1") {
+        strOption1 =
+        "<div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel<input type=\"radio\" id =\"r1\" class=\"css-checkbox rb\" name=\"radioName\" value=\"1\" disabled=\"disabled\" checked=\"checked\">";
+      }
+      if (double.parse(vo.answerText ?? "0") == 1) {
+        strRadioLabel = "A."
+            "<label for =\"r1\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option1}</label></div>";
+      }
+      str.write(strOption1);
+      str.write(strRadioLabel);
+      str.write("<br><br>");
+    }
+
+    if (!isEmpty(vo.option2)) {
+      String strOption2 =
+          "<div id=\"div3\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent"
+          "<input type=\"radio\" id =\"r2\" class=\"css-checkbox rb\" name=\"radioName\" value=\"2\" disabled=\"disabled\">";
+      String strRadioLabel2 = "B."
+          "<label for =\"r2\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option2}</label></div>";
+
+      if (vo.selectedOptionNo == "2") {
+        strOption2 =
+        "<div id=\"div3\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel<input type=\"radio\" id =\"r2\" class=\"css-checkbox rb\" name=\"radioName\" value=\"2\" disabled=\"disabled\" checked=\"checked\">";
+      }
+      if (double.parse(vo.answerText ?? "0") == 2) {
+        strRadioLabel2 = "B."
+            "<label for =\"r2\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option2}</label></div>";
+      }
+      str.write(strOption2);
+      str.write(strRadioLabel2);
+      str.write("<br><br>");
+    }
+
+    if (!isEmpty(vo.option3)) {
+      String strOption3 =
+          "<div id=\"div4\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent"
+          "<input type=\"radio\" id =\"r3\" class=\"css-checkbox rb\" name=\"radioName\" value=\"3\" disabled=\"disabled\">";
+      String strRadioLabel3 = "C."
+          "<label for =\"r3\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option3}</label></div>";
+
+      if (vo.selectedOptionNo == "3") {
+        strOption3 =
+        "<div id=\"div4\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel<input type=\"radio\" id =\"r3\" class=\"css-checkbox rb\" name=\"radioName\" value=\"3\" disabled=\"disabled\" checked=\"checked\">";
+      }
+      if (double.parse(vo.answerText ?? "0") == 3) {
+        strRadioLabel3 = "C."
+            "<label for =\"r3\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option3}</label></div>";
+      }
+      str.write(strOption3);
+      str.write(strRadioLabel3);
+      str.write("<br><br>");
+    }
+
+    if (!isEmpty(vo.option4)) {
+      String strOption4 =
+          "<div id=\"div5\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent"
+          "<input type=\"radio\" id =\"r4\" class=\"css-checkbox rb\" name=\"radioName\" value=\"4\" disabled=\"disabled\">";
+      String strRadioLabel4 = "D."
+          "<label for =\"r4\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option4}</label></div>";
+
+      if (vo.selectedOptionNo == "4") {
+        strOption4 =
+        "<div id=\"div5\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel<input type=\"radio\" id =\"r4\" class=\"css-checkbox rb\" name=\"radioName\" value=\"4\" disabled=\"disabled\" checked=\"checked\">";
+      }
+      if (double.parse(vo.answerText ?? "0") == 4) {
+        strRadioLabel4 = "D."
+            "<label for =\"r4\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option4}</label></div>";
+      }
+      str.write(strOption4);
+      str.write(strRadioLabel4);
+      str.write("<br><br>");
+    }
+
+    if (!isEmpty(vo.option5)) {
+      String strOption5 =
+          "<div id=\"div6\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent"
+          "<input type=\"radio\" id =\"r5\" class=\"css-checkbox rb\" name=\"radioName\" value=\"5\" disabled=\"disabled\">";
+      String strRadioLabel5 = "E."
+          "<label for =\"r5\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option5}</label></div>";
+
+      if (vo.selectedOptionNo == "5") {
+        strOption5 =
+        "<div id=\"div6\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel<input type=\"radio\" id =\"r5\" class=\"css-checkbox rb\" name=\"radioName\" value=\"5\" disabled=\"disabled\" checked=\"checked\">";
+      }
+      if (double.parse(vo.answerText ?? "0") == 5) {
+        strRadioLabel5 = "E."
+            "<label for =\"r5\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option5}</label></div>";
+      }
+      str.write(strOption5);
+      str.write(strRadioLabel5);
+      str.write("<br><br>");
+    }
+
+    if (!isEmpty(vo.option6)) {
+      String strOption6 =
+          "<div id=\"div7\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent"
+          "<input type=\"radio\" id =\"r6\" class=\"css-checkbox rb\" name=\"radioName\" value=\"6\" disabled=\"disabled\">";
+      String strRadioLabel6 = "F."
+          "<label for =\"r6\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option6}</label></div>";
+
+      if (vo.selectedOptionNo == "6") {
+        strOption6 =
+        "<div id=\"div7\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel<input type=\"radio\" id =\"r6\" class=\"css-checkbox rb\" name=\"radioName\" value=\"6\" disabled=\"disabled\" checked=\"checked\">";
+      }
+      if (double.parse(vo.answerText ?? "0") == 6) {
+        strRadioLabel6 = "F."
+            "<label for =\"r6\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">${vo.option6}</label></div>";
+      }
+      str.write(strOption6);
+      str.write(strRadioLabel6);
+    }
+
+    return str.toString();
+  }
+  String _getDynamicTestSolutionBooleanChoice(QuestionModel vo) {
+    String strIconLabel =
+        "<label class=\"icon-\" style='vertical-align:center;font-size:${_getQuestionTextSize()};color:#eaa53c'>Y</label>";
+    String strIconLabelTransparent =
+        "<label class=\"icon-\" style=\"vertical-align:center;font-size:25px;color:#ffffff\">Y</label>";
+
+    StringBuffer str = StringBuffer();
+
+    String strOption1 =
+        "<div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent"
+        "<input type=\"radio\" id=\"r1\" class=\"css-checkbox rb\" name=\"radioName\" value=\"1\" disabled=\"disabled\">";
+
+    String strRadioLabel =
+        "<label for=\"r1\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">True</label></div>";
+
+    if (vo.selectedOptionNo?.toLowerCase() == "true") {
+      strOption1 =
+      "<div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel"
+          "<input type=\"radio\" id=\"r1\" class=\"css-checkbox rb\" name=\"radioName\" value=\"1\" disabled=\"disabled\" checked=\"checked\">";
+    }
+
+    if (vo.answerText?.toLowerCase() == "true") {
+      strRadioLabel =
+      "<label for=\"r1\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">True</label></div>";
+    }
+
+    str.write(strOption1);
+    str.write(strRadioLabel);
+    str.write("<br>");
+
+    String strOption2 =
+        "<div id=\"div3\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabelTransparent"
+        "<input type=\"radio\" id=\"r2\" class=\"css-checkbox rb\" name=\"radioName\" value=\"0\" disabled=\"disabled\">";
+
+    String strRadioLabel2 =
+        "<label for=\"r2\" class=\"css-label cb0\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">False</label></div>";
+
+    if (vo.selectedOptionNo?.toLowerCase() == "false") {
+      strOption2 =
+      "<div id=\"div3\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strIconLabel"
+          "<input type=\"radio\" id=\"r2\" class=\"css-checkbox rb\" name=\"radioName\" value=\"0\" disabled=\"disabled\" checked=\"checked\">";
+    }
+
+    if (vo.answerText?.toLowerCase() == "false") {
+      strRadioLabel2 =
+      "<label for=\"r2\" class=\"css-label cb0 selectrdo\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">False</label></div>";
+    }
+
+    str.write(strOption2);
+    str.write(strRadioLabel2);
+
+    return str.toString();
+  }
+  String _getDynamicTestSolutionFIB(QuestionModel vo) {
+    String strIconLabel =
+        "<label class=\"icon-\" style='vertical-align:center;font-size:${_getQuestionTextSize()};color:#eaa53c'>Y</label>";
+
+    String strOption1 =
+        "<div id=\"div3\">$strIconLabel<label for=\"ans\"> Skipped</label></div>";
+
+    if (!isEmpty(vo.selectedOptionNo)) {
+      strOption1 =
+      "<div id=\"div3\">$strIconLabel<label for=\"ans\"> ${vo.selectedOptionNo}</label></div>";
+    }
+
+    return strOption1;
+  }
+  String _getDynamicTestSolutionOrder(QuestionModel vo) {
+    String strLabelTransparent =
+        "<label class=\"icon-\" style='vertical-align:center;font-size:${_getQuestionTextSize()};color:#ffffff'>Y</label>";
+    StringBuffer str = StringBuffer();
+    if (!isEmpty(vo.option1)) {
+      str.write(
+          " <div id=\"div2\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r1\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">1.  ---  ${vo.option1}</label></div>");
+      str.write("<br>");
+    }
+    if (!isEmpty(vo.option2)) {
+      str.write(
+          "<div id=\"div3\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r2\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">2.  ---  ${vo.option2}</label></div>");
+      str.write("<br>");
+    }
+    if (!isEmpty(vo.option3)) {
+      str.write(
+          "<div id=\"div4\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r3\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">3. ---  ${vo.option3}</label></div>");
+      str.write("<br>");
+    }
+    if (!isEmpty(vo.option4)) {
+      str.write(
+          "<div id=\"div5\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r4\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">4. ---  ${vo.option4}</label></div>");
+      str.write("<br>");
+    }
+    if (!isEmpty(vo.option5)) {
+      str.write(
+          "<div id=\"div6\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r5\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">5. ---  ${vo.option5}</label></div>");
+      str.write("<br>");
+    }
+    if (!isEmpty(vo.option6)) {
+      str.write(
+          "<div id=\"div7\" style=\"font-size:${_getQuestionOptionTextSize()}\">$strLabelTransparent<label for=\"r6\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%\">6.  ---  ${vo.option6}</label></div>");
+      str.write("<br>");
+    }
+
+    String strIconLabel =
+        "<label class=\"icon-\" style=\"vertical-align:center;font-size:${_getQuestionOptionTextSize()};color:#eaa53c\">Y</label>";
+    String strOption1 =
+        "<div id=\"div8\">$strIconLabel<label for=\"ans\"> Skipped</label></div>";
+    if (!isEmpty(vo.selectedOptionNo)) {
+      strOption1 =
+      "<div id=\"div8\">$strIconLabel<label for=\"ans\"> ${vo.selectedOptionNo}</label></div>";
+    }
+
+    str.write(strOption1);
+
+    return str.toString();
+  }
+  String _getDynamicTestSolutionMultiChoice(QuestionModel vo) {
+    String strIconLabel =
+        '<label class ="icon-" style ="vertical-align:center;font-size:${_getQuestionTextSize()};color:#eaa53c">Y</label>';
+    String strIconLabelTransparent =
+        '<label class ="icon-" style ="vertical-align:center;font-size:${_getQuestionTextSize()};color:#ffffff">Y</label>';
+    StringBuffer str = StringBuffer();
+
+    if (!isEmpty(vo.option1)) {
+      String strOption1 =
+          '<div id="div2" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabelTransparent<input type="checkbox" id ="r1"  class="css-checkbox cb" name="checkboxName" value="1" disabled="disabled">';
+      String strRadioLabel =
+          'A.<label for="r1" class="css-label cb1" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option1}</label></div>';
+
+      if (vo.answerText?.contains("1") == true) {
+        if (vo.selectedOptionNo?.contains("1") ?? false) {
+          strOption1 =
+          '<div id="div2" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r1" class="css-checkbox cb" name="checkboxName" value="1"  disabled="disabled">';
+        }
+        strRadioLabel =
+        'A.<label for="r1" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option1}</label></div>';
+      } else {
+        if (vo.selectedOptionNo?.contains("1") ?? false) {
+          strOption1 =
+          '<div id="div2" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r1" class="css-checkbox cb" name="checkboxName" value="1"  disabled="disabled" checked="checked">';
+        }
+      }
+
+      str.write(strOption1);
+      str.write(strRadioLabel);
+      str.write("<br><br>");
+    }
+
+    if (!isEmpty(vo.option2)) {
+      String strOption2 =
+          '<div id="div3" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabelTransparent<input type="checkbox" id ="r2" class="css-checkbox cb" name="checkboxName" value="2" disabled="disabled">';
+      String strRadioLabel2 =
+          'B.<label for="r2" class="css-label cb1" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option2}</label></div>';
+
+      if (vo.answerText?.contains("2") == true) {
+        if (vo.selectedOptionNo?.contains("2") ?? false) {
+          strOption2 =
+          '<div id="div3" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r2" class="css-checkbox cb" name="checkboxName" value="2"  disabled="disabled">';
+        }
+        strRadioLabel2 =
+        'B.<label for="r2" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option2}</label></div>';
+      } else {
+        if (vo.selectedOptionNo?.contains("2") ?? false) {
+          strOption2 =
+          '<div id="div3" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r2" class="css-checkbox cb" name="checkboxName" value="2"  disabled="disabled" checked="checked">';
+        }
+      }
+
+      str.write(strOption2);
+      str.write(strRadioLabel2);
+      str.write("<br><br>");
+    }
+
+    if (!isEmpty(vo.option3)) {
+      String strOption3 =
+          '<div id="div4" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabelTransparent<input type="checkbox" id ="r3" class="css-checkbox cb" name="checkboxName" value="3" disabled="disabled">';
+      String strRadioLabel3 =
+          'C.<label for="r3" class="css-label cb1" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option3}</label></div>';
+
+      if (vo.answerText?.contains("3") == true) {
+        if (vo.selectedOptionNo?.contains("3") ?? false) {
+          strOption3 =
+          '<div id="div4" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="radio" id ="r3" class="css-checkbox cb" name="checkBoxName" value="3"  disabled="disabled">';
+        }
+        strRadioLabel3 =
+        'C.<label for="r3" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option3}</label></div>';
+      } else {
+        if (vo.selectedOptionNo?.contains("3") ?? false) {
+          strOption3 =
+          '<div id="div4" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r3" class="css-checkbox cb" name="checkboxName" value="3"  disabled="disabled" checked="checked">';
+        }
+      }
+
+      str.write(strOption3);
+      str.write(strRadioLabel3);
+      str.write("<br><br>");
+    }
+
+    if (!isEmpty(vo.option4)) {
+      String strOption4 =
+          '<div id="div5" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabelTransparent<input type="checkbox" id ="r4" class="css-checkbox cb" name="checkboxName" value="4" disabled="disabled">';
+      String strRadioLabel4 =
+          'D.<label for="r4" class="css-label cb1" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option4}</label></div>';
+
+      if (vo.answerText?.contains("4") == true) {
+        if (vo.selectedOptionNo?.contains("4") ?? false) {
+          strOption4 =
+          '<div id="div5" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r4" class="css-checkbox cb" name="checkboxName" value="4"  disabled="disabled">';
+        }
+        strRadioLabel4 =
+        'D.<label for="r4" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option4}</label></div>';
+      } else {
+        if (vo.selectedOptionNo?.contains("4") ?? false) {
+          strOption4 =
+          '<div id="div5" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r4" class="css-checkbox cb" name="checkboxName" value="4"  disabled="disabled" checked="checked">';
+        }
+      }
+
+      str.write(strOption4);
+      str.write(strRadioLabel4);
+      str.write("<br><br>");
+    }
+
+    if (!isEmpty(vo.option5)) {
+      String strOption5 =
+          '<div id="div6" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabelTransparent<input type="checkbox" id ="r5" class="css-checkbox cb" name="checkboxName" value="5" disabled="disabled">';
+      String strRadioLabel5 =
+          'E.<label for="r5" class="css-label cb1" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option5}</label></div>';
+
+      if (vo.answerText?.contains("5") == true) {
+        if (vo.selectedOptionNo?.contains("5") ?? false) {
+          strOption5 =
+          '<div id="div6" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r5" class="css-checkbox cb" name="checkboxName" value="5"  disabled="disabled">';
+        }
+        strRadioLabel5 =
+        'E.<label for="r5" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option5}</label></div>';
+      } else {
+        if (vo.selectedOptionNo?.contains("5") ?? false) {
+          strOption5 =
+          '<div id="div6" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r5" class="css-checkbox cb" name="checkboxName" value="5"  disabled="disabled" checked="checked">';
+        }
+      }
+
+      str.write(strOption5);
+      str.write(strRadioLabel5);
+    }
+    if (!isEmpty(vo.option6)) {
+      String strOption6 =
+          '<div id="div7" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabelTransparent<input type="checkbox" id ="r6" class="css-checkbox cb" name="checkboxName" value="6" disabled="disabled">';
+      String strRadioLabel6 =
+          'F.<label for="r6" class="css-label cb1" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option6}</label></div>';
+
+      if (vo.answerText?.contains("6") == true) {
+        if (vo.selectedOptionNo?.contains("6") ?? false) {
+          strOption6 =
+          '<div id="div7" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r6" class="css-checkbox cb" name="checkboxName" value="6"  disabled="disabled">';
+        }
+        strRadioLabel6 =
+        'F.<label for="r6" class="css-label cb1 selectchk" style ="vertical-align:center;font-size:${_getQuestionOptionTextSize()};width:75%">${vo.option6}</label></div>';
+      } else {
+        if (vo.selectedOptionNo?.contains("6") ?? false) {
+          strOption6 =
+          '<div id="div7" style="font-size:${_getQuestionOptionTextSize()}">$strIconLabel<input type="checkbox" id ="r6" class="css-checkbox cb" name="checkboxName" value="6"  disabled="disabled" checked="checked">';
+        }
+      }
+
+      str.write(strOption6);
+      str.write(strRadioLabel6);
+    }
+
+    return str.toString();
+  }
+  String _getDynamicTestSolutionMatchColumn(QuestionModel vo) {
+    StringBuffer str = StringBuffer();
+    String strMatchBValue = "";
+    String strMatchAValue = "";
+
+    if (!isEmpty(vo.matchA)) {
+      try {
+        final obj = json.decode(vo.matchA!);
+        final arr = obj['Options']['OptionItems'];
+
+        try {
+          final objMatchB = json.decode(vo.matchB.toString());
+          if (objMatchB.containsKey('Options')) {
+            final arrMatchB = objMatchB['Options']['OptionItems'];
+
+            for (int i = 0; i < arrMatchB.length; i++) {
+              strMatchBValue += '${Utils.getSelectedOptionInPQR(i + 1)},';
+              String optionB = arrMatchB[i]['Value'];
+
+              if (i < arr.length) {
+                strMatchAValue += '${Utils.getSelectedOptionInABC(i + 1)},';
+                String strOption = arr[i]['Value'];
+                str.write("""
+                <div class="col-md-12 col-sm-12 col-lg-12 col-xs-12">
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                    <label for="r1" style="vertical-align:center;font-size:20px">${Utils.getSelectedOptionInABC(i + 1)}. $strOption</label>
+                  </div>
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                    <label for="r2" style="vertical-align:center;font-size:20px"> ----- </label>
+                  </div>
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                    <label for="r3" style="vertical-align:center;font-size:20px">${Utils.getSelectedOptionInPQR(i + 1)}. $optionB</label>
+                  </div>
+                </div>
+              """);
+              } else {
+                str.write("""
+                <div class="col-md-12 col-sm-12 col-lg-12 col-xs-12">
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4"></div>
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4"></div>
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                    <label for="r3" style="vertical-align:center;font-size:20px">${Utils.getSelectedOptionInPQR(i + 1)}. $optionB</label>
+                  </div>
+                </div>
+              """);
+              }
+            }
+          } else {
+            List<String>? strMatchB = vo.matchB?.split(',');
+            for (int i = 0; i < (strMatchB?.length ?? 0); i++) {
+              strMatchBValue += '${Utils.getSelectedOptionInPQR(i + 1)},';
+
+              if (i < arr.length) {
+                strMatchAValue += '${Utils.getSelectedOptionInABC(i + 1)},';
+                String strOption = arr[i]['Value'];
+                str.write("""
+                <div class="col-md-12 col-sm-12 col-lg-12 col-xs-12">
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                    <label for="r1" style="vertical-align:center;font-size:20px">${Utils.getSelectedOptionInABC(i + 1)}. $strOption</label>
+                  </div>
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                    <label for="r2" style="vertical-align:center;font-size:20px"> ----- </label>
+                  </div>
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                    <label for="r3" style="vertical-align:center;font-size:20px">${Utils.getSelectedOptionInPQR(i + 1)}. ${strMatchB?[i]}</label>
+                  </div>
+                </div>
+              """);
+              } else {
+                str.write("""
+                <div class="col-md-12 col-sm-12 col-lg-12 col-xs-12">
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4"></div>
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4"></div>
+                  <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                    <label for="r3" style="vertical-align:center;font-size:20px">${Utils.getSelectedOptionInPQR(i + 1)}. ${strMatchB?[i]}</label>
+                  </div>
+                </div>
+              """);
+              }
+            }
+          }
+        } catch (e) {
+          print(e);
+          List<String>? strMatchB = vo.matchB?.split(',');
+          for (int i = 0; i < (strMatchB?.length ?? 0); i++) {
+            strMatchBValue += '${Utils.getSelectedOptionInPQR(i + 1)},';
+            if (i < arr.length) {
+              strMatchAValue += '${Utils.getSelectedOptionInABC(i + 1)},';
+              String strOption = arr[i]['Value'];
+              str.write("""
+              <div class="col-md-12 col-sm-12 col-lg-12 col-xs-12">
+                <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                  <label for="r1" style="vertical-align:center;font-size:20px">${Utils.getSelectedOptionInABC(i + 1)}. $strOption</label>
+                </div>
+                <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                  <label for="r2" style="vertical-align:center;font-size:20px"> ----- </label>
+                </div>
+                <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                  <label for="r3" style="vertical-align:center;font-size:20px">${Utils.getSelectedOptionInPQR(i + 1)}. ${strMatchB?[i]}</label>
+                </div>
+              </div>
+            """);
+            } else {
+              str.write("""
+              <div class="col-md-12 col-sm-12 col-lg-12 col-xs-12">
+                <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4"></div>
+                <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4"></div>
+                <div class="col-md-4 col-sm-4 col-lg-4 col-xs-4">
+                  <label for="r3" style="vertical-align:center;font-size:20px">${Utils.getSelectedOptionInPQR(i + 1)}. ${strMatchB?[i]}</label>
+                </div>
+              </div>
+            """);
+            }
+          }
+        }
+      } catch (e) {
+        print(e);
+      }
+
+      String strIconLabel =
+          '<label class="icon-" style="vertical-align:center;font-size:${_getQuestionTextSize()};color:#eaa53c">Y</label>';
+      String strOption1 =
+          '<div id="div3">$strIconLabel<label for="ans"> Skipped</label></div>';
+
+      if (!isEmpty(vo.selectedOptionNo)) {
+        List<String>? strOptions = vo.selectedOptionNo?.split(',');
         String strOption = "";
         for (int l = 0; l < (strOptions?.length ?? 0); l++) {
           if (strOptions![l].isNotEmpty) {

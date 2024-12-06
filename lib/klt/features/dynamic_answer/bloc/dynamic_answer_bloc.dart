@@ -110,7 +110,7 @@ Future<void> _updateSectionIndex({required Emitter<KTDynamicAnswerState> emitter
         productContentCode: state.data.productContentCode, userCode: userCode);
 
     List<QuestionModel> questionList =
-        await repository.loadQuestionsFromDb(testCode: state.data.testCode, uniqueDeviceId: state.data.deviceUniqueId, onlineAssignmentId: onlineAssignmentId, isOMR: false, isRandom: state.data.isRandom);
+        await repository.loadQuestionsFromDb(testCode: state.data.testCode, testStudentAssignmentId: state.data.testStartedPaperId??"", onlineAssignmentId: onlineAssignmentId, isOMR: false, isRandom: state.data.isRandom);
 
 
     emitter(state.setQuestions(

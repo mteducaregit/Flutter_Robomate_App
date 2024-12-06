@@ -74,11 +74,6 @@ class FilterState {
         selectedButton: selectedButton ?? this.selectedButton,
         applicableFilter: applicableFilter ?? this.applicableFilter);
   }
-
-  @override
-  String toString() {
-    return 'FilterState { status: $status }';
-  }
 }
 
 class FilterBloc extends BaseCubit<FilterState> {

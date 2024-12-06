@@ -174,17 +174,23 @@ class DBHelper {
     await db.deleteAll(DbManager.databaseName, DbManager.youtubeTblstListTable);
   }
 
-  static Future deleteAllUserProduct(String? userCode) async {
-    DbManager db = await DbManager.getInstance();
-    await db.delete(DbManager.scheduleDatabaseName, DbManager.userProductTable,
-        'UserCode = ?', [userCode]);
+  static Future<bool> deleteAllUserProduct(String? userCode) async {
+    try {
+      DbManager db = await DbManager.getInstance();
+      var query = "DELETE  FROM UserProductDetails WHERE UserCode='${userCode}'";
+      await db.rawQueryAllRows(DbManager.scheduleDatabaseName, query);
+    return true;
+    }catch(e){
+      return false;
+    }
+
   }
 
   static Future<List<ProductModel>> getUserProductDetails(
       String? userCode) async {
     DbManager db = await DbManager.getInstance();
     final listProductBatch = await db.queryRows(DbManager.scheduleDatabaseName,
-        DbManager.userProductTable, 'UserCode = ?', [userCode]);
+        DbManager.userProductTable, 'UserCode = ?', ['${userCode}']);
     if (listProductBatch != null) {
       return List<ProductModel>.from(
           listProductBatch.map((x) => ProductModel.fromMap(x)));
@@ -197,8 +203,17 @@ class DBHelper {
     DbManager db = await DbManager.getInstance();
     for (var productModel in listUserProducts) {
       Map<String, dynamic> map = productModel.toMap();
-      await db.insert(DbManager.scheduleDatabaseName,
-          DbManager.userProductTable, map, false);
+      var whereClause = "UserCode = '${productModel.userCode} '";
+
+      bool isAvailable = await _isRecordExists(
+          DbManager.userProductTable,
+          columnName: DBTableColumn.columnUserDetailsUserCode,
+          where: whereClause);
+
+      if(!isAvailable) {
+        await db.insert(DbManager.scheduleDatabaseName,
+            DbManager.userProductTable, map, false);
+      }
     }
   }
 

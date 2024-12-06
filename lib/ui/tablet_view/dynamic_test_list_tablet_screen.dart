@@ -63,33 +63,46 @@ class _DynamicTestListTabletScreenState
   void dispose() {
     filterBloc.fromDateController.dispose();
     filterBloc.toDateController.dispose();
-
-    filterBloc.close();
+   // filterBloc.close();
     super.dispose();
   }
 
   void _handleTabSelection() {
     final DateFormat formatter = DateFormat('yyyy-MM-dd');
 
-    String? filter = "1";
+    String filter = "1";
     String? fromDate = pref.dynamicSelectFromDate;
     String? toDate = pref.dynamicSelectFromDate;
     try {
+      filter=filterBloc.state.applicableFilter??"1";
       fromDate = formatter.format(formatter.parse(fromDate ?? ""));
       DateTime date2 = formatter.parse(toDate ?? "");
       DateTime tomorrow = date2.add(const Duration(days: 1));
       toDate = formatter.format(tomorrow);
       String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
       _bloc.getDynamicTestTileFromDB(
-          _bloc.state.subjectList
+       subjectCode:    _bloc.state.subjectList
                   ?.elementAt(_tabController?.index ?? 0)
                   .subjectCode ??
               "",
-          fromDate,
-          toDate,
-          filter,
-          todayDate);
-    } on FormatException catch (e) {}
+          fromDate:  fromDate,
+          toDate: toDate,
+          category: filter,
+          today:   todayDate);
+    } on FormatException catch (e) {
+      AppLogger.log(e.message);
+      String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
+
+      _bloc.getDynamicTestTileFromDB(
+          subjectCode:   _bloc.state.subjectList
+              ?.elementAt(_tabController?.index ?? 0)
+              .subjectCode ??
+              "",
+          fromDate: "",
+          toDate:   "",
+          category: filter,
+          today: todayDate);
+    }
   }
 
   @override
@@ -607,6 +620,9 @@ class _DynamicTestListTabletScreenState
       bloc: filterBloc,
       positiveButtonText: "Show",
       negativeButtonText: "Cancel",
+      onPositivePressed: (){
+        _handleShowFilter();
+      },
       onTimePickerPressed: (bloc) {
         showTimePicker(bloc);
         return null;
@@ -625,7 +641,22 @@ class _DynamicTestListTabletScreenState
       _getValueText(dates, bloc);
     });
   }
-
+  void _handleShowFilter(){
+    String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
+    String filter = "1";
+    var startDate=filterBloc.fromDateController.text;
+    var endDate=filterBloc.toDateController.text;
+    filter=filterBloc.state.applicableFilter??"1";
+    _bloc.getDynamicTestTileFromDB(
+        subjectCode:     _bloc.state.subjectList
+            ?.elementAt(_tabController?.index ?? 0)
+            .subjectCode ??
+            "",
+        fromDate:    startDate,
+        toDate:   endDate,
+        category:    filter,
+        today:   todayDate);
+  }
   void _getValueText(
     List<DateTime?> values,
     FilterBloc bloc,
@@ -642,9 +673,12 @@ class _DynamicTestListTabletScreenState
           ? values[1].toString().replaceAll('00:00:00.000', '')
           : 'null';
       valueText = '$startDate to $endDate';
-      bloc.fromDateController.text = startDate;
-      bloc.toDateController.text = endDate;
       startToEndTextValue = valueText;
+
+      bloc.setFromDateControllerText(startDate);
+      bloc.setToDateControllerText(endDate);
+
+
     }
   }
 }

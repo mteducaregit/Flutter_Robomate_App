@@ -2456,8 +2456,10 @@ return  questionList;
           content[RoboAssessDBTableColumn.colDynamicTestQuestionSkipped] == 1
               ? true
               : false;
-          model.questionDuration =
-          content[RoboAssessDBTableColumn.colDynamicTestQuestionTimeSpent];
+           var duration =content[RoboAssessDBTableColumn.colDynamicTestQuestionTimeSpent];
+           if(duration!="null") {
+             model.questionDuration =duration;
+           }
           model.isAnswerCorrect = content[RoboAssessDBTableColumn
               .colDynamicTestQuestionAnsweredCorrect] == 1 ? true : false;
           model.isMarkForReview = content[RoboAssessDBTableColumn
@@ -2586,7 +2588,7 @@ return  questionList;
 
       }catch(e)
       {
-
+AppLogger.log(e.toString());
       }
 
  return questionList;

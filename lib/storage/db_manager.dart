@@ -214,6 +214,7 @@ class DbManager {
           await db.delete(table, where: whereCondition, whereArgs: arguments);
       return result;
     } catch (e) {
+      AppLogger.log("error in ${dBName} delete :  ${e.toString()}");
     }
     return null;
   }

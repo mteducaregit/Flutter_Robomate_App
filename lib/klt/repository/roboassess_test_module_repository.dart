@@ -16,7 +16,7 @@ abstract class RoboAssessTestModuleRepository {
 
   Future<List<QuestionModel>> loadQuestionsFromDb(
       {required String testCode,
-        required String uniqueDeviceId,
+        required String testStudentAssignmentId,
         required int onlineAssignmentId,
         required bool isOMR,
         required bool isRandom  });

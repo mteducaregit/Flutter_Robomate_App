@@ -157,7 +157,7 @@ async{
 
     List<QuestionModel> sectionList =
     await repository.loadQuestionSectionFromDb(onlineAssignmentId: onlineAssignmentId);
-    List<QuestionModel> questions = await repository.loadQuestionsFromDb(testCode: state.data.testCode,uniqueDeviceId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
+    List<QuestionModel> questions = await repository.loadQuestionsFromDb(testCode: state.data.testCode,testStudentAssignmentId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
 
     if(questions.isNotEmpty)
     {
@@ -199,7 +199,7 @@ try {
     List<QuestionModel> sectionList =
     await repository.loadQuestionSectionFromDb(onlineAssignmentId: onlineAssignmentId);
     List<QuestionModel> questions =
-    await repository.loadQuestionsFromDb(testCode: state.data.testCode,uniqueDeviceId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
+    await repository.loadQuestionsFromDb(testCode: state.data.testCode,testStudentAssignmentId: state.data.testStartedPaperId??"" , onlineAssignmentId:state.onlineAssignmentId,isOMR: false,isRandom: state.data.isRandom );
     final hasData = QuestionsUiHasQuestionData(section: sectionList, questions: questions , onlineAssignmentId:onlineAssignmentId);
     final errorState = QuestionsUiError();
 
@@ -441,7 +441,7 @@ for( var i=0;i < (rightSeq?.length?? 0);i++)
         isTextSolution: testModel.isTextSolution ?? false,
         onlineAssignmentId:onlineAssignmentId ,
         deviceUniqueId:state.data.deviceUniqueId,
-        testStartedPaperId:''
+        testStartedPaperId:state.data.testStartedPaperId??''
     );
 
     await  updateQuestionDetailData(questions[state.questionCurrentIndex]);

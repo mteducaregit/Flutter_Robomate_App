@@ -307,7 +307,7 @@ class MyApp extends StatelessWidget {
             BlocProvider<UserDetailsCubit>(
               create: (BuildContext context) => UserDetailsCubit()
                 ..getUserDetails()
-                ..getUserProductDetails(),
+                //..getUserProductDetails(),
             ),
             BlocProvider<HomeScreenCubit>(
               create: (BuildContext context) => HomeScreenCubit(),

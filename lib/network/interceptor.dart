@@ -107,9 +107,12 @@ class AppInterceptors extends Interceptor {
   }
   Future<String?> _refreshToken() async {
     try {
+      AppLogger.log( "RefreshToken start");
+
       final response =
       await _login(email: _pref.userEmail!, password: _pref.userPassword!);
       if (response?.statusCode == 200) {
+        AppLogger.log("RefreshToken got response ");
         return response?.headers.map["token"]?.first;
       }
     } catch (e) {

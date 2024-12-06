@@ -278,8 +278,12 @@ String filterHelpText="Quickly find the test of your interest by applying filter
             todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
           }
 
-          await getDynamicTestTileFromDB(value?.first.subjectCode ?? "",
-              fromDate, toDate, filter, todayDate);
+          await getDynamicTestTileFromDB(
+             subjectCode:   value?.first.subjectCode ?? "",
+             fromDate:  fromDate,
+             toDate:   toDate,
+              category: filter,
+             today:   todayDate);
         } on FormatException catch (e) {
           print("FormatException in  getDynamicSubjectListFromDB : ${e}");
         }
@@ -290,8 +294,8 @@ String filterHelpText="Quickly find the test of your interest by applying filter
     }
   }
 
-  Future<void> getDynamicTestTileFromDB(String subjectCode, String fromDate,
-      String toDate, String category, String today) async {
+  Future<void> getDynamicTestTileFromDB({ required String subjectCode,required String fromDate,
+    required  String toDate,required String category,required String today}) async {
     var userCode = SessionManager.instance.userModel.userCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
 

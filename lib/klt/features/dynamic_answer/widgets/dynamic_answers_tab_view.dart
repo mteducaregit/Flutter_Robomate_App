@@ -81,7 +81,7 @@ class _DynamicAnswersTabAndPagerViewState extends BaseState<DynamicAnswersTabAnd
   }
 
   void _loadQuestionSolutionData() async{
-    String htmlContent =QuestionWeb.instance.loadQuestionSolutionData(widget.answerQuestion,widget.answerQuestion[widget.currentIndex], context.deviceType() == ScreenType.tablet);
+    String htmlContent =QuestionWeb.instance.loadDynamicQuestionSolutionData(widget.answerQuestion,widget.answerQuestion[widget.currentIndex], context.deviceType() == ScreenType.tablet);
     _controller.loadHtmlString(htmlContent);
   }
   @override

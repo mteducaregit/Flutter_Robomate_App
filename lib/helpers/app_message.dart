@@ -260,14 +260,14 @@ class AppMessage {
   }
 
   static void showTestFilterAlertDialog(
-    BuildContext context, {
-    required FilterBloc bloc,
-    String? positiveButtonText,
-    String? negativeButtonText,
-    Function? onPositivePressed,
-    Function? onNegativePressed,
-    required Function? Function(FilterBloc bloc) onTimePickerPressed,
-  }) {
+      BuildContext context, {
+        required FilterBloc bloc,
+        String? positiveButtonText,
+        String? negativeButtonText,
+        Function? onPositivePressed,
+        Function? onNegativePressed,
+        required Function? Function(FilterBloc bloc) onTimePickerPressed,
+      }) {
     //  FilterBloc bloc = FilterBloc();
 
     Widget groupFirstCheckBox(FilterState state) {

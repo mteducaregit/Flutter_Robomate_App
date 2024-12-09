@@ -137,8 +137,8 @@ class PostLogin {
 
   Future getUserDetails() async {
     // try {
-    Directory? externalDir = await getExternalStorageDirectory();
-    Directory testDir = Directory('${externalDir?.path}/Test');
+    Directory? externalDir = await getExternalPath();
+    Directory testDir = Directory('${externalDir.path}/Test');
     Utils.deleteDir(testDir);
 
     await Future.wait([
@@ -166,9 +166,7 @@ class PostLogin {
     // }
   }
 
-
-   Future<void> saveFreeCourseList() async{
-   await    _bloc.demoYoutubeVideo();
-   }
-
+  Future<void> saveFreeCourseList() async {
+    await _bloc.demoYoutubeVideo();
+  }
 }

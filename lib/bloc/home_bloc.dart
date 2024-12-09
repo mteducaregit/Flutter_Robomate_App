@@ -470,7 +470,7 @@ class HomeBloc extends BaseCubit<HomeState> {
 
         if (!isEmpty(coursePath) &&
             coursePath.toString().toLowerCase() != "na") {
-          Directory? externalDir = await getExternalStorageDirectory();
+          Directory? externalDir = await getExternalPath();
           String destnUrl = externalDir != null
               ? path.join(externalDir.path, "temp")
               : "/temp"; // Default fallback if externalDir is null
@@ -632,14 +632,20 @@ class HomeBloc extends BaseCubit<HomeState> {
   }
 
   Future<String?> getUnZipTempDirectory() async {
+    String? externalDir;
     try {
       // Get the external storage directory
-      Directory? externalDir = Platform.isAndroid
-          ? await getExternalStorageDirectory()
-          : await getApplicationSupportDirectory();
+      if (Platform.isAndroid) {
+        Directory dir = await getExternalPath();
+        externalDir = dir.path;
+      }
+      if (Platform.isIOS) {
+        String? dir = (await getApplicationSupportDirectory()).path;
+        externalDir = dir;
+      }
 
       String directory =
-          "${externalDir?.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}";
+          "$externalDir${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}";
       AppLogger.log('getUnZipTempDirectory Path: $directory');
       return directory;
     } catch (e) {

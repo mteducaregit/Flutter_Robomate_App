@@ -4,12 +4,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+// import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:hive/hive.dart';
+// import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
 import 'package:hive_flutter/adapters.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
@@ -56,7 +56,7 @@ void main() async {
     await SessionManager.instance.init();
     await AppHelper.instance.initSetup();
     await AppSharedPref.instance.initSetup();
-    await AfHelper.instance.initSetup();
+    // await AfHelper.instance.initSetup();
     await setupFirebase();
 
     // hive setup
@@ -94,32 +94,32 @@ Future<bool> isTablet() async {
   }
 }
 
-void notificationTapBackground(NotificationResponse notificationResponse) {
-  print('notification(${notificationResponse.id}) action tapped: '
-      '${notificationResponse.actionId} with'
-      ' payload: ${notificationResponse.payload}');
-  if (notificationResponse.input?.isNotEmpty ?? false) {
-    print(
-        'notification action tapped with input: ${notificationResponse.input}');
-  }
-}
+// void notificationTapBackground(NotificationResponse notificationResponse) {
+//   print('notification(${notificationResponse.id}) action tapped: '
+//       '${notificationResponse.actionId} with'
+//       ' payload: ${notificationResponse.payload}');
+//   if (notificationResponse.input?.isNotEmpty ?? false) {
+//     print(
+//         'notification action tapped with input: ${notificationResponse.input}');
+//   }
+// }
 
 Future<void> setupFirebase() async {
   try {
-    await Firebase.initializeApp(
-      options: const FirebaseOptions(
-        apiKey: "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8",
-        appId: "1:682514296619:android:7f085b72e2d668d7",
-        messagingSenderId: "682514296619",
-        projectId: "robomate-1110",
-      ),
-    );
+    // await Firebase.initializeApp(
+    //   options: const FirebaseOptions(
+    //     apiKey: "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8",
+    //     appId: "1:682514296619:android:7f085b72e2d668d7",
+    //     messagingSenderId: "682514296619",
+    //     projectId: "robomate-1110",
+    //   ),
+    // );
 
     // FirebaseMessaging messaging = FirebaseMessaging.instance;
-    FirebaseMessaging.instance.getToken().then((value) {
-      String? token = value;
-      AppLogger.log("token: $token");
-    });
+    // FirebaseMessaging.instance.getToken().then((value) {
+    //   String? token = value;
+    //   AppLogger.log("token: $token");
+    // });
     // Request permissions on iOS
     // NotificationSettings settings = await messaging.requestPermission(
     //   alert: true,
@@ -136,19 +136,19 @@ Future<void> setupFirebase() async {
   InitializationSettings(android: initializationSettingsAndroid);
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);*/
 
-    RemoteMessage? initialMessage =
-        await FirebaseMessaging.instance.getInitialMessage();
+    // RemoteMessage? initialMessage =
+    //     await FirebaseMessaging.instance.getInitialMessage();
 
-    if (initialMessage != null) {
-      handleFirebaseMessage(initialMessage);
-    }
+    // if (initialMessage != null) {
+    //   handleFirebaseMessage(initialMessage);
+    // }
 
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      handleFirebaseMessage(message);
-    });
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      handleFirebaseMessage(message);
-    });
+    // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    //   handleFirebaseMessage(message);
+    // });
+    // FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    //   handleFirebaseMessage(message);
+    // });
   } catch (e) {
     AppLogger.log(e.toString());
   }
@@ -182,58 +182,58 @@ Future<void> setupFirebase() async {
   }
 }*/
 
-Future<void> handleFirebaseMessage(RemoteMessage message) async {
-  AppLogger.log(message.notification?.title ?? "");
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-      FlutterLocalNotificationsPlugin();
-  final notificationService =
-      NotificationService(flutterLocalNotificationsPlugin);
+// Future<void> handleFirebaseMessage(RemoteMessage message) async {
+//   AppLogger.log(message.notification?.title ?? "");
+//   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+//       FlutterLocalNotificationsPlugin();
+//   final notificationService =
+//       NotificationService(flutterLocalNotificationsPlugin);
 
-  if (message.data.isNotEmpty) {
-    if (message.data.containsKey("af-uinstall-tracking")) {
-      return;
-    }
+//   if (message.data.isNotEmpty) {
+//     if (message.data.containsKey("af-uinstall-tracking")) {
+//       return;
+//     }
 
-    String strCustomNotificationData = "";
-    message.data.forEach((key, value) {
-      if (key == "data") {
-        strCustomNotificationData = value;
-      }
-    });
+//     String strCustomNotificationData = "";
+//     message.data.forEach((key, value) {
+//       if (key == "data") {
+//         strCustomNotificationData = value;
+//       }
+//     });
 
-    if (strCustomNotificationData.isNotEmpty) {
-      final data = json.decode(strCustomNotificationData);
-      final vo = NotificationModel.fromJson(data['data']);
+//     if (strCustomNotificationData.isNotEmpty) {
+//       final data = json.decode(strCustomNotificationData);
+//       final vo = NotificationModel.fromJson(data['data']);
 
-      switch (vo.type) {
-        case NotificationType.MARKETING:
-        case NotificationType.DEEPLINK:
-        case NotificationType.BANNER:
-          final title = data['Title'] ?? 'Robomate+';
-          final imageUrl = data['Image'] ?? '';
-          final msg = data['Message'] ?? '';
-          if (msg.isNotEmpty) {
-            final deeplinkData = "app://package_name?data=${json.encode(data)}";
-            if (imageUrl.isNotEmpty) {
-              notificationService.generatePictureStyleNotification(
-                title,
-                imageUrl,
-                msg,
-                deeplinkData,
-              );
-            } else {
-              notificationService.generateNotification(
-                title,
-                msg,
-                deeplinkData,
-              );
-            }
-          }
-          break;
-      }
-    }
-  }
-}
+//       switch (vo.type) {
+//         case NotificationType.MARKETING:
+//         case NotificationType.DEEPLINK:
+//         case NotificationType.BANNER:
+//           final title = data['Title'] ?? 'Robomate+';
+//           final imageUrl = data['Image'] ?? '';
+//           final msg = data['Message'] ?? '';
+//           if (msg.isNotEmpty) {
+//             final deeplinkData = "app://package_name?data=${json.encode(data)}";
+//             if (imageUrl.isNotEmpty) {
+//               notificationService.generatePictureStyleNotification(
+//                 title,
+//                 imageUrl,
+//                 msg,
+//                 deeplinkData,
+//               );
+//             } else {
+//               notificationService.generateNotification(
+//                 title,
+//                 msg,
+//                 deeplinkData,
+//               );
+//             }
+//           }
+//           break;
+//       }
+//     }
+//   }
+// }
 
 class MyApp extends StatelessWidget {
   static final GlobalKey<NavigatorState> navigatorKey =

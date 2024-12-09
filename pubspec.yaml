@@ -20,16 +20,16 @@ dependencies:
   convert: ^3.0.0
   firebase_core: ^2.8.0
 
-  firebase_crashlytics: ^3.4.15
-  firebase_dynamic_links: ^5.4.14
+  # firebase_crashlytics: ^3.4.15
+  # firebase_dynamic_links: ^5.4.14
   firebase_auth: ^4.17.5
-  firebase_messaging: ^14.7.16
-  flutter_local_notifications: ^17.2.2
+  # firebase_messaging: ^14.7.16
+  # flutter_local_notifications: ^17.2.2
 
   # Analytics
-  appsflyer_sdk: ^6.14.3
-  firebase_analytics: ^10.8.6
-  facebook_app_events: ^0.19.3
+  # appsflyer_sdk: ^6.14.3
+  # firebase_analytics: ^10.8.6
+  # facebook_app_events: ^0.19.3
 
   #Location
   location: ^6.0.2
@@ -47,9 +47,9 @@ dependencies:
   dio: ^5.4.0
   flutter_bloc: ^8.1.3
   device_info_plus: ^9.1.1
-  package_info_plus: ^5.0.1
-  connectivity_plus: ^5.0.2
-  path_provider: ^2.1.1
+  package_info_plus: ^8.1.1
+  connectivity_plus: ^6.1.0
+  path_provider: ^2.1.5
   responsive_sizer: ^3.2.0
   permission_handler: ^11.2.0
   cached_network_image: ^3.3.0
@@ -106,6 +106,10 @@ dependencies:
   image_cropper: ^5.0.1
 
   reorderable_grid_view: ^2.2.8
+  workmanager:
+    git:
+      url: https://github.com/absar/flutter_workmanager.git
+      ref: ios-bg-tasks-enh-final
 
 dev_dependencies:
   #  flutter_test:

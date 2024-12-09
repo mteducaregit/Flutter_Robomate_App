@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -175,19 +176,22 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   var isOnline = true;
 
   final _videoFileCache = VideoFileCache();
-  Future<bool> getCachedVideoPlayState(String moduleCode) async{
-    final cachedVideoPlayState = await _videoFileCache.getVideoPlayState(moduleCode);
+  Future<bool> getCachedVideoPlayState(String moduleCode) async {
+    final cachedVideoPlayState =
+        await _videoFileCache.getVideoPlayState(moduleCode);
     if (cachedVideoPlayState != null) {
       emit(cachedVideoPlayState);
       commit(cachedVideoPlayState);
       return true;
-    }else {
+    } else {
       return false;
     }
   }
+
   updateCacheVideoState() async {
     try {
-      await _videoFileCache.saveVideoPlayState(SessionManager.instance.selectedChapterModule!.moduleCode!,state);
+      await _videoFileCache.saveVideoPlayState(
+          SessionManager.instance.selectedChapterModule!.moduleCode!, state);
     } catch (e) {
       print(e);
     }
@@ -310,13 +314,13 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       if (avTotalLectureContent.length == 1) {
         var tempAvLecture = avTotalLectureContent.elementAt(0);
         if (tempAvLecture
-                ?.elementAtOrNull(0)
+                .elementAtOrNull(0)
                 ?.contentTypeCode
                 ?.equalsIgnoreCase(MtConstants.contentTypeCodeHTML) ==
             true) {
           commit(state.copyWith(viewHTMLContainer: true));
         } else if (tempAvLecture
-                ?.elementAtOrNull(0)
+                .elementAtOrNull(0)
                 ?.contentTypeCode
                 ?.equalsIgnoreCase(MtConstants.contentTypeCodeTestExternal) ==
             true) {
@@ -383,6 +387,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         } else {
           try {
             await _homeRepository.getVideoFlag().then((value) async {
+              log(value.data);
               bool isPythonFlag = value.data["VideoPalyerAPIFlag"]
                   .toString()
                   .contains("python");
@@ -394,7 +399,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
                     .then((value) async {
                   var datas = await decodeResponse(value);
 
-                   mAVFileUrlOnline = datas?["ContentUrl"];
+                  mAVFileUrlOnline = datas?["ContentUrl"];
                   var mPlayableURL = datas?["ContentUrl"];
                   var mIsHasToken = datas?["hasToken"];
                   var SubtitleUrl = datas?["SubtitleUrl"];
@@ -518,31 +523,27 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
   }
 
   Future<String?> getDestinationFile(String imageName) async {
-   var  tempImageName = '$imageName.png';
-    Directory? appFilesDir = await getExternalStorageDirectory();
-    if (appFilesDir != null) {
-      Directory plThumbnailDir = Directory('${appFilesDir.path}/PlThumbnail');
-      if (!await plThumbnailDir.exists()) {
-        await plThumbnailDir.create(recursive: true);
-        try {
-          File nomediaFile = File('${plThumbnailDir.path}/.nomedia');
-          await nomediaFile.create();
-        } catch (e) {
-          print(
-              'Can\'t create ".nomedia" file in application external cache directory');
-          return null;
-        }
+    var tempImageName = '$imageName.png';
+    Directory? appFilesDir = await getExternalPath();
+    Directory plThumbnailDir = Directory('${appFilesDir.path}/PlThumbnail');
+    if (!await plThumbnailDir.exists()) {
+      await plThumbnailDir.create(recursive: true);
+      try {
+        File nomediaFile = File('${plThumbnailDir.path}/.nomedia');
+        await nomediaFile.create();
+      } catch (e) {
+        print(
+            'Can\'t create ".nomedia" file in application external cache directory');
+        return null;
       }
-      return '${plThumbnailDir.path}/$tempImageName';
-    } else {
-      return null;
     }
+    return '${plThumbnailDir.path}/$tempImageName';
   }
 
   Future<bool> getCreatedThumbnailPath(
       String revisionName, isRemoveInRevision) async {
-    var ui8List;
-    var path;
+    String? ui8List;
+    String? path;
     final connectivityResult = Connectivity().checkConnectivity();
 
     try {
@@ -550,7 +551,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         if (connectivityResult != ConnectivityResult.none) {
           //  ui8List = await callNativeThumFromVideo(mAVFileUrlOnline ?? "");
           ui8List = await VideoThumbnail.thumbnailFile(
-              video:  state. avFileUrlOnline  ?? "", imageFormat: ImageFormat.PNG);
+              video: state.avFileUrlOnline ?? "", imageFormat: ImageFormat.PNG);
         }
       } else {
         if (false) {
@@ -560,7 +561,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
         } else {
           try {
             ui8List = await VideoThumbnail.thumbnailFile(
-                video:  state. avFileUrlOnline  ?? "",
+                video: state.avFileUrlOnline ?? "",
                 imageFormat: ImageFormat.PNG);
           } catch (e) {
             print(e);
@@ -570,7 +571,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       }
       if (ui8List != null) {
         path = await getDestinationFile(productContentCodeAV ?? "");
-        await Utils.copyStringToDestination(ui8List, path);
+        await Utils.copyStringToDestination(ui8List, path!);
       }
 
       RevisionModel revisionModel = RevisionModel();
@@ -768,9 +769,9 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
     gamification.sessionID = pref.gamificationSession;
     gamification.eventName = eventName;
 
-    int event_seq = pref.gamificationEventSeq ?? 0;
+    int eventSeq = pref.gamificationEventSeq ?? 0;
 
-    gamification.eventSeq = event_seq;
+    gamification.eventSeq = eventSeq;
     gamification.createdDateTime =
         YYYYMMDDHHMMSSformatter.format(DateTime.now());
     gamification.testScore = testScore;
@@ -883,7 +884,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       });
     } catch (e) {
       AppLogger.log(
-          "error in getUserContentRatingDetailsWithProductContentCode  : ${e}");
+          "error in getUserContentRatingDetailsWithProductContentCode  : $e");
     }
   }
 
@@ -909,7 +910,7 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       await _homeRepository.getStreamLocator(assetName).then((value) async {
         List<dynamic> streamingLocators = value.data['streamingLocators'];
 
-        if (streamingLocators.length > 0) {
+        if (streamingLocators.isNotEmpty) {
           await getRetrieveTracksForISMInternal(assetName);
         } else {
           await getRetrieveTracksForISM(assetName);
@@ -1055,20 +1056,22 @@ class VideoPlayBloc extends BaseCubit<VideoPlayState> {
       AppMessage.errorMessage("Unknown Error");
     }
   }
+
   Future<TestModel?> getTestCodeWiseTestList(
       ProductContentDetailModel? model, bool isTest) async {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-      '${SessionManager.instance.selectedProduct.productCode}.db';
+          '${SessionManager.instance.selectedProduct.productCode}.db';
 
       TestModel? test =
-      await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
+          await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
       return test;
     } catch (e) {
       return null;
     }
   }
+
 // todo:Linn  navigate to testWelcomeScreen
   void goToTestWelcomeScreen(List<ProductContentDetailModel> tempAvLecture) {}
 }

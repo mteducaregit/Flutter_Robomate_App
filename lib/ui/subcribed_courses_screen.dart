@@ -93,124 +93,117 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
         }
       }
     }
-    return BlocBuilder<HomeBloc, HomeState>(
-        bloc: _bloc,
-        builder: (context, state) {
-          return Scaffold(
-            extendBodyBehindAppBar: true,
-            appBar: AppBar(
-              leading: IconButton(
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
-                    color: Colors.white,
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  }),
-              title: Text(
-                widget.isFromLMSCategory
-                    ? "Please select a course below"
-                    : "My Subscribed Course(s)",
-                style: const TextStyle(fontFamily: "OpenSans")
-                    .size18()
-                    .colorWhite(),
-              ),
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-            ),
-            body: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                BlocBuilder<HomeScreenCubit, HomeScreenState>(
-                  bloc: _productsList,
-                  builder: (context, state) {
-                    List<ProductModel> listProductModel = [];
-                    if (state is GetProductModelSuccessState) {
-                      return Container(
-                        height: widget.isFromLMSCategory
-                            ? 20.h
-                            : state.products.isEmpty
-                                ? 26.5.h
-                                : (context.deviceType() == ScreenType.mobile
-                                    ? 43.h
-                                    : 50.h),
-                        padding: const EdgeInsets.only(top: 100, bottom: 0),
-                        decoration: const BoxDecoration(
-                            image: DecorationImage(
-                              image:
-                                  AssetImage('assets/images/bg_curriculum.png'),
-                              fit: BoxFit.contain,
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white,
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title: Text(
+          widget.isFromLMSCategory
+              ? "Please select a course below"
+              : "My Subscribed Course(s)",
+          style: const TextStyle(fontFamily: "OpenSans").size18().colorWhite(),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          BlocBuilder<HomeScreenCubit, HomeScreenState>(
+            bloc: _productsList,
+            builder: (context, state) {
+              List<ProductModel> listProductModel = [];
+              if (state is GetProductModelSuccessState) {
+                return Container(
+                  height: widget.isFromLMSCategory
+                      ? 20.h
+                      : state.products.isEmpty
+                          ? 26.5.h
+                          : (context.deviceType() == ScreenType.mobile
+                              ? 43.h
+                              : 50.h),
+                  padding: const EdgeInsets.only(top: 100, bottom: 0),
+                  decoration: const BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage('assets/images/bg_curriculum.png'),
+                        fit: BoxFit.contain,
+                      ),
+                      color: redDarkColor),
+                  child: widget.isFromLMSCategory == false
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            state.products.isNotEmpty
+                                ? buildProductListContainer()
+                                : const SizedBox(),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 20.0),
+                              child: Text(
+                                "Browse Other Course(s)",
+                                style: const TextStyle(
+                                  fontFamily: "OpenSans",
+                                ).size17().colorWhite(),
+                              ),
                             ),
-                            color: redDarkColor),
-                        child: widget.isFromLMSCategory == false
-                            ? Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  state.products.isNotEmpty
-                                      ? buildProductListContainer()
-                                      : const SizedBox(),
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 20.0),
-                                    child: Text(
-                                      "Browse Other Course(s)",
-                                      style: const TextStyle(
-                                        fontFamily: "OpenSans",
-                                      ).size17().colorWhite(),
-                                    ),
-                                  ),
-                                  Expanded(child: _tabBarView()),
-                                ],
-                              )
-                            : Expanded(child: _tabBarView()),
-                      );
-                    }
-                    return Container(
-                      height: widget.isFromLMSCategory
-                          ? 20.h
-                          : listProductModel.isEmpty
-                              ? 26.5.h
-                              : (context.deviceType() == ScreenType.mobile
-                                  ? 43.h
-                                  : 50.h),
-                      padding: const EdgeInsets.only(top: 100, bottom: 0),
-                      decoration: const BoxDecoration(
-                          image: DecorationImage(
-                            image:
-                                AssetImage('assets/images/bg_curriculum.png'),
-                            fit: BoxFit.contain,
+                            Expanded(child: _tabBarView()),
+                          ],
+                        )
+                      : Expanded(child: _tabBarView()),
+                );
+              }
+              return Container(
+                height: widget.isFromLMSCategory
+                    ? 20.h
+                    : listProductModel.isEmpty
+                        ? 26.5.h
+                        : (context.deviceType() == ScreenType.mobile
+                            ? 43.h
+                            : 50.h),
+                padding: const EdgeInsets.only(top: 100, bottom: 0),
+                decoration: const BoxDecoration(
+                    image: DecorationImage(
+                      image: AssetImage('assets/images/bg_curriculum.png'),
+                      fit: BoxFit.contain,
+                    ),
+                    color: redDarkColor),
+                child: widget.isFromLMSCategory == false
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          listProductModel.isNotEmpty
+                              ? buildProductListContainer()
+                              : const SizedBox(),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 20.0),
+                            child: Text(
+                              "Browse Other Course(s)",
+                              style: const TextStyle(fontFamily: "OpenSans")
+                                  .size17()
+                                  .colorWhite(),
+                            ),
                           ),
-                          color: redDarkColor),
-                      child: widget.isFromLMSCategory == false
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                listProductModel.isNotEmpty
-                                    ? buildProductListContainer()
-                                    : const SizedBox(),
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 20.0),
-                                  child: Text(
-                                    "Browse Other Course(s)",
-                                    style:
-                                        const TextStyle(fontFamily: "OpenSans")
-                                            .size17()
-                                            .colorWhite(),
-                                  ),
-                                ),
-                                Expanded(child: _tabBarView()),
-                              ],
-                            )
-                          : Expanded(child: _tabBarView()),
-                    );
-                  },
-                ),
-                Expanded(child: buildBoardAndCourse()),
-              ],
-            ),
-          );
-        });
+                          Expanded(child: _tabBarView()),
+                        ],
+                      )
+                    : Expanded(child: _tabBarView()),
+              );
+            },
+          ),
+          Expanded(child: buildBoardAndCourse()),
+        ],
+      ),
+    );
   }
 
   Widget buildProductListContainer() {
@@ -242,6 +235,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
         if (state is GetProductModelSuccessState) {
           return Container(
             height: 12.h,
+            margin: (Platform.isIOS) ? const EdgeInsets.only(top: 10) : null,
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
@@ -265,7 +259,10 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                   },
                   child: Container(
                     width: 60.w,
-                    margin: const EdgeInsets.symmetric(horizontal: 8.0),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 8.0,
+                      vertical: 5,
+                    ),
                     padding: const EdgeInsets.all(8.0),
                     decoration: BoxDecoration(
                       borderRadius: const BorderRadius.all(Radius.circular(0)),

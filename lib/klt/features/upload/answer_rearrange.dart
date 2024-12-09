@@ -33,14 +33,12 @@ class _AnswerRearrangeState extends State<AnswerRearrange> {
 
   @override
   void initState() {
-     Future.delayed(const Duration(milliseconds: 10)).then((value) {
-       arg = context.arguments as Map?;
-       imageList=arg["imageList"] as List<SubjectiveAnswerSheetModel>?;
-       tempImageList=imageList;
-setState(() {
-
-});
-     });
+    Future.delayed(const Duration(milliseconds: 10)).then((value) {
+      arg = context.arguments as Map?;
+      imageList = arg["imageList"] as List<SubjectiveAnswerSheetModel>?;
+      tempImageList = imageList;
+      setState(() {});
+    });
     super.initState();
   }
 
@@ -57,75 +55,73 @@ setState(() {
         ),
         title: Text(
           "Long press on thumbnails to arrange your sheets.",
-          style:
-          const PoppinsTextStyle.medium(color: Colors.black).size16(),
+          style: const PoppinsTextStyle.medium(color: Colors.black).size16(),
         ),
       ),
-      body:Container(
+      body: Container(
         child: Column(
           children: [
-            if(imageList?.isNotEmpty==true)
-            _reOrderGridView(),
-
-        Container(
-          height: 60,
-          width: 100.w,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              InkWell(
-                  onTap: (){
-Navigator.pop(context);
-                  },
-            child: _buildCancelButton()),
-        InkWell(
-          onTap: (){
-            _handleSubmit() ;
-          },
-            child: _buildSubmitButton())
-            ],
-          ),
-        )
+            if (imageList?.isNotEmpty == true) _reOrderGridView(),
+            SizedBox(
+              height: 60,
+              width: 100.w,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  InkWell(
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                      child: _buildCancelButton()),
+                  InkWell(
+                      onTap: () {
+                        _handleSubmit();
+                      },
+                      child: _buildSubmitButton())
+                ],
+              ),
+            )
           ],
         ),
       ),
     );
   }
-Widget _buildSubmitButton(){
-      return    Container(
-        width: 100,
-        child: Row(
-          children: [
-            // Submit icon
-            Container(
-              width: 20,
-              alignment: Alignment.center,
-              child: const Text(
-                '8',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontFamily: 'Robo',
-                  fontSize: 20, // Adjust size as per dimen
-                ),
-              ),
-            ),
-            // Submit text
-            const Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Ok',
-                  style: TextStyle(color: Colors.black),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-}
 
-  Widget _buildCancelButton(){
-    return    Container(
+  Widget _buildSubmitButton() {
+    return SizedBox(
+      width: 100,
+      child: Row(
+        children: [
+          // Submit icon
+          Container(
+            width: 20,
+            alignment: Alignment.center,
+            child: const Text(
+              '8',
+              style: TextStyle(
+                color: Colors.black,
+                fontFamily: 'Robo',
+                fontSize: 20, // Adjust size as per dimen
+              ),
+            ),
+          ),
+          // Submit text
+          const Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Ok',
+                style: TextStyle(color: Colors.black),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCancelButton() {
+    return SizedBox(
       width: 100,
       child: Row(
         children: [
@@ -192,7 +188,7 @@ Widget _buildSubmitButton(){
   Widget _reOrderGridView() {
     return Expanded(
       child: ReorderableGridView.builder(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
           crossAxisSpacing: 8.0,
           mainAxisSpacing: 8.0,
@@ -200,7 +196,7 @@ Widget _buildSubmitButton(){
         itemCount: imageList?.length,
         itemBuilder: (context, index) {
           final item = imageList?[index];
-          return Container(
+          return SizedBox(
             height: 150,
             key: ValueKey(item),
             child: AnswerSheetContainer(
@@ -218,35 +214,35 @@ Widget _buildSubmitButton(){
             orderChanged = true;
             final item = imageList!.removeAt(oldIndex);
             imageList?.insert(newIndex, item);
-
           });
         },
       ),
     );
   }
 
-   Future<void> _handleSubmit()async{
-
+  Future<void> _handleSubmit() async {
     CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
     CourseDBHelper.dbName =
-    '${SessionManager.instance.selectedProduct.productCode}.db';
- if(imageList?.isNotEmpty==true) {
-   for (int i = 0; i < imageList!.length; i++) {
-     var model = imageList![i];
-     model?.sheetSequenceNo = i + 1;
-     await CourseDBHelper.manipulateIndSubjectiveAnswerSheetPaper(model: model);
-   }
-   AppMessage.successMessage("Re-Arranged Successful!");
-   BlocProvider.of<KTAnswerUploadBloc>(context).add(
-     KTAnswerUploadLoadImageDataEvent(
-         answerUpload: BlocProvider.of<AnswerUploadBloc>(context)),
-   );
-   Navigator.pop(context);
- }else{
-   Navigator.pop(context);
- }
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+    if (imageList?.isNotEmpty == true) {
+      for (int i = 0; i < imageList!.length; i++) {
+        var model = imageList![i];
+        model.sheetSequenceNo = i + 1;
+        await CourseDBHelper.manipulateIndSubjectiveAnswerSheetPaper(
+            model: model);
+      }
+      AppMessage.successMessage("Re-Arranged Successful!");
+      BlocProvider.of<KTAnswerUploadBloc>(context).add(
+        KTAnswerUploadLoadImageDataEvent(
+            answerUpload: BlocProvider.of<AnswerUploadBloc>(context)),
+      );
+      Navigator.pop(context);
+    } else {
+      Navigator.pop(context);
+    }
   }
 }
+
 Future<String?> getProductDatabasePath() async {
   try {
     String? externalDir = await getDatabasesPath();
@@ -262,4 +258,3 @@ Future<String?> getProductDatabasePath() async {
     return null;
   }
 }
-

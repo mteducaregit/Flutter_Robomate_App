@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:appsflyer_sdk/appsflyer_sdk.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -428,8 +427,8 @@ if(vo!=null)
     SessionManager.instance.userModel=vo;
     pref.isUATProduct=vo.isUAT;
   }*/
-        Directory? externalDir = await getExternalStorageDirectory();
-        Directory testDir = Directory('${externalDir?.path}/Test');
+        Directory? externalDir = await getExternalPath();
+        Directory testDir = Directory('${externalDir.path}/Test');
         Utils.deleteDir(testDir);
 
         await Future.wait([
@@ -532,7 +531,7 @@ if(vo!=null)
     if (isConnectionAvailable) {
       await _homeBloc.getCoursePath().then((value) async {
         if (value) {
-           await hideLoader(context);
+          await hideLoader(context);
           _homeBloc.insertColumnInCourseDB();
           await getAndSaveConfiguration();
           Map<String, dynamic> afEventValue = {

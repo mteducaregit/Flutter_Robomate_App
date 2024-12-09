@@ -110,7 +110,6 @@ class SignInBloc extends BaseCubit<SignInState> {
       await _authRepository.getConfigurations().then((response) {
         AppConfigurationResponse appConfigurationResponse =
             AppConfigurationResponse.fromJson(response.data);
-        final config = appConfigurationResponse.config;
         SessionManager.instance.appConfigurationModel =
             appConfigurationResponse.config;
         //save configuration to preference

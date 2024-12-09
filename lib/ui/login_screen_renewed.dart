@@ -7,7 +7,6 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
-import 'package:robomate/ui/widgets/progress_indicator.dart';
 import 'package:robomate/utils/mt_constants.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../helpers/widgets/app_textfield.dart';
@@ -32,6 +31,8 @@ class _LoginScreenState extends BaseState<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    _loginCubit = LoginCubit();
+
     setupWebController();
 
     Future.delayed(const Duration(milliseconds: 100)).then((value) async {
@@ -54,7 +55,6 @@ class _LoginScreenState extends BaseState<LoginScreen> {
         _password.text = pref.userPassword ?? "";
       });
     }
-    _loginCubit = LoginCubit();
     _loginCubit.updateCheck();
   }
 
@@ -76,15 +76,11 @@ class _LoginScreenState extends BaseState<LoginScreen> {
         listener: (context, state) async {
           // App update related states
           if (state is AppUpdateCheckFailedState) {
-
             AppMessage.errorMessage(state.errorMessage);
           }
-          if (state is AppUpdateCheckDeniedState) {
-          }
-          if (state is AppUpdateCheckSuccessState) {
-          }
-          if (state is NoUpdateAvailableState) {
-          }
+          if (state is AppUpdateCheckDeniedState) {}
+          if (state is AppUpdateCheckSuccessState) {}
+          if (state is NoUpdateAvailableState) {}
 
           // login states
           if (state is LoginInitState) {
@@ -346,10 +342,9 @@ class _LoginScreenState extends BaseState<LoginScreen> {
   }
 
   void handleOnlineVia() {
-
-    showLoader(context) ;
-if (isConnectionAvailable) {
-     hideLoader(context);
+    showLoader(context);
+    if (isConnectionAvailable) {
+      hideLoader(context);
       Navigator.of(context).pushNamedAndRemoveUntil(
         Routes.homeScreen2,
         (r) => false,

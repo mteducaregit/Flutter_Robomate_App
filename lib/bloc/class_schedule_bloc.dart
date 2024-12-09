@@ -410,12 +410,12 @@ class ClassScheduleBloc extends BaseCubit<ClassScheduleState> {
     }
   }
 
-  Future<bool> goToClassSchedule(String _type, String _contentTypeCode,
-      LectureModel? _studLecture, LectureModel? _lecture) async {
-    type = _type;
-    contentTypeCode = _contentTypeCode;
-    studLecture = _studLecture;
-    lecture = _lecture;
+  Future<bool> goToClassSchedule(String type, String contentTypeCode,
+      LectureModel? studLecture, LectureModel? lecture) async {
+    type = type;
+    contentTypeCode = contentTypeCode;
+    studLecture = studLecture;
+    lecture = lecture;
 
     commit(state.copyWith(
         lessonType: type,
@@ -466,13 +466,8 @@ class ClassScheduleBloc extends BaseCubit<ClassScheduleState> {
     CourseDBHelper.dbName =
         '${SessionManager.instance.selectedProduct.productCode}.db';
 
-    var batchCode =
-        SessionManager.instance.listBatchModel.elementAtOrNull(0)?.batchCode ??
-            "";
     var batchCodeFromLocal = lectureBatchCode;
-    if (batchCodeFromLocal != null) {
-      batchCode = batchCodeFromLocal;
-    }
+    if (batchCodeFromLocal != null) {}
     await CourseDBHelper.updateStudentLectureAttendanceDetails(
       lectureID: Utils.getUniqueID(
           SessionManager.instance.userModel.userCode ?? "",
@@ -571,6 +566,7 @@ class ClassScheduleBloc extends BaseCubit<ClassScheduleState> {
       }
       return false;
     });
+    return null;
   }
 
   Future<TestModel?> getTestCodeWiseTestList(

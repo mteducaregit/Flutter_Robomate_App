@@ -1,39 +1,40 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+// import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 class NotificationService {
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin;
+  // final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin;
 
-  NotificationService(this.flutterLocalNotificationsPlugin);
+  // NotificationService(this.flutterLocalNotificationsPlugin);
 
-    Future<void> generatePictureStyleNotification(String title, String allMessage, String message, String imageUrl) async {
+  Future<void> generatePictureStyleNotification(
+      String title, String allMessage, String message, String imageUrl) async {
     final Bitmap = await _downloadAndSaveImage(imageUrl, 'notification_image');
 
-    final BigPictureStyleInformation bigPictureStyleInformation = BigPictureStyleInformation(
-      FilePathAndroidBitmap(Bitmap),
-      contentTitle: title,
-      summaryText: message,
-    );
+    // final BigPictureStyleInformation bigPictureStyleInformation = BigPictureStyleInformation(
+    //   FilePathAndroidBitmap(Bitmap),
+    //   contentTitle: title,
+    //   summaryText: message,
+    // );
 
-    final AndroidNotificationDetails androidPlatformChannelSpecifics =
-    AndroidNotificationDetails(
-      'com.mteducare.mtrobomateplus.notifications',
-      'AppNotification',
-      styleInformation: bigPictureStyleInformation,
-      largeIcon: const DrawableResourceAndroidBitmap('ic_launcher_robomate.png'),
-    );
+    // final AndroidNotificationDetails androidPlatformChannelSpecifics =
+    // AndroidNotificationDetails(
+    //   'com.mteducare.mtrobomateplus.notifications',
+    //   'AppNotification',
+    //   styleInformation: bigPictureStyleInformation,
+    //   largeIcon: const DrawableResourceAndroidBitmap('ic_launcher_robomate.png'),
+    // );
 
-    final NotificationDetails platformChannelSpecifics =
-    NotificationDetails(android: androidPlatformChannelSpecifics);
-    await flutterLocalNotificationsPlugin.show(
-      0,
-      title,
-      message,
-      platformChannelSpecifics,
-    );
+    // final NotificationDetails platformChannelSpecifics =
+    // NotificationDetails(android: androidPlatformChannelSpecifics);
+    // await flutterLocalNotificationsPlugin.show(
+    //   0,
+    //   title,
+    //   message,
+    //   platformChannelSpecifics,
+    // );
   }
 
   Future<String> _downloadAndSaveImage(String url, String fileName) async {
@@ -45,7 +46,8 @@ class NotificationService {
     return filePath;
   }
 
-  Future<void> generateNotification(String message, String title, String deeplinkData) async {
+  Future<void> generateNotification(
+      String message, String title, String deeplinkData) async {
     try {
       String icon = 'ic_notification_launcher'; // Default icon
       String largeIconPath = 'ic_launcher_robomate'; // Default large icon
@@ -64,45 +66,43 @@ class NotificationService {
         largeIconPath = 'ic_test_activation_details';
       }
 
-      final BigTextStyleInformation bigTextStyleInformation =
-      BigTextStyleInformation(message);
+      // final BigTextStyleInformation bigTextStyleInformation =
+      //     BigTextStyleInformation(message);
 
-      final AndroidNotificationDetails androidPlatformChannelSpecifics = AndroidNotificationDetails(
-        'com.mteducare.mtrobomateplus.notifications',
-        'AppNotification',
-        styleInformation: bigTextStyleInformation,
-        importance: Importance.max,
-        priority: Priority.high,
-        playSound: true,
-        largeIcon: DrawableResourceAndroidBitmap(largeIconPath),
-        icon: icon,
-      );
+      // final AndroidNotificationDetails androidPlatformChannelSpecifics =
+      //     AndroidNotificationDetails(
+      //   'com.mteducare.mtrobomateplus.notifications',
+      //   'AppNotification',
+      //   styleInformation: bigTextStyleInformation,
+      //   importance: Importance.max,
+      //   priority: Priority.high,
+      //   playSound: true,
+      //   largeIcon: DrawableResourceAndroidBitmap(largeIconPath),
+      //   icon: icon,
+      // );
 
-      final NotificationDetails platformChannelSpecifics =
-      NotificationDetails(android: androidPlatformChannelSpecifics,
-        iOS: const DarwinNotificationDetails(
-            presentSound: true, presentAlert: true, presentBadge: true),);
+      // final NotificationDetails platformChannelSpecifics = NotificationDetails(
+      //   android: androidPlatformChannelSpecifics,
+      //   iOS: const DarwinNotificationDetails(
+      //       presentSound: true, presentAlert: true, presentBadge: true),
+      // );
 
       /*   final launchIntent = deeplinkData.isEmpty
         ? await flutterLocalNotificationsPlugin
         .getNotificationAppLaunchDetails()
         : deeplinkData;*/
 
-
-      await flutterLocalNotificationsPlugin.show(
-        0,
-        title,
-        message,
-        platformChannelSpecifics,
-        payload: deeplinkData.isEmpty
-            ? 'notification_payload'
-            : deeplinkData, // Pass deeplink data as payload if available
-      );
-    }catch(e)
-    {
-    print(e.toString());
+      // await flutterLocalNotificationsPlugin.show(
+      //   0,
+      //   title,
+      //   message,
+      //   platformChannelSpecifics,
+      //   payload: deeplinkData.isEmpty
+      //       ? 'notification_payload'
+      //       : deeplinkData, // Pass deeplink data as payload if available
+      // );
+    } catch (e) {
+      print(e.toString());
     }
   }
-
-
 }

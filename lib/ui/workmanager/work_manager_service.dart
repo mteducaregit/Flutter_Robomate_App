@@ -203,9 +203,9 @@ class WorkManagerService {
               SessionManager.instance.userModel.userCode ?? "",
               SessionManager.instance.selectedProduct.courseCode ?? "")
           .then((value) async {
-        Map<String, dynamic> _obj = value.data[0];
+        Map<String, dynamic> obj0 = value.data[0];
         try {
-          Map<String, dynamic> obj = jsonDecode(_obj.toString());
+          Map<String, dynamic> obj = jsonDecode(obj0.toString());
           List<dynamic> arrVNoteIDs = obj['VNoteIDs'];
           if (arrVNoteIDs.isNotEmpty) {
             for (int i = 0; i < arrVNoteIDs.length; i++) {
@@ -360,7 +360,7 @@ class WorkManagerService {
                   .then((value) {
                 testList.removeLast();
                 setUserTestQuestionData(value);
-                if (testList.length > 0) {
+                if (testList.isNotEmpty) {
                   String? tempDate = pref.testLastDownloadTempDate;
                   if (tempDate != null) {
                     pref.testLastDownloadDate = tempDate;
@@ -370,7 +370,7 @@ class WorkManagerService {
               });
             } catch (e) {
               testList.removeLast();
-              if (testList.length > 0) {
+              if (testList.isNotEmpty) {
                 String? tempDate = pref.testLastDownloadTempDate;
                 if (tempDate != null) {
                   pref.testLastDownloadDate = tempDate;
@@ -417,36 +417,41 @@ class WorkManagerService {
       CourseDBHelper.dbName =
           '${SessionManager.instance.selectedProduct.productCode}.db';
 
-     await  syncRepository
+      await syncRepository
           .getTestActivation(
               date: pref.testActivationLastDownloadDate,
               userCode: SessionManager.instance.userModel.userCode,
               courseCode: SessionManager.instance.selectedProduct.courseCode)
-          .then((value)  async{
-      var testList=  await setUserTestActivationDetails(value.data);
-      if(testList.length>0)
-        {
-           var uniqueId=getUniqueID(SessionManager.instance.userModel.userCode,"ACT-TEST-S-ID");
-         await CourseDBHelper.insertTestActivationData(testList:  testList,userCode: SessionManager.instance.userModel.userCode,productCode:SessionManager.instance.selectedProduct.productCode,uniquId:uniqueId  );
+          .then((value) async {
+        var testList = await setUserTestActivationDetails(value.data);
+        if (testList.isNotEmpty) {
+          var uniqueId = getUniqueID(
+              SessionManager.instance.userModel.userCode, "ACT-TEST-S-ID");
+          await CourseDBHelper.insertTestActivationData(
+              testList: testList,
+              userCode: SessionManager.instance.userModel.userCode,
+              productCode: SessionManager.instance.selectedProduct.productCode,
+              uniquId: uniqueId);
         }
       });
     } catch (e) {
       print(e);
     }
   }
-  setUserLectureDetails(Map<String,dynamic>? data) async {
+
+  setUserLectureDetails(Map<String, dynamic>? data) async {
     List<LectureModel> lectureList = [];
-    if(data?.containsKey("add")==true) {
+    if (data?.containsKey("add") == true) {
       List<LectureModel> addLectureList = List<LectureModel>.from(
           data?["add"].map((x) => LectureModel.fromJson(x)));
       lectureList.addAll(addLectureList);
     }
-    if(data?.containsKey("upd")==true) {
+    if (data?.containsKey("upd") == true) {
       List<LectureModel> updLectureList = List<LectureModel>.from(
           data!["upd"].map((x) => LectureModel.fromJson(x)));
       lectureList.addAll(updLectureList);
     }
-    if(data?.containsKey("del")==true) {
+    if (data?.containsKey("del") == true) {
       List<String> deleteList = data!['del'].map((x) => x.toString());
 
       for (String testCode in deleteList) {
@@ -454,33 +459,30 @@ class WorkManagerService {
         await CourseDBHelper.deleteLectureDetails(testCode);
       }
     }
-    if(data?.containsKey("lud")==true) {
-      if (data!['lud']
-          .toString()
-          .isNotEmpty) {
+    if (data?.containsKey("lud") == true) {
+      if (data!['lud'].toString().isNotEmpty) {
         pref.lectureLastDownloadDate = data['lud'];
       }
     }
-    if(data?.containsKey("CustomLP")==true) {
-      List<LessonPlanModel>  lesson = List<LessonPlanModel>.from(
+    if (data?.containsKey("CustomLP") == true) {
+      List<LessonPlanModel> lesson = List<LessonPlanModel>.from(
           data!["CustomLP"].map((x) => LessonPlanModel.fromJson(x)));
- CourseDBHelper.insertUserLectureDetails(lectureList, lesson);
- pref.lectureDownloadDiff = 0;
+      CourseDBHelper.insertUserLectureDetails(lectureList, lesson);
+      pref.lectureDownloadDiff = 0;
     }
-
-
   }
 
-  Future<List<List<String?>>> setUserTestActivationDetails(Map<String,dynamic>? data) async {
+  Future<List<List<String?>>> setUserTestActivationDetails(
+      Map<String, dynamic>? data) async {
     List<List<String?>> testList = [];
-    if(data?.containsKey("add")==true) {
+    if (data?.containsKey("add") == true) {
       for (var testActivation in data?["add"]) {
         List<String?> stringList = [];
         stringList.add(testActivation["ProductContentCode"]);
         stringList.add(testActivation["TestStatus"]);
         stringList.add(testActivation["SolutionStatus"]);
         List<String?>? names =
-        await CourseDBHelper.getSubjectNameOfTest(stringList[0] ?? "");
+            await CourseDBHelper.getSubjectNameOfTest(stringList[0] ?? "");
         stringList.add(names != null ? names[0] ?? "" : "");
         stringList.add(names != null ? names[1] ?? "" : "");
         stringList.add(testActivation["BatchCode"]);
@@ -488,25 +490,23 @@ class WorkManagerService {
         testList.add(stringList);
       }
     }
-if(data?.containsKey("upd")==true) {
-  for (var testActivation in data?["upd"]) {
-    List<String?> stringUpdList = [];
-    stringUpdList.add(testActivation["ProductContentCode"]);
-    stringUpdList.add(testActivation["TestStatus"]);
-    stringUpdList.add(testActivation["SolutionStatus"]);
-    List<String?>? names =
-    await CourseDBHelper.getSubjectNameOfTest(stringUpdList[0] ?? "");
-    stringUpdList.add(names != null ? names[0] ?? "" : "");
-    stringUpdList.add(names != null ? names[1] ?? "" : "");
-    stringUpdList.add(testActivation["BatchCode"]);
-    stringUpdList.add(testActivation["CenterCode"]);
-    testList.add(stringUpdList);
-  }
-}
-    if(data?.containsKey("lud")==true) {
-      if (data!['lud']
-          .toString()
-          .isNotEmpty) {
+    if (data?.containsKey("upd") == true) {
+      for (var testActivation in data?["upd"]) {
+        List<String?> stringUpdList = [];
+        stringUpdList.add(testActivation["ProductContentCode"]);
+        stringUpdList.add(testActivation["TestStatus"]);
+        stringUpdList.add(testActivation["SolutionStatus"]);
+        List<String?>? names =
+            await CourseDBHelper.getSubjectNameOfTest(stringUpdList[0] ?? "");
+        stringUpdList.add(names != null ? names[0] ?? "" : "");
+        stringUpdList.add(names != null ? names[1] ?? "" : "");
+        stringUpdList.add(testActivation["BatchCode"]);
+        stringUpdList.add(testActivation["CenterCode"]);
+        testList.add(stringUpdList);
+      }
+    }
+    if (data?.containsKey("lud") == true) {
+      if (data!['lud'].toString().isNotEmpty) {
         pref.testActivationLastDownloadDate = data['lud'];
       }
     }
@@ -711,46 +711,38 @@ if(data?.containsKey("upd")==true) {
       await CourseDBHelper.manipulateTestQuestionData(questionList);
     }
 
-    if(questionImageList.isNotEmpty)
-    {
+    if (questionImageList.isNotEmpty) {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-      '${SessionManager.instance.selectedProduct.productCode}.db';
+          '${SessionManager.instance.selectedProduct.productCode}.db';
       await CourseDBHelper.manipulateQuestionImageData(questionImageList);
     }
-
   }
 
+  Future<void> handleActionGamification(GamificationModel model) async {
+    try {
+      await syncRepository
+          .uploadUserGamificationData(model)
+          .then((value) async {
+        model.isSynced = true;
 
+        CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+        CourseDBHelper.dbName =
+            '${SessionManager.instance.selectedProduct.productCode}.db';
 
-  Future<void> handleActionGamification(GamificationModel model)
-  async{
-     try {
-       await syncRepository.uploadUserGamificationData(model).then((
-           value) async {
-         model.isSynced = true;
-
-         CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
-         CourseDBHelper.dbName =
-         '${SessionManager.instance.selectedProduct.productCode}.db';
-
-         CourseDBHelper.insertGamificationData(model);
-       });
-     }catch(e)
-    {
+        CourseDBHelper.insertGamificationData(model);
+      });
+    } catch (e) {
       model.isSynced = false;
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-      '${SessionManager.instance.selectedProduct.productCode}.db';
+          '${SessionManager.instance.selectedProduct.productCode}.db';
       CourseDBHelper.insertGamificationData(model);
     }
 
-    pref.gamificationEventSeq=model.eventSeq;
-
+    pref.gamificationEventSeq = model.eventSeq;
   }
 }
-
-
 
 Future<String?> getAppDatabasePath() async {
   try {

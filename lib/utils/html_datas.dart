@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
+import 'package:robomate/utils/utils.dart';
 
 class HTMLDatas {
   static String loadHTMLData(String data, bool screenTypeMobile) {
@@ -149,11 +150,7 @@ class HTMLDatas {
   static Future<bool> createTestHtmlFile(String data, String fileName) async {
     bool isSuccess = true;
     try {
-      Directory? externalDir = await getExternalStorageDirectory();
-      if (externalDir == null) {
-        return false;
-      }
-
+      Directory? externalDir = await getExternalPath();
       String filePath =
           '${externalDir.path}${Platform.pathSeparator}TEST${Platform.pathSeparator}$fileName';
 

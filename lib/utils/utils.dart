@@ -16,29 +16,36 @@ import '../helpers/fl_helper.dart';
 import '../storage/app_shared_pref.dart';
 
 class Utils {
-  static String searchHelpText = "Search \n Quickly search a particular book by typing say the book title";
-  static String searchVideoHelpText = "Search \n Quickly search a particular video by typing say the video title";
+  static String searchHelpText =
+      "Search \n Quickly search a particular book by typing say the book title";
+  static String searchVideoHelpText =
+      "Search \n Quickly search a particular video by typing say the video title";
 
-  static  String subjectListHelpText =
+  static String subjectListHelpText =
       "Subject \n Select a to view books associated with it.";
   static String buyNowHelpText =
       "BUY NOW \n Buy/Subscribe/Renew your courses,Test Series,eBooks,etc.online.";
-  static String syncHelpText="Sync \n sync icon allows you to sync,upload and download course data.";
-  static String filterHelpText="Quickly find the test of your interest by applying filters such as attempted/non-attempted, subjective/objective, active, etc.";
-  static String courseHelpText="Course \n Displays Table of Contents of your course with % completion status . Expand a chapter and select a module to view the video.";
-  static String testHelpText="Test \n Access various tests associated with video  lecture and chapter.";
-  static String revisionHelpText="Add to Revision list  \n Displays subject wise consolidated list of lectures(videos) marked for Revision.";
-  static String savedHelpText="Saved Lectures  \n Displays all the videos lectures you have saved locally .\n  You can select any videos to view it offline. ";
-  static String communityHelpText="Community Page  \n Displays the  all community discuss in course";
-
-
+  static String syncHelpText =
+      "Sync \n sync icon allows you to sync,upload and download course data.";
+  static String filterHelpText =
+      "Quickly find the test of your interest by applying filters such as attempted/non-attempted, subjective/objective, active, etc.";
+  static String courseHelpText =
+      "Course \n Displays Table of Contents of your course with % completion status . Expand a chapter and select a module to view the video.";
+  static String testHelpText =
+      "Test \n Access various tests associated with video  lecture and chapter.";
+  static String revisionHelpText =
+      "Add to Revision list  \n Displays subject wise consolidated list of lectures(videos) marked for Revision.";
+  static String savedHelpText =
+      "Saved Lectures  \n Displays all the videos lectures you have saved locally .\n  You can select any videos to view it offline. ";
+  static String communityHelpText =
+      "Community Page  \n Displays the  all community discuss in course";
 
   static Future<bool?> AFLogEvent(
       String eventName, Map<String, dynamic> eventValues) async {
     bool? logResult;
     try {
-      logResult = await AfHelper.instance.appsflyerSdk
-          .logEvent("${eventName}_flutter", eventValues);
+      // logResult = await AfHelper.instance.appsflyerSdk
+      //     .logEvent("${eventName}_flutter", eventValues);
     } catch (e) {
       print("Failed to log event: $e");
     }
@@ -117,7 +124,8 @@ class Utils {
     }
   }
 
-  static Future<bool> copyStringToDestination(String thumVideoPath, String dPath) async {
+  static Future<bool> copyStringToDestination(
+      String thumVideoPath, String dPath) async {
     File sourceFile = File(thumVideoPath);
     File destFile = File(dPath);
 
@@ -138,7 +146,6 @@ class Utils {
       }
     }
   }
-
 
   static Future<String?> getTimeInFormatKMMA(String date) async {
     String time = '';
@@ -216,17 +223,22 @@ class Utils {
     Duration difference = dtTwo.difference(dtOne);
     return difference.inMilliseconds;
   }
+
   static Future<File> getPdfFile(String userCode, int assignmentID) async {
-    final directory = await getExternalStorageDirectory();
-    final path = '${directory?.path}/$userCode/$assignmentID/$assignmentID.pdf';
+    final directory = await getExternalPath();
+    final path = '$directory/$userCode/$assignmentID/$assignmentID.pdf';
     final pdfFile = File(path);
     return pdfFile;
   }
+
   static String getRandomString(int length) {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    const chars =
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     final random = Random();
-    return List.generate(length, (index) => chars[random.nextInt(chars.length)]).join();
+    return List.generate(length, (index) => chars[random.nextInt(chars.length)])
+        .join();
   }
+
   static String generateSortedAnswer(String answer) {
     List<String> digits = answer.split(',');
 
@@ -340,13 +352,11 @@ class Utils {
     int elapsedDays = difference.inDays;
     int elapsedHours = difference.inHours % 24;
 
-    if( elapsedDays > 0 || elapsedHours.abs() > 2)
-      {
-        isDiffer=true;
-      };
-     return  isDiffer;
+    if (elapsedDays > 0 || elapsedHours.abs() > 2) {
+      isDiffer = true;
+    }
+    return isDiffer;
   }
-
 
   static Future<String> downloadFileWithAuth(
       String stUrl, String fileName, String destnUrl, String authKey) async {
@@ -497,10 +507,10 @@ class Utils {
   }
 
   static Future<Directory?> getExternalFilesDir(String folderName) async {
-    Directory? externalDir = await getExternalStorageDirectory();
+    Directory? externalDir = await getExternalPath();
     try {
       if (folderName.isNotEmpty) {
-        return Directory(path.join(externalDir!.path, folderName));
+        return Directory(path.join(externalDir.path, folderName));
       } else {
         return externalDir;
       }
@@ -520,7 +530,8 @@ class Utils {
 
     return appName;
   }
-   static String getSelectedOptionInABC(int value) {
+
+  static String getSelectedOptionInABC(int value) {
     String strOption = "";
     switch (value) {
       case 1:
@@ -557,7 +568,7 @@ class Utils {
     return strOption;
   }
 
-   static String getSelectedOptionInPQR(int value) {
+  static String getSelectedOptionInPQR(int value) {
     String strOption = "";
     switch (value) {
       case 1:
@@ -593,7 +604,8 @@ class Utils {
     }
     return strOption;
   }
-  static  String formatFileSize(double fileSizeInBytes) {
+
+  static String formatFileSize(double fileSizeInBytes) {
     const int KB = 1024;
     const int MB = 1024 * KB;
     const int GB = 1024 * MB;
@@ -623,7 +635,7 @@ class Utils {
     }
   }
 
-  static  String formatFileSizeInt(int bytes) {
+  static String formatFileSizeInt(int bytes) {
     if (bytes < 1024) {
       return '$bytes B';
     } else if (bytes < 1024 * 1024) {
@@ -633,5 +645,21 @@ class Utils {
     } else {
       return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
     }
+  }
+}
+
+Future<Directory> getExternalPath() async {
+  Directory? directory;
+
+  if (Platform.isAndroid) {
+    directory = await getExternalStorageDirectory();
+  } else if (Platform.isIOS) {
+    directory = await getApplicationDocumentsDirectory();
+  }
+
+  if (directory != null) {
+    return directory;
+  } else {
+    throw Exception('Could not determine external path for this platform.');
   }
 }

@@ -26,10 +26,12 @@ class DynamicTestWelcomeScreen extends BasePage {
   const DynamicTestWelcomeScreen({super.key});
 
   @override
-  State<DynamicTestWelcomeScreen> createState() => _DynamicTestWelcomeScreenState();
+  State<DynamicTestWelcomeScreen> createState() =>
+      _DynamicTestWelcomeScreenState();
 }
 
-class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen> {
+class _DynamicTestWelcomeScreenState
+    extends BaseState<DynamicTestWelcomeScreen> {
   late DynamicTestWelcomeBloc _bloc;
   var connectivityResult = Connectivity().checkConnectivity();
 
@@ -58,19 +60,17 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
   int? testTotalDuration = 0;
   bool? isTest = false, isQuestionChanged = false;
 
-  String? appName,isAvSol,isTestSol;
+  String? appName, isAvSol, isTestSol;
 
   @override
   void initState() {
     _bloc = DynamicTestWelcomeBloc();
-    Future.delayed(const Duration(milliseconds: 10)).then((value) async{
-
+    Future.delayed(const Duration(milliseconds: 10)).then((value) async {
       setupData();
       appName = await Utils.initPackageInfo();
     });
     super.initState();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -136,13 +136,14 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if(state.isVisibleTestTimeMessage==true)
-          Center(
-            child: Text(
-              state.testTimeMessage??"",
-              style: const PoppinsTextStyle.bold(color: Colors.redAccent).size18(),
-            ) ,
-          ),
+          if (state.isVisibleTestTimeMessage == true)
+            Center(
+              child: Text(
+                state.testTimeMessage ?? "",
+                style: const PoppinsTextStyle.bold(color: Colors.redAccent)
+                    .size18(),
+              ),
+            ),
           RichText(
             text: TextSpan(
               style: DefaultTextStyle.of(context).style,
@@ -228,11 +229,8 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
         children: [
           buildQuestionContainerItem("Question", noOfQuestion.toString()),
           buildQuestionContainerItem("Time", " $testTotalDuration min"),
-            buildQuestionContainerItem(
-                "Marks",
-                double.tryParse(totalMarks??"0")?.toInt().toString()
-
-              ),
+          buildQuestionContainerItem(
+              "Marks", double.tryParse(totalMarks ?? "0")?.toInt().toString()),
         ],
       ),
     );
@@ -262,7 +260,7 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
             ),
             TextSpan(
               text:
-              '*Before starting this test it is strongly recommended that you close all other apps running on this device except $appName app.',
+                  '*Before starting this test it is strongly recommended that you close all other apps running on this device except $appName app.',
               style: const PoppinsTextStyle.medium().size14(),
             ),
           ],
@@ -275,100 +273,97 @@ class _DynamicTestWelcomeScreenState extends BaseState<DynamicTestWelcomeScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        OutlinedButton(onPressed: () {
-          Navigator.pop(context);
-        }, child: const Text("Cancel")),
+        OutlinedButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: const Text("Cancel")),
         _buildStartButton(state)
       ],
     );
   }
-Widget _buildStartButton(DynamicTestWelcomeState state)
-{
-   return    ElevatedButton(
-        onPressed:state.enableBtnStart==false ?null:  _handleStartTest,
-        style: ElevatedButton.styleFrom(
-            shape: const StadiumBorder(),
-            backgroundColor: HexColor.fromHex("#FCA808")),
-        child: const Text("START TEST"),
-      );
 
+  Widget _buildStartButton(DynamicTestWelcomeState state) {
+    return ElevatedButton(
+      onPressed: state.enableBtnStart == false ? null : _handleStartTest,
+      style: ElevatedButton.styleFrom(
+          shape: const StadiumBorder(),
+          backgroundColor: HexColor.fromHex("#FCA808")),
+      child: const Text("START TEST"),
+    );
+  }
 
+  Future<void> _handleStartTest() async {
+    if (connectivityResult != ConnectivityResult.none) {
+      DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+      AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+      int sdkVersion = androidInfo.version.sdkInt;
+      if (sdkVersion > 19) {
+        // Check if usage access is granted
+        if (await isUsageAccessGranted()) {
+          callDynamicTest();
+        } else {
+          // Open the usage access settings if not granted
+          //   openUsageAccessSettings();
+          callDynamicTest();
+        }
+      } else {
+        callDynamicTest();
+      }
+    } else {
+      AppMessage.errorMessage("Internet connection unavailable.");
+    }
+  }
 
-}
-Future< void> _handleStartTest()  async{
- if(connectivityResult!= ConnectivityResult.none)
-   {
-
-     DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-     AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-     int sdkVersion = androidInfo.version.sdkInt;
-     if (sdkVersion > 19) {
-       // Check if usage access is granted
-       if (await isUsageAccessGranted()) {
-         callDynamicTest();
-       } else {
-         // Open the usage access settings if not granted
-      //   openUsageAccessSettings();
-         callDynamicTest();
-       }
-     } else {
-       callDynamicTest();
-     }
-   }else
-     {
-       AppMessage.errorMessage("Internet connection unavailable.");
-     }
- }
   Future<void> callDynamicTest() async {
     try {
       showLoader(context);
       if (isShowQuestionInSinglePage == true) {
-        var testType = await _bloc.getDynamicTestOMRQuestionDetails(
-            testCode, isRandom);
+        var testType =
+            await _bloc.getDynamicTestOMRQuestionDetails(testCode, isRandom);
         navigateToTestScreen(testType);
-
       } else {
-        var testType = await _bloc.dynamicTestQuestionDetails( testCode, isRandom);
+        var testType =
+            await _bloc.dynamicTestQuestionDetails(testCode, isRandom);
         navigateToTestScreen(testType);
       }
-    }catch(e)
-    {
-AppLogger.log('error in callDynamicTest : ${e.toString()}');
+    } catch (e) {
+      AppLogger.log('error in callDynamicTest : ${e.toString()}');
     }
   }
+
   Future<void> openUsageAccessSettings() async {
     // Open the usage access settings page
-   // await openAppSettings();
-    await AppSettings.openAppSettings(type: AppSettingsType.accessibility,asAnotherTask: false);
-   // await  Permission.activityRecognition.request();
+    // await openAppSettings();
+    await AppSettings.openAppSettings(
+        type: AppSettingsType.accessibility, asAnotherTask: false);
+    // await  Permission.activityRecognition.request();
   }
 
-  Future<void> navigateToTestScreen(DynamicTestNavigationType? testType)async {
-    final directory = await getExternalStorageDirectory();
-hideLoader(context);
+  Future<void> navigateToTestScreen(DynamicTestNavigationType? testType) async {
+    final directory = await getExternalPath();
+    hideLoader(context);
     switch (testType.runtimeType) {
       case TestDisplayScreen:
         {
-
           TestDisplayScreen screen = testType as TestDisplayScreen;
           // Access TestWelcomeScreen's parameters
           String? deviceID = screen.testStartedDeviceID;
           String? paperID = screen.testStartedPaperID;
           int? lapsedTime = screen.lapsedTime;
-          final filePath = "${directory?.path}/${SessionManager.instance.userModel.userCode}/$onlineStudentAssignmentID/$onlineStudentAssignmentID.pdf";
-          Uri?  fileUri ;
-          if(isShowQuestionInSinglePage==true)
-            {
-              fileUri = Uri.file(filePath);
-            }else
-              {
-                fileUri = Uri.file("mnt/sdcard/2016.pdf");
-              }
+          final filePath =
+              "$directory/${SessionManager.instance.userModel.userCode}/$onlineStudentAssignmentID/$onlineStudentAssignmentID.pdf";
+          Uri? fileUri;
+          if (isShowQuestionInSinglePage == true) {
+            fileUri = Uri.file(filePath);
+          } else {
+            fileUri = Uri.file("mnt/sdcard/2016.pdf");
+          }
 
-          Map<String,dynamic> argument={
+          Map<String, dynamic> argument = {
             "fileUri": fileUri,
             "questionCode": null,
-            "duration": testTotalDuration??0 * 60,
+            "duration": testTotalDuration ?? 0 * 60,
             "isTest": isTest,
             "testCode": testCode,
             "productContentCode": productContentCode,
@@ -379,7 +374,7 @@ hideLoader(context);
             "isTextSolution": true,
             "testDisplayName": testDisPlayName,
             "solutionStatus": solutionStatus,
-            "noOfAttempts": int.parse(attempt??"0") + 1,
+            "noOfAttempts": int.parse(attempt ?? "0") + 1,
             "app": attempt,
             "appliedTemplate": isAppliedTemplate,
             "testStartedDeviceID": deviceID,
@@ -389,36 +384,34 @@ hideLoader(context);
             "isShowOMR": isShowEOMR,
           };
 
-          if(isShowQuestionInSinglePage==true)
-            {
+          if (isShowQuestionInSinglePage == true) {
             // todo:  navigate dynamicTestOMR
-            }else
-              {
-                // todo:  navigate dynamicTestDisplay
-                BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
-                  KTDynamicQuestionsSetDataEvent(
-                      data: KTDynamicQuestionsModel(
-                      questionCode:"",
-                      duration: (testTotalDuration??0) * 60,
-                      testCode:testCode??"",
-                      noOfQuestion:int.tryParse(noOfQuestion??"0")??0 ,
-                      productContentCode:productContentCode??"",
-                      totalMarks:totalMarks??"",
-                      testTypeCode:testTypeCode??"",
-                      isAvSolution:true,
-                      isTestSolution:true,
-                      testDisplayName:testDisPlayName??"",
-                      solutionStatus:solutionStatus??"",
-                      noOfAttempts: int.tryParse(lastAttempt??"0")??0,
-                      isRandom:isRandom??false,
+          } else {
+            // todo:  navigate dynamicTestDisplay
+            BlocProvider.of<KTDynamicQuestionsBloc>(context).add(
+              KTDynamicQuestionsSetDataEvent(
+                  data: KTDynamicQuestionsModel(
+                      questionCode: "",
+                      duration: (testTotalDuration ?? 0) * 60,
+                      testCode: testCode ?? "",
+                      noOfQuestion: int.tryParse(noOfQuestion ?? "0") ?? 0,
+                      productContentCode: productContentCode ?? "",
+                      totalMarks: totalMarks ?? "",
+                      testTypeCode: testTypeCode ?? "",
+                      isAvSolution: true,
+                      isTestSolution: true,
+                      testDisplayName: testDisPlayName ?? "",
+                      solutionStatus: solutionStatus ?? "",
+                      noOfAttempts: int.tryParse(lastAttempt ?? "0") ?? 0,
+                      isRandom: isRandom ?? false,
                       testStartedPaperId: paperID,
-                      deviceUniqueId:deviceID ??''
-                  ),onlineAssignmentId:onlineStudentAssignmentID),
-                );
+                      deviceUniqueId: deviceID ?? ''),
+                  onlineAssignmentId: onlineStudentAssignmentID),
+            );
 
-                await Navigator.of(context)
-                    .pushNamed(Routes.dynamicTestQuestionsScreen);
-              }
+            await Navigator.of(context)
+                .pushNamed(Routes.dynamicTestQuestionsScreen);
+          }
           break;
         }
 
@@ -433,22 +426,31 @@ hideLoader(context);
           String? timeRemaining = screen.strTimeRemaining;
           int? lapsedTime = screen.lapsedTime;
 
-          AppMessage.showResumeDialog(context,answered??"0" ,unanswered??"0",timeRemaining??"0", ((int.tryParse(answered!)??0)+1==maxAttempt)?false:true, ()
-              {
+          AppMessage.showResumeDialog(
+              context,
+              answered ?? "0",
+              unanswered ?? "0",
+              timeRemaining ?? "0",
+              ((int.tryParse(answered!) ?? 0) + 1 == maxAttempt) ? false : true,
+              () {
 // resume
-            navigateToTestScreen(TestDisplayScreen(deviceID,paperID,lapsedTime));
-              }, ()async{
+            navigateToTestScreen(
+                TestDisplayScreen(deviceID, paperID, lapsedTime));
+          }, () async {
 // start
-            var testType = await _bloc.handleGenericStartOver(TestTileModel(onlineStudentAssignmentID:onlineStudentAssignmentID, ),deviceID??"",lapsedTime);
+            var testType = await _bloc.handleGenericStartOver(
+                TestTileModel(
+                  onlineStudentAssignmentID: onlineStudentAssignmentID,
+                ),
+                deviceID ?? "",
+                lapsedTime);
             navigateToTestScreen(testType);
-          }
-          );
+          });
           break;
         }
 
       case TestDisplayOMRScreen:
         {
-
           break;
         }
 
@@ -472,29 +474,43 @@ hideLoader(context);
     contentTypeCode = arg?["contentTypeCode"];
     testCode = arg?["testCode"];
     productContentCode = arg?["productContentCode"];
-    testTotalDuration =arg?["duration"] ;
+    testTotalDuration = arg?["duration"];
     isTest = arg?["isTest"];
     noOfQuestion = arg?["noOfQuestion"];
-      attempt = arg?["attempts"];
-      bestAttempt = arg?["bestAttempt"];
-      firstAttempt = arg?["firstAttempt"];
-      lastAttempt = arg?["lastAttempt"];
-      isAppliedTemplate = arg?["appliedTemplate"];
-      totalMarks = arg?["totalMarks"];
-      onlineStudentAssignmentID = arg?["onlineStudentAssignmentID"];
-      testPaperID = arg?["testPaperID"];
-      testID =int.tryParse(arg?["testID"]) ?? 0;
-      testStartDate = arg?["startDateTime"];
-      testEndDate = arg?["endDateTime"];
-      maxAttempt = arg?["maxAttemptNum"];
-      isShowEOMR = arg?["isShowEOMR"];
-      isShowQuestionInSinglePage = arg?["isShowQuestionInSinglePage"];
-      isRandom = arg?["isRandom"];
-      isAvSol=arg?["isAvSolution"];
-      isTestSol=arg?["isTextSolution"];
-      solutionStatus=arg?["solutionStatus"];
+    attempt = arg?["attempts"];
+    bestAttempt = arg?["bestAttempt"];
+    firstAttempt = arg?["firstAttempt"];
+    lastAttempt = arg?["lastAttempt"];
+    isAppliedTemplate = arg?["appliedTemplate"];
+    totalMarks = arg?["totalMarks"];
+    onlineStudentAssignmentID = arg?["onlineStudentAssignmentID"];
+    testPaperID = arg?["testPaperID"];
+    testID = int.tryParse(arg?["testID"]) ?? 0;
+    testStartDate = arg?["startDateTime"];
+    testEndDate = arg?["endDateTime"];
+    maxAttempt = arg?["maxAttemptNum"];
+    isShowEOMR = arg?["isShowEOMR"];
+    isShowQuestionInSinglePage = arg?["isShowQuestionInSinglePage"];
+    isRandom = arg?["isRandom"];
+    isAvSol = arg?["isAvSolution"];
+    isTestSol = arg?["isTextSolution"];
+    solutionStatus = arg?["solutionStatus"];
 
-    _bloc.loadInitData(noOfQuestion:noOfQuestion, bestAttempt :bestAttempt,testId: testID,testCode: testCode,  totalMarks:totalMarks,testPaperId:testPaperID,attempt:attempt,isShowEOMR:isShowEOMR ,  testTotalDuration:testTotalDuration,testStartDate:testStartDate,testEndDate:testEndDate,onlineStudentAssignmentID:onlineStudentAssignmentID,isShowQuestionInSinglePage:isShowQuestionInSinglePage,isRandom:isRandom);
+    _bloc.loadInitData(
+        noOfQuestion: noOfQuestion,
+        bestAttempt: bestAttempt,
+        testId: testID,
+        testCode: testCode,
+        totalMarks: totalMarks,
+        testPaperId: testPaperID,
+        attempt: attempt,
+        isShowEOMR: isShowEOMR,
+        testTotalDuration: testTotalDuration,
+        testStartDate: testStartDate,
+        testEndDate: testEndDate,
+        onlineStudentAssignmentID: onlineStudentAssignmentID,
+        isShowQuestionInSinglePage: isShowQuestionInSinglePage,
+        isRandom: isRandom);
     _bloc.isDownloadQuestion(onlineStudentAssignmentID);
     _bloc.setStartAndEndTestTime(context);
   }

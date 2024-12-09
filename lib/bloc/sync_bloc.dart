@@ -357,8 +357,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           pref.lectureDownloadDiff! > 0 ||
           pref.testActivationDownloadDiff! > 0 ||
           pref.chapterActivationDownloadDiff! > 0) {
-        downLoadSubMsg =
-            "Tap the \'download\' icon against each item to update.";
+        downLoadSubMsg = "Tap the 'download' icon against each item to update.";
       } else {
         downLoadSubMsg = "No data available to download.";
       }
@@ -392,7 +391,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           ? "Last Update ${formateDMYH.format(formateYMD.parse(cADownloadDate ?? ""))}"
           : "";
     } catch (e) {
-      AppLogger.log("error in fetchTestData : ${e}");
+      AppLogger.log("error in fetchTestData : $e");
     }
     commit(state.copyWith(
         status: SyncStatus.valid,
@@ -532,7 +531,7 @@ class SyncBloc extends BaseCubit<SyncState> {
       // Wait for the completer to complete and return its result
       return await completer.future;
     } catch (e) {
-      AppLogger.log('Error downloading course: ${e}');
+      AppLogger.log('Error downloading course: $e');
       // Rethrow the error to be handled elsewhere.
       rethrow;
     }
@@ -568,12 +567,10 @@ class SyncBloc extends BaseCubit<SyncState> {
   Future<String?> getUnZipTempDirectory() async {
     try {
       // Get the external storage directory
-      Directory? externalDir = Platform.isAndroid
-          ? await getExternalStorageDirectory()
-          : await getApplicationSupportDirectory();
+      Directory externalDir = await getExternalPath();
 
       String directory =
-          "${externalDir?.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}";
+          "${externalDir.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}";
       AppLogger.log('getUnZipTempDirectory Path: $directory');
       return directory;
     } catch (e) {
@@ -614,7 +611,8 @@ class SyncBloc extends BaseCubit<SyncState> {
     return content;
   }
 
-  getServiceData(String url,{required Function(int received, int total) onProgress}) async {
+  getServiceData(String url,
+      {required Function(int received, int total) onProgress}) async {
     await _homeRepository.getServiceData(url).then((value) async {
       if (!(pref.isUATProduct == true)) {
         TestModel test = TestModel();
@@ -640,7 +638,7 @@ class SyncBloc extends BaseCubit<SyncState> {
         test.isQuestionUpdate = value.data["QuestionUpdate"];
         setTestDetailAfterDbUpdate(test);
       } else {
-        await setUserTestDetails(value,onProgress: (received, total) {
+        await setUserTestDetails(value, onProgress: (received, total) {
           onProgress(received, total);
         });
       }
@@ -655,59 +653,60 @@ class SyncBloc extends BaseCubit<SyncState> {
     await CourseDBHelper.updateTestDetails(testModel);
   }
 
-  Future<List<TestModel>> setUserTestDetails(Response value,{required Function(int received, int total) onProgress}) async {
+  Future<List<TestModel>> setUserTestDetails(Response value,
+      {required Function(int received, int total) onProgress}) async {
     List<TestModel> testList = [];
 
     for (var data in value.data["add"]) {
       TestModel test = TestModel();
 
-    test.testTypeCode = data["TestTypeCode"];
-    test.subjectiveTestHtml = data["SubjectiveTestHtml"];
-    test.isPPTSolution = data["IsPPTSolution"];
-    test.paperQuestionCode = data["PaperQuestionCode"];
-    test.testName = data["TestName"];
-    test.paperTotalMarks = data["PaperTotalMarks"].toString();
-    test.paperName = data["PaperName"];
-    test.testCode = data["TestCode"];
-    test.testDirections = data["TestDirections"];
-    test.paperTotalQuestion = data["PaperTotalQuestion"].toString();
-    test.testTypeName = data["TestTypeName"];
-    test.isAVSolution = data["IsAVSolution"];
-    test.isTextSolution = data["IsTextSolution"];
-    test.paperTotalDuration =int.tryParse( data["PaperTotalDuration"]??"0");
-    test.instructions = data["Instructions"];
-    test.difficultyLevel = data["DifficultyLevel"];
-    test.testCategoryCode = data["TestCategoryCode"];
-    test.pQMarks = data["PQMarks"];
-    test.paperCode = data["PaperCode"];
-    test.isQuestionUpdate = data["QuestionUpdate"];
+      test.testTypeCode = data["TestTypeCode"];
+      test.subjectiveTestHtml = data["SubjectiveTestHtml"];
+      test.isPPTSolution = data["IsPPTSolution"];
+      test.paperQuestionCode = data["PaperQuestionCode"];
+      test.testName = data["TestName"];
+      test.paperTotalMarks = data["PaperTotalMarks"].toString();
+      test.paperName = data["PaperName"];
+      test.testCode = data["TestCode"];
+      test.testDirections = data["TestDirections"];
+      test.paperTotalQuestion = data["PaperTotalQuestion"].toString();
+      test.testTypeName = data["TestTypeName"];
+      test.isAVSolution = data["IsAVSolution"];
+      test.isTextSolution = data["IsTextSolution"];
+      test.paperTotalDuration = int.tryParse(data["PaperTotalDuration"] ?? "0");
+      test.instructions = data["Instructions"];
+      test.difficultyLevel = data["DifficultyLevel"];
+      test.testCategoryCode = data["TestCategoryCode"];
+      test.pQMarks = data["PQMarks"];
+      test.paperCode = data["PaperCode"];
+      test.isQuestionUpdate = data["QuestionUpdate"];
 
-    testList.add(test);
-  }
+      testList.add(test);
+    }
 
-  for (var data in value.data["upd"]) {
-    TestModel test = TestModel();
+    for (var data in value.data["upd"]) {
+      TestModel test = TestModel();
 
-    test.testTypeCode = data["TestTypeCode"];
-    test.subjectiveTestHtml = data["SubjectiveTestHtml"];
-    test.isPPTSolution = data["IsPPTSolution"];
-    test.paperQuestionCode = data["PaperQuestionCode"];
-    test.testName = data["TestName"];
-    test.paperTotalMarks = data["PaperTotalMarks"].toString();
-    test.paperName = data["PaperName"];
-    test.testCode = data["TestCode"];
-    test.testDirections = data["TestDirections"];
-    test.paperTotalQuestion = data["PaperTotalQuestion"].toString();
-    test.testTypeName = data["TestTypeName"];
-    test.isAVSolution = data["IsAVSolution"];
-    test.isTextSolution = data["IsTextSolution"];
-    test.paperTotalDuration =int.tryParse( data["PaperTotalDuration"]??"0");
-    test.instructions = data["Instructions"];
-    test.difficultyLevel = data["DifficultyLevel"];
-    test.testCategoryCode = data["TestCategoryCode"];
-    test.pQMarks = data["PQMarks"];
-    test.paperCode = data["PaperCode"];
-    test.isQuestionUpdate = data["QuestionUpdate"];
+      test.testTypeCode = data["TestTypeCode"];
+      test.subjectiveTestHtml = data["SubjectiveTestHtml"];
+      test.isPPTSolution = data["IsPPTSolution"];
+      test.paperQuestionCode = data["PaperQuestionCode"];
+      test.testName = data["TestName"];
+      test.paperTotalMarks = data["PaperTotalMarks"].toString();
+      test.paperName = data["PaperName"];
+      test.testCode = data["TestCode"];
+      test.testDirections = data["TestDirections"];
+      test.paperTotalQuestion = data["PaperTotalQuestion"].toString();
+      test.testTypeName = data["TestTypeName"];
+      test.isAVSolution = data["IsAVSolution"];
+      test.isTextSolution = data["IsTextSolution"];
+      test.paperTotalDuration = int.tryParse(data["PaperTotalDuration"] ?? "0");
+      test.instructions = data["Instructions"];
+      test.difficultyLevel = data["DifficultyLevel"];
+      test.testCategoryCode = data["TestCategoryCode"];
+      test.pQMarks = data["PQMarks"];
+      test.paperCode = data["PaperCode"];
+      test.isQuestionUpdate = data["QuestionUpdate"];
 
       testList.add(test);
     }
@@ -735,10 +734,10 @@ class SyncBloc extends BaseCubit<SyncState> {
           productCode: SessionManager.instance.selectedProduct.productCode);
     }
     if (!(SessionManager.instance.selectedProduct.isOnline == true)) {
-    var totalList=testList.length-1;
+      var totalList = testList.length - 1;
       for (int i = 0; i < testList.length; i++) {
         try {
-          onProgress(i,totalList);
+          onProgress(i, totalList);
           await syncRepository
               .getTestQuestionDetails(
                   date: "Downloading Test ${i + 1} of ${testList.length}",
@@ -746,7 +745,7 @@ class SyncBloc extends BaseCubit<SyncState> {
               .then((value) async {
             testList.removeLast();
 
-            if (testList.length > 0) {
+            if (testList.isNotEmpty) {
               await setUserTestQuestionData(value);
               pref.testDownloadDiff = 0;
             } else {
@@ -759,7 +758,7 @@ class SyncBloc extends BaseCubit<SyncState> {
                       formateDMYH.format(formateYMD.parse(lastDate ?? ""));
                   if (lastDate?.isNotEmpty == true) {
                     commit(state.copyWith(
-                        updateNewTestSubTitle: "Last Update ${data}"));
+                        updateNewTestSubTitle: "Last Update $data"));
                   }
                 } catch (e) {}
               }
@@ -776,8 +775,7 @@ class SyncBloc extends BaseCubit<SyncState> {
           String? lastDate = pref.testLastDownloadTempDate;
           String data = formateDMYH.format(formateYMD.parse(lastDate ?? ""));
           if (lastDate?.isNotEmpty == true) {
-            commit(
-                state.copyWith(updateNewTestSubTitle: "Last Update ${data}"));
+            commit(state.copyWith(updateNewTestSubTitle: "Last Update $data"));
           }
         } catch (e) {}
       }
@@ -834,7 +832,8 @@ class SyncBloc extends BaseCubit<SyncState> {
     pref.lectureDownloadDiff = 0;
   }
 
-  Future<bool> handleUpdateTest({required Function(int received, int total) onProgress}) async {
+  Future<bool> handleUpdateTest(
+      {required Function(int received, int total) onProgress}) async {
     List<TestModel> testList = [];
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
@@ -872,7 +871,8 @@ class SyncBloc extends BaseCubit<SyncState> {
 
           await setTestDetailAfterDbUpdate(test);
         } else {
-          testList = await setUserTestDetails(value,onProgress: (received, total) {
+          testList =
+              await setUserTestDetails(value, onProgress: (received, total) {
             onProgress(received, total);
           });
         }
@@ -913,7 +913,7 @@ class SyncBloc extends BaseCubit<SyncState> {
         question.questionType = addObjQuestion["QuestionTypeCode"];
         var questionOption = addObjQuestion["Options"];
 
-        for (var objOption in questionOption["OptionItems"]??[]) {
+        for (var objOption in questionOption["OptionItems"] ?? []) {
           try {
             int? id = int.tryParse(objOption["Id"]);
             switch (id) {
@@ -943,9 +943,13 @@ class SyncBloc extends BaseCubit<SyncState> {
         question.questionText = addObjQuestion["QuestionText"];
         question.explanation = addObjQuestion["Explanation"];
         question.isAVExpl =
-            addObjQuestion["IsAVSolution"].toString().equalsIgnoreCase("true")  ? true : false;
+            addObjQuestion["IsAVSolution"].toString().equalsIgnoreCase("true")
+                ? true
+                : false;
         question.isTextualExpl =
-            addObjQuestion["IsTextSolution"].toString().equalsIgnoreCase("true")  ? true : false;
+            addObjQuestion["IsTextSolution"].toString().equalsIgnoreCase("true")
+                ? true
+                : false;
 
         if (question.questionType
             .toString()
@@ -1023,9 +1027,13 @@ class SyncBloc extends BaseCubit<SyncState> {
         question.questionText = updObjQuestion["QuestionText"];
         question.explanation = updObjQuestion["Explanation"];
         question.isAVExpl =
-            updObjQuestion["IsAVSolution"].toString().equalsIgnoreCase("true")  ? true : false;
+            updObjQuestion["IsAVSolution"].toString().equalsIgnoreCase("true")
+                ? true
+                : false;
         question.isTextualExpl =
-            updObjQuestion["IsTextSolution"].toString().equalsIgnoreCase("true")  ? true : false;
+            updObjQuestion["IsTextSolution"].toString().equalsIgnoreCase("true")
+                ? true
+                : false;
 
         question.answerText = updObjQuestion["Answer"];
 
@@ -1049,7 +1057,9 @@ class SyncBloc extends BaseCubit<SyncState> {
         question.questionNo = updObjQuestion["QuestionNo"];
         question.paperId = updObjQuestion["PaperID"];
         question.isFIBInteger =
-            updObjQuestion["IsIntegerType"].toString().equalsIgnoreCase("true")  ? true : false;
+            updObjQuestion["IsIntegerType"].toString().equalsIgnoreCase("true")
+                ? true
+                : false;
         questionList.add(question);
       }
 
@@ -1058,34 +1068,32 @@ class SyncBloc extends BaseCubit<SyncState> {
 
         }*/
 
-        for (var imgAdd in value.data["qimgadd"] ?? []) {
-          String? questionCode = imgAdd["QuestionCode"];
-          for (var addImageObj in imgAdd["ImageList"]) {
-            QuestionImageModel questionImage = QuestionImageModel();
-            questionImage.questionCode = questionCode;
-            questionImage.imageName = addImageObj["ImageName"];
-            if (addImageObj["DataUri"].toString().contains("base64")) {
-              questionImage.imageDataUri = addImageObj["DataUri"];
-            }
-            questionImageList.add(questionImage);
+      for (var imgAdd in value.data["qimgadd"] ?? []) {
+        String? questionCode = imgAdd["QuestionCode"];
+        for (var addImageObj in imgAdd["ImageList"]) {
+          QuestionImageModel questionImage = QuestionImageModel();
+          questionImage.questionCode = questionCode;
+          questionImage.imageName = addImageObj["ImageName"];
+          if (addImageObj["DataUri"].toString().contains("base64")) {
+            questionImage.imageDataUri = addImageObj["DataUri"];
           }
+          questionImageList.add(questionImage);
         }
-
-
-  for (var imgUpd in value.data["qimgupd"] ?? []) {
-    String? questionCode = imgUpd["QuestionCode"];
-    for (var updImageObj in imgUpd["ImageList"]) {
-      QuestionImageModel questionImage = QuestionImageModel();
-      questionImage.questionCode = questionCode;
-      questionImage.imageName = updImageObj["ImageName"];
-
-      if (updImageObj["DataUri"].toString().contains("base64")) {
-        questionImage.imageDataUri = updImageObj["DataUri"];
       }
-      questionImageList.add(questionImage);
-    }
 
-}
+      for (var imgUpd in value.data["qimgupd"] ?? []) {
+        String? questionCode = imgUpd["QuestionCode"];
+        for (var updImageObj in imgUpd["ImageList"]) {
+          QuestionImageModel questionImage = QuestionImageModel();
+          questionImage.questionCode = questionCode;
+          questionImage.imageName = updImageObj["ImageName"];
+
+          if (updImageObj["DataUri"].toString().contains("base64")) {
+            questionImage.imageDataUri = updImageObj["DataUri"];
+          }
+          questionImageList.add(questionImage);
+        }
+      }
     } catch (e) {
       AppLogger.log("error in setUserTestQuestionData --> ${e.toString()}");
     }
@@ -1097,13 +1105,12 @@ class SyncBloc extends BaseCubit<SyncState> {
       await CourseDBHelper.manipulateTestQuestionData(questionList);
     }
 
-    if(questionImageList.isNotEmpty)
-      {
-        CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
-        CourseDBHelper.dbName =
-        '${SessionManager.instance.selectedProduct.productCode}.db';
-        await CourseDBHelper.manipulateQuestionImageData(questionImageList);
-      }
+    if (questionImageList.isNotEmpty) {
+      CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+      CourseDBHelper.dbName =
+          '${SessionManager.instance.selectedProduct.productCode}.db';
+      await CourseDBHelper.manipulateQuestionImageData(questionImageList);
+    }
   }
 
   Future<bool> handleUpdateTestActivation() async {
@@ -1170,7 +1177,7 @@ class SyncBloc extends BaseCubit<SyncState> {
         pref.contentRestoreLastDownloadDate = date;
       }
 
-      if (contentActivityList.length > 0) {
+      if (contentActivityList.isNotEmpty) {
         responseIsEmpty = false;
         for (UserActivityContentDetailModel contentActivity
             in contentActivityList) {
@@ -1598,7 +1605,7 @@ class SyncBloc extends BaseCubit<SyncState> {
   }
 
   saveProductDetails(List<ProductModel> listProductModels) async {
-    if (listProductModels.length > 0) {
+    if (listProductModels.isNotEmpty) {
       await DBHelper.saveUserProductDetails(listProductModels);
     } else {
       await DBHelper.deleteAllUserProduct(
@@ -1688,7 +1695,7 @@ class SyncBloc extends BaseCubit<SyncState> {
       String data = formateDMYH
           .format(formateYMD.parse(pref.lectureLastDownloadDate ?? ""));
       if (data.isNotEmpty) {
-        updateLectureSubTitle = "Last Update ${data}";
+        updateLectureSubTitle = "Last Update $data";
         commit(state.copyWith(updateLectureSubTitle: updateLectureSubTitle));
       }
     } catch (e) {}
@@ -1821,9 +1828,9 @@ class SyncBloc extends BaseCubit<SyncState> {
                 SessionManager.instance.userModel.userCode ?? "",
                 SessionManager.instance.selectedProduct.courseCode ?? "")
             .then((value) async {
-          Map<String, dynamic> _obj = value.data[0];
+          Map<String, dynamic> obj0 = value.data[0];
           try {
-            Map<String, dynamic> obj = jsonDecode(_obj.toString());
+            Map<String, dynamic> obj = jsonDecode(obj0.toString());
             List<dynamic> arrVNoteIDs = obj['VNoteIDs'];
             if (arrVNoteIDs.isNotEmpty) {
               for (int i = 0; i < arrVNoteIDs.length; i++) {

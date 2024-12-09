@@ -41,7 +41,7 @@ class PerformanceState {
       {this.status = PerformanceStatus.invalid,
       this.listSubject,
       this.maxChartY,
-      this.isPerformanceActive=true,
+      this.isPerformanceActive = true,
       this.chapterList,
       this.attendanceList,
       this.activityChildList});
@@ -133,23 +133,22 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
               DateTime date2 = formatDDMMYYYY.parse(startToDate);
 
               // Create a DateTime object and add one day
-              DateTime calendar2 = date2.add(Duration(days: 1));
+              DateTime calendar2 = date2.add(const Duration(days: 1));
 
               String oneDayAfter = "${formatYYYYMMDD.format(calendar2)}00:00";
-              toDateToQuery=oneDayAfter;
+              toDateToQuery = oneDayAfter;
             }
           } catch (e) {
-            print("error in loadData : ${e}");
+            print("error in loadData : $e");
           }
-            List<ChapterModel> chapterList =
-                await CourseDBHelper.getPerformanceParentData(
-                    subjectCode: selectedSubjectCode ?? "",
-                    userCode: SessionManager.instance.userModel.userCode ?? "",
-                    FromDate: fromDateToQuery,
-                    ToDate: toDateToQuery);
-            AppLogger.log("loadData chapterList : ${chapterList}");
-            commit(state.copyWith(chapterList: chapterList));
-
+          List<ChapterModel> chapterList =
+              await CourseDBHelper.getPerformanceParentData(
+                  subjectCode: selectedSubjectCode ?? "",
+                  userCode: SessionManager.instance.userModel.userCode ?? "",
+                  FromDate: fromDateToQuery,
+                  ToDate: toDateToQuery);
+          AppLogger.log("loadData chapterList : $chapterList");
+          commit(state.copyWith(chapterList: chapterList));
         }
         break;
       case "1": //ATTENDANCE
@@ -219,7 +218,7 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
         pref.contentRestoreLastDownloadDate = date;
       }
 
-      if (contentActivityList.length > 0) {
+      if (contentActivityList.isNotEmpty) {
         responseIsEmpty = false;
         for (UserActivityContentDetailModel contentActivity
             in contentActivityList) {
@@ -227,7 +226,8 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
           CourseDBHelper.dbName =
               '${SessionManager.instance.selectedProduct.productCode}.db';
           bool isUpdated = await CourseDBHelper
-              .insertStudentContentActivityIndividualDetails(contentActivity,1);
+              .insertStudentContentActivityIndividualDetails(
+                  contentActivity, 1);
           int accessCount = await CourseDBHelper.getStudentActivityAccessCount(
               productContentCode: contentActivity.productContentCode ?? "",
               userCode: SessionManager.instance.userModel.userCode ?? "",
@@ -280,7 +280,7 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
     try {
       String? externalDir = await getDatabasesPath();
       if (Platform.isIOS) {
-        externalDir = (await getApplicationSupportDirectory()).path;
+        externalDir =( await getApplicationSupportDirectory()).path;
       }
       String directory =
           "$externalDir${Platform.pathSeparator}${SessionManager.instance.selectedProduct.productCode}";
@@ -352,20 +352,22 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
         activityChild?.testCode ?? "",
         SessionManager.instance.userModel.userCode ?? "");
   }
+
   Future<TestModel?> getTestCodeWiseTestList(
       ProductContentDetailModel? model) async {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-      '${SessionManager.instance.selectedProduct.productCode}.db';
+          '${SessionManager.instance.selectedProduct.productCode}.db';
 
       TestModel? test =
-      await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
+          await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
       return test;
     } catch (e) {
       return null;
     }
   }
+
   void onChangeProgress(bool value) {
     var isPerformance = value;
     commit(state.copyWith(isPerformance: isPerformance));

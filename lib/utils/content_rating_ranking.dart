@@ -37,7 +37,6 @@ class ContentRatingRanking {
   final HomeRepository homeRepository;
 
   Future<void> getContentRatingAndTestRanking() async {
-    
     bool isSubscriptionExpired = false;
     String subscriptionRemaining = "Freemium";
     try {

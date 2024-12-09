@@ -9,6 +9,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/book_category_model.dart';
 import 'package:robomate/models/book_list_model.dart';
+import 'package:robomate/utils/utils.dart';
 
 import '../helpers/db_helper/db_helper.dart';
 import '../models/book_toc_model.dart';
@@ -249,12 +250,13 @@ class BookBloc extends BaseCubit<BookState> {
                 bookDownloadValue: 0,
               ));
             } else {
-              if (_downloadCompleter?.isCompleted != true)
+              if (_downloadCompleter?.isCompleted != true) {
                 commit(state.copyWith(
                   status: progress > 0 ? BookStatus.valid : BookStatus.invalid,
                   isDownloading: true,
                   bookDownloadValue: progress,
                 )); // Update progress value
+              }
             }
           }
         });
@@ -302,10 +304,10 @@ class BookBloc extends BaseCubit<BookState> {
   Future<String?> createBookDirectory(String bookWebId) async {
     try {
       // Get the external storage directory
-      final Directory? externalDir = await getExternalStorageDirectory();
+      final Directory externalDir = await getExternalPath();
 
       String directory =
-          "${externalDir?.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}$bookWebId";
+          "${externalDir.path}${Platform.pathSeparator}unZipTemp${Platform.pathSeparator}$bookWebId";
       return directory;
     } catch (e) {
       return null;
@@ -327,10 +329,10 @@ class BookBloc extends BaseCubit<BookState> {
       String? fileName, String? zipFileName) async {
     try {
       // Get the external storage directory
-      final Directory? externalDir = await getExternalStorageDirectory();
+      final Directory externalDir = await getExternalPath();
 
       String directory =
-          "${externalDir?.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$fileName";
+          "${externalDir.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$fileName";
 
       // Create the directory if it doesn't exist
       //  Directory(directory).createSync(recursive: true);
@@ -344,24 +346,24 @@ class BookBloc extends BaseCubit<BookState> {
       String? fileName, String? pdfFileName) async {
     try {
       // Get the external storage directory
-      final Directory? externalDir = await getExternalStorageDirectory();
+      final Directory externalDir = await getExternalPath();
 
       String directory =
-          "${externalDir?.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$fileName${Platform.pathSeparator}pdf${Platform.pathSeparator}$pdfFileName.pdf";
+          "${externalDir.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$fileName${Platform.pathSeparator}pdf${Platform.pathSeparator}$pdfFileName.pdf";
 
       // Create the directory if it doesn't exist
       //  Directory(directory).createSync(recursive: true);
-      return await directory;
+      return directory;
     } catch (e) {
       return "";
     }
   }
 
   progressCompleted(String zipFilePath, String? destinationFileName) async {
-    final Directory? externalDir = await getExternalStorageDirectory();
+    final Directory externalDir = await getExternalPath();
 
     String pathDirectory =
-        "${externalDir?.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$destinationFileName";
+        "${externalDir.path}${Platform.pathSeparator}.Books${Platform.pathSeparator}$destinationFileName";
     await unzipFile(zipFile: File(zipFilePath), extractToPath: pathDirectory);
     var fileIsAvailable =
         await checkDownloadBookFromFile(destinationFileName, zipFilePath);

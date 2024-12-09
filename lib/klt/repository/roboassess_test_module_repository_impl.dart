@@ -357,7 +357,10 @@ class RoboAssessTestModuleRepositoryImpl
   }
 
   @override
-  Future<bool> insertTestResult({required TestModel testModel,  required int onlineAssignmentId  ,required int attempt   }) async {
+  Future<bool> insertTestResult(
+      {required TestModel testModel,
+      required int onlineAssignmentId,
+      required int attempt}) async {
     try {
       DateFormat formatYYYYMMDD = DateFormat("yyyy-MM-dd HH:mm");
 
@@ -365,13 +368,24 @@ class RoboAssessTestModuleRepositoryImpl
         testModel.studentUserCode ?? '',
         AppConstants.USER_ACTIVITY_TEST_INDIVIDUAL_ID,
       );*/
-      String testStartedDeviceID=  await  TestDBHelper.checkAnyStartedTest(onlineAssignmentId);
+      String testStartedDeviceID =
+          await TestDBHelper.checkAnyStartedTest(onlineAssignmentId);
 
-      await TestDBHelper.updateDynamicTestData(finalRightAnswerCount:testModel.rightAnswerCount, finalSkipQuestionCount:testModel.skipQuestionCount,
-          finalObtainedMarks:testModel.obtainedMarks,finalwrongAnsCount: testModel.wrongAnswerCount, mTestCode: testModel.testCode??"", onlineStudentAssignmentID:onlineAssignmentId, mDeviceUniqueId:testStartedDeviceID,oldBestAttempt: "0",noofAttempt: attempt,
-          attemptedTime:testModel.testAttemptDuration,testAttemtedDate: formatYYYYMMDD.format(DateTime.now()),isAutoSubmitted:false);
+      await TestDBHelper.updateDynamicTestData(
+          finalRightAnswerCount: testModel.rightAnswerCount,
+          finalSkipQuestionCount: testModel.skipQuestionCount,
+          finalObtainedMarks: testModel.obtainedMarks,
+          finalwrongAnsCount: testModel.wrongAnswerCount,
+          mTestCode: testModel.testCode ?? "",
+          onlineStudentAssignmentID: onlineAssignmentId,
+          mDeviceUniqueId: testStartedDeviceID,
+          oldBestAttempt: "0",
+          noofAttempt: attempt,
+          attemptedTime: testModel.testAttemptDuration,
+          testAttemtedDate: formatYYYYMMDD.format(DateTime.now()),
+          isAutoSubmitted: false);
 
-      await TestDBHelper.updateTestStatus("finished",onlineAssignmentId);
+      await TestDBHelper.updateTestStatus("finished", onlineAssignmentId);
 
       /*await TestDBHelper.saveTestResult(
         testVo: testModel,
@@ -408,9 +422,6 @@ class RoboAssessTestModuleRepositoryImpl
         productContentCode: productContentCode,
         testCategory: testCategory);
   }
-
-
-
 
   @override
   Future<String> getTimeTableIdForTest(
@@ -458,68 +469,80 @@ class RoboAssessTestModuleRepositoryImpl
   }
 
   @override
-  Future<bool> updateTestStatus({ required String status ,required int onlineAssignmentId}) async{
+  Future<bool> updateTestStatus(
+      {required String status, required int onlineAssignmentId}) async {
     return await TestDBHelper.updateTestStatus(status, onlineAssignmentId);
-
-  }
-  @override
-  Future<void> updateTestStatedStatus({ required String deviceUniqueId })
-  async {
-     await TestDBHelper.updateTestStatedStatus(deviceUniqueId);
   }
 
   @override
-  Future<String> getQuestionProperties({required String deviceUniqueId}) async{
-  return   await TestDBHelper.getQuestionProperties(deviceUniqueId);
+  Future<void> updateTestStatedStatus({required String deviceUniqueId}) async {
+    await TestDBHelper.updateTestStatedStatus(deviceUniqueId);
   }
 
   @override
-  Future<DynamicTestActivityModel> getCurrentAttemptedTestDataForSync({required int onlineAssignmentId, required String deviceUniqueId}) async{
-    return   await TestDBHelper.getCurrentAttemptedTestDataForSync(onlineAssignmentId:onlineAssignmentId, deviceUniqueId :deviceUniqueId);
-
-
+  Future<String> getQuestionProperties({required String deviceUniqueId}) async {
+    return await TestDBHelper.getQuestionProperties(deviceUniqueId);
   }
 
   @override
-  Future<bool> sendDynamicTestDetails(DynamicTestActivityModel model) async{
+  Future<DynamicTestActivityModel> getCurrentAttemptedTestDataForSync(
+      {required int onlineAssignmentId, required String deviceUniqueId}) async {
+    return await TestDBHelper.getCurrentAttemptedTestDataForSync(
+        onlineAssignmentId: onlineAssignmentId, deviceUniqueId: deviceUniqueId);
+  }
+
+  @override
+  Future<bool> sendDynamicTestDetails(DynamicTestActivityModel model) async {
     final TestRepository testRepository = TestRepository();
     var response = await testRepository.sendDynamicTestDetails(
-        individualTest: model.individualModel,
-        question: model.testList);
-    return response.statusCode==200  ?true:false ;
-
+        individualTest: model.individualModel, question: model.testList);
+    return response.statusCode == 200 ? true : false;
   }
 
   @override
-  Future<void> updateSyncStatus(DynamicTestIndividualModel model) async{
+  Future<void> updateSyncStatus(DynamicTestIndividualModel model) async {
     await TestDBHelper.updateSyncStatus(model);
   }
 
   @override
-  Future<bool> sendUserTestEventStatus({required String userCode, required String onlineStudentAssignmentID, required String screenName, required String appName, required String eventName}) async{
+  Future<bool> sendUserTestEventStatus(
+      {required String userCode,
+      required String onlineStudentAssignmentID,
+      required String screenName,
+      required String appName,
+      required String eventName}) async {
     final TestRepository testRepository = TestRepository();
-    var response = await  testRepository.sendUserTestEventStatus(userCode:userCode,onlineStudentAssignmentID:onlineStudentAssignmentID ,screenName : screenName,appName:appName , eventName:eventName);
-    return response.statusCode==200  ?true:false ;
-
+    var response = await testRepository.sendUserTestEventStatus(
+        userCode: userCode,
+        onlineStudentAssignmentID: onlineStudentAssignmentID,
+        screenName: screenName,
+        appName: appName,
+        eventName: eventName);
+    return response.statusCode == 200 ? true : false;
   }
 
   @override
-  Future<Response> getServiceData({required String url}) async{
+  Future<Response> getServiceData({required String url}) async {
     final TestRepository testRepository = TestRepository();
-    return await  testRepository.getServiceData(url);
+    return await testRepository.getServiceData(url);
   }
 
   @override
-  Future<void> updateDynamicTestQuestionDetails(DynamicTestQuestionDetailModel model) async {
-       await TestDBHelper.updateDynamicTestQuestionDetails(model);
-
+  Future<void> updateDynamicTestQuestionDetails(
+      DynamicTestQuestionDetailModel model) async {
+    await TestDBHelper.updateDynamicTestQuestionDetails(model);
   }
 
   @override
-  Future<void> insertDynTestDetailIfRecordNotExists({required List<QuestionModel> question,required String deviceUniqueId,required String testStudentAssignmentPaperID,required bool isUpdate}) async{
-    await TestDBHelper.insertDynTestDetailIfRecordNotExists(question:question,deviceUniqueId:deviceUniqueId,testStudentAssignmentPaperID:testStudentAssignmentPaperID ,isUpdate:isUpdate);
-
+  Future<void> insertDynTestDetailIfRecordNotExists(
+      {required List<QuestionModel> question,
+      required String deviceUniqueId,
+      required String testStudentAssignmentPaperID,
+      required bool isUpdate}) async {
+    await TestDBHelper.insertDynTestDetailIfRecordNotExists(
+        question: question,
+        deviceUniqueId: deviceUniqueId,
+        testStudentAssignmentPaperID: testStudentAssignmentPaperID,
+        isUpdate: isUpdate);
   }
-
-
 }

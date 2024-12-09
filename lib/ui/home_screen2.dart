@@ -75,6 +75,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     courseContainerBloc.getContentRatingAndTestRanking(context);
     _homeScreenCubit5.subscribeBanner();
     _homeScreenCubit6.getYoutubeTblstList();
+    _homeScreenCubit4.getSubjectList();
 
     _initialBloc.stream.listen((state) {
       if (state is DownloadProgress) {
@@ -157,25 +158,24 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                       builder: (context, state) {
                         if (state is BannerPicsState) {
                           return BannerView(banners: state.response.banner!);
-                        } else {
-                          return Skeletonizer(
-                            enabled: true,
-                            child: Container(
-                              height: AppHelper.instance.isTablet(context)
-                                  ? 33.h
-                                  : 200,
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 0.0),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(0.0),
-                                image: DecorationImage(
-                                  fit: AppHelper.instance.isTablet(context)
-                                      ? BoxFit.contain
-                                      : BoxFit.cover,
-                                  image: const AssetImage(
-                                    "assets/images/ic_banner_1.jpeg",
-                                  ) as ImageProvider,
-                                ),
+                        } else if(state is BannerPicsLocalState) {
+                          return BannerView(banners: state.response.banner!);
+                        } else{
+                          return Container(
+                            height: AppHelper.instance.isTablet(context)
+                                ? 33.h
+                                : 200,
+                            margin:
+                            const EdgeInsets.symmetric(horizontal: 0.0),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(0.0),
+                              image: DecorationImage(
+                                fit: AppHelper.instance.isTablet(context)
+                                    ? BoxFit.contain
+                                    : BoxFit.cover,
+                                image: const AssetImage(
+                                  "assets/images/ic_banner_1.jpeg",
+                                ) as ImageProvider,
                               ),
                             ),
                           );

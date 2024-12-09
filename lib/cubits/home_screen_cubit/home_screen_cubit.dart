@@ -140,6 +140,9 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
     final productCode = SessionManager.instance.selectedProduct.productCode;
     emit(BannerPicsInitState());
     try {
+      res = await HelperMethods.loadBannerFromLocal();
+      emit(BannerPicsLocalState(response: res));
+
       await homeRepository.getProductBanner(productCode).then((response) async {
         res = BannerModelResponse.fromJson(response.data);
         if (response.data != null && res.banner!.isEmpty) {
@@ -148,7 +151,8 @@ class HomeScreenCubit extends BaseCubit<HomeScreenState> {
         emit(BannerPicsState(response: res));
       });
     } catch (e) {
-      rethrow;
+      res = await HelperMethods.loadBannerFromLocal();
+      emit(BannerPicsLocalState(response: res));
     }
   }
 

@@ -47,7 +47,9 @@ class HomeRepository extends BaseRepository {
 
   Future<Response> getProductBanner(String? productCode) async {
     try {
-      return await dio.get(Endpoints.getProductBanners + (productCode ?? ""));
+      var response = await dio.get(Endpoints.getProductBanners + (productCode ?? ""));
+
+     return  response;
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {

@@ -178,6 +178,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   buildOrientation(VideoPlayState state) {
+    log(state.playableUrl.toString());
     return state.playableUrl?.isNotEmpty == true
         ? buildOrientationBuilder(state)
         : buildEmpty();
@@ -425,6 +426,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
         onPressed: () {
           Navigator.pop(context);
+          print("---------");
         },
       ),
       actions: [

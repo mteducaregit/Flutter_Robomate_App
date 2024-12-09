@@ -188,6 +188,7 @@ public class VideoPlayerPlugin implements FlutterPlugin, AndroidVideoPlayerApi {
   }
 
   public void play(@NonNull TextureMessage arg) {
+    println(arg.toString());
     VideoPlayer player = videoPlayers.get(arg.getTextureId());
     player.play();
   }

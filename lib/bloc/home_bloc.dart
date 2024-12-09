@@ -470,7 +470,7 @@ class HomeBloc extends BaseCubit<HomeState> {
 
         if (!isEmpty(coursePath) &&
             coursePath.toString().toLowerCase() != "na") {
-          Directory? externalDir = await getExternalStorageDirectory();
+          Directory? externalDir = await getExternalPath();
           String destnUrl = externalDir != null
               ? path.join(externalDir.path, "temp")
               : "/temp"; // Default fallback if externalDir is null

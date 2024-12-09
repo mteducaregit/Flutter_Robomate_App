@@ -32,7 +32,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera access is required for video playback.</string>
+	<string>We need access to your camera to take photos and scan QR</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>We need access to your location to improve the user experience.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
@@ -64,34 +64,6 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-	</array>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-		<key>NSExceptionDomains</key>
-		<dict>
-			<key>eastus.streaming.mediakind.com</key>
-			<dict>
-				<key>NSIncludesSubdomains</key>
-				<true/>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-		</dict>
-	</dict>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>This app needs access to save files to your photo library.</string>
-	<key>NSDocumentDirectoryUsageDescription</key>
-	<string>This app needs access to save files locally.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Microphone access is required for video playback.</string>
-	<key>NSFileProtectionComplete</key>
-	<string>NSFileProtectionComplete</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>fetch</string>
-		<string>remote-notification</string>
 	</array>
 </dict>
 </plist>

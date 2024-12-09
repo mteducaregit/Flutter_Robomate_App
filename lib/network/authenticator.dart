@@ -11,8 +11,8 @@ import 'endpoints.dart';
 class Authenticator extends Interceptor {
   final AppSharedPref _pref = AppSharedPref.instance;
   static final HttpErrorActions actions = HttpErrorActions();
-  bool _isRefreshing = false;
-  final List<RequestOptions> _retryQueue = [];
+   bool isRefreshing = false;
+   List<RequestOptions> retryQueue = [];
 
   final Dio _dio = Dio()
     ..options = BaseOptions(
@@ -100,25 +100,25 @@ class Authenticator extends Interceptor {
 
     // Handle unauthorized errors
     if (_shouldRefreshToken(err)) {
-      _retryQueue.add(err.requestOptions);
-      if(!_isRefreshing) {
-        _isRefreshing = true;
+     retryQueue.add(err.requestOptions);
+      if(!isRefreshing) {
+       isRefreshing = true;
         // Refresh the token
         try {
           final newToken = await _refreshToken();
           if (newToken != null) {
             _pref.token = newToken;
             // Retry queued requests
-            for (var request in _retryQueue) {
+            for (var request in retryQueue) {
               request.headers['token'] = newToken;
-              Dio().fetch(request);
+              _dio.fetch(request);
             }
-            _retryQueue.clear();
           }
         } catch (e) {
           actions.onUnAuthorize?.call(err);
         } finally {
-          _isRefreshing = false;
+         isRefreshing = false;
+          retryQueue.clear();
         }
       }
     }else{

@@ -21,6 +21,7 @@ label.css-label.cb0 {
     background-repeat: no-repeat;
     cursor: pointer;
     padding-left: 30px;
+    padding-top: 5px;
 	
 }
 
@@ -32,6 +33,7 @@ label.css-label.cb0 {
         background-position: 0px 0px !important;
         cursor: pointer;
         padding-left: 30px;
+        padding-top: 5px;
     }
 
 
@@ -48,6 +50,7 @@ label.css-label.cb1 {
     background-repeat: no-repeat;
     cursor: pointer;
     padding-left: 30px;
+    padding-top: 5px;
 }
 
     label.css-label.cb1.selectchk {
@@ -58,4 +61,5 @@ label.css-label.cb1 {
         background-position: 0px 0px !important;
         cursor: pointer;
         padding-left: 30px;
+        padding-top: 5px;
     }

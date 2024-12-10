@@ -43,7 +43,6 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
             SubScriptionType.PRIMIUM.getStringName) ||
         (SessionManager.instance.selectedProduct.getSubscriptionType() ==
             SubScriptionType.PRIMIUMPLUS.getStringName)) {
-
       if (_listModule?.elementAt(0) == true) {
         _tabs.add(Tab(
             child: Text("Module Test",
@@ -306,11 +305,9 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
 
   void handleTabSelection() {}
 
-
   // TEST ITEM CLICK
   @override
   void testClick(ProductContentDetailModel? model, bool isTest) async {
-
     pref.testType = SwitchTest.NORMAL.getString;
 
     var userCode = SessionManager.instance.userModel.userCode;
@@ -319,9 +316,7 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
     if (model?.isAssessment?.isNotEmpty ?? false) {
       if ((model!.isAssessment.toString().equalsIgnoreCase("1") ||
           model.isAssessment.toString().equalsIgnoreCase("True"))) {
-
         if (model.testCategoryName.toString().equalsIgnoreCase("Objective")) {
-
           if (isTest) {
             goToTestWelcomeScreen(model, isTest);
           }
@@ -422,19 +417,16 @@ class _TestChapterListScreenState extends BaseState<TestChapterListScreen>
       "isquestionChanged": model.isQuestionUpdated
     });
   }
+
 //Todo : Test Navigation
   gotToTestDisplayScreen(
-      ProductContentDetailModel model, TestModel test, bool isTest) {
-  }
+      ProductContentDetailModel model, TestModel test, bool isTest) {}
 
 //Todo : Test Navigation
-  goToSubjectAnswerView(SubjectiveTestSummaryModel? summeryData) {
-  }
+  goToSubjectAnswerView(SubjectiveTestSummaryModel? summeryData) {}
 
   //Todo : Test Navigation
-  goToAnswerUploadScreen(ProductContentDetailModel model) {
-  }
+  goToAnswerUploadScreen(ProductContentDetailModel model) {}
 
-  goToVideoScreen() {
-  }
+  goToVideoScreen() {}
 }

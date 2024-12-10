@@ -54,17 +54,17 @@ class TestRepository extends BaseRepository {
     pref.testAttemptAPICalled = true;
     pref.isSolution = isSolution;
     try {
-      return await dio
-          .get(sprintf(Endpoints.dynamicTestGetAttemptedTestData, [userCode ,onlineAssignmentID ,  isFirst, isLast]),
+      return await dio.get(
+          sprintf(Endpoints.dynamicTestGetAttemptedTestData,
+              [userCode, onlineAssignmentID, isFirst, isLast]),
           options: Options(headers: {
             "appversion": AppHelper.instance.getVersionNumber(),
             "AppId": "1",
             "DeviceCode": pref.deviceCode,
             "Token": pref.token,
-            "IsSolution":isSolution?.toString(),
-            "InstitutionId":'${pref.userModel?.institutionId??0}',
-          }) );
-
+            "IsSolution": isSolution?.toString(),
+            "InstitutionId": '${pref.userModel?.institutionId ?? 0}',
+          }));
     } on DioException catch (error) {
       pref.testAttemptAPICalled = false;
       pref.isSolution = 0;
@@ -134,26 +134,25 @@ class TestRepository extends BaseRepository {
 
   Future<Response> getDynamicTestOMRQuestionDetails(String testCode) async {
     try {
-      return await dio.get(sprintf(Endpoints.dynamicTestOMRQuestionDetails,
-          [testCode]));
+      return await dio
+          .get(sprintf(Endpoints.dynamicTestOMRQuestionDetails, [testCode]));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
   }
-  Future<Response> getDynamicSubjectiveTestHtml(String? testCode) async{
 
+  Future<Response> getDynamicSubjectiveTestHtml(String? testCode) async {
     try {
-      return await dio.get(sprintf(Endpoints.dynamicTestSubjectPaperDetails,
-          [testCode]));
+      return await dio
+          .get(sprintf(Endpoints.dynamicTestSubjectPaperDetails, [testCode]));
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
   }
-
 
   Future<Response> sendOMRDynamicTestDetails(
       {DynamicTestIndividualModel? individualTest,
@@ -169,9 +168,10 @@ class TestRepository extends BaseRepository {
       rethrow;
     }
   }
+
   Future<Response> sendDynamicTestDetails(
       {DynamicTestIndividualModel? individualTest,
-        List<DynamicTestQuestionDetailModel>? question}) async {
+      List<DynamicTestQuestionDetailModel>? question}) async {
     try {
       final requestData = getDynamicTestDetailsRequestJson(
           individualTest ?? DynamicTestIndividualModel(), question ?? []);
@@ -228,44 +228,63 @@ class TestRepository extends BaseRepository {
     return mainObj.toString();
   }
 
-   String getDynamicTestDetailsRequestJson(DynamicTestIndividualModel dynamicTestIndividualVo,
-       List<DynamicTestQuestionDetailModel> questionList,) {
-      Map<String, dynamic> mainObj = {};
-      Map<String, dynamic> individualObj = {};
+  String getDynamicTestDetailsRequestJson(
+    DynamicTestIndividualModel dynamicTestIndividualVo,
+    List<DynamicTestQuestionDetailModel> questionList,
+  ) {
+    Map<String, dynamic> mainObj = {};
+    Map<String, dynamic> individualObj = {};
     try {
-      individualObj["OnlineStudentAssignmentPaperID"]= dynamicTestIndividualVo.onlineStudentAssignmentPaperID;
-      individualObj["DeviceUniqueID"]= "'${dynamicTestIndividualVo.deviceUniqueID}'";
-      individualObj["OnlineStudentAssignmentId"]= dynamicTestIndividualVo.onlineStudentAssignmentID;
-      individualObj["TestPaperId"]= dynamicTestIndividualVo.testPaperId;
-      individualObj["AttemptNumber"]= dynamicTestIndividualVo.attemptNumber;
-      individualObj["TotalMarks"]= dynamicTestIndividualVo.totalMarks?.toInt();
-      individualObj["MarksObtained"]= dynamicTestIndividualVo.marksObtained?.toInt();
-      individualObj["TotalQuestion"]= dynamicTestIndividualVo.totalQuestion;
-      individualObj["SkipQuestionCount"]= dynamicTestIndividualVo.skipQuestionCount;
-      individualObj["RightAnswerCount"]= dynamicTestIndividualVo.rightAnswerCount;
-      individualObj["WrongAnswerCount"]= dynamicTestIndividualVo.wrongAnswerCount;
-      individualObj["AttemptedDate"]="'${ dynamicTestIndividualVo.attemptedDate}'";
-      individualObj["CompletedDate"]= "'${dynamicTestIndividualVo.completedDate??" "}'";
-      individualObj["IsSolutionViewed"]= dynamicTestIndividualVo.isSolutionViewed;
-      individualObj["IsTestSubmitted"]= dynamicTestIndividualVo.isTestSubmitted;
-      individualObj["TestTime"]= dynamicTestIndividualVo.testTime;
-      individualObj["TotalTimeConsume"]= dynamicTestIndividualVo.totalTimeConsume;
-      individualObj["AutoSubmit"]= dynamicTestIndividualVo.isAutoSubmitted;
-      individualObj["ForcefulSubmit"]= dynamicTestIndividualVo.isForcefulSubmit;
-      if (dynamicTestIndividualVo.randomSequence!=null && (dynamicTestIndividualVo.randomSequence?.isNotEmpty==true)  ) {
-        individualObj["QuestionSequence"]= dynamicTestIndividualVo.randomSequence;
+      individualObj["OnlineStudentAssignmentPaperID"] =
+          dynamicTestIndividualVo.onlineStudentAssignmentPaperID;
+      individualObj["DeviceUniqueID"] =
+          "'${dynamicTestIndividualVo.deviceUniqueID}'";
+      individualObj["OnlineStudentAssignmentId"] =
+          dynamicTestIndividualVo.onlineStudentAssignmentID;
+      individualObj["TestPaperId"] = dynamicTestIndividualVo.testPaperId;
+      individualObj["AttemptNumber"] = dynamicTestIndividualVo.attemptNumber;
+      individualObj["TotalMarks"] = dynamicTestIndividualVo.totalMarks?.toInt();
+      individualObj["MarksObtained"] =
+          dynamicTestIndividualVo.marksObtained?.toInt();
+      individualObj["TotalQuestion"] = dynamicTestIndividualVo.totalQuestion;
+      individualObj["SkipQuestionCount"] =
+          dynamicTestIndividualVo.skipQuestionCount;
+      individualObj["RightAnswerCount"] =
+          dynamicTestIndividualVo.rightAnswerCount;
+      individualObj["WrongAnswerCount"] =
+          dynamicTestIndividualVo.wrongAnswerCount;
+      individualObj["AttemptedDate"] =
+          "'${dynamicTestIndividualVo.attemptedDate}'";
+      individualObj["CompletedDate"] =
+          "'${dynamicTestIndividualVo.completedDate ?? " "}'";
+      individualObj["IsSolutionViewed"] =
+          dynamicTestIndividualVo.isSolutionViewed;
+      individualObj["IsTestSubmitted"] =
+          dynamicTestIndividualVo.isTestSubmitted;
+      individualObj["TestTime"] = dynamicTestIndividualVo.testTime;
+      individualObj["TotalTimeConsume"] =
+          dynamicTestIndividualVo.totalTimeConsume;
+      individualObj["AutoSubmit"] = dynamicTestIndividualVo.isAutoSubmitted;
+      individualObj["ForcefulSubmit"] =
+          dynamicTestIndividualVo.isForcefulSubmit;
+      if (dynamicTestIndividualVo.randomSequence != null &&
+          (dynamicTestIndividualVo.randomSequence?.isNotEmpty == true)) {
+        individualObj["QuestionSequence"] =
+            dynamicTestIndividualVo.randomSequence;
       }
-      mainObj['${"OTSAP"}']= individualObj;
+      mainObj["OTSAP"] = individualObj;
 
       List<Map<String, dynamic>> questionArray = [];
       for (var vo in questionList) {
         Map<String, dynamic> questionObj = {};
         questionObj["DeviceUniqueID"] = dynamicTestIndividualVo.deviceUniqueID;
-        questionObj["PaperQuestionId"] = dynamicTestIndividualVo.paperQuestionId;
+        questionObj["PaperQuestionId"] =
+            dynamicTestIndividualVo.paperQuestionId;
         questionObj["PaperId"] = vo.paperId;
         questionObj["PaperSectionId"] = vo.paperSectionId;
         questionObj["QuestionId"] = vo.questionId;
-        questionObj["StudentAnswer"] = vo.studentAnswer?.isEmpty==true ? "" : vo.studentAnswer;
+        questionObj["StudentAnswer"] =
+            vo.studentAnswer?.isEmpty == true ? "" : vo.studentAnswer;
         questionObj["AnswerSelected"] = vo.answerSelected;
         questionObj["timespent"] = vo.timeSpent;
         questionObj["IsQuestionSkipped"] = vo.isQuestionSkipped;
@@ -288,15 +307,12 @@ class TestRepository extends BaseRepository {
 
         questionArray.add(questionObj);
       }
-      mainObj['${"OTSAPD"}'] = questionArray;
+      mainObj["OTSAPD"] = questionArray;
+    } catch (_) {}
 
-    } catch (_) {
+    mainObj.toString();
 
-    }
-
-     mainObj.toString();
-
-      String jsonString = '''
+    String jsonString = '''
 {
   "OTSAP": {
     "DeviceUniqueID": "ADT48FA0E91-915A-4DC2-A831-B8B144FCE159-r00Tyk7fIZ_aa932afb-c2ce-4b7f-ab38-0d053d97c92e",
@@ -322,15 +338,24 @@ class TestRepository extends BaseRepository {
 }
 ''';
 
-       return  jsonString;
-
+    return jsonString;
   }
 
-  Future<Response> sendUserTestEventStatus({required String userCode, required String onlineStudentAssignmentID, required String screenName, required String appName, required String eventName})
-  async{
+  Future<Response> sendUserTestEventStatus(
+      {required String userCode,
+      required String onlineStudentAssignmentID,
+      required String screenName,
+      required String appName,
+      required String eventName}) async {
     try {
-      final requestData = getTestEventStatusJson(userCode:userCode,onlineStudentAssignmentID:onlineStudentAssignmentID,screenName:screenName,appName:appName ,eventName:eventName);
-      return await dio.post(Endpoints.dynamicTestEventStatus,data: requestData);
+      final requestData = getTestEventStatusJson(
+          userCode: userCode,
+          onlineStudentAssignmentID: onlineStudentAssignmentID,
+          screenName: screenName,
+          appName: appName,
+          eventName: eventName);
+      return await dio.post(Endpoints.dynamicTestEventStatus,
+          data: requestData);
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -339,11 +364,11 @@ class TestRepository extends BaseRepository {
   }
 
   String getTestEventStatusJson({
-    required   String userCode,
-    required   String onlineStudentAssignmentID,
-    required   String screenName,
-    required   String  appName,
-    required   String  eventName,
+    required String userCode,
+    required String onlineStudentAssignmentID,
+    required String screenName,
+    required String appName,
+    required String eventName,
   }) {
     final Map<String, dynamic> obj = {};
 
@@ -376,13 +401,13 @@ class TestRepository extends BaseRepository {
     }
   }
 
-  Future<Response> sendSubjectiveTestDetails(SubjectiveTestSummaryModel model) async {
+  Future<Response> sendSubjectiveTestDetails(
+      SubjectiveTestSummaryModel model) async {
     try {
-       var url =Endpoints.subjectivePaperDetails;
-       final requestData = getSubjectiveTestActivityJSON(model);
+      var url = Endpoints.subjectivePaperDetails;
+      final requestData = getSubjectiveTestActivityJSON(model);
 
-      return await dio.post(url,data: requestData);
-
+      return await dio.post(url, data: requestData);
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
@@ -390,14 +415,14 @@ class TestRepository extends BaseRepository {
     }
   }
 
-
-  String getSubjectiveTestActivityJSON(SubjectiveTestSummaryModel subjectiveTestDetail) {
+  String getSubjectiveTestActivityJSON(
+      SubjectiveTestSummaryModel subjectiveTestDetail) {
     final Map<String, dynamic> obj = {};
     try {
       obj["SubjectivePaperCorrectionSummaryId"] =
-      (subjectiveTestDetail.subjPaperCorrectionSummaryId?.isEmpty ?? true)
-          ? ""
-          : subjectiveTestDetail.subjPaperCorrectionSummaryId;
+          (subjectiveTestDetail.subjPaperCorrectionSummaryId?.isEmpty ?? true)
+              ? ""
+              : subjectiveTestDetail.subjPaperCorrectionSummaryId;
 
       obj["UserCode"] = subjectiveTestDetail.studentUserCode;
       obj["ProductCode"] = subjectiveTestDetail.productCode;
@@ -405,23 +430,26 @@ class TestRepository extends BaseRepository {
       obj["TestCode"] = subjectiveTestDetail.testCode;
 
       obj["SubmissionDate"] =
-      (subjectiveTestDetail.submissionDate?.isEmpty ?? true)
-          ? DateFormat("yyyy-MM-dd HH:mm").format(DateTime.now())
-          : subjectiveTestDetail.submissionDate;
+          (subjectiveTestDetail.submissionDate?.isEmpty ?? true)
+              ? DateFormat("yyyy-MM-dd HH:mm").format(DateTime.now())
+              : subjectiveTestDetail.submissionDate;
 
       obj["CorrectionStatus"] =
-      (subjectiveTestDetail.correctionStatus?.isEmpty ?? true)
-          ? "Uploading"
-          : subjectiveTestDetail.correctionStatus;
+          (subjectiveTestDetail.correctionStatus?.isEmpty ?? true)
+              ? "Uploading"
+              : subjectiveTestDetail.correctionStatus;
 
       if (subjectiveTestDetail.totalPaperMark?.isNotEmpty ?? false) {
         final totalMark = double.tryParse(subjectiveTestDetail.totalPaperMark!);
-        obj["TotalPaperMarks"] = totalMark != null ? totalMark.toStringAsFixed(2) : "";
+        obj["TotalPaperMarks"] =
+            totalMark != null ? totalMark.toStringAsFixed(2) : "";
       }
 
       if (subjectiveTestDetail.totalMarksScored?.isNotEmpty ?? false) {
-        final totalMarkScored = double.tryParse(subjectiveTestDetail.totalMarksScored!);
-        obj["TotalMarksScored"] = totalMarkScored != null ? totalMarkScored.toStringAsFixed(2) : "";
+        final totalMarkScored =
+            double.tryParse(subjectiveTestDetail.totalMarksScored!);
+        obj["TotalMarksScored"] =
+            totalMarkScored != null ? totalMarkScored.toStringAsFixed(2) : "";
       }
 
       if (subjectiveTestDetail.correctBy?.isNotEmpty ?? false) {
@@ -455,33 +483,38 @@ class TestRepository extends BaseRepository {
     return jsonEncode(obj);
   }
 
-  Future<Response>  sendSubjectivePaperImageDetails(SubjectiveAnswerSheetModel model) async{
+  Future<Response> sendSubjectivePaperImageDetails(
+      SubjectiveAnswerSheetModel model) async {
     try {
-      var url =Endpoints.subjectivePaperImageDetails;
+      var url = Endpoints.subjectivePaperImageDetails;
       final requestData = getSubAnswersheetJSON(model);
-      return await dio.post(url,data: requestData);
-
+      return await dio.post(url, data: requestData);
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();
     } catch (e) {
       rethrow;
     }
-
   }
-  String getSubAnswersheetJSON(SubjectiveAnswerSheetModel subAnswersheetDetail) {
+
+  String getSubAnswersheetJSON(
+      SubjectiveAnswerSheetModel subAnswersheetDetail) {
     Map<String, dynamic> obj = {};
     String encodedImage = "";
 
     try {
-      obj["SubjectivePaperCorrectionAnswerSheetId"] = subAnswersheetDetail.answerSheetId!=null? subAnswersheetDetail.answerSheetId.toString() : "";
+      obj["SubjectivePaperCorrectionAnswerSheetId"] =
+          subAnswersheetDetail.answerSheetId != null
+              ? subAnswersheetDetail.answerSheetId.toString()
+              : "";
 
-      obj["SubjectivePaperCorrectionSummaryId"] = subAnswersheetDetail.subjPaperCorrectionSummaryId?.isEmpty ?? true
-          ? ""
-          : subAnswersheetDetail.subjPaperCorrectionSummaryId;
+      obj["SubjectivePaperCorrectionSummaryId"] =
+          subAnswersheetDetail.subjPaperCorrectionSummaryId?.isEmpty ?? true
+              ? ""
+              : subAnswersheetDetail.subjPaperCorrectionSummaryId;
 
       if (subAnswersheetDetail.answerSheetImagePath?.isNotEmpty ?? false) {
         // Read the image file
-        File imageFile =   File(subAnswersheetDetail.answerSheetImagePath!);
+        File imageFile = File(subAnswersheetDetail.answerSheetImagePath!);
         if (imageFile.existsSync()) {
           typed_data.Uint8List imageBytes = imageFile.readAsBytesSync();
           encodedImage = "data:image/jpeg;base64,${base64Encode(imageBytes)}";
@@ -491,9 +524,10 @@ class TestRepository extends BaseRepository {
         obj["AnswerSheetImage"] = "";
       }
 
-      obj["CorrectionDetails"] = subAnswersheetDetail.correctionDetails?.isEmpty ?? true
-          ? ""
-          : subAnswersheetDetail.correctionDetails;
+      obj["CorrectionDetails"] =
+          subAnswersheetDetail.correctionDetails?.isEmpty ?? true
+              ? ""
+              : subAnswersheetDetail.correctionDetails;
       obj["SheetSequenceNo"] = subAnswersheetDetail.sheetSequenceNo ?? 0;
       obj["CreatedOn"] = subAnswersheetDetail.createdOn?.isEmpty ?? true
           ? ""
@@ -515,29 +549,27 @@ class TestRepository extends BaseRepository {
     return jsonEncode(obj);
   }
 
-  Future<Response>  sendSubjectiveTestSummeryStatusDetails(SubjectiveTestSummaryModel model)async {
+  Future<Response> sendSubjectiveTestSummeryStatusDetails(
+      SubjectiveTestSummaryModel model) async {
     try {
-      pref.disableAppCode=true;
-      var url =sprintf( Endpoints.subjectivePaperUploadStatusDetails,[model.subjPaperCorrectionSummaryId,model.correctionStatus]);
+      pref.disableAppCode = true;
+      var url = sprintf(Endpoints.subjectivePaperUploadStatusDetails,
+          [model.subjPaperCorrectionSummaryId, model.correctionStatus]);
       return await dio.post(url,
           options: Options(headers: {
-        "appversion": AppHelper.instance.getVersionNumber(),
-        "AppId": "1",
-        "DeviceCode": pref.deviceCode,
-        "Token": pref.token,
-        "InstitutionId":'${pref.userModel?.institutionId??0}',
-      })
-      );
-
+            "appversion": AppHelper.instance.getVersionNumber(),
+            "AppId": "1",
+            "DeviceCode": pref.deviceCode,
+            "Token": pref.token,
+            "InstitutionId": '${pref.userModel?.institutionId ?? 0}',
+          }));
     } on DioException catch (error) {
-      pref.disableAppCode=false;
+      pref.disableAppCode = false;
 
       throw AppExceptions.fromDioError(error).errorMessage();
-
     } catch (e) {
-      pref.disableAppCode=false;
+      pref.disableAppCode = false;
       rethrow;
     }
-
   }
 }

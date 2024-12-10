@@ -1,13 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:robomate/utils/utils.dart';
-import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/subject_details/test_list_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../utils/enums/switch_test.dart';
-import '../../utils/session_manager.dart';
-import '../base/base_page.dart';
 
 class TestWelcomeScreen extends BasePage {
   const TestWelcomeScreen({super.key});
@@ -50,14 +46,12 @@ class _TestWelcomeScreenState extends BaseState<TestWelcomeScreen> {
   void initState() {
     bloc = context.read<TestListBloc>();
 
-    Future.delayed(const Duration(milliseconds: 100)).then((value) async{
+    Future.delayed(const Duration(milliseconds: 100)).then((value) async {
       setupData();
       appName = await Utils.initPackageInfo();
     });
     super.initState();
   }
-
-
 
   @override
   Widget build(BuildContext context) {

@@ -1,26 +1,19 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:robomate/bloc/dynamic_test/dynamic_test_welcome_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/dynamic_test_tile_model.dart';
 import 'package:robomate/utils/utils.dart';
-import 'package:sprintf/sprintf.dart';
 import 'package:app_settings/app_settings.dart';
-import '../../bloc/subject_details/test_list_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../klt/features/dynamic_question/bloc/dynamic_questions_bloc.dart';
 import '../../klt/features/dynamic_question/model/dynamic_questions_model.dart';
-import '../../klt/features/dynamic_welcome/event/dynamic_welcome_one_time_bloc.dart';
-import '../../klt/features/dynamic_welcome/model/dynamic_welcome_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/enums/dynamic_test_navigation_type.dart';
-import '../../utils/enums/switch_test.dart';
 import '../../utils/session_manager.dart';
-import '../base/base_page.dart';
 
 class DynamicTestWelcomeScreen extends BasePage {
   const DynamicTestWelcomeScreen({super.key});

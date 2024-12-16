@@ -229,7 +229,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       color: Colors.white70,
       child: Column(
         children: [
-          Expanded(
+          const Expanded(
               flex: 6,
               child: Text(
                 "ß",

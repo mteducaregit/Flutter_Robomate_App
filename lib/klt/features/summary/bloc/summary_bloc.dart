@@ -47,7 +47,7 @@ class KTSummaryBloc extends Bloc<KTSummaryEvent, KTSummaryState> {
     emitter(state.setUsername(name: name));
     bool isUnlocked = sharedPref.keyUnlockContentUserProduct ?? false;
     bool isEOM = state.data.testTypeCode == AppConstants.contentTypeCodeEOM;
-    bool isR = state.data.solutionStatus == 'R';
+    bool isR = state.data.solutionStatus == 'R' || state.data.solutionStatus == 'null';
     final productSubscriptionType = sharedPref.productSubscriptionType;
     bool premium = productSubscriptionType
         .toString()

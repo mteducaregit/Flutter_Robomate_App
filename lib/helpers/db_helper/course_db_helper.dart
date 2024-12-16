@@ -3653,13 +3653,43 @@ AppLogger.log(" error in getPerformanceParentData : ${e}");
         """;
       } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOL) {
         query =
-            "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* "
-            "from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = '$firstIndividualId'  where Q.QuestionCode in ('$questionPaperCode')";
+            """
+            select
+             distinct
+              Q.QuestionCode,Q.QuestionText,Q.QuestionType,
+              Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,
+              Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,
+              Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,
+              Q.StartTime,Q.EndTime,Q.Instructions,
+              Q.MatchA,Q.MatchB,Q.MatchC, 
+              T.* from  Question Q 
+              Left Outer join 
+              EOLObjTestResultDetails T
+               on Q.QuestionCode = T.QuestionCode
+                and 
+                T.EOLObjTestScoreIndividualDetailsId = '$firstIndividualId' 
+                 where Q.QuestionCode in ($questionPaperCode)
+                 """;
       } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOCCLASS ||
           testTypeCode == AppConstants.CONTENT_TYPECODE_EOCHOME) {
         query =
-            "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* "
-            "from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = '$firstIndividualId'  where Q.QuestionCode in ('$questionPaperCode')";
+            """
+            select 
+            distinct
+             Q.QuestionCode,Q.QuestionText,Q.QuestionType,
+             Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,
+             Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,
+             Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,
+             Q.StartTime,Q.EndTime,Q.Instructions,
+             Q.MatchA,Q.MatchB,Q.MatchC, 
+             T.* from  Question Q 
+             Left Outer join
+              EOCObjTestResultDetails T 
+              on
+              Q.QuestionCode = T.QuestionCode 
+              and
+               T.EOCObjTestScoreIndividualDetailsId = '$firstIndividualId'  where Q.QuestionCode in ($questionPaperCode)
+               """;
       }
       AppLogger.debug(tag: " abc.firstAttempt.dd.1", message: query);
       List<QuestionModel> firstAttempts =
@@ -3742,11 +3772,58 @@ AppLogger.log(" error in getPerformanceParentData : ${e}");
         """;
       } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOL) {
         query =
-            "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+            """
+            select 
+            distinct 
+            Q.QuestionCode,
+            Q.QuestionText,
+            Q.QuestionType,
+            Q.Option1,
+            Q.Option2,
+            Q.Option3,
+            Q.Option4,
+            Q.Option5,
+            Q.Option6,
+            Q.RightAns,
+            Q.WrongAns,
+            Q.SkipMarks,
+            Q.ParagraphText,
+            Q.IsTextualExpl,
+            Q.IsAVExpl,
+            Q.AnswerText,
+            Q.Explanation,
+            Q.ProductContentCodeAV,
+            Q.ProductContentCodeTAT,
+            Q.StartTime,
+            Q.EndTime,
+            Q.Instructions,
+            Q.MatchA,Q.MatchB,Q.MatchC,
+             T.* from  Question Q Left Outer join EOLObjTestResultDetails T 
+             on Q.QuestionCode = T.QuestionCode and T.EOLObjTestScoreIndividualDetailsId = '$lastIndividualId'  
+             where Q.QuestionCode in ($questionPaperCode)
+             """;
       } else if (testTypeCode == AppConstants.CONTENT_TYPECODE_EOCCLASS ||
           testTypeCode == AppConstants.CONTENT_TYPECODE_EOCHOME) {
         query =
-            "select distinct Q.QuestionCode,Q.QuestionText,Q.QuestionType,Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,Q.IsTextualExpl,Q.IsAVExpl,Q.AnswerText,Q.Explanation,Q.ProductContentCodeAV,Q.ProductContentCodeTAT,Q.StartTime,Q.EndTime,Q.Instructions,Q.MatchA,Q.MatchB,Q.MatchC, T.* from  Question Q Left Outer join EOMTestResultDetails T on Q.QuestionCode = T.QuestionCode and T.EOMTestScoreIndividualDetailsId = 'ACT-TEST-I-ID-7B832015-77FF-42A5-BD5A-2BC8F6D8CF0A-1716209109878'  where Q.QuestionCode in ('QS0220119','QS0220118','QS0220117','QS0220116','QS0220115')";
+            """
+            select 
+            distinct
+             Q.QuestionCode,Q.QuestionText,Q.QuestionType,
+             Q.Option1,Q.Option2,Q.Option3,Q.Option4,Q.Option5,Q.Option6,
+             Q.RightAns,Q.WrongAns,Q.SkipMarks,Q.ParagraphText,
+             Q.IsTextualExpl,Q.IsAVExpl,
+             Q.AnswerText,Q.Explanation,
+             Q.ProductContentCodeAV,
+             Q.ProductContentCodeTAT,
+             Q.StartTime,
+             Q.EndTime,
+             Q.Instructions,
+             Q.MatchA,Q.MatchB,Q.MatchC,
+              T.* from  Question Q Left Outer join EOCObjTestResultDetails T 
+              on Q.QuestionCode = T.QuestionCode 
+              and T.EOCObjTestScoreIndividualDetailsId = '$lastIndividualId'  
+              where Q.QuestionCode in ($questionPaperCode)
+              """;
       }
       AppLogger.debug(tag: " abc.lastAttempt.query = ", message: query);
       List<QuestionModel> lastAttempts =

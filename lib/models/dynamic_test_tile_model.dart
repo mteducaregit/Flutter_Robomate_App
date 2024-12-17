@@ -1,11 +1,9 @@
-import 'dart:ffi';
-
 import 'dynamic_test_Individual_model.dart';
 
 class DynamicTestTileModel {
   List<TestTileModel>? testTile = [];
   DateTime? ludt;
-  DynamicTestIndividualModel? individualModel ;
+  DynamicTestIndividualModel? individualModel;
 
   DynamicTestTileModel({this.testTile, this.ludt, this.individualModel});
   factory DynamicTestTileModel.fromJson(Map<String, dynamic> json) =>
@@ -49,7 +47,7 @@ class TestTileModel {
   int? noOfAttempts;
   int? testPaperID;
   String? testCategoryId;
-   String? testCategoryCode;
+  String? testCategoryCode;
   String? categoryName;
   String? paperCode;
   String? productCode;
@@ -73,8 +71,8 @@ class TestTileModel {
   bool? isShowDiagnosticReport;
   bool? isShowReport;
   bool? isDownloadQuestions;
-String? testStatus;
-bool? isViewSolution;
+  String? testStatus;
+  bool? isViewSolution;
   String? viewSolution;
   bool? isViewReport;
   String? viewReport;
@@ -84,7 +82,6 @@ bool? isViewSolution;
   String? emailDiagnostic;
   bool? isDownloadDiagnostic;
   String? downloadDiagnostic;
-
 
   TestTileModel(
       {this.onlineStudentAssignmentID,
@@ -117,7 +114,7 @@ bool? isViewSolution;
       this.noOfAttempts,
       this.testPaperID,
       this.testCategoryId,
-        this.testCategoryCode,
+      this.testCategoryCode,
       this.categoryName,
       this.paperCode,
       this.productCode,
@@ -140,19 +137,18 @@ bool? isViewSolution;
       this.isRandom,
       this.isShowDiagnosticReport,
       this.isShowReport,
-        this.isDownloadQuestions,
+      this.isDownloadQuestions,
       this.testStatus,
-        this.isViewSolution,
-        this.viewSolution,
-        this.isViewReport,
-        this.viewReport,
-        this.isViewDiagnostic,
-        this.viewDiagnostic,
-        this.isEmailDiagnostic,
-        this.emailDiagnostic,
-        this.isDownloadDiagnostic,
-        this.downloadDiagnostic
-      });
+      this.isViewSolution,
+      this.viewSolution,
+      this.isViewReport,
+      this.viewReport,
+      this.isViewDiagnostic,
+      this.viewDiagnostic,
+      this.isEmailDiagnostic,
+      this.emailDiagnostic,
+      this.isDownloadDiagnostic,
+      this.downloadDiagnostic});
 
   factory TestTileModel.fromJson(Map<String, dynamic> json) {
     return TestTileModel(
@@ -186,7 +182,9 @@ bool? isViewSolution;
         noOfAttempts: json['NoOfAttempt'],
         testPaperID: json['TestPaperId'],
         testCategoryId: json['TestCategoryId'].toString(),
-        testCategoryCode:json.containsKey("TestCategoryCode") ? json["TestCategoryCode"] :json['TestCategoryId'].toString(),
+        testCategoryCode: json.containsKey("TestCategoryCode")
+            ? json["TestCategoryCode"]
+            : json['TestCategoryId'].toString(),
         categoryName: json['TestCategoryName'],
         paperCode: json['PaperId'].toString(),
         productCode: json['ProductCode'],
@@ -197,36 +195,33 @@ bool? isViewSolution;
         showSolutionAfterTest: json['IsShowSolutionAfterTest'],
         isTestResume: json['IsTestResume'],
         onlineStudentAssignmentPaperId:
-        (json['OnlineStudentAssignmentPaperId']).toString(),
+            (json['OnlineStudentAssignmentPaperId']).toString(),
         isActive: json['Active'] == 1,
         isDeleted: json['IsDeleted'] == 1,
         lastAttemptNumber: json['LastAttemptNumber'],
         solutionActive: json['SolutionActive'] == 1,
-        bestAttempt:( json['BestAttempt']).toString(),
-        firstAttempt:( json['FirstAttempt']).toString(),
+        bestAttempt: (json['BestAttempt']).toString(),
+        firstAttempt: (json['FirstAttempt']).toString(),
         lastAttempt: (json['LastAttempt']).toString(),
         isShowEOMR: json['IsShowEOMR'],
         isShowQuestionInSinglePage: json['IsShowQuestionInSinglePage'],
         isRandom: json['IsQuestionRandomization'],
         isShowDiagnosticReport: json['IsShowDiagnosticReport'],
         isShowReport: json['IsShowReport'],
-        isDownloadQuestions:json["IsDownloadQuestions"],
-        testStatus:json["TestStatus"],
-        isViewSolution:json["IsViewSolution"],
-        viewSolution:json["ViewSolution"],
-        isViewReport:json["IsViewReport"],
-        viewReport:json["ViewReport"],
+        isDownloadQuestions: json["IsDownloadQuestions"],
+        testStatus: json["TestStatus"],
+        isViewSolution: json["IsViewSolution"],
+        viewSolution: json["ViewSolution"],
+        isViewReport: json["IsViewReport"],
+        viewReport: json["ViewReport"],
         isViewDiagnostic: json["IsViewDiagnostic"],
-        viewDiagnostic:json["ViewDiagnostic"],
-        isEmailDiagnostic:json["IsEmailDiagnostic"],
+        viewDiagnostic: json["ViewDiagnostic"],
+        isEmailDiagnostic: json["IsEmailDiagnostic"],
         emailDiagnostic: json["EmailDiagnostic"],
         isDownloadDiagnostic: json["IsDownloadDiagnostic"],
-        downloadDiagnostic:json["DownloadDiagnostic"]
-
-    );
+        downloadDiagnostic: json["DownloadDiagnostic"]);
   }
 
-  
   factory TestTileModel.fromMap(Map<String, dynamic> json) {
     return TestTileModel(
         onlineStudentAssignmentID: json['OnlineStudentAssignmentId'],
@@ -259,18 +254,20 @@ bool? isViewSolution;
         noOfAttempts: int.tryParse(json['NoOfAttempt']),
         testPaperID: int.tryParse(json['TestPaperId']),
         testCategoryId: json['TestCategoryId'].toString(),
-        testCategoryCode:json.containsKey("TestCategoryCode") ? json["TestCategoryCode"] :json['TestCategoryId'].toString(),
+        testCategoryCode: json.containsKey("TestCategoryCode")
+            ? json["TestCategoryCode"]
+            : json['TestCategoryId'].toString(),
         categoryName: json['TestCategoryName'],
         paperCode: json['PaperId'].toString(),
         productCode: json['ProductCode'],
-        isDemo: json['IsDemo']==1,
-        showFeedback: json['IsShowFeedback']==1,
-        showSolutionImmediate: json['IsShowSolutionImmediate']==1,
-        appliedTemplate:int.tryParse( json['AppliedTemplate']),
-        showSolutionAfterTest: json['IsShowSolutionAfterTest']==1,
-        isTestResume: json['IsTestResume']==1,
+        isDemo: json['IsDemo'] == 1,
+        showFeedback: json['IsShowFeedback'] == 1,
+        showSolutionImmediate: json['IsShowSolutionImmediate'] == 1,
+        appliedTemplate: int.tryParse(json['AppliedTemplate']),
+        showSolutionAfterTest: json['IsShowSolutionAfterTest'] == 1,
+        isTestResume: json['IsTestResume'] == 1,
         onlineStudentAssignmentPaperId:
-        (json['OnlineStudentAssignmentPaperId']).toString(),
+            (json['OnlineStudentAssignmentPaperId']).toString(),
         isActive: json['Active'] == 1,
         isDeleted: json['IsDeleted'] == 1,
         lastAttemptNumber: json['LastAttemptNumber'],
@@ -278,25 +275,23 @@ bool? isViewSolution;
         bestAttempt: (json['Bestattempt']).toString(),
         firstAttempt: (json['Firstattempt']).toString(),
         lastAttempt: (json['Lastattempt']).toString(),
-        isShowEOMR: json['IsShowEOMR']==1,
-        isShowQuestionInSinglePage: json['IsShowQuestionInSinglePage']==1,
-        isRandom: json['IsQuestionRandomization']==1,
-        isShowDiagnosticReport: json['IsShowDiagnosticReport']==1,
-        isShowReport: json['IsShowReport']==1,
-        isDownloadQuestions:json["IsDownloadQuestions"]==1,
-        testStatus:json["TestStatus"],
-        isViewSolution:json["IsViewSolution"]==1,
-        viewSolution:json["ViewSolution"],
-        isViewReport:json["IsViewReport"]==1,
-        viewReport:json["ViewReport"],
-        isViewDiagnostic: json["IsViewDiagnostic"]==1,
-        viewDiagnostic:json["ViewDiagnostic"],
-        isEmailDiagnostic:json["IsEmailDiagnostic"]==1,
+        isShowEOMR: json['IsShowEOMR'] == 1,
+        isShowQuestionInSinglePage: json['IsShowQuestionInSinglePage'] == 1,
+        isRandom: json['IsQuestionRandomization'] == 1,
+        isShowDiagnosticReport: json['IsShowDiagnosticReport'] == 1,
+        isShowReport: json['IsShowReport'] == 1,
+        isDownloadQuestions: json["IsDownloadQuestions"] == 1,
+        testStatus: json["TestStatus"],
+        isViewSolution: json["IsViewSolution"] == 1,
+        viewSolution: json["ViewSolution"],
+        isViewReport: json["IsViewReport"] == 1,
+        viewReport: json["ViewReport"],
+        isViewDiagnostic: json["IsViewDiagnostic"] == 1,
+        viewDiagnostic: json["ViewDiagnostic"],
+        isEmailDiagnostic: json["IsEmailDiagnostic"] == 1,
         emailDiagnostic: json["EmailDiagnostic"],
-        isDownloadDiagnostic: json["IsDownloadDiagnostic"]==1,
-        downloadDiagnostic:json["DownloadDiagnostic"]
-
-    );
+        isDownloadDiagnostic: json["IsDownloadDiagnostic"] == 1,
+        downloadDiagnostic: json["DownloadDiagnostic"]);
   }
 
   Map<String, dynamic> toJson() {
@@ -331,7 +326,7 @@ bool? isViewSolution;
       'NoOfAttempt': noOfAttempts,
       'TestPaperId': testPaperID,
       'TestCategoryId': testCategoryId,
-      'TestCategoryCode':testCategoryCode,
+      'TestCategoryCode': testCategoryCode,
       'PaperId': paperCode,
       'ProductCode': productCode,
       'IsDemo': isDemo,
@@ -353,18 +348,18 @@ bool? isViewSolution;
       'IsQuestionRandomization': isRandom,
       'IsShowDiagnosticReport': isShowDiagnosticReport,
       'IsShowReport': isShowReport,
-      'IsDownloadQuestions':isDownloadQuestions,
-      'TestStatus' : testStatus,
-      'IsViewSolution':isViewSolution,
-      "ViewSolution":viewSolution,
-      "IsViewReport":isViewReport,
-      "ViewReport":viewReport,
-      "IsViewDiagnostic":isViewDiagnostic,
-      "ViewDiagnostic":viewDiagnostic,
-      "IsEmailDiagnostic":isEmailDiagnostic,
-      "EmailDiagnostic":emailDiagnostic,
-      "IsDownloadDiagnostic":isDownloadDiagnostic,
-      "DownloadDiagnostic" : downloadDiagnostic
+      'IsDownloadQuestions': isDownloadQuestions,
+      'TestStatus': testStatus,
+      'IsViewSolution': isViewSolution,
+      "ViewSolution": viewSolution,
+      "IsViewReport": isViewReport,
+      "ViewReport": viewReport,
+      "IsViewDiagnostic": isViewDiagnostic,
+      "ViewDiagnostic": viewDiagnostic,
+      "IsEmailDiagnostic": isEmailDiagnostic,
+      "EmailDiagnostic": emailDiagnostic,
+      "IsDownloadDiagnostic": isDownloadDiagnostic,
+      "DownloadDiagnostic": downloadDiagnostic
     };
   }
 
@@ -400,40 +395,40 @@ bool? isViewSolution;
       'NoOfAttempt': noOfAttempts,
       'TestPaperId': testPaperID,
       'TestCategoryId': testCategoryId,
-      'TestCategoryCode':testCategoryCode,
+      'TestCategoryCode': testCategoryCode,
       'PaperId': paperCode,
       'ProductCode': productCode,
-      'IsDemo': isDemo==true?1:0,
-      'IsShowFeedback': showFeedback==true?1:0,
-      'IsShowSolutionImmediate': showSolutionImmediate==true?1:0,
+      'IsDemo': isDemo == true ? 1 : 0,
+      'IsShowFeedback': showFeedback == true ? 1 : 0,
+      'IsShowSolutionImmediate': showSolutionImmediate == true ? 1 : 0,
       'AppliedTemplate': appliedTemplate,
-      'IsShowSolutionAfterTest': showSolutionAfterTest==true?1:0,
-      'IsTestResume': isTestResume==true?1:0,
+      'IsShowSolutionAfterTest': showSolutionAfterTest == true ? 1 : 0,
+      'IsTestResume': isTestResume == true ? 1 : 0,
       'OnlineStudentAssignmentPaperId': onlineStudentAssignmentPaperId,
-      'Active': isActive==true ? 1 : 0,
-      'IsDeleted': isDeleted==true ? 1 : 0,
+      'Active': isActive == true ? 1 : 0,
+      'IsDeleted': isDeleted == true ? 1 : 0,
       'LastAttemptNumber': lastAttemptNumber,
       'SolutionActive': solutionActive! ? 1 : 0,
       'BestAttempt': bestAttempt,
       'FirstAttempt': firstAttempt,
       'LastAttempt': lastAttempt,
-      'IsShowEOMR': isShowEOMR==true?1:0,
-      'IsShowQuestionInSinglePage': isShowQuestionInSinglePage==true?1:0,
-      'IsQuestionRandomization': isRandom==true?1:0,
-      'IsShowDiagnosticReport': isShowDiagnosticReport==true?1:0,
-      'IsShowReport': isShowReport==true?1:0,
-      'IsDownloadQuestions':isDownloadQuestions==true?1:0,
-      'TestStatus' : testStatus,
-      'IsViewSolution':isViewSolution==true?1:0,
-      "ViewSolution":viewSolution,
-      "IsViewReport":isViewReport==true?1:0,
-      "ViewReport":viewReport,
-      "IsViewDiagnostic":isViewDiagnostic==true?1:0,
-      "ViewDiagnostic":viewDiagnostic,
-      "IsEmailDiagnostic":isEmailDiagnostic==true?1:0,
-      "EmailDiagnostic":emailDiagnostic,
-      "IsDownloadDiagnostic":isDownloadDiagnostic==true?1:0,
-      "DownloadDiagnostic" : downloadDiagnostic
+      'IsShowEOMR': isShowEOMR == true ? 1 : 0,
+      'IsShowQuestionInSinglePage': isShowQuestionInSinglePage == true ? 1 : 0,
+      'IsQuestionRandomization': isRandom == true ? 1 : 0,
+      'IsShowDiagnosticReport': isShowDiagnosticReport == true ? 1 : 0,
+      'IsShowReport': isShowReport == true ? 1 : 0,
+      'IsDownloadQuestions': isDownloadQuestions == true ? 1 : 0,
+      'TestStatus': testStatus,
+      'IsViewSolution': isViewSolution == true ? 1 : 0,
+      "ViewSolution": viewSolution,
+      "IsViewReport": isViewReport == true ? 1 : 0,
+      "ViewReport": viewReport,
+      "IsViewDiagnostic": isViewDiagnostic == true ? 1 : 0,
+      "ViewDiagnostic": viewDiagnostic,
+      "IsEmailDiagnostic": isEmailDiagnostic == true ? 1 : 0,
+      "EmailDiagnostic": emailDiagnostic,
+      "IsDownloadDiagnostic": isDownloadDiagnostic == true ? 1 : 0,
+      "DownloadDiagnostic": downloadDiagnostic
     };
   }
 }

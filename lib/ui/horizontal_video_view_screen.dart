@@ -19,14 +19,20 @@ import '../utils/mt_constants.dart';
 class HorizontalVideoViewScreen extends BasePage {
   RevisionModel? revisionItem;
   String? fileUrl;
-   bool? hasToken ;
-   HorizontalVideoViewScreen(this.fileUrl, this.hasToken ,this. revisionItem, {Key? key}) : super(key: key);
+  bool? hasToken;
+  HorizontalVideoViewScreen(this.fileUrl, this.hasToken, this.revisionItem,
+      {Key? key})
+      : super(key: key);
 
   @override
-  State<HorizontalVideoViewScreen> createState() => _HorizontalVideoViewScreenState();
+  State<HorizontalVideoViewScreen> createState() =>
+      _HorizontalVideoViewScreenState();
 }
 
-class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScreen>  with SingleTickerProviderStateMixin    implements  VideoClickListener{
+class _HorizontalVideoViewScreenState
+    extends BaseState<HorizontalVideoViewScreen>
+    with SingleTickerProviderStateMixin
+    implements VideoClickListener {
   late VideoPlayBloc _bloc;
 
   final connectivityResult = Connectivity().checkConnectivity();
@@ -51,84 +57,82 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
     initVideoController();
     super.initState();
   }
-@override
+
+  @override
   void dispose() {
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual);
-  _videoPlayerController?.removeListener(_onVideoPlayerChanged);
-  _videoPlayerController?.dispose();
-  _chewieController?.dispose();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual);
+    _videoPlayerController?.removeListener(_onVideoPlayerChanged);
+    _videoPlayerController?.dispose();
+    _chewieController?.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return _chewieController != null
         ? Chewie(
-      controller: _chewieController!,
-      listener: this,
-    )
+            controller: _chewieController!,
+            listener: this,
+          )
         : Container(
-      color: Colors.black,
-    )  ;
+            color: Colors.black,
+          );
   }
 
-  void _onVideoPlayerChanged()
-  {
-
-    if (_videoPlayerController?.value.isCompleted == true && !_isVideoCompleted) {
+  void _onVideoPlayerChanged() {
+    if (_videoPlayerController?.value.isCompleted == true &&
+        !_isVideoCompleted) {
       AppLogger.log("_onVideoPlayerChanged is completed ");
-      _bloc.setVideoCompleteData(_videoPlayerController?.value, widget.revisionItem?.chapterCode);
-      if(_bloc.state.viewText=="1")
-      {
+      _bloc.setVideoCompleteData(
+          _videoPlayerController?.value, widget.revisionItem?.chapterCode);
+      if (_bloc.state.viewText == "1") {
         handleRateVideo();
       }
-
     }
-    _isVideoCompleted=true;
+    _isVideoCompleted = true;
   }
 
   @override
-  void revisionAddClick(bool isAddedInRevision) {
-
-  }
+  void revisionAddClick(bool isAddedInRevision) {}
 
   @override
-  void revisionRemoveClick(bool isRemoveInRevision) {
-
-  }
+  void revisionRemoveClick(bool isRemoveInRevision) {}
   initVideoController() {
-    List<VNotesModel>? vNoteList=widget.revisionItem?.vNoteList;
+    List<VNotesModel>? vNoteList = widget.revisionItem?.vNoteList;
 
     String authUrl =
         "${pref.appConfiguration?.config?.apiRootUrl ?? MtConstants.baseUrl}${sprintf("ams/getkey?KID=%1\$s", [
-      widget.revisionItem?.productContentCode??""
-    ])}";
+          widget.revisionItem?.productContentCode ?? ""
+        ])}";
 
-
-    productContentCode=widget.revisionItem?.productContentCode;
-    moduleCode=widget.revisionItem?.moduleCode;
+    productContentCode = widget.revisionItem?.productContentCode;
+    moduleCode = widget.revisionItem?.moduleCode;
 
     _videoPlayerController = VideoPlayerController.networkUrl(
-      Uri.parse(widget.fileUrl??""),
+      Uri.parse(widget.fileUrl ?? ""),
       isHasToken: widget.hasToken,
       authUrl: authUrl,
     )
       ..addListener(_onVideoPlayerChanged)
       ..initialize().then((_) {
         _chewieController = ChewieController(
-          videoPlayerController: _videoPlayerController!,
-          aspectRatio: 16 / 9,
-          autoPlay: false,
-          looping: true,
-          allowMuting: false,
-          allowedScreenSleep: false,
-          fullScreenByDefault: true,
-          showControls: true,
+            videoPlayerController: _videoPlayerController!,
+            aspectRatio: 16 / 9,
+            autoPlay: false,
+            looping: true,
+            allowMuting: false,
+            allowedScreenSleep: false,
+            fullScreenByDefault: true,
+            showControls: true,
             showVNote: true,
-          showRevision: false, showFullScreenButton:true,
-            vNoteList:vNoteList??[]
-        );
+            showRevision: false,
+            showFullScreenButton: true,
+            vNoteList: vNoteList ?? []);
         setState(() {
-          _videoPlayerController?.seekTo(Duration (milliseconds :widget.revisionItem?.videoPlayedResumePosition?.toInt()??1000));
+          _videoPlayerController?.seekTo(Duration(
+              milliseconds:
+                  widget.revisionItem?.videoPlayedResumePosition?.toInt() ??
+                      1000));
           _videoPlayerController?.play();
           _videoPlayerController?.setLooping(false);
         });
@@ -138,89 +142,84 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
   }
 
   @override
-  void addVNoteClick(VNotesModel vNote,List<VNotesModel> vNoteList) {
-    showVNoteDialog(vNote,vNoteList);
+  void addVNoteClick(VNotesModel vNote, List<VNotesModel> vNoteList) {
+    showVNoteDialog(vNote, vNoteList);
   }
 
-  showVNoteDialog(VNotesModel vNote,List<VNotesModel> vNoteList)
-  {
+  showVNoteDialog(VNotesModel vNote, List<VNotesModel> vNoteList) {
     AppMessage.showVNoteDialog(
-        context:context,
+        context: context,
         vNote: vNote,
-        vNoteList:vNoteList,
-        onNegativePressed:()
-        {
-          handleCancelNotes(vNote,vNoteList);
+        vNoteList: vNoteList,
+        onNegativePressed: () {
+          handleCancelNotes(vNote, vNoteList);
         },
-        onPositivePressed:(isUpdate,note)
-        {
-          if(isUpdate)
-          {
+        onPositivePressed: (isUpdate, note) {
+          if (isUpdate) {
             AppLogger.log("handleAddNotes update");
-            handleUpdateNotes(vNote,vNoteList,note);
-          }
-          else
-          {
+            handleUpdateNotes(vNote, vNoteList, note);
+          } else {
             AppLogger.log("handleAddNotes called");
-            handleAddNotes(vNote,vNoteList,note);
+            handleAddNotes(vNote, vNoteList, note);
           }
-        }
-    );
-  }
-  Future<void> handleCancelNotes(VNotesModel vNote,List<VNotesModel> vNoteList)
-  async{
-    await  _bloc.handleVNoteItem(vNoteList, vNote, false, "");
+          return null;
+        });
   }
 
-  Future<void> handleAddNotes(VNotesModel vNote,List<VNotesModel> vNoteList,String note) async{
+  Future<void> handleCancelNotes(
+      VNotesModel vNote, List<VNotesModel> vNoteList) async {
+    await _bloc.handleVNoteItem(vNoteList, vNote, false, "");
+  }
 
-    vNote.createdDate=formateDMYH.format(DateTime.now());
-    vNote.noteText=note;
+  Future<void> handleAddNotes(
+      VNotesModel vNote, List<VNotesModel> vNoteList, String note) async {
+    vNote.createdDate = formateDMYH.format(DateTime.now());
+    vNote.noteText = note;
     vNoteList.add(vNote);
-    vNote.mode="add";
+    vNote.mode = "add";
     if (connectivityResult != ConnectivityResult.none) {
-      vNote.isSynced= true;
+      vNote.isSynced = true;
     }
     AppLogger.log("handleVNoteItem add called");
-    await  _bloc.handleVNoteItem(vNoteList, vNote, true, "add");
-
+    await _bloc.handleVNoteItem(vNoteList, vNote, true, "add");
   }
 
-  Future<void>  handleUpdateNotes(VNotesModel vNote,List<VNotesModel> vNoteList,String note)
-  async {
-    vNote.createdDate=formateDMYH.format(DateTime.now())   ;
-    vNote.noteText=note;
-    for( var vNoteItem in vNoteList)
-    {
-      vNoteItem.createdDate=vNote.createdDate;
-      vNote.mode="upd";
+  Future<void> handleUpdateNotes(
+      VNotesModel vNote, List<VNotesModel> vNoteList, String note) async {
+    vNote.createdDate = formateDMYH.format(DateTime.now());
+    vNote.noteText = note;
+    for (var vNoteItem in vNoteList) {
+      vNoteItem.createdDate = vNote.createdDate;
+      vNote.mode = "upd";
       AppLogger.log("handleVNoteItem update called");
 
-      await  _bloc.handleVNoteItem(vNoteList, vNote, true, "upd");
-
+      await _bloc.handleVNoteItem(vNoteList, vNote, true, "upd");
     }
   }
 
   void handleRateVideo() {
-
-    AppMessage.showRatingDialog(context: context,shouldShow :true,selectedType:RateIconSelection.notSelected, onIconClick: (RateIconSelection select) {
-      final rating = switch(select){
-        RateIconSelection.notSelected => '0',
-        RateIconSelection.didNotHelpMe => '1',
-        RateIconSelection.canBeBetter => '2',
-        RateIconSelection.good => '3',
-        RateIconSelection.veryGood => '4',
-        RateIconSelection.lovingIt => '5',
-      };
-      _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
-    });
+    AppMessage.showRatingDialog(
+        context: context,
+        shouldShow: true,
+        selectedType: RateIconSelection.notSelected,
+        onIconClick: (RateIconSelection select) {
+          final rating = switch (select) {
+            RateIconSelection.notSelected => '0',
+            RateIconSelection.didNotHelpMe => '1',
+            RateIconSelection.canBeBetter => '2',
+            RateIconSelection.good => '3',
+            RateIconSelection.veryGood => '4',
+            RateIconSelection.lovingIt => '5',
+          };
+          _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
+          return null;
+        });
   }
 
   @override
   void fullScreen(bool setFullScreen) {
-  if(setFullScreen==false) {
+    if (setFullScreen == false) {
       Navigator.pop(context);
     }
   }
-
 }

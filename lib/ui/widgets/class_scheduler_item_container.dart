@@ -1,11 +1,8 @@
-import 'dart:ffi';
-
 import 'package:intl/intl.dart';
 import 'package:robomate/utils/listener/scheduler_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../../models/product_content_details_model.dart';
-import '../../utils/listener/test_display_click_listener.dart';
 
 class ClassSchedulerItem extends BasePage {
   ProductContentDetailModel? item;
@@ -102,7 +99,8 @@ class _ClassSchedulerItemState extends BaseState<ClassSchedulerItem> {
                       Container(
                           color: testTopBackground,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(40)),
+                            borderRadius:
+                                const BorderRadius.all(Radius.circular(40)),
                             border: Border.all(
                               width: 3,
                               color: Colors.white,
@@ -114,20 +112,20 @@ class _ClassSchedulerItemState extends BaseState<ClassSchedulerItem> {
                                   TextStyle(fontFamily: 'Robo', fontSize: 25))),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   Text(
                       "${item?.dimension3}: ${item?.dimension3Value}  ${item?.dimension3Unit}",
                       style: const PoppinsTextStyle.medium(color: Colors.white)
                           .size14()),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   Text(item?.testCategoryName ?? "",
                       style: const PoppinsTextStyle.medium(color: Colors.white)
                           .size14()),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   buildQMA(item)
@@ -137,7 +135,7 @@ class _ClassSchedulerItemState extends BaseState<ClassSchedulerItem> {
           )
         : const Center(
             child: Text(
-                "This is new content that is not yet synced. To update content, tap \'Sync\' icon  and select \'New Content\'."),
+                "This is new content that is not yet synced. To update content, tap 'Sync' icon  and select 'New Content'."),
           );
   }
 
@@ -152,7 +150,7 @@ class _ClassSchedulerItemState extends BaseState<ClassSchedulerItem> {
                 : null,
             child: Container(
               height: 200,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 image: DecorationImage(
                   image: AssetImage("assets/images/video_thumbnail.webp"),
                   fit: BoxFit.cover,
@@ -167,12 +165,13 @@ class _ClassSchedulerItemState extends BaseState<ClassSchedulerItem> {
                     children: [
                       Text(
                         "title",
-                        style: PoppinsTextStyle.medium().size14(),
+                        style: const PoppinsTextStyle.medium().size14(),
                       ),
                       Container(
                           color: testTopBackground,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.all(Radius.circular(40)),
+                            borderRadius:
+                                const BorderRadius.all(Radius.circular(40)),
                             border: Border.all(
                               width: 3,
                               color: Colors.white,
@@ -186,14 +185,14 @@ class _ClassSchedulerItemState extends BaseState<ClassSchedulerItem> {
                   ),
                   Text(
                     "${item?.dimension3Value}  ${item?.dimension3Unit}",
-                    style: PoppinsTextStyle.medium().size14(),
+                    style: const PoppinsTextStyle.medium().size14(),
                   )
                 ],
               ),
             ))
         : const Center(
             child: Text(
-                "This is new content that is not yet synced. To update content, tap \'Sync\' icon  and select \'New Content\'."),
+                "This is new content that is not yet synced. To update content, tap 'Sync' icon  and select 'New Content'."),
           );
   }
 
@@ -270,9 +269,9 @@ class _ClassSchedulerItemState extends BaseState<ClassSchedulerItem> {
             children: [
               Text(
                 title,
-                style: PoppinsTextStyle.bold().size14(),
+                style: const PoppinsTextStyle.bold().size14(),
               ),
-              Text(value, style: PoppinsTextStyle.medium().size14()),
+              Text(value, style: const PoppinsTextStyle.medium().size14()),
             ],
           ),
         ),

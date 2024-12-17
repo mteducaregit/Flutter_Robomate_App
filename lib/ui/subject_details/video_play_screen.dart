@@ -103,18 +103,18 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     super.didUpdateWidget(oldWidget);
   }
 
-  @override
-  void deactivate() {
-    _disableWakeLock();
-    AppLogger.log("deactivate");
-    _bloc.updateVideoPauseStatus(
-        videoTimePosition:
-            _videoPlayerController?.value.position.inMilliseconds ?? 1000);
-    _videoPlayerController?.removeListener(_onVideoPlayerChanged);
-    _videoPlayerController?.dispose();
-    _chewieController?.dispose();
-    super.deactivate();
-  }
+  // @override
+  // void deactivate() {
+  //   _disableWakeLock();
+  //   AppLogger.log("deactivate");
+  // _bloc.updateVideoPauseStatus(
+  //     videoTimePosition:
+  //         _videoPlayerController?.value.position.inMilliseconds ?? 1000);
+  // _videoPlayerController?.removeListener(_onVideoPlayerChanged);
+  //   _videoPlayerController?.dispose();
+  //   _chewieController?.dispose();
+  //   super.deactivate();
+  // }
 
   @override
   void dispose() {
@@ -151,27 +151,33 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           ? buildAppBar(context, arg)
           : null,
       body: BlocBuilder<VideoPlayBloc, VideoPlayState>(
-          bloc: _bloc,
-          builder: (context, state) {
-            return state.htmlUrl != null
-                ? state.isHtmlContentAvl == true
-                    ? WebViewWidget(
-                        controller: webViewController
-                          ..loadRequest(Uri.parse(state.htmlUrl.toString())))
-                    : WebViewWidget(
-                        controller: webViewController
-                          ..loadHtmlString(HTMLDatas.loadHTMLData(
+        bloc: _bloc,
+        builder: (context, state) {
+          return state.htmlUrl != null
+              ? state.isHtmlContentAvl == true
+                  ? WebViewWidget(
+                      controller: webViewController
+                        ..loadRequest(
+                          Uri.parse(state.htmlUrl.toString()),
+                        ),
+                    )
+                  : WebViewWidget(
+                      controller: webViewController
+                        ..loadHtmlString(
+                          HTMLDatas.loadHTMLData(
                             state.htmlUrl.toString(),
                             true,
-                          )))
-                : buildOrientation(state);
-          }),
+                          ),
+                        ),
+                    )
+              : buildOrientation(state);
+        },
+      ),
       // floatingActionButton: buildBuyNow(),
     );
   }
 
   buildOrientation(VideoPlayState state) {
-    log(state.playableUrl.toString());
     return state.playableUrl?.isNotEmpty == true
         ? buildOrientationBuilder(state)
         : buildEmpty();
@@ -249,17 +255,34 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   buildVideoView(VideoPlayState state) {
+    // if (Platform.isIOS) {
+    //   return SizedBox(
+    //     height: context.deviceType() == ScreenType.mobile ? 25.5.h : 32.h,
+    //     width: 100.w,
+    //     child: NativeVideoPlayerView(
+    //       onViewReady: (controller) async {
+    //         final videoSource = await VideoSource.init(
+    //           path: playableUrl!,
+    //           type: VideoSourceType.network,
+    //         );
+    //         await controller.loadVideoSource(videoSource);
+    //       },
+    //     ),
+    //   );
+    // } else {
     return SizedBox(
-        height: context.deviceType() == ScreenType.mobile ? 25.5.h : 32.h,
-        width: 100.w,
-        child: _chewieController != null
-            ? Chewie(
-                controller: _chewieController!,
-                listener: this,
-              )
-            : Container(
-                color: Colors.black,
-              ));
+      height: context.deviceType() == ScreenType.mobile ? 25.5.h : 32.h,
+      width: 100.w,
+      child: _chewieController != null
+          ? Chewie(
+              controller: _chewieController!,
+              listener: this,
+            )
+          : Container(
+              color: Colors.black,
+            ),
+    );
+    // }
   }
 
   buildBottomContainer(VideoPlayState state) {
@@ -417,7 +440,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
         onPressed: () {
           Navigator.pop(context);
-          print("---------");
         },
       ),
       actions: [
@@ -653,43 +675,50 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
       if (videoUrl.isNotEmpty) {
         ++i;
       }
-
+      log(videoUrl);
       AppLogger.log("_videoPlayerController  url : $videoUrl");
+      final encodedUrl = Uri.encodeFull(videoUrl);
 
       _videoPlayerController = VideoPlayerController.networkUrl(
-        Uri.parse(videoUrl),
+        Uri.parse(encodedUrl),
         isHasToken: isHasToken,
         authUrl: authUrl,
         subTitleUrl: "",
+        httpHeaders: {
+          "Accept-Ranges": "bytes",
+          "Authorization":
+              "Bearer=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ4YW5nZXJzIiwiYXVkIjoiZ2xvYmFsIn0.9lTRfUnuHLT_trgieF5fGqIyMMPR_Vcseu_ppNMZA1E",
+        },
       )
         ..addListener(_onVideoPlayerChanged)
         ..initialize().then(
           (_) {
-            _chewieController = ChewieController(
-              videoPlayerController: _videoPlayerController!,
-              aspectRatio: 16 / 9,
-              autoPlay: false,
-              looping: true,
-              allowMuting: false,
-              allowedScreenSleep: false,
-              fullScreenByDefault: false,
-              showControls: true,
-              showRevision: true,
-              showVNote: true,
-              showFullScreenButton: true,
-              vNoteList: vNoteList ?? [],
-            );
+            // _chewieController = ChewieController(
+            //   videoPlayerController: _videoPlayerController!,
+            //   aspectRatio: 16 / 9,
+            //   autoPlay: false,
+            //   looping: true,
+            //   allowMuting: false,
+            //   allowedScreenSleep: false,
+            //   fullScreenByDefault: false,
+            //   showControls: true,
+            //   showRevision: true,
+            //   showVNote: true,
+            //   showFullScreenButton: true,
+            //   vNoteList: vNoteList ?? [],
+            // );
             setState(() {
-              _videoPlayerController
-                  ?.seekTo(Duration(milliseconds: videoPosition ?? 1000));
-              _videoPlayerController?.play();
-              _videoPlayerController?.setLooping(false);
+              // _videoPlayerController?.seekTo(
+              //     Duration(milliseconds: videoPosition?.toInt() ?? 1000));
+              // _videoPlayerController?.play();
+              // _videoPlayerController?.setLooping(false);
             });
           },
           onError: (e) {
-            AppLogger.log("error--->${e.toString()}");
+            log("error--->${e.toString()}");
           },
         );
+      log("INITILATION COMPLETED");
     }
   }
 
@@ -705,6 +734,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
           _videoPlayerController?.value, arg?["chapterCode"] as String?);
       _isVideoCompleted = true;
     }
+    log("_videoPlayerController COMPLETED");
   }
 
   @override

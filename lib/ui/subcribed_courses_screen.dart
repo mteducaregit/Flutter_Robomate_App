@@ -129,7 +129,9 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                       : state.products.isEmpty
                           ? 26.5.h
                           : (context.deviceType() == ScreenType.mobile
-                              ? 43.h
+                              ? Platform.isAndroid
+                                  ? 40.h
+                                  : 50.h
                               : 50.h),
                   padding: const EdgeInsets.only(top: 100, bottom: 0),
                   decoration: const BoxDecoration(
@@ -235,7 +237,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
         if (state is GetProductModelSuccessState) {
           return Container(
             height: 12.h,
-            margin: (Platform.isIOS) ? const EdgeInsets.only(top: 10) : null,
+            margin: (Platform.isIOS) ? const EdgeInsets.only(top: 8) : null,
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
@@ -536,7 +538,6 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
     return BlocConsumer(
       bloc: _homeScreenCubit,
       listener: (context, state) {
-        print("-------------STATE $state----------------");
         if (state is GetALLLMSCourseListSuccessState) {
           // Update TabController with the number of categories
           updateTabController(state.categories.length);
@@ -575,7 +576,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                   isScrollable: true,
                   dividerColor: Colors.transparent,
                   indicatorSize: TabBarIndicatorSize.tab,
-                  indicatorWeight: 5,
+                  indicatorWeight: 2,
                 ),
               ),
               // buildBoardAndCourse(state.categories[_tabController!.index].board)
@@ -611,7 +612,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
 
   Widget buildBoardAndCourse() {
     return ListView.builder(
-      padding: const EdgeInsets.only(top: 5),
+      padding: const EdgeInsets.only(top: 10),
       itemCount: (_tabController != null)
           ? categories[_tabController!.index].board?.length ?? 0
           : 0,

@@ -8,8 +8,6 @@ import '../helpers/app_helper.dart';
 import '../helpers/app_logger.dart';
 import 'endpoints.dart';
 
-
-
 class AppInterceptors extends Interceptor {
   static final HttpErrorActions actions = HttpErrorActions();
   bool _networkStatus = true;
@@ -30,12 +28,14 @@ class AppInterceptors extends Interceptor {
   }
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  void onRequest(
+      RequestOptions options, RequestInterceptorHandler handler) async {
     // Check for network availability
     if (!await isNetworkAvailable()) {
       actions.onNoInternet?.call();
       return handler.reject(
-        DioException(requestOptions: options, message: "No Internet Connection"),
+        DioException(
+            requestOptions: options, message: "No Internet Connection"),
       );
     }
 
@@ -105,11 +105,15 @@ class AppInterceptors extends Interceptor {
       handler.next(err);
     }
   }
+
   Future<String?> _refreshToken() async {
     try {
+      AppLogger.log("RefreshToken start");
+
       final response =
-      await _login(email: _pref.userEmail!, password: _pref.userPassword!);
+          await _login(email: _pref.userEmail!, password: _pref.userPassword!);
       if (response?.statusCode == 200) {
+        AppLogger.log("RefreshToken got response ");
         return response?.headers.map["token"]?.first;
       }
     } catch (e) {
@@ -117,6 +121,7 @@ class AppInterceptors extends Interceptor {
     }
     return null;
   }
+
   Future<Response?> _login(
       {required String email, required String password}) async {
     try {
@@ -132,6 +137,7 @@ class AppInterceptors extends Interceptor {
       return null;
     }
   }
+
   Map<String, dynamic> _headersWithToken(String token) {
     final headers = {
       'AppCode': 'LMS',
@@ -146,7 +152,7 @@ class AppInterceptors extends Interceptor {
     }
     return headers;
   }
-  /*Future<String?> _refreshToken() async {
+/*Future<String?> _refreshToken() async {
     // Logic to refresh the token
     try {
       // Replace this with your token refresh logic
@@ -167,4 +173,3 @@ class HttpErrorActions {
   Function(DioException)? onUnAuthorize;
   Function? onNoInternet;
 }
-

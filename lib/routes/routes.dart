@@ -57,7 +57,6 @@ class Routes {
   static const String profileScreen = '/profileScreen';
   static const String homeScreen2 = '/homeScreen2';
 
-
   static const String webViewScreen = '/webViewScreen';
   static const String prpoWebViewScreen = '/prpoWebViewScreen';
 
@@ -114,7 +113,6 @@ class Routes {
   static const String dynamicTestSummaryScreen = '/dynamicTestSummaryScreen';
   static const String dynamicTestAnswersScreen = '/dynamicTestAnswersScreen';
 
-
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
     loginScreen: (BuildContext context) => const LoginScreen(),
@@ -133,8 +131,9 @@ class Routes {
     bookOverViewScreen: (BuildContext context) => BookOverViewScreen(),
     lmsCategoryScreen: (BuildContext context) => const LMSCategoryScreen(),
     pdfReaderScreen: (BuildContext context) => const PdfReaderScreen(),
-    subjectDetailScreen: (BuildContext context) =>    Intro(maskClosable: true, child:const SubjectDetailScreen()),
-    qrScannerScreen: (BuildContext context) => const QrScannerScreen(),
+    subjectDetailScreen: (BuildContext context) =>
+        Intro(maskClosable: true, child: SubjectDetailScreen()),
+    qrScannerScreen: (BuildContext context) => QrScannerScreen(),
     videoPlayScreen: (BuildContext context) => const VideoPlayScreen(),
     dynamicTestListScreen: (BuildContext context) =>
         //const DynamicTestListScreen(),
@@ -144,7 +143,7 @@ class Routes {
     youtubeFullVideoScreen: (BuildContext context) =>
         const YoutubeFullVideoScreen(),
     prpoWebViewScreen: (BuildContext context) => const PrPoWebViewScreen(),
-    answerReArrangeScreen:(BuildContext context) => const AnswerRearrange(),
+    answerReArrangeScreen: (BuildContext context) => const AnswerRearrange(),
     // klt test module
     testChapterListScreen: (BuildContext context) =>
         const KTChaptersListScreen(),
@@ -163,7 +162,8 @@ class Routes {
     classScheduleScreen: (BuildContext context) => const ClassScheduleScreen(),
     synchronizeScreen: (BuildContext context) => const SynchronizeScreen(),
     performanceScreen: (BuildContext context) => const PerformanceScreen(),
-    testAnswerPreviewScreen:(BuildContext context) => const KTAnswerPreviewScreen(),
+    testAnswerPreviewScreen: (BuildContext context) =>
+        const KTAnswerPreviewScreen(),
     //tablet view
     subjectDetailTabletScreen: (BuildContext context) =>
         Intro(maskClosable: true, child: SubjectDetailTabletScreen()),
@@ -175,13 +175,14 @@ class Routes {
     appSettingScreen: (BuildContext context) => AppSettingsScreen(),
 
     //dynamic Test
-    dynamicTestSummaryScreen: (BuildContext context) => const KTDynamicSummaryScreen(),
+    dynamicTestSummaryScreen: (BuildContext context) =>
+        const KTDynamicSummaryScreen(),
 
     dynamicTestWelcomeScreen: (BuildContext context) =>
         const DynamicTestWelcomeScreen(),
     dynamicTestQuestionsScreen: (BuildContext context) =>
         const KTDynamicQuestionsInputScreen(),
-    dynamicTestAnswersScreen: (BuildContext context) => const KTDynamicAnswersOutputScreen(),
-
+    dynamicTestAnswersScreen: (BuildContext context) =>
+        const KTDynamicAnswersOutputScreen(),
   };
 }

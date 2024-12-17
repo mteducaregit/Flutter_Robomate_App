@@ -12,6 +12,7 @@ import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/product_model.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/ui/drawer_screen.dart';
+import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/menu_container.dart';
@@ -49,6 +50,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   ScheduleBloc? scheduleBloc;
   BuildContext? _dialogContext;
   bool _isDialogOpen = false;
+  String? selecteProduct;
 
   @override
   void initState() {
@@ -297,13 +299,41 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                     ),
                     child: Image.asset("assets/images/img_qr_scanner.png"),
                     onPressed: () async {
-                      // Navigate to the QR scanner screen and wait for the result
                       final result = await Navigator.pushNamed(
                           context, Routes.qrScannerScreen);
+                      if (result != null) {
+                        final data = result as Map<String, dynamic>;
+                        print("print scan result ----> ${result}");
+                        setState(() {
+                          _bloc.getContentRatingAndTestRanking(context);
+                          productDownload();
+                          _homeScreenCubit4.getSubjectList();
+                          selecteProduct = SessionManager
+                              .instance.selectedProduct.productName
+                              .toString();
+                          print("Product Name ----->${selecteProduct}");
+                        });
 
-                      // Handle the returned QR code result
-                      if (result != null && result is String) {
-                        handleQRCodeReturn(result);
+                        String targetSubjectCode = data['subjectCode'];
+                        for (int attempt = 0; attempt < 3; attempt++) {
+                          int index =
+                              SessionManager.instance.listSubject.indexWhere(
+                            (subject) =>
+                                subject.subjectCode == targetSubjectCode,
+                          );
+                          if (index != -1) {
+                            goToSubjectDetailsScreen(
+                              SessionManager.instance.listSubject
+                                  .elementAt(index),
+                              index,
+                            );
+                            return;
+                          } else {
+                            await Future.delayed(
+                                const Duration(milliseconds: 500));
+                          }
+                        }
+                        print('Subject with the given subjectCode not found.');
                       }
                     },
                   );
@@ -442,7 +472,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                         ),
                       ),
                       title: Text(
-                        currentCourse.productName ?? "",
+                        currentCourse.productName ?? selecteProduct.toString(),
                         style:
                             const PoppinsTextStyle.medium().size15().copyWith(
                                   color: brownColor,
@@ -576,7 +606,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                       return SubjectListItem(
                         subject: state.subjectList?.elementAt(index),
                         subjectTap: () {
-                          goToSubjectDetailsScreen(state.subjectList?.elementAt(index),index);
+                          goToSubjectDetailsScreen(
+                              state.subjectList?.elementAt(index), index);
                         },
                       );
                     },
@@ -930,7 +961,8 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     }
   }
 
-  Future<void> goToSubjectDetailsScreen(SubjectListModel? subject, int index) async {
+  Future<void> goToSubjectDetailsScreen(
+      SubjectListModel? subject, int index) async {
     if (_bloc.state.isSubscriptionExpired) {
       popupSubscriptionExpired();
     } else {
@@ -938,10 +970,10 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
       try {
         var emailId = pref.userEmail;
 
-        try{
+        try {
           SessionManager.instance.selectedSubject = subject;
-          SessionManager.instance.selectedSubjectIndex=index ;
-        }catch(e){
+          SessionManager.instance.selectedSubjectIndex = index;
+        } catch (e) {
           AppLogger.log(e.toString());
         }
         Map<String, dynamic> afEventValue = {
@@ -1001,7 +1033,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
           var endDate = formatter.parse(pref.productEndDate.toString());
 
           content1 =
-          "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
+              "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
           content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
         } catch (e) {}
       } else {
@@ -1025,6 +1057,4 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   void handleRenewButton() {
     checkAndOpenStorePage(SessionManager.instance.selectedProduct);
   }
-
-
 }

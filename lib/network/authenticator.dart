@@ -10,17 +10,23 @@ import 'endpoints.dart';
 
 class Authenticator extends Interceptor {
   final AppSharedPref _pref = AppSharedPref.instance;
+  static final HttpErrorActions actions = HttpErrorActions();
   bool _isRefreshing = false;
+  final List<RequestOptions> _retryQueue = [];
+
   final Dio _dio = Dio()
     ..options = BaseOptions(
       baseUrl: Endpoints.baseUrl ?? "",
       connectTimeout: const Duration(seconds: Endpoints.connectionTimeout),
-      receiveTimeout:const Duration(seconds: Endpoints.receiveTimeout),
+      receiveTimeout: const Duration(seconds: Endpoints.receiveTimeout),
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Accept-Encoding': 'gzip, deflate, br',
       },
-      extra: { 'keep-alive': true, 'http2': true, },
+      extra: {
+        'keep-alive': true,
+        'http2': true,
+      },
     );
 
   /*final Dio _dio = Dio()
@@ -63,6 +69,7 @@ class Authenticator extends Interceptor {
     _updateTokenFromResponse(response);
     handler.next(response);
   }
+
   void _updateTokenFromResponse(Response response) {
     if (response.headers.map.containsKey("Token")) {
       String session =
@@ -73,7 +80,7 @@ class Authenticator extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (_shouldRefreshToken(err)) {
+/*    if (_shouldRefreshToken(err)) {
       AppLogger.debug(tag: "woxa.error", message: err);
       if (!_isRefreshing) {
         _isRefreshing = true;
@@ -85,12 +92,39 @@ class Authenticator extends Interceptor {
           }
         } catch (e) {
           AppLogger.debug(tag: "TokenRefreshError", message: e);
-         /* _clearQueueWithFailure(err);*/
+         */ /* _clearQueueWithFailure(err);*/ /*
         } finally {
           _isRefreshing = false;
         }
       }
       _addToQueue(err, handler);
+    } else {
+      handler.next(err);
+    }*/
+
+    // Handle unauthorized errors
+    if (_shouldRefreshToken(err)) {
+      _retryQueue.add(err.requestOptions);
+      if (!_isRefreshing) {
+        _isRefreshing = true;
+        // Refresh the token
+        try {
+          final newToken = await _refreshToken();
+          if (newToken != null) {
+            _pref.token = newToken;
+            // Retry queued requests
+            for (var request in _retryQueue) {
+              request.headers['token'] = newToken;
+              Dio().fetch(request);
+            }
+            _retryQueue.clear();
+          }
+        } catch (e) {
+          actions.onUnAuthorize?.call(err);
+        } finally {
+          _isRefreshing = false;
+        }
+      }
     } else {
       handler.next(err);
     }
@@ -114,7 +148,7 @@ class Authenticator extends Interceptor {
     }
   }
 
-  Future<String?> _refreshToken() async {
+/*  Future<String?> _refreshToken() async {
     try {
       final response =
       await _login(email: _pref.userEmail!, password: _pref.userPassword!);
@@ -125,7 +159,24 @@ class Authenticator extends Interceptor {
       AppLogger.debug(tag: "RefreshTokenError", message: e);
     }
     return null;
+  }*/
+
+  Future<String?> _refreshToken() async {
+    try {
+      AppLogger.log("RefreshToken start");
+
+      final response =
+          await _login(email: _pref.userEmail!, password: _pref.userPassword!);
+      if (response?.statusCode == 200) {
+        AppLogger.log("RefreshToken got response ");
+        return response?.headers.map["token"]?.first;
+      }
+    } catch (e) {
+      AppLogger.debug(tag: "RefreshTokenError", message: e);
+    }
+    return null;
   }
+
 /*
   Future<void> _retryQueuedRequests(String token) async {
     final headers = _headersWithToken(token);
@@ -157,6 +208,7 @@ class Authenticator extends Interceptor {
     }));
     _requestQueue.clear();
   }
+
   void _clearQueueWithFailure(DioException error) {
     for (var request in _requestQueue) {
       request['handler'].reject(error);
@@ -196,3 +248,7 @@ class Authenticator extends Interceptor {
   }
 }
 
+class HttpErrorActions {
+  Function(DioException)? onUnAuthorize;
+  Function? onNoInternet;
+}

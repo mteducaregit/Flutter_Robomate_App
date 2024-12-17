@@ -73,7 +73,6 @@ class _HomeScreenState extends BaseState<HomeScreen> {
     super.initState();
   }
 
-
   @override
   Widget build(BuildContext context) {
     tabletView();
@@ -231,12 +230,12 @@ class _HomeScreenState extends BaseState<HomeScreen> {
             _bloc.getContentRatingAndTestRanking(context);
             productDownload();
           });
-          Navigator.push(
+          /* Navigator.push(
               context,
               MaterialPageRoute(
                   builder: (context) => SubjectDetailScreen(
                         result: result.toString(),
-                      )));
+                      )));*/
         }
       },
       backgroundColor: Colors.green,
@@ -354,7 +353,8 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           return SubjectListItem(
             subject: state.subjectList?.elementAt(index),
             subjectTap: () {
-              goToSubjectDetailsScreen( state.subjectList?.elementAt(index),index);
+              goToSubjectDetailsScreen(
+                  state.subjectList?.elementAt(index), index);
             },
           );
         },
@@ -738,7 +738,9 @@ class _HomeScreenState extends BaseState<HomeScreen> {
       ]);
     }
   }
-  Future<void> goToSubjectDetailsScreen(SubjectListModel? subject, int index) async {
+
+  Future<void> goToSubjectDetailsScreen(
+      SubjectListModel? subject, int index) async {
     if (_bloc.state.isSubscriptionExpired) {
       popupSubscriptionExpired();
     } else {
@@ -747,9 +749,9 @@ class _HomeScreenState extends BaseState<HomeScreen> {
         var emailId = pref.userEmail;
 
         SessionManager.instance.selectedSubject = subject;
-        try{
-          SessionManager.instance.selectedSubjectIndex=index ;
-        }catch(e){
+        try {
+          SessionManager.instance.selectedSubjectIndex = index;
+        } catch (e) {
           AppLogger.log(e.toString());
         }
         Map<String, dynamic> afEventValue = {
@@ -809,7 +811,7 @@ class _HomeScreenState extends BaseState<HomeScreen> {
           var endDate = formatter.parse(pref.productEndDate.toString());
 
           content1 =
-          "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
+              "Your current subscription has expired on ${formateDDMMMMYYYY.format(endDate)}";
           content3 = "Subscribed on: ${formateDDMMMMYYYY.format(startDate)}";
         } catch (e) {}
       } else {

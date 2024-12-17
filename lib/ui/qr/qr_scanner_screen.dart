@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -11,7 +12,9 @@ import 'package:robomate/models/chapter_model.dart';
 
 import '../../bloc/auth/signIn_bloc.dart';
 import '../../bloc/home_bloc.dart';
+import '../../bloc/qrcode_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
+import '../../cubits/home_screen_cubit/home_screen_cubit.dart';
 import '../../models/course_model.dart';
 import '../../models/product_model.dart';
 import '../../models/subject_list_model.dart';
@@ -20,6 +23,7 @@ import '../../utils/data_base_copy.dart';
 import '../../utils/mt_constants.dart';
 import '../../utils/session_manager.dart';
 import '../../utils/utils.dart';
+import '../../helpers/widgets/loader.dart';
 
 class QrScannerScreen extends BasePage {
   QrScannerScreen({Key? key}) : super(key: key);
@@ -36,9 +40,12 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   late final HomeBloc _bloc = HomeBloc();
   final SignInBloc _signInBloc = SignInBloc();
   SubjectDetailsBloc subBloc = SubjectDetailsBloc();
+  ChapterCodeCubit _chapterBloc = ChapterCodeCubit();
   String? appName;
   bool isFromLMSCategory = false;
   String? chapterCodeHandel;
+  String? subjectCodes;
+  late HomeScreenCubit _productsList;
 
   @override
   void reassemble() {
@@ -51,35 +58,35 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   }
 
   @override
+  void initState() {
+    _productsList = HomeScreenCubit();
+    _productsList.getProductModels();
+    super.initState();
+  }
+
+  @override
   void dispose() {
     controller?.dispose();
+    _productsList.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: InkWell(
-          child: const Icon(
-            Icons.close,
-            color: primaryColor,
-          ),
-          onTap: () {
-            Navigator.pop(context);
-          },
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                'Place the QR code inside the Area',
-                style: PoppinsTextStyle.bold(),
+    return BlocBuilder<HomeScreenCubit, HomeScreenState>(
+      bloc: _productsList,
+      builder: (context, state) {
+        if (state is GetProductModelSuccessState) {
+          return Scaffold(
+            appBar: AppBar(
+              leading: InkWell(
+                child: const Icon(
+                  Icons.close,
+                  color: primaryColor,
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                },
               ),
               const Text(
                 'Scanning will start automatically',
@@ -98,25 +105,13 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 30),
-              CircleAvatar(
-                backgroundColor: primaryColor,
-                child: IconButton(
-                  onPressed: () async {
-                    await controller?.toggleFlash();
-                    isFlashOn = !isFlashOn;
-                    setState(() {});
-                  },
-                  icon: Icon(
-                    isFlashOn ? Icons.flash_off : Icons.flash_on,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+            ),
+          );
+        }
+        return const Center(
+          child: CircularProgressIndicator(),
+        );
+      },
     );
   }
 
@@ -130,6 +125,16 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
         result = scanData;
       });
     });
+  }
+
+  List<ProductModel> _filterProductsByCode(String productCode) {
+    var state = _productsList.state;
+    if (state is GetProductModelSuccessState) {
+      return state.products
+          .where((product) => product.productCode == productCode)
+          .toList();
+    }
+    return [];
   }
 
   void saveCourseAndRefresh(ProductModel? selectedProduct) async {
@@ -286,7 +291,13 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
       Navigator.pushNamedAndRemoveUntil(
           context, Routes.homeScreen, (route) => false);
     } else {
-      Navigator.pop(context, chapterCodeHandel);
+      Navigator.pop(
+        context,
+        {
+          "chapterCode": chapterCodeHandel,
+          "subjectCode": subjectCodes,
+        },
+      );
     }
   }
 

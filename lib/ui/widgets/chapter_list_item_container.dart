@@ -10,6 +10,7 @@ import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/sub_topic_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 
+import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_message.dart';
 import '../../models/topic_model.dart';
 import '../../routes/routes.dart';
@@ -17,8 +18,14 @@ import '../subject_details/video_play_screen.dart';
 
 class ChapterListItemContainer extends BasePage {
   final ChapterModel? chapter;
+  final String? chapterCode;
+  final int? index;
 
-  const ChapterListItemContainer({Key? key, required this.chapter})
+  const ChapterListItemContainer(
+      {Key? key,
+      required this.chapter,
+      required this.chapterCode,
+      required this.index})
       : super(key: key);
 
   @override
@@ -30,11 +37,28 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   CourseBloc bloc = CourseBloc();
   late VideoPlayBloc videoBloc;
   int selected = 0;
+  String? chapterCode;
+  bool isExpanded = false;
 
   @override
   void initState() {
     videoBloc = context.read<VideoPlayBloc>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.chapterCode != null) {
+        _initializeManualChapter();
+      }
+    });
     super.initState();
+  }
+
+  void _initializeManualChapter() {
+    if (widget.chapterCode!.isNotEmpty) {
+      setState(() {
+        isExpanded = true;
+      });
+      widget.chapter?.isLock != true;
+      getModelList(widget.chapterCode!);
+    }
   }
 
   @override

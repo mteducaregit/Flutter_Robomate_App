@@ -18,12 +18,15 @@ class Authenticator extends Interceptor {
     ..options = BaseOptions(
       baseUrl: Endpoints.baseUrl ?? "",
       connectTimeout: const Duration(seconds: Endpoints.connectionTimeout),
-      receiveTimeout:const Duration(seconds: Endpoints.receiveTimeout),
+      receiveTimeout: const Duration(seconds: Endpoints.receiveTimeout),
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Accept-Encoding': 'gzip, deflate, br',
       },
-      extra: { 'keep-alive': true, 'http2': true, },
+      extra: {
+        'keep-alive': true,
+        'http2': true,
+      },
     );
 
   /*final Dio _dio = Dio()
@@ -66,6 +69,7 @@ class Authenticator extends Interceptor {
     _updateTokenFromResponse(response);
     handler.next(response);
   }
+
   void _updateTokenFromResponse(Response response) {
     if (response.headers.map.containsKey("Token")) {
       String session =
@@ -173,6 +177,7 @@ class Authenticator extends Interceptor {
     }
     return null;
   }
+
 /*
   Future<void> _retryQueuedRequests(String token) async {
     final headers = _headersWithToken(token);
@@ -204,6 +209,7 @@ class Authenticator extends Interceptor {
     }));
     _requestQueue.clear();
   }
+
   void _clearQueueWithFailure(DioException error) {
     for (var request in _requestQueue) {
       request['handler'].reject(error);

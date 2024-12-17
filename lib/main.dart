@@ -27,6 +27,7 @@ import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import 'bloc/performance_bloc.dart';
+import 'bloc/qrcode_bloc.dart';
 import 'bloc/schedule_bloc.dart';
 import 'bloc/solution_popup_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
@@ -309,6 +310,7 @@ class MyApp extends StatelessWidget {
               create: (BuildContext context) => LoginCubit(),
             ),
             ...testBlocs,
+            BlocProvider(create: (BuildContext context) => ChapterCodeCubit()),
           ],
           child: MaterialApp(
             navigatorKey: navigatorKey,

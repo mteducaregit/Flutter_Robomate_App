@@ -178,7 +178,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   buildOrientation(VideoPlayState state) {
-    log(state.playableUrl.toString());
     return state.playableUrl?.isNotEmpty == true
         ? buildOrientationBuilder(state)
         : buildEmpty();
@@ -256,6 +255,21 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   buildVideoView(VideoPlayState state) {
+    // if (Platform.isIOS) {
+    //   return SizedBox(
+    //     height: context.deviceType() == ScreenType.mobile ? 25.5.h : 32.h,
+    //     width: 100.w,
+    //     child: NativeVideoPlayerView(
+    //       onViewReady: (controller) async {
+    //         final videoSource = await VideoSource.init(
+    //           path: playableUrl!,
+    //           type: VideoSourceType.network,
+    //         );
+    //         await controller.loadVideoSource(videoSource);
+    //       },
+    //     ),
+    //   );
+    // } else {
     return SizedBox(
       height: context.deviceType() == ScreenType.mobile ? 25.5.h : 32.h,
       width: 100.w,
@@ -426,7 +440,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
         onPressed: () {
           Navigator.pop(context);
-          print("---------");
         },
       ),
       actions: [
@@ -671,24 +684,29 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         isHasToken: isHasToken,
         authUrl: authUrl,
         subTitleUrl: "",
+        httpHeaders: {
+          "Accept-Ranges": "bytes",
+          "Authorization":
+              "Bearer=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ4YW5nZXJzIiwiYXVkIjoiZ2xvYmFsIn0.9lTRfUnuHLT_trgieF5fGqIyMMPR_Vcseu_ppNMZA1E",
+        },
       )
         ..addListener(_onVideoPlayerChanged)
         ..initialize().then(
           (_) {
-            _chewieController = ChewieController(
-              videoPlayerController: _videoPlayerController!,
-              aspectRatio: 16 / 9,
-              autoPlay: false,
-              looping: true,
-              allowMuting: false,
-              allowedScreenSleep: false,
-              fullScreenByDefault: false,
-              showControls: true,
-              showRevision: true,
-              showVNote: true,
-              showFullScreenButton: true,
-              vNoteList: vNoteList ?? [],
-            );
+            // _chewieController = ChewieController(
+            //   videoPlayerController: _videoPlayerController!,
+            //   aspectRatio: 16 / 9,
+            //   autoPlay: false,
+            //   looping: true,
+            //   allowMuting: false,
+            //   allowedScreenSleep: false,
+            //   fullScreenByDefault: false,
+            //   showControls: true,
+            //   showRevision: true,
+            //   showVNote: true,
+            //   showFullScreenButton: true,
+            //   vNoteList: vNoteList ?? [],
+            // );
             setState(() {
               _videoPlayerController?.seekTo(
                   Duration(milliseconds: videoPosition?.toInt() ?? 1000));

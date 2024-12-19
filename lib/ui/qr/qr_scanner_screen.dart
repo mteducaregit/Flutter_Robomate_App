@@ -148,15 +148,14 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
 
       try {
         if (scanData.code == null || scanData.code!.isEmpty) {
-          throw FormatException("Empty QR code data.");
+          AppMessage.errorMessage("Empty QR code data.");
         }
 
         Map<String, dynamic> data = jsonDecode(scanData.code!);
-
-        if (data.containsKey('productCode') &&
-            data.containsKey('subjectCode') &&
-            data.containsKey('chapterCode')) {
-          var productCode = data['productCode'].toString();
+        if (data.containsKey('productCode')) {
+          if (data.containsKey('subjectCode') &&
+              data.containsKey('chapterCode')){
+            var productCode = data['productCode'].toString();
           var subjectCode = data['subjectCode'].toString();
           var chapterCode = data['chapterCode'].toString();
           chapterCodeHandel = chapterCode;
@@ -165,7 +164,7 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
               .setChapterCodeHandel(chapterCodeHandel);
           subjectCodes = subjectCode;
           List<ProductModel> filteredProducts =
-              _filterProductsByCode(productCode);
+          _filterProductsByCode(productCode);
           if (filteredProducts.isEmpty) {
             AppMessage.errorMessage("Product not found.");
             return;
@@ -177,8 +176,20 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
           );*/
 
           saveCourseAndRefresh(SessionManager.instance.selectedProduct);
+        }else{
+            AppMessage.errorMessage("Missing fields in QR code data.");
+          }
         } else {
-          throw FormatException("Missing fields in QR code data.");
+          Map<String, dynamic> jsonObject = jsonDecode(scanData.code!);
+
+
+          Navigator.pop(
+            context,
+            {
+              "type": jsonObject["type"],
+              "url": jsonObject["url"],
+            },
+          );
         }
       } catch (e) {
         AppMessage.errorMessage("Invalid QR code format.");
@@ -186,6 +197,7 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
       setState(() {
         result = scanData;
       });
+
     });
   }
 
@@ -332,27 +344,6 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   }
 
   gotoHomeScreen() async {
-    if (isFromLMSCategory) {
-      pref.isLoggedIn = true;
-
-      try {
-        if (pref.isProductSubScripted == true) {
-          var emailId = pref.userEmail;
-
-          Map<String, dynamic> eventValue = {
-            "af_customer_user_id": pref.userModel?.userCode,
-            "user_email": "xxxx${emailId?.substring(4)}",
-            "category_name": pref.selectedCourseCategory?.name,
-            "course_selected": pref.selectedProduct?.courseDisplayName
-          };
-          Utils.AFLogEvent("trial_period_enrolled", eventValue);
-          Utils.FALogEvent("trial_period_enrolled", eventValue);
-        }
-      } catch (e) {}
-
-      Navigator.pushNamedAndRemoveUntil(
-          context, Routes.homeScreen, (route) => false);
-    } else {
       Navigator.pop(
         context,
         {
@@ -360,7 +351,6 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
           "subjectCode": subjectCodes,
         },
       );
-    }
   }
 
   Future<void> handleOnlineVia() async {

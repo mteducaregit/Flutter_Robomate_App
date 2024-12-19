@@ -4,7 +4,6 @@ import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/models/subject_list_model.dart';
 import 'package:robomate/routes/routes.dart';
-import 'package:robomate/ui/qr_scanner_screen.dart';
 
 import '../../bloc/qrcode_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
@@ -164,23 +163,34 @@ class _CourseScreenState extends BaseState<CourseScreen>
                                                     },
                                                   ))
                                                 : Expanded(
-                                                    child: ListView.builder(
+                                  child: SingleChildScrollView(
+                                    child: Column(
+                                    children: List.generate(
+                                    subState.chapterList?.length ?? 0,
+                                    (index) {
+                                    final matchingIndex = subState.chapterList![index].chapterCode == chapterCodeToUse;
+                                    return ChapterListItemContainer(
+                                    chapterCode: chapterCodeToUse.toString(),
+                                    chapter: subState.chapterList![index],
+                                    isIndexExpanded: matchingIndex,
+                                    );
+                                    },
+                                    ),
+                                    ),
+                                  )
+
+
+                                  /*  ListView.builder(
                                                       itemCount: subState
                                                               .chapterList
                                                               ?.length ??
                                                           0,
                                                       itemBuilder:
                                                           (context, index) {
-                                                        final matchingIndex =
-                                                            subState.chapterList
-                                                                    ?.indexWhere(
-                                                                        (chapter) {
-                                                                  return chapter
-                                                                          .chapterCode ==
-                                                                      chapterCodeToUse;
-                                                                }) ??
-                                                                -1;
-
+                                                        final matchingIndex =subState
+                                                            .chapterList!
+                                                            .elementAt(
+                                                            index).chapterCode==chapterCodeToUse;
                                                         return ChapterListItemContainer(
                                                             chapterCode:
                                                                 chapterCodeToUse
@@ -189,10 +199,9 @@ class _CourseScreenState extends BaseState<CourseScreen>
                                                                 .chapterList!
                                                                 .elementAt(
                                                                     index),
-                                                            index:
-                                                                matchingIndex);
+                                                            isIndexExpanded: matchingIndex);
                                                       },
-                                                    ),
+                                                    )*/,
                                                   ),
 
                                             /* Expanded(

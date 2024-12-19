@@ -7,6 +7,7 @@ import 'package:robomate/models/chapter_module_model.dart';
 import 'package:robomate/models/sub_topic_model.dart';
 import 'package:robomate/utils/session_manager.dart';
 
+import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_message.dart';
 import '../../models/topic_model.dart';
 import '../../routes/routes.dart';
@@ -14,8 +15,14 @@ import '../subject_details/video_play_screen.dart';
 
 class ChapterListItemContainer extends BasePage {
   final ChapterModel? chapter;
+  final String? chapterCode;
+   final bool isIndexExpanded;
 
-  const ChapterListItemContainer({Key? key, required this.chapter})
+  const ChapterListItemContainer(
+      {Key? key,
+      required this.chapter,
+      required this.chapterCode,
+      required this.isIndexExpanded})
       : super(key: key);
 
   @override
@@ -27,11 +34,28 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   CourseBloc bloc = CourseBloc();
   late VideoPlayBloc videoBloc;
   int selected = 0;
+  String? chapterCode;
+  bool isExpanded = false;
 
   @override
   void initState() {
     videoBloc = context.read<VideoPlayBloc>();
+  //  WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.isIndexExpanded) {
+        _initializeManualChapter();
+      }
+   // });
     super.initState();
+  }
+
+  void _initializeManualChapter() {
+    if (widget.chapterCode!.isNotEmpty) {
+      setState(() {
+        isExpanded = true;
+      });
+      widget.chapter?.isLock != true;
+      getModelList(widget.chapterCode!);
+    }
   }
 
   @override
@@ -41,8 +65,8 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
       builder: (context, state) {
         final percentage = widget.chapter?.avPercentage ?? 0.0;
         final percentageText = percentage.toStringAsFixed(2);
-
         return ExpansionTile(
+          initiallyExpanded:widget.isIndexExpanded ,
           title: Column(
             children: [
               Row(
@@ -120,6 +144,7 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
           onExpansionChanged: (bool expanded) {
             if (expanded) {
               if (widget.chapter?.isLock != true) {
+
                 getModelList(widget.chapter?.chapterCode ?? "");
               }
             }
@@ -312,43 +337,44 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     try {
       SessionManager.instance.selectedChapterModule = chapterModule;
 
-      videoBloc.getCachedVideoPlayState(SessionManager.instance.selectedChapterModule?.moduleCode ??
-          "").then((value) async {
+      videoBloc
+          .getCachedVideoPlayState(
+              SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
+          .then((value) async {
         if (value) {
           hideLoader(context);
           if (context.deviceType() == ScreenType.mobile) {
             await Navigator.pushNamed(context, Routes.videoPlayScreen,
                 arguments: {
                   'chapterModuleDisplayName':
-                  widget.chapter?.chapterDisplayName,
+                      widget.chapter?.chapterDisplayName,
                   'chapterCode': widget.chapter?.chapterCode,
                 });
           }
         } else {
-
-      videoBloc
-          .getContentTypeCode(
-              modelCode:
-                  SessionManager.instance.selectedChapterModule?.moduleCode ??
+          videoBloc
+              .getContentTypeCode(
+                  modelCode: SessionManager
+                          .instance.selectedChapterModule?.moduleCode ??
                       "")
-          .then((value) async {
-        if (value) {
-          await Future.wait([
-            videoBloc.playOnlineVideo(context: context),
-            videoBloc.fetchVideoPauseDuration()
-          ]).then((result) async {
-            hideLoader(context);
-            if (context.deviceType() == ScreenType.mobile) {
-              await Navigator.pushNamed(context, Routes.videoPlayScreen,
-                  arguments: {
-                    'chapterModuleDisplayName':
-                        widget.chapter?.chapterDisplayName,
-                    'chapterCode': widget.chapter?.chapterCode,
-                  });
+              .then((value) async {
+            if (value) {
+              await Future.wait([
+                videoBloc.playOnlineVideo(context: context),
+                videoBloc.fetchVideoPauseDuration()
+              ]).then((result) async {
+                hideLoader(context);
+                if (context.deviceType() == ScreenType.mobile) {
+                  await Navigator.pushNamed(context, Routes.videoPlayScreen,
+                      arguments: {
+                        'chapterModuleDisplayName':
+                            widget.chapter?.chapterDisplayName,
+                        'chapterCode': widget.chapter?.chapterCode,
+                      });
+                }
+              });
             }
           });
-        }
-      });
         }
       });
     } catch (e) {
@@ -357,18 +383,17 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     }
   }
 
-  void getModelList(String chapterCode) {
-    showLoader(context);
-    bloc
-        .getTopicList(
+  Future< void> getModelList(String chapterCode) async{
+    await  showLoader(context);
+    await  bloc.getTopicList(
       chapterCode: chapterCode,
       subjectCode: SessionManager.instance.selectedSubject?.subjectCode ?? "",
       userCode: SessionManager.instance.userModel.userCode ?? "",
     )
-        .then((value) {
-      hideLoader(context);
-    }, onError: (error) {
-      hideLoader(context);
+        .then((value) async{
+      await  hideLoader(context);
+    }, onError: (error) async{
+      await  hideLoader(context);
       AppMessage.errorMessage(error);
     });
   }

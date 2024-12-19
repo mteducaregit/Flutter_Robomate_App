@@ -584,9 +584,8 @@ class AppMessage {
 
   static void showAddRevisionListDialog(
       BuildContext context, bool isRemoveInRevision) {
-
-
-    showGeneralDialog(barrierColor: Colors.black.withOpacity(0.5),
+    showGeneralDialog(
+        barrierColor: Colors.black.withOpacity(0.5),
         transitionBuilder: (context, a1, a2, widget) {
           return Transform.scale(
             scale: a1.value,
@@ -595,7 +594,7 @@ class AppMessage {
               child: AlertDialog(
                 shape: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16.0)),
-                content:  RevisionAddLayoutContainer(isRemoveInRevision),
+                content: RevisionAddLayoutContainer(isRemoveInRevision),
               ),
             ),
           );
@@ -680,12 +679,11 @@ class AppMessage {
         });
   }
 
-  static void showDownloadPopup({
-    required BuildContext context,
-    required String content,
-    required SyncBloc bloc,
-  required Function(int received, int total) onProgress
-  }) {
+  static void showDownloadPopup(
+      {required BuildContext context,
+      required String content,
+      required SyncBloc bloc,
+      required Function(int received, int total) onProgress}) {
     String subjectUpdateValue = "0";
     String subjectDeleteValue = "0";
 
@@ -745,7 +743,7 @@ class AppMessage {
                 MtConstants.baseUrl;
         String url = sprintf(
             "${baseUrl}product/getLMSTestDetails?TestCode=%1\$s", [testCode]);
-        bloc.getServiceData(url,onProgress: (received, total) {
+        bloc.getServiceData(url, onProgress: (received, total) {
           onProgress(received, total);
         });
       }
@@ -1291,14 +1289,21 @@ class AppMessage {
     );
   }
 
-  static  void showResumeDialog(BuildContext context,String answered,String unanswered,String timeRemaining,bool startButtonISVisible,  Function resume, Function start){
+  static void showResumeDialog(
+      BuildContext context,
+      String answered,
+      String unanswered,
+      String timeRemaining,
+      bool startButtonISVisible,
+      Function resume,
+      Function start) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return PopScope(
           child: AlertDialog(
             contentPadding: EdgeInsets.all(16),
-            content:  Column(
+            content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1310,15 +1315,19 @@ class AppMessage {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Answered",  style: PoppinsTextStyle.medium(color: Colors.green)),
-                    Text(answered,style: PoppinsTextStyle.medium(color: Colors.green)),
+                    Text("Answered",
+                        style: PoppinsTextStyle.medium(color: Colors.green)),
+                    Text(answered,
+                        style: PoppinsTextStyle.medium(color: Colors.green)),
                   ],
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Un Answered", style: PoppinsTextStyle.medium(color: Colors.red)),
-                    Text(unanswered ,style: PoppinsTextStyle.medium(color: Colors.red)),
+                    Text("Un Answered",
+                        style: PoppinsTextStyle.medium(color: Colors.red)),
+                    Text(unanswered,
+                        style: PoppinsTextStyle.medium(color: Colors.red)),
                   ],
                 ),
                 SizedBox(height: 16),
@@ -1326,14 +1335,13 @@ class AppMessage {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text("Time Remaining", style: PoppinsTextStyle.medium()),
-                    Text(timeRemaining ,  style: PoppinsTextStyle.medium()),
+                    Text(timeRemaining, style: PoppinsTextStyle.medium()),
                   ],
                 ),
                 SizedBox(height: 16),
                 Text(
-                  "Once you start New Test, you will not be able to attempt unsubmitted tests.",
-                    style: PoppinsTextStyle.medium(color: Colors.blue)
-                ),
+                    "Once you start New Test, you will not be able to attempt unsubmitted tests.",
+                    style: PoppinsTextStyle.medium(color: Colors.blue)),
               ],
             ),
             actions: [
@@ -1342,22 +1350,21 @@ class AppMessage {
                   Navigator.pop(context);
                   resume();
                 },
-                child:  const Text("Resume" , style: PoppinsTextStyle.medium()),
+                child: const Text("Resume", style: PoppinsTextStyle.medium()),
               ),
-              if(startButtonISVisible==true)
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  start();
-                },
-                child: const Text("Start Over", style: PoppinsTextStyle.medium(color: Colors.green)
+              if (startButtonISVisible == true)
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    start();
+                  },
+                  child: const Text("Start Over",
+                      style: PoppinsTextStyle.medium(color: Colors.green)),
                 ),
-              ),
             ],
           ),
         );
       },
     );
   }
-
 }

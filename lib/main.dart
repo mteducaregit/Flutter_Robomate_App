@@ -32,6 +32,7 @@ import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import 'bloc/performance_bloc.dart';
+import 'bloc/qrcode_bloc.dart';
 import 'bloc/schedule_bloc.dart';
 import 'bloc/solution_popup_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
@@ -94,7 +95,7 @@ Future<bool> requestPhonePermission() async {
     PermissionStatus.restricted ||
     PermissionStatus.limited ||
     PermissionStatus.permanentlyDenied =>
-    false,
+      false,
     PermissionStatus.provisional || PermissionStatus.granted => true,
   };
 }
@@ -316,6 +317,7 @@ class MyApp extends StatelessWidget {
               create: (BuildContext context) => LoginCubit(),
             ),
             ...testBlocs,
+            BlocProvider(create: (BuildContext context) => ChapterCodeCubit()),
           ],
           child: MaterialApp(
             navigatorKey: navigatorKey,

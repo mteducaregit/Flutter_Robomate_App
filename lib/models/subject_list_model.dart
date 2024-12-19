@@ -9,15 +9,15 @@ class SubjectListModel {
   String? isDeleted;
   String? isNew;
   SubjectListModel(
-      {required this.subjectCode,
-      required this.subjectName,
-      required this.subjectDisplayName,
-      required this.subjectSequenceNo,
-      required this.subjectIconText,
-      required this.subjectColor,
-      required this.percentage,
-      required this.isDeleted,
-      required this.isNew});
+      {this.subjectCode,
+      this.subjectName,
+      this.subjectDisplayName,
+      this.subjectSequenceNo,
+      this.subjectIconText,
+      this.subjectColor,
+      this.percentage,
+      this.isDeleted,
+      this.isNew});
   SubjectListModel.fromJson(Map<String, dynamic> json) {
     subjectCode = json['SubjectCode'];
     subjectName = json['SubjectName'];

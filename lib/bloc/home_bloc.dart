@@ -26,7 +26,6 @@ import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
-
 import '../helpers/app_message.dart';
 import '../helpers/db_helper/db_helper.dart';
 import '../models/book_category_model.dart';

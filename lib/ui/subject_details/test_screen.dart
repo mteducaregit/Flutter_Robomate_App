@@ -194,6 +194,7 @@ class _TestScreenState extends BaseState<TestScreen>
           padding: const EdgeInsets.all(8.0),
           child: InkWell(
             onTap: () {
+
               handleSyncActionBar();
             },
             child: const Text(

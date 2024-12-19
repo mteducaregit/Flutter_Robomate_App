@@ -76,15 +76,11 @@ class _LoginScreenState extends BaseState<LoginScreen> {
         listener: (context, state) async {
           // App update related states
           if (state is AppUpdateCheckFailedState) {
-
             AppMessage.errorMessage(state.errorMessage);
           }
-          if (state is AppUpdateCheckDeniedState) {
-          }
-          if (state is AppUpdateCheckSuccessState) {
-          }
-          if (state is NoUpdateAvailableState) {
-          }
+          if (state is AppUpdateCheckDeniedState) {}
+          if (state is AppUpdateCheckSuccessState) {}
+          if (state is NoUpdateAvailableState) {}
 
           // login states
           if (state is LoginInitState) {
@@ -311,7 +307,8 @@ class _LoginScreenState extends BaseState<LoginScreen> {
     Future.delayed(const Duration(seconds: 2), () {
       AppMessage.webViewDialog(
         context: context,
-        url: "https://robomateplus.com/terms_and_conditions/robomate_plus/",
+        url:
+            "https://www.google.com/search?q=google+sheets&rlz=1C1CHBF_enIN1065IN1066&oq=google&gs_lcrp=EgZjaHJvbWUqBggAEEUYOzIGCAAQRRg7MhMIARAuGIMBGMcBGLEDGNEDGIAEMg0IAhAAGIMBGLEDGIAEMgYIAxBFGEEyBggEEEUYQTIGCAUQRRg8MgYIBhAFGEAyBggHEEUYPNIBCDM5OTBqMGo3qAIHsAIB&sourceid=chrome&ie=UTF-8",
         webViewController: _webViewController,
         buttonName: "I Agree, Conditions",
         barrierDismissible: false,
@@ -346,10 +343,9 @@ class _LoginScreenState extends BaseState<LoginScreen> {
   }
 
   void handleOnlineVia() {
-
-    showLoader(context) ;
-if (isConnectionAvailable) {
-     hideLoader(context);
+    showLoader(context);
+    if (isConnectionAvailable) {
+      hideLoader(context);
       Navigator.of(context).pushNamedAndRemoveUntil(
         Routes.homeScreen2,
         (r) => false,

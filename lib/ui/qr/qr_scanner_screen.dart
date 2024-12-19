@@ -124,6 +124,7 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   /* setState(() {
         result = scanData;
       });
+
     });
   }
 
@@ -270,27 +271,6 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   }
 
   gotoHomeScreen() async {
-    if (isFromLMSCategory) {
-      pref.isLoggedIn = true;
-
-      try {
-        if (pref.isProductSubScripted == true) {
-          var emailId = pref.userEmail;
-
-          Map<String, dynamic> eventValue = {
-            "af_customer_user_id": pref.userModel?.userCode,
-            "user_email": "xxxx${emailId?.substring(4)}",
-            "category_name": pref.selectedCourseCategory?.name,
-            "course_selected": pref.selectedProduct?.courseDisplayName
-          };
-          Utils.AFLogEvent("trial_period_enrolled", eventValue);
-          Utils.FALogEvent("trial_period_enrolled", eventValue);
-        }
-      } catch (e) {}
-
-      Navigator.pushNamedAndRemoveUntil(
-          context, Routes.homeScreen, (route) => false);
-    } else {
       Navigator.pop(
         context,
         {
@@ -298,7 +278,6 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
           "subjectCode": subjectCodes,
         },
       );
-    }
   }
 
   Future<void> handleOnlineVia() async {

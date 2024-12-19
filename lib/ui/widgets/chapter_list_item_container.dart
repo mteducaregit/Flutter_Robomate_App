@@ -19,13 +19,13 @@ import '../subject_details/video_play_screen.dart';
 class ChapterListItemContainer extends BasePage {
   final ChapterModel? chapter;
   final String? chapterCode;
-  final int? index;
+   final bool isIndexExpanded;
 
   const ChapterListItemContainer(
       {Key? key,
       required this.chapter,
       required this.chapterCode,
-      required this.index})
+      required this.isIndexExpanded})
       : super(key: key);
 
   @override
@@ -43,11 +43,11 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   @override
   void initState() {
     videoBloc = context.read<VideoPlayBloc>();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.chapterCode != null) {
+  //  WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.isIndexExpanded) {
         _initializeManualChapter();
       }
-    });
+   // });
     super.initState();
   }
 
@@ -68,8 +68,8 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
       builder: (context, state) {
         final percentage = widget.chapter?.avPercentage ?? 0.0;
         final percentageText = percentage.toStringAsFixed(2);
-
         return ExpansionTile(
+          initiallyExpanded:widget.isIndexExpanded ,
           title: Column(
             children: [
               Row(
@@ -147,6 +147,7 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
           onExpansionChanged: (bool expanded) {
             if (expanded) {
               if (widget.chapter?.isLock != true) {
+
                 getModelList(widget.chapter?.chapterCode ?? "");
               }
             }
@@ -398,18 +399,17 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     }
   }
 
-  void getModelList(String chapterCode) {
-    showLoader(context);
-    bloc
-        .getTopicList(
+  Future< void> getModelList(String chapterCode) async{
+    await  showLoader(context);
+    await  bloc.getTopicList(
       chapterCode: chapterCode,
       subjectCode: SessionManager.instance.selectedSubject?.subjectCode ?? "",
       userCode: SessionManager.instance.userModel.userCode ?? "",
     )
-        .then((value) {
-      hideLoader(context);
-    }, onError: (error) {
-      hideLoader(context);
+        .then((value) async{
+      await  hideLoader(context);
+    }, onError: (error) async{
+      await  hideLoader(context);
       AppMessage.errorMessage(error);
     });
   }

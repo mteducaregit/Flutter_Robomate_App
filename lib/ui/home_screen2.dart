@@ -26,6 +26,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../bloc/qrcode_bloc.dart';
 import '../models/subject_list_model.dart';
 import '../utils/utils.dart';
 
@@ -51,6 +52,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   BuildContext? _dialogContext;
   bool _isDialogOpen = false;
   String? selecteProduct;
+   late ChapterCodeCubit _chapterBloc ;
 
   @override
   void initState() {
@@ -79,6 +81,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     _homeScreenCubit6.getYoutubeTblstList();
     _homeScreenCubit4.getSubjectList();
 
+    _chapterBloc =ChapterCodeCubit();
     _initialBloc.stream.listen((state) {
       if (state is DownloadProgress) {
         _dialogContext = context;
@@ -302,39 +305,48 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                       final result = await Navigator.pushNamed(
                           context, Routes.qrScannerScreen);
                       if (result != null) {
-                        final data = result as Map<String, dynamic>;
-                        print("print scan result ----> ${result}");
-                        setState(() {
-                          _bloc.getContentRatingAndTestRanking(context);
-                          productDownload();
-                          _homeScreenCubit4.getSubjectList();
-                          selecteProduct = SessionManager
-                              .instance.selectedProduct.productName
-                              .toString();
-                          print("Product Name ----->${selecteProduct}");
-                        });
+    final data = result as Map<String, dynamic>;
+    print("print scan result ----> ${result}");
 
-                        String targetSubjectCode = data['subjectCode'];
-                        for (int attempt = 0; attempt < 3; attempt++) {
-                          int index =
-                              SessionManager.instance.listSubject.indexWhere(
-                            (subject) =>
-                                subject.subjectCode == targetSubjectCode,
-                          );
-                          if (index != -1) {
-                            goToSubjectDetailsScreen(
-                              SessionManager.instance.listSubject
-                                  .elementAt(index),
-                              index,
-                            );
-                            return;
-                          } else {
-                            await Future.delayed(
-                                const Duration(milliseconds: 500));
-                          }
-                        }
-                        print('Subject with the given subjectCode not found.');
+if(data.containsKey("chapterCode")){
+    setState(() {
+    _bloc.getContentRatingAndTestRanking(context);
+    productDownload();
+    _homeScreenCubit4.getSubjectList();
+    selecteProduct = SessionManager
+        .instance.selectedProduct.productName
+        .toString();
+    print("Product Name ----->${selecteProduct}");
+    });
+
+    String targetSubjectCode = data['subjectCode'];
+    var subjectIndex=-1;
+    for (int attempt = 0; attempt < 3; attempt++) {
+    int index =
+    SessionManager.instance.listSubject.indexWhere(
+    (subject) =>
+    subject.subjectCode == targetSubjectCode,
+    );
+    subjectIndex=index;
+    }
+
+    if (subjectIndex != -1) {
+    goToSubjectDetailsScreen(
+    SessionManager.instance.listSubject
+        .elementAt(subjectIndex),
+    subjectIndex,
+    );
+    } else {
+    AppMessage.errorMessage("Subject is not in the product");
+    }
+
+    }
+else{
+  handleQRCodeReturn(data.toString());
+}
                       }
+                      
+                      
                     },
                   );
                 } else {
@@ -606,6 +618,10 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                       return SubjectListItem(
                         subject: state.subjectList?.elementAt(index),
                         subjectTap: () {
+                          context
+                              .read<ChapterCodeCubit>()
+                              .setChapterCodeHandel("");
+
                           goToSubjectDetailsScreen(
                               state.subjectList?.elementAt(index), index);
                         },

@@ -811,7 +811,16 @@ class HomeBloc extends BaseCubit<HomeState> {
       rethrow;
     }
   }
-
+ Future<int> getSubjectIndexFromSubjectList({ required String targetSubjectCode ,required String productCode} )async{
+   CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+   CourseDBHelper.dbName =
+   '${SessionManager.instance.selectedProduct.productCode}.db';
+   List<SubjectListModel>? subjectList = [];
+   int index=-1;
+   subjectList = await CourseDBHelper.getSubjectListForCourse(productCode);
+    index = subjectList.indexWhere((subject) => subject.subjectCode == targetSubjectCode);
+     return index ;
+ }
   showSingleButtonWithIconAlertDialog(BuildContext context) {
     AppMessage.showSingleButtonWithIconAlertDialog(
       context,

@@ -321,15 +321,7 @@ if(data.containsKey("chapterCode")){
 
     String targetSubjectCode = data['subjectCode'];
     var subjectIndex=-1;
-    for (int attempt = 0; attempt < 3; attempt++) {
-    int index =
-    SessionManager.instance.listSubject.indexWhere(
-    (subject) =>
-    subject.subjectCode == targetSubjectCode,
-    );
-    subjectIndex=index;
-    }
-
+    subjectIndex= await _bloc.getSubjectIndexFromSubjectList(targetSubjectCode: targetSubjectCode, productCode: selecteProduct??"");
     if (subjectIndex != -1) {
     goToSubjectDetailsScreen(
     SessionManager.instance.listSubject

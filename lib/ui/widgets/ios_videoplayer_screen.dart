@@ -406,7 +406,6 @@ class _IOSVideoPlayerScreenState extends BaseState<IOSVideoPlayerScreen>
 
   Future<void> _initController(NativeVideoPlayerController controller) async {
     _controller = controller;
-
     VolumeController()
         .getVolume()
         .then((volume) => _controller?.setVolume(volume));

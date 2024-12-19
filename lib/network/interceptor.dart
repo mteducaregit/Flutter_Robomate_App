@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -7,8 +8,6 @@ import 'package:robomate/storage/app_shared_pref.dart';
 import '../helpers/app_helper.dart';
 import '../helpers/app_logger.dart';
 import 'endpoints.dart';
-
-
 
 class AppInterceptors extends Interceptor {
   static final HttpErrorActions actions = HttpErrorActions();
@@ -20,8 +19,10 @@ class AppInterceptors extends Interceptor {
 
   AppInterceptors() {
     // Listen for network changes and update _networkStatus
-    _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _networkStatus = (result != ConnectivityResult.none);
+
+    _connectivity.onConnectivityChanged
+        .listen((List<ConnectivityResult> result) {
+      _networkStatus = (!result.contains(ConnectivityResult.none));
     });
   }
 
@@ -30,12 +31,14 @@ class AppInterceptors extends Interceptor {
   }
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+  void onRequest(
+      RequestOptions options, RequestInterceptorHandler handler) async {
     // Check for network availability
     if (!await isNetworkAvailable()) {
       actions.onNoInternet?.call();
       return handler.reject(
-        DioException(requestOptions: options, message: "No Internet Connection"),
+        DioException(
+            requestOptions: options, message: "No Internet Connection"),
       );
     }
 
@@ -105,12 +108,13 @@ class AppInterceptors extends Interceptor {
       handler.next(err);
     }
   }
+
   Future<String?> _refreshToken() async {
     try {
-      AppLogger.log( "RefreshToken start");
+      AppLogger.log("RefreshToken start");
 
       final response =
-      await _login(email: _pref.userEmail!, password: _pref.userPassword!);
+          await _login(email: _pref.userEmail!, password: _pref.userPassword!);
       if (response?.statusCode == 200) {
         AppLogger.log("RefreshToken got response ");
         return response?.headers.map["token"]?.first;
@@ -120,6 +124,7 @@ class AppInterceptors extends Interceptor {
     }
     return null;
   }
+
   Future<Response?> _login(
       {required String email, required String password}) async {
     try {
@@ -135,6 +140,7 @@ class AppInterceptors extends Interceptor {
       return null;
     }
   }
+
   Map<String, dynamic> _headersWithToken(String token) {
     final headers = {
       'AppCode': 'LMS',
@@ -170,4 +176,3 @@ class HttpErrorActions {
   Function(DioException)? onUnAuthorize;
   Function? onNoInternet;
 }
-

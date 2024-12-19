@@ -1,9 +1,7 @@
 // ignore_for_file: constant_pattern_never_matches_value_type
 
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:firebase_core/firebase_core.dart';
 // import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,13 +20,10 @@ import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
 import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
 import 'package:robomate/cubits/login/login_cubit.dart';
 import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
-import 'package:robomate/helpers/af_helper.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
-import 'package:robomate/ui/widgets/error_widget_class.dart';
-import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import 'bloc/performance_bloc.dart';
@@ -37,13 +32,11 @@ import 'bloc/solution_popup_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
-import 'cache/VideoPlayStateAdapter.dart';
 import 'cache/ProductContentDetailModelAdapter.dart';
 import 'cache/VNotesModelAdapter.dart';
-import 'fcm/notification_service.dart';
+import 'cache/VideoPlayStateAdapter.dart';
 import 'klt/core/bloc/test_blocs.dart';
 import 'klt/core/di/di.dart';
-import 'models/notification_model.dart';
 
 void main() async {
   runZonedGuarded(() async {
@@ -94,7 +87,7 @@ Future<bool> requestPhonePermission() async {
     PermissionStatus.restricted ||
     PermissionStatus.limited ||
     PermissionStatus.permanentlyDenied =>
-    false,
+      false,
     PermissionStatus.provisional || PermissionStatus.granted => true,
   };
 }
@@ -305,10 +298,10 @@ class MyApp extends StatelessWidget {
               create: (BuildContext context) => SolutionPopUpBloc(),
             ),
             BlocProvider<UserDetailsCubit>(
-              create: (BuildContext context) => UserDetailsCubit()
-                ..getUserDetails()
+                create: (BuildContext context) =>
+                    UserDetailsCubit()..getUserDetails()
                 //..getUserProductDetails(),
-            ),
+                ),
             BlocProvider<HomeScreenCubit>(
               create: (BuildContext context) => HomeScreenCubit(),
             ),

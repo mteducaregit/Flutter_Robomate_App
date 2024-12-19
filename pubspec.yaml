@@ -113,6 +113,9 @@ dependencies:
 
   # phone state
   phone_state: ^1.0.4
+  volume_controller: ^2.0.8
+  native_video_player:
+    path: /Users/apple/maran/vin/native_video_player-main
 
 dev_dependencies:
   #  flutter_test:

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
@@ -51,7 +53,7 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                   Expanded(
                     flex: 1,
                     child: Center(
-                      child: Container(
+                      child: SizedBox(
                         width: 30,
                         height: 30,
                         child: CircleAvatar(
@@ -149,7 +151,7 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
         if (topic.subTopic != null && topic.subTopic!.isNotEmpty)
           ListView.builder(
             shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
+            physics: const NeverScrollableScrollPhysics(),
             itemCount: topic.subTopic?.length,
             itemBuilder: (BuildContext context, int index) {
               return buildSubTopic(topic.subTopic?.elementAt(index));
@@ -203,14 +205,14 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
 
   Widget buildTopic(TopicModel topic) {
     return Container(
-      margin: EdgeInsets.fromLTRB(50.0, 15.0, 50.0, 10.0),
+      margin: const EdgeInsets.fromLTRB(50.0, 15.0, 50.0, 10.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Expanded(
             flex: 1,
             child: Center(
-              child: Container(
+              child: SizedBox(
                 width: 30,
                 height: 30,
                 child: CircleAvatar(
@@ -251,14 +253,14 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     return Column(
       children: [
         Container(
-          margin: EdgeInsets.fromLTRB(50.0, 15.0, 50.0, 10.0),
+          margin: const EdgeInsets.fromLTRB(50.0, 15.0, 50.0, 10.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Expanded(
                 flex: 1,
                 child: Center(
-                  child: Container(
+                  child: SizedBox(
                     width: 30,
                     height: 30,
                     child: CircleAvatar(
@@ -312,43 +314,56 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     try {
       SessionManager.instance.selectedChapterModule = chapterModule;
 
-      videoBloc.getCachedVideoPlayState(SessionManager.instance.selectedChapterModule?.moduleCode ??
-          "").then((value) async {
+      videoBloc
+          .getCachedVideoPlayState(
+              SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
+          .then((value) async {
         if (value) {
           hideLoader(context);
           if (context.deviceType() == ScreenType.mobile) {
             await Navigator.pushNamed(context, Routes.videoPlayScreen,
                 arguments: {
                   'chapterModuleDisplayName':
-                  widget.chapter?.chapterDisplayName,
+                      widget.chapter?.chapterDisplayName,
                   'chapterCode': widget.chapter?.chapterCode,
                 });
           }
         } else {
-
-      videoBloc
-          .getContentTypeCode(
-              modelCode:
-                  SessionManager.instance.selectedChapterModule?.moduleCode ??
+          videoBloc
+              .getContentTypeCode(
+                  modelCode: SessionManager
+                          .instance.selectedChapterModule?.moduleCode ??
                       "")
-          .then((value) async {
-        if (value) {
-          await Future.wait([
-            videoBloc.playOnlineVideo(context: context),
-            videoBloc.fetchVideoPauseDuration()
-          ]).then((result) async {
-            hideLoader(context);
-            if (context.deviceType() == ScreenType.mobile) {
-              await Navigator.pushNamed(context, Routes.videoPlayScreen,
-                  arguments: {
-                    'chapterModuleDisplayName':
-                        widget.chapter?.chapterDisplayName,
-                    'chapterCode': widget.chapter?.chapterCode,
-                  });
+              .then((value) async {
+            if (value) {
+              await Future.wait([
+                videoBloc.playOnlineVideo(context: context),
+                videoBloc.fetchVideoPauseDuration()
+              ]).then((result) async {
+                hideLoader(context);
+                if (context.deviceType() == ScreenType.mobile) {
+                  if (Platform.isIOS) {
+                    await Navigator.pushNamed(
+                      context,
+                      Routes.iosVideoPlayScreen,
+                      arguments: {
+                        'chapterModuleDisplayName':
+                            widget.chapter?.chapterDisplayName,
+                        'chapterCode': widget.chapter?.chapterCode,
+                      },
+                    );
+                  } else {
+                    await Navigator.pushNamed(context, Routes.videoPlayScreen,
+                        arguments: {
+                          'chapterModuleDisplayName':
+                              widget.chapter?.chapterDisplayName,
+                          'chapterCode': widget.chapter?.chapterCode,
+                        });
+                  }
+                }
+              });
             }
           });
-        }
-      });
         }
       });
     } catch (e) {

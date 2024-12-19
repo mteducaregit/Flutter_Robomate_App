@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:keep_screen_on/keep_screen_on.dart';
+import 'package:native_video_player/native_video_player.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/html_datas.dart';
@@ -255,21 +256,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   buildVideoView(VideoPlayState state) {
-    // if (Platform.isIOS) {
-    //   return SizedBox(
-    //     height: context.deviceType() == ScreenType.mobile ? 25.5.h : 32.h,
-    //     width: 100.w,
-    //     child: NativeVideoPlayerView(
-    //       onViewReady: (controller) async {
-    //         final videoSource = await VideoSource.init(
-    //           path: playableUrl!,
-    //           type: VideoSourceType.network,
-    //         );
-    //         await controller.loadVideoSource(videoSource);
-    //       },
-    //     ),
-    //   );
-    // } else {
     return SizedBox(
       height: context.deviceType() == ScreenType.mobile ? 25.5.h : 32.h,
       width: 100.w,
@@ -684,34 +670,29 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
         isHasToken: isHasToken,
         authUrl: authUrl,
         subTitleUrl: "",
-        httpHeaders: {
-          "Accept-Ranges": "bytes",
-          "Authorization":
-              "Bearer=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ4YW5nZXJzIiwiYXVkIjoiZ2xvYmFsIn0.9lTRfUnuHLT_trgieF5fGqIyMMPR_Vcseu_ppNMZA1E",
-        },
       )
         ..addListener(_onVideoPlayerChanged)
         ..initialize().then(
           (_) {
-            // _chewieController = ChewieController(
-            //   videoPlayerController: _videoPlayerController!,
-            //   aspectRatio: 16 / 9,
-            //   autoPlay: false,
-            //   looping: true,
-            //   allowMuting: false,
-            //   allowedScreenSleep: false,
-            //   fullScreenByDefault: false,
-            //   showControls: true,
-            //   showRevision: true,
-            //   showVNote: true,
-            //   showFullScreenButton: true,
-            //   vNoteList: vNoteList ?? [],
-            // );
+            _chewieController = ChewieController(
+              videoPlayerController: _videoPlayerController!,
+              aspectRatio: 16 / 9,
+              autoPlay: false,
+              looping: true,
+              allowMuting: false,
+              allowedScreenSleep: false,
+              fullScreenByDefault: false,
+              showControls: true,
+              showRevision: true,
+              showVNote: true,
+              showFullScreenButton: true,
+              vNoteList: vNoteList ?? [],
+            );
             setState(() {
-              // _videoPlayerController?.seekTo(
-              //     Duration(milliseconds: videoPosition?.toInt() ?? 1000));
-              // _videoPlayerController?.play();
-              // _videoPlayerController?.setLooping(false);
+              _videoPlayerController?.seekTo(
+                  Duration(milliseconds: videoPosition?.toInt() ?? 1000));
+              _videoPlayerController?.play();
+              _videoPlayerController?.setLooping(false);
             });
           },
           onError: (e) {

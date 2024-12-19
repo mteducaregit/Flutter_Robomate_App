@@ -115,7 +115,9 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
         //  appBar: buildAppBar(context),
         body: _widgetOptions.elementAt(_selectedIndex),
         bottomNavigationBar: buildBottomNavigationBar(),
-        floatingActionButton: buildBuyNow(context));
+       // floatingActionButton: buildBuyNow(context)
+
+    );
   }
 
   AppBar buildAppBar(BuildContext context) {

@@ -149,7 +149,7 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
                   )))
                 :    buildOrientation(state);
           }),
-      floatingActionButton: buildBuyNow(),
+      //floatingActionButton: buildBuyNow(),
     );
   }
 

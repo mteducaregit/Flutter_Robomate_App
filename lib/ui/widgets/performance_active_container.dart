@@ -514,10 +514,13 @@ class _PerformanceActiveContainerState
                             "Š",
                             style: TextStyle(fontFamily: "Robo"),
                           ),
-                          Text(
-                            "Test Details",
-                            style: PoppinsTextStyle.bold(color: Colors.black87)
-                                .size14(),
+                          Expanded(
+                            child: Text(
+                              "Test Details",
+                              style:
+                                  PoppinsTextStyle.bold(color: Colors.black87)
+                                      .size14(),
+                            ),
                           ),
                         ],
                       )

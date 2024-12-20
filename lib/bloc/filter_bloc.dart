@@ -12,7 +12,7 @@ enum FilterStatus {
 // State
 class FilterState {
   FilterStatus status;
-  var labelText = "dd/MM/yyyy";
+  var labelText = "DD/MM/YYYY";
   bool? isAllChecked = true;
   bool? isAttemptedChecked = true;
   bool? isUnAttemptedChecked = true;
@@ -89,6 +89,11 @@ class FilterBloc extends BaseCubit<FilterState> {
     commit(state.copyWith(status: FilterStatus.valid));
   }
 
+  void clearDateControllers() {
+    fromDateController.clear();
+    toDateController.clear();
+  }
+
   void changeCheckedBoxValue(DynamicTestFilter filter, bool newValue) {
     var newState = state.copyWith(status: FilterStatus.valid);
 
@@ -115,7 +120,8 @@ class FilterBloc extends BaseCubit<FilterState> {
         newState = newState.copyWith(selectedButton: 2);
         break;
       case DynamicTestFilter.CUSTOM:
-        newState = newState.copyWith(isAllChecked: false,isCustomChecked: true, selectedButton: 3);
+        newState = newState.copyWith(
+            isAllChecked: false, isCustomChecked: true, selectedButton: 3);
         break;
     }
     commit(newState);

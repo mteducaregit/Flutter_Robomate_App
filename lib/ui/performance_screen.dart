@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/ui/widgets/bar_chart.dart';
 import 'package:robomate/ui/widgets/custome_silver_delegate.dart';
@@ -73,6 +74,14 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
     super.initState();
   }
 
+  @override
+  void dispose() {
+    scrollController.dispose();
+    _tabController?.dispose();
+    filterBloc.clearDateControllers();
+    super.dispose();
+  }
+
   setupData() {
     final arg = context.arguments as Map?;
     maxChartY = arg?["maxChartY"];
@@ -80,6 +89,7 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
 
   @override
   Widget build(BuildContext context) {
+    bloc.initData();
     return BlocBuilder<PerformanceBloc, PerformanceState>(
         bloc: bloc,
         builder: (context, state) {

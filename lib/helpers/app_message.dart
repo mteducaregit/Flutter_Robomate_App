@@ -779,6 +779,9 @@ class AppMessage {
 
     Widget groupRadioBox(FilterState state) {
       return Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.max,
         children: [
           TestOptionRadio(
             text: "${PerformanceTestFilter.TILLDATE.getName}",
@@ -790,37 +793,40 @@ class AppMessage {
             },
           ),
           TestOptionRadio(
-              text: "${PerformanceTestFilter.TODAY.getName}",
-              index: 2,
-              selectedButton: state.selectedButton,
-              press: (val) {
-                bloc.changeTestCheckedBoxValue(
-                    PerformanceTestFilter.TODAY, true);
-              }),
+            text: "${PerformanceTestFilter.TODAY.getName}",
+            index: 2,
+            selectedButton: state.selectedButton,
+            press: (val) {
+              bloc.changeTestCheckedBoxValue(PerformanceTestFilter.TODAY, true);
+            },
+          ),
           TestOptionRadio(
-              text: "${PerformanceTestFilter.LAST7DAYS.getName}",
-              index: 3,
-              selectedButton: state.selectedButton,
-              press: (val) {
-                bloc.changeTestCheckedBoxValue(
-                    PerformanceTestFilter.LAST7DAYS, true);
-              }),
+            text: "${PerformanceTestFilter.LAST7DAYS.getName}",
+            index: 3,
+            selectedButton: state.selectedButton,
+            press: (val) {
+              bloc.changeTestCheckedBoxValue(
+                  PerformanceTestFilter.LAST7DAYS, true);
+            },
+          ),
           TestOptionRadio(
-              text: "${PerformanceTestFilter.LAST30DAYS.getName}",
-              index: 4,
-              selectedButton: state.selectedButton,
-              press: (val) {
-                bloc.changeTestCheckedBoxValue(
-                    PerformanceTestFilter.LAST30DAYS, true);
-              }),
+            text: "${PerformanceTestFilter.LAST30DAYS.getName}",
+            index: 4,
+            selectedButton: state.selectedButton,
+            press: (val) {
+              bloc.changeTestCheckedBoxValue(
+                  PerformanceTestFilter.LAST30DAYS, true);
+            },
+          ),
           TestOptionRadio(
-              text: "${PerformanceTestFilter.CUSTOMDATES.getName}",
-              index: 5,
-              selectedButton: state.selectedButton,
-              press: (val) {
-                bloc.changeTestCheckedBoxValue(
-                    PerformanceTestFilter.CUSTOMDATES, true);
-              }),
+            text: "${PerformanceTestFilter.CUSTOMDATES.getName}",
+            index: 5,
+            selectedButton: state.selectedButton,
+            press: (val) {
+              bloc.changeTestCheckedBoxValue(
+                  PerformanceTestFilter.CUSTOMDATES, true);
+            },
+          ),
         ],
       );
     }
@@ -828,69 +834,213 @@ class AppMessage {
     Widget datesTextContainer(FilterState state) {
       return InkWell(
         onTap: () {
-          AppLogger.log("timePicker  ${state.isCustomChecked}");
-
-          if (onTimePickerPressed != null && state.isCustomChecked == true) {
-            AppLogger.log("timePicker open");
+          if (state.isCustomChecked == true) {
             onTimePickerPressed(bloc);
-          } else {
-            null;
           }
         },
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    "From",
-                    style: PoppinsTextStyle.medium().size16(),
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      "From",
+                      style: const PoppinsTextStyle.medium().size16(),
+                    ),
                   ),
-                ),
-                const SizedBox(
-                  width: 10,
-                ),
-                Expanded(
-                  flex: 4,
-                  child: ReadOnlyTextField(
-                    isReadOnly: true,
-                    controller: bloc.fromDateController,
-                    keyboardType: TextInputType.text,
-                    hintText: state.labelText,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 4,
+                    child: ReadOnlyTextField(
+                      isReadOnly: true,
+                      controller: bloc.fromDateController,
+                      keyboardType: TextInputType.text,
+                      hintText: state.labelText,
+                    ),
                   ),
-                )
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    "To",
-                    style: PoppinsTextStyle.medium().size16(),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      "To",
+                      style: const PoppinsTextStyle.medium().size16(),
+                    ),
                   ),
-                ),
-                const SizedBox(
-                  width: 10,
-                ),
-                Expanded(
-                  flex: 4,
-                  child: ReadOnlyTextField(
-                    isReadOnly: true,
-                    controller: bloc.toDateController,
-                    keyboardType: TextInputType.text,
-                    hintText: state.labelText,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 4,
+                    child: ReadOnlyTextField(
+                      isReadOnly: true,
+                      controller: bloc.toDateController,
+                      keyboardType: TextInputType.text,
+                      hintText: state.labelText,
+                    ),
                   ),
-                )
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       );
     }
 
     showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        bool isMobile = MediaQuery.of(context).size.width < 600;
+        if (isMobile) {
+          return BlocBuilder<FilterBloc, FilterState>(
+            bloc: bloc,
+            builder: (context, state) {
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  return Dialog(
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.zero,
+                    ),
+                    insetPadding: EdgeInsets.symmetric(
+                      horizontal: constraints.maxWidth * 0.05,
+                      vertical: constraints.maxHeight * 0.05,
+                    ),
+                    child: SizedBox(
+                      width: constraints.maxWidth * 0.9,
+                      height: constraints.maxHeight * 0.6,
+                      child: Padding(
+                        padding: const EdgeInsets.all(15.0),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.max,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                "Filter By",
+                                style: const PoppinsTextStyle.medium().size18(),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Expanded(
+                              flex: 2,
+                              child: groupRadioBox(state),
+                            ),
+                            const SizedBox(height: 10),
+                            Expanded(
+                              flex: 2,
+                              child: datesTextContainer(state),
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                    if (onNegativePressed != null) {
+                                      onNegativePressed();
+                                    }
+                                  },
+                                  child: Text(
+                                    negativeButtonText!,
+                                    style: TextStyle(
+                                      color: Colors.grey,
+                                      fontSize: constraints.maxWidth * 0.04,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: constraints.maxWidth * 0.02),
+                                ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                    if (onPositivePressed != null) {
+                                      onPositivePressed();
+                                    }
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.zero,
+                                    ),
+                                    backgroundColor: Colors.blueAccent,
+                                  ),
+                                  child: Text(
+                                    positiveButtonText!,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: constraints.maxWidth * 0.04,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          );
+        } else {
+          return BlocBuilder<FilterBloc, FilterState>(
+            bloc: bloc,
+            builder: (context, state) {
+              return AlertDialog(
+                title: Text(
+                  "Filter By",
+                  style: const PoppinsTextStyle.medium().size16(),
+                ),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      groupRadioBox(state),
+                      datesTextContainer(state),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      if (onNegativePressed != null) onNegativePressed();
+                    },
+                    child: Text(
+                      negativeButtonText!,
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      if (onPositivePressed != null) onPositivePressed();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      shape: const StadiumBorder(),
+                      backgroundColor: Colors.blueAccent,
+                    ),
+                    child: Text(
+                      positiveButtonText!,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+        }
+      },
+    );
+    /* showDialog(
       context: context,
       builder: (BuildContext context) {
         return BlocBuilder<FilterBloc, FilterState>(
@@ -936,7 +1086,7 @@ class AppMessage {
               );
             });
       },
-    );
+    );*/
   }
 
   static void showVNoteDialog(
@@ -1097,6 +1247,7 @@ class AppMessage {
                   )));
         });
   }
+
   static showSDCardAlertWithOutCancel(BuildContext context, String appName,
       Function? onlinePressed, Function? sdCartPressed) async {
     return await showDialog(
@@ -1139,7 +1290,7 @@ class AppMessage {
                           ),
                           SizedBox(
                               width:
-                              16.0), // Adjust spacing between buttons as needed
+                                  16.0), // Adjust spacing between buttons as needed
                           TextButton(
                             onPressed: () async {
                               if (sdCartPressed != null) sdCartPressed();

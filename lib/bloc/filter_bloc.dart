@@ -12,7 +12,7 @@ enum FilterStatus {
 // State
 class FilterState {
   FilterStatus status;
-  var labelText = "dd/MM/yyyy";
+  var labelText = "DD/MM/YYYY";
   bool? isAllChecked = true;
   bool? isAttemptedChecked = true;
   bool? isUnAttemptedChecked = true;

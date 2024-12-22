@@ -260,14 +260,14 @@ class AppMessage {
   }
 
   static void showTestFilterAlertDialog(
-      BuildContext context, {
-        required FilterBloc bloc,
-        String? positiveButtonText,
-        String? negativeButtonText,
-        Function? onPositivePressed,
-        Function? onNegativePressed,
-        required Function? Function(FilterBloc bloc) onTimePickerPressed,
-      }) {
+    BuildContext context, {
+    required FilterBloc bloc,
+    String? positiveButtonText,
+    String? negativeButtonText,
+    Function? onPositivePressed,
+    Function? onNegativePressed,
+    required Function? Function(FilterBloc bloc) onTimePickerPressed,
+  }) {
     //  FilterBloc bloc = FilterBloc();
 
     Widget groupFirstCheckBox(FilterState state) {
@@ -380,7 +380,7 @@ class AppMessage {
                     flex: 1,
                     child: Text(
                       "From",
-                      style: PoppinsTextStyle.medium().size16(),
+                      style: const PoppinsTextStyle.medium().size16(),
                     ),
                   ),
                   Expanded(
@@ -400,8 +400,7 @@ class AppMessage {
             padding: const EdgeInsets.all(8.0),
             child: InkWell(
               onTap: () async {
-                if (onTimePickerPressed != null &&
-                    !(state.isAllChecked ?? true)) {
+                if (!(state.isAllChecked ?? true)) {
                   DateTime? selectedToDate = await showDatePicker(
                     context: context,
                     initialDate: DateTime.now(),
@@ -420,7 +419,7 @@ class AppMessage {
                     }
 
                     bloc.toDateController.text =
-                    selectedToDate.toLocal().toString().split(' ')[0];
+                        selectedToDate.toLocal().toString().split(' ')[0];
                     AppLogger.log(
                         "To Date Selected: ${bloc.toDateController.text}");
                   }
@@ -432,7 +431,7 @@ class AppMessage {
                     flex: 1,
                     child: Text(
                       "To",
-                      style: PoppinsTextStyle.medium().size16(),
+                      style: const PoppinsTextStyle.medium().size16(),
                     ),
                   ),
                   Expanded(
@@ -460,14 +459,14 @@ class AppMessage {
           builder: (context, state) {
             return Dialog(
               insetPadding: EdgeInsets.zero, // Removes default padding
-              shape: RoundedRectangleBorder(
+              shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.zero, // Removes rounded corners
               ),
               child: Container(
                 width: MediaQuery.of(context).size.width, // Full width
                 constraints: BoxConstraints(
                   maxWidth:
-                  MediaQuery.of(context).size.width, // Prevent overflow
+                      MediaQuery.of(context).size.width, // Prevent overflow
                 ),
                 child: SingleChildScrollView(
                   child: Column(
@@ -512,22 +511,24 @@ class AppMessage {
                             TextButton(
                               onPressed: () {
                                 Navigator.of(context).pop();
-                                if (onNegativePressed != null)
+                                if (onNegativePressed != null) {
                                   onNegativePressed();
+                                }
                               },
                               child: Text(
                                 negativeButtonText!,
-                                style: TextStyle(color: Colors.grey),
+                                style: const TextStyle(color: Colors.grey),
                               ),
                             ),
                             ElevatedButton(
                               onPressed: () {
                                 Navigator.of(context).pop();
-                                if (onPositivePressed != null)
+                                if (onPositivePressed != null) {
                                   onPositivePressed();
+                                }
                               },
                               style: ElevatedButton.styleFrom(
-                                shape: RoundedRectangleBorder(
+                                shape: const RoundedRectangleBorder(
                                   borderRadius: BorderRadius
                                       .zero, // Removes rounded corners
                                 ),
@@ -535,7 +536,7 @@ class AppMessage {
                               ),
                               child: Text(
                                 positiveButtonText!,
-                                style: TextStyle(color: Colors.white),
+                                style: const TextStyle(color: Colors.white),
                               ),
                             ),
                           ],
@@ -584,29 +585,29 @@ class AppMessage {
 
   static void showAddRevisionListDialog(
       BuildContext context, bool isRemoveInRevision) {
-
-
-    showGeneralDialog(barrierColor: Colors.black.withOpacity(0.5),
-        transitionBuilder: (context, a1, a2, widget) {
-          return Transform.scale(
-            scale: a1.value,
-            child: Opacity(
-              opacity: a1.value,
-              child: AlertDialog(
-                shape: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16.0)),
-                content:  RevisionAddLayoutContainer(isRemoveInRevision),
-              ),
+    showGeneralDialog(
+      barrierColor: Colors.black.withOpacity(0.5),
+      transitionBuilder: (context, a1, a2, widget) {
+        return Transform.scale(
+          scale: a1.value,
+          child: Opacity(
+            opacity: a1.value,
+            child: AlertDialog(
+              shape:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(16.0)),
+              content: RevisionAddLayoutContainer(isRemoveInRevision),
             ),
-          );
-        },
-        transitionDuration: Duration(milliseconds: 400),
-        barrierDismissible: true,
-        barrierLabel: '',
-        context: context,
-        pageBuilder: (context, animation1, animation2) {
-          return Text('PAGE BUILDER');
-        });
+          ),
+        );
+      },
+      transitionDuration: const Duration(milliseconds: 400),
+      barrierDismissible: true,
+      barrierLabel: '',
+      context: context,
+      pageBuilder: (context, animation1, animation2) {
+        return const Text('PAGE BUILDER');
+      },
+    );
   }
 
   static void showContentTokenDialog(
@@ -680,12 +681,11 @@ class AppMessage {
         });
   }
 
-  static void showDownloadPopup({
-    required BuildContext context,
-    required String content,
-    required SyncBloc bloc,
-  required Function(int received, int total) onProgress
-  }) {
+  static void showDownloadPopup(
+      {required BuildContext context,
+      required String content,
+      required SyncBloc bloc,
+      required Function(int received, int total) onProgress}) {
     String subjectUpdateValue = "0";
     String subjectDeleteValue = "0";
 
@@ -745,7 +745,7 @@ class AppMessage {
                 MtConstants.baseUrl;
         String url = sprintf(
             "${baseUrl}product/getLMSTestDetails?TestCode=%1\$s", [testCode]);
-        bloc.getServiceData(url,onProgress: (received, total) {
+        bloc.getServiceData(url, onProgress: (received, total) {
           onProgress(received, total);
         });
       }
@@ -1291,49 +1291,62 @@ class AppMessage {
     );
   }
 
-  static  void showResumeDialog(BuildContext context,String answered,String unanswered,String timeRemaining,bool startButtonISVisible,  Function resume, Function start){
+  static void showResumeDialog(
+      BuildContext context,
+      String answered,
+      String unanswered,
+      String timeRemaining,
+      bool startButtonISVisible,
+      Function resume,
+      Function start) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return PopScope(
           child: AlertDialog(
-            contentPadding: EdgeInsets.all(16),
-            content:  Column(
+            contentPadding: const EdgeInsets.all(16),
+            content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   "You can resume unsubmitted test.",
                   style: PoppinsTextStyle.bold(),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Answered",  style: PoppinsTextStyle.medium(color: Colors.green)),
-                    Text(answered,style: PoppinsTextStyle.medium(color: Colors.green)),
+                    const Text("Answered",
+                        style: PoppinsTextStyle.medium(color: Colors.green)),
+                    Text(answered,
+                        style:
+                            const PoppinsTextStyle.medium(color: Colors.green)),
                   ],
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Un Answered", style: PoppinsTextStyle.medium(color: Colors.red)),
-                    Text(unanswered ,style: PoppinsTextStyle.medium(color: Colors.red)),
+                    const Text("Un Answered",
+                        style: PoppinsTextStyle.medium(color: Colors.red)),
+                    Text(unanswered,
+                        style:
+                            const PoppinsTextStyle.medium(color: Colors.red)),
                   ],
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Time Remaining", style: PoppinsTextStyle.medium()),
-                    Text(timeRemaining ,  style: PoppinsTextStyle.medium()),
+                    const Text("Time Remaining",
+                        style: PoppinsTextStyle.medium()),
+                    Text(timeRemaining, style: const PoppinsTextStyle.medium()),
                   ],
                 ),
-                SizedBox(height: 16),
-                Text(
-                  "Once you start New Test, you will not be able to attempt unsubmitted tests.",
-                    style: PoppinsTextStyle.medium(color: Colors.blue)
-                ),
+                const SizedBox(height: 16),
+                const Text(
+                    "Once you start New Test, you will not be able to attempt unsubmitted tests.",
+                    style: PoppinsTextStyle.medium(color: Colors.blue)),
               ],
             ),
             actions: [
@@ -1342,22 +1355,21 @@ class AppMessage {
                   Navigator.pop(context);
                   resume();
                 },
-                child:  const Text("Resume" , style: PoppinsTextStyle.medium()),
+                child: const Text("Resume", style: PoppinsTextStyle.medium()),
               ),
-              if(startButtonISVisible==true)
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  start();
-                },
-                child: const Text("Start Over", style: PoppinsTextStyle.medium(color: Colors.green)
+              if (startButtonISVisible == true)
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    start();
+                  },
+                  child: const Text("Start Over",
+                      style: PoppinsTextStyle.medium(color: Colors.green)),
                 ),
-              ),
             ],
           ),
         );
       },
     );
   }
-
 }

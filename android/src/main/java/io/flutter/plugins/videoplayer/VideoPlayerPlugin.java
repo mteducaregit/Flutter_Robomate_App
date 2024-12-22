@@ -119,8 +119,6 @@ public class VideoPlayerPlugin implements FlutterPlugin, AndroidVideoPlayerApi {
   }
 
   public @NonNull TextureMessage create(@NonNull CreateMessage arg) {
-    system.out.println(arg);
-    system.out.println("------------create");
     TextureRegistry.SurfaceTextureEntry handle =
         flutterState.textureRegistry.createSurfaceTexture();
     EventChannel eventChannel =
@@ -190,15 +188,11 @@ public class VideoPlayerPlugin implements FlutterPlugin, AndroidVideoPlayerApi {
   }
 
   public void play(@NonNull TextureMessage arg) {
-    system.out.println(arg.toString());
-    system.out.println("------------play");
     VideoPlayer player = videoPlayers.get(arg.getTextureId());
     player.play();
   }
 
   public @NonNull PositionMessage position(@NonNull TextureMessage arg) {
-    system.out.println(arg);
-    system.out.println("------------position");
     VideoPlayer player = videoPlayers.get(arg.getTextureId());
     PositionMessage result =
         new PositionMessage.Builder()
@@ -215,8 +209,6 @@ public class VideoPlayerPlugin implements FlutterPlugin, AndroidVideoPlayerApi {
   }
 
   public void pause(@NonNull TextureMessage arg) {
-    system.out.println(arg);
-    system.out.println("------------pause");
     VideoPlayer player = videoPlayers.get(arg.getTextureId());
     player.pause();
   }

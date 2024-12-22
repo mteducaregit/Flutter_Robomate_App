@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -162,8 +163,9 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   }
 
   Widget buildModule(ChapterModuleModel? chapterModule) {
+    log(chapterModule!.contentCode.toString());
     return InkWell(
-      onTap: () => courseModuleItemHandler(chapterModule!),
+      onTap: () => courseModuleItemHandler(chapterModule),
       child: Container(
         padding: const EdgeInsets.fromLTRB(50.0, 15.0, 50.0,
             10.0), //const EdgeInsets.only(top: 10, right: 10, left: 20),
@@ -172,9 +174,9 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
           children: [
             hSpace(1.w),
             Text(
-              chapterModule?.contentCode == "11"
+              chapterModule.contentCode == "11"
                   ? "ρ"
-                  : chapterModule?.contentCode == "12"
+                  : chapterModule.contentCode == "12"
                       ? "A"
                       : "j",
               style: TextStyle(
@@ -186,12 +188,12 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
             hSpace(4.w),
             Expanded(
               child: Text(
-                chapterModule?.moduleDisplayName ?? "",
+                chapterModule.moduleDisplayName ?? "",
                 style: TextStyle(
-                        fontFamily: "OpenSans",
-                        fontWeight: FontWeight.bold,
-                        color: HexColor.fromHex(
-                            "#2f667c")) // PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
+                  fontFamily: "OpenSans",
+                  fontWeight: FontWeight.bold,
+                  color: HexColor.fromHex("#2f667c"),
+                ) // PoppinsTextStyle.medium(color: HexColor.fromHex("#2f667c"))
                     .size15(),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

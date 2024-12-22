@@ -1,17 +1,8 @@
-import 'dart:io';
-
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:sqflite/sqflite.dart';
 
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
-import '../../helpers/app_message.dart';
-import '../../helpers/db_helper/course_db_helper.dart';
-import '../../models/revision_model.dart';
 import '../../utils/session_manager.dart';
-import '../../utils/utils.dart';
 
 class RevisionAddLayoutContainer extends StatefulWidget {
   var isRemoveInRevision;
@@ -44,21 +35,21 @@ class _RevisionAddLayoutContainerState
     bool isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
-      padding: EdgeInsets.all(10),
+      padding: const EdgeInsets.all(10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
+          SizedBox(
             height: 10.h,
             child: Row(
               children: [
-                Text(
+                const Text(
                   "ż",
                   style: TextStyle(fontFamily: "Robo", fontSize: 30),
                 ),
                 Text("Add to Revision List",
-                    style: PoppinsTextStyle.medium().size18())
+                    style: const PoppinsTextStyle.medium().size18())
               ],
             ),
           ),
@@ -104,14 +95,14 @@ class _RevisionAddLayoutContainerState
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  child: const Text(
-                    "Cancel",
-                    style: TextStyle(color: Colors.green),
-                  ),
                   style: ButtonStyle(
                     shape: MaterialStateProperty.all(RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30.0),
                     )),
+                  ),
+                  child: const Text(
+                    "Cancel",
+                    style: TextStyle(color: Colors.green),
                   ),
                 ),
                 OutlinedButton(
@@ -123,15 +114,15 @@ class _RevisionAddLayoutContainerState
                       Navigator.pop(context);
                     });
                   },
-                  child: const Text(
-                    "Add",
-                    style: TextStyle(color: Colors.white),
-                  ),
                   style: ButtonStyle(
                     backgroundColor:
                         MaterialStateProperty.all<Color>(Colors.green),
                     shape: MaterialStateProperty.all(RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30.0))),
+                  ),
+                  child: const Text(
+                    "Add",
+                    style: TextStyle(color: Colors.white),
                   ),
                 )
               ],

@@ -4,7 +4,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:keep_screen_on/keep_screen_on.dart';
-import 'package:native_video_player/native_video_player.dart';
 import 'package:robomate/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
 import 'package:robomate/utils/html_datas.dart';
@@ -699,7 +698,7 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
             log("error--->${e.toString()}");
           },
         );
-      log("INITILATION COMPLETED");
+     
     }
   }
 

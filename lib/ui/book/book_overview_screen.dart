@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:blur/blur.dart';
@@ -175,7 +176,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
 
   appBar(BookState state) {
     return PreferredSize(
-      preferredSize: Size.fromHeight(60.0),
+      preferredSize: const Size.fromHeight(60.0),
       child: Container(
         decoration: BoxDecoration(
           color: darkPinkColor,
@@ -328,7 +329,8 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
               fit: BoxFit.fill,
               image: CachedNetworkImageProvider(
                   "${bookItem?.baseurl}${bookItem?.thumbnail}"),
-              placeholder: AssetImage("assets/images/book_placeholder.png"),
+              placeholder:
+                  const AssetImage("assets/images/book_placeholder.png"),
               imageErrorBuilder: (context, error, stackTrace) {
                 return Image.asset(
                   'assets/images/book_placeholder.png',
@@ -544,7 +546,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
             fit: BoxFit.fill,
             image: CachedNetworkImageProvider(
                 "${bookItem?.baseurl}${bookItem?.thumbnail}"),
-            placeholder: AssetImage("assets/images/book_placeholder.png"),
+            placeholder: const AssetImage("assets/images/book_placeholder.png"),
             imageErrorBuilder: (context, error, stackTrace) {
               return Image.asset(
                 'assets/images/book_placeholder.png',
@@ -569,10 +571,20 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   }
 
   Text buildDownloadStart(double value) {
+    print("-----");
     return Text(
       value.toInt().toString(),
       style: const PoppinsTextStyle.bold().size16(),
     );
+  }
+
+  Future<void> requestPermissions() async {
+    // Request storage permission
+    if (await Permission.storage.request().isGranted) {
+      print("Storage permission granted");
+    } else {
+      print("Storage permission denied");
+    }
   }
 
   Widget buildTocItem(Tocitem? tocItem, int index, BookState state) {
@@ -599,7 +611,7 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
           Expanded(
               flex: 1,
               child: Text("${tocItem?.completeStatus}%",
-                  style: PoppinsTextStyle.medium().size14())),
+                  style: const PoppinsTextStyle.medium().size14())),
           Expanded(
             flex: 1,
             child: Text(
@@ -676,12 +688,27 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   Future<void> downloadStart(
       String? baseUrl, String? bookWebid, String? fileName) async {
     var url = "$baseUrl$bookWebid";
-    var status = await Permission.mediaLibrary.request();
+    PermissionStatus status;
+    if (Platform.isIOS) {
+      status = await Permission.storage.status;
+      if (!status.isGranted) {
+        status = await Permission.storage.request();
+      }
+    } else {
+      status = await Permission.mediaLibrary.request();
+    }
 
     if (status.isGranted) {
       _bloc.downloading(url, fileName, bookWebid!);
-    } else {
-      AppMessage.errorMessage("Please enable the Permission");
+    } else if (status.isDenied) {
+      AppMessage.errorMessage(
+          "Storage permission is required to download the file.");
+    } else if (status.isPermanentlyDenied) {
+      AppMessage.errorMessage(
+          "Permission permanently denied. Please enable it from Settings.");
+      Future.delayed(const Duration(milliseconds: 2000), () {
+        openAppSettings();
+      });
     }
   }
 

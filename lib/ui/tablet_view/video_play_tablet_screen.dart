@@ -283,22 +283,40 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
                 ],
               ),*/
               hSpace(3.h),
-              InkWell(
-                  onTap: () {
-                    handleRateVideo(myRating: state.overAllRating);
-                  },
-                  child: Column(
-                    children: [
-                      if (!(state.showSampleRate == true))
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: buildMyRating(
-                              state), // Replace YourWidget with your actual widget
-                        ),
-                      buildRatingContainer(state),
-                    ],
-                  ))
+              context.deviceType() == ScreenType.mobile
+                  ? InkWell(
+                      onTap: () {
+                        handleRateVideo(myRating: state.overAllRating);
+                      },
+                      child: Column(
+                        children: [
+                          if (!(state.showSampleRate == true))
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: buildMyRating(
+                                  state), // Replace YourWidget with your actual widget
+                            ),
+                          buildRatingContainer(state),
+                        ],
+                      ))
+                  : InkWell(
+                      onTap: () {
+                        handleRateVideo(myRating: state.overAllRating);
+                      },
+                      child: Column(
+                        children: [
+                          if (!(state.showSampleRate == true))
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                buildMyRating(state),
+                              ],
+                            ),
+                          buildRatingContainer(state),
+                        ],
+                      ),
+                    )
             ],
           ),
         ],

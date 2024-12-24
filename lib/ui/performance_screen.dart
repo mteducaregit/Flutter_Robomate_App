@@ -78,7 +78,7 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
   void dispose() {
     scrollController.dispose();
     _tabController?.dispose();
-    filterBloc.clearDateControllers();
+    // filterBloc.clearDateControllers();
     super.dispose();
   }
 

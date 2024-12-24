@@ -58,9 +58,8 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
   late HomeBloc homeBloc;
 
   bool _isVideoCompleted = false; // Add this flag
-  int i=0;
-   String _internalVideoUrl ='';
-
+  int i = 0;
+  String _internalVideoUrl = '';
 
   @override
   void initState() {
@@ -68,27 +67,27 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
     homeBloc = context.read<HomeBloc>();
     _bloc = context.read<VideoPlayBloc>();
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
-      arg =   context.arguments as Map?;
-     initVideoController();
+      arg = context.arguments as Map?;
+      initVideoController();
     });
-    Map<String,dynamic> eventValue = {
-      "Course_code" :SessionManager.instance.selectedProduct.courseCode,
-      "Course_name":SessionManager.instance.selectedProduct.courseCode,
-      "Subject_code":SessionManager.instance.selectedSubject?.subjectCode,
-      "Subject_name":SessionManager.instance.selectedSubject?.subjectName,
-      "Subject_display_name":SessionManager.instance.selectedSubject?.subjectDisplayName,
-      "video_view_count":_bloc.state.viewText
+    Map<String, dynamic> eventValue = {
+      "Course_code": SessionManager.instance.selectedProduct.courseCode,
+      "Course_name": SessionManager.instance.selectedProduct.courseCode,
+      "Subject_code": SessionManager.instance.selectedSubject?.subjectCode,
+      "Subject_name": SessionManager.instance.selectedSubject?.subjectName,
+      "Subject_display_name":
+          SessionManager.instance.selectedSubject?.subjectDisplayName,
+      "video_view_count": _bloc.state.viewText
     };
     var emailId = pref.userEmail;
     Map<String, dynamic> p2eventValue = {
       "af_customer_user_id": pref.userModel?.userCode,
       "user_email": "xxxx${emailId?.substring(4)}",
-      "course_code" :SessionManager.instance.selectedProduct.courseCode,
-      "subject_code":SessionManager.instance.selectedSubject?.subjectCode,
-      "subject_name":SessionManager.instance.selectedSubject?.subjectName,
+      "course_code": SessionManager.instance.selectedProduct.courseCode,
+      "subject_code": SessionManager.instance.selectedSubject?.subjectCode,
+      "subject_name": SessionManager.instance.selectedSubject?.subjectName,
     };
     Utils.AFLogEvent("video_selected_for_view", p2eventValue);
-
 
     Utils.AFLogEvent("Course_Subject_video_view", eventValue);
     Utils.FALogEvent("Course_Subject_video_view", eventValue);
@@ -99,7 +98,9 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
 
   @override
   void dispose() {
-    _bloc.updateVideoPauseStatus(videoTimePosition:_videoPlayerController?.value.position.inMilliseconds??1000);
+    _bloc.updateVideoPauseStatus(
+        videoTimePosition:
+            _videoPlayerController?.value.position.inMilliseconds ?? 1000);
     _bloc.updateCacheVideoState();
     _bloc.clear();
     _videoPlayerController?.removeListener(_onVideoPlayerChanged);
@@ -109,17 +110,16 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
     super.dispose();
   }
 
-  _enableWakeLock(){
+  _enableWakeLock() {
     try {
       KeepScreenOn.turnOn();
-    } catch (_) {
-    }
+    } catch (_) {}
   }
-  _disableWakeLock(){
-    try{
+
+  _disableWakeLock() {
+    try {
       KeepScreenOn.turnOff();
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
   @override
@@ -128,26 +128,24 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
       body: BlocBuilder<VideoPlayBloc, VideoPlayState>(
           bloc: _bloc,
           builder: (context, state) {
-            if(state.pauseVideo==true)
-              {
-                if(_videoPlayerController!=null)
-                  {
-                    _videoPlayerController?.pause();
-                  }
+            if (state.pauseVideo == true) {
+              if (_videoPlayerController != null) {
+                _videoPlayerController?.pause();
               }
+            }
 
             return state.htmlUrl != null
                 ? state.isHtmlContentAvl == true
-                ? WebViewWidget(
-                controller: webViewController
-                  ..loadRequest(Uri.parse(state.htmlUrl.toString())))
-                : WebViewWidget(
-                controller: webViewController
-                  ..loadHtmlString(HTMLDatas.loadHTMLData(
-                    state.htmlUrl.toString(),
-                    true,
-                  )))
-                :    buildOrientation(state);
+                    ? WebViewWidget(
+                        controller: webViewController
+                          ..loadRequest(Uri.parse(state.htmlUrl.toString())))
+                    : WebViewWidget(
+                        controller: webViewController
+                          ..loadHtmlString(HTMLDatas.loadHTMLData(
+                            state.htmlUrl.toString(),
+                            true,
+                          )))
+                : buildOrientation(state);
           }),
       //floatingActionButton: buildBuyNow(),
     );
@@ -284,22 +282,40 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
                 ],
               ),*/
               hSpace(3.h),
-              InkWell(
-                  onTap: () {
-                    handleRateVideo(myRating: state.overAllRating);
-                  },
-                  child: Column(
-                    children: [
-                      if (!(state.showSampleRate == true))
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: buildMyRating(
-                              state), // Replace YourWidget with your actual widget
-                        ),
-                      buildRatingContainer(state),
-                    ],
-                  ))
+              context.deviceType() == ScreenType.mobile
+                  ? InkWell(
+                      onTap: () {
+                        handleRateVideo(myRating: state.overAllRating);
+                      },
+                      child: Column(
+                        children: [
+                          if (!(state.showSampleRate == true))
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: buildMyRating(
+                                  state), // Replace YourWidget with your actual widget
+                            ),
+                          buildRatingContainer(state),
+                        ],
+                      ))
+                  : InkWell(
+                      onTap: () {
+                        handleRateVideo(myRating: state.overAllRating);
+                      },
+                      child: Column(
+                        children: [
+                          if (!(state.showSampleRate == true))
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                buildMyRating(state),
+                              ],
+                            ),
+                          buildRatingContainer(state),
+                        ],
+                      ),
+                    )
             ],
           ),
         ],
@@ -768,7 +784,5 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
   void goToTestDisplayScreen() {}
 
   @override
-  void fullScreen(bool setFullScreen) {
-
-  }
+  void fullScreen(bool setFullScreen) {}
 }

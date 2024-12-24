@@ -133,7 +133,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                                 ? 26.5.h
                                 : (context.deviceType() == ScreenType.mobile
                                     ? 43.h
-                                    : 50.h),
+                                    : 55.h),
                         padding: const EdgeInsets.only(top: 100, bottom: 0),
                         decoration: const BoxDecoration(
                             image: DecorationImage(
@@ -556,7 +556,30 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
             );
           }
           // Build the TabBar and TabBarView
-          return Column(
+          return Align(
+            alignment: Alignment.bottomLeft,
+            child: TabBar(
+              unselectedLabelStyle: const TextStyle(fontFamily: "OpenSans")
+                  .size17()
+                  .copyWith(color: Colors.white),
+              labelStyle: const TextStyle(
+                      fontFamily: "OpenSans", fontWeight: FontWeight.w900)
+                  .size18()
+                  .copyWith(color: Colors.yellowAccent),
+              padding: const EdgeInsets.all(0),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 15.0),
+              isScrollable: true,
+              indicatorColor: Colors.yellowAccent,
+              tabAlignment: TabAlignment.start,
+              tabs: state.categories
+                  .map((category) => Tab(text: category.name))
+                  .toList(),
+              controller: _tabController,
+              dividerColor: Colors.transparent,
+              indicatorSize: TabBarIndicatorSize.tab,
+              indicatorWeight: 5,
+            ),
+          ); /*Column(
             children: [
               Align(
                 alignment: Alignment.bottomLeft,
@@ -577,6 +600,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
                   labelPadding: const EdgeInsets.symmetric(horizontal: 15.0),
                   isScrollable: true,
                   dividerColor: Colors.transparent,
+                  tabAlignment: TabAlignment.start,
                   indicatorSize: TabBarIndicatorSize.tab,
                   indicatorWeight: 5,
                 ),
@@ -598,7 +622,7 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
               //   ),
               // ),
             ],
-          );
+          );*/
         } else if (state is GetALLLMSCourseListInitState) {
           return const Center(
             child: CircularProgressIndicator(
@@ -931,7 +955,6 @@ class _MySubscribedCourseScreenState extends BaseState<MySubscribedCourseScreen>
       }
     } else {
       AppMessage.errorMessage("Unable to find sdcard location.");
-
     }
   }
 

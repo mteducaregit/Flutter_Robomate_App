@@ -123,6 +123,54 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
     switch (selectedTap) {
       case "0": //ACTIVITY
         {
+          try {
+            List<ChapterModel> chapterList =
+                await CourseDBHelper.getPerformanceParentData(
+                    subjectCode: selectedSubjectCode ?? "",
+                    userCode: SessionManager.instance.userModel.userCode ?? "",
+                    FromDate: startFromDate,
+                    ToDate: startToDate);
+
+            AppLogger.log("loadData chapterList : ${chapterList}");
+            commit(state.copyWith(chapterList: chapterList));
+          } catch (e) {
+            print("error in loadData : ${e}");
+          }
+        }
+        break;
+      case "1": //ATTENDANCE
+        {
+          try {
+            int lectureType = int.tryParse(SessionManager
+                        .instance.appConfigurationModel?.lectureScheduleType ??
+                    "3") ??
+                3;
+            List<AttendanceSummaryModel> attendanceList =
+                await CourseDBHelper.getAttendanceSummaryList(
+                    subjectCode: selectedSubjectCode ?? "",
+                    fromDate: startFromDate, // Directly using the start date
+                    toDate: startToDate, // Directly using the end date
+                    lectureScheduleType: lectureType);
+
+            commit(state.copyWith(attendanceList: attendanceList));
+          } catch (e) {
+            print("error in loadData : ${e}");
+          }
+        }
+        break;
+    }
+  }
+
+  /* loadData({String? selectedTap = "0"}) async {
+    String startFromDate = pref.selectedFromDate ?? "";
+    String startToDate = pref.toDateToday ?? "";
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+        '${SessionManager.instance.selectedProduct.productCode}.db';
+
+    switch (selectedTap) {
+      case "0": //ACTIVITY
+        {
           String fromDateToQuery = "";
           String toDateToQuery = "";
           try {
@@ -176,7 +224,7 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
         }
         break;
     }
-  }
+  }*/
 
   contentRestore(String url) async {
     try {
@@ -352,20 +400,22 @@ class PerformanceBloc extends BaseCubit<PerformanceState> {
         activityChild?.testCode ?? "",
         SessionManager.instance.userModel.userCode ?? "");
   }
+
   Future<TestModel?> getTestCodeWiseTestList(
       ProductContentDetailModel? model) async {
     try {
       CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
       CourseDBHelper.dbName =
-      '${SessionManager.instance.selectedProduct.productCode}.db';
+          '${SessionManager.instance.selectedProduct.productCode}.db';
 
       TestModel? test =
-      await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
+          await CourseDBHelper.getTestCodeWiseTestList(model?.testCode ?? "");
       return test;
     } catch (e) {
       return null;
     }
   }
+
   void onChangeProgress(bool value) {
     var isPerformance = value;
     commit(state.copyWith(isPerformance: isPerformance));

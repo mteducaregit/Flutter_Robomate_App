@@ -260,14 +260,15 @@ class AppMessage {
   }
 
   static void showTestFilterAlertDialog(
-      BuildContext context, {
-        required FilterBloc bloc,
-        String? positiveButtonText,
-        String? negativeButtonText,
-        Function? onPositivePressed,
-        Function? onNegativePressed,
-        required Function? Function(FilterBloc bloc) onTimePickerPressed,
-      }) {
+    BuildContext context, {
+    required FilterBloc bloc,
+    String? positiveButtonText,
+    String? negativeButtonText,
+    Function? onPositivePressed,
+    Function? onNegativePressed,
+    required Function? Function(FilterBloc bloc) onTimePickerPressed,
+    required Function? Function(FilterBloc bloc) onTimePickerPressedTo,
+  }) {
     //  FilterBloc bloc = FilterBloc();
 
     Widget groupFirstCheckBox(FilterState state) {
@@ -400,7 +401,13 @@ class AppMessage {
             padding: const EdgeInsets.all(8.0),
             child: InkWell(
               onTap: () async {
-                if (onTimePickerPressed != null &&
+                if (state.isAllChecked == false) {
+                  AppLogger.log("timePicker open");
+                  onTimePickerPressedTo(bloc);
+                } else {
+                  null;
+                }
+                /*  if (onTimePickerPressed != null &&
                     !(state.isAllChecked ?? true)) {
                   DateTime? selectedToDate = await showDatePicker(
                     context: context,
@@ -420,11 +427,11 @@ class AppMessage {
                     }
 
                     bloc.toDateController.text =
-                    selectedToDate.toLocal().toString().split(' ')[0];
+                        selectedToDate.toLocal().toString().split(' ')[0];
                     AppLogger.log(
                         "To Date Selected: ${bloc.toDateController.text}");
                   }
-                }
+                }*/
               },
               child: Row(
                 children: [
@@ -467,7 +474,7 @@ class AppMessage {
                 width: MediaQuery.of(context).size.width, // Full width
                 constraints: BoxConstraints(
                   maxWidth:
-                  MediaQuery.of(context).size.width, // Prevent overflow
+                      MediaQuery.of(context).size.width, // Prevent overflow
                 ),
                 child: SingleChildScrollView(
                   child: Column(
@@ -527,7 +534,7 @@ class AppMessage {
                                   onPositivePressed();
                               },
                               style: ElevatedButton.styleFrom(
-                                shape: RoundedRectangleBorder(
+                                shape: const RoundedRectangleBorder(
                                   borderRadius: BorderRadius
                                       .zero, // Removes rounded corners
                                 ),
@@ -847,6 +854,7 @@ class AppMessage {
     Function? onPositivePressed,
     Function? onNegativePressed,
     required Function? Function(FilterBloc bloc) onTimePickerPressed,
+    required Function? Function(FilterBloc bloc) onTimePickerPressedTo,
   }) {
     FilterBloc bloc = context.read<FilterBloc>();
     bloc.createController();
@@ -944,26 +952,42 @@ class AppMessage {
                 ],
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      "To",
-                      style: const PoppinsTextStyle.medium().size16(),
-                    ),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: InkWell(
+                  onTap: () {
+                    AppLogger.log("timePicker To  ${state.isCustomChecked}");
+
+                    if (onTimePickerPressed != null &&
+                        state.isCustomChecked == true) {
+                      AppLogger.log("timePicker open");
+                      onTimePickerPressedTo(bloc);
+                    } else {
+                      null;
+                    }
+                  },
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 1,
+                        child: Text(
+                          "To",
+                          style: const PoppinsTextStyle.medium().size16(),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 4,
+                        child: ReadOnlyTextField(
+                          isReadOnly: true,
+                          controller: bloc.toDateController,
+                          keyboardType: TextInputType.text,
+                          hintText: state.labelText,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 4,
-                    child: ReadOnlyTextField(
-                      isReadOnly: true,
-                      controller: bloc.toDateController,
-                      keyboardType: TextInputType.text,
-                      hintText: state.labelText,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),

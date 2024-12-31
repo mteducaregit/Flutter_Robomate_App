@@ -43,10 +43,6 @@ class AuthRepository extends BaseRepository {
       String credentials = "$email:$password";
       Codec<String, String> stringToBase64 = utf8.fuse(base64);
       String encoded = stringToBase64.encode(credentials);
-      // AppLogger.debug(tag: "woxa.first.login", message: encoded);
-      var stopWatch = Stopwatch();
-
-      stopWatch.start();
 
       var response = await dio.post(
         Endpoints.authenticate,
@@ -56,10 +52,6 @@ class AuthRepository extends BaseRepository {
           },
         ),
       );
-      stopWatch.stop();
-    //  var elapsedSeconds = stopWatch.elapsed.inSeconds;
-      var elapsedString = stopWatch.elapsed.inMilliseconds;
-      AppLogger.log("login response time : ${elapsedString}");
   return response ;
     } on DioException catch (error) {
       throw AppExceptions.fromDioError(error).errorMessage();

@@ -91,9 +91,14 @@ class FilterBloc extends BaseCubit<FilterState> {
     commit(state.copyWith(status: FilterStatus.valid));
   }
 
-  setToDateControllerText(String text) {
-    toDateController.text = text;
-    commit(state.copyWith(status: FilterStatus.valid));
+
+  void clearDateControllers() {
+    fromDateController.clear();
+    toDateController.clear();
+  }
+
+  setToDateControllerText(String text){
+    toDateController.text=text;commit(state.copyWith(status: FilterStatus.valid));
   }
 
   setFromDateControllerText(String text) {

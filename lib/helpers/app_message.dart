@@ -260,14 +260,15 @@ class AppMessage {
   }
 
   static void showTestFilterAlertDialog(
-      BuildContext context, {
-        required FilterBloc bloc,
-        String? positiveButtonText,
-        String? negativeButtonText,
-        Function? onPositivePressed,
-        Function? onNegativePressed,
-        required Function? Function(FilterBloc bloc) onTimePickerPressed,
-      }) {
+    BuildContext context, {
+    required FilterBloc bloc,
+    String? positiveButtonText,
+    String? negativeButtonText,
+    Function? onPositivePressed,
+    Function? onNegativePressed,
+    required Function? Function(FilterBloc bloc) onTimePickerPressed,
+    required Function? Function(FilterBloc bloc) onTimePickerPressedTo,
+  }) {
     //  FilterBloc bloc = FilterBloc();
 
     Widget groupFirstCheckBox(FilterState state) {
@@ -423,7 +424,7 @@ class AppMessage {
                     AppLogger.log(
                         "To Date Selected: ${bloc.toDateController.text}");
                   }
-                }
+                }*/
               },
               child: Row(
                 children: [
@@ -849,6 +850,7 @@ class AppMessage {
     Function? onPositivePressed,
     Function? onNegativePressed,
     required Function? Function(FilterBloc bloc) onTimePickerPressed,
+    required Function? Function(FilterBloc bloc) onTimePickerPressedTo,
   }) {
     FilterBloc bloc = context.read<FilterBloc>();
     bloc.createController();
@@ -947,17 +949,7 @@ class AppMessage {
                     "To",
                     style: const PoppinsTextStyle.medium().size16(),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 4,
-                    child: ReadOnlyTextField(
-                      isReadOnly: true,
-                      controller: bloc.toDateController,
-                      keyboardType: TextInputType.text,
-                      hintText: state.labelText,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),

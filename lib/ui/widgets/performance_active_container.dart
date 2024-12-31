@@ -349,7 +349,22 @@ class _PerformanceActiveContainerState
       avCount = "AV Lecture Views : ${activityChild?.avLectureCount}";
       avDate = activityChild?.avDate;
     }
-    if (ObtainedMark?.isNotEmpty == true && TotalMark?.isNotEmpty == true) {
+
+    String? oldTestName = activityChild?.testName;
+    if (oldTestName?.isNotEmpty == true) {
+      testNameText = oldTestName!.replaceAll("_", " ");
+      testNameVisible = true;
+      if (activityChild?.testDate?.isNotEmpty == true) {
+        try {
+          testDateVisible = true;
+          testDateText = formatDDMMYYYY
+              .format(formatYYYYMMDDHHMM.parse(activityChild!.testDate!));
+        } catch (e) {
+          testDateText = "Invalid Date";
+        }
+      }
+    }
+    /*  if (ObtainedMark?.isNotEmpty == true && TotalMark?.isNotEmpty == true) {
       String oldTestName = activityChild?.testName ?? "";
       if (oldTestName.isNotEmpty) {
         String testName = oldTestName;
@@ -370,7 +385,7 @@ class _PerformanceActiveContainerState
         testNameVisible = false;
         testDateVisible = false;
       }
-    }
+    }*/
 
     lectureViewText = avCount;
     if (avDate?.isNotEmpty == true) {
@@ -473,7 +488,7 @@ class _PerformanceActiveContainerState
                             Text(
                               testDateText ?? "",
                               style: const PoppinsTextStyle.semiBold(
-                                      color: Colors.blueAccent)
+                                      color: Colors.grey)
                                   .size12(),
                             ),
                           Text(
@@ -550,21 +565,21 @@ class _PerformanceActiveContainerState
         if (activityChild?.testCode?.isNotEmpty == true) {
           await bloc
               .handleViewSoluction(activityChild, totalMark)
-              .then((model) async{
+              .then((model) async {
             if (model != null) {
-
               TestModel? test = await bloc.getTestCodeWiseTestList(model);
 
-              if(!isEmpty(test?.paperQuestionCode)) {
-                if(model.testAttemptCount!=null && model.testAttemptCount!=0 ) {
-                  goToTestDisplayScreen(model,test );
-                }else
-                {
-                  AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
-
+              if (!isEmpty(test?.paperQuestionCode)) {
+                if (model.testAttemptCount != null &&
+                    model.testAttemptCount != 0) {
+                  goToTestDisplayScreen(model, test);
+                } else {
+                  AppMessage.errorMessage(
+                      "Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
                 }
-              }else{
-                AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+              } else {
+                AppMessage.errorMessage(
+                    "Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
               }
             }
           });
@@ -575,11 +590,11 @@ class _PerformanceActiveContainerState
     }
   }
 
-  void goToTestDisplayScreen(ProductContentDetailModel? model,TestModel? test) {
-
-
-    KTAnswerModel answerModel =
-    KTAnswerModel.wrapFromChapter(test: test??TestModel(), product: model??ProductContentDetailModel());
+  void goToTestDisplayScreen(
+      ProductContentDetailModel? model, TestModel? test) {
+    KTAnswerModel answerModel = KTAnswerModel.wrapFromChapter(
+        test: test ?? TestModel(),
+        product: model ?? ProductContentDetailModel());
 
     BlocProvider.of<KTAnswerBloc>(context).add(
       KTAnswerSetDataEvent(model: answerModel),

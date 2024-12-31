@@ -404,6 +404,83 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
   void handlePerformanceFilter(PerformanceState state) {
     AppMessage.showPerformanceFilterAlertDialog(context,
         positiveButtonText: "Show",
+        negativeButtonText: "Cancel", onPositivePressed: () {
+      _handleShowFilter(state);
+    }, onTimePickerPressed: (bloc) {
+      handleFromDateSelection();
+      return;
+    }, onTimePickerPressedTo: (bloc) {
+      handleToDateSelection();
+      return;
+    });
+  }
+
+  void handleFromDateSelection() {
+    showDatePickerForSingleSelection((selectedDate) {
+      if (selectedDate != null) {
+        final fromDate =
+            DateUtils.dateOnly(selectedDate).toString().split(' ')[0];
+        filterBloc.setFromDateControllerText(fromDate);
+        AppLogger.log("From Date Selected: $fromDate");
+      }
+    });
+  }
+
+  void handleToDateSelection() {
+    showDatePickerForSingleSelection((selectedDate) {
+      if (selectedDate != null) {
+        final toDate =
+            DateUtils.dateOnly(selectedDate).toString().split(' ')[0];
+        filterBloc.setToDateControllerText(toDate);
+        AppLogger.log("To Date Selected: $toDate");
+      }
+    });
+  }
+
+  _handleShowFilter(PerformanceState state) async {
+    var startDate = filterBloc.fromDateController.text;
+    var endDate = filterBloc.toDateController.text;
+
+    if (startDate.isEmpty || endDate.isEmpty) {
+      AppLogger.log("Either Start Date or End Date is not selected yet.");
+      return;
+    }
+
+    if (DateTime.parse(endDate).isBefore(DateTime.parse(startDate))) {
+      AppLogger.log("Invalid Date Range: End Date cannot be before Start Date");
+      return;
+    }
+
+    pref.selectedFromDate = startDate;
+    pref.toDateToday = endDate;
+
+    await bloc.loadData(
+        selectedTap: state.isPerformanceActive == true ? "0" : "1");
+    AppLogger.log("Filter applied with: $startDate to $endDate");
+  }
+
+  void showDatePickerForSingleSelection(
+      void Function(DateTime?) onDateSelected) {
+    final config = CalendarDatePicker2WithActionButtonsConfig(
+      calendarType: CalendarDatePicker2Type.single,
+      disableModePicker: true,
+    );
+    AppMessage.showTimePicker(
+      context,
+      initValue: _rangeDatePickerWithActionButtonsWithValue,
+      config: config,
+      valueChanged: (dates) {
+        if (dates.isNotEmpty) {
+          onDateSelected(dates.first);
+        } else {
+          onDateSelected(null);
+        }
+      },
+    );
+  }
+  /* void handlePerformanceFilter(PerformanceState state) {
+    AppMessage.showPerformanceFilterAlertDialog(context,
+        positiveButtonText: "Show",
         negativeButtonText: "Cancel", onTimePickerPressed: (bloc) {
       showTimePicker(bloc, state);
     });
@@ -446,5 +523,5 @@ class _PerformanceScreenState extends BaseState<PerformanceScreen>
       pref.selectedFromDate = startDate;
       pref.toDateToday = endDate;
     }
-  }
+  }*/
 }

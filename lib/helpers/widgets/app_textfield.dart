@@ -116,8 +116,7 @@ class ReadOnlyTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return
-      Container(
+    return Container(
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: Colors.blueAccent, width: 2.0),
@@ -126,7 +125,7 @@ class ReadOnlyTextField extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8.0),
         child: Text(
-          controller.text,
+          controller.text.isNotEmpty ? controller.text : (hintText ?? ""),
           style: const TextStyle(
             fontSize: 16.0, // Adjust size to match the design
             color: Colors.black, // Text color
@@ -134,8 +133,6 @@ class ReadOnlyTextField extends StatelessWidget {
         ),
       ),
     );
-
-
 
 /*    TextFormField(
       controller: controller,

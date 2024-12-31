@@ -54,6 +54,7 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   void dispose() {
     filterBloc.fromDateController.dispose();
     filterBloc.toDateController.dispose();
+    filterBloc.clearSelectedButton();
     //   filterBloc.close();
     super.dispose();
   }
@@ -235,7 +236,8 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
             child: const Text(
               "ñ",
-              style: TextStyle(fontFamily: "Robo", fontSize: 16),
+              style: TextStyle(
+                  fontFamily: "Robo", fontSize: 19, color: Colors.white),
             )),
       ),
     );
@@ -264,6 +266,101 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
   }
 
   void handleFilterButton() {
+    AppMessage.showTestFilterAlertDialog(context,
+        bloc: filterBloc,
+        positiveButtonText: "Show",
+        negativeButtonText: "Cancel", onPositivePressed: () {
+      _checkAndApplyFilter();
+    }, onTimePickerPressed: (bloc) {
+      handleFromDateSelection();
+      return;
+    }, onTimePickerPressedTo: (bloc) {
+      handleToDateSelection();
+      return;
+    });
+  }
+
+  void handleFromDateSelection() {
+    showDatePickerForSingleSelection((selectedDate) {
+      if (selectedDate != null) {
+        final fromDate =
+            DateUtils.dateOnly(selectedDate).toString().split(' ')[0];
+        filterBloc.setFromDateControllerText(fromDate);
+        AppLogger.log("From Date Selected: $fromDate");
+      }
+    });
+  }
+
+  void handleToDateSelection() {
+    showDatePickerForSingleSelection((selectedDate) {
+      if (selectedDate != null) {
+        final toDate =
+            DateUtils.dateOnly(selectedDate).toString().split(' ')[0];
+        filterBloc.setToDateControllerText(toDate);
+        AppLogger.log("To Date Selected: $toDate");
+      }
+    });
+  }
+
+  void _checkAndApplyFilter() {
+    var startDate = filterBloc.fromDateController.text;
+    var endDate = filterBloc.toDateController.text;
+
+    if (startDate.isEmpty || endDate.isEmpty) {
+      AppLogger.log("Either Start Date or End Date is not selected yet.");
+      return;
+    }
+
+    if (DateTime.parse(endDate).isBefore(DateTime.parse(startDate))) {
+      AppLogger.log("Invalid Date Range: End Date cannot be before Start Date");
+      return;
+    }
+    _handleShowFilter();
+  }
+
+  void _handleShowFilter() {
+    String? todayDate = pref.appConfiguration?.config?.today.toString() ?? "";
+    String filter = filterBloc.state.applicableFilter ?? "1";
+
+    var startDate = filterBloc.fromDateController.text;
+    var endDate = filterBloc.toDateController.text;
+
+    _bloc.getDynamicTestTileFromDB(
+      subjectCode: _bloc.state.subjectList
+              ?.elementAt(_tabController?.index ?? 0)
+              .subjectCode ??
+          "",
+      fromDate: startDate,
+      toDate: endDate,
+      category: filter,
+      today: todayDate,
+    );
+
+    AppLogger.log(
+        "Filter applied with: $startDate to $endDate, category: $filter");
+  }
+
+  void showDatePickerForSingleSelection(
+      void Function(DateTime?) onDateSelected) {
+    final config = CalendarDatePicker2WithActionButtonsConfig(
+      calendarType: CalendarDatePicker2Type.single,
+      disableModePicker: true,
+    );
+    AppMessage.showTimePicker(
+      context,
+      initValue: _rangeDatePickerWithActionButtonsWithValue,
+      config: config,
+      valueChanged: (dates) {
+        if (dates.isNotEmpty) {
+          onDateSelected(dates.first);
+        } else {
+          onDateSelected(null);
+        }
+      },
+    );
+  }
+
+  /* void handleFilterButton() {
     AppMessage.showTestFilterAlertDialog(context,
         bloc: filterBloc,
         positiveButtonText: "Show",
@@ -326,5 +423,5 @@ class _DynamicTestListScreenState extends BaseState<DynamicTestListScreen>
       /* bloc.fromDateController.text = startDate;
       bloc.toDateController.text = endDate;*/
     }
-  }
+  }*/
 }

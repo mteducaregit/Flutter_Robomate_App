@@ -367,11 +367,11 @@ class _CourseScreenState extends BaseState<CourseScreen>
     );
   }
 
-  courseModuleItemHandler(ChapterModuleModel chapterModule) {
+  Future<void>courseModuleItemHandler(ChapterModuleModel chapterModule) async{
     showLoader(context);
     try {
       SessionManager.instance.selectedChapterModule = chapterModule;
-      videoBloc
+     await  videoBloc
           .getContentTypeCode(
               modelCode:
                   SessionManager.instance.selectedChapterModule?.moduleCode ??
@@ -382,6 +382,7 @@ class _CourseScreenState extends BaseState<CourseScreen>
             videoBloc.playOnlineVideo(),
             videoBloc.fetchVideoPauseDuration()
           ]).then((result) async {
+            hideLoader(context);
             if (context.deviceType() == ScreenType.mobile) {
               await Navigator.pushNamed(context, Routes.videoPlayScreen,
                   arguments: {
@@ -392,7 +393,6 @@ class _CourseScreenState extends BaseState<CourseScreen>
           });
         }
       });
-      hideLoader(context);
     } catch (e) {
       hideLoader(context);
       AppMessage.errorMessage("$e");

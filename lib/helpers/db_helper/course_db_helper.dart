@@ -243,7 +243,9 @@ class CourseDBHelper {
         return List<ChapterModuleModel>.from(
             chapterModuleList.map((x) => ChapterModuleModel.fromJson(x)));
       }
-    } catch (e) {}
+    } catch (e) {
+      AppLogger.log(e.toString());
+    }
     return [];
   }
 

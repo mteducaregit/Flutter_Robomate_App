@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/cubits/login/login_cubit.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/utils/data_base_copy.dart';
 import 'package:robomate/utils/mt_constants.dart';
@@ -25,6 +26,7 @@ class PostLogin {
   }
 
   Future doTask() async {
+    try {
     var productDatabaseName =
         SessionManager.instance.selectedProduct.productCode;
     var productCode = SessionManager.instance.selectedProduct.productCode;
@@ -89,50 +91,53 @@ class PostLogin {
         }
       }
     }
-    HomeBloc homeBloc = HomeBloc();
-    await homeBloc
-        .checkProductDBExist(
-            SessionManager.instance.selectedProduct.productCode)
-        .then((value) async {
-      if ((value == true)) {
-        await homeBloc.getCoursePath().then((value) async {
-          if (value) {
-            homeBloc.insertColumnInCourseDB();
-            _loginCubit.getConfigs();
-            Map<String, dynamic> afEventValue = {
-              "af_customer_user_id": _bloc.pref.userModel?.userCode ?? ""
-            };
-            Map<String, dynamic> eventValue = {
-              "customer_user_id": _bloc.pref.userModel?.userCode ?? ""
-            };
 
-            Utils.AFLogEvent("af_login", afEventValue);
-            Utils.FALogEvent("login", eventValue);
-            Utils.FLlogEvent("login", eventValue);
-          }
-        });
-      } else {
-        if (_bloc.pref.sdCartLocation) {
-          // await handleOnlineVia();
-          handleOffile = false;
-          handleOnline = true;
-          Map<String, dynamic> afEventValue = {
-            "af_customer_user_id": _bloc.pref.userModel?.userCode ?? ""
-          };
-          Map<String, dynamic> eventValue = {
-            "customer_user_id": _bloc.pref.userModel?.userCode ?? ""
-          };
+       HomeBloc homeBloc = HomeBloc();
+       await homeBloc.checkProductDBExist(
+           SessionManager.instance.selectedProduct.productCode)
+           .then((value) async {
+         if ((value == true)) {
+           await homeBloc.getCoursePath().then((value) async {
+             if (value) {
+               homeBloc.insertColumnInCourseDB();
+               _loginCubit.getConfigs();
+               Map<String, dynamic> afEventValue = {
+                 "af_customer_user_id": _bloc.pref.userModel?.userCode ?? ""
+               };
+               Map<String, dynamic> eventValue = {
+                 "customer_user_id": _bloc.pref.userModel?.userCode ?? ""
+               };
 
-          Utils.AFLogEvent("af_login", afEventValue);
-          Utils.FALogEvent("login", eventValue);
-          Utils.FLlogEvent("login", eventValue);
-        } else {
-          handleOffile = true;
-          handleOnline = false;
-          // await showSDCardAlert();
-        }
-      }
-    });
+               Utils.AFLogEvent("af_login", afEventValue);
+               Utils.FALogEvent("login", eventValue);
+               Utils.FLlogEvent("login", eventValue);
+             }
+           });
+         } else {
+           if (_bloc.pref.sdCartLocation) {
+             // await handleOnlineVia();
+             handleOffile = false;
+             handleOnline = true;
+             Map<String, dynamic> afEventValue = {
+               "af_customer_user_id": _bloc.pref.userModel?.userCode ?? ""
+             };
+             Map<String, dynamic> eventValue = {
+               "customer_user_id": _bloc.pref.userModel?.userCode ?? ""
+             };
+
+             Utils.AFLogEvent("af_login", afEventValue);
+             Utils.FALogEvent("login", eventValue);
+             Utils.FLlogEvent("login", eventValue);
+           } else {
+             handleOffile = true;
+             handleOnline = false;
+             // await showSDCardAlert();
+           }
+         }
+       });
+     }catch(e){
+      AppLogger.log(e.toString());
+     }
   }
 
   Future getUserDetails() async {
@@ -144,10 +149,10 @@ class PostLogin {
     await Future.wait([
       _bloc.getAllLMSCourseList(),
     ]).then((results) async {
-      if (_bloc.pref.selectedProduct != null &&
-          _bloc.pref.selectedProduct!.productCode.isEmptyString) {
+      if (_bloc.pref.selectedProduct!.productCode.isEmptyString) {
         await doTask();
       } else {
+        _loginCubit.insertColumnInCourseDB();
         Map<String, dynamic> afEventValue = {
           "af_customer_user_id": _bloc.pref.userModel?.userCode ?? ""
         };

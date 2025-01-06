@@ -36,9 +36,11 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
   int selected = 0;
   String? chapterCode;
   bool isExpanded = false;
+  List<TopicModel>? topicList=[];
 
   @override
   void initState() {
+    topicList=widget.chapter?.topicList ;
     videoBloc = context.read<VideoPlayBloc>();
   //  WidgetsBinding.instance.addPostFrameCallback((_) {
       if (widget.isIndexExpanded) {
@@ -150,15 +152,20 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
             }
           },
           children: List.generate(
-            state.topicList.isNotEmpty
+            topicList?.isNotEmpty==true ?
+            (topicList?.length??0)
+                : (state.topicList.isNotEmpty
                 ? state.topicList.length
-                : widget.chapter?.chapterModuleList?.length ?? 0,
+                : widget.chapter?.chapterModuleList?.length ?? 0),
             (index) {
-              return state.topicList.isNotEmpty
+              return topicList?.isNotEmpty==true ?
+              buildChapterModuleItem(
+                  topicList!.elementAt(index), index)
+               : (state.topicList.isNotEmpty
                   ? buildChapterModuleItem(
                       state.topicList.elementAt(index), index)
                   : buildModule(
-                      widget.chapter?.chapterModuleList?.elementAt(index));
+                      widget.chapter?.chapterModuleList?.elementAt(index)));
             },
           ),
         );
@@ -332,12 +339,12 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
     );
   }
 
-  void courseModuleItemHandler(ChapterModuleModel chapterModule) {
+  Future<void> courseModuleItemHandler(ChapterModuleModel chapterModule) async{
     showLoader(context);
     try {
       SessionManager.instance.selectedChapterModule = chapterModule;
 
-      videoBloc
+      await  videoBloc
           .getCachedVideoPlayState(
               SessionManager.instance.selectedChapterModule?.moduleCode ?? "")
           .then((value) async {
@@ -352,7 +359,7 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                 });
           }
         } else {
-          videoBloc
+         await videoBloc
               .getContentTypeCode(
                   modelCode: SessionManager
                           .instance.selectedChapterModule?.moduleCode ??
@@ -373,6 +380,9 @@ class _ChapterListItemContainer extends BaseState<ChapterListItemContainer> {
                       });
                 }
               });
+            }else{
+              hideLoader(context);
+          AppMessage.errorMessage("Unknown Error");
             }
           });
         }

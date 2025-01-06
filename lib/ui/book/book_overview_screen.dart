@@ -403,12 +403,12 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
                           (state.bookDownloadValue ?? 0) > 0)
                         Expanded(
                           child: Text(
-                            "Is Downloading",
+                            "Downloading...",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const PoppinsTextStyle.bold(
-                                    color: Colors.black54)
-                                .size12(),
+                            style:
+                                const PoppinsTextStyle.bold(color: Colors.white)
+                                    .size12(),
                           ),
                         )
                       else
@@ -573,8 +573,10 @@ class _BookOverViewState extends BaseState<BookOverViewScreen> {
   Text buildDownloadStart(double value) {
     print("-----");
     return Text(
-      value.toInt().toString(),
-      style: const PoppinsTextStyle.bold().size16(),
+      "${value.toInt().toString()}%",
+      //  value.toInt().toString(),
+      style:
+          const PoppinsTextStyle.bold().size16().copyWith(color: Colors.white),
     );
   }
 

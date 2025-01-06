@@ -7,6 +7,10 @@ import 'package:robomate/repository/auth_repo.dart';
 import 'package:robomate/utils/post_login.dart';
 import 'package:robomate/utils/session_manager.dart';
 
+import '../../helpers/db_helper/course_db_helper.dart';
+import '../../klt/features/upload/answer_rearrange.dart';
+import '../../utils/course_db_table_column.dart';
+
 part 'login_state.dart';
 
 class LoginCubit extends BaseCubit<LoginState> {
@@ -141,5 +145,61 @@ class LoginCubit extends BaseCubit<LoginState> {
     PostLogin postLogin = PostLogin();
     await postLogin.mainMethod();
     emit(PostLoginCompleted());
+  }
+  Future<void> insertColumnInCourseDB() async {
+    CourseDBHelper.dbPath = await getProductDatabasePath() ?? '';
+    CourseDBHelper.dbName =
+    '${SessionManager.instance.selectedProduct.productCode}.db';
+
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableQuestion,
+        CourseDBTableColumn.columnQuestionInstruction,
+        "TEXT");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableQuestion,
+        CourseDBTableColumn.columnQuestionMatchA,
+        "TEXT");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableQuestion,
+        CourseDBTableColumn.columnQuestionMatchB,
+        "TEXT");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableQuestion,
+        CourseDBTableColumn.columnQuestionMatchC,
+        "TEXT");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableEOLSubjAnswerSheetDetails,
+        CourseDBTableColumn.columnSubjectAnswerSheetSequenceName,
+        "TEXT");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableEOCSubjAnswerSheetDetails,
+        CourseDBTableColumn.columnSubjectAnswerSheetSequenceName,
+        "TEXT");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableTest,
+        CourseDBTableColumn.columnTestUpdateStatus,
+        "INTEGER DEFAULT 0");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableSubject,
+        CourseDBTableColumn.columnSubjectIsNew,
+        "TEXT");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableContentStructure,
+        CourseDBTableColumn.columnContentAVChanged,
+        "INTEGER DEFAULT 0");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableContentStructure,
+        CourseDBTableColumn.columnContentDownloadState,
+        "INTEGER DEFAULT 0");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableContentStructure,
+        CourseDBTableColumn.columnContentVideoPlayResumePosition,
+        "TEXT DEFAULT '0'");
+    CourseDBHelper.insertColumnIfNotAvailableInTable(
+        CourseDBTableColumn.tableContentStructure,
+        CourseDBTableColumn.columnContentVideoPlayResumeWindow,
+        "INTEGER DEFAULT 0");
+
+    pref.isPerformanceRestoreAfterQRCode = true;
   }
 }

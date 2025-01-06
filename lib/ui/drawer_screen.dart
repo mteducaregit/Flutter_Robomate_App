@@ -52,7 +52,227 @@ class _AppDrawerState extends BaseState<AppDrawer> {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      child: Column(
+        child: Column(
+      children: [
+        Container(
+          width: 100.h,
+          color: primaryColor,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              vSpace(5.h),
+              _profilePic(url: _userModel.profilePic ?? ''),
+              vSpace(1.h),
+              Text(
+                "${_userModel.firstName ?? ""} ${_userModel.lastName ?? ""} ",
+                style: PoppinsTextStyle.semiBold().size16().colorWhite(),
+              ),
+              Text(
+                SessionManager.instance.selectedProduct.productName.toString(),
+                style: const PoppinsTextStyle.light().size12().colorWhite(),
+              ),
+              /*  Text(
+                'CLASS',
+                style: const PoppinsTextStyle.light().size12().colorWhite(),
+              ),*/
+              vSpace(2.h),
+            ],
+          ),
+        ),
+        ListTile(
+          leading: const Text(
+            "ÿ",
+            style: TextStyle(
+              fontFamily: 'Robo',
+              fontSize: 25,
+              color: Colors.black,
+            ),
+          ),
+          title: const Text(
+            'My Profile',
+            style: const TextStyle(
+              fontFamily: "OpenSans",
+            ),
+          ),
+          onTap: () {
+            Navigator.pop(context);
+            Navigator.of(context).pushNamed(Routes.profileScreen);
+          },
+        ),
+        ListTile(
+          leading: const Text(
+            "Ć",
+            style: TextStyle(
+              fontFamily: 'Robo',
+              fontSize: 25,
+              color: Colors.black,
+            ),
+          ),
+          title: const Text(
+            'Courses',
+            style: const TextStyle(
+              fontFamily: "OpenSans",
+            ),
+          ),
+          onTap: () async {
+            var result = await Navigator.pushNamed(
+                context, Routes.subscribedCourseScreen);
+            if (result != null && result == true) {
+              setState(() {
+                homeBloc.getContentRatingAndTestRanking(context);
+                homeBloc.getSubjectList(
+                    SessionManager.instance.selectedProduct.productCode ?? "");
+              });
+              Navigator.pop(context);
+            } else {
+              Navigator.pop(context);
+            }
+          },
+        ),
+        ListTile(
+          leading: const Text(
+            "ņ",
+            style: TextStyle(
+              fontFamily: 'Robo',
+              fontSize: 25,
+              color: Colors.black,
+            ),
+          ),
+          title: const Text(
+            'Test',
+            style: const TextStyle(
+              fontFamily: "OpenSans",
+            ),
+          ),
+          onTap: () {
+            handleTestContainer(homeBloc.state);
+          },
+        ),
+        ListTile(
+          leading: const Text(
+            "Ů",
+            style: TextStyle(
+              fontFamily: 'Robo',
+              fontSize: 25,
+              color: Colors.black,
+            ),
+          ),
+          title: const Text(
+            'Books',
+            style: const TextStyle(
+              fontFamily: "OpenSans",
+            ),
+          ),
+          onTap: () {
+            getBooks(homeBloc.state);
+          },
+        ),
+        ListTile(
+          leading: const Text(
+            "S",
+            style: TextStyle(
+              fontFamily: 'Robo',
+              fontSize: 25,
+              color: Colors.black,
+            ),
+          ),
+          title: const Text(
+            'Sync Course Data',
+            style: const TextStyle(
+              fontFamily: "OpenSans",
+            ),
+          ),
+          onTap: () {
+            handleSynchronize();
+            goToSynchronizePage();
+          },
+        ),
+        ListTile(
+          leading: const Text(
+            "@",
+            style: TextStyle(
+              fontFamily: 'Robo',
+              fontSize: 25,
+              color: Colors.black,
+            ),
+          ),
+          title: const Text(
+            'Share This App',
+            style: const TextStyle(
+              fontFamily: "OpenSans",
+            ),
+          ),
+          onTap: () {
+            Navigator.pop(context);
+            Share.share(
+                'Hey! My personal study coach, Robomate+ free study app, has helped me to improve my scores instantly. I think you should try too. Download the app using my referral code now. \n  http://m.onelink.me/db86e4b9',
+                subject: "Share Robomate+");
+          },
+        ),
+        ListTile(
+          leading: const Text(
+            "ÿ",
+            style: TextStyle(
+              fontFamily: 'Robo',
+              fontSize: 25,
+              color: Colors.black,
+            ),
+          ),
+          title: const Text(
+            'About Robomate+',
+            style: const TextStyle(
+              fontFamily: "OpenSans",
+            ),
+          ),
+          onTap: () {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AboutUsDialog();
+              },
+            );
+          },
+        ),
+        const Spacer(),
+        ListTile(
+          title: Text(
+            'Privacy Policy',
+            style:
+                const PoppinsTextStyle.semiBold().size14().colorBlue().fw500(),
+            textAlign: TextAlign.center,
+          ),
+          onTap: () {
+            Navigator.pop(context);
+            goToTermsAndConditions();
+          },
+        ),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+          child: OutlinedButton(
+            onPressed: () {
+              showLogoutAlert();
+            },
+            style: OutlinedButton.styleFrom(
+              side: BorderSide(
+                  color: Colors.redAccent[700]!, width: 1.5), // Red border
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(0.0), // Sharp edges
+              ),
+              textStyle:
+                  const PoppinsTextStyle.semiBold(color: Colors.red).size16(),
+              foregroundColor: Colors.redAccent[700], // Red text color
+            ),
+            child: const Text("Logout"),
+          ),
+        ),
+        if (context.deviceType() == ScreenType.tablet)
+          const Spacer()
+        else
+          vSpace(10),
+      ],
+    ) /*Column(
         children: [
         Container(
         width: 100.h,
@@ -228,20 +448,19 @@ class _AppDrawerState extends BaseState<AppDrawer> {
           const Spacer()
           // vSpace(10),
         ],
-      ),
-    );
+      ),*/
+        );
   }
 
   Widget _profilePic({required String url}) {
-    return
-      ProfilePic(url:url);
+    return ProfilePic(url: url);
 /*      CircleAvatar(
       radius: 50,
       backgroundImage: CachedNetworkImageProvider(
         url,
       ),
     );*/
-   // return ProfilePic(url: url);
+    // return ProfilePic(url: url);
   }
 
   showLogoutAlert() {

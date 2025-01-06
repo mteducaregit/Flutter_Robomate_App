@@ -52,7 +52,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
   BuildContext? _dialogContext;
   bool _isDialogOpen = false;
   String? selecteProduct;
-   late ChapterCodeCubit _chapterBloc ;
+  late ChapterCodeCubit _chapterBloc;
 
   @override
   void initState() {
@@ -81,7 +81,7 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
     _homeScreenCubit6.getYoutubeTblstList();
     _homeScreenCubit4.getSubjectList();
 
-    _chapterBloc =ChapterCodeCubit();
+    _chapterBloc = ChapterCodeCubit();
     _initialBloc.stream.listen((state) {
       if (state is DownloadProgress) {
         _dialogContext = context;
@@ -163,15 +163,14 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                       builder: (context, state) {
                         if (state is BannerPicsState) {
                           return BannerView(banners: state.response.banner!);
-                        } else if(state is BannerPicsLocalState) {
+                        } else if (state is BannerPicsLocalState) {
                           return BannerView(banners: state.response.banner!);
-                        } else{
+                        } else {
                           return Container(
                             height: AppHelper.instance.isTablet(context)
                                 ? 33.h
                                 : 200,
-                            margin:
-                            const EdgeInsets.symmetric(horizontal: 0.0),
+                            margin: const EdgeInsets.symmetric(horizontal: 0.0),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(0.0),
                               image: DecorationImage(
@@ -305,40 +304,40 @@ class _HomeScreen2State extends BaseState<HomeScreen2>
                       final result = await Navigator.pushNamed(
                           context, Routes.qrScannerScreen);
                       if (result != null) {
-    final data = result as Map<String, dynamic>;
-    print("print scan result ----> ${result}");
+                        final data = result as Map<String, dynamic>;
+                        print("print scan result ----> ${result}");
 
-if(data.containsKey("chapterCode")){
-    setState(() {
-    _bloc.getContentRatingAndTestRanking(context);
-    productDownload();
-    _homeScreenCubit4.getSubjectList();
-    selecteProduct = SessionManager
-        .instance.selectedProduct.productName
-        .toString();
-    print("Product Name ----->${selecteProduct}");
-    });
+                        if (data.containsKey("chapterCode")) {
+                          setState(() {
+                            _bloc.getContentRatingAndTestRanking(context);
+                            productDownload();
+                            _homeScreenCubit4.getSubjectList();
+                            selecteProduct = SessionManager
+                                .instance.selectedProduct.productName
+                                .toString();
+                            print("Product Name ----->${selecteProduct}");
+                          });
 
-    String targetSubjectCode = data['subjectCode'];
-    var subjectIndex=-1;
-    subjectIndex= await _bloc.getSubjectIndexFromSubjectList(targetSubjectCode: targetSubjectCode, productCode: selecteProduct??"");
-    if (subjectIndex != -1) {
-    goToSubjectDetailsScreen(
-    SessionManager.instance.listSubject
-        .elementAt(subjectIndex),
-    subjectIndex,
-    );
-    } else {
-    AppMessage.errorMessage("Subject is not in the product");
-    }
-
-    }
-else{
-  handleQRCodeReturn(data.toString());
-}
+                          String targetSubjectCode = data['subjectCode'];
+                          var subjectIndex = -1;
+                          subjectIndex =
+                              await _bloc.getSubjectIndexFromSubjectList(
+                                  targetSubjectCode: targetSubjectCode,
+                                  productCode: selecteProduct ?? "");
+                          if (subjectIndex != -1) {
+                            goToSubjectDetailsScreen(
+                              SessionManager.instance.listSubject
+                                  .elementAt(subjectIndex),
+                              subjectIndex,
+                            );
+                          } else {
+                            AppMessage.errorMessage(
+                                "Subject is not in the product");
+                          }
+                        } else {
+                          handleQRCodeReturn(data.toString());
+                        }
                       }
-                      
-                      
                     },
                   );
                 } else {
@@ -393,10 +392,17 @@ else{
           children: [
             IconButton(
               onPressed: () => handleSyncActionBar(),
-              icon: const Icon(
+              icon: const Text(
+                "S",
+                style: TextStyle(
+                  fontFamily: 'Robo',
+                  fontSize: 25,
+                  color: Colors.white,
+                ),
+              ), /*Icon(
                 Icons.cloud_sync,
                 color: Colors.white,
-              ),
+              ),*/
             ),
             BlocBuilder<HomeScreenCubit, HomeScreenState>(
               bloc: _homeScreenCubit1,
@@ -570,6 +576,29 @@ else{
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+            Text("Schedule",
+                style: const TextStyle(
+                        fontFamily: "OpenSans", color: Colors.indigo)
+                    .size17()
+                // PoppinsTextStyle.medium(color: Colors.blueAccent).size16(),
+                ),
+            Text(
+              ">",
+              style: const TextStyle(fontFamily: "Robo", color: Colors.indigo)
+                  .size17(),
+            ),
+          ],
+        ),
+      ),
+    ); /*Container(
+      height: 50,
+      width: 100.w,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: InkWell(
+        onTap: () => goToMySchedulePage(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
             Text(
               "Schedule",
               style: const PoppinsTextStyle.medium(color: Colors.blueAccent)
@@ -582,7 +611,7 @@ else{
           ],
         ),
       ),
-    );
+    );*/
   }
 
   Widget buildSubjectList() {

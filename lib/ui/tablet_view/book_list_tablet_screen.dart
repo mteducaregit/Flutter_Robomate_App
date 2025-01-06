@@ -50,6 +50,15 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
     _tabController =
         TabController(length: _tabs.length, vsync: this, initialIndex: 0);
     _tabController?.addListener(_handleTabSelection);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final firstBook = _bloc.state.bookItems?.first;
+      if (firstBook != null) {
+        saveBookToc(firstBook);
+        setState(() {
+          _selectedIndex = 0;
+        });
+      }
+    });
   }
 
   void _handleTabSelection() {
@@ -59,6 +68,13 @@ class _BookListTabletScreenState extends BaseState<BookListTabletScreen>
             .id,
         _tabController?.index ?? 0);
     setState(() {});
+    final firstBook = _bloc.state.bookItems?.first;
+    if (firstBook != null) {
+      saveBookToc(firstBook);
+      setState(() {
+        _selectedIndex = 0;
+      });
+    }
   }
 
   @override

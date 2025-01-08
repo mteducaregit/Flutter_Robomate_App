@@ -26,7 +26,7 @@ import '../../utils/utils.dart';
 import '../../helpers/widgets/loader.dart';
 
 class QrScannerScreen extends BasePage {
-  QrScannerScreen({Key? key}) : super(key: key);
+  const QrScannerScreen({Key? key}) : super(key: key);
 
   @override
   State<QrScannerScreen> createState() => _QrScannerScreenState();
@@ -40,7 +40,7 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   late final HomeBloc _bloc = HomeBloc();
   final SignInBloc _signInBloc = SignInBloc();
   SubjectDetailsBloc subBloc = SubjectDetailsBloc();
-  ChapterCodeCubit _chapterBloc = ChapterCodeCubit();
+  final ChapterCodeCubit _chapterBloc = ChapterCodeCubit();
   String? appName;
   bool isFromLMSCategory = false;
   String? chapterCodeHandel;
@@ -88,21 +88,47 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
                   Navigator.pop(context);
                 },
               ),
-              const Text(
-                'Scanning will start automatically',
-                style: PoppinsTextStyle.semiBold(),
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Flexible(
-                child: SizedBox(
-                  width: MediaQuery.of(context).size.width * .8,
-                  height: MediaQuery.of(context).size.width * .8,
-                  child: QRView(
-                    key: qrKey,
-                    onQRViewCreated: _onQRViewCreated,
-                  ),
+            ),
+            body: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: SizedBox(
+                width: MediaQuery.of(context).size.width,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Place the QR code inside the Area',
+                      style: PoppinsTextStyle.bold(),
+                    ),
+                    const Text(
+                      'Scanning will start automatically',
+                      style: PoppinsTextStyle.semiBold(),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: MediaQuery.of(context).size.width * .8,
+                      height: MediaQuery.of(context).size.width * .8,
+                      child: QRView(
+                        key: qrKey,
+                        onQRViewCreated: _onQRViewCreated,
+                      ),
+                    ),
+                    const SizedBox(height: 30),
+                    CircleAvatar(
+                      backgroundColor: primaryColor,
+                      child: IconButton(
+                        onPressed: () async {
+                          await controller?.toggleFlash();
+                          isFlashOn = !isFlashOn;
+                          setState(() {});
+                        },
+                        icon: Icon(
+                          isFlashOn ? Icons.flash_off : Icons.flash_on,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -118,13 +144,58 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   void _onQRViewCreated(QRViewController controller) {
     this.controller = controller;
     controller.scannedDataStream.listen((scanData) {
-      Navigator.pop(context, scanData.code);
-    });
-  }
-  /* setState(() {
+      controller.pauseCamera();
+
+      try {
+        if (scanData.code == null || scanData.code!.isEmpty) {
+          AppMessage.errorMessage("Empty QR code data.");
+        }
+
+        Map<String, dynamic> data = jsonDecode(scanData.code!);
+        if (data.containsKey('productCode')) {
+          if (data.containsKey('subjectCode') &&
+              data.containsKey('chapterCode')) {
+            var productCode = data['productCode'].toString();
+            var subjectCode = data['subjectCode'].toString();
+            var chapterCode = data['chapterCode'].toString();
+            chapterCodeHandel = chapterCode;
+            context
+                .read<ChapterCodeCubit>()
+                .setChapterCodeHandel(chapterCodeHandel);
+            subjectCodes = subjectCode;
+            List<ProductModel> filteredProducts =
+                _filterProductsByCode(productCode);
+            if (filteredProducts.isEmpty) {
+              AppMessage.errorMessage("Product not found.");
+              return;
+            }
+            SessionManager.instance.selectedProduct = filteredProducts.first;
+
+            /* SessionManager.instance.selectedSubject = SubjectListModel(
+            subjectCode: subjectCode,
+          );*/
+
+            saveCourseAndRefresh(SessionManager.instance.selectedProduct);
+          } else {
+            AppMessage.errorMessage("Missing fields in QR code data.");
+          }
+        } else {
+          Map<String, dynamic> jsonObject = jsonDecode(scanData.code!);
+
+          Navigator.pop(
+            context,
+            {
+              "type": jsonObject["type"],
+              "url": jsonObject["url"],
+            },
+          );
+        }
+      } catch (e) {
+        AppMessage.errorMessage("Invalid QR code format.");
+      }
+      setState(() {
         result = scanData;
       });
-
     });
   }
 
@@ -271,13 +342,13 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   }
 
   gotoHomeScreen() async {
-      Navigator.pop(
-        context,
-        {
-          "chapterCode": chapterCodeHandel,
-          "subjectCode": subjectCodes,
-        },
-      );
+    Navigator.pop(
+      context,
+      {
+        "chapterCode": chapterCodeHandel,
+        "subjectCode": subjectCodes,
+      },
+    );
   }
 
   Future<void> handleOnlineVia() async {
@@ -311,18 +382,18 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
   }
 
   Future<void> _openSDFilePicker() async {
-    String _filePath = '';
+    String filePath = '';
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['txt'],
     );
 
     if (result != null) {
-      _filePath = result.files.single.path!;
+      filePath = result.files.single.path!;
 
-      if (_filePath.contains(MtConstants.externalSDCardLocName)) {
+      if (filePath.contains(MtConstants.externalSDCardLocName)) {
         String sdcardPath =
-            '${_filePath.substring(0, _filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
+            '${filePath.substring(0, filePath.lastIndexOf('/'))}/${MtConstants.rootFolderName}';
 
         pref.sdcardLocation = sdcardPath;
         pref.sdCartLocation = true;
@@ -334,5 +405,5 @@ class _QrScannerScreenState extends BaseState<QrScannerScreen> {
     } else {
       AppMessage.errorMessage("Unable to find sdcard location.");
     }
-  }*/
+  }
 }

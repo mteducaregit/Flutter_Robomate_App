@@ -1,13 +1,15 @@
 // ignore_for_file: constant_pattern_never_matches_value_type
 
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:firebase_core/firebase_core.dart';
 // import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 // import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-
+import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -20,10 +22,13 @@ import 'package:robomate/bloc/subject_details/test_list_bloc.dart';
 import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
 import 'package:robomate/cubits/login/login_cubit.dart';
 import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
+import 'package:robomate/helpers/af_helper.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
+import 'package:robomate/ui/widgets/error_widget_class.dart';
+import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import 'bloc/performance_bloc.dart';
@@ -33,11 +38,13 @@ import 'bloc/solution_popup_bloc.dart';
 import 'bloc/subject_details/revision_bloc.dart';
 import 'bloc/subject_details/test_bloc.dart';
 import 'bloc/subject_details/video_play_bloc.dart';
+import 'cache/VideoPlayStateAdapter.dart';
 import 'cache/ProductContentDetailModelAdapter.dart';
 import 'cache/VNotesModelAdapter.dart';
-import 'cache/VideoPlayStateAdapter.dart';
+import 'fcm/notification_service.dart';
 import 'klt/core/bloc/test_blocs.dart';
 import 'klt/core/di/di.dart';
+import 'models/notification_model.dart';
 
 void main() async {
   runZonedGuarded(() async {
@@ -115,14 +122,14 @@ Future<bool> isTablet() async {
 
 Future<void> setupFirebase() async {
   try {
-    // await Firebase.initializeApp(
-    //   options: const FirebaseOptions(
-    //     apiKey: "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8",
-    //     appId: "1:682514296619:android:7f085b72e2d668d7",
-    //     messagingSenderId: "682514296619",
-    //     projectId: "robomate-1110",
-    //   ),
-    // );
+    await Firebase.initializeApp(
+      options: const FirebaseOptions(
+        apiKey: "AIzaSyB_6OiKh1KGfcG0r-gdW15fjRF9FdSEJY8",
+        appId: "1:682514296619:android:7f085b72e2d668d7",
+        messagingSenderId: "682514296619",
+        projectId: "robomate-1110",
+      ),
+    );
 
     // FirebaseMessaging messaging = FirebaseMessaging.instance;
     // FirebaseMessaging.instance.getToken().then((value) {

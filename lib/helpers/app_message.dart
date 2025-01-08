@@ -381,7 +381,7 @@ class AppMessage {
                     flex: 1,
                     child: Text(
                       "From",
-                      style: const PoppinsTextStyle.medium().size16(),
+                      style: PoppinsTextStyle.medium().size16(),
                     ),
                   ),
                   Expanded(
@@ -401,7 +401,14 @@ class AppMessage {
             padding: const EdgeInsets.all(8.0),
             child: InkWell(
               onTap: () async {
-                if (!(state.isAllChecked ?? true)) {
+                if (state.isAllChecked == false) {
+                  AppLogger.log("timePicker open");
+                  onTimePickerPressedTo(bloc);
+                } else {
+                  null;
+                }
+                /*  if (onTimePickerPressed != null &&
+                    !(state.isAllChecked ?? true)) {
                   DateTime? selectedToDate = await showDatePicker(
                     context: context,
                     initialDate: DateTime.now(),
@@ -432,7 +439,7 @@ class AppMessage {
                     flex: 1,
                     child: Text(
                       "To",
-                      style: const PoppinsTextStyle.medium().size16(),
+                      style: PoppinsTextStyle.medium().size16(),
                     ),
                   ),
                   Expanded(
@@ -460,7 +467,7 @@ class AppMessage {
           builder: (context, state) {
             return Dialog(
               insetPadding: EdgeInsets.zero, // Removes default padding
-              shape: const RoundedRectangleBorder(
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.zero, // Removes rounded corners
               ),
               child: Container(
@@ -512,21 +519,19 @@ class AppMessage {
                             TextButton(
                               onPressed: () {
                                 Navigator.of(context).pop();
-                                if (onNegativePressed != null) {
+                                if (onNegativePressed != null)
                                   onNegativePressed();
-                                }
                               },
                               child: Text(
                                 negativeButtonText!,
-                                style: const TextStyle(color: Colors.grey),
+                                style: TextStyle(color: Colors.grey),
                               ),
                             ),
                             ElevatedButton(
                               onPressed: () {
                                 Navigator.of(context).pop();
-                                if (onPositivePressed != null) {
+                                if (onPositivePressed != null)
                                   onPositivePressed();
-                                }
                               },
                               style: ElevatedButton.styleFrom(
                                 shape: const RoundedRectangleBorder(
@@ -537,7 +542,7 @@ class AppMessage {
                               ),
                               child: Text(
                                 positiveButtonText!,
-                                style: const TextStyle(color: Colors.white),
+                                style: TextStyle(color: Colors.white),
                               ),
                             ),
                           ],
@@ -587,28 +592,27 @@ class AppMessage {
   static void showAddRevisionListDialog(
       BuildContext context, bool isRemoveInRevision) {
     showGeneralDialog(
-      barrierColor: Colors.black.withOpacity(0.5),
-      transitionBuilder: (context, a1, a2, widget) {
-        return Transform.scale(
-          scale: a1.value,
-          child: Opacity(
-            opacity: a1.value,
-            child: AlertDialog(
-              shape:
-                  OutlineInputBorder(borderRadius: BorderRadius.circular(16.0)),
-              content: RevisionAddLayoutContainer(isRemoveInRevision),
+        barrierColor: Colors.black.withOpacity(0.5),
+        transitionBuilder: (context, a1, a2, widget) {
+          return Transform.scale(
+            scale: a1.value,
+            child: Opacity(
+              opacity: a1.value,
+              child: AlertDialog(
+                shape: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16.0)),
+                content: RevisionAddLayoutContainer(isRemoveInRevision),
+              ),
             ),
-          ),
-        );
-      },
-      transitionDuration: const Duration(milliseconds: 400),
-      barrierDismissible: true,
-      barrierLabel: '',
-      context: context,
-      pageBuilder: (context, animation1, animation2) {
-        return const Text('PAGE BUILDER');
-      },
-    );
+          );
+        },
+        transitionDuration: Duration(milliseconds: 400),
+        barrierDismissible: true,
+        barrierLabel: '',
+        context: context,
+        pageBuilder: (context, animation1, animation2) {
+          return Text('PAGE BUILDER');
+        });
   }
 
   static void showContentTokenDialog(
@@ -913,20 +917,27 @@ class AppMessage {
       return InkWell(
         onTap: () {
           AppLogger.log("timePicker  ${state.isCustomChecked}");
-          if (state.isCustomChecked == true) {
+
+          if (onTimePickerPressed != null && state.isCustomChecked == true) {
             AppLogger.log("timePicker open");
             onTimePickerPressed(bloc);
+          } else {
+            null;
           }
         },
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    "From",
-                    style: const PoppinsTextStyle.medium().size16(),
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: Text(
+                      "From",
+                      style: const PoppinsTextStyle.medium().size16(),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -938,16 +949,43 @@ class AppMessage {
                       hintText: state.labelText,
                     ),
                   ),
-                )
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    "To",
-                    style: const PoppinsTextStyle.medium().size16(),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: InkWell(
+                  onTap: () {
+                    AppLogger.log("timePicker To  ${state.isCustomChecked}");
+
+                    if (onTimePickerPressed != null &&
+                        state.isCustomChecked == true) {
+                      AppLogger.log("timePicker open");
+                      onTimePickerPressedTo(bloc);
+                    } else {
+                      null;
+                    }
+                  },
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 1,
+                        child: Text(
+                          "To",
+                          style: const PoppinsTextStyle.medium().size16(),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 4,
+                        child: ReadOnlyTextField(
+                          isReadOnly: true,
+                          controller: bloc.toDateController,
+                          keyboardType: TextInputType.text,
+                          hintText: state.labelText,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -1274,12 +1312,12 @@ class AppMessage {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16.0), // Adjust spacing as needed
+                      SizedBox(height: 16.0), // Adjust spacing as needed
                       Text(
-                          '$appName is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
-                          style: const PoppinsTextStyle.medium(
+                          '${appName} is unable to locate the SDcard. Please ensure R+ SDCard is inserted in the device.\nSelect an apropriate action to continue.',
+                          style: PoppinsTextStyle.medium(
                               fontSize: 12, color: Colors.black87)),
-                      const SizedBox(height: 16.0), // Adjust spacing as needed
+                      SizedBox(height: 16.0), // Adjust spacing as needed
                       Column(
                         mainAxisAlignment: MainAxisAlignment.end,
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -1293,7 +1331,7 @@ class AppMessage {
                                     fontSize: 14,
                                     color: HexColor.fromHex("#E68E24"))),
                           ),
-                          const SizedBox(
+                          SizedBox(
                               width:
                                   16.0), // Adjust spacing between buttons as needed
                           TextButton(
@@ -1444,47 +1482,44 @@ class AppMessage {
       builder: (BuildContext context) {
         return PopScope(
           child: AlertDialog(
-            contentPadding: const EdgeInsets.all(16),
+            contentPadding: EdgeInsets.all(16),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   "You can resume unsubmitted test.",
                   style: PoppinsTextStyle.bold(),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text("Answered",
+                    Text("Answered",
                         style: PoppinsTextStyle.medium(color: Colors.green)),
                     Text(answered,
-                        style:
-                            const PoppinsTextStyle.medium(color: Colors.green)),
+                        style: PoppinsTextStyle.medium(color: Colors.green)),
                   ],
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text("Un Answered",
+                    Text("Un Answered",
                         style: PoppinsTextStyle.medium(color: Colors.red)),
                     Text(unanswered,
-                        style:
-                            const PoppinsTextStyle.medium(color: Colors.red)),
+                        style: PoppinsTextStyle.medium(color: Colors.red)),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text("Time Remaining",
-                        style: PoppinsTextStyle.medium()),
-                    Text(timeRemaining, style: const PoppinsTextStyle.medium()),
+                    Text("Time Remaining", style: PoppinsTextStyle.medium()),
+                    Text(timeRemaining, style: PoppinsTextStyle.medium()),
                   ],
                 ),
-                const SizedBox(height: 16),
-                const Text(
+                SizedBox(height: 16),
+                Text(
                     "Once you start New Test, you will not be able to attempt unsubmitted tests.",
                     style: PoppinsTextStyle.medium(color: Colors.blue)),
               ],

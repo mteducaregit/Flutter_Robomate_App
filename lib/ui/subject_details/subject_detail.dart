@@ -16,8 +16,9 @@ import '../../utils/session_manager.dart';
 import 'course_screen.dart';
 
 class SubjectDetailScreen extends BasePage {
-  String? result;
-  SubjectDetailScreen({super.key, this.result});
+  SubjectDetailScreen({
+    super.key,
+  });
 
   @override
   State<SubjectDetailScreen> createState() => _SubjectDetailScreenState();
@@ -60,8 +61,8 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
     return tabs
         .mapIndexed(
           (index, item) => BottomNavigationBarItem(
-          icon: _buildIcon(item.icon, item.title, index), label: ''),
-    )
+              icon: _buildIcon(item.icon, item.title, index), label: ''),
+        )
         .toList();
   }
 
@@ -97,19 +98,16 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
   @override
   void initState() {
     bloc.getChapterList();
-    chapterCode = widget.result.toString();
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> _widgetOptions = <Widget>[
-      CourseScreen(
-        chapterCode: chapterCode.toString(),
-      ),
+      CourseScreen(),
       const TestScreen(),
       const RevisionListScreen(),
-      const SavedLectureScreen(),
+      // const SavedLectureScreen(),
       const CommunityScreen()
     ];
 
@@ -182,11 +180,11 @@ class _SubjectDetailScreenState extends BaseState<SubjectDetailScreen> {
             onPressed: () => buyNowTapHandle(context),
             backgroundColor: redDarkColor,
             shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
             child: Text(
               "BuyNow",
               style:
-              const PoppinsTextStyle.medium(color: Colors.white).size14(),
+                  const PoppinsTextStyle.medium(color: Colors.white).size14(),
             )));
   }
 

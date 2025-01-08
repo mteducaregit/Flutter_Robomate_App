@@ -2,18 +2,24 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CLIENT_ID</key>
+	<string>682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.682514296619-4p9ol1f9kb5fgv471j75v5vim4nlndnq</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>682514296619-564m3gb7ipdjmk6vrarmhnc4bqbsi874.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
-	<string>AIzaSyB9tcz-uzgVWpiAZpyTwWCBx-lpUJxzdms</string>
+	<string>AIzaSyDXQ-tV36C80pXPlE1tcmqiy81vuYaTnvU</string>
 	<key>GCM_SENDER_ID</key>
-	<string>946862724266</string>
+	<string>682514296619</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.startv.mint</string>
+	<string>com.mteducare.mtrobomateplus</string>
 	<key>PROJECT_ID</key>
-	<string>robotestmint</string>
+	<string>robomate-1110</string>
 	<key>STORAGE_BUCKET</key>
-	<string>robotestmint.firebasestorage.app</string>
+	<string>robomate-1110.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -25,6 +31,8 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:946862724266:ios:37b6ae313333ab6af3ecd3</string>
+	<string>1:682514296619:ios:0dc26d09a7eadcdbf5df6e</string>
+	<key>DATABASE_URL</key>
+	<string>https://robomate-1110.firebaseio.com</string>
 </dict>
 </plist>

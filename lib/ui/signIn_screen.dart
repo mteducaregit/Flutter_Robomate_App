@@ -532,7 +532,7 @@ if(vo!=null)
     if (isConnectionAvailable) {
       await _homeBloc.getCoursePath().then((value) async {
         if (value) {
-           await hideLoader(context);
+          await hideLoader(context);
           _homeBloc.insertColumnInCourseDB();
           await getAndSaveConfiguration();
           Map<String, dynamic> afEventValue = {

@@ -8,6 +8,7 @@ import 'package:robomate/models/user_batch_model.dart';
 import 'package:robomate/models/user_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
+import '../appstore/feature/boarddetails/boarddetails_model.dart';
 import '../helpers/db_helper/db_helper.dart';
 
 class SessionManager {
@@ -22,10 +23,12 @@ class SessionManager {
 
   List<SubjectListModel> listSubject = [];
   SubjectListModel? selectedSubject;
-  int selectedSubjectIndex=0;
+  int selectedSubjectIndex = 0;
 
   ChapterModuleModel? selectedChapterModule;
   String chapterCode = "";
+  List<BoardDetailsModel> boardDetailsList = [];
+  BoardDetailsModel? selectedBoardDetail;
 
   Future init() async {
     try {

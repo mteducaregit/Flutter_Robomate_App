@@ -2,12 +2,15 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart';
+import 'package:robomate/appstore/feature/boarddetails/bloc/boarddetails_bloc.dart';
+import 'package:robomate/appstore/repository/roboappstore_repository.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/performance_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
 
+import '../../appstore/feature/boarddetails/bloc/boarddetails_event.dart';
 import '../../bloc/home_bloc.dart';
 import '../../helpers/app_message.dart';
 import '../../models/product_model.dart';
@@ -24,6 +27,8 @@ class MenuContainer extends BasePage {
 }
 
 class _BottomContainerState extends BaseState<MenuContainer> {
+  final BoardDetailsBloc boardDetails =
+      BoardDetailsBloc(RoboAppstoreRepository());
   late HomeBloc bloc;
   late BookBloc bookBloc;
   late PerformanceBloc performanceBloc;
@@ -36,6 +41,10 @@ class _BottomContainerState extends BaseState<MenuContainer> {
     bookBloc = widget.mContext.read<BookBloc>();
     testBloc = widget.mContext.read<TestBloc>();
     performanceBloc = widget.mContext.read<PerformanceBloc>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      boardDetails.add(FetchBoardDetails(
+          SessionManager.instance.selectedProduct.courseCode.toString()));
+    });
     super.initState();
   }
 
@@ -229,11 +238,32 @@ class _BottomContainerState extends BaseState<MenuContainer> {
     }
   }
 
-  void goToStorePage(String? url) {
+  /* void goToStorePage(String? url) {
     AppLogger.log("url :${url}");
     Navigator.of(widget.mContext)
         .pushNamed(Routes.appStoreScreen, arguments: {'url': url});
+  }*/
+
+  void goToStorePage(String? url) {
+    AppLogger.log("url :${url}");
+    Navigator.of(widget.mContext).pushNamed(Routes.appStoreScreens);
   }
+
+  /* Future<void> fetchBoardDetails() async {
+    try {
+      final response = RoboAppstoreRepository();
+      response.fetchBoardDetails(
+          SessionManager.instance.selectedProduct.courseCode.toString());
+    } catch (e) {}
+  }
+
+  Future<void> fetchBoardName() async {
+    try {
+      final response = await RoboAppstoreRepository();
+      response.fetchBoardName("BD001");
+      //   SessionManager.instance.selectedBoard!.boardCode.toString());
+    } catch (e) {}
+  }*/
 
   void goToBookListPage(String? courseCode) {
     bookBloc.init().then((value) {

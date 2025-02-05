@@ -9,10 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:overlay_support/overlay_support.dart';
 import 'package:permission_handler/permission_handler.dart';
+
 import 'package:robomate/bloc/auth/signIn_bloc.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/class_schedule_bloc.dart';
@@ -30,7 +32,7 @@ import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:robomate/ui/widgets/error_widget_class.dart';
 import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
-
+import 'appstore/bloc/appstore_blocs.dart';
 import 'bloc/performance_bloc.dart';
 import 'bloc/qrcode_bloc.dart';
 import 'bloc/schedule_bloc.dart';
@@ -72,7 +74,6 @@ void main() async {
       FlutterError.dumpErrorToConsole (details);
       runApp (ErrorWidgetClass(details));
     };*/
-
     bool isSettingUp = await setUpServiceLocators();
     if (isSettingUp) {
       var tablet = await isTablet();
@@ -306,10 +307,10 @@ class MyApp extends StatelessWidget {
               create: (BuildContext context) => SolutionPopUpBloc(),
             ),
             BlocProvider<UserDetailsCubit>(
-              create: (BuildContext context) => UserDetailsCubit()
-                ..getUserDetails()
+                create: (BuildContext context) =>
+                    UserDetailsCubit()..getUserDetails()
                 //..getUserProductDetails(),
-            ),
+                ),
             BlocProvider<HomeScreenCubit>(
               create: (BuildContext context) => HomeScreenCubit(),
             ),
@@ -318,6 +319,7 @@ class MyApp extends StatelessWidget {
             ),
             ...testBlocs,
             BlocProvider(create: (BuildContext context) => ChapterCodeCubit()),
+            ...appStoreBloc
           ],
           child: MaterialApp(
             navigatorKey: navigatorKey,

@@ -4,8 +4,14 @@ import 'feature/productListByCourse/productlistbycourse.dart';
 
 class CourseListView extends StatelessWidget {
   final List<ProductListByCourseModel> courses;
-
-  const CourseListView({Key? key, required this.courses}) : super(key: key);
+  final dynamic borderDisplayname;
+  final String? courseDisplayName;
+  const CourseListView(
+      {Key? key,
+      required this.courses,
+      required this.borderDisplayname,
+      required this.courseDisplayName})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +30,8 @@ class CourseListView extends StatelessWidget {
     );
   }
 
-  Widget courseCard(String title, String subjects, String price, String product,
-      BuildContext context) {
+  Widget courseCard(String title, String subjects, String price,
+      String productCode, BuildContext context) {
     return InkWell(
       onTap: () {
         Navigator.pushNamed(
@@ -35,7 +41,8 @@ class CourseListView extends StatelessWidget {
             'title': title,
             'subjects': subjects,
             'price': price,
-            'product': product
+            'productCode': productCode,
+            'borderDisplay': borderDisplayname + " /" + courseDisplayName
           },
         );
       },

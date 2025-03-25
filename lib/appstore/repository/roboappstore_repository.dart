@@ -9,7 +9,9 @@ import '../../network/authenticator.dart';
 import '../../network/endpoints.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/session_manager.dart';
+import '../feature/chapterListByProduct/chapterlistbyproduct.dart';
 import '../feature/courselist/courselistmodel.dart';
+import '../feature/pinCode/pincodeModel.dart';
 import '../feature/productDetails/product_model.dart';
 import '../feature/productListByCourse/productlistbycourse.dart';
 
@@ -105,6 +107,36 @@ class RoboAppstoreRepository {
 
   Future<ProductListModel?> fetchProducts(String productCode) async {
     try {
+      if (productCode.isEmpty) {
+        throw Exception("Product Code cannot be empty");
+      }
+
+      final response =
+          await dio.get(Endpoints.getProductPlanDetails + productCode);
+
+      if (response.data is Map && response.data.containsKey("ProductDetails")) {
+        final productDetails = response.data["ProductDetails"] as List;
+
+        if (productDetails.isNotEmpty) {
+          print("API ProductDetails: $productDetails");
+          return ProductListModel.fromJson(response.data);
+        } else {
+          print(
+              "API ProductDetails Empty response for ProductCode: $productCode");
+          return null;
+        }
+      } else {
+        print("API ProductDetails Unexpected format: ${response.data}");
+        return null;
+      }
+    } catch (e) {
+      print("API ProductDetails Error: $e");
+      throw Exception('Failed to load products: $e');
+    }
+  }
+
+  /* Future<ProductListModel?> fetchProducts(String productCode) async {
+    try {
       final response =
           await dio.get(Endpoints.getProductPlanDetails + productCode);
 
@@ -121,7 +153,7 @@ class RoboAppstoreRepository {
       print("API ProductDetails Error: $e");
       throw Exception('Failed to load products: $e');
     }
-  }
+  }*/
 
   Future<List<CourseListModel>> fetchCourseList(
     String boardCode,
@@ -159,6 +191,38 @@ class RoboAppstoreRepository {
       }
     } catch (e) {
       throw Exception('Error fetching products: $e');
+    }
+  }
+
+  Future<List<ChapterListByProduct>> chapterListByProductCode(
+      String productCode) async {
+    String url =
+        "/api/AppStoreAPI/GetChapterListByProductCode?ProductCode1=${productCode}&Flag=4&UserCode";
+    try {
+      final response = await dio.get(url);
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = response.data['Table'];
+        print("Api  chapterlistproduct ${data}");
+        return ChapterListByProduct.fromJsonList(data);
+      } else {
+        throw Exception('Failed to load chapters');
+      }
+    } catch (e) {
+      throw Exception('Error fetching chapters: $e');
+    }
+  }
+
+  Future<StateModel> fetchStates() async {
+    try {
+      final response = await dio.get(Endpoints.pinCode);
+      if (response.statusCode == 200) {
+        return StateModel.fromJson(response.data);
+      } else {
+        throw Exception("Failed to load data");
+      }
+    } catch (e) {
+      throw Exception("Error: $e");
     }
   }
 }

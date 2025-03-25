@@ -11,10 +11,19 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
   ProductBloc(this.repository) : super(ProductInitial()) {
     on<FetchProduct>((event, emit) async {
+      if (event.productCode.isEmpty) {
+        emit(ProductError("Invalid Product Code"));
+        return;
+      }
+
       emit(ProductLoading());
       try {
         final product = await repository.fetchProducts(event.productCode);
-        emit(ProductLoaded(product as ProductListModel));
+        if (product != null) {
+          emit(ProductLoaded(product));
+        } else {
+          emit(ProductError("No product data found"));
+        }
       } catch (e) {
         emit(ProductError(e.toString()));
       }

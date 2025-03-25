@@ -136,8 +136,7 @@ class Routes {
     selectedProductScreen: (BuildContext context) =>
         const SelectedProductScreen(),
     addCartScreen: (BuildContext context) => const Addcartscreen(),
-    productOverViewScreen: (BuildContext context) =>
-        const ProductOverviewscreen(),
+    productOverViewScreen: (BuildContext context) => ProductOverviewscreen(),
     subscribedCourseScreen: (BuildContext context) =>
         MySubscribedCourseScreen(),
     bookListScreen: (BuildContext context) =>

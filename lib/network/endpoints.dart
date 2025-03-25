@@ -170,7 +170,7 @@ class Endpoints {
       "api/AppStoreAPI/GetBoardDetails?CourseCode=";
   static const String boardNameDetails =
       "api/AppStoreAPI/GetBoardNameDetails?BoardCode=";
-  static const String pinCode = "AppStore/getAllIndiaPincodes";
+  static const String pinCode = "AppStore/getAllIndiaPincodes?Flag=2";
   static const String getProductPlanDetails =
       "/AppStore/getProductDetailsPlanDetailsDeviceDetailsByProductCode?ProductCode=";
   static const String getChapterListByBoard =

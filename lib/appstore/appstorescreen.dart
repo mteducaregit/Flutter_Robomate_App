@@ -26,11 +26,11 @@ class AppStoreScreens extends StatefulWidget {
 class _AppStoreState extends State<AppStoreScreens>
     with TickerProviderStateMixin {
   final BoardDetailsBloc boardDetails =
-      BoardDetailsBloc(RoboAppstoreRepository());
+  BoardDetailsBloc(RoboAppstoreRepository());
   final BoardBlocName boardBloc = BoardBlocName(RoboAppstoreRepository());
   final CourseListBloc courseBloc = CourseListBloc(RoboAppstoreRepository());
   final ProductListCourseBloc productBloc =
-      ProductListCourseBloc(RoboAppstoreRepository());
+  ProductListCourseBloc(RoboAppstoreRepository());
   TabController? _tabController;
 
   @override
@@ -43,6 +43,7 @@ class _AppStoreState extends State<AppStoreScreens>
 
   @override
   Widget build(BuildContext context) {
+    String boardDisplayName = "";
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => boardBloc),
@@ -62,8 +63,10 @@ class _AppStoreState extends State<AppStoreScreens>
                 return const Text("Loading...",
                     style: TextStyle(color: Colors.white));
               } else if (state is BoardNameLoaded && state.boards.isNotEmpty) {
+                boardDisplayName = state.boards[0].boardDisplayName;
                 return Text(
-                  state.boards[0].boardDisplayName,
+                  boardDisplayName,
+                  //  state.boards[0].boardDisplayName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white),
@@ -138,13 +141,15 @@ class _AppStoreState extends State<AppStoreScreens>
                               return const Center(
                                   child: CircularProgressIndicator());
                             } else if (productState
-                                is ProductListCourseLoaded) {
+                            is ProductListCourseLoaded) {
                               return CourseListView(
+                                  courseDisplayName: course.courseDisplayName,
+                                  borderDisplayname: boardDisplayName,
                                   courses: productState.products);
                             } else if (productState is ProductListCourseError) {
                               return Center(
                                   child:
-                                      Text("Error: ${productState.message}"));
+                                  Text("Error: ${productState.message}"));
                             } else {
                               return const Center(child: Text("No Products"));
                             }
@@ -167,7 +172,7 @@ class _AppStoreState extends State<AppStoreScreens>
           backgroundColor: Colors.green,
           elevation: 10.0,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
           child: Image.asset(
             "assets/icons/ic_tollfree.png",
             height: 30,

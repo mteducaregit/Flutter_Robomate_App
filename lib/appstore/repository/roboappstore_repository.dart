@@ -9,6 +9,7 @@ import '../../network/authenticator.dart';
 import '../../network/endpoints.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/session_manager.dart';
+import '../feature/cartitem/cartitemmodel.dart';
 import '../feature/chapterListByProduct/chapterlistbyproduct.dart';
 import '../feature/courselist/courselistmodel.dart';
 import '../feature/pinCode/pincodeModel.dart';
@@ -223,6 +224,49 @@ class RoboAppstoreRepository {
       }
     } catch (e) {
       throw Exception("Error: $e");
+    }
+  }
+
+  Future<List<CartItem>> getCartDetails(
+    String userCode,
+    // String cartIds,
+  ) async {
+    String url =
+        "/AppStore/getValidateCartDetailsWithUserCode?UserCode=${userCode}&CartIds=0820AA82-32DB-4C4C-90FD-4BDE29D04AEC&Flag=1";
+    try {
+      final response = await dio.get(url);
+      if (response.statusCode == 200) {
+        List<dynamic> data = response.data;
+        return data.map((json) => CartItem.fromJson(json)).toList();
+      } else {
+        throw Exception("Failed to load cart details");
+      }
+    } catch (e) {
+      throw Exception("Error fetching cart details: $e");
+    }
+  }
+
+  Future<Map<String, dynamic>> getUserDetails(
+      String userCode,
+      String address,
+      String district,
+      String location,
+      String phone,
+      String pincode,
+      String stateName) async {
+    try {
+      final response = await dio.get(
+        '/AppStore/getUpdateUserDetailsGST?Address=${address}&District=${district}&Flag=3&Location=${location}&Phone=${phone}&Pincode=${pincode}&StateName=${stateName}&Usercode=${userCode}',
+      );
+
+      if (response.statusCode == 200) {
+        print("Getuserdetails --->${response.data}");
+        return response.data[0];
+      } else {
+        throw Exception("Failed to load RPL Code details");
+      }
+    } catch (e) {
+      throw Exception("Failed to load RPL Code details");
     }
   }
 }

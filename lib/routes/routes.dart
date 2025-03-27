@@ -22,6 +22,7 @@ import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtubeFullVideoScreen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
+import '../appstore/appstoreconfirmscreen.dart';
 import '../appstore/appstorescreen.dart';
 import '../appstore/selectedproduct_screen.dart';
 import '../klt/features/answer_preview/answer_preview.dart';
@@ -70,6 +71,7 @@ class Routes {
   static const String appStoreScreen = '/appStoreScreen';
   static const String appStoreScreens = '/appStoreScreens';
   static const String selectedProductScreen = '/selectedProductScreen';
+  static const String appstoreConfirmScreen = '/appstoreConfirmScreen';
   static const String addCartScreen = '/addCartScreen';
   static const String productOverViewScreen = '/productOverViewScreen';
   static const String subscribedCourseScreen = '/subscribedCourseScreen';
@@ -137,6 +139,7 @@ class Routes {
         const SelectedProductScreen(),
     addCartScreen: (BuildContext context) => const Addcartscreen(),
     productOverViewScreen: (BuildContext context) => ProductOverviewscreen(),
+    appstoreConfirmScreen: (BuildContext context) => AppstoreConfirmScreen(),
     subscribedCourseScreen: (BuildContext context) =>
         MySubscribedCourseScreen(),
     bookListScreen: (BuildContext context) =>

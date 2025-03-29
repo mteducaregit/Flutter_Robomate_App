@@ -23,6 +23,7 @@ import 'package:robomate/ui/youtube_videos/youtubeFullVideoScreen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
 import '../appstore/appstoreconfirmscreen.dart';
+import '../appstore/feature/payment_gateway_screen/payment_gateway_screen.dart';
 import '../appstore/appstorescreen.dart';
 import '../appstore/selectedproduct_screen.dart';
 import '../klt/features/answer_preview/answer_preview.dart';
@@ -123,6 +124,10 @@ class Routes {
   static const String dynamicTestSummaryScreen = '/dynamicTestSummaryScreen';
   static const String dynamicTestAnswersScreen = '/dynamicTestAnswersScreen';
 
+
+  // app store
+  static const String paymentGatewayScreen = '/paymentGatewayScreen';
+
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
     loginScreen: (BuildContext context) => const LoginScreen(),
@@ -200,5 +205,10 @@ class Routes {
         const KTDynamicQuestionsInputScreen(),
     dynamicTestAnswersScreen: (BuildContext context) =>
         const KTDynamicAnswersOutputScreen(),
+
+
+    // app_store
+    paymentGatewayScreen : (BuildContext context) =>
+     PaymentGatewayScreen(),
   };
 }

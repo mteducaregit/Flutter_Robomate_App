@@ -306,7 +306,19 @@ class HomeBloc extends BaseCubit<HomeState> {
       rethrow;
     }
   }
+  Future<void> getPinCodes() async {
+    try {
+       await _homeRepository.getPinCodes().then((response) async {
+        pref.pinCodeListData = json.encode(response.data);
 
+      });
+    } catch (e) {
+      if (kDebugMode) {
+        AppLogger.log(e.toString());
+      }
+      rethrow;
+    }
+  }
   Future<bool> getBookList() async {
     try {
       return await _homeRepository

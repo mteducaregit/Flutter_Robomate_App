@@ -1,6 +1,6 @@
 class MtConstants
 {
-  static String baseUrl="https://roboapi.robomateplus.in/";
+  static String baseUrl="https://demoapi.robomateplus.com/";
   static String externalSDCardLocName="sdcardloc.txt";
   static String rootFolderName=".MTLMS";
   static String databasePassword="MTedu@2015";

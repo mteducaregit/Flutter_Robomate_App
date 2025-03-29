@@ -15,7 +15,7 @@ abstract class BaseState<Page extends BasePage> extends State<Page> {
   AppSharedPref pref = AppSharedPref.instance;
   final Connectivity _connectivity = Connectivity();
 
-  late StreamSubscription<ConnectivityResult> _connectivitySubscription;
+  late StreamSubscription<List<ConnectivityResult>> _connectivitySubscription;
 
   /// the internet connectivity status
   bool isConnectionAvailable = true;
@@ -24,13 +24,22 @@ abstract class BaseState<Page extends BasePage> extends State<Page> {
   void initState() {
     super.initState();
     initConnectivity();
-    _connectivitySubscription = Connectivity()
-        .onConnectivityChanged
-        .listen((ConnectivityResult result) async {
-      await _updateConnectionStatus().then((bool isConnected) => setState(() {
-            isConnectionAvailable = isConnected;
-          }));
-    });
+    _connectivitySubscription = _connectivity.onConnectivityChanged.listen(
+          (List<ConnectivityResult> results) async {
+        bool isConnected = results.contains(ConnectivityResult.mobile) ||
+            results.contains(ConnectivityResult.wifi) ||
+            results.contains(ConnectivityResult.ethernet);
+
+        // Additional network check (optional)
+        if (isConnected) {
+          isConnected = await _updateConnectionStatus();
+        }
+
+        setState(() {
+          isConnectionAvailable = isConnected;
+        });
+      },
+    );
   }
 
   @override

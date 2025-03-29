@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -159,8 +160,26 @@ class RoboAppstoreRepository {
   Future<List<CourseListModel>> fetchCourseList(
     String boardCode,
   ) async {
+
+     var platformType="Android";
+
+     if (Platform.isAndroid) {
+       platformType="Android";
+     } else if (Platform.isIOS) {
+       platformType="IOS";
+     } else if (Platform.isWindows) {
+       platformType="Window";
+     } else if (Platform.isMacOS) {
+       platformType="MacOS";
+     } else if (Platform.isLinux) {
+       platformType="Linux";
+     } else {
+       platformType="Android";
+     }
+
+
     String url =
-        "api/AppStoreAPI/GetCourseListByBoardCode?BoardCode1=$boardCode&Platform=android";
+        "api/AppStoreAPI/GetCourseListByBoardCode?BoardCode1=$boardCode&Platform=$platformType";
     try {
       final response = await dio.get(url);
       if (response.statusCode == 200) {
@@ -178,7 +197,7 @@ class RoboAppstoreRepository {
   Future<List<ProductListByCourseModel>> fetchProductsListCourse(
       String courseCode) async {
     String url =
-        "/api/AppStoreAPI/GetProductListByCourseCode?CourseCode1=${courseCode}C&Flag=1&Platform=/";
+        "/api/AppStoreAPI/GetProductListByCourseCode?CourseCode1=${courseCode}C&Flag=1&Platform=Android";
     try {
       final response = await dio.get(url);
 

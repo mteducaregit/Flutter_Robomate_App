@@ -178,6 +178,9 @@ class AppSharedPref {
       "pref_product_content_code_for_rating";
 
   final String KEY_PRODUCT_MATHJAX_DELIMETER = "pref_product_delimeter";
+
+  final String _pinCodeListData = "pinCodeListData";
+
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -194,6 +197,7 @@ class AppSharedPref {
     _preferences?.remove(_selectedCourseName);
     _preferences?.remove(_selectedCourseCode);
     _preferences?.remove(_freeCourseListData);
+    _preferences?.remove(_pinCodeListData);
     _preferences?.remove(_productDBCopySuccessFull);
   }
 
@@ -375,6 +379,18 @@ class AppSharedPref {
 
   String? get freeCourseListData {
     var data = _getFromDisk(_freeCourseListData);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  set pinCodeListData(String? data) {
+    _saveToDisk(_pinCodeListData, data);
+  }
+
+  String? get pinCodeListData {
+    var data = _getFromDisk(_pinCodeListData);
     if (data != null) {
       return data;
     }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:robomate/appstore/feature/cartitem/bloc/cartitem_bloc.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
 
+import '../routes/routes.dart';
+
 class AppstoreConfirmScreen extends StatefulWidget {
   const AppstoreConfirmScreen({super.key});
 
@@ -186,7 +188,9 @@ class _AppstoreConfirmScreenState extends State<AppstoreConfirmScreen> {
             width: double.infinity,
             height: 50,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.pushNamed(context, Routes.paymentGatewayScreen);
+                },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color(0xFFE5983D),
                 shape: RoundedRectangleBorder(

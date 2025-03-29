@@ -13,6 +13,7 @@ class ProductListCourseBloc
       try {
         final products =
             await repository.fetchProductsListCourse(event.courseCode);
+        await Future.delayed(const Duration(seconds: 5));
         emit(ProductListCourseLoaded(products));
       } catch (e) {
         emit(ProductListCourseError(e.toString()));

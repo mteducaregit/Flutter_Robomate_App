@@ -3,8 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/appstore/feature/productDetails/bloc/product_bloc.dart';
 import 'package:robomate/appstore/feature/productDetails/bloc/product_state.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
+
 import '../routes/routes.dart';
+import '../theme/themes.dart';
 import 'feature/productDetails/bloc/product_event.dart';
+import 'feature/productDetails/item/content_check_item.dart';
 import 'feature/productDetails/product_model.dart';
 
 class SelectedProductScreen extends StatefulWidget {
@@ -53,7 +56,7 @@ class _SelectedProductScreenState extends State<SelectedProductScreen> {
             child: Text(
               borderDisplay ?? "",
               maxLines: 2,
-              style: const TextStyle(color: Colors.white),
+              style: PoppinsTextStyle.regular(color: Colors.white).size17(),
             ),
           ),
           actions: [
@@ -85,8 +88,7 @@ class _SelectedProductScreenState extends State<SelectedProductScreen> {
             if (state is ProductLoading) {
               return const Center(child: CircularProgressIndicator());
             } else if (state is ProductLoaded) {
-              ProductPlanDetails product =
-                  state.productModel.productPlanDetails.first;
+
               return Column(
                 children: [
                   Expanded(
@@ -112,86 +114,43 @@ class _SelectedProductScreenState extends State<SelectedProductScreen> {
                         Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Text(
-                            product.productName,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            title??"N/A",
+                            maxLines: 2,
+                            style: PoppinsTextStyle.regular(
+                                    color: Colors.black,
+                                    overflow: TextOverflow.ellipsis)
+                                .size17(),
                           ),
                         ),
-                        InkWell(
-                          onTap: () => Navigator.pushNamed(
-                            context,
-                            Routes.productOverViewScreen,
-                            arguments: {
-                              'borderDisplay': borderDisplay,
-                              'planeName': product.planName,
-                              'productName': product.productName,
-                              'productCode': productCode,
-                              'planPrice': price
-                            },
-                          ),
-                          child: Card(
-                            elevation: 4,
-                            margin: const EdgeInsets.all(16),
-                            child: Padding(
-                              padding: const EdgeInsets.all(16.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    product.planName,
-                                    style: TextStyle(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    product.validityEndDate,
-                                    style: TextStyle(fontSize: 16),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Row(
-                                    children: const [
-                                      Icon(Icons.public, size: 24),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        'Online',
-                                        style: TextStyle(
-                                            fontSize: 16, color: Colors.blue),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    "₹${product.planPrice}",
-                                    style: const TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'eduvanz',
-                                        style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                      Text(
-                                        product.finServDesc,
-                                        style: TextStyle(
-                                            fontSize: 16, color: Colors.green),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+
+                        Expanded(
+                          child: ListView.builder(
+                              itemCount:state.productModel.productPlanDetails.length ,
+                              itemBuilder: (context,index){
+                                ProductPlanDetails product =
+                                    state.productModel.productPlanDetails[index];
+
+                                return      InkWell(
+                              onTap: () => Navigator.pushNamed(
+                                context,
+                                Routes.productOverViewScreen,
+                                arguments: {
+                                  'borderDisplay': borderDisplay,
+                                  'planeName': product.planName,
+                                  'productName': product.productName,
+                                  'productCode': productCode,
+                                  'planPrice': price ,
+                                  'product':product
+                                },
                               ),
-                            ),
-                          ),
+                              child: ContentCheckItem(product:product)
+                            );
+                          }),
                         ),
+
+
+
+
                       ],
                     ),
                   ),

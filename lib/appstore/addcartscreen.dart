@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
+import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/utils/session_manager.dart';
 
 import '../routes/routes.dart';
+import '../ui/base/base_page.dart';
 import 'appstoreconfirmscreen.dart';
 import 'feature/getUpdateUserDetails/bloc/getupdateuser_bloc.dart';
 import 'feature/getUpdateUserDetails/bloc/getupdateuser_event.dart';
@@ -11,14 +13,14 @@ import 'feature/pinCode/bloc/state_bloc.dart';
 import 'feature/pinCode/bloc/state_event.dart';
 import 'feature/pinCode/bloc/state_state.dart';
 
-class Addcartscreen extends StatefulWidget {
+class Addcartscreen extends BasePage {
   const Addcartscreen({super.key});
 
   @override
   State<Addcartscreen> createState() => _AddcartscreenState();
 }
 
-class _AddcartscreenState extends State<Addcartscreen> {
+class _AddcartscreenState extends BaseState<Addcartscreen> {
   final StateBloc getPinCodeBloc_ = StateBloc(RoboAppstoreRepository());
   final UserBloc getUserBloc_ = UserBloc(RoboAppstoreRepository());
   final TextEditingController nameController = TextEditingController();

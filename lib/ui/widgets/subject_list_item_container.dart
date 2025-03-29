@@ -32,7 +32,7 @@ class _SubjectListItem extends BaseState<SubjectListItem> {
     final percentageText = percentage.toStringAsFixed(1);
     return Container(
       height: 20.h,
-      width: 20.w,
+      width: context.deviceType==ScreenType.tablet ?20.w: 28.w,
       margin: const EdgeInsets.symmetric(horizontal: 10),
       child: GestureDetector(
         onTap: () =>{

@@ -77,6 +77,15 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
+  Future<Response> getPinCodes() async {
+    try {
+      return await dio.get( Endpoints. baseApp! + Endpoints.pinCode);
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
 
   Future<Response> sendFreeCourseList(
       {required String? usercode,

@@ -13,6 +13,7 @@ import '../../utils/session_manager.dart';
 import '../feature/cartitem/cartitemmodel.dart';
 import '../feature/chapterListByProduct/chapterlistbyproduct.dart';
 import '../feature/courselist/courselistmodel.dart';
+import '../feature/payment_gateway_screen/appStore_paymentWay_model.dart';
 import '../feature/pinCode/pincodeModel.dart';
 import '../feature/productDetails/product_model.dart';
 import '../feature/productListByCourse/productlistbycourse.dart';
@@ -232,6 +233,20 @@ class RoboAppstoreRepository {
       throw Exception('Error fetching chapters: $e');
     }
   }
+
+  Future<AppStorePaymentWayModel> fetchGatewayStates() async {
+    try {
+      final response = await dio.post(Endpoints.getGatewayDetails);
+      if (response.statusCode == 200) {
+        return AppStorePaymentWayModel.fromJson(response.data);
+      } else {
+        throw Exception("Failed to load data");
+      }
+    } catch (e) {
+      throw Exception("Error: $e");
+    }
+  }
+
 
   Future<StateModel> fetchStates() async {
     try {

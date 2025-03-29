@@ -3,12 +3,17 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:nimbbl_mobile_kit_flutter_core_api_sdk/model/nimbbl_checkout_options.dart';
 import 'package:nimbbl_mobile_kit_flutter_webview_sdk/nimbbl_checkout_sdk.dart';
+import 'package:robomate/appstore/feature/payment_gateway_screen/bloc/payment_gateway_bloc.dart';
+import 'package:robomate/appstore/feature/payment_gateway_screen/bloc/payment_gateway_event.dart';
 import 'package:robomate/helpers/app_common.dart';
 
 import '../../../ui/base/base_page.dart';
+import '../../repository/roboappstore_repository.dart';
+import 'bloc/payment_gateway_state.dart';
 
 class PaymentGatewayScreen extends BasePage {
   @override
@@ -16,6 +21,8 @@ class PaymentGatewayScreen extends BasePage {
 }
 
 class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
+  final PaymentGatewayBloc  _paymentBloc = PaymentGatewayBloc(RoboAppstoreRepository());
+
   String? selectedGateway;
   String? totalPrice = "10";
   bool isLoading = false;
@@ -26,24 +33,11 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
   @override
   void initState() {
     super.initState();
+    _paymentBloc.add(FetchGatewayStateData());
     NimbblCheckoutSDK.instance.init(context);
-    //  generateToken();
-/*    platform.setMethodCallHandler((call) async {
-      if (call.method == "paymentResult") {
-        handlePaymentResult(call.arguments);
-      }
-    });*/
   }
 
-/*  void handlePaymentResult(dynamic result) {
-    if (result["status"] == "success") {
-      print("Payment Successful: ${result["transactionId"]}");
-      // Handle success scenario
-    } else {
-      print("Payment Failed: ${result["error"]}");
-      // Handle failure scenario
-    }
-  }*/
+
   Future<void> generateToken() async {
     setState(() => isLoading = true);
     final response = await http.post(
@@ -242,35 +236,113 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title:Text("Cart",style: PoppinsTextStyle.medium(color: Colors.white).size16(),),
+        title: Text(
+          "Cart",
+          style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+        ),
         actions: [
           Padding(
             padding: const EdgeInsets.all(8.0),
-            child: Text("₹ ${totalPrice}",style: PoppinsTextStyle.medium(color: Colors.white).size16(),),
+            child: Text(
+              "₹ $totalPrice",
+              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
+            ),
           )
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text("Select Payment Method:", style: TextStyle(fontSize: 18)),
-            RadioListTile(
-              title: Text("Debit/Credit Card (Nimbbl)"),
-              value: "Nimbbl",
-              groupValue: selectedGateway,
-              onChanged: (value) =>
-                  setState(() => selectedGateway = value as String),
-            ),
-            Spacer(),
-            ElevatedButton(
-              onPressed: isLoading ? null : generateToken,
-              child: isLoading
-                  ? CircularProgressIndicator()
-                  : Text("Proceed to Pay"),
-            )
-          ],
+      body: MultiBlocProvider(
+        providers: [
+          BlocProvider<PaymentGatewayBloc>(
+            create: (context) => _paymentBloc,
+          ),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("Select Payment Method:", style: TextStyle(fontSize: 18)),
+              BlocBuilder<PaymentGatewayBloc, PaymentGatewayStateDataState>(
+                builder: (context, state) {
+                  if (state is PaymentGatewayStateDataLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  } else if (state is PaymentGatewayStateDataLoaded) {
+                    var onlineGatewayList = state.stateModel.onlineGatewayDetails;
+                    var offlineGatewayList = state.stateModel.offlineGatewayDetails;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (onlineGatewayList?.isNotEmpty == true) ...[
+                          Text("Online Payment", style: PoppinsTextStyle.semiBold(color: Colors.grey).size16()
+
+                        //  TextStyle(fontSize: 18, fontWeight: FontWeight.bold)
+                  ),
+                          SizedBox(height: 8),
+                          RadioListTile<String>(
+                            title: Text(onlineGatewayList!.first!.gatewayName ?? "" , style: PoppinsTextStyle.regular().size14(),),
+                            value: onlineGatewayList!.first!.id ?? "",
+                            groupValue: selectedGateway,
+                            onChanged: (value) {
+                              setState(() {
+                                selectedGateway = value;
+                              });
+                            },
+                          )
+                      /*    Column(
+                            children: onlineGatewayList!.map((gateway) {
+                              return RadioListTile<String>(
+                                title: Text(gateway.gatewayName ?? "" , style: PoppinsTextStyle.regular().size14(),),
+                                value: gateway.id ?? "",
+                                groupValue: selectedGateway,
+                                onChanged: (value) {
+                                  setState(() {
+                                    selectedGateway = value;
+                                  });
+                                },
+                              );
+                            }).toList(),
+                          ),*/
+                        ],
+                     /*   if (offlineGatewayList?.isNotEmpty == true) ...[
+                          SizedBox(height: 16),
+                          Text("Offline Payment", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          SizedBox(height: 8),
+                          SizedBox(
+                            height: 150, // Fixed height to prevent overflow
+                            child: ListView.builder(
+                              itemCount: offlineGatewayList?.length,
+                              itemBuilder: (context, index) {
+                                return ListTile(
+                                  title: Text(offlineGatewayList?[index].paymentModeName ?? ""),
+                                  subtitle: Text("Min Amount: ${offlineGatewayList?[index].minAmount ?? "N/A"}"),
+                                );
+                              },
+                            ),
+                          ),
+                        ],*/
+                      ],
+                    );
+                  } else if (state is PaymentGatewayStateDataError) {
+                    return Center(child: Text("Error: ${state.message}"));
+                  }
+                  return const SizedBox();
+                },
+              ),
+              Spacer(),
+              ElevatedButton(
+                onPressed: (selectedGateway?.isNotEmpty ?? false) ? () => generateToken() : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: Colors.orange,
+                  textStyle: TextStyle(fontSize: 16),
+                  minimumSize: Size(double.infinity, 50),
+                ),
+                child: Text("Continue", style:PoppinsTextStyle.medium(color: Colors.orange).size16()
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

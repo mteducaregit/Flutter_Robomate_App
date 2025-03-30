@@ -23,6 +23,7 @@ class _ProductOverviewscreenState extends State<ProductOverviewscreen> {
   String? productName;
   String? productCode;
   String? price;
+  bool _showAll = false;
 
   @override
   void didChangeDependencies() {

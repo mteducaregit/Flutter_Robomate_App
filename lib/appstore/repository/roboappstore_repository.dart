@@ -15,6 +15,7 @@ import '../feature/courselist/courselistmodel.dart';
 import '../feature/pinCode/pincodeModel.dart';
 import '../feature/productDetails/product_model.dart';
 import '../feature/productListByCourse/productlistbycourse.dart';
+import '../feature/productadditioninfo/productAdditionModel.dart';
 
 class RoboAppstoreRepository {
   final AppSharedPref pref = AppSharedPref.instance;
@@ -267,6 +268,25 @@ class RoboAppstoreRepository {
       }
     } catch (e) {
       throw Exception("Failed to load RPL Code details");
+    }
+  }
+
+  Future<ProductAdditionModel> fetchProductData(
+      String productCode, String planId) async {
+    try {
+      String Url =
+          "/AppStore/GetProductAdditionalInfo?flag=8&ProductCode=${productCode}&PlanID=${planId}";
+      final response = await dio.get(
+        Url,
+      );
+
+      if (response.statusCode == 200) {
+        return ProductAdditionModel.fromJson(response.data);
+      } else {
+        throw Exception("Failed to load data");
+      }
+    } catch (e) {
+      throw Exception("Error fetching data: $e");
     }
   }
 }

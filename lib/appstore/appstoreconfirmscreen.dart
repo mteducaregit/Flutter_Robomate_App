@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/appstore/feature/cartitem/bloc/cartitem_bloc.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
+import 'package:robomate/utils/session_manager.dart';
+
+import 'feature/cartitem/bloc/cartitem_event.dart';
+import 'feature/cartitem/bloc/cartitem_state.dart';
+import 'feature/cartitem/cartitemmodel.dart';
 
 class AppstoreConfirmScreen extends StatefulWidget {
   const AppstoreConfirmScreen({super.key});
@@ -10,91 +16,170 @@ class AppstoreConfirmScreen extends StatefulWidget {
 }
 
 class _AppstoreConfirmScreenState extends State<AppstoreConfirmScreen> {
-  final CartBloc getCartDetails = CartBloc(RoboAppstoreRepository());
+  late final CartBloc getCartDetails = CartBloc(RoboAppstoreRepository());
   int _selectedOption = 1;
 
   @override
   void initState() {
     super.initState();
+    String userCode = SessionManager.instance.userModel.userCode.toString();
+    getCartDetails.add(FetchCartDetails(userCode));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      appBar: AppBar(
-        backgroundColor: Colors.redAccent[700],
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-        title: Text(
-          'Cart',
-          style: TextStyle(color: Colors.white),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildStepCircle("1", true),
-                  _buildStepLine(),
-                  _buildStepCircle("2", true),
-                  _buildStepLine(),
-                  _buildStepCircle("3", false),
-                ],
-              ),
-              SizedBox(height: 8),
-
-              /// Product Details Row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Product Details",
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text("Qty", style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text("Price", style: TextStyle(fontWeight: FontWeight.bold)),
-                ],
-              ),
-              SizedBox(height: 8),
-              Divider(),
-
-              /// Product Item
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text("Class XII MH Board BEMO. 2024-25",
-                        maxLines: 2, style: TextStyle(fontSize: 14)),
-                  ),
-                  Expanded(child: Text("1", style: TextStyle(fontSize: 14))),
-                  Expanded(
-                    child: Text("₹ 9,000/-",
-                        style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.bold)),
-                  ),
-                ],
-              ),
-              SizedBox(height: 5),
-              TextButton(
-                onPressed: () {},
-                child: Text('Remove', style: TextStyle(color: Colors.red)),
-              ),
-              SizedBox(height: 10),
-              _buildPayment()
-            ],
+    return BlocProvider(
+        create: (_) => getCartDetails,
+        child: Scaffold(
+          resizeToAvoidBottomInset: true,
+          appBar: AppBar(
+            backgroundColor: Colors.redAccent[700],
+            leading: IconButton(
+              icon: Icon(Icons.arrow_back, color: Colors.white),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+            ),
+            title: Text(
+              'Cart',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
-        ),
-      ),
-    );
+          body: BlocBuilder<CartBloc, CartState>(builder: (context, state) {
+            if (state is CartLoading) {
+              return CircularProgressIndicator();
+            } else if (state is CartLoaded) {
+              CartItem cart = state.cartItems.first;
+              return SafeArea(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildStepCircle("1", true),
+                          _buildStepLine(),
+                          _buildStepCircle("2", true),
+                          _buildStepLine(),
+                          _buildStepCircle("3", false),
+                        ],
+                      ),
+                      SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text("Product Details",
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text("Qty",
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          Text("Price",
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                      SizedBox(height: 8),
+                      Divider(),
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Text(cart.productName,
+                                //  "Class XII MH Board BEMO. 2024-25",
+                                maxLines: 2,
+                                style: TextStyle(fontSize: 14)),
+                          ),
+                          Expanded(
+                              child: Text(cart.qty,
+                                  style: TextStyle(fontSize: 14))),
+                          Expanded(
+                            child: Text(cart.price,
+                                style: TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.bold)),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 5),
+                      TextButton(
+                        onPressed: () {},
+                        child:
+                            Text('Remove', style: TextStyle(color: Colors.red)),
+                      ),
+                      SizedBox(height: 10),
+                      _buildPayment(cart)
+                    ],
+                  ),
+                ),
+              );
+            } else if (state is CartError) {
+              return Center(child: Text(state.message));
+            } else {
+              return const Center(child: Text("No Data"));
+            }
+            /*   return SafeArea(
+              child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildStepCircle("1", true),
+                        _buildStepLine(),
+                        _buildStepCircle("2", true),
+                        _buildStepLine(),
+                        _buildStepCircle("3", false),
+                      ],
+                    ),
+                    SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Product Details",
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text("Qty",
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text("Price",
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    SizedBox(height: 8),
+                    Divider(),
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Text("Class XII MH Board BEMO. 2024-25",
+                              maxLines: 2, style: TextStyle(fontSize: 14)),
+                        ),
+                        Expanded(
+                            child: Text("1", style: TextStyle(fontSize: 14))),
+                        Expanded(
+                          child: Text("₹ 9,000/-",
+                              style: TextStyle(
+                                  fontSize: 14, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 5),
+                    TextButton(
+                      onPressed: () {},
+                      child:
+                          Text('Remove', style: TextStyle(color: Colors.red)),
+                    ),
+                    SizedBox(height: 10),
+                    _buildPayment()
+                  ],
+                ),
+              ),
+            );*/
+          }),
+        ));
   }
 
   Widget _buildStepCircle(String step, bool isActive) {
@@ -116,7 +201,7 @@ class _AppstoreConfirmScreenState extends State<AppstoreConfirmScreen> {
     );
   }
 
-  Widget _buildPayment() {
+  Widget _buildPayment(CartItem cart) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 40),
       child: Column(
@@ -164,8 +249,6 @@ class _AppstoreConfirmScreenState extends State<AppstoreConfirmScreen> {
             ],
           ),
           SizedBox(height: 20),
-
-          /// Total Price
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -174,7 +257,7 @@ class _AppstoreConfirmScreenState extends State<AppstoreConfirmScreen> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               Text(
-                "₹ 9,000/-",
+                cart.price,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ],

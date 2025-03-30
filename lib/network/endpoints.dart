@@ -175,4 +175,6 @@ class Endpoints {
       "/AppStore/getProductDetailsPlanDetailsDeviceDetailsByProductCode?ProductCode=";
   static const String getChapterListByBoard =
       "api/AppStoreAPI/GetCourseListByBoardCode?BoardCode1=\$&Platform=\$";
+static const String getGatewayDetails="AppStore/GetPaymentGateWayDetails?Flag=1";
+
 }

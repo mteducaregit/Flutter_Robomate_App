@@ -1,7 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:path/path.dart';
 import 'package:robomate/appstore/feature/boarddetails/bloc/boarddetails_bloc.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
 import 'package:robomate/bloc/book_bloc.dart';
@@ -20,6 +19,7 @@ import '../../utils/session_manager.dart';
 
 class MenuContainer extends BasePage {
   BuildContext mContext;
+
   MenuContainer({super.key, required this.mContext});
 
   @override
@@ -246,6 +246,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
 
   void goToStorePage(String? url) {
     AppLogger.log("url :${url}");
+    bloc.getPinCodes();
     Navigator.of(widget.mContext).pushNamed(Routes.appStoreScreens);
   }
 

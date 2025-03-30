@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:robomate/ui/base/base_page.dart';
+import '../helpers/widgets/loader.dart';
 import '../routes/routes.dart';
+import '../theme/themes.dart';
 import 'feature/productListByCourse/productlistbycourse.dart';
 
-class CourseListView extends StatelessWidget {
+class CourseListView extends BasePage {
   final List<ProductListByCourseModel> courses;
   final dynamic borderDisplayname;
   final String? courseDisplayName;
@@ -14,24 +17,33 @@ class CourseListView extends StatelessWidget {
       : super(key: key);
 
   @override
+  State<CourseListView> createState() => _CourseListViewState();
+}
+
+class _CourseListViewState extends BaseState<CourseListView> {
+  @override
   Widget build(BuildContext context) {
+
     return ListView.builder(
-      itemCount: courses.length,
+      itemCount: widget.courses.length,
       itemBuilder: (context, index) {
-        final course = courses[index];
+
+        final course = widget.courses[index];
         return courseCard(
-          course.productName,
-          course.subjectName,
-          course.maxPrice.toString(),
-          course.productCode,
+          course,
           context,
         );
       },
     );
   }
 
-  Widget courseCard(String title, String subjects, String price,
-      String productCode, BuildContext context) {
+  Widget courseCard(
+  ProductListByCourseModel course, BuildContext context) {
+    var title =  course.productName;
+    var subjects=  course.subjectName;
+    var price= course.maxPrice.toString();
+    var productCode=  course.productCode;
+
     return InkWell(
       onTap: () {
         Navigator.pushNamed(
@@ -42,7 +54,7 @@ class CourseListView extends StatelessWidget {
             'subjects': subjects,
             'price': price,
             'productCode': productCode,
-            'borderDisplay': borderDisplayname + " /" + courseDisplayName
+            'borderDisplay': widget.borderDisplayname + " /" + widget.courseDisplayName
           },
         );
       },
@@ -54,7 +66,6 @@ class CourseListView extends StatelessWidget {
         ),
         child: Container(
           height: 300,
-          width: 350,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -62,12 +73,23 @@ class CourseListView extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(9)),
-                  child: Image.asset(
-                    "assets/images/banner_purchase.webp",
-                    fit: BoxFit.cover,
-                    height: 150,
+                  child: Container(
                     width: double.infinity,
-                  ),
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        image: AssetImage("assets/images/banner_purchase.webp"),
+                        fit: BoxFit.cover,
+                      ),
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(12.0)),
+                    ),
+                    padding: EdgeInsets.all(12.0),
+                    child:Text(
+                      title,
+                      maxLines: 2,
+                      style:   PoppinsTextStyle.medium(color: Colors.white , overflow:TextOverflow.ellipsis ).size16(),
+                    ) ,
+                  )
+
                 ),
               ),
               Padding(
@@ -75,30 +97,18 @@ class CourseListView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
                     const SizedBox(height: 8),
                     Text(
                       "Subject: $subjects",
-                      style: TextStyle(
-                        overflow: TextOverflow.ellipsis,
-                        color: Colors.grey[700],
-                      ),
+                      maxLines: 2,
+                      style:   PoppinsTextStyle.medium(color: Colors.grey,overflow:TextOverflow.ellipsis ,  ).size14(),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      "\u20B9$price",
+                      "\u20B9 $price /-",
                       //  "₹$price",
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: Colors.green,
-                      ),
+                      style:   PoppinsTextStyle.medium(color: Colors.black ).size15(),
+
                     ),
                   ],
                 ),

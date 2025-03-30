@@ -9,7 +9,7 @@ class FAHelper {
     try {
       await _firebaseAnalytics.logEvent(
         name: eventName,
-        parameters: eventValues,
+        parameters: eventValues.map((key, value) => MapEntry(key, value as Object)),
       );
     } catch (e) {
       print("Failed to log event: $e");

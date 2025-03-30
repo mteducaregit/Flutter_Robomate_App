@@ -5,7 +5,11 @@ import 'package:robomate/appstore/feature/productListByCourse/bloc/productlistco
 import 'package:robomate/appstore/feature/productListByCourse/bloc/productlistcourse_event.dart';
 import 'package:robomate/appstore/feature/productListByCourse/bloc/productlistcourse_state.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
+import 'package:robomate/bloc/auth/password_bloc.dart';
+import 'package:robomate/bloc/bloc_observer.dart';
+import 'package:robomate/helpers/app_common.dart';
 import '../../routes/routes.dart';
+import '../ui/base/base_page.dart';
 import '../utils/session_manager.dart';
 import 'courselistview.dart';
 import 'feature/board/bloc/board_bloc.dart';
@@ -16,14 +20,14 @@ import 'feature/courselist/bloc/courselist_bloc.dart';
 import 'feature/courselist/bloc/courselist_event.dart';
 import 'feature/courselist/bloc/courselist_state.dart';
 
-class AppStoreScreens extends StatefulWidget {
+class AppStoreScreens extends BasePage {
   const AppStoreScreens({super.key});
 
   @override
   _AppStoreState createState() => _AppStoreState();
 }
 
-class _AppStoreState extends State<AppStoreScreens>
+class _AppStoreState extends BaseState<AppStoreScreens>
     with TickerProviderStateMixin {
   final BoardDetailsBloc boardDetails =
   BoardDetailsBloc(RoboAppstoreRepository());
@@ -105,20 +109,31 @@ class _AppStoreState extends State<AppStoreScreens>
         body: BlocBuilder<CourseListBloc, CourseListState>(
           builder: (context, state) {
             if (state is CourseListLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return Container(color: Colors.white,);
             } else if (state is CourseListLoaded) {
-              productBloc.add(FetchProducts(state.courses.first.courseCode));
               _tabController ??=
                   TabController(length: state.courses.length, vsync: this);
-              return Column(
+              try
+              {
+
+                int courseIndex = state.courses.indexWhere((course) => course.courseCode == pref.selectedCourseCode);
+                     if (courseIndex == -1) courseIndex = 0;
+                productBloc.add(FetchProducts(state.courses[courseIndex].courseCode));
+
+                //pref.selectedCourseCode  0;
+                     _tabController?.animateTo(courseIndex);
+              }catch(e){
+
+            }
+            return Column(
                 children: [
                   Container(
                     color: Colors.redAccent[700],
                     child: TabBar(
                       controller: _tabController,
-                      labelColor: Colors.white,
+                      labelColor: Colors.yellowAccent,
                       unselectedLabelColor: Colors.white,
-                      indicatorColor: Colors.white,
+                      indicatorColor: Colors.yellowAccent,
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,
                       tabs: state.courses
@@ -138,8 +153,8 @@ class _AppStoreState extends State<AppStoreScreens>
                             ProductListCourseState>(
                           builder: (context, productState) {
                             if (productState is ProductListCourseLoading) {
-                              return const Center(
-                                  child: CircularProgressIndicator());
+                              return  Center(
+                                  child:Container());
                             } else if (productState
                             is ProductListCourseLoaded) {
                               return CourseListView(
@@ -160,6 +175,7 @@ class _AppStoreState extends State<AppStoreScreens>
                   ),
                 ],
               );
+
             } else if (state is CourseListError) {
               return Center(child: Text("Error: ${state.message}"));
             } else {

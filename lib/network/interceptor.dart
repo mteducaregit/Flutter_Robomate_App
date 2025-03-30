@@ -20,8 +20,10 @@ class AppInterceptors extends Interceptor {
 
   AppInterceptors() {
     // Listen for network changes and update _networkStatus
-    _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _networkStatus = (result != ConnectivityResult.none);
+    _connectivity.onConnectivityChanged.listen((List<ConnectivityResult> results) {
+      _networkStatus = results.contains(ConnectivityResult.mobile) ||
+          results.contains(ConnectivityResult.wifi) ||
+          results.contains(ConnectivityResult.ethernet);
     });
   }
 

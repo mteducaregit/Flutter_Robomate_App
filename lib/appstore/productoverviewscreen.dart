@@ -10,8 +10,10 @@ import 'feature/chapterListByProduct/bloc/chapterlistbyproduct_bloc.dart';
 import 'feature/chapterListByProduct/bloc/chapterlistbyproduct_event.dart';
 import 'feature/chapterListByProduct/bloc/chapterlistbyproduct_state.dart';
 import 'feature/chapterListByProduct/chapterlistbyproduct.dart';
+import 'package:flutter_html/flutter_html.dart';
 
 import 'feature/productDetails/product_model.dart';
+
 
 class ProductOverviewscreen extends StatefulWidget {
   const ProductOverviewscreen({super.key});
@@ -28,21 +30,26 @@ class _ProductOverviewscreenState extends State<ProductOverviewscreen> {
   String? productName;
   String? productCode;
   String? price;
-  ProductPlanDetails? product;
+  ProductPlanDetails? product ;
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    try {
-      final args =
-          ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-      borderDisplayName = args?['borderDisplay'] ?? '';
-      planName = args?['planeName'] ?? '';
-      productName = args?['productName'] ?? '';
-      productCode = args?['productCode'] ?? '';
-      price = args?['planPrice'] ?? '';
-      product = args?['product'];
-      chapterListBloc_.add(FetchChapters(productCode.toString()));
-    } catch (e) {}
+     try {
+       final args =
+       ModalRoute
+           .of(context)
+           ?.settings
+           .arguments as Map<String, dynamic>?;
+       borderDisplayName = args?['borderDisplay'] ?? '';
+       planName = args?['planeName'] ?? '';
+       productName = args?['productName'] ?? '';
+       productCode = args?['productCode'] ?? '';
+       price = args?['planPrice'] ?? '';
+       product= args?['product'] ;
+       chapterListBloc_.add(FetchChapters(productCode.toString()));
+     }catch(e){
+
+     }
   }
 
   @override
@@ -95,9 +102,11 @@ class _ProductOverviewscreenState extends State<ProductOverviewscreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   color: Colors.amber.shade100,
-                  child: Center(
-                    child: Text("Price : ₹${price.toString()}/-",
-                        style: PoppinsTextStyle.regular().size18()),
+                  child:  Center(
+                    child: Text(
+                      "Price : ₹${price.toString()}/-",
+                      style:PoppinsTextStyle.regular().size18()
+                    ),
                   ),
                 ),
 
@@ -109,7 +118,9 @@ class _ProductOverviewscreenState extends State<ProductOverviewscreen> {
                     // Add to Cart Button
                     Expanded(
                       child: InkWell(
-                        onTap: () {},
+                        onTap: () {
+
+                        },
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 15),
                           alignment: Alignment.center,
@@ -288,54 +299,29 @@ class _ProductOverviewscreenState extends State<ProductOverviewscreen> {
   }
 
   Widget _buildChapterList(List<ChapterListByProduct> chapters) {
-    // Group chapters by SubjectDisplayName
-    Map<String, List<ChapterListByProduct>> groupedChapters = {};
-    for (var chapter in chapters) {
-      groupedChapters
-          .putIfAbsent(chapter.subjectDisplayName ?? "", () => [])
-          .add(chapter);
-    }
-    return Expanded(
-      child: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        itemCount: groupedChapters.keys.length,
-        itemBuilder: (context, index) {
-          String subject = groupedChapters.keys.elementAt(index);
-          List<ChapterListByProduct> subjectChapters =
-              groupedChapters[subject]!;
-
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(40, 10, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  subject,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                // Chapters under this subject
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: subjectChapters
-                      .map((chapter) => Padding(
-                            padding:
-                                const EdgeInsets.only(left: 0.0, bottom: 4.0),
-                            child: Text(
-                              chapter.chapterDisplayName ?? "",
-                              style: const TextStyle(fontSize: 16),
-                            ),
-                          ))
-                      .toList(),
-                ),
-              ],
-            ),
-          );
-        },
+    return Flexible(child: SingleChildScrollView(
+      child: Column(
+        children: [
+          ExpandableHtmlWidget(htmlData: generateChapterText(chapters)),
+          const SizedBox(height: 8),
+          _buildProductDetails()
+        ],
       ),
-    );
+    ));
+  }
+  String generateChapterText(List<ChapterListByProduct> chapterList) {
+
+    String subjectDisplayName =chapterList.first.subjectDisplayName;
+    StringBuffer strBld = StringBuffer();
+
+    for (var subject in chapterList) {
+      if (subject.subjectDisplayName  ==subjectDisplayName ) {
+        strBld.write("<font color='black'>${subject.chapterDisplayName}</font><br>");
+      } else {
+        subjectDisplayName = subject.subjectDisplayName;
+        strBld.write("<br><b>${subject.subjectDisplayName}</b><br>");
+      }
+    }
+    return strBld.toString();
   }
 }

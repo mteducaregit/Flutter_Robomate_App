@@ -9,7 +9,7 @@ abstract class UserState extends Equatable {
 
 class UserInitial extends UserState {}
 
-class UserLoading extends UserState {}
+/*class UserLoading extends UserState {}*/
 
 class UserLoaded extends UserState {
   final GetUpdateUsermodel userResponse;
@@ -18,6 +18,7 @@ class UserLoaded extends UserState {
   @override
   List<Object> get props => [userResponse];
 }
+/*
 
 class UserError extends UserState {
   final String message;
@@ -26,3 +27,4 @@ class UserError extends UserState {
   @override
   List<Object> get props => [message];
 }
+*/

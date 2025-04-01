@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
+import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_message.dart';
 import '../../../../storage/app_shared_pref.dart';
 import '../pincodeModel.dart';
 import 'state_event.dart';
@@ -13,24 +15,31 @@ class StateBloc extends Bloc<StateEvent, StateDataState> {
     on<FetchStateData>(_fetchStateData);
   }
 
-  void _fetchStateData(
+  Future<void>  _fetchStateData(
       FetchStateData event, Emitter<StateDataState> emit) async {
-    emit(StateDataLoading());
+    showLoader(event.context);
+    //  emit(StateDataLoading());
     try {
+      // todo : getAppStoreUserDetailsByTokenID
+      // todo : getCheckTransactionBlocking
       AppSharedPref pref = AppSharedPref.instance;
       var strpinCodeData = pref.pinCodeListData;
       if(strpinCodeData!=null) {
         final data = json.decode(strpinCodeData);
         final stateModel = StateModel.fromJson(data);
-        //await repository.fetchStates();
-
         emit(StateDataLoaded(stateModel));
       }else{
         final stateModel =await repository.fetchStates();
         emit(StateDataLoaded(stateModel));
       }
     } catch (e) {
-      emit(StateDataError("Failed to load data"));
+     AppMessage.errorMessage("Failed to load data");
+      //  emit(StateDataError("Failed to load data"));
+    }finally{
+      Future.delayed(const Duration(seconds: 1), () {
+        hideLoader(event.context);
+      });
+
     }
   }
 }

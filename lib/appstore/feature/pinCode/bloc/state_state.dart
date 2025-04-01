@@ -9,14 +9,14 @@ abstract class StateDataState extends Equatable {
 
 class StateDataInitial extends StateDataState {}
 
-class StateDataLoading extends StateDataState {}
+/*class StateDataLoading extends StateDataState {}*/
 
 class StateDataLoaded extends StateDataState {
   final StateModel stateModel;
   StateDataLoaded(this.stateModel);
 }
 
-class StateDataError extends StateDataState {
+/*class StateDataError extends StateDataState {
   final String message;
   StateDataError(this.message);
-}
+}*/

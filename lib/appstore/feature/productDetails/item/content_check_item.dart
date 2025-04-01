@@ -22,9 +22,10 @@ class ContentCheckItem extends StatelessWidget {
           children: [
             Text(
               product.planName,
+          overflow: TextOverflow.ellipsis,
               style: PoppinsTextStyle.bold(
                   color: Colors.black,
-                  overflow: TextOverflow.ellipsis)
+                  )
                   .size16(),
             ),
             const SizedBox(height: 8),

@@ -1,28 +1,25 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
-import 'package:robomate/bloc/bloc_observer.dart';
 import 'package:robomate/helpers/app_common.dart';
 
+import '../helpers/app_message.dart';
 import '../routes/routes.dart';
 import '../ui/widgets/ExpandableHtmlWidget.dart';
+import '../utils/session_manager.dart';
 import 'feature/chapterListByProduct/bloc/chapterlistbyproduct_bloc.dart';
 import 'feature/chapterListByProduct/bloc/chapterlistbyproduct_event.dart';
 import 'feature/chapterListByProduct/bloc/chapterlistbyproduct_state.dart';
 import 'feature/chapterListByProduct/chapterlistbyproduct.dart';
-import 'package:flutter_html/flutter_html.dart';
-
 import 'feature/productDetails/product_model.dart';
 
-
-class ProductOverviewscreen extends StatefulWidget {
+class ProductOverviewscreen extends BasePage {
   const ProductOverviewscreen({super.key});
 
   @override
   State<ProductOverviewscreen> createState() => _ProductOverviewscreenState();
 }
 
-class _ProductOverviewscreenState extends State<ProductOverviewscreen> {
+class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
   final ChapterListProductBloc chapterListBloc_ =
       ChapterListProductBloc(RoboAppstoreRepository());
   String? borderDisplayName;
@@ -30,276 +27,255 @@ class _ProductOverviewscreenState extends State<ProductOverviewscreen> {
   String? productName;
   String? productCode;
   String? price;
-  ProductPlanDetails? product ;
+  ProductPlanDetails? product;
+  var countValue = 0;
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-     try {
-       final args =
-       ModalRoute
-           .of(context)
-           ?.settings
-           .arguments as Map<String, dynamic>?;
-       borderDisplayName = args?['borderDisplay'] ?? '';
-       planName = args?['planeName'] ?? '';
-       productName = args?['productName'] ?? '';
-       productCode = args?['productCode'] ?? '';
-       price = args?['planPrice'] ?? '';
-       product= args?['product'] ;
-       chapterListBloc_.add(FetchChapters(productCode.toString()));
-     }catch(e){
+  void initState() {
+    Future.delayed(const Duration(milliseconds: 10)).then((value) {
+      try {
+        final args =
+        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+        borderDisplayName = args?['borderDisplay'] ?? '';
+        planName = args?['planeName'] ?? '';
+        productName = args?['productName'] ?? '';
+        productCode = args?['productCode'] ?? '';
+        price = args?['planPrice'] ?? '';
+        product = args?['product'];
+        chapterListBloc_.add(FetchChapters(productCode.toString()));
+      } catch (e) {}
 
-     }
+    });
+
+    super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-        create: (_) => chapterListBloc_,
-        child: Scaffold(
-          appBar: AppBar(
-            automaticallyImplyLeading: false,
-            backgroundColor: Colors.redAccent[700],
-            toolbarHeight: 80,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: Colors.white),
-              onPressed: () => Navigator.pop(context),
+
+    countValue = pref.getUserBudgetCount(
+        SessionManager.instance.selectedProduct.productCode) ?? 0;
+
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: Colors.redAccent[700],
+        toolbarHeight: 80,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Column(
+          children: [
+            Text(
+              borderDisplayName ?? "",
+              maxLines: 3,
+              style: const TextStyle(color: Colors.white, fontSize: 18),
             ),
-            title: Column(
+            Row(
               children: [
                 Text(
-                  borderDisplayName ?? "",
-                  maxLines: 3,
+                  textAlign: TextAlign.start,
+                  planName ?? '',
                   style: const TextStyle(color: Colors.white, fontSize: 18),
                 ),
-                Row(
-                  children: [
-                    Text(
-                      textAlign: TextAlign.start,
-                      planName ?? '',
-                      style: const TextStyle(color: Colors.white, fontSize: 18),
-                    ),
-                  ],
-                )
               ],
-            ),
-            actions: [
+            )
+          ],
+        ),
+        actions: [
+          Stack(
+            children: [
               IconButton(
-                icon: const Icon(Icons.shopping_cart),
-                onPressed: () {},
+                icon: const Icon(Icons.shopping_cart, color: Colors.white),
+                onPressed: () =>
+                    Navigator.pushNamed(context, Routes.addCartScreen),
+              ),
+              Positioned(
+                right: 6,
+                top: 6,
+                child: CircleAvatar(
+                  radius: 10,
+                  backgroundColor: Colors.yellow,
+                  child: Text(
+                    '${countValue ?? 0}',
+                    style: TextStyle(fontSize: 12, color: Colors.black),
+                  ),
+                ),
               ),
             ],
           ),
-          bottomNavigationBar: Container(
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: Colors.grey, width: 0.5)),
+        ],
+      ),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Colors.grey, width: 0.5)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Price Section
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              color: Colors.amber.shade100,
+              child: Center(
+                child: Text("Price : ₹${price.toString()}/-",
+                    style: PoppinsTextStyle.regular().size18()),
+              ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+            const Divider(height: 1, color: Colors.grey),
+            Row(
               children: [
-                // Price Section
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  color: Colors.amber.shade100,
-                  child:  Center(
-                    child: Text(
-                      "Price : ₹${price.toString()}/-",
-                      style:PoppinsTextStyle.regular().size18()
+                // Add to Cart Button
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      if (pref.getAppStoreCardCountForProduct(product?.productCode) == 0 ||
+                          pref.getAppStoreCardCountForProduct(product?.productCode) ==
+                              null) {
+                        if ((product?.isSubscription ?? false) &&
+                            ((product?.totalAvailMonth ?? 0) <= 0)) {
+                          AppMessage.errorMessage(
+                              "You can not extend subscription");
+                        } else {
+                                chapterListBloc_.add(FetchAddToCart(product!));
+                        }
+                      } else {
+                        AppMessage.errorMessage(
+                            "Already added for same product");
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        "Add to Cart",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                        ),
+                      ),
                     ),
                   ),
                 ),
 
-                const Divider(height: 1, color: Colors.grey),
+                // Vertical Divider
+                Container(width: 1, height: 40, color: Colors.black),
 
-                // Bottom Action Buttons
-                Row(
-                  children: [
-                    // Add to Cart Button
-                    Expanded(
-                      child: InkWell(
-                        onTap: () {
+                // Checkout Button
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      if (pref.getAppStoreCardCountForProduct(product?.productCode) == 0 ||
+                          pref.getAppStoreCardCountForProduct(product?.productCode) ==
+                              null) {
+                        if ((product?.isSubscription ?? false) &&
+                            ((product?.totalAvailMonth ?? 0) <= 0)) {
+                          AppMessage.errorMessage(
+                              "You can not extend subscription");
+                        } else {
+                          chapterListBloc_.add(FetchAddToCart(product!));
+                        }
+                      } else {
+                        AppMessage.errorMessage(
+                            "Already added for same product");
+                      }
 
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          alignment: Alignment.center,
-                          child: const Text(
-                            "Add to Cart",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black,
-                            ),
-                          ),
+                      Navigator.pushNamed(
+                        context,
+                        Routes.addCartScreen,
+                      );
+
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        "Check Out",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.orange,
                         ),
                       ),
                     ),
-
-                    // Vertical Divider
-                    Container(width: 1, height: 40, color: Colors.black),
-
-                    // Checkout Button
-                    Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.pushNamed(
-                            context,
-                            Routes.addCartScreen,
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          alignment: Alignment.center,
-                          child: const Text(
-                            "Check Out",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.orange,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
-          ),
-          body: BlocBuilder<ChapterListProductBloc, ChapterListByProductState>(
-              builder: (context, state) {
-            if (state is ChapterLoading) {
-              return Center(child: CircularProgressIndicator());
-            } else if (state is ChapterLoaded) {
-              return Column(
-                children: [
-                  Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(5.0),
-                        child: Row(
-                          children: [
-                            Column(
-                              children: [
-                                Text(
-                                  productName ?? '',
-                                  style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.normal),
-                                  textAlign: TextAlign.start,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+          ],
+        ),
+      ),
+      body: Container(
+        child: BlocBuilder<ChapterListProductBloc, ChapterListByProductState>(
+            bloc: chapterListBloc_,
+            builder: (context, state) {
+
+              if(state is ChapterError){
+                hideLoader(context);
+                AppMessage.errorMessage(state.message);
+              } else if(state is ChapterLoading){
+                showLoader(context);
+              }else if(state is ChapterHideLoader){
+                hideLoader(context);
+              }
+
+             if (state is ChapterLoaded) {
+               hideLoader(context);
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(5.0),
+                      child: Text(
+                        productName ?? 'N/A',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: PoppinsTextStyle.regular().size16(),
+                        textAlign: TextAlign.start,
                       ),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(5.0),
-                    child: Row(
-                      children: [
-                        Text(
-                          planName ?? '',
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.normal),
-                          textAlign: TextAlign.start,
-                        ),
-                      ],
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(5.0),
-                    child: Row(
-                      children: [
-                        Text(
-                          'Covered Chapters and Topics',
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.normal),
-                          textAlign: TextAlign.start,
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.all(5.0),
+                      child: Row(
+                        children: [
+                          Text(
+                            planName ?? '',
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.normal),
+                            textAlign: TextAlign.start,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  _buildChapterList(state.chapters),
-                  Container(
-                    color: Colors.yellow[100],
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Price:',
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              "₹${price.toString()}/-",
-                              style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            ElevatedButton(
-                              onPressed: () {
-                                Navigator.pushNamed(
-                                  context,
-                                  Routes.addCartScreen,
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.orange,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 12),
-                              ),
-                              child: Text(
-                                'Checkout',
-                                style: TextStyle(fontSize: 16),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            OutlinedButton(
-                              onPressed: () {},
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 12),
-                                side:
-                                    BorderSide(color: Colors.orange, width: 2),
-                              ),
-                              child: Text(
-                                'Add to Cart',
-                                style: TextStyle(
-                                    fontSize: 16, color: Colors.orange),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.all(5.0),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Covered Chapters and Topics',
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.normal),
+                            textAlign: TextAlign.start,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              );
-            } else if (state is ChapterError) {
-              return Center(child: Text(state.message));
-            } else {
-              return const Center(child: Text("No Data"));
-            }
-          }),
-        ));
+                    const SizedBox(height: 8),
+                    _buildChapterList(state.chapters),
+                  ],
+                );
+              }else {
+                return const Center(child: Text("No Data"));
+              }
+            }),
+      ),
+    );
   }
 
   Widget _buildChapterList(List<ChapterListByProduct> chapters) {
-    return Flexible(child: SingleChildScrollView(
+    return Flexible(
+        child: SingleChildScrollView(
       child: Column(
         children: [
           ExpandableHtmlWidget(htmlData: generateChapterText(chapters)),
@@ -309,19 +285,47 @@ class _ProductOverviewscreenState extends State<ProductOverviewscreen> {
       ),
     ));
   }
-  String generateChapterText(List<ChapterListByProduct> chapterList) {
 
-    String subjectDisplayName =chapterList.first.subjectDisplayName;
+  String generateChapterText(List<ChapterListByProduct> chapterList) {
+    String subjectDisplayName = chapterList.first.subjectDisplayName;
     StringBuffer strBld = StringBuffer();
 
     for (var subject in chapterList) {
-      if (subject.subjectDisplayName  ==subjectDisplayName ) {
-        strBld.write("<font color='black'>${subject.chapterDisplayName}</font><br>");
+      if (subject.subjectDisplayName == subjectDisplayName) {
+        strBld.write(
+            "<font color='black'>${subject.chapterDisplayName}</font><br>");
       } else {
         subjectDisplayName = subject.subjectDisplayName;
         strBld.write("<br><b>${subject.subjectDisplayName}</b><br>");
       }
     }
     return strBld.toString();
+  }
+
+  Widget _buildProductDetails() {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(
+        "Validity",
+        overflow: TextOverflow.ellipsis,
+        style: PoppinsTextStyle.regular(
+          color: Colors.black,
+        ).size16(),
+      ),
+      const SizedBox(height: 8),
+      Text(product?.validityEndDate ?? "N/A",
+          style: PoppinsTextStyle.regular(color: Colors.grey).size16()),
+      const SizedBox(height: 8),
+      Text("Available ",
+          style: PoppinsTextStyle.semiBold(color: Colors.black).size18()),
+      const SizedBox(height: 8),
+      Row(children: [
+        Text(product?.planName == "Premium+" ? "v" : "§",
+            style: const TextStyle(
+                fontFamily: 'Robo', fontSize: 20, color: Colors.black)),
+        const SizedBox(width: 8),
+        Text(product?.planName == "Premium+" ? 'Offline' : 'Online',
+            style: PoppinsTextStyle.regular(color: Colors.black).size16())
+      ])
+    ]);
   }
 }

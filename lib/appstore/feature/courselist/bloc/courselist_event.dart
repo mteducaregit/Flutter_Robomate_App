@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/cupertino.dart';
 
 abstract class CourseListEvent extends Equatable {
   @override
@@ -7,9 +8,10 @@ abstract class CourseListEvent extends Equatable {
 
 class FetchCourses extends CourseListEvent {
   final String boardCode;
-
+BuildContext context;
   FetchCourses(
     this.boardCode,
+      this.context
   );
 
   @override

@@ -10,6 +10,7 @@ abstract class ChapterListByProductState extends Equatable {
 class ChapterInitial extends ChapterListByProductState {}
 
 class ChapterLoading extends ChapterListByProductState {}
+class ChapterHideLoader extends ChapterListByProductState {}
 
 class ChapterLoaded extends ChapterListByProductState {
   final List<ChapterListByProduct> chapters;
@@ -28,3 +29,5 @@ class ChapterError extends ChapterListByProductState {
   @override
   List<Object> get props => [message];
 }
+
+

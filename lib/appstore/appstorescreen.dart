@@ -8,6 +8,8 @@ import 'package:robomate/appstore/repository/roboappstore_repository.dart';
 import 'package:robomate/bloc/auth/password_bloc.dart';
 import 'package:robomate/bloc/bloc_observer.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_message.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../routes/routes.dart';
 import '../ui/base/base_page.dart';
 import '../utils/session_manager.dart';
@@ -36,11 +38,30 @@ class _AppStoreState extends BaseState<AppStoreScreens>
   final ProductListCourseBloc productBloc =
   ProductListCourseBloc(RoboAppstoreRepository());
   TabController? _tabController;
-
+ var countValue=0;
+var args;
+ var transactionId;
+  bool? isSuccess;
   @override
   void initState() {
     super.initState();
     initializeData();
+    Future.delayed(const Duration(milliseconds: 100)).then((value) {
+     try {
+       args = context.arguments as Map?;
+       transactionId = args["transaction_Id"];
+       isSuccess = args["isSuccess"];
+     }catch(e){
+
+     }
+    });
+
+    if(isSuccess==true){
+     AppMessage.showTransactionSuccessDialog(context,transactionId);
+    }
+    else{
+
+    }
     SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(statusBarColor: Colors.red));
   }
@@ -48,12 +69,17 @@ class _AppStoreState extends BaseState<AppStoreScreens>
   @override
   Widget build(BuildContext context) {
     String boardDisplayName = "";
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => boardBloc),
-        BlocProvider(create: (_) => courseBloc),
-        BlocProvider(create: (_) => productBloc),
-      ],
+    countValue=pref.getUserBudgetCount(SessionManager.instance.selectedProduct.productCode) ??0;
+
+    return WillPopScope(
+      onWillPop: () async {
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      Routes.homeScreen2,
+          (r) => false,
+    );
+    return false;
+        },
+
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.redAccent[700],
@@ -62,11 +88,9 @@ class _AppStoreState extends BaseState<AppStoreScreens>
             onPressed: () => Navigator.pop(context),
           ),
           title: BlocBuilder<BoardBlocName, BoardNameState>(
+            bloc:boardBloc,
             builder: (context, state) {
-              if (state is BoardNameLoading) {
-                return const Text("Loading...",
-                    style: TextStyle(color: Colors.white));
-              } else if (state is BoardNameLoaded && state.boards.isNotEmpty) {
+             if (state is BoardNameLoaded && state.boards.isNotEmpty) {
                 boardDisplayName = state.boards[0].boardDisplayName;
                 return Text(
                   boardDisplayName,
@@ -75,12 +99,8 @@ class _AppStoreState extends BaseState<AppStoreScreens>
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white),
                 );
-              } else if (state is BoardNameError) {
-                return Text(state.message,
-                    style: const TextStyle(color: Colors.white));
-              } else {
-                return const Text("No Data",
-                    style: TextStyle(color: Colors.white));
+              }else {
+                return Container();
               }
             },
           ),
@@ -92,99 +112,102 @@ class _AppStoreState extends BaseState<AppStoreScreens>
                   onPressed: () =>
                       Navigator.pushNamed(context, Routes.addCartScreen),
                 ),
-                const Positioned(
+                 Positioned(
                   right: 6,
                   top: 6,
                   child: CircleAvatar(
                     radius: 10,
                     backgroundColor: Colors.yellow,
-                    child: Text('0',
-                        style: TextStyle(fontSize: 12, color: Colors.black)),
+                    child: Text('${countValue??0}',
+                        style: PoppinsTextStyle.regular().size12()
+      ),
                   ),
                 ),
               ],
             ),
           ],
         ),
-        body: BlocBuilder<CourseListBloc, CourseListState>(
-          builder: (context, state) {
-            if (state is CourseListLoading) {
-              return Container(color: Colors.white,);
-            } else if (state is CourseListLoaded) {
-              _tabController ??=
-                  TabController(length: state.courses.length, vsync: this);
-              try
-              {
+        body: Container(
+          child: BlocBuilder<CourseListBloc, CourseListState>(
+            bloc:courseBloc,
+            builder: (context, state) {
+              if (state is CourseListLoaded) {
+                _tabController ??=
+                    TabController(length: state.courses.length, vsync: this);
+                try
+                {
 
-                int courseIndex = state.courses.indexWhere((course) => course.courseCode == pref.selectedCourseCode);
-                     if (courseIndex == -1) courseIndex = 0;
-                productBloc.add(FetchProducts(state.courses[courseIndex].courseCode));
+                  int courseIndex = state.courses.indexWhere((course) => course.courseCode == pref.selectedCourseCode);
+                       if (courseIndex == -1) courseIndex = 0;
+                  productBloc.add(FetchProducts(state.courses[courseIndex].courseCode));
 
-                //pref.selectedCourseCode  0;
-                     _tabController?.animateTo(courseIndex);
-              }catch(e){
+                  //pref.selectedCourseCode  0;
+                       _tabController?.animateTo(courseIndex);
+                }catch(e){
 
-            }
-            return Column(
-                children: [
-                  Container(
-                    color: Colors.redAccent[700],
-                    child: TabBar(
-                      controller: _tabController,
-                      labelColor: Colors.yellowAccent,
-                      unselectedLabelColor: Colors.white,
-                      indicatorColor: Colors.yellowAccent,
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      tabs: state.courses
-                          .map((course) => Tab(text: course.courseDisplayName))
-                          .toList(),
-                      onTap: (index) {
-                        final courseCode = state.courses[index].courseCode;
-                        productBloc.add(FetchProducts(courseCode));
-                      },
+              }
+              return Column(
+                  children: [
+                    Container(
+                      color: Colors.redAccent[700],
+                      child: TabBar(
+                        controller: _tabController,
+                        labelColor: Colors.yellowAccent,
+                        unselectedLabelColor: Colors.white,
+                        indicatorColor: Colors.yellowAccent,
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        tabs: state.courses
+                            .map((course) => Tab(text: course.courseDisplayName))
+                            .toList(),
+                        onTap: (index) {
+                          final courseCode = state.courses[index].courseCode;
+                          productBloc.add(FetchProducts(courseCode));
+                        },
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: TabBarView(
-                      controller: _tabController,
-                      children: state.courses.map((course) {
-                        return BlocBuilder<ProductListCourseBloc,
-                            ProductListCourseState>(
-                          builder: (context, productState) {
-                            if (productState is ProductListCourseLoading) {
-                              return  Center(
-                                  child:Container());
-                            } else if (productState
-                            is ProductListCourseLoaded) {
-                              return CourseListView(
-                                  courseDisplayName: course.courseDisplayName,
-                                  borderDisplayname: boardDisplayName,
-                                  courses: productState.products);
-                            } else if (productState is ProductListCourseError) {
-                              return Center(
-                                  child:
-                                  Text("Error: ${productState.message}"));
-                            } else {
-                              return const Center(child: Text("No Products"));
-                            }
-                          },
-                        );
-                      }).toList(),
+                    Expanded(
+                      child: TabBarView(
+                        controller: _tabController,
+                        children: state.courses.map((course) {
+                          return BlocBuilder<ProductListCourseBloc,
+                              ProductListCourseState>(
+                            bloc:productBloc,
+                            builder: (context, productState) {
+                              if (productState is ProductListCourseLoading) {
+                                return  Center(
+                                    child:Container());
+                              } else if (productState
+                              is ProductListCourseLoaded) {
+                                return CourseListView(
+                                    courseDisplayName: course.courseDisplayName,
+                                    borderDisplayname: boardDisplayName,
+                                    courses: productState.products);
+                              } else if (productState is ProductListCourseError) {
+                                return Center(
+                                    child:
+                                    Text("Error: ${productState.message}"));
+                              } else {
+                                return const Center(child: Text("No Products"));
+                              }
+                            },
+                          );
+                        }).toList(),
+                      ),
                     ),
-                  ),
-                ],
-              );
+                  ],
+                );
 
-            } else if (state is CourseListError) {
-              return Center(child: Text("Error: ${state.message}"));
-            } else {
-              return const Center(child: Text("Select a Tab to View Courses"));
-            }
-          },
+              }else {
+                return Container();
+              }
+            },
+          ),
         ),
         floatingActionButton: FloatingActionButton(
-          onPressed: () {},
+          onPressed: () {
+            _makeCall();
+          },
           backgroundColor: Colors.green,
           elevation: 10.0,
           shape:
@@ -199,6 +222,20 @@ class _AppStoreState extends BaseState<AppStoreScreens>
       ),
     );
   }
+  void _makeCall() async {
+    final Uri launchUri = Uri(
+      scheme: 'tel',
+      path: "1800 2100 009",
+    );
+
+    try {
+      if (await canLaunchUrl(launchUri)) {
+        await launchUrl(launchUri);
+      }
+    } catch (e) {
+      AppLogger.log(e.toString());
+    }
+  }
 
   Future<void> initializeData() async {
     final selectedBoardDetail = SessionManager.instance.selectedBoardDetail ??
@@ -207,8 +244,8 @@ class _AppStoreState extends BaseState<AppStoreScreens>
             : null);
 
     if (selectedBoardDetail?.boardCode != null) {
-      boardBloc.add(FetchBoardName(selectedBoardDetail!.boardCode!));
-      courseBloc.add(FetchCourses(selectedBoardDetail.boardCode!));
+      boardBloc.add(FetchBoardName(selectedBoardDetail!.boardCode!,context));
+      courseBloc.add(FetchCourses(selectedBoardDetail.boardCode!,context));
     } else {
       print("No board detail selected or board code is null.");
     }

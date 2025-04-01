@@ -86,7 +86,15 @@ class HomeRepository extends BaseRepository {
       rethrow;
     }
   }
-
+  Future<Response> getAppStoreUserDetailsByToken({required String? token}) async {
+    try {
+      return await dio.get( Endpoints. baseApp! + sprintf(Endpoints.userDetailsByTokenID,[token]));
+    } on DioException catch (error) {
+      throw AppExceptions.fromDioError(error).errorMessage();
+    } catch (e) {
+      rethrow;
+    }
+  }
   Future<Response> sendFreeCourseList(
       {required String? usercode,
       required String? courseCode,

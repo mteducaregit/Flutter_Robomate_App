@@ -10,9 +10,14 @@ import 'package:nimbbl_mobile_kit_flutter_webview_sdk/nimbbl_checkout_sdk.dart';
 import 'package:robomate/appstore/feature/payment_gateway_screen/bloc/payment_gateway_bloc.dart';
 import 'package:robomate/appstore/feature/payment_gateway_screen/bloc/payment_gateway_event.dart';
 import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/utils/session_manager.dart';
 
+import '../../../helpers/app_message.dart';
+import '../../../routes/routes.dart';
 import '../../../ui/base/base_page.dart';
 import '../../repository/roboappstore_repository.dart';
+import '../appStore_user_model.dart';
+import '../cartitem/cartitemmodel.dart';
 import 'bloc/payment_gateway_state.dart';
 
 class PaymentGatewayScreen extends BasePage {
@@ -24,15 +29,30 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
   final PaymentGatewayBloc  _paymentBloc = PaymentGatewayBloc(RoboAppstoreRepository());
 
   String? selectedGateway;
-  String? totalPrice = "10";
+  double? totalPrice = 0.0;
   bool isLoading = false;
   var accessKey = "access_key_WKO7djExXyRen3dl";
   var accessSecurt = "access_secret_6EAvqXEGQnVqm7PD";
 
+  AppStoreUserModel? user;
+   String? emailUser;
+   String? name;
+  List<CartItem > cartList=[];
 //  static const platform = MethodChannel("nimbbl_payment");
   @override
   void initState() {
     super.initState();
+    try {
+      Future.delayed(const Duration(milliseconds: 100)).then((value) {
+        final arg = context.arguments as Map?;
+        name=arg?["name"];
+        cartList=arg?["cart_list"];
+        user=arg?["user"];
+      });
+      emailUser=pref.userEmail;
+
+      } catch (e) {}
+
     _paymentBloc.add(FetchGatewayStateData());
     NimbblCheckoutSDK.instance.init(context);
   }
@@ -57,94 +77,47 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
 
   Future<void> createOrder(String token) async {
     Map<String, dynamic> requestBody = {
-      "amount_before_tax": 10,
+      "amount_before_tax": totalPrice,
       "tax": 0.0,
-      "total_amount": 10,
+      "total_amount": totalPrice,
       "user": {
-        "email": "john.doe@example.com",
-        "first_name": "John",
-        "last_name": "Doe",
+        "email": emailUser,
+        "first_name": name,
+        "last_name": "",
         "country_code": "+91",
-        "mobile_number": "6380267500"
+        "mobile_number": user?.phone
       },
       "shipping_address": {
-        "address_1": "123 Main Street",
-        "street": "123 Main Street",
-        "landmark": "Near City Mall",
-        "area": "Koramangala",
-        "city": "Bangalore",
-        "state": "Karnataka",
-        "pincode": "560095",
+        "address_1": user?.address,
+        "street":user?.address,
+        "landmark": user?.address,
+        "area": user?.address,
+        "city": user?.districtName,
+        "state": user?.stateName,
+        "pincode": user?.pincode,
         "address_type": "home"
       },
-      "order_line_items": [
-       {
+      "order_line_items":List.generate(cartList.length, (index) {
+       return        {
          // "sku_id": "item_${getRandomString(10)}",
          "sku_id": "item_${getRandomIntString(10)}",
-          "title": "Wireless Earbuds",
-          "description": "Bluetooth noise-canceling earbuds",
-          "image_url": "https://en.wikipedia.org/wiki/Alphonso_mango#/media/File:Alphonso_mango.jpg",
+         "title": cartList[index].productName,
+         "description": cartList[index].productName,
+         "image_url": "",
          "rate": 10,
-         "quantity": "1",
-         "amount_before_tax": "10",
+         "quantity": cartList[index].qty,
+         "amount_before_tax":cartList[index].price,
          "tax": "0.0",
-         "total_amount": "10"
-        }
-      ],
+         "total_amount": cartList[index].price
+       };
+      })
+      ,
       "currency": "INR",
       "invoice_id": "inv_${getRandomString(10)}",
       "referrer_platform": "",
       "referrer_platform_version": ""
     };
 
-/*    {
-      "amount_before_tax": totalPrice,
-    "tax": 0,
-    "total_amount": totalPrice,
-    "user": {
-    "email": "john.doe@example.com",
-    "first_name": "John",
-    "last_name": "Doe",
-    "country_code": "+91",
-    "mobile_number": "9876543210"
-  },
-    "currency": "INR",
-    "order_line_items": {
-    "items": {
-    "sku_id": "item_${getRandomString(10)}",
-    "title": "Wireless Headphones",
-    "description": "Bluetooth Noise Cancelling Headphones",
-    "quantity": 1,
-    "rate": totalPrice,
-    "amount_before_tax": totalPrice,
-    "tax": 0,
-    "total_amount": totalPrice
-  }
-  },
-    "shipping_address": {
-    "address_1": "123 Main Street",
-    "street": "MG Road",
-    "landmark": "Near City Mall",
-    "area": "Koramangala",
-    "city": "Bangalore",
-    "state": "Karnataka",
-    "pincode": "560095"
-  },
-    "invoice_id": "inv_${getRandomString(10)}",
-    "referrer_platform": "",
-    "referrer_platform_version": ""
-
-*/ /*        "amount_before_tax": totalPrice,
-        "tax": 0.0,
-        "total_amount": totalPrice,
-        "currency": "INR",
-        "user": {
-          "email": "test@example.com",
-          "first_name": "John",
-          "last_name": "Doe",
-          "mobile_number": "9876543210"
-        }*/ /*
-  }*/
     final response = await http.post(
       Uri.parse("https://api.nimbbl.tech/api/v3/create-order"),
       body: jsonEncode(requestBody),
@@ -183,47 +156,26 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
       final result = await NimbblCheckoutSDK.instance.checkout(options);
       if (result != null) {
         if (result.isSuccess!) {
-          print("Payment Successful: ${result.data?["transaction_id"]}");
-          showDialog(
-              context: context,
-              builder: (context) => AlertDialog(
-                    title: Text("Payment Success"),
-                    content: Text("Order ID: ${result.data?["order_id"]}"),
-                    actions: [
-                      TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: Text("OK"))
-                    ],
-                  ));
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            Routes.appStoreScreens,
+            arguments: {
+              "transaction_Id":result.data?["order_id"],
+              "is_success" :true
+            },
+                (r) => false,
+          );
+
         } else {
-          print("Payment Failed: ${result.data?['message']}");
-          showDialog(
-              context: context,
-              builder: (context) => AlertDialog(
-                    title: Text("Payment Failed"),
-                    content: Text("Error: ${result.data?['message']}"),
-                    actions: [
-                      TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: Text("OK"))
-                    ],
-                  ));
+          AppMessage.showTransactionFailerDialog(context);
+
         }
       } else {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text("Payment Failed"),
-            content: Text("Error: Unknown"),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(context), child: Text("OK"))
-            ],
-          ),
-        );
+        AppMessage.showTransactionFailerDialog(context);
+
       }
     } on PlatformException catch (e) {
-      print("Payment Error: ${e.message}");
+      AppMessage.showTransactionFailerDialog(context);
+
     }
   }
 

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -5,11 +6,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:robomate/appstore/feature/board/boardName_model.dart';
 import 'package:robomate/appstore/feature/boarddetails/boarddetails_model.dart';
+import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_helper.dart';
 import '../../network/authenticator.dart';
 import '../../network/endpoints.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/session_manager.dart';
+import '../feature/cartitem/appStore_validate_model.dart';
 import '../feature/cartitem/cartitemmodel.dart';
 import '../feature/chapterListByProduct/chapterlistbyproduct.dart';
 import '../feature/courselist/courselistmodel.dart';
@@ -18,6 +21,7 @@ import '../feature/pinCode/pincodeModel.dart';
 import '../feature/productDetails/product_model.dart';
 import '../feature/productListByCourse/productlistbycourse.dart';
 import '../feature/productadditioninfo/productAdditionModel.dart';
+import '../model/appStore_insert_cart_model.dart';
 
 class RoboAppstoreRepository {
   final AppSharedPref pref = AppSharedPref.instance;
@@ -263,11 +267,11 @@ class RoboAppstoreRepository {
   }
 
   Future<List<CartItem>> getCartDetails(
-    String userCode,
-    // String cartIds,
+    String? userCode,
+ String? cartIds,
   ) async {
     String url =
-        "/AppStore/getValidateCartDetailsWithUserCode?UserCode=${userCode}&CartIds=0820AA82-32DB-4C4C-90FD-4BDE29D04AEC&Flag=1";
+        "/AppStore/getValidateCartDetailsWithUserCode?UserCode=${userCode}&CartIds=${cartIds}&Flag=1";
     try {
       final response = await dio.get(url);
       if (response.statusCode == 200) {
@@ -321,6 +325,81 @@ class RoboAppstoreRepository {
       }
     } catch (e) {
       throw Exception("Error fetching data: $e");
+    }
+  }
+
+  Future<AppStoreInsertCartModel> fetchAddToCart(ProductPlanDetails? product, String? deviceCode)async{
+     try{
+       String Url =sprintf(Endpoints.addToCart,[product?.productCode,product?.planId ,"1" , product?.planPrice,product?.isSubscription, product?.totalAvailMonth,deviceCode,"0","0"]);
+
+       final response = await dio.post(
+         Url,
+       );
+       if (response.statusCode == 200) {
+         return AppStoreInsertCartModel.fromJson(response.data);
+       } else {
+         throw Exception("Failed to load data");
+       }
+
+     }catch(e){
+       throw Exception("Error fetching data: $e");
+
+     }
+  }
+
+  Future<String> getReferedTransactionToParent({
+    required String? userCode ,
+    required String emailId,
+    required String mobileNo,
+    required  String? cartIds,
+    required String linkType,
+    required int paymentAmount
+  }) async {
+    String url =
+    sprintf("AppStore/getReferedTransactionToParent?Flag=1&CartId=%1\$s&IsPartialInitialPayment=1&IsPartialPayment=0&LinkType=%2\$s&ParentMobileNo=%3\$s&PaymentAmount=%4\$s&Source=APP/A&UserCode=%5\$s&parentEmailID=%6\$s",[
+      cartIds,
+      linkType,
+      mobileNo,
+      paymentAmount,
+      userCode,
+      emailId
+    ]);
+
+    try {
+      final response = await dio.post(url);
+      if (response.statusCode == 200) {
+        List<dynamic> datas = response.data;
+         var transactionId="";
+ for( var data in datas){
+   transactionId=data["TransactionID"];
+ }
+     return transactionId;
+      } else {
+        throw Exception("Failed to load cart details");
+      }
+    } catch (e) {
+      throw Exception("Error fetching cart details: $e");
+    }
+  }
+
+  Future<bool> removeProductFromAppStoreCart({
+    required String? cardId ,
+
+  }) async {
+    String url =
+    sprintf("AppStore/RemoveProductfromcart?CartIds=%1\$s",[
+      cardId
+    ]);
+
+    try {
+      final response = await dio.post(url);
+      if (response.statusCode == 200) {
+ return true;
+      } else {
+        throw Exception("Failed to load cart details");
+      }
+    } catch (e) {
+      throw Exception("Error fetching cart details: $e");
     }
   }
 }

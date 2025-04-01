@@ -139,8 +139,8 @@ class Routes {
         const ForgotPasswordScreen(),
     youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
     appStoreScreen: (BuildContext context) => const AppStoreScreen(),
-    appStoreScreens: (BuildContext context) =>  PaymentGatewayScreen(),
-    //const AppStoreScreens(),
+    appStoreScreens: (BuildContext context) =>  const AppStoreScreens(),
+    //const PaymentGatewayScreen(),
     selectedProductScreen: (BuildContext context) =>
         const SelectedProductScreen(),
     addCartScreen: (BuildContext context) => const Addcartscreen(),

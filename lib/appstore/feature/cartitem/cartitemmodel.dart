@@ -4,7 +4,7 @@ class CartItem {
   final String productCode;
   final String planId;
   final String qty;
-  final String price;
+  final String? price;
   final String isActive;
   final String isDeleted;
   final String createdDate;

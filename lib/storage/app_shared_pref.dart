@@ -181,6 +181,10 @@ class AppSharedPref {
 
   final String _pinCodeListData = "pinCodeListData";
 
+  final String _userBudgetCount = "%1\$s_%2\$s_user_budget_count";
+  final String _appStoreCardId = "appStoreCardId";
+  final String _appStoreCardCountForProduct = "%1\$s_appStoreCardCountForProduct";
+  final String _appStoreUserDetails ="appStoreUserDetails";
   AppSharedPref._privateConstructor();
 
   static final AppSharedPref _instance = AppSharedPref._privateConstructor();
@@ -1506,6 +1510,61 @@ class AppSharedPref {
       Map<String, dynamic> decodedMap = json.decode(data);
       CourseCategory selectedProduct = CourseCategory.fromJson(decodedMap);
       return selectedProduct;
+    }
+    return null;
+  }
+
+  void setUserBudgetCount(int? data ,String? budgetProductCode ) {
+    var userCode=SessionManager.instance.userModel.userCode;
+    _saveToDisk(sprintf(_userBudgetCount, [userCode, budgetProductCode]), data);
+  }
+
+  int getUserBudgetCount(String? budgetProductCode) {
+    var userCode=SessionManager.instance.userModel.userCode;
+
+    var data = _getFromDisk(
+      sprintf(_userBudgetCount, [userCode,budgetProductCode]),
+    );
+    if (data != null) {
+      return data;
+    }
+    return 0;
+
+  }
+
+  set appStoreCardId(String? data) {
+    _saveToDisk(_appStoreCardId, data);
+  }
+
+  String? get appStoreCardId {
+    var data = _getFromDisk(_appStoreCardId);
+    if (data != null) {
+      return data;
+    }
+    return null;
+  }
+
+  void setAppStoreCardCountForProduct(int? data, String? productCode) {
+    _saveToDisk(sprintf(_appStoreCardCountForProduct,[productCode]) , data);
+  }
+
+  int? getAppStoreCardCountForProduct( String? productCode) {
+    var data = _getFromDisk(sprintf(_appStoreCardCountForProduct,[productCode]));
+    if (data != null) {
+      return data;
+    }
+    return 0;
+  }
+  set appStoreUserDetails(String? response) {
+    if (response != null) {
+      _saveToDisk(_appStoreUserDetails, response);
+    }
+  }
+
+  String? get appStoreUserDetails {
+    var data = _getFromDisk(_appStoreUserDetails);
+    if (data != null) {
+     return  data;
     }
     return null;
   }

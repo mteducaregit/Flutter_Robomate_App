@@ -176,5 +176,7 @@ class Endpoints {
   static const String getChapterListByBoard =
       "api/AppStoreAPI/GetCourseListByBoardCode?BoardCode1=\$&Platform=\$";
 static const String getGatewayDetails="AppStore/GetPaymentGateWayDetails?Flag=1";
+ static const String addToCart="api/AppStoreAPI/PostCartDetails?ProductCode=%1\$s&PlanId=%2\$s&Qty=%3\$s&Price=%4\$s&IsSubscription=%5\$s&CountMonth=%6\$s&DeviceCode=%7\$s&IsMDM=%8\$s&MDMID=%9\$s";
+  static const String userDetailsByTokenID="AppStore/getuserDetailsByTokenID?Token=%1\$s&amp;Flag=5";
 
 }

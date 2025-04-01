@@ -312,6 +312,13 @@ class HomeBloc extends BaseCubit<HomeState> {
         pref.pinCodeListData = json.encode(response.data);
 
       });
+
+ var token=pref.token;
+       await _homeRepository.getAppStoreUserDetailsByToken(token :token).then((response) async {
+         pref.appStoreUserDetails = json.encode(response.data);
+       });
+
+
     } catch (e) {
       if (kDebugMode) {
         AppLogger.log(e.toString());

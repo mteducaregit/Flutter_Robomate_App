@@ -84,28 +84,26 @@ class PoppinsTextStyle extends TextStyle {
         );
 
   const PoppinsTextStyle.regular(
-      {double? fontSize, Color? color, double? height , TextOverflow? overflow })
+      {double? fontSize, Color? color, double? height })
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w400,
           fontSize: fontSize,
           color: color,
           height: height,
-    overflow: overflow ,
         );
 
-  const PoppinsTextStyle.light({double? fontSize, Color? color, double? height , TextOverflow? overflow })
+  const PoppinsTextStyle.light({double? fontSize, Color? color, double? height  })
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w300,
           fontSize: fontSize,
           color: color,
           height: height,
-    overflow: overflow ,
         );
 
   const PoppinsTextStyle.lightItalic(
-      {double? fontSize, Color? color, double? height , TextOverflow? overflow })
+      {double? fontSize, Color? color, double? height  })
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w300,
@@ -113,39 +111,35 @@ class PoppinsTextStyle extends TextStyle {
           fontStyle: FontStyle.italic,
           color: color,
           height: height,
-    overflow: overflow ,
         );
 
   const PoppinsTextStyle.semiBold(
-      {double? fontSize, Color? color, double? height , TextOverflow? overflow })
+      {double? fontSize, Color? color, double? height })
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w600,
           fontSize: fontSize,
           color: color,
           height: height,
-    overflow: overflow ,
         );
 
-  const PoppinsTextStyle.bold({double? fontSize, Color? color, double? height , TextOverflow? overflow })
+  const PoppinsTextStyle.bold({double? fontSize, Color? color, double? height })
       : super(
           fontFamily: family,
           fontWeight: FontWeight.bold,
           fontSize: fontSize,
           color: color,
           height: height,
-    overflow: overflow ,
         );
 
   const PoppinsTextStyle.medium(
-      {double? fontSize, Color? color, double? height , TextOverflow? overflow , })
+      {double? fontSize, Color? color, double? height })
       : super(
           fontFamily: family,
           fontWeight: FontWeight.w500,
           fontSize: fontSize,
           color: color,
           height: height,
-    overflow: overflow ,
         );
 }
 

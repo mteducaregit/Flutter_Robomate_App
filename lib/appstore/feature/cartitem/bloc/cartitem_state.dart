@@ -8,7 +8,10 @@ abstract class CartState extends Equatable {
 
 class CartInitial extends CartState {}
 
-class CartLoading extends CartState {}
+class CartNavigateToHome extends CartState {
+  String transactionId ;
+  CartNavigateToHome(this.transactionId);
+}
 
 class CartLoaded extends CartState {
   final List<CartItem> cartItems;
@@ -19,11 +22,11 @@ class CartLoaded extends CartState {
   List<Object> get props => [cartItems];
 }
 
-class CartError extends CartState {
+/*class CartError extends CartState {
   final String message;
 
   CartError(this.message);
 
   @override
   List<Object> get props => [message];
-}
+}*/

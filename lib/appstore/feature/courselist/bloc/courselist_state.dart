@@ -9,7 +9,9 @@ abstract class CourseListState extends Equatable {
 
 class CourseListInitial extends CourseListState {}
 
+/*
 class CourseListLoading extends CourseListState {}
+*/
 
 class CourseListLoaded extends CourseListState {
   final List<CourseListModel> courses;
@@ -20,11 +22,11 @@ class CourseListLoaded extends CourseListState {
   List<Object> get props => [courses];
 }
 
-class CourseListError extends CourseListState {
+/*class CourseListError extends CourseListState {
   final String message;
 
   CourseListError({required this.message});
 
   @override
   List<Object> get props => [message];
-}
+}*/

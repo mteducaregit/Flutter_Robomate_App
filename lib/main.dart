@@ -33,6 +33,12 @@ import 'package:robomate/ui/widgets/error_widget_class.dart';
 import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'appstore/bloc/appstore_blocs.dart';
+import 'appstore/feature/board/bloc/board_bloc.dart';
+import 'appstore/feature/boarddetails/bloc/boarddetails_bloc.dart';
+import 'appstore/feature/courselist/bloc/courselist_bloc.dart';
+import 'appstore/feature/getUpdateUserDetails/bloc/getupdateuser_bloc.dart';
+import 'appstore/feature/pinCode/bloc/state_bloc.dart';
+import 'appstore/repository/roboappstore_repository.dart';
 import 'bloc/performance_bloc.dart';
 import 'bloc/qrcode_bloc.dart';
 import 'bloc/schedule_bloc.dart';
@@ -319,7 +325,7 @@ class MyApp extends StatelessWidget {
             ),
             ...testBlocs,
             BlocProvider(create: (BuildContext context) => ChapterCodeCubit()),
-            ...appStoreBloc
+            ...appStoreBloc,
           ],
           child: MaterialApp(
             navigatorKey: navigatorKey,

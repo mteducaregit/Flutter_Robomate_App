@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
+import 'package:robomate/helpers/app_message.dart';
 
 import '../getUpdateUserModel.dart';
 import 'getupdateuser_event.dart';
@@ -14,7 +15,6 @@ class UserBloc extends Bloc<UserEvent, UserState> {
 
   void _onFetchUserDetails(
       FetchUserDetails event, Emitter<UserState> emit) async {
-    emit(UserLoading());
     try {
       final response = await _userApiService.getUserDetails(
         event.userCode,
@@ -28,12 +28,12 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       final user = GetUpdateUsermodel.fromJson(response);
 
       if (user.rplCode == "ERR001") {
-        emit(UserError(message: user.rplMsg));
+AppMessage.errorMessage(user.rplMsg);
       } else {
         emit(UserLoaded(userResponse: user));
       }
     } catch (e) {
-      emit(UserError(message: "Failed to fetch user details"));
+      AppMessage.errorMessage("Failed to fetch user details");
     }
   }
 }

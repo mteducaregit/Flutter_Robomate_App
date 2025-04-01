@@ -86,7 +86,8 @@ class _CourseListViewState extends BaseState<CourseListView> {
                     child:Text(
                       title,
                       maxLines: 2,
-                      style:   PoppinsTextStyle.medium(color: Colors.white , overflow:TextOverflow.ellipsis ).size16(),
+                      overflow:TextOverflow.ellipsis,
+                      style:   PoppinsTextStyle.medium(color: Colors.white  ).size16(),
                     ) ,
                   )
 
@@ -101,7 +102,8 @@ class _CourseListViewState extends BaseState<CourseListView> {
                     Text(
                       "Subject: $subjects",
                       maxLines: 2,
-                      style:   PoppinsTextStyle.medium(color: Colors.grey,overflow:TextOverflow.ellipsis ,  ).size14(),
+                        overflow:TextOverflow.ellipsis,
+                        style:   PoppinsTextStyle.medium(color: Colors.grey ).size14(),
                     ),
                     const SizedBox(height: 8),
                     Text(

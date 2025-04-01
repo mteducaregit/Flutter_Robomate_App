@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../helpers/app_common.dart';
+
 abstract class UserEvent extends Equatable {
   @override
   List<Object> get props => [];

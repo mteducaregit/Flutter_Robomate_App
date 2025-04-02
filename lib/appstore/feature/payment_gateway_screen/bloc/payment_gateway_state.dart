@@ -9,14 +9,16 @@ abstract class PaymentGatewayStateDataState extends Equatable {
 
 class PaymentGatewayStateDataInitial extends PaymentGatewayStateDataState {}
 
+/*
 class PaymentGatewayStateDataLoading extends PaymentGatewayStateDataState {}
+*/
 
 class PaymentGatewayStateDataLoaded extends PaymentGatewayStateDataState {
   final AppStorePaymentWayModel stateModel;
   PaymentGatewayStateDataLoaded(this.stateModel);
 }
 
-class PaymentGatewayStateDataError extends PaymentGatewayStateDataState {
+/*class PaymentGatewayStateDataError extends PaymentGatewayStateDataState {
   final String message;
   PaymentGatewayStateDataError(this.message);
-}
+}*/

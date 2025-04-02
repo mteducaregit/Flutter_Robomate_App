@@ -41,7 +41,7 @@ class _AppStoreState extends BaseState<AppStoreScreens>
  var countValue=0;
 var args;
  var transactionId;
-  bool? isSuccess;
+  bool? isSuccess=false;
   @override
   void initState() {
     super.initState();
@@ -50,18 +50,19 @@ var args;
      try {
        args = context.arguments as Map?;
        transactionId = args["transaction_Id"];
-       isSuccess = args["isSuccess"];
+       isSuccess = args["is_success"];
+       if(isSuccess==true){
+         hideLoader(context);
+         AppMessage.showTransactionSuccessDialog(context,transactionId);
+       }
+       else{
+         print("isSuccess =false");
+       }
      }catch(e){
-
+print(e.toString());
      }
     });
 
-    if(isSuccess==true){
-     AppMessage.showTransactionSuccessDialog(context,transactionId);
-    }
-    else{
-
-    }
     SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(statusBarColor: Colors.red));
   }
@@ -85,7 +86,12 @@ var args;
           backgroundColor: Colors.redAccent[700],
           leading: IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                Routes.homeScreen2,
+                    (r) => false,
+              );
+            },
           ),
           title: BlocBuilder<BoardBlocName, BoardNameState>(
             bloc:boardBloc,
@@ -109,8 +115,9 @@ var args;
               children: [
                 IconButton(
                   icon: const Icon(Icons.shopping_cart, color: Colors.white),
-                  onPressed: () =>
-                      Navigator.pushNamed(context, Routes.addCartScreen),
+                  onPressed: () {
+                    Navigator.pushNamed(context, Routes.addCartScreen);
+                  }
                 ),
                  Positioned(
                   right: 6,

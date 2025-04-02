@@ -66,3 +66,18 @@ class HandleRemoveItem extends CartEvent {
     cartItem,
   ];
 }
+
+class VerifyDiscountCode extends CartEvent {
+
+  String discountCode;
+  BuildContext context;
+  VerifyDiscountCode(
+      this.context,
+      this.discountCode,
+      );
+
+  @override
+  List<Object> get props => [
+    discountCode,
+  ];
+}

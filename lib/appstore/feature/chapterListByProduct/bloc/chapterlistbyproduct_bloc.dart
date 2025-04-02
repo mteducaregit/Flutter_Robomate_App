@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:robomate/helpers/app_message.dart';
 
+import '../../../../helpers/widgets/loader.dart';
 import '../../../../storage/app_shared_pref.dart';
 import '../../../../utils/session_manager.dart';
 import '../../../repository/roboappstore_repository.dart';
@@ -17,19 +19,22 @@ class ChapterListProductBloc
 
   Future<void> _onFetchChapters(
       FetchChapters event, Emitter<ChapterListByProductState> emit) async {
-    emit(ChapterLoading());
+    showLoader(event.context);
     try {
       final chapters =
           await repository.chapterListByProductCode(event.productCode);
       emit(ChapterLoaded(chapters));
     } catch (e) {
-      emit(ChapterError(e.toString()));
+      AppMessage.errorMessage(e.toString());
+    }finally{
+      hideLoader(event.context);
     }
   }
 
   Future<void> _onAddToCart(
       FetchAddToCart event, Emitter<ChapterListByProductState> emit) async {
-    emit(ChapterLoading());
+    showLoader(event.context);
+
     try {
       AppSharedPref pref = AppSharedPref.instance;
       var deviceCode = pref.deviceCode;
@@ -50,9 +55,12 @@ class ChapterListProductBloc
       pref.setUserBudgetCount(
           count, SessionManager.instance.selectedProduct.productCode);
       pref?.setAppStoreCardCountForProduct(1, event.product?.productCode);
-      emit(ChapterHideLoader());
+      AppMessage.successMessage("Cart has been added successfully.");
+
     } catch (e) {
-      emit(ChapterError(e.toString()));
-    }
+      AppMessage.errorMessage(e.toString());
+    }  finally{
+  hideLoader(event.context);
+  }
   }
 }

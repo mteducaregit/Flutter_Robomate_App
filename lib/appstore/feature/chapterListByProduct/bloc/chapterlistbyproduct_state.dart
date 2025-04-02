@@ -9,8 +9,10 @@ abstract class ChapterListByProductState extends Equatable {
 
 class ChapterInitial extends ChapterListByProductState {}
 
+/*
 class ChapterLoading extends ChapterListByProductState {}
 class ChapterHideLoader extends ChapterListByProductState {}
+*/
 
 class ChapterLoaded extends ChapterListByProductState {
   final List<ChapterListByProduct> chapters;
@@ -21,13 +23,13 @@ class ChapterLoaded extends ChapterListByProductState {
   List<Object> get props => [chapters];
 }
 
-class ChapterError extends ChapterListByProductState {
+/*class ChapterError extends ChapterListByProductState {
   final String message;
 
   ChapterError(this.message);
 
   @override
   List<Object> get props => [message];
-}
+}*/
 
 

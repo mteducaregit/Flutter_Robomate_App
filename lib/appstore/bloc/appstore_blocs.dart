@@ -4,6 +4,7 @@ import 'package:robomate/appstore/feature/productListByCourse/bloc/productlistco
 import '../feature/board/bloc/board_bloc.dart';
 import '../feature/courselist/bloc/courselist_bloc.dart';
 import '../feature/getUpdateUserDetails/bloc/getupdateuser_bloc.dart';
+import '../feature/payment_gateway_screen/bloc/payment_gateway_bloc.dart';
 import '../feature/pinCode/bloc/state_bloc.dart';
 import '../feature/productDetails/bloc/product_bloc.dart';
 import '../repository/roboappstore_repository.dart';
@@ -25,4 +26,7 @@ List<BlocProvider> appStoreBloc = [
   ),
   BlocProvider(create: (_) => CourseListBloc(RoboAppstoreRepository())),
 
+  BlocProvider<PaymentGatewayBloc>(
+    create: (context) => PaymentGatewayBloc(RoboAppstoreRepository()),
+  )
 ];

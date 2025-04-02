@@ -15,6 +15,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<FetchCartDetails>(_onFetchCartDetails);
     on<FetchReferedTransactionToParent>(_onFetchReferedTransactionToParent);
     on<HandleRemoveItem>(_onHandleRemoveItem);
+    on<VerifyDiscountCode>(_onVerifyDiscountCode);
   }
 
   Future<void> _onFetchCartDetails(
@@ -28,7 +29,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       emit(CartLoaded(cartItems));
     } catch (e) {
       AppMessage.errorMessage("Failed to fetch cart details");
-    }finally{
+    } finally {
       hideLoader(event.context);
     }
   }
@@ -49,10 +50,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       hideLoader(event.context);
       emit(CartNavigateToHome(transactionId));
     } catch (e) {
-      AppMessage.errorMessage("Failed to fetch cart details");
-    }finally{
       hideLoader(event.context);
-    }
+      AppMessage.errorMessage("Failed to fetch cart details");
+    } finally {}
   }
 
   Future<void> _onHandleRemoveItem(
@@ -90,8 +90,28 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       }
     } catch (e) {
       AppMessage.errorMessage("Failed to fetch cart details");
-    }finally{
+    } finally {
       hideLoader(event.context);
     }
+  }
+
+  Future<void> _onVerifyDiscountCode(
+      VerifyDiscountCode event, Emitter<CartState> emit) async {
+    showLoader(event.context);
+    try {
+      AppSharedPref pref = AppSharedPref.instance;
+
+      var model = await repository.verifyDiscountCode(
+          userCode: pref.userModel?.userCode,
+          discountCode: event.discountCode,
+          cardId: pref.appStoreCardId);
+      hideLoader(event.context);
+
+      AppMessage.successMessage(
+          model.promoCodeMsg.firstOrNull?.msgText ?? "Valid Promo Code");
+    } catch (e) {
+      hideLoader(event.context);
+      AppMessage.errorMessage("Failed to Verify Code");
+    } finally {}
   }
 }

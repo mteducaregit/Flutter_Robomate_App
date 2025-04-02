@@ -1550,140 +1550,173 @@ class AppMessage {
 
   static void showTransactionSuccessDialog(
       BuildContext context, String? message) {
-    showDialog(
-      context: context,
-      barrierDismissible: false, // Prevent closing by tapping outside
-      builder: (BuildContext context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
-          ),
-          backgroundColor: Colors.white,
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Icon(
-                  Icons.check_circle_outline,
-                  size: 64,
-                  color: Colors.green,
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      showGeneralDialog(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black54,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation<double> animation,
+            Animation<double> secondaryAnimation) {
+          return PopScope(
+            canPop: false,
+            child: Align(
+              alignment: Alignment.center,
+              child: Material(
+                type: MaterialType.card,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0),
                 ),
-                SizedBox(height: 16),
-                Text("Your request has been submitted successfully.",
-                    textAlign: TextAlign.center,
-                    style: PoppinsTextStyle.regular(color: Colors.black87)
-                        .size16()),
-                SizedBox(height: 8),
-                Text("We'll send you a confirmation email shortly.",
-                    textAlign: TextAlign.center,
-                    style: PoppinsTextStyle.regular(color: Colors.black54)
-                        .size14()),
-                SizedBox(height: 8),
-                Text(
-                  "For your reference, your transaction ID is ${message ?? ''}",
-                  textAlign: TextAlign.center,
-                  style:
-                      PoppinsTextStyle.regular(color: Colors.black54).size14(),
-                ),
-                SizedBox(height: 24),
-                SizedBox(
-                  width: 100,
-                  child: TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop(); // Dismiss the dialog
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.black,
-                      backgroundColor: Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                            0), // To mimic the Android style
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const Icon(
+                        Icons.check_circle_outline,
+                        size: 64,
+                        color: Colors.green,
                       ),
-                    ),
-                    child: Text(
-                      "OK",
-                      style: TextStyle(fontSize: 16),
-                    ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        "Your request has been submitted successfully.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.black87, fontSize: 16),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        "We'll send you a confirmation email shortly.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.black54, fontSize: 14),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        "For your reference, your transaction ID is ${message ?? ''}",
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.black54, fontSize: 14),
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: 100,
+                        child: TextButton(
+                          onPressed: () {
+                            if (context.mounted && Navigator.canPop(context)) {
+                              Navigator.of(context).pop();
+                            }
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.black,
+                            backgroundColor: Colors.transparent,
+                          ),
+                          child: const Text("OK", style: TextStyle(fontSize: 16)),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+              ),
+            ),
+          );
+        },
+        transitionBuilder: (context, animation, secondaryAnimation, child) {
+          return ScaleTransition(
+            scale: CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutBack,
+            ),
+            child: child,
+          );
+        },
+      );
+    });
+  }
+
+
+  static void showTransactionFailerDialog(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 200),
+      pageBuilder: (BuildContext buildContext, Animation<double> animation,
+          Animation<double> secondaryAnimation) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            // Error icon
+            const Image(
+              image: AssetImage('assets/images/payement_failer.png'),
+              width: 48.0,
+              height: 48.0,
+              semanticLabel: 'payment failer icon',
+            ),
+            const SizedBox(height: 16.0),
+
+            // Payment Declined Message
+            Text(
+              'Sorry your payment has been declined.',
+              style: PoppinsTextStyle.medium(color: Colors.black54).size16(),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8.0),
+
+            // Error message description
+            Text(
+              'Due to some error has occurred.\nPlease try again in some time.',
+              style: PoppinsTextStyle.regular(color: Colors.black54).size14(),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24.0),
+
+            // Buttons
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                // Cancel button
+                TextButton(
+                  onPressed: () {
+                    if (context.mounted && Navigator.canPop(context)) {
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.black,
+                  ),
+                  child: const Text('Cancel'),
+                ),
+                const SizedBox(width: 16.0),
+
+                // Try Again button
+                ElevatedButton(
+                  onPressed: () {
+                    if (context.mounted && Navigator.canPop(context)) {
+                      Navigator.of(context).pop();
+                    }
+
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('Try Again'),
                 ),
               ],
             ),
+          ],
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        return ScaleTransition(
+          scale: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutBack,
           ),
+          child: child,
         );
       },
     );
-  }
-
-  static void showTransactionFailerDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          contentPadding: const EdgeInsets.all(24.0),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              // Error icon
-              const Image(
-                image: AssetImage('assets/images/payement_failer.png'),
-                // Replace with your actual asset path
-                width: 48.0,
-                height: 48.0,
-                semanticLabel: 'payment failer icon',
-              ),
-              const SizedBox(height: 16.0),
-
-              // Payment Declined Message
-              Text(
-                'Sorry your payment has been declined.',
-                style: PoppinsTextStyle.medium(color: Colors.black54).size16(),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8.0),
-
-              // Error message description
-              Text(
-                'Due to some error has occurred.\nPlease try again in some time.',
-                style: PoppinsTextStyle.regular(color: Colors.black54).size14(),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24.0),
-
-              // Buttons
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  // Cancel button
-                  TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.black,
-                    ),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 16.0),
-
-                  // Try Again button
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: const Text('Try Again'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    });
   }
 }

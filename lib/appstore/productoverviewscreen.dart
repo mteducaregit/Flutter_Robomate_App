@@ -41,7 +41,7 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
         productCode = args?['productCode'] ?? '';
         price = args?['planPrice'] ?? '';
         product = args?['product'];
-        chapterListBloc_.add(FetchChapters(productCode.toString()));
+        chapterListBloc_.add(FetchChapters(productCode.toString(),context));
       } catch (e) {}
 
     });
@@ -138,9 +138,10 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
                           AppMessage.errorMessage(
                               "You can not extend subscription");
                         } else {
-                                chapterListBloc_.add(FetchAddToCart(product!));
-                        }
-                      } else {
+                          chapterListBloc_.add(FetchAddToCart(
+                              product!, context));
+                          setState(() {});
+                        }   } else {
                         AppMessage.errorMessage(
                             "Already added for same product");
                       }
@@ -175,10 +176,10 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
                           AppMessage.errorMessage(
                               "You can not extend subscription");
                         } else {
-                          chapterListBloc_.add(FetchAddToCart(product!));
+                          chapterListBloc_.add(FetchAddToCart(product!,context));
                         }
                       } else {
-                        AppMessage.errorMessage(
+                        AppMessage.successMessage(
                             "Already added for same product");
                       }
 
@@ -211,16 +212,6 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
         child: BlocBuilder<ChapterListProductBloc, ChapterListByProductState>(
             bloc: chapterListBloc_,
             builder: (context, state) {
-
-              if(state is ChapterError){
-                hideLoader(context);
-                AppMessage.errorMessage(state.message);
-              } else if(state is ChapterLoading){
-                showLoader(context);
-              }else if(state is ChapterHideLoader){
-                hideLoader(context);
-              }
-
              if (state is ChapterLoaded) {
                hideLoader(context);
                 return Column(

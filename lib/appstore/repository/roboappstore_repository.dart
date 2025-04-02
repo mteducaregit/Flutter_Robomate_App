@@ -13,6 +13,7 @@ import '../../network/endpoints.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/session_manager.dart';
 import '../feature/cartitem/appStore_validate_model.dart';
+import '../feature/cartitem/app_store_promo_code_model.dart';
 import '../feature/cartitem/cartitemmodel.dart';
 import '../feature/chapterListByProduct/chapterlistbyproduct.dart';
 import '../feature/courselist/courselistmodel.dart';
@@ -395,6 +396,31 @@ class RoboAppstoreRepository {
       final response = await dio.post(url);
       if (response.statusCode == 200) {
  return true;
+      } else {
+        throw Exception("Failed to load cart details");
+      }
+    } catch (e) {
+      throw Exception("Error fetching cart details: $e");
+    }
+  }
+
+  Future<AppStorePromoCodeModel> verifyDiscountCode({
+    required String? discountCode ,
+    required String? cardId ,
+    required String? userCode ,
+
+  }) async {
+    String url =
+    sprintf("appstore/GetVerifyPromoCodeWithCart?UserCode=%1\$s&CartId=%2\$s&Flag=1&PromoCode=%3\$s",[
+      userCode,
+      cardId,
+      discountCode
+    ]);
+
+    try {
+      final response = await dio.post(url);
+      if (response.statusCode == 200) {
+        return AppStorePromoCodeModel.fromJson(response.data);
       } else {
         throw Exception("Failed to load cart details");
       }

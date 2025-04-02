@@ -354,8 +354,8 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
                 ),
               ),
               ElevatedButton(
-                onPressed:!isEmpty(discountController.text) ? () {
-
+                onPressed:!isEmpty(discountController.text.trim()) && discountController.text.trim().length>5 ? () {
+                  getCartDetails.add( VerifyDiscountCode(context,discountController.text));
                 } :null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
@@ -454,173 +454,6 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
     );
   }
 
-/*  void showParentDetailsDialog(BuildContext context, int totalPrice) {
-     TextEditingController emailController = TextEditingController();
-     TextEditingController mobileController = TextEditingController();
-
-     showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
-          ),
-          content: Container(
-            height: MediaQuery.of(context).size.height * 0.6,
-            width: double.maxFinite,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "Please share your parent details",
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.close),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10),
-                TextField(
-                  controller: emailController,
-                  decoration: InputDecoration(
-                    hintText: "Enter parent Email ID",
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                SizedBox(height: 10),
-                TextField(
-                  controller: mobileController,
-                  decoration: InputDecoration(
-                    hintText: "Enter parent Mobile No.",
-                    border: OutlineInputBorder(),
-                  ),
-                  keyboardType: TextInputType.phone,
-                ),
-                SizedBox(height: 15),
-                Column(
-                  children: [
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.black54),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Radio(
-                            value: 1,
-                            groupValue: _selectedOption,
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedOption = value as int;
-                              });
-                            },
-                          ),
-                          Expanded(
-                            child: Text(
-                              "Send parent the direct payment link.",
-                              style: TextStyle(fontSize: 16),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      "OR",
-                      style:
-                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                    ),
-                    SizedBox(height: 10),
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.black54),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          Radio(
-                            value: 2,
-                            groupValue: _selectedOption,
-                            onChanged: (value) {
-                              setState(() {
-                                _selectedOption = value as int;
-                              });
-                            },
-                          ),
-                          Expanded(
-                            child: Text(
-                              "Send parent the link to review the cart and make the payment.",
-                              style: TextStyle(fontSize: 16),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 15),
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed:
-                        () {
-                      if(emailController.text.isValidEmail()){
-                        if( isEmpty(mobileController.text)){
-                          AppMessage.errorMessage("Please Enter Mobile No");
-                        }else if(mobileController.text.trim().length>10){
-                          getCartDetails.add(FetchReferedTransactionToParent(
-                            context,
-                            emailController.text,
-                            mobileController.text,
-                              pref?.appStoreCardId,
-                              _selectedOption,
-                              totalPrice
-
-                          ));
-                        }else{
-                          AppMessage.errorMessage("Mobile No should have 10 digit");
-                        }
-                      }else{
-                        AppMessage.errorMessage("EmailId is inValid");
-                      }
-
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: Text(
-                      "Submit",
-                      style: TextStyle(fontSize: 16, color: Colors.white),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }*/
 
   void showParentDetailsDialog(BuildContext context, int totalPrice) {
     TextEditingController emailController = TextEditingController();
@@ -780,7 +613,7 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
                           if(emailController.text.isValidEmail()){
                             if( isEmpty(mobileController.text)){
                               AppMessage.errorMessage("Please Enter Mobile No");
-                            }else if(mobileController.text.trim().length>10){
+                            }else if(mobileController.text.trim().length>=10){
                               getCartDetails.add(FetchReferedTransactionToParent(
                                   context,
                                   emailController.text,

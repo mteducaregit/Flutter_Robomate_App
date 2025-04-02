@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/appstore/repository/roboappstore_repository.dart';
+import 'package:robomate/helpers/app_common.dart';
+import 'package:robomate/helpers/app_message.dart';
 import '../../../../storage/app_shared_pref.dart';
 import '../../pinCode/bloc/state_event.dart';
 import '../appStore_paymentWay_model.dart';
@@ -16,14 +18,14 @@ class PaymentGatewayBloc extends Bloc<PaymentGatewayEvent, PaymentGatewayStateDa
 
   void _fetchStateData(
       FetchGatewayStateData event, Emitter<PaymentGatewayStateDataState> emit) async {
-    emit(PaymentGatewayStateDataLoading());
+    showLoader(event.context);
     try {
         final data = await repository.fetchGatewayStates();
-
         emit(PaymentGatewayStateDataLoaded(data));
-
     } catch (e) {
-      emit(PaymentGatewayStateDataError("Failed to load data"));
+      AppMessage.errorMessage("Failed to load data");
+    }finally{
+      hideLoader(event.context);
     }
   }
 }

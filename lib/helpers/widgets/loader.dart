@@ -60,74 +60,83 @@ class _LoaderViewState extends State<LoaderView> {
 
   @override
   Widget build(BuildContext context) {
-    log(widget.child.runtimeType.toString());
+ try {
+   log(widget.child.runtimeType.toString());
+   return Material(
+     child: Stack(
+       children: [
+         Positioned.fill(child: widget.child),
+         Positioned.fill(
+             child: ValueListenableBuilder<bool>(
+                 valueListenable: _notifier,
+                 builder: (context, isShowing, widget) {
+                   if (isShowing == true) {
+                     return AbsorbPointer(
+                       absorbing: true,
+                       child: Center(
+                         child: message == null
+                             ? GifView.asset(
+                           'assets/images/gif/loading_indicator.gif',
+                           height: 200,
+                           width: 200,
+                         )
+                             : Container(
+                           width: MediaQuery
+                               .of(context)
+                               .size
+                               .width,
+                           height: MediaQuery
+                               .of(context)
+                               .size
+                               .height,
+                           color: Colors.black54,
 
-    return Material(
-      child: Stack(
-        children: [
-          Positioned.fill(child: widget.child),
-          Positioned.fill(
-              child: ValueListenableBuilder<bool>(
-                  valueListenable: _notifier,
-                  builder: (context, isShowing, widget) {
-                    if (isShowing == true) {
-                      return AbsorbPointer(
-                        absorbing: true,
-                        child: Center(
-                          child: message == null
-                              ? GifView.asset(
-                            'assets/images/gif/loading_indicator.gif',
-                            height: 200,
-                            width: 200,
-                          )
-                              : Container(
-                            width: MediaQuery.of(context).size.width,
-                            height: MediaQuery.of(context).size.height,
-                            color: Colors.black54,
-
-                            child: Center(
-                              child: Column(
-                                  //                                   mainAxisSize: MainAxisSize.min,
-                                  //                                   children: [
-                                  //                                     SpinKitThreeBounce(
-                                  //                                       color: isPrimaryColor
-                                  //                                           ? const Color(0xff1E9EFF)
-                                  //                                           : Theme.of(context)
-                                  //                                               .hintColor, // size: MediaQuery.of(context).size.width * 0.45,
-                                  //                                     ),
-                                  //                                     Text(
-                                  //                                       message.toString(),
-                                  //                                       style: const TextStyle(
-                                  //                                           fontWeight: FontWeight.bold,
-                                  //                                           fontSize: 17),
-                                  //                                     )
-                                  //                                   ],
-                                  //                                 ),
-                                                              mainAxisSize: MainAxisSize.min,
-                                                              children: [
-                                  GifView.asset(
-                                    'assets/images/gif/loading_indicator.gif',
-                                    height: 200,
-                                    width: 200,
-                                  ),
-                                  Text(
-                                    message.toString(),
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 17),
-                                  )
-                                                              ],
-                                                            ),
-                            ),
-                              ),
-                        ),
-                      );
-                    }
-                    return Container();
-                  })),
-        ],
-      ),
-    );
+                           child: Center(
+                             child: Column(
+                               //                                   mainAxisSize: MainAxisSize.min,
+                               //                                   children: [
+                               //                                     SpinKitThreeBounce(
+                               //                                       color: isPrimaryColor
+                               //                                           ? const Color(0xff1E9EFF)
+                               //                                           : Theme.of(context)
+                               //                                               .hintColor, // size: MediaQuery.of(context).size.width * 0.45,
+                               //                                     ),
+                               //                                     Text(
+                               //                                       message.toString(),
+                               //                                       style: const TextStyle(
+                               //                                           fontWeight: FontWeight.bold,
+                               //                                           fontSize: 17),
+                               //                                     )
+                               //                                   ],
+                               //                                 ),
+                               mainAxisSize: MainAxisSize.min,
+                               children: [
+                                 GifView.asset(
+                                   'assets/images/gif/loading_indicator.gif',
+                                   height: 200,
+                                   width: 200,
+                                 ),
+                                 Text(
+                                   message.toString(),
+                                   style: TextStyle(
+                                       fontWeight: FontWeight.bold,
+                                       fontSize: 17),
+                                 )
+                               ],
+                             ),
+                           ),
+                         ),
+                       ),
+                     );
+                   }
+                   return Container();
+                 })),
+       ],
+     ),
+   );
+ }catch(e){
+   return SizedBox();
+ }
   }
 
   showLoader(bool isPrimaryColor) {

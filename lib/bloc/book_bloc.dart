@@ -4,16 +4,16 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:mtcomman/helpers/db_helper/db_helper.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
-import 'package:robomate/models/book_category_model.dart';
-import 'package:robomate/models/book_list_model.dart';
+import 'package:mtcomman/models/book_category_model.dart';
+import 'package:mtcomman/models/book_list_model.dart';
 
-import '../helpers/db_helper/db_helper.dart';
-import '../models/book_toc_model.dart';
+import 'package:mtcomman/models/book_toc_model.dart';
 import '../repository/home_repo.dart';
-import '../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'base_bloc.dart';
 
 enum BookStatus {

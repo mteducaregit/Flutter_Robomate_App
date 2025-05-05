@@ -10,7 +10,7 @@ import 'package:robomate/klt/features/answer_preview/bloc/event/preview_bloc.dar
 import 'package:robomate/klt/features/answer_preview/widget/answer_preview_container.dart';
 import 'package:robomate/klt/features/upload/widget/upload_loaded_screen.dart';
 
-import '../../../models/subjective_answer_sheet_model.dart';
+import 'package:mtcomman/models/subjective_answer_sheet_model.dart';
 import '../answer_preview/bloc/answer_preview_bloc.dart';
 import '../upload/bloc/event/answer_upload_bloc.dart';
 import '../upload/bloc/upload_bloc.dart';

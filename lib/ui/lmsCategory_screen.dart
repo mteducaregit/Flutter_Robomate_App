@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/auth/category_bloc.dart';
-import 'package:robomate/models/course_model.dart';
+import 'package:mtcomman/models/course_model.dart';
 import 'package:robomate/ui/widgets/dot_line_view.dart';
 
 import '../helpers/app_common.dart';
 import '../routes/routes.dart';
-import '../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../utils/utils.dart';
 
 class LMSCategoryScreen extends BasePage {

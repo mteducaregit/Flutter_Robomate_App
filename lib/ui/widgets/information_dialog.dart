@@ -6,7 +6,6 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../helpers/app_common.dart';
 import '../../utils/html_datas.dart';
-import '../base/base_page.dart';
 
 class InformationDialog extends BasePage {
   String? info;

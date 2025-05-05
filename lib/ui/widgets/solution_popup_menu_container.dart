@@ -11,7 +11,7 @@ import 'package:robomate/utils/utils.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../helpers/app_common.dart';
-import '../../models/dynamic_test_tile_model.dart';
+import 'package:mtcomman/models/dynamic_test_tile_model.dart';
 
   class SolutionPopupMenuContainer {
   TestTileModel? testTile;

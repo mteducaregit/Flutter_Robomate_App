@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/subject_details/revision_bloc.dart';
-import 'package:robomate/models/revision_model.dart';
+import 'package:mtcomman/models/revision_model.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';

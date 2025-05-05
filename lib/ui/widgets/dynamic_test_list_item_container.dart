@@ -5,7 +5,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/ui/widgets/solution_popup_menu_container.dart';
 import 'package:sprintf/sprintf.dart';
-import '../../models/dynamic_test_tile_model.dart';
+import 'package:mtcomman/models/dynamic_test_tile_model.dart';
 
 class DynamicTestListItemContainer extends BasePage {
   TestTileModel? testTile;

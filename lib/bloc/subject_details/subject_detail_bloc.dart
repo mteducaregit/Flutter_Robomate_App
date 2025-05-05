@@ -6,9 +6,9 @@ import '../../helpers/app_common.dart';
 import '../../helpers/app_logger.dart';
 import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
-import '../../models/chapter_model.dart';
+import 'package:mtcomman/models/chapter_model.dart';
 import '../../repository/auth_repo.dart';
-import '../../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../base_bloc.dart';
 
 enum SubjectDetailsStatus {

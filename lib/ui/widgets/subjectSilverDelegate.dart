@@ -1,4 +1,4 @@
-import 'package:robomate/models/subject_list_model.dart';
+import 'package:mtcomman/models/subject_list_model.dart';
 
 import '../../helpers/app_common.dart';
 

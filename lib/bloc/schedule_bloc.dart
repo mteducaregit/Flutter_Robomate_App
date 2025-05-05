@@ -3,12 +3,12 @@ import 'dart:developer';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../helpers/db_helper/course_db_helper.dart';
-import '../models/day.dart';
-import '../models/lecture_model.dart';
+import 'package:mtcomman/models/day.dart';
+import 'package:mtcomman/models/lecture_model.dart';
 import '../repository/home_repo.dart';
 import '../utils/utils.dart';
 import 'base_bloc.dart';

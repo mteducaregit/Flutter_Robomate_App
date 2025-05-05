@@ -2,15 +2,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
-import 'package:robomate/models/subject_list_model.dart';
+import 'package:mtcomman/models/subject_list_model.dart';
 import 'package:robomate/routes/routes.dart';
 
 import '../../bloc/qrcode_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
-import '../../models/chapter_module_model.dart';
-import '../../utils/session_manager.dart';
+import 'package:mtcomman/models/chapter_module_model.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../widgets/chapter_list_item_container.dart';
 import '../widgets/gamification_view.dart';
 

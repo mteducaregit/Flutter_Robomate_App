@@ -1,7 +1,7 @@
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/tabs/questionItemType/question_item_radio_row.dart';
-import 'package:robomate/models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 
 class QuestionsSingleInputSection extends StatelessWidget {
   final QuestionModel model;

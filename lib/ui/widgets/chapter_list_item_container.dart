@@ -2,14 +2,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/bloc/subject_details/course_bloc.dart';
 import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/models/chapter_model.dart';
-import 'package:robomate/models/chapter_module_model.dart';
-import 'package:robomate/models/sub_topic_model.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/models/chapter_model.dart';
+import 'package:mtcomman/models/chapter_module_model.dart';
+import 'package:mtcomman/models/sub_topic_model.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_message.dart';
-import '../../models/topic_model.dart';
+import 'package:mtcomman/models/topic_model.dart';
 import '../../routes/routes.dart';
 import '../subject_details/video_play_screen.dart';
 

@@ -7,13 +7,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
-import '../../models/request_content_model.dart';
-import '../../models/revision_model.dart';
+import 'package:mtcomman/models/request_content_model.dart';
+import 'package:mtcomman/models/revision_model.dart';
 import '../../network/endpoints.dart';
 import '../../repository/home_repo.dart';
 import '../../utils/base64_util.dart';
 import '../../utils/keys.dart';
-import '../../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../base_bloc.dart';
 
 enum RevisionListStatus {

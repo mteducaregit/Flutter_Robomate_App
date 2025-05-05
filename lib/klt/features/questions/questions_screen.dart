@@ -9,7 +9,7 @@ import 'package:robomate/klt/features/summary/model/summary_model.dart';
 import 'package:robomate/klt/features/welcome/bloc/welcome_bloc.dart';
 
 import '../../../helpers/app_message.dart';
-import '../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import '../../core/types/question_type.dart';
 import '../../util/confirm_dialog.dart';
 import '../../util/fib_dialog.dart';

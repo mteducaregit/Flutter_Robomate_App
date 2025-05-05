@@ -1,11 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:robomate/models/attandance_summary_model.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/models/attandance_summary_model.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 import '../../bloc/performance_bloc.dart';
 import '../../helpers/app_common.dart';
-import '../../models/lecture_model.dart';
+import 'package:mtcomman/models/lecture_model.dart';
 import '../../utils/utils.dart';
 
 class PerformanceAttendanceContainer extends BasePage {

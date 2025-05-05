@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import '../../bloc/solution_popup_bloc.dart';
-import '../../models/dynamic_test_tile_model.dart';
+import 'package:mtcomman/models/dynamic_test_tile_model.dart';
 
 class DynamicTestListTabletItemContainer extends BasePage {
   TestTileModel? testTile;

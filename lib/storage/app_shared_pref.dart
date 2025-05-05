@@ -1,12 +1,12 @@
-import 'package:robomate/models/app_config_model.dart';
-import 'package:robomate/models/user_model.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/models/app_config_model.dart';
+import 'package:mtcomman/models/user_model.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sprintf/sprintf.dart';
 import 'dart:convert';
 
-import '../models/course_model.dart';
-import '../models/product_model.dart';
+import 'package:mtcomman/models/course_model.dart';
+import 'package:mtcomman/models/product_model.dart';
 
 class AppSharedPref {
   final String _loggedIn = "LoggedIn";

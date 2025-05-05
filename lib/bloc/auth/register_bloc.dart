@@ -1,9 +1,9 @@
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../models/register_user_model.dart';
-import '../../models/user_model.dart';
+import 'package:mtcomman/models/register_user_model.dart';
+import 'package:mtcomman/models/user_model.dart';
 import '../../repository/auth_repo.dart';
-import '../../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../base_bloc.dart';
 
 enum RegisterStatus {

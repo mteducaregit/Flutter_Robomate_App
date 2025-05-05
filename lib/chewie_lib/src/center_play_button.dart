@@ -4,8 +4,8 @@ import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/models/VNoteModel.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../utils/listener/video_click_listener.dart';

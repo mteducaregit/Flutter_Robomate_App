@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:robomate/helpers/app_common.dart';
 
-import '../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import '../../utils/utils.dart';
 import '../core/types/question_type.dart';
 

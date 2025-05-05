@@ -12,7 +12,7 @@ import 'package:robomate/klt/features/questions/tabs/testType/questions_single_i
 
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import '../../../../utils/extensions.dart';
 import '../../../core/types/question_type.dart';
 import '../../../util/question_web.dart';

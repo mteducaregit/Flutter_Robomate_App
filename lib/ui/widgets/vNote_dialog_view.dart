@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../models/VNoteModel.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
 
 class VNoteDialogView extends StatefulWidget {
 VNotesModel  vNote;

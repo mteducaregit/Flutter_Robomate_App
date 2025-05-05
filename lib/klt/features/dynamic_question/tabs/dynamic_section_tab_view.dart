@@ -4,7 +4,7 @@ import 'package:robomate/klt/features/dynamic_question/tabs/dynamic_questions_ta
 import 'package:robomate/klt/features/questions/tabs/questions_tab.dart';
 
 import '../../../../helpers/app_common.dart';
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 
 class DynamicSectionTabView extends StatefulWidget {
   final List<QuestionModel> sections;

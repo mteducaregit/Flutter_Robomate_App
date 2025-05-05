@@ -6,7 +6,7 @@ import 'package:robomate/klt/features/structure/widgets/structure_body.dart';
 import 'package:robomate/klt/features/structure/widgets/structure_empty.dart';
 import 'package:robomate/klt/util/rate_dialog.dart';
 
-import '../../../models/product_content_details_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 import '../../util/confirm_dialog.dart';
 import '../answers/bloc/answer_bloc.dart';
 import '../answers/model/answer_model.dart';

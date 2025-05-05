@@ -1,21 +1,21 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:robomate/appstore/feature/boarddetails/bloc/boarddetails_bloc.dart';
-import 'package:robomate/appstore/repository/roboappstore_repository.dart';
+import 'package:appstore/appstore/feature/boarddetails/bloc/boarddetails_bloc.dart';
+import 'package:appstore/appstore/repository/roboappstore_repository.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/performance_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../../appstore/feature/boarddetails/bloc/boarddetails_event.dart';
+import 'package:appstore/appstore/feature/boarddetails/bloc/boarddetails_event.dart';
 import '../../bloc/home_bloc.dart';
 import '../../helpers/app_message.dart';
-import '../../models/product_model.dart';
+import 'package:mtcomman/models/product_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/enums/switch_test.dart';
-import '../../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 class MenuContainer extends BasePage {
   BuildContext mContext;

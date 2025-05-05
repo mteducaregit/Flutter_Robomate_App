@@ -4,7 +4,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import '../../bloc/home_bloc.dart';
-import '../../models/live_stats_model.dart';
+import 'package:mtcomman/models/live_stats_model.dart';
 
 class LiveStatusScreen extends BasePage {
   const LiveStatusScreen({Key? key}) : super(key: key);

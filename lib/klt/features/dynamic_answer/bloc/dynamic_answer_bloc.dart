@@ -2,11 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
-import 'package:robomate/models/test_model.dart';
+import 'package:mtcomman/models/test_model.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 
-import '../../../../models/question_model.dart';
-import '../../../../utils/session_manager.dart';
+import 'package:mtcomman/models/question_model.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../../../repository/roboassess_test_module_repository.dart';
 import '../../../repository/test_module_repo.dart';
 import '../../../util/question_web.dart';

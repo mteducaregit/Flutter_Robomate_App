@@ -1,8 +1,8 @@
 import 'package:hive/hive.dart';
 
 import '../bloc/subject_details/video_play_bloc.dart';
-import '../models/VNoteModel.dart';
-import '../models/product_content_details_model.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 
 class VideoPlayStateAdapter extends TypeAdapter<VideoPlayState> {
   @override

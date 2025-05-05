@@ -4,10 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
-import 'package:robomate/models/subject_test_summary_model.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/models/subject_test_summary_model.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
-import '../../../../../models/subjective_answer_sheet_model.dart';
+import 'package:mtcomman/models/subjective_answer_sheet_model.dart';
 import '../../../../../storage/app_shared_pref.dart';
 import '../../../../../utils/utils.dart';
 import '../../../../repository/test_module_repo.dart';

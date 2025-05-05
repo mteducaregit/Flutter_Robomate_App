@@ -19,9 +19,9 @@ import 'package:webview_flutter/webview_flutter.dart';
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../helpers/widgets/app_textfield.dart';
-import '../models/user_model.dart';
+import 'package:mtcomman/models/user_model.dart';
 import '../utils/data_base_copy.dart';
-import '../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../utils/utils.dart';
 
 class SignInScreen extends BasePage {

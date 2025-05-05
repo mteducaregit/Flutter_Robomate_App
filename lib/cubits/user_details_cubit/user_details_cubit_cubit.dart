@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:robomate/bloc/base_bloc.dart';
 import 'package:robomate/helpers/app_message.dart';
-import 'package:robomate/helpers/db_helper/db_helper.dart';
-import 'package:robomate/models/product_model.dart';
-import 'package:robomate/models/user_batch_model.dart';
-import 'package:robomate/models/user_model.dart';
+import 'package:mtcomman/helpers/db_helper/db_helper.dart';
+import 'package:mtcomman/models/product_model.dart';
+import 'package:mtcomman/models/user_batch_model.dart';
+import 'package:mtcomman/models/user_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 part 'user_details_cubit_state.dart';
 

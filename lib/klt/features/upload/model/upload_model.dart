@@ -1,4 +1,4 @@
-import '../../../../models/product_content_details_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 
 class KTAnswerUploadModel {
   final String color;

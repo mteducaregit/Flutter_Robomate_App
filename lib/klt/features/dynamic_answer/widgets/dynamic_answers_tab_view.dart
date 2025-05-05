@@ -13,7 +13,7 @@ import 'package:sprintf/sprintf.dart';
 
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import '../../../../ui/widgets/answer_test_right_drawer.dart';
 import '../../../../ui/widgets/test_right_drawer.dart';
 import '../../../../utils/extensions.dart';

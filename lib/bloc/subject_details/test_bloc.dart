@@ -7,12 +7,12 @@ import 'package:sqflite/sqflite.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import '../../helpers/db_helper/test_db_helper.dart';
-import '../../models/chapter_module_model.dart';
-import '../../models/dynamic_test_tile_model.dart';
-import '../../models/subject_list_model.dart';
-import '../../models/topic_model.dart';
+import 'package:mtcomman/models/chapter_module_model.dart';
+import 'package:mtcomman/models/dynamic_test_tile_model.dart';
+import 'package:mtcomman/models/subject_list_model.dart';
+import 'package:mtcomman/models/topic_model.dart';
 import '../../repository/test_repo.dart';
-import '../../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../base_bloc.dart';
 
 enum TestStatus {

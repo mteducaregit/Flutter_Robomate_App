@@ -15,13 +15,13 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../bloc/youtube_bloc.dart';
 import '../../helpers/app_common.dart';
-import '../../models/demo_video_model.dart';
+import 'package:mtcomman/models/demo_video_model.dart';
 import '../bloc/filter_bloc.dart';
 import '../bloc/performance_bloc.dart';
-import '../models/product_model.dart';
-import '../models/subject_list_model.dart';
+import 'package:mtcomman/models/product_model.dart';
+import 'package:mtcomman/models/subject_list_model.dart';
 import '../routes/routes.dart';
-import '../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 class PerformanceScreen extends BasePage {
   const PerformanceScreen({Key? key}) : super(key: key);

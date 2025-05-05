@@ -5,18 +5,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/bloc/class_schedule_bloc.dart';
 import 'package:robomate/bloc/schedule_bloc.dart';
-import 'package:robomate/models/lecture_model.dart';
+import 'package:mtcomman/models/lecture_model.dart';
 import 'package:robomate/ui/widgets/lesson_lecture_item_container.dart';
 import 'package:robomate/ui/widgets/month_list_item_container.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../bloc/youtube_bloc.dart';
 import '../../helpers/app_common.dart';
-import '../../models/demo_video_model.dart';
+import 'package:mtcomman/models/demo_video_model.dart';
 import '../helpers/app_message.dart';
 import '../routes/routes.dart';
 import '../utils/enums/sub_scription_type.dart';
-import '../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'class_schedule_screen.dart';
 
 class MyScheduleScreen extends BasePage {

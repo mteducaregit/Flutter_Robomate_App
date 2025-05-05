@@ -4,9 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:robomate/network/endpoints.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
-import '../models/register_user_model.dart';
+import 'package:mtcomman/models/register_user_model.dart';
 import '../network/app_exceptions.dart';
 import 'base_repo.dart';
 

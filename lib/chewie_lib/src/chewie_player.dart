@@ -8,7 +8,7 @@ import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-import '../../models/VNoteModel.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
 import 'chewie_progress_colors.dart';
 import 'models/option_item.dart';
 import 'models/options_translation.dart';

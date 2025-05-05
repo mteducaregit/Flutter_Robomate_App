@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/klt/features/summary/model/summary_model.dart';
 
 import '../../../../helpers/app_logger.dart';
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import '../../questions/event/questions_one_time_bloc.dart';
 import '../../summary/model/dyanmic_summary_model.dart';
 

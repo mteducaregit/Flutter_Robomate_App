@@ -1,10 +1,10 @@
 import 'package:robomate/klt/features/upload/model/subjective_test_delete_summary_model.dart';
-import 'package:robomate/models/product_content_details_model.dart';
-import 'package:robomate/models/question_model.dart';
-import 'package:robomate/models/subject_test_summary_model.dart';
-import 'package:robomate/models/subjective_answer_sheet_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
+import 'package:mtcomman/models/question_model.dart';
+import 'package:mtcomman/models/subject_test_summary_model.dart';
+import 'package:mtcomman/models/subjective_answer_sheet_model.dart';
 
-import '../../models/test_model.dart';
+import 'package:mtcomman/models/test_model.dart';
 
 abstract class TestModuleRepository {
   Future<TestModel?> loadTestModelFromDb({required String testCode});

@@ -2,9 +2,9 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:robomate/models/VNoteModel.dart';
-import 'package:robomate/models/revision_model.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
+import 'package:mtcomman/models/revision_model.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:video_player/video_player.dart';
 

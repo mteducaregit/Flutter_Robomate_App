@@ -22,9 +22,9 @@
 // i.putExtra("testDisplayName", vo.getProductContentDisplayName());
 
 import 'package:robomate/klt/features/summary/model/summary_model.dart';
-import 'package:robomate/models/test_model.dart';
+import 'package:mtcomman/models/test_model.dart';
 
-import '../../../../models/product_content_details_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 import '../../summary/model/dyanmic_summary_model.dart';
 
 class KTDynamicAnswerModel {

@@ -3,7 +3,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/tabs/questions_tab_view.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_bottom.dart';
 
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 
 class QuestionsHasDataScreen extends StatelessWidget {
   final List<QuestionModel> questions;

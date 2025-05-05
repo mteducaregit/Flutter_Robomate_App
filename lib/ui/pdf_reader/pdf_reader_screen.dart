@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:robomate/bloc/pdf_reader_bloc.dart';
 import '../../helpers/app_common.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
-import '../../models/book_list_model.dart';
+import 'package:mtcomman/models/book_list_model.dart';
 
 class PdfReaderScreen extends StatefulWidget {
   const PdfReaderScreen({super.key});

@@ -3,7 +3,7 @@ import 'package:robomate/klt/features/dynamic_question/tabs/dynamic_questions_ta
 import 'package:sprintf/sprintf.dart';
 
 import '../../../../helpers/app_common.dart';
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import 'dynamic_marks_container.dart';
 
 class DynamicQuestionTabView extends StatefulWidget {

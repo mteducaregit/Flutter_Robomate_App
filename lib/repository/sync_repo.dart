@@ -1,14 +1,14 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:robomate/models/gamification_model.dart';
-import 'package:robomate/models/user_activity_content_details_model.dart';
-import 'package:robomate/models/user_activity_test_details_model.dart';
+import 'package:mtcomman/models/gamification_model.dart';
+import 'package:mtcomman/models/user_activity_content_details_model.dart';
+import 'package:mtcomman/models/user_activity_test_details_model.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../helpers/app_message.dart';
-import '../models/VNoteModel.dart';
-import '../models/user_activity_lecture_details_model.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
+import 'package:mtcomman/models/user_activity_lecture_details_model.dart';
 import '../network/app_exceptions.dart';
 import '../network/endpoints.dart';
 import 'base_repo.dart';

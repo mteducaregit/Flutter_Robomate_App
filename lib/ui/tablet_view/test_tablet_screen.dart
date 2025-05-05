@@ -18,10 +18,10 @@ import '../../klt/features/upload/model/upload_model.dart';
 import '../../klt/features/welcome/bloc/welcome_bloc.dart';
 import '../../klt/features/welcome/model/welcome_model.dart';
 import '../../klt/util/loading_dialog.dart';
-import '../../models/chapter_module_model.dart';
-import '../../models/product_content_details_model.dart';
-import '../../models/subject_list_model.dart';
-import '../../utils/session_manager.dart';
+import 'package:mtcomman/models/chapter_module_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
+import 'package:mtcomman/models/subject_list_model.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../widgets/test_list_item_container.dart';
 
 class TestTabletScreen extends BasePage {

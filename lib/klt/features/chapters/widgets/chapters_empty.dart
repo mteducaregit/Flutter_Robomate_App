@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:robomate/helpers/app_common.dart';
 
-import '../../../../ui/base/base_page.dart';
 import 'chapters_empty_top_app_bar.dart';
 
 class KChaptersEmptyScreen extends BasePage {

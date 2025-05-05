@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:robomate/helpers/app_common.dart';
 
-import '../../../../models/subjective_answer_sheet_model.dart';
+import 'package:mtcomman/models/subjective_answer_sheet_model.dart';
 import '../../../../utils/utils.dart';
 import 'answer_sheet_image_container.dart';
 

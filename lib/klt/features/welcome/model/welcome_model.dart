@@ -11,8 +11,8 @@
 // i.putExtra("solutionStatus", vo.getSolutionStatus());
 // i.putExtra("isquestionChanged", vo.IsQuestionUpdated());
 
-import '../../../../models/dynamic_test_tile_model.dart';
-import '../../../../models/product_content_details_model.dart';
+import 'package:mtcomman/models/dynamic_test_tile_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 
 class KTWelcomeModel {
   final int? noOfQuestion;

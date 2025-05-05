@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:robomate/klt/core/types/question_tab_type.dart';
 import 'package:robomate/klt/features/questions/tabs/questions_tab.dart';
 
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 
 class QuestionTabView extends StatelessWidget {
   final List<QuestionModel> questions;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
-import 'package:robomate/appstore/addcartscreen.dart';
-import 'package:robomate/appstore/productoverviewscreen.dart';
+import 'package:appstore/appstore/addcartscreen.dart';
+import 'package:appstore/appstore/productoverviewscreen.dart';
 import 'package:robomate/ui/app_setting_screen.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/class_schedule_screen.dart';
@@ -22,10 +22,10 @@ import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtubeFullVideoScreen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
-import '../appstore/appstoreconfirmscreen.dart';
-import '../appstore/feature/payment_gateway_screen/payment_gateway_screen.dart';
-import '../appstore/appstorescreen.dart';
-import '../appstore/selectedproduct_screen.dart';
+import 'package:appstore/appstore/appstoreconfirmscreen.dart';
+import 'package:appstore/appstore/feature/payment_gateway_screen/payment_gateway_screen.dart';
+import 'package:appstore/appstore/appstorescreen.dart';
+import 'package:appstore/appstore/selectedproduct_screen.dart';
 import '../klt/features/answer_preview/answer_preview.dart';
 import '../klt/features/answers/answers_screen.dart';
 import '../klt/features/chapters/chapters_list_screen.dart';

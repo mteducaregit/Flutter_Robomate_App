@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/tabs/questionItemType/question_item_radio_row.dart';
-import 'package:robomate/models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 
 import '../../../../util/fib_dialog.dart';
 import '../../bloc/questions_bloc.dart';

@@ -8,20 +8,20 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:path/path.dart' as path;
 import 'package:intl/intl.dart';
-import 'package:robomate/models/chapter_model.dart';
+import 'package:mtcomman/models/chapter_model.dart';
 
 import '../../bloc/auth/signIn_bloc.dart';
 import '../../bloc/home_bloc.dart';
 import '../../bloc/qrcode_bloc.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../cubits/home_screen_cubit/home_screen_cubit.dart';
-import '../../models/course_model.dart';
-import '../../models/product_model.dart';
-import '../../models/subject_list_model.dart';
+import 'package:mtcomman/models/course_model.dart';
+import 'package:mtcomman/models/product_model.dart';
+import 'package:mtcomman/models/subject_list_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/data_base_copy.dart';
 import '../../utils/mt_constants.dart';
-import '../../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../../helpers/widgets/loader.dart';
 

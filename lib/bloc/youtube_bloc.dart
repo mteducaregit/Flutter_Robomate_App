@@ -1,6 +1,6 @@
 import 'package:robomate/helpers/app_common.dart';
 
-import '../models/demo_video_model.dart';
+import 'package:mtcomman/models/demo_video_model.dart';
 import 'base_bloc.dart';
 
 enum YoutubeStatus {

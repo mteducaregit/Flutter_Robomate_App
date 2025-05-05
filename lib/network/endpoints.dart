@@ -18,7 +18,7 @@ class Endpoints {
   static const int connectionTimeout = 30;
 
   // login
-  static const String deviceRegister = '/device/register';
+  static const String deviceRegister = 'device/register';
   static const String appConfiguration = '/app/Configuration?AppType=';
   static const String authenticate = '/authenticate';
   static const String getUserBatchDetails =

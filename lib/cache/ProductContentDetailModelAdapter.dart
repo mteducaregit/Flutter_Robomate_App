@@ -1,7 +1,7 @@
 import 'package:hive/hive.dart';
 
-import '../models/VNoteModel.dart';
-import '../models/product_content_details_model.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 
 class ProductContentDetailModelAdapter
     extends TypeAdapter<ProductContentDetailModel> {

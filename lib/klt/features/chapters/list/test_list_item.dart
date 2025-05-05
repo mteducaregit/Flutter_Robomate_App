@@ -1,6 +1,6 @@
 import 'package:robomate/helpers/app_common.dart';
 
-import '../../../../models/product_content_details_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 
 // In Android, contentType 02 ( MODULE ) can only click, enabled
 

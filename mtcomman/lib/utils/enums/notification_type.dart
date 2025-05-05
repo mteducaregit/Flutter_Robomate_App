@@ -1,0 +1,1 @@
+enum NotificationType { APP, MARKETING, BANNER, DEEPLINK, ROBOCONNECT }

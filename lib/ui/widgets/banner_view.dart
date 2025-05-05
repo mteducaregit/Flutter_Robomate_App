@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
-import 'package:robomate/models/banner_model.dart';
+import 'package:mtcomman/models/banner_model.dart';
 import 'dart:io' show Platform;
 
 class BannerView extends StatefulWidget {

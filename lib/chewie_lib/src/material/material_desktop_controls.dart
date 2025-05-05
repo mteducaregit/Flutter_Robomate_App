@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:robomate/chewie_lib/src/material/widgets/options_dialog.dart';
 import 'package:robomate/chewie_lib/src/material/widgets/playback_speed_dialog.dart';
 
-import '../../../models/VNoteModel.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
 import '../../../utils/listener/video_click_listener.dart';
 import '../animated_play_pause.dart';
 import '../center_play_button.dart';

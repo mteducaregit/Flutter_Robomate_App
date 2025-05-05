@@ -57,6 +57,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.15.1"
+  appstore:
+    dependency: "direct main"
+    description:
+      path: appstore
+      relative: true
+    source: path
+    version: "0.0.1"
   archive:
     dependency: "direct main"
     description:
@@ -282,7 +289,7 @@ packages:
     source: hosted
     version: "7.0.2"
   dio:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: dio
       sha256: "253a18bbd4851fecba42f7343a1df3a9a4c1d31a2c1b37e221086b4fa8c8dbc9"
@@ -341,10 +348,10 @@ packages:
     dependency: transitive
     description:
       name: equatable
-      sha256: c2b87cb7756efdf69892005af546c56c0b5037f54d2a88269b4f347a505e3ca2
+      sha256: "567c64b3cb4cf82397aac55f4f0cbd3ca20d77c6c03bedbc4ceaddc08904aef7"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.5"
+    version: "2.0.7"
   expandable_text:
     dependency: "direct main"
     description:
@@ -559,7 +566,7 @@ packages:
     source: sdk
     version: "0.0.0"
   flutter_bloc:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: flutter_bloc
       sha256: b594505eac31a0518bdcb4b5b79573b8d9117b193cc80cc12e17d639b10aa27a
@@ -575,7 +582,7 @@ packages:
     source: hosted
     version: "3.4.0"
   flutter_dotenv:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: flutter_dotenv
       sha256: "9357883bdd153ab78cbf9ffa07656e336b8bbb2b5a3ca596b0b27e119f7c7d77"
@@ -1272,6 +1279,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.6"
+  mtcomman:
+    dependency: "direct main"
+    description:
+      path: mtcomman
+      relative: true
+    source: path
+    version: "0.0.1"
   nested:
     dependency: transitive
     description:
@@ -1289,7 +1303,7 @@ packages:
     source: hosted
     version: "0.0.6+3"
   nimbbl_mobile_kit_flutter_webview_sdk:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: nimbbl_mobile_kit_flutter_webview_sdk
       sha256: "79c80e3599f91d78d09b1cfe758c5ec6c4627e47eee2e56bcad89fc7e4881b2d"
@@ -1553,7 +1567,7 @@ packages:
     source: hosted
     version: "3.4.0"
   shared_preferences:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: shared_preferences
       sha256: d3bbe5553a986e83980916ded2f0b435ef2e1893dfaa29d5a7a790d0eca12180
@@ -2030,5 +2044,5 @@ packages:
     source: hosted
     version: "3.1.1"
 sdks:
-  dart: ">=3.5.3 <4.0.0"
+  dart: ">=3.5.4 <4.0.0"
   flutter: ">=3.24.0"

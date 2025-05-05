@@ -4,7 +4,7 @@ import 'package:video_player/video_player.dart';
 import '../../../utils/listener/video_click_listener.dart';
 import '../chewie_progress_colors.dart';
 import '../progress_bar.dart';
-import '../../../models/VNoteModel.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
 
 
 class MaterialVideoProgressBar extends StatelessWidget {

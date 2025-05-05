@@ -1,12 +1,12 @@
-import 'package:robomate/models/dynamic_test_Individual_model.dart';
-import 'package:robomate/models/product_content_details_model.dart';
-import 'package:robomate/models/question_model.dart';
+import 'package:mtcomman/models/dynamic_test_Individual_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import 'package:dio/dio.dart';
 
 
-import '../../models/dynamic_test_activity_model.dart';
-import '../../models/dynamic_test_question_details_model.dart';
-import '../../models/test_model.dart';
+import 'package:mtcomman/models/dynamic_test_activity_model.dart';
+import 'package:mtcomman/models/dynamic_test_question_details_model.dart';
+import 'package:mtcomman/models/test_model.dart';
 
 abstract class RoboAssessTestModuleRepository {
   Future<TestModel?> loadTestModelFromDb({required String testCode});

@@ -1,0 +1,10 @@
+enum DynamicTestFilter {
+  ALL,
+  ATTEMPTED,
+  UNATTEMPTED,
+  OBJECTIVE,
+  SUBJECTIVE,
+  LASTWEEK,
+  LASTMONTH,
+  CUSTOM,
+}

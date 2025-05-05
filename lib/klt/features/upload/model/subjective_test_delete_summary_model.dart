@@ -1,4 +1,4 @@
-import '../../../../models/subject_test_summary_model.dart';
+import 'package:mtcomman/models/subject_test_summary_model.dart';
 
 class SubjectiveTestDeleteSummaryModel extends SubjectiveTestSummaryModel {
   bool isChecked;

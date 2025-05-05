@@ -6,12 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:robomate/chewie_lib/src/material/widgets/options_dialog.dart';
 import 'package:robomate/chewie_lib/src/material/widgets/playback_speed_dialog.dart';
-import 'package:robomate/models/VNoteModel.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../theme/themes.dart';
 import '../../../utils/listener/video_click_listener.dart';
-import '../../../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../center_play_button.dart';
 import '../chewie_player.dart';
 import '../chewie_progress_colors.dart';
@@ -20,7 +20,7 @@ import '../models/option_item.dart';
 import '../models/subtitle_model.dart';
 import '../notifiers/player_notifier.dart';
 import 'material_progress_bar.dart';
-import '../../../models/VNoteModel.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
 
 
 

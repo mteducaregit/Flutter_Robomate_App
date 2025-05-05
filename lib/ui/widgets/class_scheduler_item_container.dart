@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:robomate/utils/listener/scheduler_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
 import '../../helpers/app_common.dart';
-import '../../models/product_content_details_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 import '../../utils/listener/test_display_click_listener.dart';
 
 class ClassSchedulerItem extends BasePage {

@@ -5,7 +5,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/klt/features/upload/widget/upload_loaded_screen.dart';
 
-import '../../../../models/subjective_answer_sheet_model.dart';
+import 'package:mtcomman/models/subjective_answer_sheet_model.dart';
 
 class KTAnswerPreviewContainerScreen extends BasePage {
 

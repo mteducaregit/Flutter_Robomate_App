@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../models/VNoteModel.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
 import '../../../utils/listener/video_click_listener.dart';
 import '../cupertino/cupertino_controls.dart';
 import '../material/material_controls.dart';

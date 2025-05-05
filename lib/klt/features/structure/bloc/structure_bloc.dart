@@ -2,11 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/structure/event/structure_one_time_bloc.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../../../../models/product_content_details_model.dart';
-import '../../../../models/test_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
+import 'package:mtcomman/models/test_model.dart';
 import '../../../../routes/routes.dart';
 import '../../../../utils/enums/sub_scription_type.dart';
 import '../../../repository/test_module_repo.dart';

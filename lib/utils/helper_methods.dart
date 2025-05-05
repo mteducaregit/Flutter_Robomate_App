@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-import 'package:robomate/models/banner_model.dart';
+import 'package:mtcomman/models/banner_model.dart';
 
 class HelperMethods {
   static Future<BannerModelResponse> loadBannerFromLocal() async {

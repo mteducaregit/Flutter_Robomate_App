@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
 
 import '../../helpers/app_common.dart';
-import '../../models/demo_video_model.dart';
+import 'package:mtcomman/models/demo_video_model.dart';
 import '../../routes/routes.dart';
 
 class FreeCourseList extends BasePage {

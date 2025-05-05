@@ -8,7 +8,7 @@ import 'package:robomate/klt/features/structure/bloc/structure_bloc.dart';
 import 'package:robomate/klt/features/structure/event/structure_one_time_bloc.dart';
 import 'package:robomate/klt/util/loading_dialog.dart';
 
-import '../../../models/product_content_details_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 import '../upload/bloc/event/answer_upload_bloc.dart';
 import '../upload/bloc/upload_bloc.dart';
 import '../upload/model/upload_model.dart';

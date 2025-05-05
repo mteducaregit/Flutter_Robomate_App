@@ -5,7 +5,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/tabs/tabview.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'dart:convert';
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import '../../../core/types/question_type.dart';
 import '../../../util/question_utilis.dart';
 import '../../../util/question_web.dart';

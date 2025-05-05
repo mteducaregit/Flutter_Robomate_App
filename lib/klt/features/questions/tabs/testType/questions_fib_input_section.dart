@@ -1,6 +1,6 @@
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 
 class QuestionsFIBInputSection extends BasePage {
   final QuestionModel model;

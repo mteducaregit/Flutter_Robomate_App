@@ -1,4 +1,4 @@
-import 'package:robomate/models/VNoteModel.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
 
 abstract class VideoClickListener {
   void revisionAddClick( bool isAddedInRevision);

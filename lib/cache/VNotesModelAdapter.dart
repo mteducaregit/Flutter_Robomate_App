@@ -1,5 +1,5 @@
 import 'package:hive/hive.dart';
-import '../models/VNoteModel.dart';
+import 'package:mtcomman/models/VNoteModel.dart';
 
 class VNotesModelAdapter extends TypeAdapter<VNotesModel> {
   @override

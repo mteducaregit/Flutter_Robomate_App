@@ -1,4 +1,4 @@
-import '../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 
 class QuestionUtilis
 {

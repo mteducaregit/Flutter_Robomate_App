@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/models/product_model.dart';
+import 'package:mtcomman/models/product_model.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';

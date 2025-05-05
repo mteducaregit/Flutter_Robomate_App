@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:robomate/utils/extensions.dart';
 
-import '../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 
 class TestRightDrawer extends StatefulWidget {
   final List<QuestionModel> questions;

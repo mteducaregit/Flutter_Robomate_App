@@ -3,7 +3,7 @@ import 'package:sprintf/sprintf.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'dart:convert';
 
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import '../../../../ui/widgets/test_right_drawer.dart';
 import '../../../core/types/question_type.dart';
 import '../../../util/question_utilis.dart';

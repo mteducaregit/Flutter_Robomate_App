@@ -9,17 +9,17 @@ import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../helpers/db_helper/course_db_helper.dart';
-import '../models/activity_child_model.dart';
-import '../models/attandance_summary_model.dart';
-import '../models/chapter_model.dart';
-import '../models/demo_video_model.dart';
-import '../models/product_content_details_model.dart';
-import '../models/subject_list_model.dart';
-import '../models/test_model.dart';
-import '../models/user_activity_content_details_model.dart';
+import 'package:mtcomman/models/activity_child_model.dart';
+import 'package:mtcomman/models/attandance_summary_model.dart';
+import 'package:mtcomman/models/chapter_model.dart';
+import 'package:mtcomman/models/demo_video_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
+import 'package:mtcomman/models/subject_list_model.dart';
+import 'package:mtcomman/models/test_model.dart';
+import 'package:mtcomman/models/user_activity_content_details_model.dart';
 import '../repository/home_repo.dart';
 import '../utils/encryption_manager.dart';
-import '../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'base_bloc.dart';
 
 enum PerformanceStatus {

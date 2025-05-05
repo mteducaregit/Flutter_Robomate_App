@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
 import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
-import '../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import '../../core/types/question_type.dart';
 import '../../util/confirm_dialog.dart';
 import '../../util/fib_dialog.dart';

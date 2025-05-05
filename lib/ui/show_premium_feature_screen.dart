@@ -10,7 +10,7 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../bloc/youtube_bloc.dart';
 import '../../helpers/app_common.dart';
-import '../../models/demo_video_model.dart';
+import 'package:mtcomman/models/demo_video_model.dart';
 
 class ShowPremiumFeatureScreen extends BasePage {
   const ShowPremiumFeatureScreen({super.key});

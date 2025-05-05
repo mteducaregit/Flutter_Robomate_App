@@ -9,8 +9,8 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../helpers/app_common.dart';
 import '../../../helpers/db_helper/course_db_helper.dart';
-import '../../../models/subjective_answer_sheet_model.dart';
-import '../../../utils/session_manager.dart';
+import 'package:mtcomman/models/subjective_answer_sheet_model.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../../../utils/utils.dart';
 import '../../repository/test_module_repo.dart';
 import 'bloc/event/answer_upload_bloc.dart';

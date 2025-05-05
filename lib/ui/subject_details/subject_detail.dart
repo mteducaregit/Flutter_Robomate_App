@@ -10,9 +10,9 @@ import 'package:sprintf/sprintf.dart';
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../models/product_model.dart';
+import 'package:mtcomman/models/product_model.dart';
 import '../../routes/routes.dart';
-import '../../utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'course_screen.dart';
 
 class SubjectDetailScreen extends BasePage {

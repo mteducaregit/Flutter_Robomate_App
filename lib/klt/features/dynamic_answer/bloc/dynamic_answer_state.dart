@@ -1,5 +1,5 @@
 
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import '../../answers/model/answer_model.dart';
 import '../model/dynamic_answer_model.dart';
 

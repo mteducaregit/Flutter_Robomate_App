@@ -6,7 +6,7 @@ import 'package:robomate/bloc/filter_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
 import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
-import '../../models/subject_list_model.dart';
+import 'package:mtcomman/models/subject_list_model.dart';
 import '../widgets/dynamic_test_list_item_container.dart';
 
 class DynamicTestListScreen extends BasePage {

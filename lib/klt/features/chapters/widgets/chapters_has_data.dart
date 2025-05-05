@@ -1,6 +1,6 @@
 import 'package:robomate/helpers/app_common.dart';
 
-import '../../../../models/product_content_details_model.dart';
+import 'package:mtcomman/models/product_content_details_model.dart';
 import '../../../core/types/test_type.dart';
 import '../list/test_list.dart';
 import 'chapters_has_data_top_app_bar.dart';

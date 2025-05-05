@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:robomate/klt/core/types/question_tab_type.dart';
 
-import '../../../../models/question_model.dart';
+import 'package:mtcomman/models/question_model.dart';
 import 'answers_tab.dart';
 
 class AnswerTabView extends StatelessWidget {

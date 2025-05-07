@@ -7,7 +7,7 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/user_model.dart';
 import 'package:robomate/ui/widgets/ProfilePic.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';

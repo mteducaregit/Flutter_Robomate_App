@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 import '../bloc/auth/register_bloc.dart';
 import '../helpers/app_common.dart';

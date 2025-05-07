@@ -24,7 +24,7 @@ import 'package:mtcomman/models/user_activity_lecture_details_model.dart';
 import 'package:mtcomman/models/user_activity_test_details_model.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/enums/question_type.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 class WorkManagerService {
   AppSharedPref pref = AppSharedPref.instance;

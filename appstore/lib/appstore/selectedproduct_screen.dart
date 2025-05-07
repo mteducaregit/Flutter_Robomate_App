@@ -1,19 +1,19 @@
+import 'package:appstore/appstore/theme/themes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mtcomman/base/base_page.dart';
 import 'package:appstore/appstore/feature/productDetails/bloc/product_bloc.dart';
 import 'package:appstore/appstore/feature/productDetails/bloc/product_state.dart';
 import 'package:appstore/appstore/repository/roboappstore_repository.dart';
-import 'package:mtcomman/helpers/app_common.dart';
-import 'package:mtcomman/helpers/app_message.dart';
+import 'base/base_page.dart';
+import 'helper/app_message.dart';
 
-import 'package:robomate/routes/routes.dart';
+import 'package:appstore/appstore/routes/Routes.dart';
 
-import 'package:mtcomman/theme/themes.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+//import 'package:robomate/utils/session_manager.dart';
 import 'feature/productDetails/bloc/product_event.dart';
 import 'feature/productDetails/item/content_check_item.dart';
 import 'feature/productDetails/product_model.dart';
+import 'helper/widgets/loader.dart';
 
 class SelectedProductScreen extends BasePage {
   const SelectedProductScreen({super.key});
@@ -60,7 +60,7 @@ class _SelectedProductScreenState extends BaseState<SelectedProductScreen> {
 
   @override
   Widget build(BuildContext context) {
-    countValue=pref.getUserBudgetCount(SessionManager.instance.selectedProduct.productCode) ??0;
+    countValue=pref.getUserBudgetCount(pref.selectedProduct?.productCode) ??0;
 
     return Scaffold(
       appBar: AppBar(

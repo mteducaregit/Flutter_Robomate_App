@@ -26,7 +26,7 @@ import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/test_model.dart';
 import '../../routes/routes.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import '../../utils/utils.dart';
 import '../widgets/test_item_container.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';

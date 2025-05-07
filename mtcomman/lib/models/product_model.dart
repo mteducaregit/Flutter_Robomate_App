@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:intl/intl.dart';
-import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/utils/extensions.dart';
 import '../utils/enums/sub_scription_type.dart';
 
 ProductModelResponse productModelResponseFromJson(String str) =>
@@ -382,4 +382,6 @@ class ProductModel {
                 ? SubScriptionType.PRIMIUMPLUS.getStringName
                 : SubScriptionType.PRIMIUM.getStringName;
   }
+
 }
+

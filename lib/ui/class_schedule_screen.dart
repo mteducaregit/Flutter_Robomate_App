@@ -7,7 +7,7 @@ import 'package:mtcomman/models/lecture_model.dart';
 import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:robomate/ui/widgets/class_scheduler_item_container.dart';
 import 'package:robomate/utils/enums/sub_scription_type.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 
 import '../bloc/schedule_bloc.dart';

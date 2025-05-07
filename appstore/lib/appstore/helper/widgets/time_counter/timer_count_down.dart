@@ -1,6 +1,6 @@
 import 'dart:async';
+import 'package:appstore/appstore/helper/widgets/time_counter/timer_controller.dart';
 import 'package:flutter/widgets.dart';
-import 'package:mtcomman/helpers/widgets/time_counter/timer_controller.dart';
 
 ///
 /// Simple countdown timer.

@@ -9,7 +9,7 @@ import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_helper.dart';
 import 'package:mtcomman/models/course_model.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';

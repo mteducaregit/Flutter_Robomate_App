@@ -12,7 +12,7 @@ import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import 'package:mtcomman/models/product_model.dart';
 import '../../routes/routes.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'course_screen.dart';
 
 class SubjectDetailScreen extends BasePage {

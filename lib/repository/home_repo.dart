@@ -7,7 +7,7 @@ import '../helpers/app_logger.dart';
 import '../helpers/app_message.dart';
 import '../network/app_exceptions.dart';
 import '../network/endpoints.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'base_repo.dart';
 
 class HomeRepository extends BaseRepository {

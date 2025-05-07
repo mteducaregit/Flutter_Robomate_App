@@ -1,15 +1,13 @@
+import 'package:appstore/appstore/helper/widgets/information_dialog.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-import 'package:mtcomman/helpers/widgets/information_dialog.dart';
 import 'package:overlay_support/overlay_support.dart';
-import 'package:mtcomman/helpers/app_common.dart';
-import 'package:mtcomman/helpers/widgets/app_textfield.dart';
-import 'package:mtcomman/helpers/widgets/checkBox.dart';
-import 'package:mtcomman/models/VNoteModel.dart';
-import 'package:mtcomman/utils/enums/state_types.dart';
-import 'package:sprintf/sprintf.dart';
+
+import 'package:robomate/utils/enums/state_types.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import '../theme/themes.dart';
 
 
 class AppMessage {

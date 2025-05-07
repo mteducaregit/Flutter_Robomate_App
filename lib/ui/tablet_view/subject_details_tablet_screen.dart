@@ -13,7 +13,7 @@ import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../helpers/app_common.dart';
 import 'package:mtcomman/models/product_model.dart';
 import '../../routes/routes.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import '../subject_details/course_screen.dart';
 import '../widgets/gamification_view.dart';
 import 'course_tablet_screen.dart';

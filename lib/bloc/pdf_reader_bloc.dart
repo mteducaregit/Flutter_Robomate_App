@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:mtcomman/helpers/db_helper/db_helper.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/helpers/db_helper/db_helper.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 import '../../helpers/app_common.dart';
 import 'package:mtcomman/models/book_analyse_model.dart';

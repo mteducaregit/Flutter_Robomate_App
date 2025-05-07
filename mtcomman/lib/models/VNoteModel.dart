@@ -1,4 +1,3 @@
-import 'package:mtcomman/helpers/app_common.dart';
 
 class VNotesModel {
   String? id;

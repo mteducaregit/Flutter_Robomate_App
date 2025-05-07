@@ -1,15 +1,14 @@
 import 'dart:convert';
 
+import 'package:appstore/appstore/helper/app_common.dart';
+import 'package:appstore/appstore/routes/Routes.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:appstore/appstore/repository/roboappstore_repository.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_message.dart';
-import 'package:mtcomman/utils/session_manager.dart';
 
-import 'package:robomate/routes/routes.dart';
+//import 'package:robomate/utils/session_manager.dart';
+
 import 'feature/appStore_user_model.dart';
-import 'package:mtcomman/base/base_page.dart';
 
 import 'feature/getUpdateUserDetails/bloc/getupdateuser_bloc.dart';
 import 'feature/getUpdateUserDetails/bloc/getupdateuser_event.dart';
@@ -17,6 +16,7 @@ import 'feature/pinCode/bloc/state_bloc.dart';
 import 'feature/pinCode/bloc/state_event.dart';
 import 'feature/pinCode/bloc/state_state.dart';
 import 'feature/pinCode/pincodeModel.dart';
+import 'helper/app_message.dart';
 
 class Addcartscreen extends BasePage {
   const Addcartscreen({super.key});
@@ -60,7 +60,7 @@ class _AddcartscreenState extends BaseState<Addcartscreen> {
         !isEmpty(phoneController.text)) {
       getUserBloc_.add(
         FetchUserDetails(
-          userCode: SessionManager.instance.userModel.userCode.toString(),
+          userCode: pref.userModel?.userCode.toString()??"",
           address: addressController.text.trim(),
           district: selectedDistrict ?? "",
           location: addressController.text.trim(),
@@ -94,7 +94,7 @@ class _AddcartscreenState extends BaseState<Addcartscreen> {
   @override
   Widget build(BuildContext context) {
     countValue = pref.getUserBudgetCount(
-            SessionManager.instance.selectedProduct.productCode) ??
+        pref.selectedProduct?.productCode) ??
         0;
     return Scaffold(
       appBar: AppBar(

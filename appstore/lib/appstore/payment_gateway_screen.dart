@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:nimbbl_mobile_kit_flutter_core_api_sdk/model/nimbbl_checkout_options.dart';
 import 'package:nimbbl_mobile_kit_flutter_webview_sdk/nimbbl_checkout_sdk.dart';
-import 'package:mtcomman/base/base_page.dart';
+
+import 'base/base_page.dart';
 
 class PaymentGatewayScreen extends BasePage {
   @override

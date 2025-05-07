@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:appstore/appstore/repository/roboappstore_repository.dart';
-import 'package:mtcomman/helpers/app_message.dart';
 
+import '../../../helper/app_message.dart';
 import '../getUpdateUserModel.dart';
 import 'getupdateuser_event.dart';
 import 'getupdateuser_state.dart';

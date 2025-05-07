@@ -11,7 +11,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../theme/themes.dart';
 import '../../../utils/listener/video_click_listener.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import '../center_play_button.dart';
 import '../chewie_player.dart';
 import '../chewie_progress_colors.dart';

@@ -26,8 +26,7 @@ dependencies:
   mtcomman:
     path : ../mtcomman
 
-  robomate:
-    path: ../
+
 
 
 dev_dependencies:

@@ -1,4 +1,3 @@
-import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
 
 
@@ -124,7 +123,6 @@ class ProductContentDetailModel {
   });
 
   ProductContentDetailModel.fromDb(Map<String, dynamic> json) {
-    AppLogger.debug(tag: "linn.fromDb.content", message: json['TestAttemptedCount']);
 
     productContentCode = json['ProductContentCode'];
     productContentName = json['ProductContentName'];

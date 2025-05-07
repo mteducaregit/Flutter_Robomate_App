@@ -14,7 +14,7 @@ import 'package:mtcomman/models/test_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/enums/sub_scription_type.dart';
 import '../../utils/enums/switch_test.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import '../widgets/test_item_container.dart';
 
 class TestChapterListScreen extends BasePage {

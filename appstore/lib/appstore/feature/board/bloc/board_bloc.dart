@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mtcomman/helpers/app_message.dart';
-import 'package:mtcomman/helpers/widgets/loader.dart';
-
+import '../../../helper/app_message.dart';
+import '../../../helper/widgets/loader.dart';
 import '../../../repository/roboappstore_repository.dart';
 import 'board_event.dart';
 import 'board_state.dart';

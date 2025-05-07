@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mtcomman/helpers/app_common.dart';
-import 'package:mtcomman/helpers/app_message.dart';
+import '../../../helper/app_message.dart';
 import '../../../repository/roboappstore_repository.dart';
 import 'courselist_event.dart';
 import 'courselist_state.dart';

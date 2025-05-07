@@ -17,7 +17,7 @@ import 'package:mtcomman/models/subject_test_summary_model.dart';
 import 'package:mtcomman/models/test_model.dart';
 import 'package:mtcomman/models/user_activity_test_details_model.dart';
 import 'package:robomate/utils/roboassess_db_table_column.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';

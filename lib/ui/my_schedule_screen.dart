@@ -16,7 +16,7 @@ import 'package:mtcomman/models/demo_video_model.dart';
 import '../helpers/app_message.dart';
 import '../routes/routes.dart';
 import '../utils/enums/sub_scription_type.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'class_schedule_screen.dart';
 
 class MyScheduleScreen extends BasePage {

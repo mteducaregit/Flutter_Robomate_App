@@ -14,8 +14,9 @@ import '../../bloc/home_bloc.dart';
 import '../../helpers/app_message.dart';
 import 'package:mtcomman/models/product_model.dart';
 import '../../routes/routes.dart';
+import 'package:appstore/appstore/routes/Routes.dart' as appRoute;
 import '../../utils/enums/switch_test.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 class MenuContainer extends BasePage {
   BuildContext mContext;
@@ -247,7 +248,7 @@ class _BottomContainerState extends BaseState<MenuContainer> {
   void goToStorePage(String? url) {
     AppLogger.log("url :${url}");
     bloc.getPinCodes();
-    Navigator.of(widget.mContext).pushNamed(Routes.appStoreScreens);
+    Navigator.of(widget.mContext).pushNamed(appRoute.Routes.appStoreScreens);
   }
 
   /* Future<void> fetchBoardDetails() async {

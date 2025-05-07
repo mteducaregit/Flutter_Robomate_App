@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mtcomman/theme/themes.dart';
 
+import '../../../theme/themes.dart';
 import '../product_model.dart';
 
 class ContentCheckItem extends StatelessWidget {

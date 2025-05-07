@@ -16,7 +16,7 @@ import 'package:mtcomman/models/free_course_model.dart';
 import 'package:robomate/repository/home_repo.dart';
 import 'package:robomate/storage/app_shared_pref.dart';
 import 'package:robomate/utils/enums/sub_scription_type.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'package:robomate/utils/utils.dart';
 import 'package:sqflite/sqflite.dart';
 

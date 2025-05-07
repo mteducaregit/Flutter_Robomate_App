@@ -5,7 +5,7 @@ import 'package:robomate/ui/widgets/dot_line_view.dart';
 
 import '../helpers/app_common.dart';
 import '../routes/routes.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import '../utils/utils.dart';
 
 class LMSCategoryScreen extends BasePage {

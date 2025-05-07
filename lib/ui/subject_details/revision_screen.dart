@@ -14,7 +14,7 @@ import '../../helpers/app_message.dart';
 import 'package:mtcomman/models/request_content_model.dart';
 import 'package:mtcomman/models/revision_model.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 class RevisionListScreen extends BasePage {
   const RevisionListScreen({super.key});

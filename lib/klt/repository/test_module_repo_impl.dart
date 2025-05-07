@@ -23,7 +23,7 @@ import '../../network/endpoints.dart';
 import '../../repository/test_repo.dart';
 import '../../storage/app_shared_pref.dart';
 import '../../utils/enums/sub_scription_type.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 
 class TestModuleRepositoryImpl extends TestModuleRepository {
   Dio dio;

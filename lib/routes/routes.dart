@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
-import 'package:appstore/appstore/addcartscreen.dart';
-import 'package:appstore/appstore/productoverviewscreen.dart';
+
 import 'package:robomate/ui/app_setting_screen.dart';
 import 'package:robomate/ui/book/book_overview_screen.dart';
 import 'package:robomate/ui/class_schedule_screen.dart';
@@ -22,10 +21,7 @@ import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtubeFullVideoScreen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
 
-import 'package:appstore/appstore/appstoreconfirmscreen.dart';
-import 'package:appstore/appstore/feature/payment_gateway_screen/payment_gateway_screen.dart';
-import 'package:appstore/appstore/appstorescreen.dart';
-import 'package:appstore/appstore/selectedproduct_screen.dart';
+
 import '../klt/features/answer_preview/answer_preview.dart';
 import '../klt/features/answers/answers_screen.dart';
 import '../klt/features/chapters/chapters_list_screen.dart';
@@ -70,11 +66,6 @@ class Routes {
   static const String forgotPasswordScreen = '/forgotPasswordScreen';
   static const String youtubeVideoScreen = '/youtubeVideoScreen';
   static const String appStoreScreen = '/appStoreScreen';
-  static const String appStoreScreens = '/appStoreScreens';
-  static const String selectedProductScreen = '/selectedProductScreen';
-  static const String appstoreConfirmScreen = '/appstoreConfirmScreen';
-  static const String addCartScreen = '/addCartScreen';
-  static const String productOverViewScreen = '/productOverViewScreen';
   static const String subscribedCourseScreen = '/subscribedCourseScreen';
   static const String bookListScreen = '/BookListScreen';
   static const String bookOverViewScreen = '/BookOverViewScreen';
@@ -125,8 +116,7 @@ class Routes {
   static const String dynamicTestAnswersScreen = '/dynamicTestAnswersScreen';
 
 
-  // app store
-  static const String paymentGatewayScreen = '/paymentGatewayScreen';
+
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -139,13 +129,8 @@ class Routes {
         const ForgotPasswordScreen(),
     youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
     appStoreScreen: (BuildContext context) => const AppStoreScreen(),
-    appStoreScreens: (BuildContext context) =>  const AppStoreScreens(),
     //const PaymentGatewayScreen(),
-    selectedProductScreen: (BuildContext context) =>
-        const SelectedProductScreen(),
-    addCartScreen: (BuildContext context) => const Addcartscreen(),
-    productOverViewScreen: (BuildContext context) => ProductOverviewscreen(),
-    appstoreConfirmScreen: (BuildContext context) => AppstoreConfirmScreen(),
+
     subscribedCourseScreen: (BuildContext context) =>
         MySubscribedCourseScreen(),
     bookListScreen: (BuildContext context) =>
@@ -208,8 +193,6 @@ class Routes {
         const KTDynamicAnswersOutputScreen(),
 
 
-    // app_store
-    paymentGatewayScreen : (BuildContext context) =>
-     PaymentGatewayScreen(),
+
   };
 }

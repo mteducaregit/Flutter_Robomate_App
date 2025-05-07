@@ -21,7 +21,7 @@ import '../../klt/util/loading_dialog.dart';
 import 'package:mtcomman/models/chapter_module_model.dart';
 import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import '../widgets/test_list_item_container.dart';
 
 class TestTabletScreen extends BasePage {

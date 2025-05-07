@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:dio/src/response.dart';
 import 'package:intl/intl.dart';
-import 'package:mtcomman/helpers/db_helper/db_helper.dart';
+import 'package:robomate/helpers/db_helper/db_helper.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
 import 'package:robomate/helpers/app_message.dart';
@@ -16,7 +16,7 @@ import 'package:mtcomman/models/test_model.dart';
 import 'package:mtcomman/models/user_activity_lecture_details_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
 import 'package:robomate/utils/enums/test_content_restore_service_type.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 

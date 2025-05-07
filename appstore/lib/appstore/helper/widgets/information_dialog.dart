@@ -4,8 +4,8 @@ import 'package:flutter/src/widgets/framework.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../helpers/app_common.dart';
 import '../../utils/html_datas.dart';
+import '../app_common.dart';
 
 class InformationDialog extends BasePage {
   String? info;

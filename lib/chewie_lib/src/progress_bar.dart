@@ -4,7 +4,7 @@ import '../../helpers/app_logger.dart';
 import '../../helpers/app_message.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
 import '../../utils/listener/video_click_listener.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import '../../utils/utils.dart';
 import 'chewie_player.dart';
 import 'chewie_progress_colors.dart';

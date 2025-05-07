@@ -1,8 +1,7 @@
+import 'package:appstore/appstore/theme/themes.dart';
 import 'package:flutter/material.dart';
 import 'package:robomate/ui/base/base_page.dart';
-import 'package:mtcomman/helpers/widgets/loader.dart';
-import 'package:robomate/routes/routes.dart';
-import 'package:mtcomman/theme/themes.dart';
+import 'package:appstore/appstore/routes/Routes.dart';
 import 'feature/productListByCourse/productlistbycourse.dart';
 
 class CourseListView extends BasePage {

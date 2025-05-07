@@ -10,7 +10,7 @@ import '../../helpers/app_common.dart';
 import '../../helpers/app_message.dart';
 import '../../helpers/db_helper/course_db_helper.dart';
 import 'package:mtcomman/models/revision_model.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import '../../utils/utils.dart';
 
 class RevisionAddLayoutContainer extends StatefulWidget {

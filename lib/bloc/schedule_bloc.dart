@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/helpers/app_common.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../helpers/db_helper/course_db_helper.dart';

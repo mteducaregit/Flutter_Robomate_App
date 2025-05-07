@@ -1,21 +1,20 @@
+import 'package:appstore/appstore/helper/app_common.dart';
+import 'package:appstore/appstore/helper/app_helper.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:appstore/appstore/feature/cartitem/bloc/cartitem_bloc.dart';
 import 'package:appstore/appstore/repository/roboappstore_repository.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_helper.dart';
-import 'package:robomate/helpers/app_message.dart';
-import 'package:mtcomman/utils/session_manager.dart';
-
+import 'base/base_page.dart';
 import 'feature/appStore_user_model.dart';
-import 'package:mtcomman/base/base_page.dart';
 import 'feature/cartitem/bloc/cartitem_event.dart';
 import 'feature/cartitem/bloc/cartitem_state.dart';
 import 'feature/cartitem/cartitemmodel.dart';
+//import 'package:robomate/utils/session_manager.dart';
 
-import 'package:robomate/routes/routes.dart';
-import 'feature/productDetails/product_model.dart';
+import 'package:appstore/appstore/routes/Routes.dart';
+
+import 'helper/app_message.dart';
 
 class AppstoreConfirmScreen extends BasePage {
   const AppstoreConfirmScreen({super.key});
@@ -35,7 +34,7 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
   void initState() {
     super.initState();
     discountController=TextEditingController();
-    String userCode = SessionManager.instance.userModel.userCode.toString();
+    String userCode = pref.userModel?.userCode.toString()??"";
     var cardIds=pref?.appStoreCardId;
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
       var args = context.arguments as Map?;
@@ -49,7 +48,7 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
 
   @override
   Widget build(BuildContext context) {
-    countValue=pref.getUserBudgetCount(SessionManager.instance.selectedProduct.productCode) ??0;
+    countValue=pref.getUserBudgetCount(pref.selectedProduct?.productCode) ??0;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,

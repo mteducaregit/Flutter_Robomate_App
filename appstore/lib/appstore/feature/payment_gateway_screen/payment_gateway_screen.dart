@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:appstore/appstore/helper/app_common.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
@@ -8,12 +9,13 @@ import 'package:nimbbl_mobile_kit_flutter_core_api_sdk/model/nimbbl_checkout_opt
 import 'package:nimbbl_mobile_kit_flutter_webview_sdk/nimbbl_checkout_sdk.dart';
 import 'package:appstore/appstore/feature/payment_gateway_screen/bloc/payment_gateway_bloc.dart';
 import 'package:appstore/appstore/feature/payment_gateway_screen/bloc/payment_gateway_event.dart';
-import 'package:mtcomman/helpers/app_common.dart';
-import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
+import 'package:robomate/utils/session_manager.dart';
 
-import 'package:mtcomman/helpers/app_message.dart';
-import 'package:robomate/routes/routes.dart';
+import '../../base/base_page.dart';
+import '../../helper/app_message.dart';
 import '../../repository/roboappstore_repository.dart';
+import '../../routes/Routes.dart';
 import '../appStore_user_model.dart';
 import '../cartitem/cartitemmodel.dart';
 import 'bloc/payment_gateway_state.dart';

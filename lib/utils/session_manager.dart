@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:appstore/appstore/feature/board/boardName_model.dart';
 import 'package:mtcomman/models/app_config_model.dart';
 import 'package:mtcomman/models/chapter_module_model.dart';
 import 'package:mtcomman/models/course_model.dart';
@@ -11,8 +12,6 @@ import 'package:mtcomman/models/boarddetails_model.dart';
 
 import '../helpers/db_helper/db_helper.dart';
 import '../storage/app_shared_pref.dart';
-
-
 
 class SessionManager {
   static final SessionManager instance = SessionManager();
@@ -32,6 +31,9 @@ class SessionManager {
   String chapterCode = "";
   List<BoardDetailsModel> boardDetailsList = [];
   BoardDetailsModel? selectedBoardDetail;
+
+  List<BoardNameModel> boardName = [];
+  BoardNameModel? selectedBoardName;
 
   Future init() async {
     try {

@@ -1,3 +1,4 @@
+import 'package:appstore/appstore/appstorescreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_intro/flutter_intro.dart';
 
@@ -20,7 +21,6 @@ import 'package:robomate/ui/web_screens/prpo_webview_screen.dart';
 import 'package:robomate/ui/web_screens/webView_screen.dart';
 import 'package:robomate/ui/youtube_videos/youtubeFullVideoScreen.dart';
 import 'package:robomate/ui/youtube_videos/youtube_video_screen.dart';
-
 
 import '../klt/features/answer_preview/answer_preview.dart';
 import '../klt/features/answers/answers_screen.dart';
@@ -114,9 +114,8 @@ class Routes {
       '/dynamicTestQuestionsScreen';
   static const String dynamicTestSummaryScreen = '/dynamicTestSummaryScreen';
   static const String dynamicTestAnswersScreen = '/dynamicTestAnswersScreen';
-
-
-
+  //appstore
+  static const String appStoreScreens = '/appStoreScreens';
 
   static final routes = <String, WidgetBuilder>{
     welcomeScreen: (BuildContext context) => const WelcomeScreen(),
@@ -192,7 +191,7 @@ class Routes {
     dynamicTestAnswersScreen: (BuildContext context) =>
         const KTDynamicAnswersOutputScreen(),
 
-
-
+    //appstore
+    appStoreScreens: (BuildContext context) => const AppStoreScreens(),
   };
 }

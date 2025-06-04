@@ -10,6 +10,11 @@ import 'package:robomate/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
 
 import 'package:appstore/appstore/feature/boarddetails/bloc/boarddetails_event.dart';
+import '../../appstore/feature/board/bloc/board_bloc.dart';
+import '../../appstore/feature/board/bloc/board_event.dart';
+import '../../appstore/feature/board/event/board_one_time_bloc.dart';
+import '../../appstore/feature/boardDetails/bloc/boardDetails_event.dart';
+import '../../appstore/feature/boardDetails/event/boardDetails_one_time_bloc.dart';
 import '../../bloc/home_bloc.dart';
 import '../../helpers/app_message.dart';
 import 'package:mtcomman/models/product_model.dart';
@@ -28,8 +33,8 @@ class MenuContainer extends BasePage {
 }
 
 class _BottomContainerState extends BaseState<MenuContainer> {
-  final BoardDetailsBloc boardDetails =
-      BoardDetailsBloc(RoboAppstoreRepository());
+  /*final BoardDetailsBloc boardDetails =
+      BoardDetailsBloc(RoboAppstoreRepository());*/
   late HomeBloc bloc;
   late BookBloc bookBloc;
   late PerformanceBloc performanceBloc;
@@ -43,8 +48,12 @@ class _BottomContainerState extends BaseState<MenuContainer> {
     testBloc = widget.mContext.read<TestBloc>();
     performanceBloc = widget.mContext.read<PerformanceBloc>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      boardDetails.add(FetchBoardDetails(
-          SessionManager.instance.selectedProduct.courseCode.toString()));
+      /* BlocProvider.of<BoardDetailsBloc>(context).add(fetchBoardDetails(
+          oneTimeBloc: BlocProvider.of<BoardDetailsOneTimeBloc>(context),
+          courseCode:
+              SessionManager.instance.selectedProduct.courseCode.toString()));*/
+      /*boardDetails.add(FetchBoardDetails(
+          SessionManager.instance.selectedProduct.courseCode.toString()));*/
     });
     super.initState();
   }

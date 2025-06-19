@@ -1,18 +1,18 @@
+import 'package:appstore/appstore/feature/productDetails/item/content_check_item.dart';
+import 'package:appstore/appstore/feature/productDetails/product_model.dart';
 import 'package:appstore/appstore/theme/themes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:appstore/appstore/feature/productDetails/bloc/product_bloc.dart';
-import 'package:appstore/appstore/feature/productDetails/bloc/product_state.dart';
-import 'package:appstore/appstore/repository/roboappstore_repository.dart';
-import 'base/base_page.dart';
-import 'helper/app_message.dart';
+
+
 
 import 'package:appstore/appstore/routes/Routes.dart';
 
-//import 'package:robomate/utils/session_manager.dart';
-import 'feature/productDetails/bloc/product_event.dart';
-import 'feature/productDetails/item/content_check_item.dart';
-import 'feature/productDetails/product_model.dart';
+import 'base/base_page.dart';
+import 'feature/productDetails/bloc/product_Details_bloc.dart';
+import 'feature/productDetails/bloc/product_Details_event.dart';
+import 'feature/productDetails/bloc/product_Details_state.dart';
+import 'feature/productDetails/event/productDetails_one_time_bloc.dart';
 import 'helper/widgets/loader.dart';
 
 class SelectedProductScreen extends BasePage {
@@ -23,34 +23,31 @@ class SelectedProductScreen extends BasePage {
 }
 
 class _SelectedProductScreenState extends BaseState<SelectedProductScreen> {
-  final ProductBloc productBloc_ = ProductBloc(RoboAppstoreRepository());
+  // final ProductBloc productBloc_ = ProductBloc(RoboAppstoreRepository());
   String? title;
   String? price;
   String? productCode;
   String? borderDisplay;
   bool isFetched = false;
-  var countValue=0;
+  var countValue = 0;
 
   @override
   void initState() {
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
-      try
-      {
-      final args =
-      ModalRoute
-          .of(context)
-          ?.settings
-          .arguments as Map<String, dynamic>?;
-      title = args?['title'] ?? '';
-      price = args?['price'] ?? '';
-      productCode = args?['productCode'] ?? '';
-      borderDisplay = args?['borderDisplay'] ?? '';
-    }catch(e)
-    {
-
-    }
+      try {
+        final args =
+            ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+        title = args?['title'] ?? '';
+        price = args?['price'] ?? '';
+        productCode = args?['productCode'] ?? '';
+        borderDisplay = args?['borderDisplay'] ?? '';
+      } catch (e) {}
       if (!isFetched && productCode != null && productCode!.isNotEmpty) {
-        productBloc_.add(FetchProduct(productCode!));
+        BlocProvider.of<ProductDetailsBloc>(context).add(fetchProducrt(
+          oneTimeBloc: BlocProvider.of<ProductDetailsOneTimeBloc>(context),
+          productCode: productCode.toString(),
+        ));
+        // productBloc_.add(FetchProduct(productCode!));
         isFetched = true;
       }
     });
@@ -60,7 +57,8 @@ class _SelectedProductScreenState extends BaseState<SelectedProductScreen> {
 
   @override
   Widget build(BuildContext context) {
-    countValue=pref.getUserBudgetCount(pref.selectedProduct?.productCode) ??0;
+    countValue =
+        pref.getUserBudgetCount(pref.selectedProduct?.productCode) ?? 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -85,14 +83,14 @@ class _SelectedProductScreenState extends BaseState<SelectedProductScreen> {
                 onPressed: () =>
                     Navigator.pushNamed(context, Routes.addCartScreen),
               ),
-               Positioned(
+              Positioned(
                 right: 6,
                 top: 6,
                 child: CircleAvatar(
                   radius: 10,
                   backgroundColor: Colors.yellow,
                   child: Text(
-                    '${countValue??0}',
+                    '${countValue ?? 0}',
                     style: TextStyle(fontSize: 12, color: Colors.black),
                   ),
                 ),
@@ -102,18 +100,19 @@ class _SelectedProductScreenState extends BaseState<SelectedProductScreen> {
         ],
       ),
       body: Container(
-        child: BlocBuilder<ProductBloc, ProductState>(
-          bloc:productBloc_,
+        child: BlocBuilder<ProductDetailsBloc, ProductDetState>(
           builder: (context, state) {
-    if(state is ProductError){
-      hideLoader(context);
-      AppMessage.errorMessage(state.message);
-    } else if(state is ProductLoading){
-      showLoader(context);
-    }else{
-      hideLoader(context);
-    }
-            if (state is ProductLoaded) {
+            final uiState = state.uiState;
+            if (uiState is ProductDetEmpty) {
+              hideLoader(context);
+              // AppMessage.errorMessage(state.message);
+            } else if (uiState is ProductDetLoading) {
+              showLoader(context);
+            } else {
+              hideLoader(context);
+            }
+            if (uiState is ProductDetHasData) {
+              final product = state.productDet!.first;
               return Column(
                 children: [
                   Expanded(
@@ -139,65 +138,51 @@ class _SelectedProductScreenState extends BaseState<SelectedProductScreen> {
                         Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Text(
-                            title??"N/A",
+                            title ?? "N/A",
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: PoppinsTextStyle.regular(
                               color: Colors.black,
-                            )
-                                .size17(),
+                            ).size17(),
                           ),
                         ),
-
                         Expanded(
                           child: ListView.builder(
-                              itemCount:state.productModel.productPlanDetails.length ,
-                              itemBuilder: (context,index){
-                                ProductPlanDetails product =
-                                state.productModel.productPlanDetails[index];
-
-                                return      InkWell(
+                              itemCount: product.productPlanDetails.length,
+                              itemBuilder: (context, index) {
+                                final plan = product.productPlanDetails[index];
+                                return InkWell(
                                     onTap: () => Navigator.pushNamed(
-                                      context,
-                                      Routes.productOverViewScreen,
-                                      arguments: {
-                                        'borderDisplay': borderDisplay,
-                                        'planeName': product.planName,
-                                        'productName': product.productName,
-                                        'productCode': productCode,
-                                        'planPrice': price ,
-                                        'product':product
-                                      },
-                                    ),
-                                    child: ContentCheckItem(product:product)
-                                );
+                                          context,
+                                          Routes.productOverViewScreen,
+                                          arguments: {
+                                            'borderDisplay': borderDisplay,
+                                            'planeName': plan.planName,
+                                            'productName': plan.productName,
+                                            'productCode': productCode,
+                                            'planPrice': price,
+                                            'product': product
+                                          },
+                                        ),
+                                    child: ContentCheckItem(product: plan));
                               }),
                         ),
-
-
-
-
                       ],
                     ),
                   ),
                 ],
               );
-            } else if (state is ProductError) {
+            } /*else if (uiState is ProductDetError) {
               return Center(child: Text(state.message));
-            } else {
+            } */
+            else {
               return const Center(child: Text("No Data"));
             }
-
-
           },
-        ) ,
-      )
-
-     ,
+        ),
+      ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-
-        },
+        onPressed: () {},
         backgroundColor: Colors.green,
         elevation: 10.0,
         shape: RoundedRectangleBorder(
@@ -212,5 +197,4 @@ class _SelectedProductScreenState extends BaseState<SelectedProductScreen> {
       ),
     );
   }
-
 }

@@ -1,11 +1,10 @@
+import '../event/board_one_time_bloc.dart';
 
-import 'package:flutter/cupertino.dart';
+sealed class BoardEvent {}
 
-abstract class BoardNameEvent {}
-
-class FetchBoardName extends BoardNameEvent {
+final class getBoard extends BoardEvent {
+  final BoardOneTimeBloc oneTimeBloc;
   final String boardCode;
-  BuildContext context;
-
-  FetchBoardName(this.boardCode , this.context);
+  getBoard({required this.oneTimeBloc, required this.boardCode});
 }
+

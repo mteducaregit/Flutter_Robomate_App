@@ -1,83 +1,80 @@
+import 'package:appstore/appstore/feature/cartitem/cartitemmodel.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../../helper/app_common.dart';
-import '../cartitemmodel.dart';
+import '../event/cartitem_one_time_bloc.dart';
 
 abstract class CartEvent extends Equatable {
   @override
   List<Object> get props => [];
 }
 
-class FetchCartDetails extends CartEvent {
+final class FetchCartDetails extends CartEvent {
   final String userCode;
   final String? cartIds;
-BuildContext context;
+  BuildContext context;
+  final CartitemOneTimeBloc oneTimeBloc;
   FetchCartDetails(
-    this.userCode,
-    this.cartIds,
-      this.context
-  );
+      {required this.userCode,
+      required this.cartIds,
+      required this.oneTimeBloc,
+      required this.context});
 
   @override
   List<Object> get props => [
         userCode,
-         cartIds??"",
+        cartIds ?? "",
       ];
 }
-class FetchReferedTransactionToParent extends CartEvent {
 
+class FetchReferedTransactionToParent extends CartEvent {
   final String emailId;
   final String mobileNo;
   final String? cartIds;
-   int linkType=1;
-final int amount;
+  int linkType = 1;
+  final int amount;
   BuildContext context;
+  final CartitemOneTimeBloc oneTimeBloc;
   FetchReferedTransactionToParent(
-  this.context,
-      this.emailId,
-      this.mobileNo,
-      this.cartIds,
-      this.linkType,
-    this.amount
-      );
+      {required this.context,
+      required this.emailId,
+      required this.mobileNo,
+      required this.cartIds,
+      required this.linkType,
+      required this.amount,
+      required this.oneTimeBloc});
 
   @override
-  List<Object> get props => [
-    emailId,
-    mobileNo,
-    cartIds??"",
-    linkType,
-    amount
-  ];
+  List<Object> get props =>
+      [emailId, mobileNo, cartIds ?? "", linkType, amount];
 }
 
-
 class HandleRemoveItem extends CartEvent {
-
-   CartItem cartItem;
-   BuildContext context;
+  CartItem cartItem;
+  BuildContext context;
+  final CartitemOneTimeBloc oneTimeBloc;
   HandleRemoveItem(
-   this.context,
-      this.cartItem,
-      );
+      {required this.context,
+      required this.cartItem,
+      required this.oneTimeBloc});
 
   @override
   List<Object> get props => [
-    cartItem,
-  ];
+        cartItem,
+      ];
 }
 
 class VerifyDiscountCode extends CartEvent {
-
   String discountCode;
   BuildContext context;
+  final CartitemOneTimeBloc oneTimeBloc;
   VerifyDiscountCode(
-      this.context,
-      this.discountCode,
-      );
+      {required this.context,
+      required this.discountCode,
+      required this.oneTimeBloc});
 
   @override
   List<Object> get props => [
-    discountCode,
-  ];
+        discountCode,
+      ];
 }

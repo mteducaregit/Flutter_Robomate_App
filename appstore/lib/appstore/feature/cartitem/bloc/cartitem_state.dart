@@ -1,19 +1,19 @@
+import 'package:appstore/appstore/feature/cartitem/cartitemmodel.dart';
 import 'package:equatable/equatable.dart';
-import '../cartitemmodel.dart';
 
-abstract class CartState extends Equatable {
+abstract class CartitemState extends Equatable {
   @override
   List<Object> get props => [];
 }
 
-class CartInitial extends CartState {}
+class CartInitial extends CartitemState {}
 
-class CartNavigateToHome extends CartState {
-  String transactionId ;
+class CartNavigateToHome extends CartitemState {
+  String transactionId;
   CartNavigateToHome(this.transactionId);
 }
 
-class CartLoaded extends CartState {
+class CartLoaded extends CartitemState {
   final List<CartItem> cartItems;
 
   CartLoaded(this.cartItems);

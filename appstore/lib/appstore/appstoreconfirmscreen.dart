@@ -1,19 +1,22 @@
+import 'package:appstore/appstore/feature/appStore_user_model.dart';
+/*import 'package:appstore/appstore/feature/cartitem/bloc/cartitem_event.dart';
+import 'package:appstore/appstore/feature/cartitem/bloc/cartitem_state.dart';*/
+import 'package:appstore/appstore/feature/cartitem/cartitemmodel.dart';
 import 'package:appstore/appstore/helper/app_common.dart';
 import 'package:appstore/appstore/helper/app_helper.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:appstore/appstore/feature/cartitem/bloc/cartitem_bloc.dart';
-import 'package:appstore/appstore/repository/roboappstore_repository.dart';
-import 'base/base_page.dart';
-import 'feature/appStore_user_model.dart';
-import 'feature/cartitem/bloc/cartitem_event.dart';
-import 'feature/cartitem/bloc/cartitem_state.dart';
-import 'feature/cartitem/cartitemmodel.dart';
+
+
 //import 'package:robomate/utils/session_manager.dart';
 
 import 'package:appstore/appstore/routes/Routes.dart';
 
+import 'feature/cartitem/bloc/cartitem_event.dart';
+import 'feature/cartitem/bloc/cartitem_state.dart';
+import 'feature/cartitem/event/cartitem_one_time_bloc.dart';
 import 'helper/app_message.dart';
 
 class AppstoreConfirmScreen extends BasePage {
@@ -24,136 +27,155 @@ class AppstoreConfirmScreen extends BasePage {
 }
 
 class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
-  late final CartBloc getCartDetails = CartBloc(RoboAppstoreRepository());
-  var countValue=0;
+  //late final CartBloc getCartDetails = CartBloc(RoboAppstoreRepository());
+  var countValue = 0;
 
-   late TextEditingController discountController;
-   List<CartItem > cartList=[];
+  late TextEditingController discountController;
+  List<CartItem> cartList = [];
   AppStoreUserModel? user;
   @override
   void initState() {
     super.initState();
-    discountController=TextEditingController();
-    String userCode = pref.userModel?.userCode.toString()??"";
-    var cardIds=pref?.appStoreCardId;
+    discountController = TextEditingController();
+    String userCode = pref.userModel?.userCode.toString() ?? "";
+    var cardIds = pref?.appStoreCardId;
     Future.delayed(const Duration(milliseconds: 100)).then((value) {
       var args = context.arguments as Map?;
-      user=args?["user"];
-
-
+      user = args?["user"];
     });
 
-    getCartDetails.add(FetchCartDetails(userCode , cardIds,context));
+    BlocProvider.of<CartitemBloc>(context).add(FetchCartDetails(
+        oneTimeBloc: BlocProvider.of<CartitemOneTimeBloc>(context),
+        userCode: userCode,
+        cartIds: cardIds,
+        context: context));
+
+    // getCartDetails.add(FetchCartDetails(userCode, cardIds, context));
   }
 
   @override
   Widget build(BuildContext context) {
-    countValue=pref.getUserBudgetCount(pref.selectedProduct?.productCode) ??0;
+    countValue =
+        pref.getUserBudgetCount(pref.selectedProduct?.productCode) ?? 0;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
-        backgroundColor: Colors.redAccent[700],
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-        title: Text(
-          'Cart',
-          style: TextStyle(color: Colors.white),
-        )
-      ),
+          backgroundColor: Colors.redAccent[700],
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+          ),
+          title: Text(
+            'Cart',
+            style: TextStyle(color: Colors.white),
+          )),
       body: Container(
-        child: BlocBuilder<CartBloc, CartState>(
-            bloc:getCartDetails,
-            builder: (context, state) {
-      if(state is CartNavigateToHome){
+        child:
+            BlocBuilder<CartitemBloc, CartitemState>(builder: (context, state) {
+          if (state is CartNavigateToHome) {
             Navigator.of(context).pushNamedAndRemoveUntil(
               Routes.appStoreScreens,
-                  arguments: {
-                    "transaction_Id": state.transactionId,
-                    "is_success" :true
-                  },
-                  (r) => false,
+              arguments: {
+                "transaction_Id": state.transactionId,
+                "is_success": true
+              },
+              (r) => false,
             );
           }
           if (state is CartLoaded) {
-            cartList=state.cartItems;
+            cartList = state.cartItems;
 
-             return  SingleChildScrollView(
-               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-               padding: EdgeInsets.all(16.0),
-               child: Column(
-                 crossAxisAlignment: CrossAxisAlignment.start,
-                 children: [
-                   // Step indicator
-                   Row(
-                     mainAxisAlignment: MainAxisAlignment.center,
-                     children: [
-                       _buildStepCircle("1", true),
-                       _buildStepLine(),
-                       _buildStepCircle("2", true),
-                       _buildStepLine(),
-                       _buildStepCircle("3", false),
-                     ],
-                   ),
-                   SizedBox(height: 8),
-                   Row(
-                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                     children: [
-                       Text("Product Details", style: TextStyle(fontWeight: FontWeight.bold)),
-                       Text("Qty", style: TextStyle(fontWeight: FontWeight.bold)),
-                       Text("Price", style: TextStyle(fontWeight: FontWeight.bold)),
-                     ],
-                   ),
-                   SizedBox(height: 8),
-                   Divider(),
+            return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Step indicator
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildStepCircle("1", true),
+                      _buildStepLine(),
+                      _buildStepCircle("2", true),
+                      _buildStepLine(),
+                      _buildStepCircle("3", false),
+                    ],
+                  ),
+                  SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("Product Details",
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text("Qty",
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text("Price",
+                          style: TextStyle(fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  SizedBox(height: 8),
+                  Divider(),
 
-                   ListView.builder(
-                     padding: EdgeInsets.only(top: 8.0),
-                     shrinkWrap: true, // Ensures ListView takes as much space as its content
-                     itemCount: state.cartItems.length,
-                     itemBuilder: (context, index) {
-                       CartItem cart = state.cartItems[index];
-                       return Column(
-                         crossAxisAlignment: CrossAxisAlignment.start,
-                         children: [
-                           Row(
-                             children: [
-                               Expanded(
-                                 flex: 3,
-                                 child: Text(cart.productName, maxLines: 2, style: TextStyle(fontSize: 14)),
-                               ),
-                               Expanded(
-                                 child: Text(cart.qty.toString(), style: TextStyle(fontSize: 14)),
-                               ),
-                               Expanded(
-                                 child: Text(cart.price.toString(),
-                                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                               ),
-                               TextButton(
-                                 onPressed: () {
-                                   getCartDetails.add(HandleRemoveItem(context, cart));
-                                 },
-                                 child: Text('Remove', style: TextStyle(color: Colors.red)),
-                               ),
-                             ],
-                           ),
-                           SizedBox(height: 5),
-                           Divider(),
-                         ],
-                       );
-                     },
-                   ),
+                  ListView.builder(
+                    padding: EdgeInsets.only(top: 8.0),
+                    shrinkWrap:
+                        true, // Ensures ListView takes as much space as its content
+                    itemCount: state.cartItems.length,
+                    itemBuilder: (context, index) {
+                      CartItem cart = state.cartItems[index];
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Text(cart.productName,
+                                    maxLines: 2,
+                                    style: TextStyle(fontSize: 14)),
+                              ),
+                              Expanded(
+                                child: Text(cart.qty.toString(),
+                                    style: TextStyle(fontSize: 14)),
+                              ),
+                              Expanded(
+                                child: Text(cart.price.toString(),
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold)),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  BlocProvider.of<CartitemBloc>(context).add(
+                                      HandleRemoveItem(
+                                          oneTimeBloc: BlocProvider.of<
+                                              CartitemOneTimeBloc>(context),
+                                          context: context,
+                                          cartItem: cart));
+                                  /*getCartDetails
+                                      .add(HandleRemoveItem(context, cart));*/
+                                },
+                                child: Text('Remove',
+                                    style: TextStyle(color: Colors.red)),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 5),
+                          Divider(),
+                        ],
+                      );
+                    },
+                  ),
 
-                   // Payment section
-                   _buildPayment(state),
-                 ],
-               ),
-             );
-
+                  // Payment section
+                  _buildPayment(state),
+                ],
+              ),
+            );
 
             /* return SingleChildScrollView(
               keyboardDismissBehavior:
@@ -227,8 +249,8 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
                 ],
               ),
             );*/
-          }else {
-            return  Container();
+          } else {
+            return Container();
           }
           /*   return SafeArea(
             child: SingleChildScrollView(
@@ -316,13 +338,11 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
 
   Widget _buildPayment(CartLoaded state) {
     int totalPrice = 0;
-     try {
-       state.cartItems.forEach((item) {
-         totalPrice += int.tryParse(item.price ?? "0") ?? 0;
-       });
-     }catch(e){
-
-     }
+    try {
+      state.cartItems.forEach((item) {
+        totalPrice += int.tryParse(item.price ?? "0") ?? 0;
+      });
+    } catch (e) {}
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 40),
       child: Column(
@@ -354,9 +374,20 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
                 ),
               ),
               ElevatedButton(
-                onPressed:!isEmpty(discountController.text.trim()) && discountController.text.trim().length>5 ? () {
-                  getCartDetails.add( VerifyDiscountCode(context,discountController.text));
-                } :null,
+                onPressed: !isEmpty(discountController.text.trim()) &&
+                        discountController.text.trim().length > 5
+                    ? () {
+                        BlocProvider.of<CartitemBloc>(context).add(
+                            VerifyDiscountCode(
+                                oneTimeBloc:
+                                    BlocProvider.of<CartitemOneTimeBloc>(
+                                        context),
+                                context: context,
+                                discountCode: discountController.text));
+                        /*  getCartDetails.add(VerifyDiscountCode(
+                            context, discountController.text));*/
+                      }
+                    : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
                   side: BorderSide(color: Colors.grey),
@@ -381,7 +412,7 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               Text(
-                "${totalPrice??0}",
+                "${totalPrice ?? 0}",
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ],
@@ -393,13 +424,16 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
             width: double.infinity,
             height: 50,
             child: ElevatedButton(
-              onPressed: totalPrice >0 ?() {
-                Navigator.pushNamed(context, Routes.paymentGatewayScreen,arguments: {
-                  "total_price" :totalPrice,
-                  "cart_list" : cartList,
-                  "user" :user
-                });
-                } :null,
+              onPressed: totalPrice > 0
+                  ? () {
+                      Navigator.pushNamed(context, Routes.paymentGatewayScreen,
+                          arguments: {
+                            "total_price": totalPrice,
+                            "cart_list": cartList,
+                            "user": user
+                          });
+                    }
+                  : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color(0xFFE5983D),
                 shape: RoundedRectangleBorder(
@@ -431,7 +465,9 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
             width: double.infinity,
             height: 50,
             child: OutlinedButton(
-              onPressed: totalPrice >0 ?() => showParentDetailsDialog(context,totalPrice) :null,
+              onPressed: totalPrice > 0
+                  ? () => showParentDetailsDialog(context, totalPrice)
+                  : null,
               style: OutlinedButton.styleFrom(
                 side: BorderSide(color: Color(0xFFE5983D)),
                 shape: RoundedRectangleBorder(
@@ -454,11 +490,10 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
     );
   }
 
-
   void showParentDetailsDialog(BuildContext context, int totalPrice) {
     TextEditingController emailController = TextEditingController();
     TextEditingController mobileController = TextEditingController();
-    int _selectedOption =1; // To manage the selected radio button
+    int _selectedOption = 1; // To manage the selected radio button
 
     showGeneralDialog(
       context: context,
@@ -489,7 +524,8 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
                         Text(
                           "Please share your parent details",
                           style: TextStyle(
-                            fontSize: 16, // Increased font size for better readability
+                            fontSize:
+                                16, // Increased font size for better readability
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -610,27 +646,37 @@ class _AppstoreConfirmScreenState extends BaseState<AppstoreConfirmScreen> {
                       height: 50,
                       child: ElevatedButton(
                         onPressed: () {
-                          if(emailController.text.isValidEmail()){
-                            if( isEmpty(mobileController.text)){
+                          if (emailController.text.isValidEmail()) {
+                            if (isEmpty(mobileController.text)) {
                               AppMessage.errorMessage("Please Enter Mobile No");
-                            }else if(mobileController.text.trim().length>=10){
-                              getCartDetails.add(FetchReferedTransactionToParent(
-                                  context,
-                                  emailController.text,
-                                  mobileController.text,
-                                  pref?.appStoreCardId,
-                                  _selectedOption??1,
-                                  totalPrice
-
-                              ));
-
-                            }else{
-                              AppMessage.errorMessage("Mobile No should have 10 digit");
+                            } else if (mobileController.text.trim().length >=
+                                10) {
+                              BlocProvider.of<CartitemBloc>(context).add(
+                                  FetchReferedTransactionToParent(
+                                      oneTimeBloc:
+                                          BlocProvider.of<CartitemOneTimeBloc>(
+                                              context),
+                                      context: context,
+                                      emailId: emailController.text,
+                                      mobileNo: mobileController.text,
+                                      cartIds: pref?.appStoreCardId,
+                                      linkType: _selectedOption ?? 1,
+                                      amount: totalPrice));
+                              /* getCartDetails.add(
+                                  FetchReferedTransactionToParent(
+                                      context,
+                                      emailController.text,
+                                      mobileController.text,
+                                      pref?.appStoreCardId,
+                                      _selectedOption ?? 1,
+                                      totalPrice));*/
+                            } else {
+                              AppMessage.errorMessage(
+                                  "Mobile No should have 10 digit");
                             }
-                          }else{
+                          } else {
                             AppMessage.errorMessage("EmailId is inValid");
                           }
-
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.orange,

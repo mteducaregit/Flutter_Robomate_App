@@ -1,11 +1,21 @@
+import 'package:appstore/appstore/feature/productDetails/product_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:appstore/appstore/repository/roboappstore_repository.dart';
 
 import 'package:appstore/appstore/routes/Routes.dart';
 
+import 'base/base_page.dart';
+import 'feature/chapterListByProduct/bloc/chapter_List_Product_bloc.dart';
+import 'feature/chapterListByProduct/bloc/chapter_ListProduct_event.dart';
+import 'feature/chapterListByProduct/bloc/chapter_ListProduct_state.dart';
+import 'feature/chapterListByProduct/chapterlistbyproduct.dart';
+import 'feature/chapterListByProduct/event/chapterListPro_one_time_bloc.dart';
+import 'helper/app_common.dart';
+import 'helper/app_message.dart';
+import 'helper/widgets/ExpandableHtmlWidget.dart';
 
 //import 'package:robomate/utils/session_manager.dart';
-import 'base/base_page.dart';
+
+/*import 'base/base_page.dart';
 import 'feature/chapterListByProduct/bloc/chapterlistbyproduct_bloc.dart';
 import 'feature/chapterListByProduct/bloc/chapterlistbyproduct_event.dart';
 import 'feature/chapterListByProduct/bloc/chapterlistbyproduct_state.dart';
@@ -13,7 +23,7 @@ import 'feature/chapterListByProduct/chapterlistbyproduct.dart';
 import 'feature/productDetails/product_model.dart';
 import 'helper/app_common.dart';
 import 'helper/app_message.dart';
-import 'helper/widgets/ExpandableHtmlWidget.dart';
+import 'helper/widgets/ExpandableHtmlWidget.dart';*/
 
 class ProductOverviewscreen extends BasePage {
   const ProductOverviewscreen({super.key});
@@ -23,8 +33,8 @@ class ProductOverviewscreen extends BasePage {
 }
 
 class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
-  final ChapterListProductBloc chapterListBloc_ =
-      ChapterListProductBloc(RoboAppstoreRepository());
+  /* final ChapterListProductBloc chapterListBloc_ =
+      ChapterListProductBloc(RoboAppstoreRepository());*/
   String? borderDisplayName;
   String? planName;
   String? productName;
@@ -37,16 +47,19 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
     Future.delayed(const Duration(milliseconds: 10)).then((value) {
       try {
         final args =
-        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+            ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
         borderDisplayName = args?['borderDisplay'] ?? '';
         planName = args?['planeName'] ?? '';
         productName = args?['productName'] ?? '';
         productCode = args?['productCode'] ?? '';
         price = args?['planPrice'] ?? '';
         product = args?['product'];
-        chapterListBloc_.add(FetchChapters(productCode.toString(),context));
+        BlocProvider.of<ChapterListProductBloc>(context).add(getChapterListPro(
+          oneTimeBloc: BlocProvider.of<ChapterlistproOneTimeBloc>(context),
+          productCode: productCode.toString(),
+        ));
+        // chapterListBloc_.add(FetchChapters(productCode.toString(), context));
       } catch (e) {}
-
     });
 
     super.initState();
@@ -54,9 +67,8 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
 
   @override
   Widget build(BuildContext context) {
-
-    countValue = pref.getUserBudgetCount(
-        pref.selectedProduct?.productCode) ?? 0;
+    countValue =
+        pref.getUserBudgetCount(pref.selectedProduct?.productCode) ?? 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -133,18 +145,29 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
                 Expanded(
                   child: InkWell(
                     onTap: () {
-                      if (pref.getAppStoreCardCountForProduct(product?.productCode) == 0 ||
-                          pref.getAppStoreCardCountForProduct(product?.productCode) ==
+                      if (pref.getAppStoreCardCountForProduct(
+                                  product?.productCode) ==
+                              0 ||
+                          pref.getAppStoreCardCountForProduct(
+                                  product?.productCode) ==
                               null) {
                         if ((product?.isSubscription ?? false) &&
                             ((product?.totalAvailMonth ?? 0) <= 0)) {
                           AppMessage.errorMessage(
                               "You can not extend subscription");
                         } else {
-                          chapterListBloc_.add(FetchAddToCart(
-                              product!, context));
+                          BlocProvider.of<ChapterListProductBloc>(context)
+                              .add(getChapterListPro(
+                            oneTimeBloc:
+                                BlocProvider.of<ChapterlistproOneTimeBloc>(
+                                    context),
+                            productCode: productCode.toString(),
+                          ));
+                          /* chapterListBloc_
+                              .add(FetchAddToCart(product!, context));*/
                           setState(() {});
-                        }   } else {
+                        }
+                      } else {
                         AppMessage.errorMessage(
                             "Already added for same product");
                       }
@@ -171,15 +194,26 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
                 Expanded(
                   child: InkWell(
                     onTap: () {
-                      if (pref.getAppStoreCardCountForProduct(product?.productCode) == 0 ||
-                          pref.getAppStoreCardCountForProduct(product?.productCode) ==
+                      if (pref.getAppStoreCardCountForProduct(
+                                  product?.productCode) ==
+                              0 ||
+                          pref.getAppStoreCardCountForProduct(
+                                  product?.productCode) ==
                               null) {
                         if ((product?.isSubscription ?? false) &&
                             ((product?.totalAvailMonth ?? 0) <= 0)) {
                           AppMessage.errorMessage(
                               "You can not extend subscription");
                         } else {
-                          chapterListBloc_.add(FetchAddToCart(product!,context));
+                          BlocProvider.of<ChapterListProductBloc>(context)
+                              .add(getChapterListPro(
+                            oneTimeBloc:
+                                BlocProvider.of<ChapterlistproOneTimeBloc>(
+                                    context),
+                            productCode: productCode.toString(),
+                          ));
+                          /*chapterListBloc_
+                              .add(FetchAddToCart(product!, context));*/
                         }
                       } else {
                         AppMessage.successMessage(
@@ -190,7 +224,6 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
                         context,
                         Routes.addCartScreen,
                       );
-
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 15),
@@ -212,57 +245,57 @@ class _ProductOverviewscreenState extends BaseState<ProductOverviewscreen> {
         ),
       ),
       body: Container(
-        child: BlocBuilder<ChapterListProductBloc, ChapterListByProductState>(
-            bloc: chapterListBloc_,
+        child: BlocBuilder<ChapterListProductBloc, ChapterListProductState>(
             builder: (context, state) {
-             if (state is ChapterLoaded) {
-               hideLoader(context);
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(5.0),
-                      child: Text(
-                        productName ?? 'N/A',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: PoppinsTextStyle.regular().size16(),
+          if (state is ChapterlistproHasData) {
+            final chapters = state.chapterListByProduct ?? [];
+            hideLoader(context);
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(5.0),
+                  child: Text(
+                    productName ?? 'N/A',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: PoppinsTextStyle.regular().size16(),
+                    textAlign: TextAlign.start,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(5.0),
+                  child: Row(
+                    children: [
+                      Text(
+                        planName ?? '',
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.normal),
                         textAlign: TextAlign.start,
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(5.0),
-                      child: Row(
-                        children: [
-                          Text(
-                            planName ?? '',
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.normal),
-                            textAlign: TextAlign.start,
-                          ),
-                        ],
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(5.0),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Covered Chapters and Topics',
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.normal),
+                        textAlign: TextAlign.start,
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(5.0),
-                      child: Row(
-                        children: [
-                          Text(
-                            'Covered Chapters and Topics',
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.normal),
-                            textAlign: TextAlign.start,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    _buildChapterList(state.chapters),
-                  ],
-                );
-              }else {
-                return const Center(child: Text("No Data"));
-              }
-            }),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                _buildChapterList(chapters),
+              ],
+            );
+          } else {
+            return const Center(child: Text("No Data"));
+          }
+        }),
       ),
     );
   }

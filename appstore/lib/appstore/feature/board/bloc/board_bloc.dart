@@ -1,24 +1,51 @@
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../helper/app_message.dart';
-import '../../../helper/widgets/loader.dart';
-import '../../../repository/roboappstore_repository.dart';
+import '../../../repository/roboappstore_repositoryimpl.dart';
+import '../event/board_one_time_bloc.dart';
+import '../event/board_one_time_event.dart';
 import 'board_event.dart';
 import 'board_state.dart';
 
-class BoardBlocName extends Bloc<BoardNameEvent, BoardNameState> {
-  final RoboAppstoreRepository repository;
+class BoardBloc extends Bloc<BoardEvent, BoardreState> {
+  final RoboAppstoreRepositoryImpl repository;
 
-  BoardBlocName(this.repository) : super(BoardNameInitial()) {
-    on<FetchBoardName>((event, emit) async {
-      showLoader(event.context);
-      try {
-        final boards = await repository.fetchBoardName(event.boardCode);
-        emit(BoardNameLoaded(boards));
-      } catch (e) {
-        AppMessage.errorMessage(e.toString());
-      } finally{
-        hideLoader(event.context);
+  BoardBloc({required this.repository}) : super(BoardreState.initial()) {
+    on<BoardEvent>((event, emit) async {
+      switch (event) {
+        case getBoard():
+          await getBoardId(
+              boardCode: event.boardCode,
+              oneTimeBloc: event.oneTimeBloc,
+              emitter: emit);
+          break;
       }
     });
+  }
+
+  Future getBoardId({
+    required BoardOneTimeBloc oneTimeBloc,
+    required String boardCode,
+    required Emitter<BoardreState> emitter,
+  }) async {
+    oneTimeBloc.add(BoardOneTimeShowLoaderEvent());
+    try {
+      final boardName = await repository.fetchBoardName(boardCode: boardCode);
+      if (boardName.isEmpty) {
+        emit(state.copyWith(
+          uiState: BoardEmpty(),
+          boardName: [],
+        ));
+      } else {
+        emit(state.copyWith(
+          uiState: BoardHasData(),
+          boardName: boardName,
+        ));
+      }
+    } catch (e) {
+      oneTimeBloc.add(BoardOneTimeHideLoaderEvent());
+      AppMessage.errorMessage(e.toString());
+      rethrow;
+    }
   }
 }

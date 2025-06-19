@@ -2,18 +2,18 @@ import 'package:equatable/equatable.dart';
 
 import '../appStore_paymentWay_model.dart';
 
-abstract class PaymentGatewayStateDataState extends Equatable {
+abstract class PaymentGatewayState extends Equatable {
   @override
   List<Object?> get props => [];
 }
 
-class PaymentGatewayStateDataInitial extends PaymentGatewayStateDataState {}
+class PaymentGatewayStateDataInitial extends PaymentGatewayState {}
 
 /*
 class PaymentGatewayStateDataLoading extends PaymentGatewayStateDataState {}
 */
 
-class PaymentGatewayStateDataLoaded extends PaymentGatewayStateDataState {
+class PaymentGatewayStateDataLoaded extends PaymentGatewayState {
   final AppStorePaymentWayModel stateModel;
   PaymentGatewayStateDataLoaded(this.stateModel);
 }

@@ -14,11 +14,12 @@ import 'package:robomate/utils/session_manager.dart';
 
 import '../../base/base_page.dart';
 import '../../helper/app_message.dart';
-import '../../repository/roboappstore_repository.dart';
+
 import '../../routes/Routes.dart';
 import '../appStore_user_model.dart';
 import '../cartitem/cartitemmodel.dart';
 import 'bloc/payment_gateway_state.dart';
+import 'event/payment_one_time_bloc.dart';
 
 class PaymentGatewayScreen extends BasePage {
   @override
@@ -26,8 +27,8 @@ class PaymentGatewayScreen extends BasePage {
 }
 
 class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
-  final PaymentGatewayBloc _paymentBloc =
-      PaymentGatewayBloc(RoboAppstoreRepository());
+  /*final PaymentGatewayBloc _paymentBloc =
+      PaymentGatewayBloc(RoboAppstoreRepository());*/
 
   String? selectedGateway;
   int? totalPrice = 0;
@@ -57,14 +58,22 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
         print(e.toString());
       }
     });
-
-    _paymentBloc.add(FetchGatewayStateData(context));
+    BlocProvider.of<PaymentBloc>(context).add(fetchPayment(
+      oneTimeBloc: BlocProvider.of<PaymentOneTimeBloc>(context),
+    ));
+    // _paymentBloc.add(FetchGatewayStateData(context));
     NimbblCheckoutSDK.instance.init(context);
   }
 
   Future<void> generateToken() async {
     setState(() => isLoading = true);
-    final response = await http.post(
+    BlocProvider.of<PaymentBloc>(context).add(getGenToken(
+      oneTimeBloc: BlocProvider.of<PaymentOneTimeBloc>(context),
+      accessKey: accessKey,
+      accessSecurt: accessSecurt,
+    ));
+    createOrder(SessionManager.instance.tokenData.toString());
+    /* final response = await http.post(
       Uri.parse("https://api.nimbbl.tech/api/v3/generate-token"),
       body:
           jsonEncode({"access_key": accessKey, "access_secret": accessSecurt}),
@@ -76,18 +85,19 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
       createOrder(token);
     } else {
       setState(() => isLoading = false);
-    }
+    }*/
   }
+
   bool isEmailValid(String? email) {
     final emailRegex = RegExp(
       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
     );
-    return emailRegex.hasMatch(email??"");
+    return emailRegex.hasMatch(email ?? "");
   }
 
   Future<void> createOrder(String token) async {
-    var emailId=isEmailValid(emailUser)? emailUser:"${emailUser}@gmail.com";
-
+    var emailId =
+        isEmailValid(emailUser) ? emailUser : "${emailUser}@gmail.com";
 
     Map<String, dynamic> requestBody = {
       "amount_before_tax": totalPrice?.toDouble(),
@@ -130,7 +140,17 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
       "referrer_platform_version": ""
     };
 
-    final response = await http.post(
+    BlocProvider.of<PaymentBloc>(context).add(getOrder(
+      oneTimeBloc: BlocProvider.of<PaymentOneTimeBloc>(context),
+      requestBody: requestBody,
+      token: token,
+    ));
+
+    NimbblCheckoutOptions options =
+        NimbblCheckoutOptions(orderToken: SessionManager.instance.orderToken);
+    startNimbblPayment(options);
+
+    /*final response = await http.post(
       Uri.parse("https://api.nimbbl.tech/api/v3/create-order"),
       body: jsonEncode(requestBody),
       headers: {
@@ -138,7 +158,6 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
         "Authorization": "Bearer $token"
       },
     );
-
     if (response.statusCode == 200 || response.statusCode == 201) {
       final orderToken = jsonDecode(response.body)["token"];
       // Call Nimbbl Payment SDK with orderToken
@@ -148,7 +167,7 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
     } else {
       final orderToken = jsonDecode(response.body);
       print(orderToken.toString());
-    }
+    }*/
     setState(() => isLoading = false);
   }
 
@@ -172,7 +191,7 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
       final result = await NimbblCheckoutSDK.instance.checkout(options);
       if (result != null) {
         if (result.isSuccess!) {
-          await     _handleSuccessfulTransaction();
+          await _handleSuccessfulTransaction();
           Navigator.of(context).pushNamedAndRemoveUntil(
             Routes.appStoreScreens,
             arguments: {
@@ -191,6 +210,7 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
       AppMessage.showTransactionFailerDialog(context);
     }
   }
+
   Future<void> _handleSuccessfulTransaction() async {
     try {
       var previousId = pref?.appStoreCardId ?? "";
@@ -200,11 +220,15 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
           var cartID = item?.cartID ?? "";
           var updatedCartId = previousId.replaceAll(cartID, "");
 
-          pref?.appStoreCardId = updatedCartId.contains(",") ? "" : updatedCartId;
+          pref?.appStoreCardId =
+              updatedCartId.contains(",") ? "" : updatedCartId;
 
-          var count = pref.getUserBudgetCount(SessionManager.instance.selectedProduct.productCode) ?? 0;
+          var count = pref.getUserBudgetCount(
+                  SessionManager.instance.selectedProduct.productCode) ??
+              0;
           if (count > 0) {
-            pref.setUserBudgetCount(count - 1, SessionManager.instance.selectedProduct.productCode);
+            pref.setUserBudgetCount(
+                count - 1, SessionManager.instance.selectedProduct.productCode);
           }
 
           pref?.setAppStoreCardCountForProduct(0, item.productCode);
@@ -216,6 +240,7 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
       print("Error handling transaction: ${e.toString()}");
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -249,8 +274,7 @@ class _PaymentGatewayScreenState extends BaseState<PaymentGatewayScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text("Select Payment Method:", style: TextStyle(fontSize: 18)),
-            BlocBuilder<PaymentGatewayBloc, PaymentGatewayStateDataState>(
-              bloc: _paymentBloc,
+            BlocBuilder<PaymentBloc, PaymentGatewayState>(
               builder: (context, state) {
                 if (state is PaymentGatewayStateDataLoaded) {
                   var onlineGatewayList = state.stateModel.onlineGatewayDetails;

@@ -1,22 +1,24 @@
 import 'dart:convert';
 
+import 'package:appstore/appstore/feature/appStore_user_model.dart';
+
+import 'package:appstore/appstore/feature/pinCode/pincodeModel.dart';
 import 'package:appstore/appstore/helper/app_common.dart';
 import 'package:appstore/appstore/routes/Routes.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:appstore/appstore/repository/roboappstore_repository.dart';
+
+
+import 'feature/getUpdateUserDetails/bloc/get_UpdateUser_Details_bloc.dart';
+import 'feature/getUpdateUserDetails/bloc/get_UpdateUser_Details_event.dart';
+import 'feature/getUpdateUserDetails/event/getUpdateUserDetails_one_time_bloc.dart';
+import 'feature/pinCode/bloc/pin_code_bloc.dart';
+import 'feature/pinCode/bloc/pin_code_event.dart';
+import 'feature/pinCode/bloc/pin_code_state.dart';
+import 'feature/pinCode/event/pincode_one_time_bloc.dart';
+import 'helper/app_message.dart';
 
 //import 'package:robomate/utils/session_manager.dart';
-
-import 'feature/appStore_user_model.dart';
-
-import 'feature/getUpdateUserDetails/bloc/getupdateuser_bloc.dart';
-import 'feature/getUpdateUserDetails/bloc/getupdateuser_event.dart';
-import 'feature/pinCode/bloc/state_bloc.dart';
-import 'feature/pinCode/bloc/state_event.dart';
-import 'feature/pinCode/bloc/state_state.dart';
-import 'feature/pinCode/pincodeModel.dart';
-import 'helper/app_message.dart';
 
 class Addcartscreen extends BasePage {
   const Addcartscreen({super.key});
@@ -26,8 +28,8 @@ class Addcartscreen extends BasePage {
 }
 
 class _AddcartscreenState extends BaseState<Addcartscreen> {
-  final StateBloc getPinCodeBloc_ = StateBloc(RoboAppstoreRepository());
-  final UserBloc getUserBloc_ = UserBloc(RoboAppstoreRepository());
+  // final StateBloc getPinCodeBloc_ = StateBloc(RoboAppstoreRepository());
+  // final UserBloc getUserBloc_ = UserBloc(RoboAppstoreRepository());
   final TextEditingController nameController = TextEditingController();
   final TextEditingController addressController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
@@ -48,7 +50,11 @@ class _AddcartscreenState extends BaseState<Addcartscreen> {
 
   @override
   void initState() {
-    getPinCodeBloc_.add(FetchStateData(context));
+    BlocProvider.of<PinCodeBloc>(context).add(FetchStateData(
+      oneTimeBloc: BlocProvider.of<PincodeOneTimeBloc>(context),
+      context: context,
+    ));
+    // getPinCodeBloc_.add(FetchStateData(context));
 
     super.initState();
   }
@@ -58,9 +64,19 @@ class _AddcartscreenState extends BaseState<Addcartscreen> {
         !isEmpty(nameController.text) &&
         !isEmpty(addressController.text) &&
         !isEmpty(phoneController.text)) {
-      getUserBloc_.add(
+      BlocProvider.of<GetUpdateUserDetailsBloc>(context).add(fetchUserDetails(
+        oneTimeBloc: BlocProvider.of<GetUpdateUserDetailsOneTimeBloc>(context),
+        userCode: pref.userModel?.userCode.toString() ?? "",
+        address: addressController.text.trim(),
+        district: selectedDistrict ?? "",
+        location: addressController.text.trim(),
+        phone: phoneController.text.trim(),
+        pincode: selectedPinCode ?? "",
+        stateName: selectedState ?? "",
+      ));
+      /* getUserBloc_.add(
         FetchUserDetails(
-          userCode: pref.userModel?.userCode.toString()??"",
+          userCode: pref.userModel?.userCode.toString() ?? "",
           address: addressController.text.trim(),
           district: selectedDistrict ?? "",
           location: addressController.text.trim(),
@@ -68,18 +84,18 @@ class _AddcartscreenState extends BaseState<Addcartscreen> {
           pincode: selectedPinCode ?? "",
           stateName: selectedState ?? "",
         ),
+      );*/
+      var appstoreModel = AppStoreUserModel(
+        address: addressController.text.trim(),
+        districtName: selectedDistrict ?? "",
+        location: addressController.text.trim(),
+        phone: phoneController.text.trim(),
+        pincode: selectedPinCode ?? "",
+        stateName: selectedState ?? "",
       );
- var appstoreModel=AppStoreUserModel(
-   address: addressController.text.trim(),
-   districtName: selectedDistrict ?? "",
-   location: addressController.text.trim(),
-   phone: phoneController.text.trim(),
-   pincode: selectedPinCode ?? "",
-   stateName: selectedState ?? "",
- );
-      Navigator.pushNamed(context, Routes.appstoreConfirmScreen ,arguments: {
-        "user" :appstoreModel
-      });
+
+      Navigator.pushNamed(context, Routes.appstoreConfirmScreen,
+          arguments: {"user": appstoreModel});
     } else {
       AppMessage.errorMessage(
           "Please fill all required fields and agree to terms.");
@@ -93,9 +109,8 @@ class _AddcartscreenState extends BaseState<Addcartscreen> {
 
   @override
   Widget build(BuildContext context) {
-    countValue = pref.getUserBudgetCount(
-        pref.selectedProduct?.productCode) ??
-        0;
+    countValue =
+        pref.getUserBudgetCount(pref.selectedProduct?.productCode) ?? 0;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.redAccent[700],
@@ -132,8 +147,7 @@ class _AddcartscreenState extends BaseState<Addcartscreen> {
             const SizedBox(height: 16),
             _buildInputField("* Enter your Name", nameController),
             _buildInputField("* Address", addressController),
-            BlocBuilder<StateBloc, StateDataState>(
-              bloc: getPinCodeBloc_,
+            BlocBuilder<PinCodeBloc, PinCodeState>(
               builder: (context, state) {
                 if (state is StateDataLoaded) {
                   if (!isSync) {

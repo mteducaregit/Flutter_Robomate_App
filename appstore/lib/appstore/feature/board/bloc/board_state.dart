@@ -1,19 +1,39 @@
-import '../boardName_model.dart';
+import 'package:appstore/appstore/feature/board/boardName_model.dart';
 
-abstract class BoardNameState {}
+class BoardreState {
+  final BoardUiState uiState;
+  final List<BoardNameModel>? boardName;
 
-class BoardNameInitial extends BoardNameState {}
+  const BoardreState({
+    required this.uiState,
+    required this.boardName,
+  });
 
-/*
-class BoardNameLoading extends BoardNameState {}
-*/
+  factory BoardreState.initial() => BoardreState(
+        uiState: BoardLoading(),
+        boardName: null,
+      );
 
-class BoardNameLoaded extends BoardNameState {
-  final List<BoardNameModel> boards;
-  BoardNameLoaded(this.boards);
+  BoardreState copyWith({
+    BoardUiState? uiState,
+    List<BoardNameModel>? boardName,
+  }) {
+    return BoardreState(
+      uiState: uiState ?? this.uiState,
+      boardName: boardName ?? this.boardName,
+    );
+  }
 }
 
-/*class BoardNameError extends BoardNameState {
+sealed class BoardUiState {}
+
+class BoardLoading extends BoardUiState {}
+
+class BoardHasData extends BoardUiState {}
+
+class BoardEmpty extends BoardUiState {}
+
+class BoardError extends BoardUiState {
   final String message;
-  BoardNameError(this.message);
-}*/
+  BoardError(this.message);
+}

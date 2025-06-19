@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:appstore/appstore/core/di/di.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
@@ -34,11 +35,11 @@ import 'package:robomate/utils/enums/notification_type.dart';
 import 'package:robomate/utils/session_manager.dart';
 import 'package:appstore/appstore/bloc/appstore_blocs.dart';
 import 'package:appstore/appstore/feature/board/bloc/board_bloc.dart';
-import 'package:appstore/appstore/feature/boarddetails/bloc/boarddetails_bloc.dart';
+/*import 'package:appstore/appstore/feature/boarddetails/bloc/boarddetails_bloc.dart';
 import 'package:appstore/appstore/feature/courselist/bloc/courselist_bloc.dart';
 import 'package:appstore/appstore/feature/getUpdateUserDetails/bloc/getupdateuser_bloc.dart';
-import 'package:appstore/appstore/feature/pinCode/bloc/state_bloc.dart';
-import 'package:appstore/appstore/repository/roboappstore_repository.dart';
+import 'package:appstore/appstore/feature/pinCode/bloc/state_bloc.dart';*/
+
 import 'bloc/performance_bloc.dart';
 import 'bloc/qrcode_bloc.dart';
 import 'bloc/schedule_bloc.dart';

@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:appstore/appstore/feature/board/boardName_model.dart';
+import 'package:appstore/appstore/feature/payment_gateway_screen/token_model.dart';
 import 'package:mtcomman/models/app_config_model.dart';
 import 'package:mtcomman/models/chapter_module_model.dart';
 import 'package:mtcomman/models/course_model.dart';
@@ -34,6 +35,11 @@ class SessionManager {
 
   List<BoardNameModel> boardName = [];
   BoardNameModel? selectedBoardName;
+
+  String? orderToken;
+
+  List<TokenModel> token = [];
+  TokenModel? tokenData;
 
   Future init() async {
     try {

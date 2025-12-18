@@ -2,14 +2,15 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:robomate/bloc/sync_bloc.dart';
-import 'package:robomate/utils/enums/sub_scription_type.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/enums/sub_scription_type.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
-import '../helpers/app_common.dart';
-import '../helpers/app_message.dart';
-import '../helpers/db_helper/course_db_helper.dart';
-import '../utils/mt_constants.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
+import 'package:mtcomman/helpers/db_helper/course_db_helper.dart';
+import 'package:mtcomman/utils/mt_constants.dart';
 
 class SynchronizeScreen extends BasePage {
   const SynchronizeScreen({super.key});
@@ -522,9 +523,17 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
       hideLoader(context);
       await bloc.getVersionUpdate().then((value) {
         AppMessage.showDownloadPopup(
-            context: context, content: value, bloc: bloc, onProgress: (received,total){
-              showProgress(received, total);
-        });
+            context: context,
+            content: value,
+          updatedDBVersion: (dbVersion) {
+            bloc.updatedDBVersion=dbVersion;
+          },
+            serviceUrl: (url){
+              bloc.getServiceData(url, onProgress: (received, total) {
+                showProgress(received, total);
+              });
+            },
+        );
       });
     }
   }
@@ -555,9 +564,18 @@ class _SynchronizeScreenState extends BaseState<SynchronizeScreen> {
       if (value) {
         bloc.getVersionUpdate().then((value) {
           AppMessage.showDownloadPopup(
-              context: context, content: value, bloc: bloc, onProgress: (received,total){
-            showProgress(received, total);
-          });
+              context: context,
+              content: value,
+               updatedDBVersion: (dbVersion) {
+                 bloc.updatedDBVersion=dbVersion;
+               },
+              serviceUrl: (url ){
+                bloc.getServiceData(url, onProgress: (received, total) {
+                  showProgress(received, total);
+                });
+              }
+
+          );
         });
       }
     });

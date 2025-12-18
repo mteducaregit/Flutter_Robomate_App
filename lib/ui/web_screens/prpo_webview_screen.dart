@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class PrPoWebViewScreen extends StatefulWidget {
   const PrPoWebViewScreen({super.key});

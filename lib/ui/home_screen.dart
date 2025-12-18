@@ -10,7 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:intl/intl.dart';
 import 'package:robomate/bloc/schedule_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/banner_model.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/ui/drawer_screen.dart';
@@ -18,20 +18,20 @@ import 'package:robomate/ui/subject_details/subject_detail.dart';
 import 'package:robomate/ui/widgets/banner_view.dart';
 import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../bloc/auth/signIn_bloc.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/subject_details/subject_detail_bloc.dart';
-import '../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
-import '../utils/base64_util.dart';
-import '../utils/enums/sub_scription_type.dart';
-import '../utils/keys.dart';
-import '../utils/utils.dart';
+import 'package:mtcomman/utils/base64_util.dart';
+import 'package:mtcomman/utils/enums/sub_scription_type.dart';
+import 'package:mtcomman/utils/keys.dart';
+import 'package:mtcomman/utils/utils.dart';
 import 'widgets/menu_container.dart';
 
 class HomeScreen extends BasePage {

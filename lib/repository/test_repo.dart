@@ -7,12 +7,12 @@ import 'package:intl/intl.dart';
 import 'package:mtcomman/models/subject_test_summary_model.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../helpers/app_helper.dart';
+import 'package:mtcomman/helpers/app_helper.dart';
 import 'package:mtcomman/models/dynamic_test_Individual_model.dart';
 import 'package:mtcomman/models/dynamic_test_question_details_model.dart';
 import 'package:mtcomman/models/subjective_answer_sheet_model.dart';
-import '../network/app_exceptions.dart';
-import '../network/endpoints.dart';
+import 'package:mtcomman/network/app_exceptions.dart';
+import 'package:mtcomman/network/endpoints.dart';
 import 'base_repo.dart';
 
 class TestRepository extends BaseRepository {

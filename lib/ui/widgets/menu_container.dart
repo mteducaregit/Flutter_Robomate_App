@@ -6,17 +6,17 @@ import 'package:appstore/appstore/repository/roboappstore_repository.dart';
 import 'package:robomate/bloc/book_bloc.dart';
 import 'package:robomate/bloc/performance_bloc.dart';
 import 'package:robomate/bloc/subject_details/test_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:sprintf/sprintf.dart';
 
 import 'package:appstore/appstore/feature/boarddetails/bloc/boarddetails_event.dart';
 import '../../bloc/home_bloc.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/product_model.dart';
 import '../../routes/routes.dart';
 import 'package:appstore/appstore/routes/Routes.dart' as appRoute;
-import '../../utils/enums/switch_test.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/enums/switch_test.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 class MenuContainer extends BasePage {
   BuildContext mContext;

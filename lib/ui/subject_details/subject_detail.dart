@@ -8,11 +8,11 @@ import 'package:robomate/ui/subject_details/test_screen.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
-import '../../helpers/app_common.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/product_model.dart';
 import '../../routes/routes.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'course_screen.dart';
 
 class SubjectDetailScreen extends BasePage {

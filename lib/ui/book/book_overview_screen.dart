@@ -5,14 +5,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:robomate/helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
 import '../../bloc/book_bloc.dart';
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/book_list_model.dart';
 import 'package:mtcomman/models/book_toc_model.dart';
 import '../../routes/routes.dart';
-import '../../utils/utils.dart';
+import 'package:mtcomman/utils/utils.dart';
 import '../widgets/custome_silver_delegate.dart';
 
 class BookOverViewScreen extends BasePage {

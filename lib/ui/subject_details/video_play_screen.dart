@@ -7,18 +7,18 @@ import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
-import 'package:robomate/utils/html_datas.dart';
+import 'package:mtcomman/utils/html_datas.dart';
 import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:video_player/video_player.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../bloc/home_bloc.dart';
 import '../../bloc/subject_details/test_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../chewie_lib/src/chewie_player.dart';
-import '../../helpers/app_common.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import '../../klt/features/answers/bloc/answer_bloc.dart';
 import '../../klt/features/answers/model/answer_model.dart';
 import '../../klt/features/chapters/event/chapters_one_time_bloc.dart';
@@ -28,14 +28,14 @@ import '../../klt/features/summary/event/summary_one_time_bloc.dart';
 import '../../klt/features/summary/model/summary_model.dart';
 import '../../klt/features/welcome/bloc/welcome_bloc.dart';
 import '../../klt/features/welcome/event/welcome_one_time_bloc.dart';
-import '../../klt/features/welcome/model/welcome_model.dart';
-import '../../klt/util/rate_dialog.dart';
+import 'package:mtcomman/models/welcome_model.dart';
+import 'package:mtcomman/dialog/rate_dialog.dart';
 import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/test_model.dart';
 import '../../routes/routes.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../../utils/utils.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
 import '../widgets/test_item_container.dart';
 
 class VideoPlayScreen extends BasePage {
@@ -97,7 +97,6 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     };
     Utils.AFLogEvent("video_selected_for_view", p2eventValue);
 
-
     Utils.AFLogEvent("Course_Subject_video_view", eventValue);
     Utils.FALogEvent("Course_Subject_video_view", eventValue);
     Utils.FLlogEvent("Course_Subject_video_view", eventValue);
@@ -141,19 +140,18 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
     super.dispose();
   }
 
-  _enableWakeLock(){
+  _enableWakeLock() {
     try {
       KeepScreenOn.turnOn();
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
-  _disableWakeLock(){
-    try{
+  _disableWakeLock() {
+    try {
       KeepScreenOn.turnOff();
-    } catch(_){
-    }
+    } catch (_) {}
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -708,68 +706,70 @@ class _VideoPlayScreenState extends BaseState<VideoPlayScreen>
   }
 
   @override
-  void testClick(ProductContentDetailModel? model, bool isTest) async{
-    Map<String,dynamic> eventValue = {
-      "test_name" :model?.productContentDisplayName,
+  void testClick(ProductContentDetailModel? model, bool isTest) async {
+    Map<String, dynamic> eventValue = {
+      "test_name": model?.productContentDisplayName,
     };
-if(isTest)
-  {
-    eventValue["Action_performed"]="test_started";
-  }else
-    {
-      eventValue["Action_performed"]="test_solution_viewed";
-      eventValue["solution_viewed"]="Yes";
+    if (isTest) {
+      eventValue["Action_performed"] = "test_started";
+    } else {
+      eventValue["Action_performed"] = "test_solution_viewed";
+      eventValue["solution_viewed"] = "Yes";
     }
     Utils.AFLogEvent("Test_Assessment", eventValue);
     Utils.FALogEvent("Test_Assessment", eventValue);
     Utils.FLlogEvent("Test_Assessment", eventValue);
-if(isTest)
-{
-  _videoPlayerController?.pause();
-  goToTestWelcomeScreen(model);
-}else
-  {
-    TestModel? test = await _bloc.getTestCodeWiseTestList(model, isTest);
+    if (isTest) {
+      _videoPlayerController?.pause();
+      goToTestWelcomeScreen(model);
+    } else {
+      TestModel? test = await _bloc.getTestCodeWiseTestList(model, isTest);
 
-    if(!isEmpty(test?.paperQuestionCode)) {
-       if(model?.testAttemptCount!=null && model?.testAttemptCount!=0 ) {
-         goToTestDisplayScreen(model,test );
-       }else
-         {
-           AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
-
-         }
-     }else{
-       AppMessage.errorMessage("Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
-     }
-  }
+      if (!isEmpty(test?.paperQuestionCode)) {
+        if (model?.testAttemptCount != null && model?.testAttemptCount != 0) {
+          goToTestDisplayScreen(model, test);
+        } else {
+          AppMessage.errorMessage(
+              "Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+        }
+      } else {
+        AppMessage.errorMessage(
+            "Hi, you have not attempted the Test. Please attempt the test and then view the solution.");
+      }
+    }
   }
 
   goToTestWelcomeScreen(ProductContentDetailModel? model) {
-
     BlocProvider.of<KTWelcomeBloc>(context).add(
-      KTWelcomePassDataEvent(data: KTWelcomeModel(
-        noOfQuestion: !isEmpty(model?.dimension2Value)? int.tryParse(model?.dimension2Value??"0"):0,
-        testCategory: model?.testCategoryName??"N/A",
-        chapterCode: model?.chapterCode??"N/A",
-        testDisplayName: model?.productContentDisplayName??"N/A",
-        contentTypeCode: model?.contentTypeCode??"N/A",
-        testCode: model?.testCode??"N/A",
-        productContentCode: model?.productContentCode??"N/A",
-        duration:!isEmpty(model?.dimension3Value)? int.parse(model?.dimension3Value??"0"):0,
-        testTypeCode:model?.contentTypeCode??"" ,
-        solutionStatus: model?.solutionStatus??"",
-        isQuestionChanged: model?.isQuestionUpdated??false
-      ), color: "#CC3644"),
+      KTWelcomePassDataEvent(
+          data: KTWelcomeModel(
+              noOfQuestion: !isEmpty(model?.dimension2Value)
+                  ? int.tryParse(model?.dimension2Value ?? "0")
+                  : 0,
+              testCategory: model?.testCategoryName ?? "N/A",
+              chapterCode: model?.chapterCode ?? "N/A",
+              testDisplayName: model?.productContentDisplayName ?? "N/A",
+              contentTypeCode: model?.contentTypeCode ?? "N/A",
+              testCode: model?.testCode ?? "N/A",
+              productContentCode: model?.productContentCode ?? "N/A",
+              duration: !isEmpty(model?.dimension3Value)
+                  ? int.parse(model?.dimension3Value ?? "0")
+                  : 0,
+              testTypeCode: model?.contentTypeCode ?? "",
+              solutionStatus: model?.solutionStatus ?? "",
+              isQuestionChanged: model?.isQuestionUpdated ?? false),
+          color: "#CC3644"),
     );
 
     Navigator.of(context).pushNamed(Routes.testWelcomeScreen, arguments: null);
-
   }
 
   @override
   void revisionAddClick(bool isRemoveInRevision) {
-    AppMessage.showAddRevisionListDialog(context, isRemoveInRevision);
+    AppMessage.showAddRevisionListDialog(context, isRemoveInRevision,
+        (note, isRemove) {
+      return _bloc.getCreatedThumbnailPath(note, isRemove);
+    });
   }
 
   @override
@@ -818,23 +818,27 @@ if(isTest)
     showVNoteDialog(vNote, vNoteList);
   }
 
-  showVNoteDialog(VNotesModel vNote, List<VNotesModel> vNoteList) {
+  void showVNoteDialog(VNotesModel vNote, List<VNotesModel> vNoteList) {
+    final bloc = context.read<VideoPlayBloc>();
+
     AppMessage.showVNoteDialog(
-        context: context,
-        vNote: vNote,
-        vNoteList: vNoteList,
-        onNegativePressed: () {
-          handleCancelNotes(vNote, vNoteList);
-        },
-        onPositivePressed: (isUpdate, note) {
-          if (isUpdate) {
-            AppLogger.log("handleAddNotes update");
-            handleUpdateNotes(vNote, vNoteList, note);
-          } else {
-            AppLogger.log("handleAddNotes called");
-            handleAddNotes(vNote, vNoteList, note);
-          }
-        });
+      context: context,
+      vNote: vNote,
+      vNoteList: vNoteList,
+      onDelete: (list, note, isDelete, mode) {
+        return bloc.handleVNoteItem(list, note, isDelete, mode);
+      },
+      onNegativePressed: () {
+        handleCancelNotes(vNote, vNoteList);
+      },
+      onPositivePressed: (isUpdate, note) {
+        if (isUpdate) {
+          handleUpdateNotes(vNote, vNoteList, note);
+        } else {
+          handleAddNotes(vNote, vNoteList, note);
+        }
+      },
+    );
   }
 
   Future<void> handleCancelNotes(
@@ -894,26 +898,25 @@ if(isTest)
           _bloc.updateRatingInStudentContentActivitySummaryDetails(rating);
         });
   }
+
 // todo:Linn  navigate to testDisplayScreen
-  void goToTestDisplayScreen(ProductContentDetailModel? model,TestModel? test) {
+  void goToTestDisplayScreen(
+      ProductContentDetailModel? model, TestModel? test) {
+    //  if(_videoPlayerController!=null) {
+    _videoPlayerController?.pause();
+    //  }
 
-  //  if(_videoPlayerController!=null) {
-      _videoPlayerController?.pause();
-  //  }
-
-
-    KTAnswerModel answerModel =
-    KTAnswerModel.wrapFromChapter(test: test??TestModel(), product: model??ProductContentDetailModel());
+    KTAnswerModel answerModel = KTAnswerModel.wrapFromChapter(
+        test: test ?? TestModel(),
+        product: model ?? ProductContentDetailModel());
 
     BlocProvider.of<KTAnswerBloc>(context).add(
       KTAnswerSetDataEvent(model: answerModel),
     );
 
     Navigator.of(context).pushNamed(Routes.testAnswersScreen, arguments: null);
-
   }
 
   @override
-  void fullScreen(bool setFullScreen) {
-  }
+  void fullScreen(bool setFullScreen) {}
 }

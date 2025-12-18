@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:robomate/chewie_lib/src/player_with_controls.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
-import 'package:video_player/video_player.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:mtcomman/models/VNoteModel.dart';
@@ -24,19 +24,20 @@ typedef ChewieRoutePageBuilder = Widget Function(
 
 /// A Video Player with Material and Cupertino skins.
 ///
-/// `video_player` is pretty low level. Chewie wraps it in a friendly skin to
+/// `robomate_video_player` is pretty low level. Chewie wraps it in a friendly skin to
 /// make it easy to use!
 ///
 class Chewie extends StatefulWidget {
-  Chewie({Key? key, required this.controller, required this.listener,
-  })
-      : super(key: key);
+  Chewie({
+    Key? key,
+    required this.controller,
+    required this.listener,
+  }) : super(key: key);
 
   /// The [ChewieController]
   final ChewieController controller;
 
   VideoClickListener listener;
-
 
   @override
   ChewieState createState() {
@@ -251,52 +252,52 @@ class ChewieState extends State<Chewie> {
 /// player, please use the standard information provided by the
 /// `VideoPlayerController`.
 class ChewieController extends ChangeNotifier {
-  ChewieController({
-    required this.videoPlayerController,
-    this.optionsTranslation,
-    this.aspectRatio,
-    this.autoInitialize = false,
-    this.autoPlay = false,
-    this.draggableProgressBar = true,
-    this.startAt,
-    this.looping = false,
-    this.fullScreenByDefault = false,
-    this.cupertinoProgressColors,
-    this.materialProgressColors,
-    this.placeholder,
-    this.overlay,
-    this.showControlsOnInitialize = true,
-    this.showOptions = true,
-    this.optionsBuilder,
-    this.additionalOptions,
-    this.showControls = true,
-    this.transformationController,
-    this.zoomAndPan = false,
-    this.maxScale = 2.5,
-    this.subtitle,
-    this.subtitleBuilder,
-    this.customControls,
-    this.errorBuilder,
-    this.allowedScreenSleep = true,
-    this.isLive = false,
-    this.allowFullScreen = true,
-    this.allowMuting = true,
-    this.allowPlaybackSpeedChanging = true,
-    this.useRootNavigator = true,
-    this.playbackSpeeds = const [1, 1.5, 2],
-    this.systemOverlaysOnEnterFullScreen,
-    this.deviceOrientationsOnEnterFullScreen,
-    this.systemOverlaysAfterFullScreen = SystemUiOverlay.values,
-    this.deviceOrientationsAfterFullScreen = DeviceOrientation.values,
-    this.routePageBuilder,
-    this.progressIndicatorDelay,
-    this.hideControlsTimer = defaultHideControlsTimer,
-    this.controlsSafeAreaMinimum = EdgeInsets.zero,
-    this.showRevision,
-    this.showVNote,
-   this. showFullScreenButton,
-    this.vNoteList
-  }) : assert(
+  ChewieController(
+      {required this.videoPlayerController,
+      this.optionsTranslation,
+      this.aspectRatio,
+      this.autoInitialize = false,
+      this.autoPlay = false,
+      this.draggableProgressBar = true,
+      this.startAt,
+      this.looping = false,
+      this.fullScreenByDefault = false,
+      this.cupertinoProgressColors,
+      this.materialProgressColors,
+      this.placeholder,
+      this.overlay,
+      this.showControlsOnInitialize = true,
+      this.showOptions = true,
+      this.optionsBuilder,
+      this.additionalOptions,
+      this.showControls = true,
+      this.transformationController,
+      this.zoomAndPan = false,
+      this.maxScale = 2.5,
+      this.subtitle,
+      this.subtitleBuilder,
+      this.customControls,
+      this.errorBuilder,
+      this.allowedScreenSleep = true,
+      this.isLive = false,
+      this.allowFullScreen = true,
+      this.allowMuting = true,
+      this.allowPlaybackSpeedChanging = true,
+      this.useRootNavigator = true,
+      this.playbackSpeeds = const [1, 1.5, 2],
+      this.systemOverlaysOnEnterFullScreen,
+      this.deviceOrientationsOnEnterFullScreen,
+      this.systemOverlaysAfterFullScreen = SystemUiOverlay.values,
+      this.deviceOrientationsAfterFullScreen = DeviceOrientation.values,
+      this.routePageBuilder,
+      this.progressIndicatorDelay,
+      this.hideControlsTimer = defaultHideControlsTimer,
+      this.controlsSafeAreaMinimum = EdgeInsets.zero,
+      this.showRevision,
+      this.showVNote,
+      this.showFullScreenButton,
+      this.vNoteList})
+      : assert(
           playbackSpeeds.every((speed) => speed > 0),
           'The playbackSpeeds values must all be greater than 0',
         ) {
@@ -346,7 +347,7 @@ class ChewieController extends ChangeNotifier {
     bool? showRevision,
     bool? showVNote,
     List<VNotesModel>? vNoteList,
-  bool? showFullScreenButton ,
+    bool? showFullScreenButton,
     Widget Function(
       BuildContext,
       Animation<double>,
@@ -355,58 +356,57 @@ class ChewieController extends ChangeNotifier {
     )? routePageBuilder,
   }) {
     return ChewieController(
-      draggableProgressBar: draggableProgressBar ?? this.draggableProgressBar,
-      videoPlayerController:
-          videoPlayerController ?? this.videoPlayerController,
-      optionsTranslation: optionsTranslation ?? this.optionsTranslation,
-      aspectRatio: aspectRatio ?? this.aspectRatio,
-      autoInitialize: autoInitialize ?? this.autoInitialize,
-      autoPlay: autoPlay ?? this.autoPlay,
-      startAt: startAt ?? this.startAt,
-      looping: looping ?? this.looping,
-      fullScreenByDefault: fullScreenByDefault ?? this.fullScreenByDefault,
-      cupertinoProgressColors:
-          cupertinoProgressColors ?? this.cupertinoProgressColors,
-      materialProgressColors:
-          materialProgressColors ?? this.materialProgressColors,
-      placeholder: placeholder ?? this.placeholder,
-      overlay: overlay ?? this.overlay,
-      showControlsOnInitialize:
-          showControlsOnInitialize ?? this.showControlsOnInitialize,
-      showOptions: showOptions ?? this.showOptions,
-      optionsBuilder: optionsBuilder ?? this.optionsBuilder,
-      additionalOptions: additionalOptions ?? this.additionalOptions,
-      showControls: showControls ?? this.showControls,
-      subtitle: subtitle ?? this.subtitle,
-      subtitleBuilder: subtitleBuilder ?? this.subtitleBuilder,
-      customControls: customControls ?? this.customControls,
-      errorBuilder: errorBuilder ?? this.errorBuilder,
-      allowedScreenSleep: allowedScreenSleep ?? this.allowedScreenSleep,
-      isLive: isLive ?? this.isLive,
-      allowFullScreen: allowFullScreen ?? this.allowFullScreen,
-      allowMuting: allowMuting ?? this.allowMuting,
-      allowPlaybackSpeedChanging:
-          allowPlaybackSpeedChanging ?? this.allowPlaybackSpeedChanging,
-      useRootNavigator: useRootNavigator ?? this.useRootNavigator,
-      playbackSpeeds: playbackSpeeds ?? this.playbackSpeeds,
-      systemOverlaysOnEnterFullScreen: systemOverlaysOnEnterFullScreen ??
-          this.systemOverlaysOnEnterFullScreen,
-      deviceOrientationsOnEnterFullScreen:
-          deviceOrientationsOnEnterFullScreen ??
-              this.deviceOrientationsOnEnterFullScreen,
-      systemOverlaysAfterFullScreen:
-          systemOverlaysAfterFullScreen ?? this.systemOverlaysAfterFullScreen,
-      deviceOrientationsAfterFullScreen: deviceOrientationsAfterFullScreen ??
-          this.deviceOrientationsAfterFullScreen,
-      routePageBuilder: routePageBuilder ?? this.routePageBuilder,
-      hideControlsTimer: hideControlsTimer ?? this.hideControlsTimer,
-      progressIndicatorDelay:
-          progressIndicatorDelay ?? this.progressIndicatorDelay,
-        showRevision:showRevision ??      this.showRevision,
+        draggableProgressBar: draggableProgressBar ?? this.draggableProgressBar,
+        videoPlayerController:
+            videoPlayerController ?? this.videoPlayerController,
+        optionsTranslation: optionsTranslation ?? this.optionsTranslation,
+        aspectRatio: aspectRatio ?? this.aspectRatio,
+        autoInitialize: autoInitialize ?? this.autoInitialize,
+        autoPlay: autoPlay ?? this.autoPlay,
+        startAt: startAt ?? this.startAt,
+        looping: looping ?? this.looping,
+        fullScreenByDefault: fullScreenByDefault ?? this.fullScreenByDefault,
+        cupertinoProgressColors:
+            cupertinoProgressColors ?? this.cupertinoProgressColors,
+        materialProgressColors:
+            materialProgressColors ?? this.materialProgressColors,
+        placeholder: placeholder ?? this.placeholder,
+        overlay: overlay ?? this.overlay,
+        showControlsOnInitialize:
+            showControlsOnInitialize ?? this.showControlsOnInitialize,
+        showOptions: showOptions ?? this.showOptions,
+        optionsBuilder: optionsBuilder ?? this.optionsBuilder,
+        additionalOptions: additionalOptions ?? this.additionalOptions,
+        showControls: showControls ?? this.showControls,
+        subtitle: subtitle ?? this.subtitle,
+        subtitleBuilder: subtitleBuilder ?? this.subtitleBuilder,
+        customControls: customControls ?? this.customControls,
+        errorBuilder: errorBuilder ?? this.errorBuilder,
+        allowedScreenSleep: allowedScreenSleep ?? this.allowedScreenSleep,
+        isLive: isLive ?? this.isLive,
+        allowFullScreen: allowFullScreen ?? this.allowFullScreen,
+        allowMuting: allowMuting ?? this.allowMuting,
+        allowPlaybackSpeedChanging:
+            allowPlaybackSpeedChanging ?? this.allowPlaybackSpeedChanging,
+        useRootNavigator: useRootNavigator ?? this.useRootNavigator,
+        playbackSpeeds: playbackSpeeds ?? this.playbackSpeeds,
+        systemOverlaysOnEnterFullScreen: systemOverlaysOnEnterFullScreen ??
+            this.systemOverlaysOnEnterFullScreen,
+        deviceOrientationsOnEnterFullScreen:
+            deviceOrientationsOnEnterFullScreen ??
+                this.deviceOrientationsOnEnterFullScreen,
+        systemOverlaysAfterFullScreen:
+            systemOverlaysAfterFullScreen ?? this.systemOverlaysAfterFullScreen,
+        deviceOrientationsAfterFullScreen: deviceOrientationsAfterFullScreen ??
+            this.deviceOrientationsAfterFullScreen,
+        routePageBuilder: routePageBuilder ?? this.routePageBuilder,
+        hideControlsTimer: hideControlsTimer ?? this.hideControlsTimer,
+        progressIndicatorDelay:
+            progressIndicatorDelay ?? this.progressIndicatorDelay,
+        showRevision: showRevision ?? this.showRevision,
         showVNote: showVNote ?? this.showVNote,
-        showFullScreenButton:showFullScreenButton ?? this.showFullScreenButton,
-        vNoteList:vNoteList ?? this.vNoteList
-    );
+        showFullScreenButton: showFullScreenButton ?? this.showFullScreenButton,
+        vNoteList: vNoteList ?? this.vNoteList);
   }
 
   static const defaultHideControlsTimer = Duration(seconds: 3);
@@ -555,11 +555,11 @@ class ChewieController extends ChangeNotifier {
   /// Defaults to [EdgeInsets.zero].
   final EdgeInsets controlsSafeAreaMinimum;
 
-   bool? showRevision;
+  bool? showRevision;
   bool? showVNote;
 
   bool? showFullScreenButton;
-   List<VNotesModel>? vNoteList;
+  List<VNotesModel>? vNoteList;
 
   static ChewieController of(BuildContext context) {
     final chewieControllerProvider =

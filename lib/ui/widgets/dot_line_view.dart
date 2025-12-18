@@ -1,4 +1,4 @@
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class DotLine extends StatelessWidget {
   const DotLine({Key? key, this.height = 1, this.color = Colors.black})

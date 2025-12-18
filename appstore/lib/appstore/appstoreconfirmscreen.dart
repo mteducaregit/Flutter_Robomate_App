@@ -1,16 +1,13 @@
 import 'package:appstore/appstore/helper/app_common.dart';
 import 'package:appstore/appstore/helper/app_helper.dart';
 import 'package:flutter/material.dart';
-import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:appstore/appstore/feature/cartitem/bloc/cartitem_bloc.dart';
 import 'package:appstore/appstore/repository/roboappstore_repository.dart';
-import 'base/base_page.dart';
 import 'feature/appStore_user_model.dart';
 import 'feature/cartitem/bloc/cartitem_event.dart';
 import 'feature/cartitem/bloc/cartitem_state.dart';
 import 'feature/cartitem/cartitemmodel.dart';
-//import 'package:robomate/utils/session_manager.dart';
 
 import 'package:appstore/appstore/routes/Routes.dart';
 

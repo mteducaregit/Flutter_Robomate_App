@@ -1,14 +1,26 @@
 import 'dart:ui';
 
 import 'package:intl/intl.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/utils/enums/notification_type.dart';
 
-import 'enums/content_location.dart';
-import 'enums/dynamic_test_filter.dart';
-import 'enums/performance_test_filter.dart';
-import 'enums/question_type.dart';
-import 'enums/sub_scription_type.dart';
-import 'enums/switch_test.dart';
+import '../utils/enums/content_location.dart';
+import '../utils/enums/dynamic_test_filter.dart';
+import '../utils/enums/performance_test_filter.dart';
+import '../utils/enums/question_type.dart';
+import '../utils/enums/sub_scription_type.dart';
+import '../utils/enums/switch_test.dart';
 
+extension MapExtension on Map<String, dynamic> {
+  Map<String, dynamic> encodeMap() {
+    return Map<String, dynamic>.from(this)
+      ..forEach((key, value) {
+        if (value is bool) {
+          this[key] = value ? 1 : 0;
+        }
+      });
+  }
+}
 
 extension BoolExtensions on bool {
   int toInt() {
@@ -81,6 +93,18 @@ extension ListDynamicToMapExtension on List<dynamic> {
   }
 }
 
+extension StrExt on String {
+  bool isStringURL() {
+    // Regular expression for a basic URL pattern
+    RegExp urlRegExp = RegExp(
+      r'^(http|https)?://([\w-]+\.)+[\w-]+(/[\w- ;,./?%&=]*)?$',
+      caseSensitive: false,
+    );
+
+    return urlRegExp.hasMatch(this);
+  }
+}
+
 extension SubScriptionTypeExtension on SubScriptionType {
   int? get getValue {
     switch (this) {
@@ -109,4 +133,163 @@ extension SubScriptionTypeExtension on SubScriptionType {
   }
 }
 
+extension SwitchTestExtension on SwitchTest {
+  String? get getString {
+    switch (this) {
+      case SwitchTest.DYNAMICTEST:
+        return "DynamicTest";
+      case SwitchTest.TESTOMANIA:
+        return "Testtomania";
+      case SwitchTest.NORMAL:
+        return "Normal";
+      default:
+        return "Normal";
+    }
+  }
+}
 
+extension ContentLocationExtension on ContentLocation {
+  String? get getString {
+    switch (this) {
+      case ContentLocation.HOME:
+        return "Home";
+      case ContentLocation.CLASS:
+        return "Class";
+      default:
+        return "Home";
+    }
+  }
+}
+
+extension DynamicTestFilterExtension on DynamicTestFilter {
+  String get getString {
+    switch (this) {
+      case DynamicTestFilter.ALL:
+        return "1";
+      case DynamicTestFilter.ATTEMPTED:
+        return "2";
+      case DynamicTestFilter.UNATTEMPTED:
+        return "3";
+      case DynamicTestFilter.OBJECTIVE:
+        return "4";
+      case DynamicTestFilter.SUBJECTIVE:
+        return "5";
+      case DynamicTestFilter.CUSTOM:
+        return "6";
+      case DynamicTestFilter.LASTWEEK:
+        return "7";
+      case DynamicTestFilter.LASTMONTH:
+        return "8";
+      case DynamicTestFilter.CUSTOM:
+        return "9";
+      default:
+        return "1";
+    }
+  }
+
+  String? get getName {
+    switch (this) {
+      case DynamicTestFilter.ALL:
+        return "All";
+      case DynamicTestFilter.ATTEMPTED:
+        return "Attempted";
+      case DynamicTestFilter.UNATTEMPTED:
+        return "Unattempted";
+      case DynamicTestFilter.OBJECTIVE:
+        return "Objective";
+      case DynamicTestFilter.SUBJECTIVE:
+        return "Subjective";
+      case DynamicTestFilter.CUSTOM:
+        return "Custom Dates";
+      case DynamicTestFilter.LASTWEEK:
+        return "Last Week";
+      case DynamicTestFilter.LASTMONTH:
+        return "Last Month";
+      default:
+        return "1";
+    }
+  }
+}
+
+extension PerformanceTestFilterExtension on PerformanceTestFilter {
+  String? get getName {
+    switch (this) {
+      case PerformanceTestFilter.TILLDATE:
+        return "Till Date";
+      case PerformanceTestFilter.TODAY:
+        return "Today";
+      case PerformanceTestFilter.LAST7DAYS:
+        return "Last 7 Days";
+      case PerformanceTestFilter.LAST30DAYS:
+        return "Last 30 Days";
+      case PerformanceTestFilter.CUSTOMDATES:
+        return "Custom Dates";
+      default:
+        return "Till Date";
+    }
+  }
+}
+
+extension NotificationTypeExtension on NotificationType {
+  String? get getName {
+    switch (this) {
+      case NotificationType.APP:
+        return "App";
+
+      case NotificationType.MARKETING:
+        return "Market";
+      case NotificationType.BANNER:
+        return "banner";
+
+      case NotificationType.DEEPLINK:
+        return "DeepLink";
+
+      case NotificationType.ROBOCONNECT:
+        return "RoboConnect";
+    }
+  }
+}
+
+extension QuestionTypeExtension on QuestionType {
+  String? get getName {
+    switch (this) {
+      case QuestionType.SINGLECHOICE:
+        return "QTY001";
+
+      case QuestionType.MULTICHOICE:
+        return "QTY002";
+      case QuestionType.MATCHCOLUMN:
+        return "QTY003";
+
+      case QuestionType.BOOLEANCHOICE:
+        return "QTY004";
+
+      case QuestionType.FIB:
+        return "QTY005";
+
+      case QuestionType.ORDER:
+        return "QTY006";
+    }
+  }
+}
+
+extension HexColor on Color {
+  /// String is in the format "aabbcc" or "ffaabbcc" with an optional leading "#".
+  static Color fromHex(String hexString) {
+    try {
+      final buffer = StringBuffer();
+      if (hexString.length == 6 || hexString.length == 7) buffer.write('ff');
+      buffer.write(hexString.replaceFirst('#', ''));
+      return Color(int.parse(buffer.toString(), radix: 16));
+    } catch (e) {
+      return Colors.pinkAccent.shade200;
+    }
+  }
+
+  /// Prefixes a hash sign if [leadingHashSign] is set to `true` (default is `true`).
+  String toHex({bool leadingHashSign = true}) => '${leadingHashSign ? '#' : ''}'
+      '${alpha.toRadixString(16).padLeft(2, '0')}'
+      '${red.toRadixString(16).padLeft(2, '0')}'
+      '${green.toRadixString(16).padLeft(2, '0')}'
+      '${blue.toRadixString(16).padLeft(2, '0')}';
+}

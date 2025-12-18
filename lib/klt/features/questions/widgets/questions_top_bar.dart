@@ -1,5 +1,5 @@
 import 'package:flutter_intro/flutter_intro.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 import '../../../../bloc/subject_details/course_bloc.dart';
 import '../../../../bloc/subject_details/test_bloc.dart';

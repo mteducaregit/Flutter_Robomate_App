@@ -1,8 +1,0 @@
-enum QuestionType {
-  SINGLECHOICE,
-  MULTICHOICE,
-  MATCHCOLUMN,
-  BOOLEANCHOICE,
-  FIB,
-  ORDER
-}

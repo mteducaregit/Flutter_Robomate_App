@@ -4,17 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
 import 'package:mtcomman/models/revision_model.dart';
-import 'package:robomate/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:video_player/video_player.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import '../bloc/subject_details/video_play_bloc.dart';
 import '../chewie_lib/src/chewie_player.dart';
-import '../helpers/app_message.dart';
-import '../klt/util/rate_dialog.dart';
+import 'package:mtcomman/helpers/app_message.dart';
+import 'package:mtcomman/dialog/rate_dialog.dart';
 import '../utils/listener/video_click_listener.dart';
-import '../utils/mt_constants.dart';
+import 'package:mtcomman/utils/mt_constants.dart';
 
 class HorizontalVideoViewScreen extends BasePage {
   RevisionModel? revisionItem;
@@ -109,7 +108,7 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
 
     _videoPlayerController = VideoPlayerController.networkUrl(
       Uri.parse(widget.fileUrl??""),
-      isHasToken: widget.hasToken,
+      isHasToken: widget.hasToken??false,
       authUrl: authUrl,
     )
       ..addListener(_onVideoPlayerChanged)
@@ -142,31 +141,32 @@ class _HorizontalVideoViewScreenState extends BaseState<HorizontalVideoViewScree
     showVNoteDialog(vNote,vNoteList);
   }
 
-  showVNoteDialog(VNotesModel vNote,List<VNotesModel> vNoteList)
-  {
+  void showVNoteDialog(
+      VNotesModel vNote, List<VNotesModel> vNoteList) {
+
+    final bloc = context.read<VideoPlayBloc>();
+
     AppMessage.showVNoteDialog(
-        context:context,
-        vNote: vNote,
-        vNoteList:vNoteList,
-        onNegativePressed:()
-        {
-          handleCancelNotes(vNote,vNoteList);
-        },
-        onPositivePressed:(isUpdate,note)
-        {
-          if(isUpdate)
-          {
-            AppLogger.log("handleAddNotes update");
-            handleUpdateNotes(vNote,vNoteList,note);
-          }
-          else
-          {
-            AppLogger.log("handleAddNotes called");
-            handleAddNotes(vNote,vNoteList,note);
-          }
+      context: context,
+      vNote: vNote,
+      vNoteList: vNoteList,
+      onDelete: (list, note, isDelete, mode) {
+        return bloc.handleVNoteItem(list, note, isDelete, mode);
+      },
+      onNegativePressed: () {
+        handleCancelNotes(vNote, vNoteList);
+      },
+      onPositivePressed: (isUpdate, note) {
+        if (isUpdate) {
+          handleUpdateNotes(vNote, vNoteList, note);
+        } else {
+          handleAddNotes(vNote, vNoteList, note);
         }
+      },
     );
   }
+
+
   Future<void> handleCancelNotes(VNotesModel vNote,List<VNotesModel> vNoteList)
   async{
     await  _bloc.handleVNoteItem(vNoteList, vNote, false, "");

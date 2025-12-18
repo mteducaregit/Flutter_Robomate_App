@@ -6,28 +6,28 @@ import 'package:intl/intl.dart';
 import 'package:keep_screen_on/keep_screen_on.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
 import 'package:robomate/ui/widgets/gamification_view.dart';
-import 'package:robomate/utils/html_datas.dart';
+import 'package:mtcomman/utils/html_datas.dart';
 import 'package:robomate/utils/listener/test_display_click_listener.dart';
 import 'package:robomate/utils/listener/video_click_listener.dart';
 import 'package:sprintf/sprintf.dart';
-import 'package:video_player/video_player.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../bloc/home_bloc.dart';
 import '../../bloc/subject_details/video_play_bloc.dart';
 import '../../chewie_lib/src/chewie_player.dart';
-import '../../helpers/app_common.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import '../../klt/features/answers/bloc/answer_bloc.dart';
 import '../../klt/features/answers/model/answer_model.dart';
 import '../../klt/features/welcome/bloc/welcome_bloc.dart';
-import '../../klt/features/welcome/model/welcome_model.dart';
-import '../../klt/util/rate_dialog.dart';
+import 'package:mtcomman/models/welcome_model.dart';
+import 'package:mtcomman/dialog/rate_dialog.dart';
 import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/test_model.dart';
 import '../../routes/routes.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../../utils/utils.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
 import '../widgets/test_item_container.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -655,7 +655,9 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
 
   @override
   void revisionAddClick(bool isRemoveInRevision) {
-    AppMessage.showAddRevisionListDialog(context, isRemoveInRevision);
+    AppMessage.showAddRevisionListDialog(context, isRemoveInRevision , (note,isRemove){
+      return   _bloc.getCreatedThumbnailPath(note, isRemove);
+    });
   }
 
   @override
@@ -704,23 +706,30 @@ class _VideoPlayTabletScreenState extends BaseState<VideoPlayTabletScreen>
     showVNoteDialog(vNote, vNoteList);
   }
 
-  showVNoteDialog(VNotesModel vNote, List<VNotesModel> vNoteList) {
+
+  void showVNoteDialog(
+      VNotesModel vNote, List<VNotesModel> vNoteList) {
+
+    final bloc = context.read<VideoPlayBloc>();
+
     AppMessage.showVNoteDialog(
-        context: context,
-        vNote: vNote,
-        vNoteList: vNoteList,
-        onNegativePressed: () {
-          handleCancelNotes(vNote, vNoteList);
-        },
-        onPositivePressed: (isUpdate, note) {
-          if (isUpdate) {
-            AppLogger.log("handleAddNotes update");
-            handleUpdateNotes(vNote, vNoteList, note);
-          } else {
-            AppLogger.log("handleAddNotes called");
-            handleAddNotes(vNote, vNoteList, note);
-          }
-        });
+      context: context,
+      vNote: vNote,
+      vNoteList: vNoteList,
+      onDelete: (list, note, isDelete, mode) {
+        return bloc.handleVNoteItem(list, note, isDelete, mode);
+      },
+      onNegativePressed: () {
+        handleCancelNotes(vNote, vNoteList);
+      },
+      onPositivePressed: (isUpdate, note) {
+        if (isUpdate) {
+          handleUpdateNotes(vNote, vNoteList, note);
+        } else {
+          handleAddNotes(vNote, vNoteList, note);
+        }
+      },
+    );
   }
 
   Future<void> handleCancelNotes(

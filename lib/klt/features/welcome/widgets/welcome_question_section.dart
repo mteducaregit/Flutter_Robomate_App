@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
-import '../../../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class WelcomeQuestionSection extends StatelessWidget {
   final String? noOfQuestion;

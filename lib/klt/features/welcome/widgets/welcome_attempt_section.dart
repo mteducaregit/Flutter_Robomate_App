@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../theme/themes.dart';
+import 'package:mtcomman/theme/themes.dart';
 
 class WelcomeAttemptSection extends StatelessWidget {
   final String bestAttempt, firstAttempt, lastAttempt;

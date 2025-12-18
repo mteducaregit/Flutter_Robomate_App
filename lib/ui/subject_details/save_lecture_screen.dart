@@ -1,4 +1,4 @@
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class SavedLectureScreen extends StatefulWidget {
   const SavedLectureScreen({super.key});

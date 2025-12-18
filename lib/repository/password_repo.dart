@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
-import '../network/app_exceptions.dart';
-import '../network/endpoints.dart';
+import 'package:mtcomman/network/app_exceptions.dart';
+import 'package:mtcomman/network/endpoints.dart';
 import 'base_repo.dart';
 
 class PasswordRepository extends BaseRepository {

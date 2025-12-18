@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:video_player/video_player.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 
 import '../../../utils/listener/video_click_listener.dart';
 import '../chewie_progress_colors.dart';

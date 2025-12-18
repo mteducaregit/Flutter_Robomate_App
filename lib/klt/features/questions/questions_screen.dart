@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:phone_state/phone_state.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/timer/timer_cubit.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_body.dart';
 import 'package:robomate/klt/features/questions/widgets/questions_top_bar.dart';
@@ -8,9 +8,9 @@ import 'package:robomate/klt/features/summary/bloc/summary_bloc.dart';
 import 'package:robomate/klt/features/summary/model/summary_model.dart';
 import 'package:robomate/klt/features/welcome/bloc/welcome_bloc.dart';
 
-import '../../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/question_model.dart';
-import '../../core/types/question_type.dart';
+import 'package:mtcomman/klt/types/question_type.dart';
 import '../../util/confirm_dialog.dart';
 import '../../util/fib_dialog.dart';
 import '../../util/loading_dialog.dart';

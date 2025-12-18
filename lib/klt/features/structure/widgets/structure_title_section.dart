@@ -1,5 +1,5 @@
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/klt/util/rate_dialog.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/dialog/rate_dialog.dart';
 
 class StructureTitleSection extends StatelessWidget {
   final String chapterName;

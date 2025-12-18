@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
-import '../../helpers/app_logger.dart';
-import '../../helpers/app_message.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
+import 'package:mtcomman/helpers/app_logger.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
 import '../../utils/listener/video_click_listener.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../../utils/utils.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
 import 'chewie_player.dart';
 import 'chewie_progress_colors.dart';
 
@@ -284,7 +284,7 @@ class _ProgressBarPainter extends CustomPainter {
         value.duration.inMilliseconds;
     final double playedPart =
         playedPartPercent > 1 ? size.width : playedPartPercent * size.width;
-    for (final DurationRange range in value.buffered) {
+/*    for (final DurationRange range in value.buffered) {
       final double start = range.startFraction(value.duration) * size.width;
       final double end = range.endFraction(value.duration) * size.width;
       canvas.drawRRect(
@@ -297,7 +297,7 @@ class _ProgressBarPainter extends CustomPainter {
         ),
         colors.bufferedPaint,
       );
-    }
+    }*/
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromPoints(

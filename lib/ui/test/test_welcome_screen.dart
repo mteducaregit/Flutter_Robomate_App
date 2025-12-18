@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/utils/utils.dart';
+import 'package:mtcomman/utils/utils.dart';
 
 import '../../bloc/subject_details/test_list_bloc.dart';
-import '../../helpers/app_common.dart';
-import '../../utils/enums/switch_test.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/utils/enums/switch_test.dart';
 
 class TestWelcomeScreen extends BasePage {
   const TestWelcomeScreen({super.key});

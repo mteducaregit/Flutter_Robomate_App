@@ -3,13 +3,13 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../../helpers/app_common.dart';
-import '../../helpers/db_helper/course_db_helper.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/db_helper/course_db_helper.dart';
 import 'package:mtcomman/models/chapter_module_model.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
 import 'package:mtcomman/models/topic_model.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../base_bloc.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/bloc/base_bloc.dart';
 
 enum CourseStatus {
   invalid,

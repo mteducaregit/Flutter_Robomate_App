@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 
 import '../bloc/auth/password_bloc.dart';
-import '../helpers/app_common.dart';
-import '../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 
 class ForgotPasswordScreen extends BasePage {
   const ForgotPasswordScreen({super.key});

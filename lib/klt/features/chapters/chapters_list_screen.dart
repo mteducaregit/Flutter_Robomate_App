@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:robomate/klt/features/answers/bloc/answer_bloc.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
 import 'package:robomate/klt/features/chapters/widgets/chapters_empty.dart';
@@ -11,9 +11,9 @@ import 'package:robomate/klt/util/loading_dialog.dart';
 import 'package:mtcomman/models/product_content_details_model.dart';
 import '../upload/bloc/event/answer_upload_bloc.dart';
 import '../upload/bloc/upload_bloc.dart';
-import '../upload/model/upload_model.dart';
+import 'package:mtcomman/models/upload_model.dart';
 import '../welcome/bloc/welcome_bloc.dart';
-import '../welcome/model/welcome_model.dart';
+import 'package:mtcomman/models/welcome_model.dart';
 import 'bloc/chapters_test_bloc.dart';
 import 'event/chapters_one_time_bloc.dart';
 

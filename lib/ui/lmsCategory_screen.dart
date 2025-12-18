@@ -3,10 +3,10 @@ import 'package:robomate/bloc/auth/category_bloc.dart';
 import 'package:mtcomman/models/course_model.dart';
 import 'package:robomate/ui/widgets/dot_line_view.dart';
 
-import '../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import '../routes/routes.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../utils/utils.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
 
 class LMSCategoryScreen extends BasePage {
   const LMSCategoryScreen({super.key});

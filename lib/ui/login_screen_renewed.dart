@@ -3,15 +3,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:robomate/cubits/login/login_cubit.dart';
 import 'package:robomate/cubits/user_details_cubit/user_details_cubit_cubit.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_helper.dart';
-import 'package:robomate/helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_helper.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/ui/widgets/progress_indicator.dart';
-import 'package:robomate/utils/mt_constants.dart';
+import 'package:mtcomman/utils/mt_constants.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import '../helpers/widgets/app_textfield.dart';
-import '../utils/utils.dart';
+import 'package:mtcomman/helpers/widgets/app_textfield.dart';
+import 'package:mtcomman/utils/utils.dart';
 
 class LoginScreen extends BasePage {
   const LoginScreen({Key? key}) : super(key: key);

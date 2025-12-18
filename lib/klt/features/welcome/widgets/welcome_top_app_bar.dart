@@ -1,8 +1,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../theme/themes.dart';
-import '../../../../utils/extensions.dart';
+import 'package:mtcomman/theme/themes.dart';
+import 'package:mtcomman/utils/extensions.dart';
 
 class WelcomeTopAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String color;

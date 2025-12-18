@@ -14,11 +14,11 @@ import 'package:robomate/klt/features/summary/event/summary_one_time_bloc.dart';
 import 'package:robomate/klt/features/upload/bloc/event/answer_upload_bloc.dart';
 import 'package:robomate/klt/repository/test_module_repo.dart';
 import 'package:robomate/klt/repository/test_module_repo_impl.dart';
-import 'package:robomate/network/authenticator.dart';
-import 'package:robomate/storage/app_shared_pref.dart';
+import 'package:mtcomman/network/authenticator.dart';
+import 'package:mtcomman/storage/app_shared_pref.dart';
 
-import '../../../network/endpoints.dart';
-import '../../../network/interceptor.dart';
+import 'package:mtcomman/network/endpoints.dart';
+import 'package:mtcomman/network/interceptor.dart';
 import '../../features/answer_preview/bloc/answer_preview_bloc.dart';
 import '../../features/answer_preview/bloc/event/preview_bloc.dart';
 import '../../features/answers/bloc/answer_bloc.dart';

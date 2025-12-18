@@ -6,21 +6,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/subjective_answer_sheet_model.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:mtcomman/models/subject_test_summary_model.dart';
 import '../../../../routes/routes.dart';
-import '../../../../storage/app_shared_pref.dart';
-import '../../../../utils/mt_constants.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../../../../utils/utils.dart';
+import 'package:mtcomman/storage/app_shared_pref.dart';
+import 'package:mtcomman/utils/mt_constants.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
 import '../../../repository/test_module_repo.dart';
 
 import '../../upload/bloc/event/answer_upload_bloc.dart';
 import '../../upload/bloc/upload_bloc.dart';
-import '../../upload/model/upload_model.dart';
+import 'package:mtcomman/models/upload_model.dart';
 import 'event/preview_bloc.dart';
 
 part 'answer_preview_event.dart';

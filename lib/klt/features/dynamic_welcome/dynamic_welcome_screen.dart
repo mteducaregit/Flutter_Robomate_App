@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_body.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_header.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_top_app_bar.dart';
@@ -9,7 +9,7 @@ import 'package:robomate/klt/util/confirm_dialog.dart';
 import 'package:robomate/klt/util/prompt_dialog.dart';
 import '../../util/loading_dialog.dart';
 import '../dynamic_question/bloc/dynamic_questions_bloc.dart';
-import '../dynamic_question/model/dynamic_questions_model.dart';
+import 'package:mtcomman/models/dynamic_questions_model.dart';
 import 'bloc/dynamic_welcome_bloc.dart';
 import 'event/dynamic_welcome_one_time_bloc.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/klt/features/summary/model/summary_model.dart';
 
-import '../../../../helpers/app_logger.dart';
+import 'package:mtcomman/helpers/app_logger.dart';
 import 'package:mtcomman/models/question_model.dart';
 
 part 'questions_one_time_event.dart';

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
-
 class ExpandableHtmlWidget extends StatefulWidget {
   final String htmlData;
 

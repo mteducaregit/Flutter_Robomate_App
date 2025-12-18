@@ -6,7 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:robomate/chewie_lib/src/cupertino/widgets/cupertino_options_dialog.dart';
-import 'package:video_player/video_player.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 
 import 'package:mtcomman/models/VNoteModel.dart';
 import '../../../utils/listener/video_click_listener.dart';

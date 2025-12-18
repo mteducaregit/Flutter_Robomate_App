@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 
-import '../../helpers/app_common.dart';
-import '../../utils/base64_util.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/utils/base64_util.dart';
 
 class ProfilePic extends StatelessWidget {
   final String url;

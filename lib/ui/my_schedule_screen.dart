@@ -11,12 +11,12 @@ import 'package:robomate/ui/widgets/month_list_item_container.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../../bloc/youtube_bloc.dart';
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/demo_video_model.dart';
-import '../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import '../routes/routes.dart';
-import '../utils/enums/sub_scription_type.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/enums/sub_scription_type.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'class_schedule_screen.dart';
 
 class MyScheduleScreen extends BasePage {

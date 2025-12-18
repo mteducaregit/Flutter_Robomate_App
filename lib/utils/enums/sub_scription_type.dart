@@ -1,1 +1,0 @@
-enum SubScriptionType { PRIMIUM, PRIMIUMPLUS, MTCLASSROOM }

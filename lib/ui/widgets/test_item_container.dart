@@ -1,15 +1,15 @@
 import 'package:intl/intl.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/subject_details/video_play_bloc.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:mtcomman/models/product_model.dart';
 import '../../routes/routes.dart';
-import '../../storage/app_shared_pref.dart';
-import '../../utils/enums/sub_scription_type.dart';
+import 'package:mtcomman/storage/app_shared_pref.dart';
+import 'package:mtcomman/utils/enums/sub_scription_type.dart';
 import '../../utils/listener/test_display_click_listener.dart';
 
 /// This container screen used in VideoPlayScreen

@@ -1,4 +1,4 @@
-import '../../../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class DynamicMarksContainer extends StatefulWidget {
   final  bool isDrawerOpen ;

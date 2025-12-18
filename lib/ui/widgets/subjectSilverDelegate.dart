@@ -1,6 +1,6 @@
 import 'package:mtcomman/models/subject_list_model.dart';
 
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class SubjectSliverDelegate extends SliverPersistentHeaderDelegate {
   List<SubjectListModel> listSubject;

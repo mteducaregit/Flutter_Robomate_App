@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/answers/widgets/answer_body.dart';
 import 'package:robomate/klt/features/answers/widgets/answer_top_bar.dart';
 import 'package:robomate/klt/features/dynamic_answer/widgets/dynamic_answer_body.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../../utils/utils.dart';
+import 'package:mtcomman/utils/utils.dart';
 import '../../util/dynamic_prompt_dialog.dart';
 import '../../util/prompt_dialog.dart';
 import '../answers/bloc/answer_bloc.dart';

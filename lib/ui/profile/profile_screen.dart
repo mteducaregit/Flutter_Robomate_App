@@ -3,15 +3,15 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/profile_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/user_model.dart';
 import 'package:robomate/ui/widgets/ProfilePic.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 class ProfileScreen extends BasePage {

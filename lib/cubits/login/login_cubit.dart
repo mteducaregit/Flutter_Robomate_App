@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:in_app_update/in_app_update.dart';
-import 'package:robomate/bloc/base_bloc.dart';
+import 'package:mtcomman/bloc/base_bloc.dart';
 import 'package:mtcomman/models/app_config_model.dart';
 import 'package:mtcomman/models/user_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
 import 'package:robomate/utils/post_login.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 part 'login_state.dart';
 

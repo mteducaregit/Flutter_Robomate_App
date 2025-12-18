@@ -1,15 +1,15 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
 import 'package:robomate/klt/features/summary/event/summary_one_time_bloc.dart';
 import 'package:robomate/klt/features/summary/model/summary_model.dart';
-import 'package:robomate/klt/util/constants.dart';
+import 'package:mtcomman/utils/mt_constants.dart';
 import 'package:robomate/routes/routes.dart';
-import 'package:robomate/storage/app_shared_pref.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/storage/app_shared_pref.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
-import '../../../../utils/enums/sub_scription_type.dart';
+import 'package:mtcomman/utils/enums/sub_scription_type.dart';
 import '../../../repository/test_module_repo.dart';
 
 part 'summary_event.dart';
@@ -46,7 +46,7 @@ class KTSummaryBloc extends Bloc<KTSummaryEvent, KTSummaryState> {
     emitter(state.setData(data: data));
     emitter(state.setUsername(name: name));
     bool isUnlocked = sharedPref.keyUnlockContentUserProduct ?? false;
-    bool isEOM = state.data.testTypeCode == AppConstants.contentTypeCodeEOM;
+    bool isEOM = state.data.testTypeCode == MtConstants.contentTypeCodeEOM;
     bool isR = state.data.solutionStatus == 'R' || state.data.solutionStatus == 'null';
     final productSubscriptionType = sharedPref.productSubscriptionType;
     bool premium = productSubscriptionType

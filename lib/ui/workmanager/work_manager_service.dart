@@ -3,18 +3,18 @@ import 'dart:io';
 
 import 'package:dio/src/response.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/gamification_model.dart';
 import 'package:mtcomman/models/lecture_model.dart';
 import 'package:mtcomman/models/questiom_image_model.dart';
 import 'package:mtcomman/models/question_model.dart';
 import 'package:mtcomman/models/test_model.dart';
 import 'package:robomate/repository/sync_repo.dart';
-import 'package:robomate/storage/db_manager.dart';
-import 'package:robomate/utils/course_db_table_column.dart';
-import 'package:robomate/utils/utils.dart';
+import 'package:mtcomman/storage/db_manager.dart';
+import 'package:mtcomman/utils/course_db_table_column.dart';
+import 'package:mtcomman/utils/utils.dart';
 import 'package:sqflite/sqflite.dart';
-import '../../helpers/db_helper/course_db_helper.dart';
+import 'package:mtcomman/helpers/db_helper/course_db_helper.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
 import 'package:mtcomman/models/lesson_plan_model.dart';
 import 'package:mtcomman/models/lms_model.dart';
@@ -22,9 +22,9 @@ import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:mtcomman/models/user_activity_content_details_model.dart';
 import 'package:mtcomman/models/user_activity_lecture_details_model.dart';
 import 'package:mtcomman/models/user_activity_test_details_model.dart';
-import '../../storage/app_shared_pref.dart';
-import '../../utils/enums/question_type.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/storage/app_shared_pref.dart';
+import 'package:mtcomman/utils/enums/question_type.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 class WorkManagerService {
   AppSharedPref pref = AppSharedPref.instance;

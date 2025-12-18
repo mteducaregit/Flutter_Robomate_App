@@ -5,13 +5,13 @@ import 'package:robomate/klt/features/questions/model/questions_model.dart';
 import 'package:mtcomman/models/question_model.dart';
 import 'package:mtcomman/models/test_model.dart';
 
-import '../../../../helpers/app_logger.dart';
+import 'package:mtcomman/helpers/app_logger.dart';
 import '../../../../routes/routes.dart';
-import '../../../../storage/app_shared_pref.dart';
-import '../../../../utils/utils.dart';
+import 'package:mtcomman/storage/app_shared_pref.dart';
+import 'package:mtcomman/utils/utils.dart';
 import '../../../repository/test_module_repo.dart';
 import '../event/welcome_one_time_bloc.dart';
-import '../model/welcome_model.dart';
+import 'package:mtcomman/models/welcome_model.dart';
 
 part 'welcome_event.dart';
 part 'welcome_state.dart';

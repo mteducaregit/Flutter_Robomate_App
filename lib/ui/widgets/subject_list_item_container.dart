@@ -1,15 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:sprintf/sprintf.dart';
 
 import '../../bloc/home_bloc.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
 import '../../routes/routes.dart';
-import '../../utils/utils.dart';
+import 'package:mtcomman/utils/utils.dart';
 
 class SubjectListItem extends BasePage {
   SubjectListModel? subject;

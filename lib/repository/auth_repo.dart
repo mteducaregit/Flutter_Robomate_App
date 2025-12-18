@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_helper.dart';
-import 'package:robomate/network/endpoints.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_helper.dart';
+import 'package:mtcomman/network/endpoints.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 import 'package:mtcomman/models/register_user_model.dart';
-import '../network/app_exceptions.dart';
+import 'package:mtcomman/network/app_exceptions.dart';
 import 'base_repo.dart';
 
 class AuthRepository extends BaseRepository {

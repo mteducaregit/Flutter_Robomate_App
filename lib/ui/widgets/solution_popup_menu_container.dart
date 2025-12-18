@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:robomate/bloc/solution_popup_bloc.dart';
-import 'package:robomate/helpers/app_message.dart';
-import 'package:robomate/ui/widgets/information_dialog.dart';
-import 'package:robomate/utils/html_datas.dart';
-import 'package:robomate/utils/utils.dart';
+import 'package:mtcomman/helpers/app_message.dart';
+import 'package:mtcomman/dialog/information_dialog.dart';
+import 'package:mtcomman/utils/html_datas.dart';
+import 'package:mtcomman/utils/utils.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/dynamic_test_tile_model.dart';
 
   class SolutionPopupMenuContainer {

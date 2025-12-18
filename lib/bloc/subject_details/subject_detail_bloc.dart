@@ -2,14 +2,14 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
-import '../../helpers/app_common.dart';
-import '../../helpers/app_logger.dart';
-import '../../helpers/app_message.dart';
-import '../../helpers/db_helper/course_db_helper.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_logger.dart';
+import 'package:mtcomman/helpers/app_message.dart';
+import 'package:mtcomman/helpers/db_helper/course_db_helper.dart';
 import 'package:mtcomman/models/chapter_model.dart';
 import '../../repository/auth_repo.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../base_bloc.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/bloc/base_bloc.dart';
 
 enum SubjectDetailsStatus {
   invalid,

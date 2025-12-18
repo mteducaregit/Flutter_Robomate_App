@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
-import 'package:robomate/helpers/app_helper.dart';
+import 'package:mtcomman/helpers/app_helper.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_attempt_section.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_button_section.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_info_section.dart';
 import 'package:robomate/klt/features/welcome/widgets/welcome_question_section.dart';
 
-import '../../../../theme/themes.dart';
+import 'package:mtcomman/theme/themes.dart';
 
 class WelcomeBody extends StatelessWidget {
   final String category;

@@ -1,4 +1,4 @@
-import 'package:robomate/klt/features/upload/model/subjective_test_delete_summary_model.dart';
+import 'package:mtcomman/models/subjective_test_delete_summary_model.dart';
 import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:mtcomman/models/question_model.dart';
 import 'package:mtcomman/models/subject_test_summary_model.dart';

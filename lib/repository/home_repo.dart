@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../helpers/app_logger.dart';
-import '../helpers/app_message.dart';
-import '../network/app_exceptions.dart';
-import '../network/endpoints.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/helpers/app_logger.dart';
+import 'package:mtcomman/helpers/app_message.dart';
+import 'package:mtcomman/network/app_exceptions.dart';
+import 'package:mtcomman/network/endpoints.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'base_repo.dart';
 
 class HomeRepository extends BaseRepository {

@@ -123,12 +123,12 @@ class Routes {
     loginScreen: (BuildContext context) => const LoginScreen(),
     homeScreen2: (BuildContext context) => const HomeScreen2(),
     profileScreen: (BuildContext context) => const ProfileScreen(),
-    webViewScreen: (BuildContext context) => const WebViewScreen(),
+    webViewScreen: (BuildContext context) =>  WebViewScreen(),
     registerScreen: (BuildContext context) => const RegisterScreen(),
     forgotPasswordScreen: (BuildContext context) =>
         const ForgotPasswordScreen(),
     youtubeVideoScreen: (BuildContext context) => const YoutubeVideoScreen(),
-    appStoreScreen: (BuildContext context) => const AppStoreScreen(),
+    appStoreScreen: (BuildContext context) =>  AppStoreScreen(),
     //const PaymentGatewayScreen(),
 
     subscribedCourseScreen: (BuildContext context) =>

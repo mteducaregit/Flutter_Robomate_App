@@ -1,15 +1,15 @@
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:robomate/bloc/subject_details/video_play_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
-import 'package:robomate/utils/session_manager.dart';
-import 'package:video_player/video_player.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 
 import '../../utils/listener/video_click_listener.dart';
-import '../../utils/utils.dart';
+import 'package:mtcomman/utils/utils.dart';
 import 'animated_play_pause.dart';
 
 class CenterPlayButton extends StatefulWidget {

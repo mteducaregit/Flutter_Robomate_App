@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:mtcomman/models/subject_list_model.dart';
 
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 class CustomBarChart extends BasePage {

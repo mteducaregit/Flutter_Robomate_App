@@ -1,6 +1,6 @@
 import 'package:mtcomman/models/day.dart';
 
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class MonthListItem extends BasePage {
   Day? lessonDate;

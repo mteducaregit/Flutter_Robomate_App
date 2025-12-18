@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:video_player/video_player.dart';
-
-import 'package:mtcomman/models/VNoteModel.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 import '../../utils/listener/video_click_listener.dart';
 import 'chewie_player.dart';
 import 'helpers/adaptive_controls.dart';

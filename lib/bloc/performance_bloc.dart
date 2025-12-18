@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/utils/mt_constants.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/utils/mt_constants.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:sqflite/sqflite.dart';
 
-import '../helpers/db_helper/course_db_helper.dart';
+import 'package:mtcomman/helpers/db_helper/course_db_helper.dart';
 import 'package:mtcomman/models/activity_child_model.dart';
 import 'package:mtcomman/models/attandance_summary_model.dart';
 import 'package:mtcomman/models/chapter_model.dart';
@@ -19,8 +19,8 @@ import 'package:mtcomman/models/test_model.dart';
 import 'package:mtcomman/models/user_activity_content_details_model.dart';
 import '../repository/home_repo.dart';
 import '../utils/encryption_manager.dart';
-import 'package:robomate/utils/session_manager.dart';
-import 'base_bloc.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/bloc/base_bloc.dart';
 
 enum PerformanceStatus {
   invalid,

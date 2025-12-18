@@ -9,12 +9,12 @@ import 'package:flutter/material.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/test_bloc.dart';
-import '../../helpers/app_common.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/request_content_model.dart';
 import 'package:mtcomman/models/revision_model.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 class RevisionListScreen extends BasePage {
   const RevisionListScreen({super.key});

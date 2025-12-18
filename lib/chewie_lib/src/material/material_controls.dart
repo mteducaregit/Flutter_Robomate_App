@@ -7,11 +7,11 @@ import 'package:provider/provider.dart';
 import 'package:robomate/chewie_lib/src/material/widgets/options_dialog.dart';
 import 'package:robomate/chewie_lib/src/material/widgets/playback_speed_dialog.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
-import 'package:video_player/video_player.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 
-import '../../../theme/themes.dart';
+import 'package:mtcomman/theme/themes.dart';
 import '../../../utils/listener/video_click_listener.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../center_play_button.dart';
 import '../chewie_player.dart';
 import '../chewie_progress_colors.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../theme/themes.dart';
+import 'package:mtcomman/theme/themes.dart';
 
 class DynamicQuestionsBottomSection extends StatelessWidget {
   final VoidCallback onSkip, onNext, onEnd,onMark;

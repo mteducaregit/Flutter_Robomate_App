@@ -10,4 +10,5 @@ class AppConstants {
 
   static const String USER_ACTIVITY_TEST_QUESTION_INDIVIDUAL_ID = "ACT-TEST_QUESTION-I-ID";
   static const String USER_ACTIVITY_TEST_INDIVIDUAL_ID = "ACT-TEST-I-ID";
+
 }

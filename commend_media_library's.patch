@@ -1,0 +1,85 @@
+Subject: [PATCH] commend media library's
+---
+Index: android/app/build.gradle
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/android/app/build.gradle b/android/app/build.gradle
+--- a/android/app/build.gradle	(revision 16eb0ef1987f20ef3edc2b3207530f9c7e9cf293)
++++ b/android/app/build.gradle	(date 1754142646691)
+@@ -74,8 +74,8 @@
+     api 'com.github.bumptech.glide:glide:4.16.0'
+     implementation 'androidx.activity:activity:1.8.0'
+ 
+-    implementation(project(":media-lib-exoplayer"))
++/*    implementation(project(":media-lib-exoplayer"))
+     implementation(project(":media-lib-exoplayer-hls"))
+     implementation(project(":media-lib-exoplayer-dash"))
+-    implementation(project(":media-lib-ui"))
++    implementation(project(":media-lib-ui"))*/
+ }
+Index: android/settings.gradle
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/android/settings.gradle b/android/settings.gradle
+--- a/android/settings.gradle	(revision 16eb0ef1987f20ef3edc2b3207530f9c7e9cf293)
++++ b/android/settings.gradle	(date 1754142879392)
+@@ -25,6 +25,6 @@
+     id "dev.flutter.flutter-plugin-loader" version "1.0.0"
+     id "com.android.application" version "7.3.0" apply false
+ }
+-gradle.ext.androidxMediaModulePrefix = 'media-'
+-apply from: file("C:\\Android Project\\robomate\\android\\media\\core_settings.gradle")
++//gradle.ext.androidxMediaModulePrefix = 'media-'
++//apply from: file("C:\\Android Project\\robomate\\android\\media\\core_settings.gradle")
+ include ":app"
+Index: android/gradle/wrapper/gradle-wrapper.properties
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>ISO-8859-1
+===================================================================
+diff --git a/android/gradle/wrapper/gradle-wrapper.properties b/android/gradle/wrapper/gradle-wrapper.properties
+--- a/android/gradle/wrapper/gradle-wrapper.properties	(revision 16eb0ef1987f20ef3edc2b3207530f9c7e9cf293)
++++ b/android/gradle/wrapper/gradle-wrapper.properties	(date 1754142571455)
+@@ -1,5 +1,6 @@
++#Sat Aug 02 19:19:31 IST 2025
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
++distributionUrl=https\://services.gradle.org/distributions/gradle-8.5-bin.zip
+ zipStoreBase=GRADLE_USER_HOME
+ zipStorePath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-7.5-all.zip
+Index: pubspec.lock
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/pubspec.lock b/pubspec.lock
+--- a/pubspec.lock	(revision 16eb0ef1987f20ef3edc2b3207530f9c7e9cf293)
++++ b/pubspec.lock	(date 1754141489375)
+@@ -559,18 +559,18 @@
+     dependency: transitive
+     description:
+       name: material_color_utilities
+-      sha256: "0e0a020085b65b6083975e499759762399b4475f766c21668c4ecca34ea74e5a"
++      sha256: f7142bb1154231d7ea5f96bc7bde4bda2a0945d2806bb11670e30b850d56bdec
+       url: "https://pub.dev"
+     source: hosted
+-    version: "0.8.0"
++    version: "0.11.1"
+   meta:
+     dependency: transitive
+     description:
+       name: meta
+-      sha256: "7687075e408b093f36e6bbf6c91878cc0d4cd10f409506f7bc996f68220b9136"
++      sha256: bdb68674043280c3428e9ec998512fb681678676b3c54e773629ffe74419f8c7
+       url: "https://pub.dev"
+     source: hosted
+-    version: "1.12.0"
++    version: "1.15.0"
+   mime:
+     dependency: transitive
+     description:

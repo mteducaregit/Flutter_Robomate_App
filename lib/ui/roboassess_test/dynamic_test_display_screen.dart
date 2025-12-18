@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/src/widgets/framework.dart';
 
-import '../base/base_page.dart';
+import 'package:mtcomman/base/base_page.dart';
 
 class DynamicTestDisplayScreen extends BasePage {
   const DynamicTestDisplayScreen({super.key});

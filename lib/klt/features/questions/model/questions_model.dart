@@ -27,7 +27,7 @@
 // isTexttSol = extras.getBoolean("isTextSolution");
 // mNoOfAttempts = extras.getInt("noofattempts");
 
-import '../../welcome/model/welcome_model.dart';
+import 'package:mtcomman/models/welcome_model.dart';
 
 class KTQuestionsModel {
   final String questionCode;

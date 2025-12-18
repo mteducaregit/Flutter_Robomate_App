@@ -1,4 +1,4 @@
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class SummaryResultSection extends StatelessWidget {
   final int questions, attempts, rightAns, wrongAns, skippedCount;

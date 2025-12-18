@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:robomate/klt/features/structure/widgets/structure_title_section.dart';
 import 'package:robomate/klt/features/structure/widgets/structure_video_section.dart';
-import 'package:robomate/klt/util/rate_dialog.dart';
+import 'package:mtcomman/dialog/rate_dialog.dart';
 
 import 'package:mtcomman/models/product_content_details_model.dart';
 import '../../chapters/list/test_list.dart';

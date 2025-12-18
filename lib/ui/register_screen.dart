@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
 import '../bloc/auth/register_bloc.dart';
-import '../helpers/app_common.dart';
-import '../helpers/app_helper.dart';
-import '../helpers/widgets/app_textfield.dart';
-import '../helpers/widgets/time_counter/timer_controller.dart';
-import '../helpers/widgets/time_counter/timer_count_down.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_helper.dart';
+import 'package:mtcomman/helpers/widgets/app_textfield.dart';
+import 'package:mtcomman/helpers/widgets/time_counter/timer_controller.dart';
+import 'package:mtcomman/helpers/widgets/time_counter/timer_count_down.dart';
 import '../location/LocationService.dart';
 import '../routes/routes.dart';
-import '../utils/utils.dart';
+import 'package:mtcomman/utils/utils.dart';
 
 class RegisterScreen extends BasePage {
   const RegisterScreen({super.key});

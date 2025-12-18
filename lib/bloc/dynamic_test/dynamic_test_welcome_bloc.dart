@@ -6,12 +6,12 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/dynamic_test_summary_model.dart';
 import 'package:sprintf/sprintf.dart';
-import '../../helpers/app_message.dart';
-import '../../helpers/db_helper/test_db_helper.dart';
-import '../../klt/core/types/question_type.dart';
+import 'package:mtcomman/helpers/app_message.dart';
+import 'package:mtcomman/helpers/db_helper/test_db_helper.dart';
+import 'package:mtcomman/klt/types/question_type.dart';
 import 'package:mtcomman/models/app_config_model.dart';
 import 'package:mtcomman/models/dynamic_test_Individual_model.dart';
 import 'package:mtcomman/models/dynamic_test_activity_model.dart';
@@ -22,10 +22,10 @@ import 'package:mtcomman/models/questiom_image_model.dart';
 import 'package:mtcomman/models/question_model.dart';
 import '../../repository/auth_repo.dart';
 import '../../repository/test_repo.dart';
-import '../../utils/enums/dynamic_test_navigation_type.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../../utils/utils.dart';
-import '../base_bloc.dart';
+import 'package:mtcomman/utils/enums/dynamic_test_navigation_type.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
+import 'package:mtcomman/bloc/base_bloc.dart';
 
 enum DynamicTestWelcomeStatus {
   invalid,

@@ -2,8 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/test_bloc.dart';
-import '../../helpers/app_common.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import '../../klt/features/answers/bloc/answer_bloc.dart';
 import '../../klt/features/answers/model/answer_model.dart';
 import '../../klt/features/chapters/bloc/chapters_test_bloc.dart';
@@ -14,14 +14,14 @@ import '../../klt/features/structure/bloc/structure_bloc.dart';
 import '../../klt/features/structure/event/structure_one_time_bloc.dart';
 import '../../klt/features/upload/bloc/event/answer_upload_bloc.dart';
 import '../../klt/features/upload/bloc/upload_bloc.dart';
-import '../../klt/features/upload/model/upload_model.dart';
+import 'package:mtcomman/models/upload_model.dart';
 import '../../klt/features/welcome/bloc/welcome_bloc.dart';
-import '../../klt/features/welcome/model/welcome_model.dart';
+import 'package:mtcomman/models/welcome_model.dart';
 import '../../klt/util/loading_dialog.dart';
 import 'package:mtcomman/models/chapter_module_model.dart';
 import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../widgets/test_list_item_container.dart';
 
 class TestTabletScreen extends BasePage {

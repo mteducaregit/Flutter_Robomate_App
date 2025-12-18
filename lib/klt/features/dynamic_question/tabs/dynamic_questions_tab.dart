@@ -1,5 +1,5 @@
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/klt/core/types/question_tab_type.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/klt/types/question_tab_type.dart';
 
 
 class DynamicQuestionsTab extends StatelessWidget {

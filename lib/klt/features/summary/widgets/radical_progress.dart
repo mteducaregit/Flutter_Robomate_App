@@ -1,6 +1,6 @@
 import 'package:syncfusion_flutter_gauges/gauges.dart';
 
-import '../../../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class RadicalProgress extends StatelessWidget {
   final int answers, questions;

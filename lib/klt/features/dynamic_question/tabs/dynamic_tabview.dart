@@ -1,8 +1,8 @@
-import 'package:robomate/klt/core/types/question_tab_type.dart';
+import 'package:mtcomman/klt/types/question_tab_type.dart';
 import 'package:robomate/klt/features/dynamic_question/tabs/dynamic_questions_tab.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../../../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/question_model.dart';
 import 'dynamic_marks_container.dart';
 

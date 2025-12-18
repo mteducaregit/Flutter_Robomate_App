@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:robomate/helpers/db_helper/db_helper.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/helpers/db_helper/db_helper.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/book_analyse_model.dart';
 import 'package:mtcomman/models/book_list_model.dart';
-import 'base_bloc.dart';
+import 'package:mtcomman/bloc/base_bloc.dart';
 
 enum PdfReaderStatus {
   invalid,

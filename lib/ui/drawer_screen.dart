@@ -9,19 +9,19 @@ import 'package:mtcomman/models/user_model.dart';
 import 'package:robomate/ui/widgets/ProfilePic.dart';
 import 'package:robomate/ui/widgets/about_us_dialog.dart';
 import 'package:robomate/ui/widgets/robo_list_tile.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sprintf/sprintf.dart';
 import '../bloc/schedule_bloc.dart';
 import '../bloc/subject_details/test_bloc.dart';
-import '../helpers/app_common.dart';
-import '../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/product_model.dart';
 import '../routes/routes.dart';
-import '../utils/base64_util.dart';
-import '../utils/enums/switch_test.dart';
-import '../utils/utils.dart';
+import 'package:mtcomman/utils/base64_util.dart';
+import 'package:mtcomman/utils/enums/switch_test.dart';
+import 'package:mtcomman/utils/utils.dart';
 
 class AppDrawer extends BasePage {
   BuildContext mContext;

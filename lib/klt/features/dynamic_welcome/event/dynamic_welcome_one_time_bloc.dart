@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
-import '../../dynamic_question/model/dynamic_questions_model.dart';
+import 'package:mtcomman/models/dynamic_questions_model.dart';
 import '../../questions/model/questions_model.dart';
 
 part 'dynamic_welcome_one_time_event.dart';

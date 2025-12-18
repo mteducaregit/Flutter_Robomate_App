@@ -3,12 +3,12 @@ import 'package:robomate/bloc/home_bloc.dart';
 
 import '../../bloc/subject_details/subject_detail_bloc.dart';
 import '../../bloc/subject_details/test_bloc.dart';
-import '../../helpers/app_common.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/chapter_module_model.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
 import '../../routes/routes.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import '../widgets/test_list_item_container.dart';
 
 class TestScreen extends BasePage {

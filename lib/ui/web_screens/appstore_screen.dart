@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter/services.dart';
-import 'package:robomate/utils/session_manager.dart';
-import 'package:robomate/utils/utils.dart';
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 
 class AppStoreScreen extends BasePage {
   const AppStoreScreen({super.key});

@@ -1,23 +1,23 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
 import 'package:mtcomman/models/app_config_model.dart';
-import 'package:robomate/storage/app_shared_pref.dart';
+import 'package:mtcomman/storage/app_shared_pref.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../../../../helpers/db_helper/course_db_helper.dart';
+import 'package:mtcomman/helpers/db_helper/course_db_helper.dart';
 import 'package:mtcomman/models/product_content_details_model.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/subjective_answer_sheet_model.dart';
 import 'package:mtcomman/models/test_model.dart';
 import '../../../../routes/routes.dart';
-import '../../../../utils/enums/sub_scription_type.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../../../core/types/test_type.dart';
+import 'package:mtcomman/utils/enums/sub_scription_type.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/klt/types/test_type.dart';
 import '../../../repository/test_module_repo.dart';
-import '../../upload/model/upload_model.dart';
-import '../../welcome/model/welcome_model.dart';
+import 'package:mtcomman/models/upload_model.dart';
+import 'package:mtcomman/models/welcome_model.dart';
 import '../event/chapters_one_time_bloc.dart';
 
 part 'chapters_test_event.dart';

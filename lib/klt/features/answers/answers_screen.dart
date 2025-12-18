@@ -4,7 +4,7 @@ import 'package:robomate/klt/features/answers/event/answer_one_time_bloc.dart';
 import 'package:robomate/klt/features/answers/widgets/answer_body.dart';
 import 'package:robomate/klt/features/answers/widgets/answer_top_bar.dart';
 
-import '../../../utils/utils.dart';
+import 'package:mtcomman/utils/utils.dart';
 import '../../util/dynamic_prompt_dialog.dart';
 import '../../util/prompt_dialog.dart';
 import '../chapters/bloc/chapters_test_bloc.dart';

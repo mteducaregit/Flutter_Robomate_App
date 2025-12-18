@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:robomate/klt/features/questions/tabs/tabview.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'dart:convert';
 import 'package:mtcomman/models/question_model.dart';
-import '../../../core/types/question_type.dart';
+import 'package:mtcomman/klt/types/question_type.dart';
 import '../../../util/question_utilis.dart';
 import '../../../util/question_web.dart';
 

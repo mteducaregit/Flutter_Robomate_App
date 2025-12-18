@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:mtcomman/models/VNoteModel.dart';
-import 'package:video_player/video_player.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 
 import '../../chewie_lib/src/chewie_player.dart';
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import '../../utils/listener/video_click_listener.dart';
 
 class QRVideoScreen extends BasePage {

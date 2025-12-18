@@ -1,9 +1,9 @@
 import 'package:bloc/bloc.dart';
-import 'package:robomate/klt/features/upload/model/upload_model.dart';
-import 'package:robomate/klt/util/rate_dialog.dart';
+import 'package:mtcomman/models/upload_model.dart';
+import 'package:mtcomman/dialog/rate_dialog.dart';
 
 import '../../answers/model/answer_model.dart';
-import '../../welcome/model/welcome_model.dart';
+import 'package:mtcomman/models/welcome_model.dart';
 
 part 'structure_one_time_event.dart';
 part 'structure_one_time_state.dart';

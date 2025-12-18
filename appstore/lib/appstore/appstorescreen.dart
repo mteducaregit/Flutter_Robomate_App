@@ -8,8 +8,7 @@ import 'package:appstore/appstore/feature/productListByCourse/bloc/productlistco
 import 'package:appstore/appstore/repository/roboappstore_repository.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:appstore/appstore/routes/Routes.dart';
-import 'package:robomate/utils/session_manager.dart';
-import 'base/base_page.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'courselistview.dart';
 import 'feature/board/bloc/board_bloc.dart';
 import 'feature/board/bloc/board_event.dart';

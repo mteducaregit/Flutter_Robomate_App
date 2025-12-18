@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
-import 'package:robomate/klt/core/types/question_tab_type.dart';
+import 'package:mtcomman/klt/types/question_tab_type.dart';
 import 'package:robomate/klt/features/dynamic_question/tabs/dynamic_questions_tab.dart';
 import 'package:robomate/klt/features/questions/tabs/questions_tab.dart';
 
-import '../../../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/question_model.dart';
 
 class DynamicSectionTabView extends StatefulWidget {

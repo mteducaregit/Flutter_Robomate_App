@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:appstore/appstore/feature/productDetails/bloc/product_bloc.dart';
 import 'package:appstore/appstore/feature/productDetails/bloc/product_state.dart';
 import 'package:appstore/appstore/repository/roboappstore_repository.dart';
-import 'base/base_page.dart';
+import 'package:mtcomman/base/base_page.dart';
 import 'helper/app_message.dart';
 
 import 'package:appstore/appstore/routes/Routes.dart';

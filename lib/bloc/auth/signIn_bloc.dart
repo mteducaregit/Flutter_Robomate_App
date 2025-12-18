@@ -2,20 +2,20 @@ import 'dart:io';
 
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/helpers/app_message.dart';
-import 'package:robomate/helpers/db_helper/db_helper.dart';
+import 'package:mtcomman/helpers/app_message.dart';
+import 'package:mtcomman/helpers/db_helper/db_helper.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/user_batch_model.dart';
 import 'package:mtcomman/models/user_model.dart';
 import 'package:robomate/repository/auth_repo.dart';
 
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/app_config_model.dart';
 import 'package:mtcomman/models/course_model.dart';
 import 'package:mtcomman/models/demo_video_model.dart';
 import '../../repository/home_repo.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../base_bloc.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/bloc/base_bloc.dart';
 
 enum SignInStatus {
   invalid,

@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:robomate/helpers/app_helper.dart';
-import 'package:robomate/storage/app_shared_pref.dart';
-import '../network/authenticator.dart';
-import '../network/endpoints.dart';
+import 'package:mtcomman/helpers/app_helper.dart';
+import 'package:mtcomman/storage/app_shared_pref.dart';
+import 'package:mtcomman/network/authenticator.dart';
+import 'package:mtcomman/network/endpoints.dart';
 
 abstract class BaseRepository {
   late Dio _dio;

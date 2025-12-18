@@ -1,9 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:mtcomman/models/day.dart';
-import 'package:robomate/utils/session_manager.dart';
-import 'package:robomate/utils/utils.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
 
-import '../../helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/lecture_model.dart';
 
 class LessonLectureItem extends BasePage {

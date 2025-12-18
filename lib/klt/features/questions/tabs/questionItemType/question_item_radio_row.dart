@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 
-import '../../../../../theme/themes.dart';
+import 'package:mtcomman/theme/themes.dart';
 
 class QuestionItemRadioRow extends StatelessWidget {
   final String question;

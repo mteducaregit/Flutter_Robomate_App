@@ -1,1 +1,0 @@
-enum SwitchTest { DYNAMICTEST, TESTOMANIA, NORMAL }

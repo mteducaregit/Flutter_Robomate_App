@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../theme/themes.dart';
-import '../../../../utils/extensions.dart';
+import 'package:mtcomman/theme/themes.dart';
+import 'package:mtcomman/utils/extensions.dart';
 
 class DynamicAnswerBottomSection extends StatelessWidget {
   final String correctAnswer, firstAttempt;

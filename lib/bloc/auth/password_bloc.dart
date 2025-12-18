@@ -1,8 +1,8 @@
-import '../../helpers/app_common.dart';
-import '../../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import '../../repository/auth_repo.dart';
 import '../../repository/password_repo.dart';
-import '../base_bloc.dart';
+import 'package:mtcomman/bloc/base_bloc.dart';
 
 enum PasswordStatus {
   invalid,

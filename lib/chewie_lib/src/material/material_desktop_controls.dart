@@ -15,7 +15,7 @@ import '../models/subtitle_model.dart';
 import '../notifiers/player_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:video_player/video_player.dart';
+import 'package:robomate_video_player/robomate_video_player.dart';
 
 import 'material_progress_bar.dart';
 

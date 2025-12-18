@@ -6,11 +6,11 @@ import 'package:mtcomman/models/user_activity_content_details_model.dart';
 import 'package:mtcomman/models/user_activity_test_details_model.dart';
 import 'package:sprintf/sprintf.dart';
 
-import '../helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/VNoteModel.dart';
 import 'package:mtcomman/models/user_activity_lecture_details_model.dart';
-import '../network/app_exceptions.dart';
-import '../network/endpoints.dart';
+import 'package:mtcomman/network/app_exceptions.dart';
+import 'package:mtcomman/network/endpoints.dart';
 import 'base_repo.dart';
 
 class SyncRepository extends BaseRepository {

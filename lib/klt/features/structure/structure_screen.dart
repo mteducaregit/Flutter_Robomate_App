@@ -4,7 +4,7 @@ import 'package:robomate/klt/features/structure/bloc/structure_bloc.dart';
 import 'package:robomate/klt/features/structure/event/structure_one_time_bloc.dart';
 import 'package:robomate/klt/features/structure/widgets/structure_body.dart';
 import 'package:robomate/klt/features/structure/widgets/structure_empty.dart';
-import 'package:robomate/klt/util/rate_dialog.dart';
+import 'package:mtcomman/dialog/rate_dialog.dart';
 
 import 'package:mtcomman/models/product_content_details_model.dart';
 import '../../util/confirm_dialog.dart';
@@ -12,9 +12,9 @@ import '../answers/bloc/answer_bloc.dart';
 import '../answers/model/answer_model.dart';
 import '../upload/bloc/event/answer_upload_bloc.dart';
 import '../upload/bloc/upload_bloc.dart';
-import '../upload/model/upload_model.dart';
+import 'package:mtcomman/models/upload_model.dart';
 import '../welcome/bloc/welcome_bloc.dart';
-import '../welcome/model/welcome_model.dart';
+import 'package:mtcomman/models/welcome_model.dart';
 
 class KTStructureScreen extends StatefulWidget {
   const KTStructureScreen({super.key});

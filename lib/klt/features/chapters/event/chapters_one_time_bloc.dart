@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:robomate/klt/features/answers/model/answer_model.dart';
 
-import '../../upload/model/upload_model.dart';
-import '../../welcome/model/welcome_model.dart';
+import 'package:mtcomman/models/upload_model.dart';
+import 'package:mtcomman/models/welcome_model.dart';
 
 part 'chapters_one_time_event.dart';
 part 'chapters_one_time_state.dart';

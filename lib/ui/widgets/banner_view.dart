@@ -5,8 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_helper.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_helper.dart';
 import 'package:mtcomman/models/banner_model.dart';
 import 'dart:io' show Platform;
 

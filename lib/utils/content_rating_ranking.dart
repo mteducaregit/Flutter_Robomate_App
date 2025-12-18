@@ -6,18 +6,17 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/helpers/db_helper/course_db_helper.dart';
+import 'package:mtcomman/helpers/db_helper/course_db_helper.dart';
 import 'package:robomate/ui/workmanager/work_manager_service.dart';
 import 'package:sprintf/sprintf.dart';
-
 import 'package:robomate/bloc/home_bloc.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:mtcomman/models/free_course_model.dart';
 import 'package:robomate/repository/home_repo.dart';
-import 'package:robomate/storage/app_shared_pref.dart';
-import 'package:robomate/utils/enums/sub_scription_type.dart';
-import 'package:robomate/utils/session_manager.dart';
-import 'package:robomate/utils/utils.dart';
+import 'package:mtcomman/storage/app_shared_pref.dart';
+import 'package:mtcomman/utils/enums/sub_scription_type.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
 import 'package:sqflite/sqflite.dart';
 
 class ContentRatingRanking {

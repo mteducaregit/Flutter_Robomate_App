@@ -4,8 +4,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr_code_scanner/qr_code_scanner.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:path/path.dart' as path;
 import 'package:intl/intl.dart';
 import 'package:mtcomman/models/chapter_model.dart';
@@ -20,10 +20,10 @@ import 'package:mtcomman/models/product_model.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
 import '../../routes/routes.dart';
 import '../../utils/data_base_copy.dart';
-import '../../utils/mt_constants.dart';
-import 'package:robomate/utils/session_manager.dart';
-import '../../utils/utils.dart';
-import '../../helpers/widgets/loader.dart';
+import 'package:mtcomman/utils/mt_constants.dart';
+import 'package:mtcomman/utils/session_manager.dart';
+import 'package:mtcomman/utils/utils.dart';
+import 'package:mtcomman/helpers/widgets/loader.dart';
 
 class QrScannerScreen extends BasePage {
   QrScannerScreen({Key? key}) : super(key: key);

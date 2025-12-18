@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:robomate/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_common.dart';
 import 'package:robomate/klt/features/answers/widgets/testType/answers_boolean_input_section.dart';
 import 'package:robomate/klt/features/answers/widgets/testType/answers_fib_input_section.dart';
 import 'package:robomate/klt/features/answers/widgets/testType/answers_order_input_section.dart';
@@ -13,8 +13,8 @@ import 'package:robomate/klt/features/questions/tabs/testType/questions_single_i
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:mtcomman/models/question_model.dart';
-import '../../../../utils/extensions.dart';
-import '../../../core/types/question_type.dart';
+import 'package:mtcomman/utils/extensions.dart';
+import 'package:mtcomman/klt/types/question_type.dart';
 import '../../../util/question_web.dart';
 
 class AnswersTabAndPagerView extends BasePage {

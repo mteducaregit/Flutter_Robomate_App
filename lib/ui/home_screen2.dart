@@ -6,9 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:robomate/bloc/home_bloc.dart';
 import 'package:robomate/bloc/schedule_bloc.dart';
 import 'package:robomate/cubits/home_screen_cubit/home_screen_cubit.dart';
-import 'package:robomate/helpers/app_common.dart';
-import 'package:robomate/helpers/app_helper.dart';
-import 'package:robomate/helpers/app_message.dart';
+import 'package:mtcomman/helpers/app_common.dart';
+import 'package:mtcomman/helpers/app_helper.dart';
+import 'package:mtcomman/helpers/app_message.dart';
 import 'package:mtcomman/models/product_model.dart';
 import 'package:robomate/routes/routes.dart';
 import 'package:robomate/ui/drawer_screen.dart';
@@ -18,17 +18,17 @@ import 'package:robomate/ui/widgets/live_status_screen.dart';
 import 'package:robomate/ui/widgets/menu_container.dart';
 import 'package:robomate/ui/widgets/subject_list_item_container.dart';
 import 'package:robomate/ui/youtube_videos/free_course_screen.dart';
-import 'package:robomate/utils/base64_util.dart';
-import 'package:robomate/utils/enums/sub_scription_type.dart';
-import 'package:robomate/utils/keys.dart';
-import 'package:robomate/utils/session_manager.dart';
+import 'package:mtcomman/utils/base64_util.dart';
+import 'package:mtcomman/utils/enums/sub_scription_type.dart';
+import 'package:mtcomman/utils/keys.dart';
+import 'package:mtcomman/utils/session_manager.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:sprintf/sprintf.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../bloc/qrcode_bloc.dart';
 import 'package:mtcomman/models/subject_list_model.dart';
-import '../utils/utils.dart';
+import 'package:mtcomman/utils/utils.dart';
 
 class HomeScreen2 extends BasePage {
   const HomeScreen2({Key? key}) : super(key: key);

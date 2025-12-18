@@ -1,7 +1,7 @@
 import 'package:robomate/repository/auth_repo.dart';
 
-import '../helpers/app_message.dart';
-import 'base_bloc.dart';
+import 'package:mtcomman/helpers/app_message.dart';
+import 'package:mtcomman/bloc/base_bloc.dart';
 
 class ProfileState {}
 

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../theme/themes.dart';
+import 'package:mtcomman/theme/themes.dart';
 
 class KTDynamicPromptDialog extends StatefulWidget {
   final String content;
